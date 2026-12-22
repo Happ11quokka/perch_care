@@ -6,6 +6,7 @@ import '../repositories/breed_repository.dart';
 import '../repositories/calendar_repository.dart';
 import '../repositories/chat_repository.dart';
 import '../repositories/daily_record_repository.dart';
+import '../repositories/external_app_repository.dart';
 import '../repositories/feature_switch_repository.dart';
 import '../repositories/first_use_repository.dart';
 import '../repositories/food_label_repository.dart';
@@ -13,6 +14,8 @@ import '../repositories/food_repository.dart';
 import '../repositories/health_check_repository.dart';
 import '../repositories/health_state_repository.dart';
 import '../repositories/home_repository.dart';
+import '../repositories/hospital_repository.dart';
+import '../repositories/location_repository.dart';
 import '../repositories/meal_repository.dart';
 import '../repositories/notification_repository.dart';
 import '../repositories/notification_settings_repository.dart';
@@ -125,4 +128,16 @@ final notificationSettingsRepositoryProvider =
 
 final shelterRepositoryProvider = Provider<ShelterRepository>(
   (ref) => ShelterRepositoryImpl(),
+);
+
+final hospitalRepositoryProvider = Provider<HospitalRepository>(
+  (ref) => HospitalRepositoryImpl(),
+);
+
+final locationRepositoryProvider = Provider<LocationRepository>(
+  (ref) => LocationRepositoryImpl(),
+);
+
+final externalAppRepositoryProvider = Provider<ExternalAppRepository>(
+  (ref) => ExternalAppRepositoryImpl(),
 );

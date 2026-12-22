@@ -162,10 +162,31 @@ class HospitalListResponse(BaseModel):
     attributions: list[Attribution]
 
 
-# ── 운영자 ────────────────────────────────────────────────────────────
-
 def _text(length: int):
     return Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=length)]
+
+
+class ReportKind(StrEnum):
+    PHONE = "phone"
+    HOURS = "hours"
+    ADDRESS = "address"
+    NO_BIRDS = "no_birds"  # 새를 진료하지 않는다
+    CLOSED = "closed"      # 문을 닫았거나 옮겼다
+    OTHER = "other"
+
+
+class ReportCreate(BaseModel):
+    kind: ReportKind
+    detail: _text(500) | None = None
+
+    @model_validator(mode="after")
+    def check(self):
+        if self.kind == ReportKind.OTHER and not self.detail:
+            raise ValueError("무엇이 다른지 적어 주세요")
+        return self
+
+
+# ── 운영자 ────────────────────────────────────────────────────────────
 
 
 class HospitalUpdate(BaseModel):
@@ -218,6 +239,16 @@ class HospitalChangeResponse(BaseModel):
     actor: Literal["import", "operator"]
     changes: dict
     changed_at: datetime
+
+
+class AdminReportResponse(BaseModel):
+    """누가 보냈는지는 운영자에게도 보이지 않는다."""
+    id: UUID
+    hospital_id: UUID
+    hospital_name: str
+    kind: ReportKind
+    detail: str | None
+    reported_at: datetime
 
 
 class ImportResult(BaseModel):

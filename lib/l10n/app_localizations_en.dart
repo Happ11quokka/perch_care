@@ -3075,6 +3075,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get angbaksa_findHospital => 'Find a bird clinic nearby';
+
+  @override
   String angbaksa_inputHint(String name) {
     return 'Ask anything about $name';
   }
@@ -4385,4 +4388,387 @@ class AppLocalizationsEn extends AppLocalizations {
   String visitSummary_shareText(String name) {
     return '$name · vet visit summary (open for 7 days)';
   }
+
+  @override
+  String get hospital_title => 'Bird clinics';
+
+  @override
+  String get hospital_nearMe => 'Near me';
+
+  @override
+  String get hospital_regionAll => 'All regions';
+
+  @override
+  String hospital_region(String region) {
+    String _temp0 = intl.Intl.selectLogic(region, {
+      'seoul': 'Seoul',
+      'gyeonggi': 'Gyeonggi',
+      'incheon': 'Incheon',
+      'gangwon': 'Gangwon',
+      'chungbuk': 'Chungbuk',
+      'chungnam': 'Chungnam',
+      'daejeon': 'Daejeon',
+      'sejong': 'Sejong',
+      'jeonbuk': 'Jeonbuk',
+      'jeonnam': 'Jeonnam',
+      'gwangju': 'Gwangju',
+      'gyeongbuk': 'Gyeongbuk',
+      'gyeongnam': 'Gyeongnam',
+      'daegu': 'Daegu',
+      'ulsan': 'Ulsan',
+      'busan': 'Busan',
+      'jeju': 'Jeju',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String hospital_regionChip(String region) {
+    return 'Region: $region';
+  }
+
+  @override
+  String get hospital_regionTitle => 'Which region?';
+
+  @override
+  String hospital_regionCount(String region, String count) {
+    return '$region $count';
+  }
+
+  @override
+  String hospital_sortDistance(int count) {
+    return 'Nearest first · $count';
+  }
+
+  @override
+  String hospital_sortName(int count) {
+    return 'By name · $count';
+  }
+
+  @override
+  String get hospital_locationTitle => 'See the closest clinics first?';
+
+  @override
+  String get hospital_locationReason =>
+      'Your location is only used to work out the distance to each clinic. It is not saved or sent to our server.';
+
+  @override
+  String get hospital_locationUse => 'Use my location';
+
+  @override
+  String get hospital_locating => 'Finding your location…';
+
+  @override
+  String get hospital_locationDenied => 'You can still search by region';
+
+  @override
+  String get hospital_locationBlocked =>
+      'Location access is off. Choose a region, or turn it on in your phone\'s settings';
+
+  @override
+  String get hospital_locationOff =>
+      'Your phone\'s location is turned off. Choose a region, or turn it on';
+
+  @override
+  String get hospital_locationNotFound =>
+      'We couldn\'t find your location. Choose a region instead';
+
+  @override
+  String get hospital_openSettings => 'Open settings';
+
+  @override
+  String get hospital_nearbyEmptyTitle => 'No clinics found within 50 km';
+
+  @override
+  String get hospital_nearbyEmptyBody =>
+      'None of the clinics with a known location are close to you.';
+
+  @override
+  String get hospital_nearRegions =>
+      'In a nearby region, exact location unknown';
+
+  @override
+  String hospital_unlocated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more clinics',
+      one: '1 more clinic',
+    );
+    return '$_temp0 in other regions have no exact location yet. Check by region.';
+  }
+
+  @override
+  String get hospital_regionEmpty =>
+      'We don\'t know of any bird clinics in this region';
+
+  @override
+  String get hospital_listEmpty => 'No clinics have been added yet';
+
+  @override
+  String get hospital_loadFailed => 'Couldn\'t load the clinics';
+
+  @override
+  String get hospital_refreshFailed =>
+      'Couldn\'t refresh. Please try again in a moment';
+
+  @override
+  String hospital_distanceMeters(String value) {
+    return '$value m';
+  }
+
+  @override
+  String hospital_distanceKm(String value) {
+    return '$value km';
+  }
+
+  @override
+  String hospital_distanceAbout(String distance) {
+    return 'About $distance';
+  }
+
+  @override
+  String get hospital_distanceUnder => 'Under 1 km';
+
+  @override
+  String get hospital_distanceUnknown => 'Distance unknown';
+
+  @override
+  String get hospital_distanceNote =>
+      'Distances are in a straight line. The actual route may be longer.';
+
+  @override
+  String get hospital_open => 'Open now';
+
+  @override
+  String get hospital_onBreak => 'On a break';
+
+  @override
+  String get hospital_closed => 'Closed now';
+
+  @override
+  String get hospital_closedToday => 'Closed today';
+
+  @override
+  String get hospital_hoursUnknown => 'Hours not confirmed';
+
+  @override
+  String hospital_opensAt(String time) {
+    return 'opens $time';
+  }
+
+  @override
+  String hospital_tomorrowAt(String time) {
+    return 'tomorrow $time';
+  }
+
+  @override
+  String hospital_range(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String hospital_nextDay(String time) {
+    return '$time the next day';
+  }
+
+  @override
+  String get hospital_midnight => 'midnight';
+
+  @override
+  String get hospital_allDay => '24 hours';
+
+  @override
+  String hospital_breakRange(String range) {
+    return 'Break $range';
+  }
+
+  @override
+  String get hospital_holiday => 'Today is a public holiday in Korea';
+
+  @override
+  String get hospital_pending => 'Not confirmed yet · call before you go';
+
+  @override
+  String get hospital_pendingBody =>
+      'This comes from public listings and may be out of date. Call to check that they treat birds before you go.';
+
+  @override
+  String hospital_confirmedOn(String date) {
+    return 'Confirmed with the clinic on $date';
+  }
+
+  @override
+  String get hospital_nightConfirmed => 'Night bird care confirmed';
+
+  @override
+  String get hospital_nightUnknown => 'Night bird care not confirmed';
+
+  @override
+  String get hospital_nightNo => 'Does not treat birds at night';
+
+  @override
+  String get hospital_noPhone => 'No phone number yet';
+
+  @override
+  String get hospital_noPhoneBody =>
+      'We don\'t have a phone number yet. Look the clinic up on the map and call before you go.';
+
+  @override
+  String get hospital_phoneUnconfirmed => 'Phone number not confirmed';
+
+  @override
+  String get hospital_phoneUnconfirmedBody =>
+      'From public records, so it may have changed';
+
+  @override
+  String get hospital_call => 'Call';
+
+  @override
+  String get hospital_callAction => 'Call';
+
+  @override
+  String get hospital_directions => 'Directions';
+
+  @override
+  String hospital_callFailed(String phone) {
+    return 'Couldn\'t open the phone app. The number is $phone';
+  }
+
+  @override
+  String get hospital_detailTitle => 'Clinic details';
+
+  @override
+  String get hospital_detailMissing => 'This clinic is no longer listed';
+
+  @override
+  String get hospital_todayHours => 'Today\'s hours (Korea time)';
+
+  @override
+  String get hospital_hoursUnknownBody =>
+      'We don\'t know the hours yet. Please call before you go.';
+
+  @override
+  String get hospital_hoursHospitalOnly =>
+      'These are the clinic\'s general hours. Hours for birds may differ.';
+
+  @override
+  String get hospital_hoursBird => 'These are the hours for birds';
+
+  @override
+  String get hospital_address => 'Address';
+
+  @override
+  String get hospital_addressUnknown => 'We don\'t have the address yet';
+
+  @override
+  String get hospital_addressPartial => 'We don\'t have the full address yet';
+
+  @override
+  String get hospital_copy => 'Copy';
+
+  @override
+  String get hospital_copied => 'Korean name and address copied';
+
+  @override
+  String get hospital_phone => 'Phone';
+
+  @override
+  String get hospital_showDriver => 'Show the Korean address to a driver';
+
+  @override
+  String get hospital_showDriverBody =>
+      'This is the clinic\'s name and address in Korean. Show this screen to your taxi driver.';
+
+  @override
+  String get hospital_visitSummary => 'Show the vet visit summary';
+
+  @override
+  String get hospital_mapTitle => 'Which map should we open?';
+
+  @override
+  String get hospital_mapKakao => 'Open in KakaoMap';
+
+  @override
+  String get hospital_mapNaver => 'Open in Naver Map';
+
+  @override
+  String get hospital_mapKakaoWeb => 'Open KakaoMap on the web';
+
+  @override
+  String get hospital_mapNaverWeb => 'Open Naver Map on the web';
+
+  @override
+  String get hospital_mapSearchNote =>
+      'We don\'t have the exact location, so the map will search by name and address. Please check it\'s the right place.';
+
+  @override
+  String get hospital_mapFailed => 'Couldn\'t open the map';
+
+  @override
+  String get hospital_linkFailed => 'Couldn\'t open the link';
+
+  @override
+  String get hospital_report => 'Report wrong information';
+
+  @override
+  String get hospital_reportTitle => 'What\'s wrong?';
+
+  @override
+  String get hospital_reportPhone => 'Phone number';
+
+  @override
+  String get hospital_reportHours => 'Hours';
+
+  @override
+  String get hospital_reportAddress => 'Address';
+
+  @override
+  String get hospital_reportNoBirds => 'Doesn\'t treat birds';
+
+  @override
+  String get hospital_reportClosed => 'Closed or moved';
+
+  @override
+  String get hospital_reportOther => 'Something else';
+
+  @override
+  String get hospital_reportDetail => 'Tell us what you know (optional)';
+
+  @override
+  String get hospital_reportDetailRequired => 'Tell us what is wrong';
+
+  @override
+  String get hospital_reportNote =>
+      'We check with the clinic before changing anything. Please don\'t include personal details such as names or phone numbers of people.';
+
+  @override
+  String get hospital_reportSend => 'Send';
+
+  @override
+  String get hospital_reportSent => 'Thank you. We\'ll check and update it';
+
+  @override
+  String get hospital_reportLimit =>
+      'You\'ve reached today\'s limit. Please try again tomorrow';
+
+  @override
+  String get hospital_reportFailed =>
+      'Couldn\'t send it. Please try again in a moment';
+
+  @override
+  String get hospital_sources => 'Where this information comes from';
+
+  @override
+  String get hospital_sourceList => 'Clinic list';
+
+  @override
+  String get hospital_sourceCoordinates => 'Locations';
+
+  @override
+  String get hospital_sourcePhone => 'Phone numbers';
+
+  @override
+  String get hospital_sourceModified => 'Modified';
 }

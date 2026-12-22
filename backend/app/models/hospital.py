@@ -1,7 +1,7 @@
 import uuid
 from datetime import date, datetime, timezone
 
-from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Index, String, Text
+from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Index, String, Text, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -80,6 +80,30 @@ class HospitalChange(Base):
     actor: Mapped[str] = mapped_column(String(10), nullable=False)  # import | operator
     changes: Mapped[dict] = mapped_column(JSONB, nullable=False)  # {항목: {"before": ..., "after": ...}}
     changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now)
+
+
+class HospitalReport(Base):
+    """보호자가 알려 준 틀린 정보. 병원 정보는 운영자가 확인한 뒤에만 바뀐다."""
+
+    __tablename__ = "hospital_reports"
+    __table_args__ = (
+        # 같은 사람이 같은 것을 다시 보내면 처리 전인 신고를 고친다.
+        Index("uq_hospital_reports_open", "user_id", "hospital_id", "kind", unique=True,
+              postgresql_where=text("resolved_at IS NULL")),
+        Index("ix_hospital_reports_user_reported", "user_id", "reported_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    hospital_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("hospitals.id", ondelete="CASCADE"), nullable=False
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)  # schemas/hospital.py의 ReportKind
+    detail: Mapped[str | None] = mapped_column(Text)
+    reported_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class HolidayOverride(Base):

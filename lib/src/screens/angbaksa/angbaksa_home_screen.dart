@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../models/ai_quota.dart';
 import '../../models/pet.dart';
 import '../../router/chat_navigation.dart';
+import '../../router/hospital_navigation.dart';
 import '../../router/photo_check_navigation.dart';
 import '../../router/route_names.dart';
 import '../../router/routes/bird_routes.dart';
@@ -424,7 +425,10 @@ class _LimitCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
           ),
-          // 자리: 주 버튼 "가까운 조류 병원 찾기"(#38)
+          PerchButton(
+            label: l10n.angbaksa_findHospital,
+            onPressed: () => unawaited(openHospitalSearch(context)),
+          ),
           PerchButton.text(
             label: l10n.angbaksa_viewRecords,
             onPressed: onViewRecords,

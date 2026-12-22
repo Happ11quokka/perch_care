@@ -1,0 +1,387 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../models/hospital.dart';
+import '../../providers/today_provider.dart';
+import '../../router/navigation_extensions.dart';
+import '../../router/app_tab.dart';
+import '../../router/visit_summary_navigation.dart';
+import '../../theme/colors.dart';
+import '../../theme/spacing.dart';
+import '../../theme/typography.dart';
+import '../../view_models/hospital/hospital_search_view_model.dart';
+import '../../widgets/app_loading.dart';
+import '../../widgets/perch/perch.dart';
+import 'hospital_actions.dart';
+import 'hospital_parts.dart';
+import 'hospital_report_sheet.dart';
+import 'hospital_text.dart';
+
+/// 병원 정보 (Figma M3). `openHospitalDetail`로 연다.
+class HospitalDetailScreen extends ConsumerWidget {
+  const HospitalDetailScreen({super.key, required this.hospitalId});
+
+  final String hospitalId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final search = ref.watch(hospitalSearchViewModelProvider);
+
+    return Scaffold(
+      backgroundColor: AppColors.surfacePage,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const _Header(),
+            Expanded(
+              child: search.when(
+                skipLoadingOnReload: true,
+                loading: AppLoading.fullPage,
+                error: (_, _) => HospitalMessage(
+                  l10n.hospital_loadFailed,
+                  onRetry: () =>
+                      ref.invalidate(hospitalSearchViewModelProvider),
+                ),
+                data: (state) {
+                  final hospital = state.directory.hospitals
+                      .where((h) => h.id == hospitalId)
+                      .firstOrNull;
+                  return hospital == null
+                      ? HospitalMessage(l10n.hospital_detailMissing)
+                      : _Detail(hospital, state);
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Row(
+        children: [
+          const SizedBox(width: AppSpacing.lg),
+          IconButton(
+            tooltip: l10n.a11y_goBack,
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            onPressed: () => context.popOrGo(AppTab.angbaksa.path),
+            icon: const PerchIcon(PerchIconData.back),
+          ),
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                l10n.hospital_detailTitle,
+                textAlign: TextAlign.center,
+                style: PerchText.titleS.copyWith(color: AppColors.textPrimary),
+              ),
+            ),
+          ),
+          const SizedBox(width: 48 + AppSpacing.lg),
+        ],
+      ),
+    );
+  }
+}
+
+final _labelStyle = PerchText.label.copyWith(color: AppColors.textSecondary);
+final _bodyStyle = PerchText.body.copyWith(color: AppColors.textPrimary);
+final _smallStyle = PerchText.bodyS.copyWith(color: AppColors.textPrimary);
+final _quietStyle = PerchText.bodyS.copyWith(color: AppColors.textSecondary);
+
+/// 병원 이름과 주소는 한국어 글꼴 규칙으로 그린다.
+const _korean = Locale('ko');
+
+class _Detail extends ConsumerWidget {
+  const _Detail(this.hospital, this.state);
+
+  final Hospital hospital;
+  final HospitalSearchState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    const gap = SizedBox(height: 14);
+    return ListView(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        AppSpacing.xl + MediaQuery.paddingOf(context).bottom,
+      ),
+      children: [
+        _summary(context, ref, l10n),
+        gap,
+        _facts(context, ref, l10n),
+        gap,
+        // 한국어를 못 읽는 사용자가 택시 기사에게 보여 준다.
+        if (l10n.localeName != 'ko') ...[
+          _LinkRow(
+            label: l10n.hospital_showDriver,
+            onTap: () => _showToDriver(context, l10n),
+          ),
+          gap,
+        ],
+        _LinkRow(
+          label: l10n.hospital_visitSummary,
+          onTap: () => openVisitSummary(context),
+        ),
+        gap,
+        _LinkRow(
+          label: l10n.hospital_report,
+          onTap: () => showHospitalReportSheet(context, hospital),
+        ),
+        const SizedBox(height: AppSpacing.xxl),
+        HospitalSources(state.directory.attributions),
+      ],
+    );
+  }
+
+  Widget _summary(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
+    final distance = l10n.hospitalDistance(state, hospital);
+    final region = hospital.region;
+    final night = l10n.hospitalNightCare(hospital) ?? l10n.hospital_nightUnknown;
+    final verifiedOn = hospital.verifiedOn;
+    final hasPhone = hospital.phone != null;
+    return PerchCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.sm,
+        children: [
+          Text(
+            hospital.name,
+            locale: _korean,
+            style: PerchText.titleM.copyWith(color: AppColors.textPrimary),
+          ),
+          Text(
+            [
+              ?distance,
+              if (region != null) l10n.hospitalRegionName(region),
+              night,
+            ].join(' · '),
+            style: _quietStyle,
+          ),
+          if (hospital.confirmed) ...[
+            if (verifiedOn != null)
+              Text(
+                l10n.hospital_confirmedOn(
+                  DateFormat.yMMMd(l10n.localeName).format(verifiedOn),
+                ),
+                style: _smallStyle,
+              ),
+          ] else ...[
+            Text(
+              l10n.hospital_pending,
+              style: PerchText.label.copyWith(color: AppColors.textPrimary),
+            ),
+            Text(l10n.hospital_pendingBody, style: _quietStyle),
+          ],
+          if (!hasPhone) Text(l10n.hospital_noPhoneBody, style: _quietStyle),
+          Row(
+            spacing: AppSpacing.sm,
+            children: [
+              if (hasPhone)
+                Expanded(
+                  child: PerchButton(
+                    label: l10n.hospital_callAction,
+                    size: PerchButtonSize.medium,
+                    onPressed: () => callHospital(context, ref, hospital),
+                  ),
+                ),
+              Expanded(
+                child: PerchButton.secondary(
+                  label: l10n.hospital_directions,
+                  size: PerchButtonSize.medium,
+                  onPressed: () =>
+                      showHospitalDirections(context, ref, hospital),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _facts(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
+    final now = ref.watch(clockProvider)();
+    final status = hospital.status.at(now);
+    final today = status.today;
+    final breaks = today == null ? null : l10n.hospitalBreaks(today);
+    final address = hospital.address;
+    final phone = hospital.phone;
+
+    return PerchCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 18,
+        vertical: AppSpacing.lg,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          Text(l10n.hospital_todayHours, style: _labelStyle),
+          Text(l10n.hospitalStatus(status, now), style: _bodyStyle),
+          if (today != null)
+            Text(
+              [l10n.hospitalHours(today), ?breaks].join('\n'),
+              style: _smallStyle,
+            ),
+          if (status.isHoliday) Text(l10n.hospital_holiday, style: _quietStyle),
+          if (today != null)
+            Text(
+              status.birdHours
+                  ? l10n.hospital_hoursBird
+                  : l10n.hospital_hoursHospitalOnly,
+              style: _quietStyle,
+            )
+          else
+            Text(l10n.hospital_hoursUnknownBody, style: _quietStyle),
+          if (hospital.hoursText case final text?)
+            Text(text, locale: _korean, style: _quietStyle),
+          const Divider(
+            height: 1,
+            thickness: 1,
+            color: AppColors.surfaceDivider,
+          ),
+          Row(
+            children: [
+              Expanded(child: Text(l10n.hospital_address, style: _labelStyle)),
+              TextButton(
+                onPressed: () => _copy(context, l10n),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.textPrimary,
+                  minimumSize: const Size(44, 44),
+                  textStyle: PerchText.label,
+                ),
+                child: Text(l10n.hospital_copy),
+              ),
+            ],
+          ),
+          if (address != null)
+            Text(address, locale: _korean, style: _smallStyle),
+          if (!hospital.addressComplete)
+            Text(
+              address == null
+                  ? l10n.hospital_addressUnknown
+                  : l10n.hospital_addressPartial,
+              style: _quietStyle,
+            ),
+          const Divider(
+            height: 1,
+            thickness: 1,
+            color: AppColors.surfaceDivider,
+          ),
+          Text(l10n.hospital_phone, style: _labelStyle),
+          if (phone == null)
+            Text(l10n.hospital_noPhone, style: _smallStyle)
+          else ...[
+            Text(phone, style: _smallStyle),
+            if (!hospital.phoneConfirmed)
+              Text(
+                '${l10n.hospital_phoneUnconfirmed}. '
+                '${l10n.hospital_phoneUnconfirmedBody}',
+                style: _quietStyle,
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _copy(BuildContext context, AppLocalizations l10n) async {
+    await Clipboard.setData(
+      ClipboardData(text: [hospital.name, ?hospital.address].join('\n')),
+    );
+    if (context.mounted) PerchToast.show(context, l10n.hospital_copied);
+  }
+
+  void _showToDriver(BuildContext context, AppLocalizations l10n) {
+    showPerchBottomSheet<void>(
+      context,
+      builder: (sheet) => PerchBottomSheet(
+        actions: [
+          PerchButton.secondary(
+            label: l10n.common_close,
+            onPressed: () => Navigator.pop(sheet),
+          ),
+        ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.lg,
+          children: [
+            Text(l10n.hospital_showDriverBody, style: _quietStyle),
+            Text(
+              hospital.name,
+              locale: _korean,
+              style: PerchText.titleL.copyWith(color: AppColors.textPrimary),
+            ),
+            if (hospital.address case final address?)
+              Text(
+                address,
+                locale: _korean,
+                style: PerchText.titleM.copyWith(color: AppColors.textPrimary),
+              ),
+            if (!hospital.addressComplete)
+              Text(
+                hospital.address == null
+                    ? l10n.hospital_addressUnknown
+                    : l10n.hospital_addressPartial,
+                style: _quietStyle,
+              ),
+            if (hospital.phone case final phone?)
+              Text(
+                phone,
+                style: PerchText.titleS.copyWith(color: AppColors.textPrimary),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return PerchCard(
+      padding: const EdgeInsets.all(18),
+      onTap: onTap,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: PerchText.label.copyWith(color: AppColors.textPrimary),
+            ),
+          ),
+          const PerchIcon(
+            PerchIconData.chevronRight,
+            color: AppColors.textSecondary,
+          ),
+        ],
+      ),
+    );
+  }
+}
