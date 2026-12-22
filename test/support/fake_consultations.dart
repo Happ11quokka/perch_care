@@ -16,6 +16,9 @@ class FakeConsultations implements ConsultationRepository {
   Future<Map<String, dynamic>> Function(String id, String text)? answer;
   bool offline = false;
 
+  /// 보았다고 알린 답.
+  final seen = <String>[];
+
   @override
   Future<AskResult> ask({
     required String questionId,
@@ -36,8 +39,19 @@ class FakeConsultations implements ConsultationRepository {
   }
 
   @override
-  Future<Conversation> fetch(String id) async =>
-      Conversation.fromJson(stored.firstWhere((c) => c['id'] == id));
+  Future<Conversation> fetch(String id) async {
+    if (offline) throw Exception('offline');
+    return Conversation.fromJson(
+      stored.where((c) => c['id'] == id).firstOrNull ??
+          (throw const ConversationNotFound()),
+    );
+  }
+
+  @override
+  Future<void> markSeen(String answerId) async {
+    if (offline) throw Exception('offline');
+    seen.add(answerId);
+  }
 
   @override
   Future<void> delete(String id) async {

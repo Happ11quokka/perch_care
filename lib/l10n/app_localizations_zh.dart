@@ -2978,6 +2978,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get angbaksa_noResponse => '还没有收到回答，请稍后重新打开对话查看';
 
   @override
+  String get angbaksa_lateTitle => '回答有些慢';
+
+  @override
+  String get angbaksa_lateBody => '回答到了会显示在这里。即使离开，回答也会保存在这段对话中。如果网络断开过，请重新发送。';
+
+  @override
+  String get angbaksa_offlineBody => '没有网络，无法查看回答。恢复连接后会继续查看。';
+
+  @override
+  String get angbaksa_failedTitle => '没有得到回答';
+
+  @override
+  String get angbaksa_failedBody => '本次提问不计入次数，请稍后重新发送。';
+
+  @override
+  String get angbaksa_resend => '重新发送';
+
+  @override
+  String get angbaksa_urgentTitle => '情况紧急请不要等待';
+
+  @override
+  String get angbaksa_urgentBody => '请马上联系诊治鸟类的医院。';
+
+  @override
+  String get angbaksa_arrived => '回答已送达';
+
+  @override
+  String get angbaksa_notFound => '这段对话已删除或找不到';
+
+  @override
   String get angbaksa_loadFailed => '无法加载对话';
 
   @override

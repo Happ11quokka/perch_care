@@ -7,6 +7,11 @@ class QuestionNotAnswered implements Exception {
   const QuestionNotAnswered();
 }
 
+/// 지웠거나 내 것이 아닌 대화.
+class ConversationNotFound implements Exception {
+  const ConversationNotFound();
+}
+
 /// 앵박사 대화. 서버에만 저장한다.
 abstract class ConsultationRepository {
   /// 묻고 답을 기다린다. 두 id는 앱이 만든다. 같은 [questionId]를 다시 보내면 질문이 하나로 남고
@@ -20,7 +25,12 @@ abstract class ConsultationRepository {
 
   /// 최근 순.
   Future<List<ConversationSummary>> fetchAll();
+
+  /// 없으면 [ConversationNotFound]를 던진다.
   Future<Conversation> fetch(String id);
+
+  /// 답을 화면에 띄웠다. 서버는 소식이 없는 답만 도착 알림을 보낸다.
+  Future<void> markSeen(String answerId);
   Future<void> delete(String id);
 }
 
@@ -63,9 +73,19 @@ class ConsultationRepositoryImpl implements ConsultationRepository {
   }
 
   @override
-  Future<Conversation> fetch(String id) async => Conversation.fromJson(
-        await _api.get('/consultations/$id') as Map<String, dynamic>,
-      );
+  Future<Conversation> fetch(String id) async {
+    try {
+      final response = await _api.get('/consultations/$id');
+      return Conversation.fromJson(response as Map<String, dynamic>);
+    } on ApiException catch (e) {
+      if (e.statusCode == 404) throw const ConversationNotFound();
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> markSeen(String answerId) =>
+      _api.post('/consultations/seen', body: {'answer_id': answerId});
 
   @override
   Future<void> delete(String id) => _api.delete('/chat/sessions/$id');

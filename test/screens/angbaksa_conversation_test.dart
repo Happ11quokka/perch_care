@@ -23,6 +23,7 @@ import 'package:perch_care/src/screens/angbaksa/conversation_screen.dart';
 import 'package:perch_care/src/screens/angbaksa/records_card.dart';
 import 'package:perch_care/src/view_models/angbaksa/bird_today_view_model.dart';
 import 'package:perch_care/src/view_models/angbaksa/consult_birds_view_model.dart';
+import 'package:perch_care/src/view_models/angbaksa/conversation_view_model.dart';
 import 'package:perch_care/src/widgets/perch/perch.dart';
 
 import '../support/fake_consultations.dart';
@@ -114,6 +115,7 @@ void main() {
                 path: '/chat',
                 name: chatRouteName,
                 builder: (_, state) => ConversationScreen(
+                  conversationId: state.uri.queryParameters['conversation'],
                   birdIds: state.uri.queryParametersAll['bird'] ?? const [],
                   question: state.extra as String?,
                 ),
@@ -221,7 +223,8 @@ void main() {
   testWidgets('답을 받지 못하면 횟수를 쓰지 않았다고 알리고, 한도에 걸리면 물을 수 없다', (tester) async {
     server.answer = (_, _) => throw const QuestionNotAnswered();
     await open(tester, birds: ['a']);
-    expect(find.text('답을 받지 못했어요. 이 질문은 횟수에 세지 않았어요'), findsOneWidget);
+    expect(find.text('답을 받지 못했어요'), findsOneWidget);
+    expect(find.textContaining('횟수에 세지 않았어요'), findsOneWidget);
 
     server.answer = (_, _) async => limitReachedJson;
     await tester.enterText(find.byType(TextField), '다시');
@@ -229,6 +232,82 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('이번 달 질문 30번을 다 썼어요'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('답이 늦으면 알리고, 같은 질문을 다시 보낸다', (tester) async {
+    final handle = tester.ensureSemantics();
+    final stuck = Completer<Map<String, dynamic>>();
+    server.answer = (_, _) => stuck.future;
+    await open(tester);
+    expect(find.text('답변을 준비하고 있어요...'), findsOneWidget);
+    expect(find.text('다시 보내기'), findsNothing);
+    expect(server.seen, isEmpty);
+
+    await tester.pump(answerLateAfter);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.textContaining('답이 늦어지고 있어요')),
+      isSemantics(isLiveRegion: true),
+    );
+    expect(find.text('가까운 조류 병원 찾기'), findsOneWidget);
+
+    server.answer = answerTwo;
+    await tester.tap(find.text('다시 보내기'));
+    await tester.pumpAndSettle();
+    expect(server.asked.map((q) => q.id).toSet(), hasLength(1));
+    expect(find.text('둘 다 재채기를 해요'), findsOneWidget);
+    expect(find.text('두 마리 모두 따뜻하게 쉬게 해 주세요'), findsOneWidget);
+    expect(find.text('다시 보내기'), findsNothing);
+    expect(
+      tester.takeAnnouncements().map((a) => a.message),
+      contains('답이 도착했어요'),
+    );
+    // 늦게 온 첫 요청의 답은 버린다.
+    stuck.complete(limitReachedJson);
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('답이 켜져 있는 화면에 보일 때만 보았다고 알린다', (tester) async {
+    void app(AppLifecycleState state) =>
+        tester.binding.handleAppLifecycleStateChanged(state);
+    addTearDown(() => app(AppLifecycleState.resumed));
+    final replies = <Completer<void>>[];
+    server.answer = (id, text) async {
+      final arriving = Completer<void>();
+      replies.add(arriving);
+      await arriving.future;
+      return answerTwo(id, text);
+    };
+    await open(tester);
+
+    // 앱이 뒤에 있을 때 왔다.
+    app(AppLifecycleState.inactive);
+    app(AppLifecycleState.hidden);
+    app(AppLifecycleState.paused);
+    replies.last.complete();
+    await tester.pump(const Duration(seconds: 1));
+    expect(server.seen, isEmpty);
+    app(AppLifecycleState.hidden);
+    app(AppLifecycleState.inactive);
+    app(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(server.seen, hasLength(1));
+
+    // 다른 화면이 위에 있을 때 왔다.
+    await tester.enterText(find.byType(TextField), '지금은요?');
+    await tester.tap(find.bySemanticsLabel('메시지 보내기'));
+    await tester.pump();
+    final context = tester.element(find.byType(ConversationScreen));
+    unawaited(GoRouter.of(context).push('/visit'));
+    await tester.pumpAndSettle();
+    replies.last.complete();
+    await tester.pumpAndSettle();
+    expect(server.seen, hasLength(1));
+    GoRouter.of(context).pop();
+    await tester.pumpAndSettle();
+    expect(server.seen.toSet(), hasLength(2));
   });
 
   testWidgets('대화에서 병원에 보여줄 요약을 연다', (tester) async {

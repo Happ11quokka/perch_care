@@ -116,6 +116,7 @@ void main() {
         page(AppTab.start.path, const Text('시작 탭')),
         page(AppTab.profile.path, const Text('프로필 탭')),
         page(friendPath('mina'), const Text('친구 상세')),
+        page('/angbaksa/chat', const Text('대화')),
         page(RoutePaths.splash, const Text('스플래시')),
         page(
           RoutePaths.login,
@@ -198,6 +199,11 @@ void main() {
         {'type': 'together_started', 'actor_id': 'mina'},
         {'type': 'together_request', 'actor_id': 'mina'},
         friendPath('mina'),
+      ),
+      (
+        {'type': 'answer_arrived', 'conversation_id': 'c1'},
+        {'type': 'answer_arrived', 'conversation_id': 'c1'},
+        '/angbaksa/chat',
       ),
     ]) {
       repo.server = [_notif('알림', DateTime.now(), data: inboxData)];
