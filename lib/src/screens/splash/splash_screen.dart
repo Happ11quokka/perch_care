@@ -14,6 +14,8 @@ import '../../services/api/token_service.dart';
 import '../../services/push/push_notification_service.dart';
 import '../../services/storage/local_image_storage_service.dart';
 import '../../services/sync/sync_service.dart';
+import '../../router/app_tab.dart';
+import '../../router/notification_navigation.dart';
 import '../../router/route_paths.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
@@ -372,7 +374,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
     String targetRoute;
     if (isLoggedIn) {
-      targetRoute = RoutePaths.home;
+      targetRoute =
+          NotificationNavigation.takePendingLocation() ?? AppTab.start.path;
     } else {
       final prefs = await SharedPreferences.getInstance();
       final hasCompletedOnboarding =

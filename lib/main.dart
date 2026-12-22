@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -6,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'l10n/app_localizations.dart';
 import 'src/router/app_router.dart';
+import 'src/router/notification_navigation.dart';
 import 'src/theme/app_theme.dart';
 import 'src/providers/locale_provider.dart';
 import 'src/services/api/api_client.dart';
@@ -51,6 +54,9 @@ void main() async {
   if (FirebaseInit.isAvailable) {
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   }
+  unawaited(PushNotificationService.instance.listenForOpenedNotifications(
+    (data) => NotificationNavigation.open(AppRouter.router, data),
+  ));
 
   // 나머지 I/O 작업은 SplashScreen에서 수행 (UI 블로킹 최소화)
   runApp(const ProviderScope(child: MyApp()));

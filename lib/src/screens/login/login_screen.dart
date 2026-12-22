@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../theme/colors.dart';
+import '../../router/app_tab.dart';
 import '../../router/route_names.dart';
 import '../../router/route_paths.dart';
 import '../../repositories/auth_repository.dart';
@@ -41,7 +42,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       case PostLoginDestination.onboarding:
         context.goNamed(RouteNames.profileSetup);
       case PostLoginDestination.home:
-        context.goNamed(RouteNames.home);
+        context.go(AppTab.start.path);
     }
   }
 

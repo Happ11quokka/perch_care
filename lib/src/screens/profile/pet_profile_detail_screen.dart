@@ -276,7 +276,7 @@ class _PetProfileDetailScreenState extends ConsumerState<PetProfileDetailScreen>
                 if (context.canPop()) {
                   context.pop();
                 } else {
-                  context.goNamed(RouteNames.home);
+                  context.goNamed(RouteNames.profile);
                 }
               },
               child: SizedBox(
@@ -792,7 +792,7 @@ class _PetProfileDetailScreenState extends ConsumerState<PetProfileDetailScreen>
       if (context.canPop()) {
         context.pop();
       } else {
-        context.goNamed(RouteNames.home);
+        context.goNamed(RouteNames.profile);
       }
     } catch (e) {
       if (!mounted) return;

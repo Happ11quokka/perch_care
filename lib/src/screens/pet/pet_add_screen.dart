@@ -8,7 +8,7 @@ import '../../utils/image_crop_helper.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../theme/colors.dart';
 import '../../models/pet.dart';
-import '../../router/route_names.dart';
+import '../../router/app_tab.dart';
 import '../../utils/error_handler.dart';
 import '../../view_models/pet/pet_add_view_model.dart';
 import '../../widgets/app_loading.dart';
@@ -224,7 +224,7 @@ class _PetAddScreenState extends ConsumerState<PetAddScreen> {
       );
 
       if (widget.isInitialSetup) {
-        context.goNamed(RouteNames.home);
+        context.go(AppTab.start.path);
       } else {
         context.pop(true);
       }

@@ -24,7 +24,7 @@ class WciIndexScreen extends ConsumerWidget {
             if (context.canPop()) {
               context.pop();
             } else {
-              context.goNamed(RouteNames.home);
+              context.goNamed(RouteNames.records);
             }
           },
         ),

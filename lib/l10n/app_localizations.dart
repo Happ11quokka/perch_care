@@ -586,6 +586,18 @@ abstract class AppLocalizations {
   /// **'음수량을 입력해주세요'**
   String get home_waterHint;
 
+  /// No description provided for @home_recordsView.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난 기록'**
+  String get home_recordsView;
+
+  /// No description provided for @home_recordsViewHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'달력과 그래프로 봐요'**
+  String get home_recordsViewHint;
+
   /// No description provided for @home_todayHealthSignal.
   ///
   /// In ko, this message translates to:
@@ -1519,7 +1531,7 @@ abstract class AppLocalizations {
   /// No description provided for @bhi_noDataSubtitle.
   ///
   /// In ko, this message translates to:
-  /// **'체중, 사료, 수분 데이터를 입력해주세요'**
+  /// **'체중, 사료 데이터를 입력해주세요'**
   String get bhi_noDataSubtitle;
 
   /// No description provided for @bhi_scoreComposition.
@@ -2308,17 +2320,17 @@ abstract class AppLocalizations {
   /// **'음수량을 기록해보세요.\n수분 섭취도 건강 관리의 중요한 요소예요.'**
   String get coach_waterCard_body;
 
-  /// No description provided for @coach_recordsTab_title.
+  /// No description provided for @coach_recordsView_title.
   ///
   /// In ko, this message translates to:
-  /// **'기록 탭'**
-  String get coach_recordsTab_title;
+  /// **'지난 기록'**
+  String get coach_recordsView_title;
 
-  /// No description provided for @coach_recordsTab_body.
+  /// No description provided for @coach_recordsView_body.
   ///
   /// In ko, this message translates to:
-  /// **'여기서 체중 변화와 일정을\n한눈에 확인할 수 있어요.'**
-  String get coach_recordsTab_body;
+  /// **'여기서 체중 변화와 일일 기록을\n한눈에 확인할 수 있어요.'**
+  String get coach_recordsView_body;
 
   /// No description provided for @coach_chatbotTab_title.
   ///
@@ -2401,7 +2413,7 @@ abstract class AppLocalizations {
   /// No description provided for @coach_recordAddBtn_body.
   ///
   /// In ko, this message translates to:
-  /// **'이 버튼을 눌러 새 체중을 기록하세요.'**
+  /// **'이 버튼을 눌러 일일 기록을 남기세요.'**
   String get coach_recordAddBtn_body;
 
   /// No description provided for @coach_recordSchedule_title.
@@ -3007,19 +3019,19 @@ abstract class AppLocalizations {
   /// No description provided for @faq_a4.
   ///
   /// In ko, this message translates to:
-  /// **'하단 네비게이션의 체중 탭에서 날짜를 선택하고 체중(g)을 입력하면 됩니다.'**
+  /// **'기록 탭에서 체중 카드를 탭한 뒤 날짜를 선택하고 체중(g)을 입력하면 됩니다.'**
   String get faq_a4;
 
   /// No description provided for @faq_q5.
   ///
   /// In ko, this message translates to:
-  /// **'사료/수분 기록은 어떻게 하나요?'**
+  /// **'사료 기록은 어떻게 하나요?'**
   String get faq_q5;
 
   /// No description provided for @faq_a5.
   ///
   /// In ko, this message translates to:
-  /// **'홈 화면의 사료 또는 수분 카드를 탭하면 기록 화면으로 이동합니다. 각 항목을 추가하고 저장하세요.'**
+  /// **'기록 탭의 사료 카드를 탭하면 기록 화면으로 이동합니다. 각 항목을 추가하고 저장하세요.'**
   String get faq_a5;
 
   /// No description provided for @faq_q6.
@@ -3127,7 +3139,7 @@ abstract class AppLocalizations {
   /// No description provided for @faq_a17.
   ///
   /// In ko, this message translates to:
-  /// **'홈 화면의 \'AI 건강체크\' 버튼을 탭한 후, 분석 유형(전체 외형/부위별/배변/먹이)을 선택하고 사진을 촬영하거나 앨범에서 선택하세요.'**
+  /// **'기록 탭의 \'AI 건강체크\' 버튼을 탭한 후, 분석 유형(전체 외형/부위별/배변/먹이)을 선택하고 사진을 촬영하거나 앨범에서 선택하세요.'**
   String get faq_a17;
 
   /// No description provided for @faq_q18.
@@ -3163,7 +3175,7 @@ abstract class AppLocalizations {
   /// No description provided for @faq_a20.
   ///
   /// In ko, this message translates to:
-  /// **'홈 화면에서 AI 백과사전 배너를 탭하면 반려조 관련 질문을 할 수 있는 채팅 화면으로 이동합니다.'**
+  /// **'앵박사 탭에서 반려조 관련 질문을 할 수 있습니다. 앱을 열면 가장 먼저 보이는 화면이에요.'**
   String get faq_a20;
 
   /// No description provided for @faq_q21.
@@ -4228,11 +4240,11 @@ abstract class AppLocalizations {
   /// **'제목'**
   String get schedule_titleHint;
 
-  /// No description provided for @bottomNav_home.
+  /// No description provided for @bottomNav_angbaksa.
   ///
   /// In ko, this message translates to:
-  /// **'홈'**
-  String get bottomNav_home;
+  /// **'앵박사'**
+  String get bottomNav_angbaksa;
 
   /// No description provided for @bottomNav_records.
   ///
@@ -4240,11 +4252,11 @@ abstract class AppLocalizations {
   /// **'기록'**
   String get bottomNav_records;
 
-  /// No description provided for @bottomNav_chat.
+  /// No description provided for @bottomNav_profile.
   ///
   /// In ko, this message translates to:
-  /// **'AI 챗봇'**
-  String get bottomNav_chat;
+  /// **'프로필'**
+  String get bottomNav_profile;
 
   /// No description provided for @hc_analysisTimeout.
   ///

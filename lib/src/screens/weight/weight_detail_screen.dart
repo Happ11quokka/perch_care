@@ -6,14 +6,12 @@ import 'package:go_router/go_router.dart';
 import '../../theme/colors.dart';
 import '../../models/pet.dart';
 import '../../models/weight_record.dart';
-import '../../models/schedule_record.dart';
 import '../../models/daily_record.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/pet_providers.dart';
 import '../../view_models/weight/weight_detail_view_model.dart';
 import '../../view_models/weight/weight_detail_state.dart';
 import '../../router/route_names.dart';
-import '../../widgets/add_schedule_bottom_sheet.dart';
 import '../../widgets/add_daily_record_bottom_sheet.dart';
 import '../../widgets/app_snack_bar.dart';
 import '../../widgets/coach_mark_overlay.dart';
@@ -36,7 +34,6 @@ class _WeightDetailScreenState extends ConsumerState<WeightDetailScreen> {
   final _toggleKey = GlobalKey();
   final _chartKey = GlobalKey();
   final _calendarKey = GlobalKey();
-  final _scheduleListKey = GlobalKey();
   final _dailyRecordListKey = GlobalKey();
   final _addBtnKey = GlobalKey();
 
@@ -130,13 +127,7 @@ class _WeightDetailScreenState extends ConsumerState<WeightDetailScreen> {
         title: l10n.coach_recordCalendar_title,
         body: l10n.coach_recordCalendar_body,
       ),
-      // 4. 일정 목록
-      CoachMarkStep(
-        targetKey: _scheduleListKey,
-        title: l10n.coach_recordSchedule_title,
-        body: l10n.coach_recordSchedule_body,
-      ),
-      // 5. 일일 기록
+      // 4. 일일 기록
       CoachMarkStep(
         targetKey: _dailyRecordListKey,
         title: l10n.coach_recordDailyRecord_title,
@@ -165,7 +156,7 @@ class _WeightDetailScreenState extends ConsumerState<WeightDetailScreen> {
       context.pop();
       return;
     }
-    context.goNamed(RouteNames.home);
+    context.goNamed(RouteNames.records);
   }
 
   int get _totalRecordDays {
@@ -251,8 +242,6 @@ class _WeightDetailScreenState extends ConsumerState<WeightDetailScreen> {
                   _buildRecordSummary(),
                   const SizedBox(height: 16),
                   _buildCalendarCard(),
-                  const SizedBox(height: 16),
-                  Container(key: _scheduleListKey, child: _buildScheduleList()),
                   const SizedBox(height: 16),
                   Container(key: _dailyRecordListKey, child: _buildDailyRecordList()),
                   const SizedBox(height: 16),
@@ -1294,27 +1283,6 @@ class _WeightDetailScreenState extends ConsumerState<WeightDetailScreen> {
     );
   }
 
-  Future<void> _openScheduleBottomSheetFor(DateTime selectedDate) async {
-    _setFocusedDate(selectedDate);
-    final result = await showAddScheduleBottomSheet(
-      context: context,
-      initialDate: selectedDate,
-      petId: _vm?.activePetId,
-    );
-    if (result != null) {
-      try {
-        await ref
-            .read(weightDetailViewModelProvider.notifier)
-            .createSchedule(result, year: _selectedYear, month: _selectedMonth);
-      } catch (e) {
-        if (mounted) {
-          final l10n = AppLocalizations.of(context);
-          AppSnackBar.error(context, message: l10n.schedule_saveError);
-        }
-      }
-    }
-  }
-
   Future<void> _openDailyRecordBottomSheetFor(DateTime selectedDate) async {
     _setFocusedDate(selectedDate);
     final result = await showAddDailyRecordBottomSheet(
@@ -1339,98 +1307,6 @@ class _WeightDetailScreenState extends ConsumerState<WeightDetailScreen> {
         }
       }
     }
-  }
-
-  void _showAddRecordMenu() {
-    final l10n = AppLocalizations.of(context);
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  margin: const EdgeInsets.only(top: 12, bottom: 8),
-                  decoration: BoxDecoration(
-                    color: AppColors.beige,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              _buildMenuOption(
-                icon: Icons.event_outlined,
-                label: l10n.btn_addSchedule,
-                onTap: () {
-                  Navigator.pop(context);
-                  _openScheduleBottomSheetFor(_focusedDate);
-                },
-              ),
-              _buildMenuOption(
-                icon: Icons.edit_note_outlined,
-                label: l10n.btn_addDailyRecord,
-                onTap: () {
-                  Navigator.pop(context);
-                  _openDailyRecordBottomSheetFor(_focusedDate);
-                },
-              ),
-              SizedBox(height: MediaQuery.of(context).padding.bottom + 16),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildMenuOption({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return Semantics(
-      button: true,
-      label: label,
-      child: GestureDetector(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.brandPrimary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: AppColors.brandPrimary, size: 22),
-            ),
-            const SizedBox(width: 16),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: AppColors.nearBlack,
-                letterSpacing: -0.4,
-              ),
-            ),
-            const Spacer(),
-            const Icon(Icons.chevron_right, color: AppColors.mediumGray, size: 20),
-          ],
-        ),
-      ),
-    ),
-    );
   }
 
   Widget _buildDailyRecordList() {
@@ -1665,282 +1541,6 @@ class _WeightDetailScreenState extends ConsumerState<WeightDetailScreen> {
           ),
         ),
       ),
-      ),
-    );
-  }
-
-  Widget _buildScheduleList() {
-    final l10n = AppLocalizations.of(context);
-    // Filter schedules for the selected date
-    final daySchedules = (_vm?.scheduleRecords ?? const <ScheduleRecord>[])
-        .where((record) {
-      return record.startTime.year == _selectedYear &&
-          record.startTime.month == _selectedMonth &&
-          record.startTime.day == _selectedDay;
-    }).toList();
-
-    // Sort by start time
-    daySchedules.sort((a, b) => a.startTime.compareTo(b.startTime));
-
-    if (daySchedules.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.weightDetail_dateSchedule(_selectedMonth, _selectedDay),
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: AppColors.nearBlack,
-                letterSpacing: -0.4,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: AppColors.gray100,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Column(
-                children: [
-                  Icon(
-                    Icons.event_note_outlined,
-                    size: 48,
-                    color: AppColors.mediumGray.withValues(alpha: 0.5),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    l10n.weightDetail_noScheduleOnDate,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.mediumGray,
-                      letterSpacing: -0.35,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.weightDetail_addScheduleHint,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.mediumGray,
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.weightDetail_dateSchedule(_selectedMonth, _selectedDay),
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppColors.nearBlack,
-              letterSpacing: -0.4,
-            ),
-          ),
-          const SizedBox(height: 12),
-          _buildScheduleDateGroup(_focusedDate, daySchedules),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildScheduleDateGroup(
-    DateTime date,
-    List<ScheduleRecord> schedules,
-  ) {
-    final l10n = AppLocalizations.of(context);
-    final weekdays = [
-      l10n.datetime_weekday_mon,
-      l10n.datetime_weekday_tue,
-      l10n.datetime_weekday_wed,
-      l10n.datetime_weekday_thu,
-      l10n.datetime_weekday_fri,
-      l10n.datetime_weekday_sat,
-      l10n.datetime_weekday_sun,
-    ];
-    final weekday = weekdays[(date.weekday - 1) % 7];
-    final isToday =
-        date.year == DateTime.now().year &&
-        date.month == DateTime.now().month &&
-        date.day == DateTime.now().day;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Row(
-            children: [
-              Text(
-                l10n.schedule_dateDisplay(date.month, date.day, weekday),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: isToday ? AppColors.brandPrimary : AppColors.nearBlack,
-                  letterSpacing: -0.35,
-                ),
-              ),
-              if (isToday) ...[
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.brandPrimary,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    l10n.weightDetail_today,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.white,
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-        ...schedules.map((schedule) => _buildScheduleItem(schedule)),
-        const SizedBox(height: 16),
-      ],
-    );
-  }
-
-  Future<void> _deleteSchedule(ScheduleRecord schedule) async {
-    final l10n = AppLocalizations.of(context);
-    // 낙관적 제거 + 실패 시 롤백(loadForMonth)은 VM이 담당.
-    try {
-      await ref
-          .read(weightDetailViewModelProvider.notifier)
-          .deleteSchedule(schedule, year: _selectedYear, month: _selectedMonth);
-      if (mounted) {
-        AppSnackBar.success(context, message: l10n.schedule_deleted);
-      }
-    } catch (e) {
-      if (mounted) {
-        AppSnackBar.error(context, message: l10n.schedule_deleteError);
-      }
-    }
-  }
-
-  Widget _buildScheduleItem(ScheduleRecord schedule) {
-    final l10n = AppLocalizations.of(context);
-    return Dismissible(
-      key: Key(schedule.id),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
-        margin: const EdgeInsets.only(bottom: 8),
-        decoration: BoxDecoration(
-          color: AppColors.danger,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: const Icon(Icons.delete, color: AppColors.white),
-      ),
-      onDismissed: (_) => _deleteSchedule(schedule),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.gray250),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.black.withValues(alpha: 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 4,
-              height: 40,
-              decoration: BoxDecoration(
-                color: schedule.color,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    schedule.title,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.nearBlack,
-                      letterSpacing: -0.35,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    schedule.formatTimeRange(
-                      am: AppLocalizations.of(context).datetime_am,
-                      pm: AppLocalizations.of(context).datetime_pm,
-                    ),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.mediumGray,
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (schedule.reminderMinutes != null)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.gray100,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.notifications_outlined,
-                      size: 14,
-                      color: AppColors.mediumGray,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      l10n.schedule_reminderMinutes(schedule.reminderMinutes!),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.mediumGray,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
       ),
     );
   }
@@ -2349,9 +1949,9 @@ class _WeightDetailScreenState extends ConsumerState<WeightDetailScreen> {
         padding: const EdgeInsets.fromLTRB(32, 16, 32, 16),
         child: Semantics(
           button: true,
-          label: l10n.btn_addRecord,
+          label: l10n.btn_addDailyRecord,
           child: GestureDetector(
-          onTap: _showAddRecordMenu,
+          onTap: () => _openDailyRecordBottomSheetFor(_focusedDate),
           child: Container(
             height: 60,
             decoration: BoxDecoration(
@@ -2378,7 +1978,7 @@ class _WeightDetailScreenState extends ConsumerState<WeightDetailScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  l10n.btn_addRecord,
+                  l10n.btn_addDailyRecord,
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,

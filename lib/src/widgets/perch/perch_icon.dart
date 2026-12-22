@@ -10,7 +10,10 @@ enum PerchIconData {
 
   /// 새 칩의 "오늘 기록" 표시용 작은 체크.
   checkSmall('check_small', 12),
-  plus('plus', 16);
+  plus('plus', 16),
+  feather('feather', 24),
+  profile('profile', 24),
+  angbaksaFace('angbaksa_face', 16.2857);
 
   const PerchIconData(this._file, this._size);
 

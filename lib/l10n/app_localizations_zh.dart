@@ -270,6 +270,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get home_waterHint => '请输入饮水量';
 
   @override
+  String get home_recordsView => '历史记录';
+
+  @override
+  String get home_recordsViewHint => '查看日历和图表';
+
+  @override
   String get home_todayHealthSignal => '今日';
 
   @override
@@ -772,7 +778,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bhi_noDataTitle => '暂无健康数据';
 
   @override
-  String get bhi_noDataSubtitle => '请输入体重、食物和饮水数据';
+  String get bhi_noDataSubtitle => '请输入体重和食物数据';
 
   @override
   String get bhi_scoreComposition => '分数构成';
@@ -1200,10 +1206,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coach_waterCard_body => '在这里记录饮水量。\n水分摄入也是健康管理的重要因素。';
 
   @override
-  String get coach_recordsTab_title => '记录选项卡';
+  String get coach_recordsView_title => '历史记录';
 
   @override
-  String get coach_recordsTab_body => '在这里一目了然地查看\n体重变化和日程。';
+  String get coach_recordsView_body => '在这里一目了然地查看\n体重变化和每日记录。';
 
   @override
   String get coach_chatbotTab_title => '鹦鹉博士';
@@ -1245,7 +1251,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coach_recordAddBtn_title => '添加记录';
 
   @override
-  String get coach_recordAddBtn_body => '点击此按钮添加新的体重记录。';
+  String get coach_recordAddBtn_body => '点击此按钮添加每日记录。';
 
   @override
   String get coach_recordSchedule_title => '日程管理';
@@ -1559,13 +1565,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get faq_q4 => '如何记录体重？';
 
   @override
-  String get faq_a4 => '在底部导航栏的体重标签页中，选择日期并输入体重（克）。';
+  String get faq_a4 => '在记录标签页中点击体重卡片，选择日期并输入体重（克）。';
 
   @override
-  String get faq_q5 => '如何记录饮食和饮水？';
+  String get faq_q5 => '如何记录饮食？';
 
   @override
-  String get faq_a5 => '点击主页上的饮食或饮水卡片，进入记录页面后添加并保存。';
+  String get faq_a5 => '点击记录标签页中的饮食卡片，进入记录页面后添加并保存。';
 
   @override
   String get faq_q6 => '什么是 BHI（健康指数）？';
@@ -1619,7 +1625,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get faq_q17 => '如何使用 AI 视觉健康检查？';
 
   @override
-  String get faq_a17 => '点击主页的“AI 健康检查”按钮，选择分析类型（全身外观/部位/粪便/食物），然后拍照或从相册选择。';
+  String get faq_a17 => '点击记录标签页的“AI 健康检查”按钮，选择分析类型（全身外观/部位/粪便/食物），然后拍照或从相册选择。';
 
   @override
   String get faq_q18 => '可以分析哪些部位？';
@@ -1637,7 +1643,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get faq_q20 => '如何使用 AI 百科（聊天机器人）？';
 
   @override
-  String get faq_a20 => '点击主页的 AI 百科横幅，进入聊天页面，可以询问有关鸟类的问题。';
+  String get faq_a20 => '在鹦鹉博士标签页中即可提问有关鸟类的问题。打开应用后首先看到的就是该页面。';
 
   @override
   String get faq_q21 => '聊天记录会保存吗？';
@@ -2183,13 +2189,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get schedule_titleHint => '标题';
 
   @override
-  String get bottomNav_home => '首页';
+  String get bottomNav_angbaksa => '鹦鹉博士';
 
   @override
   String get bottomNav_records => '记录';
 
   @override
-  String get bottomNav_chat => 'AI 聊天';
+  String get bottomNav_profile => '我的';
 
   @override
   String get hc_analysisTimeout => '分析耗时过长。请检查网络后重试。';

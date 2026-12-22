@@ -54,11 +54,11 @@ final _bhi = BhiResult(
 
 /// HomeScreen 단독 호스팅용 최소 라우터 (코치마크 경로 판별에 GoRouterState 필요).
 GoRouter _router() => GoRouter(
-      initialLocation: RoutePaths.home,
+      initialLocation: RoutePaths.records,
       routes: [
         GoRoute(
-          path: RoutePaths.home,
-          name: RouteNames.home,
+          path: RoutePaths.records,
+          name: RouteNames.records,
           builder: (_, __) => const HomeScreen(),
         ),
         GoRoute(

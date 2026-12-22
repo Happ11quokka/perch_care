@@ -1,4 +1,6 @@
-/// 앱의 라우트 이름 상수
+/// 앱의 라우트 이름 상수.
+///
+/// 새 화면의 이름과 경로는 여기 대신 `routes/`의 분야별 파일에 둔다.
 class RouteNames {
   RouteNames._();
 
@@ -6,7 +8,11 @@ class RouteNames {
   static const String onboarding = 'onboarding';
   static const String login = 'login';
   static const String signup = 'signup';
-  static const String home = 'home';
+  // 탭 첫 화면
+  static const String angbaksa = 'angbaksa';
+  static const String records = 'records';
+  static const String profile = 'profile';
+  // 탭 안의 화면
   static const String weightDetail = 'weight-detail';
   static const String weightRecord = 'weight-record';
   static const String weightAddToday = 'weight-add-today';
@@ -14,12 +20,9 @@ class RouteNames {
   static const String petAdd = 'pet-add';
   static const String petProfileDetail = 'pet-profile-detail';
   static const String notification = 'notification';
-  static const String profile = 'profile';
-  static const String aiEncyclopedia = 'ai-encyclopedia';
   static const String wciIndex = 'wci-index';
   static const String bhiDetail = 'bhi-detail';
   static const String foodRecord = 'food-record';
-  static const String waterRecord = 'water-record';
   static const String emailLogin = 'email-login';
   static const String forgotPasswordMethod = 'forgot-password-method';
   static const String forgotPasswordCode = 'forgot-password-code';

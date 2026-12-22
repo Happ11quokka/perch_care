@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
 import '../../router/navigation_extensions.dart';
+import '../../router/app_tab.dart';
 import '../../router/route_names.dart';
 import '../../router/route_paths.dart';
 import '../../repositories/auth_repository.dart';
@@ -92,7 +93,7 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginScreen> {
       case PostLoginDestination.onboarding:
         context.goNamed(RouteNames.profileSetup);
       case PostLoginDestination.home:
-        context.goNamed(RouteNames.home);
+        context.go(AppTab.start.path);
     }
   }
 
