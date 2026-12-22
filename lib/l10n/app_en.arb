@@ -911,6 +911,7 @@
   "shelter_virtualBattery": "Change the battery and send status",
   "shelter_virtualSent": "Status sent",
   "shelter_virtualNotSent": "Couldn't send the status",
+  "hospital_find": "Find a bird clinic",
   "hospital_title": "Bird clinics",
   "hospital_nearMe": "Near me",
   "hospital_regionAll": "All regions",

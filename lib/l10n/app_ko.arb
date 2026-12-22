@@ -1014,6 +1014,7 @@
   "shelter_virtualBattery": "배터리 바꾸고 상태 보내기",
   "shelter_virtualSent": "상태를 보냈어요",
   "shelter_virtualNotSent": "상태를 보내지 못했어요",
+  "hospital_find": "조류 병원 찾기",
   "hospital_title": "조류 진료 병원",
   "hospital_nearMe": "내 주변",
   "hospital_regionAll": "전국",

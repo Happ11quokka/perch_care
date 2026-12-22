@@ -4918,6 +4918,12 @@ abstract class AppLocalizations {
   /// **'상태를 보내지 못했어요'**
   String get shelter_virtualNotSent;
 
+  /// No description provided for @hospital_find.
+  ///
+  /// In ko, this message translates to:
+  /// **'조류 병원 찾기'**
+  String get hospital_find;
+
   /// No description provided for @hospital_title.
   ///
   /// In ko, this message translates to:

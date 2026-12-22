@@ -24,6 +24,7 @@ import 'package:perch_care/src/repositories/streak_repository.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/route_paths.dart';
 import 'package:perch_care/src/router/routes/friend_routes.dart';
+import 'package:perch_care/src/router/routes/hospital_routes.dart';
 import 'package:perch_care/src/router/routes/settings_routes.dart';
 import 'package:perch_care/src/screens/profile/profile_screen.dart';
 import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
@@ -146,6 +147,11 @@ void main() {
         GoRoute(
           path: RoutePaths.login,
           builder: (_, _) => const Scaffold(body: Text('로그인 화면')),
+        ),
+        GoRoute(
+          path: hospitalSearchPath,
+          name: hospitalSearchRouteName,
+          builder: (_, state) => Text('${state.uri}'),
         ),
         GoRoute(
           path: RoutePaths.profile,
@@ -490,6 +496,12 @@ void main() {
       expect(find.text('이메일 · Google'), findsOneWidget);
       await tap(tester, '이용약관');
       expect(find.textContaining('제1조'), findsWidgets);
+    });
+
+    testWidgets('급하지 않을 때도 병원 찾기를 연다', (tester) async {
+      await open(tester, '/settings');
+      await tap(tester, '조류 병원 찾기');
+      expect(find.text(hospitalSearchPath), findsOneWidget);
     });
 
     testWidgets('질문을 누르면 답이 펼쳐지고 다시 누르면 접힌다', (tester) async {

@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../models/pet.dart';
 import '../../models/visit_summary.dart';
+import '../../router/hospital_navigation.dart';
 import '../../router/navigation_extensions.dart';
 import '../../router/route_paths.dart';
 import '../../theme/colors.dart';
@@ -20,6 +21,7 @@ import '../../widgets/app_loading.dart';
 import '../../widgets/perch/perch.dart';
 import '../../widgets/record_chart.dart';
 import '../export/record_export_sheet.dart';
+import '../hospital/hospital_parts.dart';
 
 /// 병원 방문 요약 (Figma R5). 오늘 기록이 없어도 열린다. `openVisitSummary`로 연다.
 class VisitSummaryScreen extends ConsumerStatefulWidget {
@@ -325,6 +327,11 @@ class _Summary extends StatelessWidget {
                 ],
               ),
           ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        HospitalLinkRow(
+          label: l10n.hospital_find,
+          onTap: () => openHospitalSearch(context),
         ),
       ],
     );

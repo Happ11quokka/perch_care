@@ -921,6 +921,7 @@
   "shelter_virtualBattery": "更改电量并发送状态",
   "shelter_virtualSent": "已发送状态",
   "shelter_virtualNotSent": "未能发送状态",
+  "hospital_find": "查找鸟类医院",
   "hospital_title": "鸟类诊疗医院",
   "hospital_nearMe": "我附近",
   "hospital_regionAll": "全国",

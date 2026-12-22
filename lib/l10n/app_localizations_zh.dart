@@ -2783,6 +2783,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shelter_virtualNotSent => '未能发送状态';
 
   @override
+  String get hospital_find => '查找鸟类医院';
+
+  @override
   String get hospital_title => '鸟类诊疗医院';
 
   @override

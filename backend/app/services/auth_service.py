@@ -358,7 +358,9 @@ async def request_password_reset(db: AsyncSession, email: str, language: str) ->
     try:
         send_reset_code_email(user.email, code, language)
     except Exception as e:
-        print(f"[ERROR] Failed to send email to {email}: {e}")
+        logger.error("Failed to send reset code: %s", type(e).__name__)
+        # 가입 여부는 /auth/email-status가 이미 알려 주는 만큼만 드러난다.
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Failed to send email")
 
     return {"message": "If that email exists, a reset code has been sent."}
 

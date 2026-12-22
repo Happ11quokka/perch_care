@@ -3036,6 +3036,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shelter_virtualNotSent => 'Couldn\'t send the status';
 
   @override
+  String get hospital_find => 'Find a bird clinic';
+
+  @override
   String get hospital_title => 'Bird clinics';
 
   @override

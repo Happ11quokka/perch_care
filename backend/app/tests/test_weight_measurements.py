@@ -11,6 +11,7 @@ import pytest
 from app.database import async_session_factory
 from app.services import weight_service
 from app.tests.conftest import BACKEND
+from scripts import align_weights
 
 DAY = "2026-12-09"
 
@@ -271,6 +272,49 @@ def test_existing_records_move_without_invented_times(weights, pet, sql):
     weights.add(91.0, "07:00:00")
     assert weights.daily() == 91.0
     assert len(weights.all(start=DAY)) == 2
+
+
+def test_changes_by_the_old_server_reach_the_measurements(weights, pet, sql):
+    """이전 서버는 weight_records만 바꾼다. 다시 새 서버로 넘어온 뒤 스크립트로 맞춘다."""
+    for day in ("2026-12-01", "2026-12-02", "2026-12-04"):
+        weights.old_save(90.0, day=day)
+    weights.old_save(80.0, 7, 0, day="2026-12-03")
+    weights.old_save(90.0, 20, 0, day="2026-12-03")
+    add_shelter(sql, pet, 91.0, "06:00:00")
+    asyncio.run(_refresh(pet, DAY))
+    assert asyncio.run(align_weights.run()) == 0
+
+    def old_server(day, weight):
+        sql("""INSERT INTO weight_records (id, pet_id, recorded_date, weight, created_at, updated_at)
+               VALUES (gen_random_uuid(), CAST(:pet AS uuid), CAST(:day AS text)::date, :weight, now(), now())
+               ON CONFLICT ON CONSTRAINT uq_weight_pet_date DO UPDATE SET weight = :weight, memo = NULL""",
+            pet=pet["id"], day=day, weight=weight)
+
+    old_server("2026-12-01", 95.0)
+    sql("DELETE FROM weight_records WHERE recorded_date = '2026-12-02'")
+    old_server("2026-12-03", 85.0)
+    old_server("2026-12-04", 0)     # 잰 체중이 아니다
+    old_server(DAY, 88.0)
+
+    before = weights.all()
+    assert asyncio.run(align_weights.run()) == 5
+    assert weights.all() == before  # 보여 주기만 한다
+
+    assert asyncio.run(align_weights.run(apply=True)) == 5
+    assert weights.all() == [
+        ("2026-12-01", None, 95.0),
+        ("2026-12-03", "07:00:00", 80.0), ("2026-12-03", "20:00:00", 85.0),
+        ("2026-12-04", None, 90.0),
+        (DAY, None, 88.0), (DAY, "06:00:00", 91.0),
+    ]
+    assert [weights.daily(d) for d in ("2026-12-01", "2026-12-02", "2026-12-04", DAY)] == [95.0, None, 90.0, 88.0]
+    assert asyncio.run(align_weights.run(apply=True)) == 0
+
+
+async def _refresh(pet, day):
+    async with async_session_factory() as db:
+        await weight_service.refresh_daily(db, UUID(pet["id"]), date.fromisoformat(day))
+        await db.commit()
 
 
 # ── 수정과 삭제 ───────────────────────────────────────────────────────

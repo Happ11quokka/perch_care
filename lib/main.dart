@@ -10,6 +10,7 @@ import 'l10n/app_localizations.dart';
 import 'src/router/app_router.dart';
 import 'src/router/notification_navigation.dart';
 import 'src/router/session_watcher.dart';
+import 'src/widgets/reduced_motion.dart';
 import 'src/theme/app_theme.dart';
 import 'src/providers/locale_provider.dart';
 import 'src/services/api/api_client.dart';
@@ -77,8 +78,9 @@ class MyApp extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.light,
       routerConfig: AppRouter.router,
-      builder: (context, child) =>
-          SessionWatcher(router: AppRouter.router, child: child!),
+      builder: (context, child) => ReducedMotion(
+        child: SessionWatcher(router: AppRouter.router, child: child!),
+      ),
       // Localization
       localizationsDelegates: const [
         AppLocalizations.delegate,

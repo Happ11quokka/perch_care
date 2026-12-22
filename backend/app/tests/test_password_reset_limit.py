@@ -6,6 +6,7 @@ import pytest
 from sqlalchemy import text
 
 from app.database import async_session_factory
+from app.utils import email
 
 EMAIL = "me@example.com"
 VERIFY, UPDATE = "/auth/verify-reset-code", "/auth/update-password"
@@ -37,6 +38,16 @@ def wrong(code):
 
 def stored(sql):
     return sql("SELECT attempts FROM password_reset_codes")
+
+
+def test_a_mail_that_was_not_sent_is_not_called_sent(new_user, sql, monkeypatch):
+    def down(*_):
+        raise OSError("smtp down")
+
+    owner = new_user(EMAIL)
+    monkeypatch.setattr(email, "send_reset_code_email", down)
+    assert owner.post("/auth/reset-password", json={"email": EMAIL}).status_code == 503
+    assert stored(sql) == []
 
 
 @pytest.mark.parametrize("guess", [VERIFY, UPDATE])

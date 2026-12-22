@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta, timezone
 from uuid import UUID
 
 import pytest
+from sqlalchemy import text
 
 from app.database import async_session_factory
 from app.jobs import weekly_insights
@@ -356,3 +357,22 @@ def test_weekly_summary_respects_its_setting_and_comes_once(user, new_user, new_
     assert push["body"] == "콩이의 한 주 기록을 확인해 보세요"
     assert push["data"]["pet_id"] == birds["on"]
     assert [n["type"] for n in inbox(user)] == ["insight"] and inbox(off) == []
+
+
+def test_one_failure_does_not_stop_the_weekly_summary_of_others(new_user, new_pet, sql, fakes, monkeypatch):
+    first, second = new_user(), new_user()
+    birds = [new_pet(first, name="콩이")["id"], new_pet(first, name="보리")["id"], new_pet(second, name="두부")["id"]]
+    add_device(first, "first")
+    add_device(second, "second")
+    fakes.ai_reply = '{"summary": "요약", "recommendations": []}'
+    generate = weekly_insights.generate_weekly_insight
+
+    async def save(db, pet_id, *args):
+        if str(pet_id) == birds[0]:
+            await db.execute(text("SELECT 1 / 0"))  # 저장하는 중에 DB가 거절한다
+        return await generate(db, pet_id, *args)
+
+    monkeypatch.setattr(weekly_insights, "generate_weekly_insight", save)
+    asyncio.run(weekly_insights.run())
+    assert {str(row["pet_id"]) for row in sql("SELECT pet_id FROM pet_insights")} == set(birds[1:])
+    assert {p["token"]: p["data"]["pet_id"] for p in fakes.pushes} == {"first": birds[1], "second": birds[2]}

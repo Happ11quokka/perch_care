@@ -2808,6 +2808,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shelter_virtualNotSent => '상태를 보내지 못했어요';
 
   @override
+  String get hospital_find => '조류 병원 찾기';
+
+  @override
   String get hospital_title => '조류 진료 병원';
 
   @override
