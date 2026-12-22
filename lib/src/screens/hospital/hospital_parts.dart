@@ -37,9 +37,32 @@ class HospitalRegionChips extends StatelessWidget {
     return Wrap(
       spacing: AppSpacing.sm,
       children: [
-        chip(null, state.directory.hospitals.length),
+        chip(null, state.countIn(null)),
         for (final (:region, :count) in state.regions) chip(region, count),
       ],
+    );
+  }
+}
+
+/// 목록을 언제 받았는지. 휴대폰에 있던 목록이면 그렇다고 밝힌다.
+class HospitalListAge extends StatelessWidget {
+  const HospitalListAge(this.state, {super.key});
+
+  final HospitalSearchState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context).hospitalListAge(state);
+    if (text == null) return const SizedBox.shrink();
+    final outdated = state.freshness == HospitalListFreshness.outdated;
+    return Semantics(
+      liveRegion: outdated,
+      child: Text(
+        text,
+        style: PerchText.caption.copyWith(
+          color: outdated ? AppColors.textPrimary : AppColors.textSecondary,
+        ),
+      ),
     );
   }
 }
@@ -141,6 +164,36 @@ class HospitalMessage extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// 다른 화면이나 시트를 여는 한 줄.
+class HospitalLinkRow extends StatelessWidget {
+  const HospitalLinkRow({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return PerchCard(
+      padding: const EdgeInsets.all(18),
+      onTap: onTap,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: PerchText.label.copyWith(color: AppColors.textPrimary),
+            ),
+          ),
+          const PerchIcon(
+            PerchIconData.chevronRight,
+            color: AppColors.textSecondary,
+          ),
+        ],
       ),
     );
   }

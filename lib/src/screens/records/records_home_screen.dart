@@ -106,6 +106,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
     await Future<void>.value();
     if (mounted) {
       ref.invalidate(monthRecordsProvider);
+      ref.invalidate(foodTotalsProvider);
       ref.invalidate(sheltersViewModelProvider);
       ref.invalidate(shelterQuestionsProvider);
     }

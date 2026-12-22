@@ -350,12 +350,16 @@ class PhotoStepPage extends StatelessWidget {
     required this.onClose,
     required this.children,
     required this.actions,
+    this.trailing,
   });
 
   final String title;
   final VoidCallback onClose;
   final List<Widget> children;
   final List<Widget> actions;
+
+  /// 제목 오른쪽의 버튼.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -364,7 +368,7 @@ class PhotoStepPage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            _Header(title: title, onClose: onClose),
+            _Header(title: title, onClose: onClose, trailing: trailing),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(AppSpacing.lg),
@@ -403,11 +407,13 @@ class _Header extends StatelessWidget {
     required this.title,
     required this.onClose,
     this.color = AppColors.textPrimary,
+    this.trailing,
   });
 
   final String title;
   final VoidCallback onClose;
   final Color color;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -432,7 +438,8 @@ class _Header extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 44 + AppSpacing.lg),
+          trailing ?? const SizedBox(width: 44),
+          const SizedBox(width: AppSpacing.lg),
         ],
       ),
     );

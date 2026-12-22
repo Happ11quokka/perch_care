@@ -13,6 +13,7 @@ import '../../widgets/perch/perch.dart';
 import '../../widgets/photo_check_result_body.dart';
 import '../../widgets/photo_steps.dart';
 import '../../widgets/pressable_scale.dart';
+import '../hospital/emergency_sheet.dart';
 
 /// 사진 확인 (Figma H7a~H7d). `openPhotoCheck`로 열고 [PhotoCheckReturn]을 돌려준다.
 class PhotoCheckScreen extends ConsumerWidget {
@@ -63,6 +64,7 @@ class PhotoCheckScreen extends ConsumerWidget {
       PhotoCheckDone(:final photo, :final record) => PhotoStepPage(
           title: l10n.photo_resultTitle,
           onClose: close,
+          trailing: const EmergencyButton(),
           actions: [
             PerchButton(
               label: l10n.photo_askMore,
@@ -103,6 +105,7 @@ class PhotoCheckScreen extends ConsumerWidget {
       PhotoCheckRetake(:final photo, :final reason) => PhotoStepPage(
           title: l10n.photo_resultTitle,
           onClose: close,
+          trailing: const EmergencyButton(),
           actions: [
             PerchButton(label: l10n.photo_retake, onPressed: vm.retake),
             PerchButton.secondary(
@@ -145,6 +148,7 @@ class PhotoCheckScreen extends ConsumerWidget {
       PhotoCheckLimit(:final limit) => PhotoStepPage(
           title: l10n.photo_title,
           onClose: close,
+          trailing: const EmergencyButton(),
           actions: [
             PerchButton(
               label: l10n.photo_askInText,
@@ -164,6 +168,7 @@ class PhotoCheckScreen extends ConsumerWidget {
       PhotoCheckFailed(:final photo, :final error) => PhotoStepPage(
           title: l10n.photo_title,
           onClose: close,
+          trailing: const EmergencyButton(),
           actions: [
             // 사진이 문제면 같은 사진을 다시 보내도 같다.
             if (error.canResend) ...[

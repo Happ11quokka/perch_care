@@ -16,22 +16,30 @@ import 'hospital_text.dart';
 
 /// 목록의 병원 하나 (Figma "HospitalCard"). 누르면 상세를 연다.
 class HospitalCard extends ConsumerWidget {
-  const HospitalCard(this.hospital, {super.key, this.distance});
+  const HospitalCard(
+    this.hospital, {
+    super.key,
+    this.distance,
+    this.emergency = false,
+  });
 
   final Hospital hospital;
 
   /// 내 위치를 모르면 null.
   final String? distance;
 
+  /// 급해서 찾는 중이다. 병원이 문을 연 것만으로 "진료 중"이라고 하지 않는다.
+  final bool emergency;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final now = ref.watch(clockProvider)();
-    final status = hospital.status.at(now);
+    final status = hospital.birdStatusAt(now);
     // 쉬는 중이어도 전화와 길찾기는 쓸 수 있어 글씨는 흐리게 하지 않는다.
     final closed = status.state == HospitalOpenState.closed;
     final quiet = PerchText.bodyS.copyWith(color: AppColors.textSecondary);
-    final night = l10n.hospitalNightCare(hospital);
+    final night = l10n.hospitalNightCare(hospital, now);
 
     return Semantics(
       container: true,
@@ -73,12 +81,16 @@ class HospitalCard extends ConsumerWidget {
                 ],
               ),
               Text(
-                l10n.hospitalStatus(status, now),
+                emergency
+                    ? l10n.hospitalEmergencyStatus(status, now)
+                    : l10n.hospitalStatus(status, now),
                 style: status.state == HospitalOpenState.open
                     ? quiet.copyWith(color: AppColors.textPrimary)
                     : quiet,
               ),
               if (!hospital.confirmed) Text(l10n.hospital_pending, style: quiet),
+              if (l10n.hospitalOutdated(hospital, now) case final outdated?)
+                Text(outdated, style: quiet),
               if (night != null) Text(night, style: quiet),
               if (hospital.phone == null)
                 Text(l10n.hospital_noPhone, style: quiet)

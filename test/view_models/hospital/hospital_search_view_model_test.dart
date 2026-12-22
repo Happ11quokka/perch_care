@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:perch_care/src/models/hospital.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
@@ -15,6 +16,8 @@ import 'package:perch_care/src/view_models/hospital/hospital_search_view_model.d
 
 class _MockHospitals extends Mock implements HospitalRepository {}
 
+class _MockApi extends Mock implements ApiClient {}
+
 class _MockLocation extends Mock implements LocationRepository {}
 
 const _cityHall = DevicePosition(GeoPoint(37.5665, 126.9780));
@@ -25,6 +28,12 @@ Map<String, dynamic> _json(
   String? region = 'seoul',
   (double, double)? at,
   Map<String, dynamic> status = const {'state': 'unknown'},
+  String? phone,
+  Map<String, dynamic> night = const {
+    'night_bird_care': 'unknown',
+    'verification_status': 'pending',
+  },
+  bool open24h = false,
 }) =>
     {
       'id': name,
@@ -34,8 +43,9 @@ Map<String, dynamic> _json(
       'address_complete': false,
       'latitude': at?.$1,
       'longitude': at?.$2,
-      'night_bird_care': 'unknown',
-      'verification_status': 'pending',
+      'phone': phone,
+      'open_24h': open24h,
+      ...night,
       'status': status,
     };
 
@@ -72,6 +82,7 @@ void main() {
     hospitals = _MockHospitals();
     location = _MockLocation();
     when(() => hospitals.fetchAll()).thenAnswer((_) async => directory(_list));
+    when(() => hospitals.lastKnown()).thenAnswer((_) async => null);
     when(() => location.isAllowed()).thenAnswer((_) async => false);
     when(() => location.current()).thenAnswer((_) async => _cityHall);
     container = ProviderContainer(overrides: [
@@ -245,6 +256,181 @@ void main() {
         HospitalOpenState.closed,
       );
       expect(status.at(midnight).state, HospitalOpenState.unknown);
+    });
+  });
+
+  group('응급', () {
+    Map<String, dynamic> confirmed(String until) => {
+          'night_bird_care': 'yes',
+          'night_bird_care_verified_on': '2026-07-08',
+          'night_bird_care_valid_until': until,
+          'verification_status': 'confirmed',
+          'verified_on': '2026-07-08',
+          'verified_until': until,
+        };
+    List<String> callFirst() =>
+        [for (final r in state().callFirst.results) r.hospital.name];
+
+    Future<void> openWith(List<Map<String, dynamic>> list) async {
+      when(() => hospitals.fetchAll()).thenAnswer((_) async => directory(list));
+      await open();
+      viewModel().showEmergencyOnly(true);
+    }
+
+    test('확인된 곳이 없으면 비어 있고, 24시 병원도 전화해 볼 곳으로만 나온다', () async {
+      await openWith([
+        _json('24시 병원', phone: '02-1', open24h: true),
+        _json('번호 모름', open24h: true),
+        _json('부산', region: 'busan', phone: '051-1'),
+      ]);
+      expect(names(), isEmpty);
+      expect(state().confirmedTotal, 0);
+      expect(callFirst(), ['24시 병원', '부산']);
+      expect(state().callFirst.elsewhere, isFalse);
+
+      viewModel().showEmergencyOnly(false);
+      expect(names(), hasLength(3));
+    });
+
+    test('확인된 곳만 나오고, 확인되지 않은 곳으로 채우지 않는다', () async {
+      await openWith([
+        _json('확인', phone: '02-1', night: confirmed('2027-01-04')),
+        _json('24시 병원', phone: '02-2', open24h: true),
+        _json('부산', region: 'busan', phone: '051-1'),
+      ]);
+      expect(names(), ['확인']);
+      expect(callFirst(), isNot(contains('확인')));
+
+      viewModel().selectRegion(HospitalRegion.busan);
+      expect(names(), isEmpty);
+      expect(state().confirmedTotal, 1);
+      expect(callFirst(), ['부산']);
+    });
+
+    testWidgets('화면을 켜 둔 채 자정이 지나 확인이 오래되면 받지 못해도 빠진다', (tester) async {
+      when(() => hospitals.fetchAll()).thenAnswer((_) async => directory([
+            _json('확인', phone: '02-1', night: confirmed('2027-01-04')),
+          ]));
+      container.listen(hospitalSearchViewModelProvider, (_, _) {});
+      viewModel().showEmergencyOnly(true); // 목록이 오기 전에도 켤 수 있다
+      await tester.pump();
+      expect(names(), ['확인']);
+
+      when(() => hospitals.fetchAll()).thenThrow(Exception('offline'));
+      now = DateTime.utc(2027, 1, 4, 15, 0, 5); // 한국 1월 5일 0시 5초
+      await tester.pump(const Duration(hours: 14, seconds: 5));
+      expect(names(), isEmpty);
+      expect(state().confirmedTotal, 0);
+      expect(callFirst(), ['확인']);
+      expect(state().freshness, HospitalListFreshness.outdated);
+      container.dispose();
+    });
+
+    test('지역에 전화할 곳이 없으면 가까운 다른 지역부터 보여 준다', () async {
+      await openWith([
+        _json('서울', at: (37.55, 126.95), phone: '02-1'),
+        _json('울산 번호 모름', region: 'ulsan'),
+        _json('부산 좌표 모름', region: 'busan', phone: '051-1'),
+      ]);
+      viewModel().selectRegion(HospitalRegion.ulsan);
+      expect(state().callFirst.elsewhere, isTrue);
+      expect(callFirst(), ['부산 좌표 모름', '서울']);
+    });
+
+    test('위치를 찾는 동안에도 전화할 곳을 보고 지역을 고를 수 있다', () async {
+      when(() => location.isAllowed()).thenAnswer((_) async => true);
+      when(() => location.current())
+          .thenAnswer((_) => Completer<DevicePosition>().future);
+      await openWith([
+        _json('서울', phone: '02-1'),
+        _json('부산', region: 'busan', phone: '051-1'),
+      ]);
+      expect(state().locating, isTrue);
+      expect(callFirst(), ['서울', '부산']);
+      viewModel().selectRegion(HospitalRegion.busan);
+      expect(callFirst(), ['부산']);
+    });
+
+    test('병원 확인이 오래되면 한국 자정부터 확인된 시간으로 보여 주지 않는다', () {
+      final [old, pending] = directory([
+        _json('가', night: {...confirmed('2027-01-04'), 'night_bird_care': 'no'},
+            status: {
+              'state': 'open',
+              'basis': 'bird',
+              'next_change_at': '2027-01-06T18:00:00+09:00',
+            }),
+        _json('나'),
+      ]).hospitals;
+      final midnight = DateTime.utc(2027, 1, 4, 15);
+      final before = midnight.subtract(const Duration(seconds: 1));
+      expect(old.confirmationOutdatedAt(before), isFalse);
+      expect(old.birdStatusAt(before).state, HospitalOpenState.open);
+      expect(old.confirmationOutdatedAt(midnight), isTrue);
+      expect(old.birdStatusAt(midnight).state, HospitalOpenState.unknown);
+      // 확인한 적이 없는 병원은 오래된 것이 아니라 '확인 예정'이다.
+      expect(pending.confirmationOutdatedAt(midnight), isFalse);
+    });
+
+    test('밤에 새를 본다고 확인한 병원은 병원 전체 시간으로 진료 중이라고 하지 않는다', () {
+      HospitalOpenState shown(String basis, String until) => directory([
+            _json('가', night: confirmed(until), status: {
+              'state': 'open',
+              'basis': basis,
+              'next_change_at': '2027-01-04T18:00:00+09:00',
+            }),
+          ]).hospitals.single.birdStatusAt(now).state;
+      expect(shown('hospital', '2027-01-04'), HospitalOpenState.unknown);
+      expect(shown('bird', '2027-01-04'), HospitalOpenState.open);
+    });
+  });
+
+  group('인터넷이 없을 때', () {
+    late _MockApi api;
+
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+      api = _MockApi();
+      final repository = HospitalRepositoryImpl(api: api);
+      container = ProviderContainer(overrides: [
+        hospitalRepositoryProvider.overrideWithValue(repository),
+        locationRepositoryProvider.overrideWithValue(location),
+      ]);
+      addTearDown(container.dispose);
+    });
+
+    test('미리 받아 둔 목록을 기다리지 않고 보여 주고, 전에 받은 것이라고 밝힌다', () async {
+      when(() => api.get('/hospitals/')).thenAnswer(
+        (_) async => {'hospitals': _list, 'attributions': const []},
+      );
+      final repository = container.read(hospitalRepositoryProvider);
+      await repository.prepareForOffline();
+      await repository.prepareForOffline(); // 하루 안에는 다시 받지 않는다
+      verify(() => api.get('/hospitals/')).called(1);
+
+      final slow = Completer<Object>();
+      when(() => api.get('/hospitals/')).thenAnswer((_) => slow.future);
+      await open();
+      expect(names(), hasLength(_list.length));
+      expect(state().freshness, HospitalListFreshness.refreshing);
+
+      slow.completeError(Exception('offline'));
+      await pumpEventQueue();
+      expect(names(), hasLength(_list.length));
+      expect(state().freshness, HospitalListFreshness.outdated);
+
+      when(() => api.get('/hospitals/')).thenAnswer(
+        (_) async => {'hospitals': [_list.first], 'attributions': const []},
+      );
+      expect(await viewModel().refresh(), isTrue);
+      expect(names(), hasLength(1));
+      expect(state().freshness, HospitalListFreshness.current);
+    });
+
+    test('받아 둔 목록이 없으면 불러오지 못했다고 알린다', () async {
+      when(() => api.get('/hospitals/')).thenThrow(Exception('offline'));
+      container.listen(hospitalSearchViewModelProvider, (_, _) {});
+      await pumpEventQueue();
+      expect(container.read(hospitalSearchViewModelProvider).hasError, isTrue);
     });
   });
 

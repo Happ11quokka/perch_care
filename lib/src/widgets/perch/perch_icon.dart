@@ -44,6 +44,10 @@ enum PerchIconData {
   greeting('greeting', 15),
   phone('phone', 16),
   directions('directions', 16),
+
+  /// "위급해요" 버튼의 느낌표.
+  emergency('emergency', 14),
+  map('map', 24),
   angbaksaFace('angbaksa_face', 16.2857);
 
   const PerchIconData(this._file, this._size);

@@ -25,6 +25,12 @@ abstract class CalendarRepository {
     required String petId,
     required DateTime month,
   });
+
+  /// 처음부터 지금까지 사료 기록이 있는 날과 그날 먹은 양(g). 먹은 양을 모르는 날은
+  /// null이다. 아직 못 보낸 변경도 들어간다.
+  ///
+  /// 받지 못하면 앞서 받은 것을 주고, 그것도 없으면 예외가 난다.
+  Future<Map<DateTime, double?>> fetchFoodTotals({required String petId});
 }
 
 class CalendarRepositoryImpl implements CalendarRepository {
@@ -116,6 +122,48 @@ class CalendarRepositoryImpl implements CalendarRepository {
     );
     if (_latest[(petId, start)] == request) _cache.put(petId, start, records);
     return _days(records);
+  }
+
+  @override
+  Future<Map<DateTime, double?>> fetchFoodTotals({
+    required String petId,
+  }) async {
+    Set<DateTime> unsentMonths() => {
+          for (final type in const [SyncService.mealType, 'food'])
+            for (final item in _sync.getPendingItems(type, petId))
+              if (DateTime.tryParse(item.date) case final day?)
+                DateTime(day.year, day.month),
+        };
+
+    // 서버 합계에 없는 변경이 있는 달은 달력과 같은 기록으로 바꾼다. 받아 오는 동안
+    // 전송이 끝날 수 있어 앞뒤로 본다.
+    final changed = unsentMonths();
+    Map<DateTime, double?> totals;
+    try {
+      totals = await _meals.fetchDailyTotals(petId);
+      _cache.foodTotals[petId] = totals;
+    } on Object {
+      final last = _cache.foodTotals[petId];
+      if (last == null) rethrow;
+      totals = last;
+      // 그 뒤에 고쳐 이미 보낸 것은 큐에 없고 기억해 둔 달에만 있다.
+      changed.addAll(_cache.monthsOf(petId));
+    }
+    changed.addAll(unsentMonths());
+    if (changed.isEmpty) return totals;
+
+    final months = [
+      for (final month in changed)
+        cachedMonth(petId: petId, month: month) ??
+            await fetchMonth(petId: petId, month: month),
+    ];
+    return {
+      for (final MapEntry(key: day, value: grams) in totals.entries)
+        if (!changed.contains(DateTime(day.year, day.month))) day: grams,
+      for (final month in months)
+        for (final MapEntry(key: day, value: record) in month.entries)
+          if (record.meals.isNotEmpty) day: Meal.eaten(record.meals),
+    };
   }
 
   static Map<DateTime, DayRecord> _days(MonthRecords records) {

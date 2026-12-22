@@ -4805,9 +4805,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get hospital_nightConfirmed => '야간 조류 진료 확인됨';
-
-  @override
   String get hospital_nightUnknown => '야간 조류 진료는 확인 안 됨';
 
   @override
@@ -5470,4 +5467,259 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get deleteAccount_friendsTogether => '함께 연속 기록 포함';
+
+  @override
+  String get emergency_button => '위급해요';
+
+  @override
+  String get emergency_title => '위급한 증상인가요?';
+
+  @override
+  String get emergency_body => '새가 위급해 보이면 앵박사의 답을 기다리지 말고 바로 조류 병원에 전화해 주세요.';
+
+  @override
+  String get emergency_callBefore =>
+      '문을 연 병원이라도 새를 보지 않을 수 있어요. 가기 전에 전화해서 지금 새를 볼 수 있는지 꼭 물어보세요.';
+
+  @override
+  String get hospital_emergency => '응급 진료';
+
+  @override
+  String hospital_emergencyCount(int count) {
+    return '야간 조류 진료가 확인된 곳만 · $count곳';
+  }
+
+  @override
+  String get hospital_emergencyNoneTitle => '밤에 새를 진료한다고 확인된 병원이 아직 없어요';
+
+  @override
+  String get hospital_emergencyNoneHereTitle => '여기에는 밤에 새를 진료한다고 확인된 병원이 없어요';
+
+  @override
+  String get hospital_emergencyNoneBody =>
+      '아래 병원에 먼저 전화해서 지금 새를 볼 수 있는지 물어보세요. 이름에 \'24시\'가 있어도 밤에 새를 보는지는 확인되지 않았어요.';
+
+  @override
+  String get hospital_emergencyNoPhones =>
+      '전화번호를 아는 병원도 아직 없어요. 전체 목록에서 지도로 찾아 전화해 보세요.';
+
+  @override
+  String hospital_emergencySeeConfirmed(int count) {
+    return '확인된 $count곳 전국에서 보기';
+  }
+
+  @override
+  String hospital_callFirstTitle(int count) {
+    return '먼저 전화해 볼 병원 · $count곳';
+  }
+
+  @override
+  String get hospital_callFirstElsewhere =>
+      '찾는 곳에는 전화번호를 아는 병원이 없어요. 다른 지역의 병원을 가까운 순으로 보여 드려요.';
+
+  @override
+  String get hospital_showAll => '전체 병원 목록 보기';
+
+  @override
+  String get hospital_hospitalOpenOnly => '병원은 진료 시간이에요 · 새를 보는지는 전화로 확인';
+
+  @override
+  String hospital_nightConfirmedOn(String date) {
+    return '야간 조류 진료 확인됨 · $date';
+  }
+
+  @override
+  String hospital_nightOutdated(String date) {
+    return '야간 조류 진료는 $date에 확인해서 다시 확인이 필요해요';
+  }
+
+  @override
+  String hospital_listFrom(String time) {
+    return '$time에 받은 목록';
+  }
+
+  @override
+  String hospital_listRefreshing(String time) {
+    return '$time에 받은 목록 · 새로 받는 중';
+  }
+
+  @override
+  String hospital_listOutdated(String time) {
+    return '$time에 받은 목록이에요. 새로 받지 못해서 전화번호나 시간이 바뀌었을 수 있어요.';
+  }
+
+  @override
+  String hospital_outdated(String date) {
+    return '확인한 지 오래됐어요 · 전화로 확인하세요 ($date 확인)';
+  }
+
+  @override
+  String get hospital_outdatedBody =>
+      '새 진료, 전화번호, 진료 시간이 그사이 바뀌었을 수 있어요. 새를 진료하는지 전화로 확인한 뒤 방문해 주세요.';
+
+  @override
+  String get hospital_hoursOutdated => '전에 확인한 시간이라 바뀌었을 수 있어요';
+
+  @override
+  String get hospital_phoneOutdated => '전에 확인한 번호라 바뀌었을 수 있어요';
+
+  @override
+  String get graph_periodLabel => '그래프 기간';
+
+  @override
+  String get graph_week => '주';
+
+  @override
+  String get graph_month => '월';
+
+  @override
+  String get graph_all => '전체';
+
+  @override
+  String graph_dates(String start, String end) {
+    return '$start~$end';
+  }
+
+  @override
+  String graph_datesSpoken(String start, String end) {
+    return '$start부터 $end까지';
+  }
+
+  @override
+  String graph_recorded(int total, int days) {
+    return '$total일 중 $days일 기록';
+  }
+
+  @override
+  String graph_weightTotal(String name, int count) {
+    return '$name의 체중 총 $count일 기록 중';
+  }
+
+  @override
+  String graph_weightSpoken(
+    String dates,
+    String recorded,
+    String first,
+    String last,
+    String low,
+    String high,
+  ) {
+    return '체중 그래프, $dates, $recorded. 처음 ${first}g, 마지막 ${last}g, 가장 낮은 체중 ${low}g, 가장 높은 체중 ${high}g';
+  }
+
+  @override
+  String get graph_weightEmpty => '이 기간에는 잰 체중이 없어요';
+
+  @override
+  String graph_foodAverage(int days, String grams) {
+    return '먹은 양을 적은 $days일의 하루 평균 ${grams}g';
+  }
+
+  @override
+  String graph_foodUnknown(int days) {
+    return '먹은 양을 모르는 $days일은 평균에서 뺐어요';
+  }
+
+  @override
+  String get graph_foodOnlyUnknown => '이 기간에는 준 양만 적혀 있어 먹은 양을 알 수 없어요';
+
+  @override
+  String get graph_foodEmpty => '이 기간에는 사료 기록이 없어요';
+
+  @override
+  String get graph_foodLoading => '사료 기록을 불러오는 중이에요';
+
+  @override
+  String get graph_foodFailed => '사료 기록을 다 불러오지 못했어요';
+
+  @override
+  String graph_foodSpoken(
+    String dates,
+    String summary,
+    String low,
+    String high,
+  ) {
+    return '사료 그래프, $dates. $summary. 가장 적은 날 ${low}g, 가장 많은 날 ${high}g';
+  }
+
+  @override
+  String graph_foodSpokenShort(String dates, String summary) {
+    return '사료 그래프, $dates. $summary';
+  }
+
+  @override
+  String graph_needForTrend(int count) {
+    return '$count번 더 기록하면 체중 흐름을 볼 수 있어요';
+  }
+
+  @override
+  String graph_left(int count) {
+    return '$count번 남음 · 하루에 여러 번 재도 1번이에요';
+  }
+
+  @override
+  String graph_reference(String range) {
+    return '성체 참고 체중 $range';
+  }
+
+  @override
+  String graph_referenceTitle(String breed) {
+    return '$breed 참고 체중이란?';
+  }
+
+  @override
+  String get graph_thisBreed => '이 품종';
+
+  @override
+  String graph_referenceBody(String range) {
+    return '같은 품종 성체에서 알맞다고 보는 체중 범위($range)예요. Perch Care의 품종 체중표에 있는 값이고, 수의사 검토는 아직 받지 않았어요. 성별이나 타고난 몸집에 따라 알맞은 체중이 다를 수 있으니 수의사 상담과 함께 참고해 주세요.';
+  }
+
+  @override
+  String get graph_referenceGrowing => '자라는 새는 성체의 참고 체중과 비교하지 않아요';
+
+  @override
+  String get graph_referenceNone => '품종을 모르거나 체중표에 없어서 참고 체중을 보여 드리지 않아요';
+
+  @override
+  String get graph_referenceReview => '이 품종의 참고 체중은 확인하는 중이라 아직 보여 드리지 않아요';
+
+  @override
+  String get graph_referenceAge => '생일이나 대략 나이를 등록하면 성체인 새의 참고 체중을 보여 드려요';
+
+  @override
+  String get accuracy_title => '분석 정확도';
+
+  @override
+  String get accuracy_low => '낮음';
+
+  @override
+  String get accuracy_medium => '보통';
+
+  @override
+  String get accuracy_high => '높음';
+
+  @override
+  String get accuracy_veryHigh => '매우 높음';
+
+  @override
+  String get accuracy_lowHint => '며칠 더 체중을 기록하면 올라가요';
+
+  @override
+  String get accuracy_mediumHint => '체중을 이어서 기록하면 더 올라가요';
+
+  @override
+  String get accuracy_highHint => '최근 체중 기록이 잘 쌓여 있어요';
+
+  @override
+  String get accuracy_veryHighHint => '충분한 체중 기록으로 보고 있어요';
+
+  @override
+  String get accuracy_meaning => '기록이 얼마나 충분한지예요. 건강한 정도가 아니에요';
+
+  @override
+  String get accuracy_waiting => '지금 기록이 서버에 전해지면 계산해서 보여 드려요';
+
+  @override
+  String get graph_weekly => '선은 한 주마다 기록한 날의 평균이에요';
 }
