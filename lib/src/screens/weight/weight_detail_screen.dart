@@ -21,7 +21,10 @@ import '../../theme/durations.dart';
 import '../../../l10n/app_localizations.dart';
 
 class WeightDetailScreen extends ConsumerStatefulWidget {
-  const WeightDetailScreen({super.key});
+  const WeightDetailScreen({super.key, this.initialDate});
+
+  /// 처음 고를 날. 없으면 오늘이다.
+  final DateTime? initialDate;
 
   @override
   ConsumerState<WeightDetailScreen> createState() => _WeightDetailScreenState();
@@ -38,10 +41,8 @@ class _WeightDetailScreenState extends ConsumerState<WeightDetailScreen> {
   final _addBtnKey = GlobalKey();
 
   bool _isWeeklyView = true; // true: 주, false: 월
-  DateTime _focusedDate = DateTime(
-    DateTime.now().year,
-    DateTime.now().month,
-    DateTime.now().day,
+  late DateTime _focusedDate = _normalizeDate(
+    widget.initialDate ?? DateTime.now(),
   );
   bool _isRecordsExpanded = false;
   bool _coachMarkShown = false;
@@ -54,6 +55,27 @@ class _WeightDetailScreenState extends ConsumerState<WeightDetailScreen> {
   /// read로 현재 값만 참조하면 된다(구독은 build 1회로 충분).
   WeightDetailState? get _vm =>
       ref.read(weightDetailViewModelProvider).valueOrNull;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialDate != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _loadInitialMonth());
+    }
+  }
+
+  /// ViewModel은 화면을 닫아도 마지막에 본 달을 기억하므로 처음 고른 달로 맞춘다.
+  Future<void> _loadInitialMonth() async {
+    try {
+      await ref.read(weightDetailViewModelProvider.future);
+    } catch (_) {
+      return; // 화면이 오류와 다시 시도를 보여 준다.
+    }
+    if (!mounted) return;
+    await ref
+        .read(weightDetailViewModelProvider.notifier)
+        .loadForMonth(_selectedYear, _selectedMonth);
+  }
 
   @override
   void dispose() {

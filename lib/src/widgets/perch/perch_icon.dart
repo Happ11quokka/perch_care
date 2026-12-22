@@ -15,6 +15,12 @@ enum PerchIconData {
   back('back', 24),
   close('close', 20),
   chevronRight('chevron_right', 16),
+  monthPrev('month_prev', 16),
+  monthNext('month_next', 16),
+  lock('lock', 24),
+
+  /// 캘린더 분할 버튼의 자물쇠.
+  lockSmall('lock_small', 12),
   feather('feather', 24),
   birdThumb('bird_thumb', 28),
   profile('profile', 24),
