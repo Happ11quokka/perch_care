@@ -6,13 +6,17 @@ import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 import '../../config/environment.dart';
 import '../../models/ai_health_check.dart';
+import '../../models/app_feature.dart';
+import '../../models/photo_check.dart';
 import '../../router/route_names.dart';
 import '../../theme/colors.dart';
 import '../../services/storage/health_check_storage_service.dart';
 import '../../providers/pet_providers.dart';
 import '../../providers/repository_providers.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../view_models/feature_switch/feature_switch_view_model.dart';
 import '../../widgets/coach_mark_overlay.dart';
+import '../../widgets/photo_check_result_body.dart';
 import '../../services/coach_mark/coach_mark_service.dart';
 import '../../theme/durations.dart';
 
@@ -49,6 +53,12 @@ class HealthCheckResultScreen extends ConsumerStatefulWidget {
 class _HealthCheckResultScreenState extends ConsumerState<HealthCheckResultScreen> {
   VisionMode get mode => widget.mode;
   Map<String, dynamic> get result => widget.result;
+
+  /// 수의사 검토가 끝나 단정적인 글과 등급을 보여도 되는지.
+  bool _assertive = false;
+
+  /// AI가 자유롭게 쓴 글을 보여도 되는지. 서버가 정한 문장만 든 결과는 늘 된다.
+  bool get _showText => _assertive || PhotoResultText.isReviewed(result);
 
   // Coach mark target keys
   final _confidenceBarKey = GlobalKey();
@@ -156,6 +166,8 @@ class _HealthCheckResultScreenState extends ConsumerState<HealthCheckResultScree
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    _assertive =
+        ref.watch(featureEnabledProvider(AppFeature.assertiveMedicalText));
 
     return Scaffold(
       backgroundColor: AppColors.gray100,
@@ -194,7 +206,7 @@ class _HealthCheckResultScreenState extends ConsumerState<HealthCheckResultScree
               _buildOverallStatusCard(l10n),
               const SizedBox(height: 12),
 
-              if (result['vet_visit_needed'] == true) ...[
+              if (_assertive && result['vet_visit_needed'] == true) ...[
                 _buildVetAlert(l10n),
                 const SizedBox(height: 12),
               ],
@@ -207,9 +219,12 @@ class _HealthCheckResultScreenState extends ConsumerState<HealthCheckResultScree
               ),
               const SizedBox(height: 20),
 
-              _buildSectionTitle(l10n.hc_recommendations),
-              const SizedBox(height: 12),
-              _buildRecommendations(),
+              if (_showText) ...[
+                _buildSectionTitle(l10n.hc_recommendations),
+                const SizedBox(height: 12),
+                _buildRecommendations(),
+              ] else
+                _buildUnreviewedNotice(l10n),
               const SizedBox(height: 24),
 
               _buildActionButtons(context, l10n),
@@ -260,7 +275,11 @@ class _HealthCheckResultScreenState extends ConsumerState<HealthCheckResultScree
     final status = _getOverallStatus();
     final rawConfidence = (result['confidence_score'] as num?)?.toDouble();
     final confidence = rawConfidence?.clamp(0.0, 100.0);
-    final (statusColor, statusBg, statusLabel) = _getSeverityStyle(status, l10n);
+    final (statusColor, statusBg, statusLabel) = _getSeverityStyle(
+      status,
+      l10n,
+      isBirdStatus: mode != VisionMode.food,
+    );
 
     return Container(
       width: double.infinity,
@@ -413,20 +432,30 @@ class _HealthCheckResultScreenState extends ConsumerState<HealthCheckResultScree
       case VisionMode.partSpecific:
         return _buildBodyFindings(l10n);
       case VisionMode.droppings:
-        return _buildDroppingsFindings(l10n);
+        return _assertive && !PhotoResultText.isReviewed(result)
+            ? _buildDroppingsFindings(l10n)
+            : _buildBodyFindings(l10n);
       case VisionMode.food:
         return _buildFoodFindings(l10n);
     }
   }
 
   Widget _buildBodyFindings(AppLocalizations l10n) {
-    final findings = (result['findings'] as List<dynamic>?) ?? [];
+    final findings = [
+      for (final finding in (result['findings'] as List<dynamic>?) ?? [])
+        // 검토 전에는 "골절", "부상 감지"처럼 병을 이르는 항목 이름도 쓰지 않는다.
+        if (finding is Map<String, dynamic> &&
+            (_assertive ||
+                _plainAreas.contains(finding['area'] ?? finding['component'])))
+          finding,
+    ];
     return Column(
-      children: findings.map((finding) {
-        final f = finding as Map<String, dynamic>;
-        final areaKey = f['area'] ?? f['aspect'] ?? '';
-        final observation = f['observation'] as String? ?? '';
-        final severity = f['severity'] as String? ?? 'normal';
+      children: findings.map((f) {
+        final areaKey = f['area'] ?? f['component'] ?? f['aspect'] ?? '';
+        final observation =
+            _showText ? f['observation'] as String? ?? '' : '';
+        final severity =
+            (f['severity'] ?? f['status']) as String? ?? 'normal';
         final causes = (f['possible_causes'] as List<dynamic>?)
             ?.map((e) => e.toString())
             .toList();
@@ -442,8 +471,8 @@ class _HealthCheckResultScreenState extends ConsumerState<HealthCheckResultScree
             title: _getAreaLabel(areaKey.toString(), l10n),
             observation: observation,
             severity: severity,
-            details: causes,
-            firstAidSteps: firstAid,
+            details: _assertive ? causes : null,
+            firstAidSteps: _assertive ? firstAid : null,
           ),
         );
       }).toList(),
@@ -556,12 +585,16 @@ class _HealthCheckResultScreenState extends ConsumerState<HealthCheckResultScree
             child: _buildFindingCard(
               l10n: l10n,
               title: name,
-              observation: note,
+              observation: _showText ? note : '',
               severity: safety,
+              // 먹이의 등급은 새의 상태가 아니라 먹여도 되는지를 말한다.
+              isBirdStatus: false,
             ),
           );
         }),
-        if (nutritionBalance != null && nutritionBalance.isNotEmpty) ...[
+        if (_showText &&
+            nutritionBalance != null &&
+            nutritionBalance.isNotEmpty) ...[
           const SizedBox(height: 8),
           Container(
             width: double.infinity,
@@ -598,6 +631,32 @@ class _HealthCheckResultScreenState extends ConsumerState<HealthCheckResultScree
           ),
         ],
       ],
+    );
+  }
+
+  /// 검토 전에 권장 사항 대신 보여 주는 안내.
+  Widget _buildUnreviewedNotice(AppLocalizations l10n) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        [
+          // 먹이 확인의 등급은 새의 상태가 아니다.
+          if (mode != VisionMode.food)
+            photoStatusNotice(l10n, _getOverallStatus()),
+          l10n.photo_disclaimer,
+        ].join('\n'),
+        style: const TextStyle(
+          fontSize: 14,
+          color: AppColors.nearBlack,
+          letterSpacing: -0.3,
+          height: 1.5,
+        ),
+      ),
     );
   }
 
@@ -738,9 +797,10 @@ class _HealthCheckResultScreenState extends ConsumerState<HealthCheckResultScree
     required String severity,
     List<String>? details,
     List<String>? firstAidSteps,
+    bool isBirdStatus = true,
   }) {
     final (severityColor, severityBg, severityLabel) =
-        _getSeverityStyle(severity, l10n);
+        _getSeverityStyle(severity, l10n, isBirdStatus: isBirdStatus);
 
     return Container(
       width: double.infinity,
@@ -869,7 +929,18 @@ class _HealthCheckResultScreenState extends ConsumerState<HealthCheckResultScree
         .toString();
   }
 
-  (Color, Color, String) _getSeverityStyle(String severity, AppLocalizations l10n) {
+  /// 병 이름이 아닌 부위 이름.
+  static const _plainAreas = {
+    'feather', 'posture', 'eye', 'beak', 'foot', 'body_shape', //
+    'feces', 'urates', 'urine',
+  };
+
+  (Color, Color, String) _getSeverityStyle(
+    String severity,
+    AppLocalizations l10n, {
+    required bool isBirdStatus,
+  }) {
+    if (isBirdStatus && !_assertive) return photoStatusStyle(l10n, severity);
     return switch (severity.toLowerCase()) {
       'normal' || 'safe' => (
         AppColors.success,

@@ -2755,4 +2755,181 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get a11y_typeWeight => '숫자로 입력하기';
+
+  @override
+  String get photo_title => '사진으로 확인';
+
+  @override
+  String get photo_frameGuide => '궁금한 부분을 화면 안에 담아 주세요';
+
+  @override
+  String get photo_noNeedToPick => '부위는 고르지 않아도 돼요';
+
+  @override
+  String get photo_shutter => '사진 찍기';
+
+  @override
+  String get photo_album => '앨범에서 고르기';
+
+  @override
+  String get photo_accessDeniedTitle => '카메라나 사진을 쓸 수 없어요';
+
+  @override
+  String get photo_accessDeniedBody => '설정에서 허용하거나 앨범에서 사진을 골라 주세요';
+
+  @override
+  String get photo_openSettings => '설정 열기';
+
+  @override
+  String get photo_pickFailed => '사진을 가져오지 못했어요. 다시 해 보거나 앨범에서 골라 주세요';
+
+  @override
+  String get photo_runningTitle => '사진 확인 중';
+
+  @override
+  String get photo_runningHeading => '사진을 보고 있어요';
+
+  @override
+  String get photo_runningBody => '사진에서 보이는 점을 찾고 있어요';
+
+  @override
+  String get photo_resultTitle => '사진 확인 결과';
+
+  @override
+  String get photo_retakeBlurryTitle => '사진이 흐려서 판단하기 어려워요';
+
+  @override
+  String get photo_retakeBlurryBody => '밝은 곳에서 조금 더 가까이 찍어 주세요';
+
+  @override
+  String get photo_retakeNoSubjectTitle => '사진에서 새나 배설물을 찾지 못했어요';
+
+  @override
+  String get photo_retakeNoSubjectBody =>
+      '궁금한 부분이 크게 보이게 찍어 주세요. 잘못 봤다면 부위를 직접 골라 주세요';
+
+  @override
+  String get photo_retakeNotVisibleTitle => '살펴볼 부분이 잘 보이지 않아요';
+
+  @override
+  String get photo_retakeNotCounted => '이번 사진은 횟수에 세지 않았어요';
+
+  @override
+  String get photo_retake => '다시 찍기';
+
+  @override
+  String get photo_pickTarget => '부위 직접 고르기';
+
+  @override
+  String get photo_askInText => '앵박사에게 글로 물어보기';
+
+  @override
+  String get photo_askMore => '앵박사에게 이어서 묻기';
+
+  @override
+  String get photo_retry => '다시 시도';
+
+  @override
+  String photo_limitTitle(int count) {
+    return '이번 달 사진 확인\n$count번을 다 썼어요';
+  }
+
+  @override
+  String photo_limitBody(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString부터 다시 쓸 수 있어요';
+  }
+
+  @override
+  String get photo_errorTitle => '사진을 확인하지 못했어요';
+
+  @override
+  String get photo_errorFailed => '인터넷 연결을 확인하고 잠시 뒤 다시 시도해 주세요';
+
+  @override
+  String get photo_errorTooLarge => '사진이 너무 커요. 10MB보다 작은 사진을 골라 주세요';
+
+  @override
+  String get photo_errorUnreadable => '열 수 없는 사진이에요. 다른 사진을 골라 주세요';
+
+  @override
+  String get photo_errorTooMany => '짧은 시간에 여러 번 확인했어요. 잠시 후 다시 시도해 주세요';
+
+  @override
+  String photo_targetName(String target) {
+    String _temp0 = intl.Intl.selectLogic(target, {
+      'full_body': '전체 모습',
+      'eye': '눈',
+      'beak': '부리',
+      'feather': '깃털',
+      'foot': '발',
+      'droppings': '배설물',
+      'other': '사진',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String photo_checkedAs(String target) {
+    String _temp0 = intl.Intl.selectLogic(target, {
+      'full_body': '전체 모습으로',
+      'eye': '눈으로',
+      'beak': '부리로',
+      'feather': '깃털로',
+      'foot': '발로',
+      'droppings': '배설물로',
+      'other': '사진으로',
+    });
+    return '$_temp0 분석했어요';
+  }
+
+  @override
+  String get photo_change => '바꾸기';
+
+  @override
+  String get photo_changeTitle => '어떤 부분인가요?';
+
+  @override
+  String get photo_changeNotice => '같은 사진은 부위를 바꿔도 한 번만 세요';
+
+  @override
+  String get photo_changeNotVisible => '이 사진에서는 고른 부분이 잘 보이지 않아요';
+
+  @override
+  String get photo_changeFailed => '부위를 바꾸지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get photo_seen => '사진에서 보이는 점';
+
+  @override
+  String get photo_possibleCauses => '가능한 원인';
+
+  @override
+  String get photo_nextStep => '이렇게 해 보세요';
+
+  @override
+  String get photo_noticeNotable =>
+      '살펴볼 점이 있었어요. 조류를 진료하는 병원에 사진을 보여 주고 물어보세요.';
+
+  @override
+  String get photo_noticeNothing =>
+      '눈에 띄는 점은 찾지 못했어요. 평소와 다른 모습이 있으면 조류를 진료하는 병원에 물어보세요.';
+
+  @override
+  String get photo_noticeUnclear =>
+      '사진만으로는 알기 어려웠어요. 걱정되는 점이 있으면 조류를 진료하는 병원에 물어보세요.';
+
+  @override
+  String get photo_statusNotable => '살펴볼 점 있음';
+
+  @override
+  String get photo_statusNothing => '눈에 띄는 점 없음';
+
+  @override
+  String get photo_statusUnclear => '알기 어려움';
+
+  @override
+  String get photo_disclaimer => '사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.';
 }
