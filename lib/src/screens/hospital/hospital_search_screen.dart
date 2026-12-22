@@ -42,7 +42,6 @@ class _HospitalSearchScreenState extends ConsumerState<HospitalSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final search = ref.watch(hospitalSearchViewModelProvider);
 
     return Scaffold(
@@ -78,10 +77,7 @@ class _HospitalSearchScreenState extends ConsumerState<HospitalSearchScreen> {
             child: search.when(
               skipLoadingOnReload: true,
               loading: AppLoading.fullPage,
-              error: (_, _) => HospitalMessage(
-                l10n.hospital_loadFailed,
-                onRetry: () => ref.invalidate(hospitalSearchViewModelProvider),
-              ),
+              error: (_, _) => const HospitalLoadFailed(),
               data: _Results.new,
             ),
           ),

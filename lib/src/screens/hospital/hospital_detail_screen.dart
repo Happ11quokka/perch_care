@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -8,10 +9,12 @@ import '../../models/hospital.dart';
 import '../../providers/today_provider.dart';
 import '../../router/navigation_extensions.dart';
 import '../../router/app_tab.dart';
+import '../../router/route_names.dart';
 import '../../router/visit_summary_navigation.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../view_models/auth/session_view_model.dart';
 import '../../view_models/hospital/hospital_search_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/perch/perch.dart';
@@ -43,11 +46,7 @@ class HospitalDetailScreen extends ConsumerWidget {
               child: search.when(
                 skipLoadingOnReload: true,
                 loading: AppLoading.fullPage,
-                error: (_, _) => HospitalMessage(
-                  l10n.hospital_loadFailed,
-                  onRetry: () =>
-                      ref.invalidate(hospitalSearchViewModelProvider),
-                ),
+                error: (_, _) => const HospitalLoadFailed(),
                 data: (state) {
                   final hospital = state.directory.hospitals
                       .where((h) => h.id == hospitalId)
@@ -137,7 +136,10 @@ class _Detail extends ConsumerWidget {
         gap,
         HospitalLinkRow(
           label: l10n.hospital_report,
-          onTap: () => showHospitalReportSheet(context, hospital),
+          // 신고는 로그인해야 받는다.
+          onTap: () => ref.read(sessionViewModelProvider)
+              ? context.pushNamed(RouteNames.login)
+              : showHospitalReportSheet(context, hospital),
         ),
         const SizedBox(height: AppSpacing.xxl),
         HospitalListAge(state),
