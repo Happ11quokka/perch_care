@@ -405,7 +405,8 @@ def test_friend_sees_name_streak_and_state_and_nothing_else(friends, weigh):
         "recorded_date": day, "total_grams": 7.77, "target_grams": 0, "count": 1}), 201)
     ok(juno.api.post("/chat/sessions", json={"first_message": "비밀대화", "pet_id": pet["id"]}), 201)
 
-    shown = {"id": juno.id, "name": "준호", "streak": 0, "state": "stable"}
+    shown = {"id": juno.id, "name": "준호", "streak": 0, "state": "stable", "recorded_today": True,
+             "together": "none", "together_days": 0, "poked": False, "cheered": False}
     assert mina.all() == {"friends": [shown], "requests": [], "blocked": []}
     assert mina.search(juno.code) == {"name": "준호", "relation": "friend", "request_id": None}
     assert "비밀" not in mina.api.get("/notifications/").text

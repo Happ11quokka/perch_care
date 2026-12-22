@@ -72,8 +72,16 @@ async def counted_entries(db: AsyncSession, user_id: UUID) -> Iterator[Entry]:
     )
 
 
+def _now_for(user: User, offset: int) -> Entry:
+    """이 사용자의 지금. 시간대를 모르면 마지막 기록의 시간대인 `offset`을 쓴다."""
+    now = _now()
+    if user.timezone:
+        offset = int(now.astimezone(ZoneInfo(user.timezone)).utcoffset().total_seconds() // 60)
+    return Entry(_day_at(now, offset), now, offset)
+
+
 async def get_streak(db: AsyncSession, user: User) -> StreakResponse:
-    """권한을 확인하지 않는다. 친구에게는 `current`만 보여 준다."""
+    """권한을 확인하지 않는다. 친구에게는 `for_friend`만 보여 준다."""
     run, best, last, days = 0, 0, None, []
     for entry in await counted_entries(db, user.id):
         if last is None or entry.day != last.day:
@@ -82,14 +90,7 @@ async def get_streak(db: AsyncSession, user: User) -> StreakResponse:
             days.append(entry.day)
         last = entry
 
-    now = _now()
-    current = 0
-    if last:
-        offset = last.offset
-        if user.timezone:
-            offset = int(now.astimezone(ZoneInfo(user.timezone)).utcoffset().total_seconds() // 60)
-        if _continues(last, Entry(_day_at(now, offset), now, offset)):
-            current = run
+    current = run if last and _continues(last, _now_for(user, last.offset)) else 0
 
     weighed = await db.execute(
         select(WeightRecord.pet_id, func.max(WeightRecord.recorded_date))
@@ -114,3 +115,60 @@ async def _has_records_without_entry_time(db: AsyncSession, user_id: UUID) -> bo
         exists().where(m.pet_id == Pet.id, Pet.user_id == user_id, m.entered_at.is_(None),
                        m.excluded_at.is_(None))
     ))
+
+
+# ── 친구 ──────────────────────────────────────────────────────────────
+
+class ForFriend(NamedTuple):
+    current: int
+    today: date  # 이 사람의 오늘
+    recorded_today: bool
+
+
+async def for_friend(db: AsyncSession, user: User) -> ForFriend:
+    """친구에게 보여도 되는 것.
+
+    오늘 기록했는지는 세지 않는 체중(출시된 앱의 기록)도 본다. 이미 잰 사람을 콕 찌르지 않게 한다.
+    """
+    streak = await get_streak(db, user)
+    today = _now_for(user, streak.last_run.utc_offset_minutes if streak.last_run else 0).day
+    return ForFriend(streak.current, today, any(day >= today for day in streak.last_weighed.values()))
+
+
+class Days(NamedTuple):
+    """한 사람이 자기 시간대로 산 날짜들."""
+    recorded: set[date]  # 제때 기록한 날
+    flown_over: set[date]  # 동쪽으로 옮겨 가며 겪지 않은 날. 개인 연속 기록도 끊지 않는다
+    today: date
+
+    def keeps(self, day: date) -> bool:
+        """이 날 때문에 끊기지 않는지. 아직 끝나지 않은 날은 기다린다."""
+        return day in self.recorded or day in self.flown_over or day >= self.today
+
+
+async def get_days(db: AsyncSession, user: User) -> Days:
+    entries = list(await counted_entries(db, user.id))
+    now = _now_for(user, entries[-1].offset if entries else 0)
+    flown_over = set()
+    for last, entry in zip(entries, [*entries[1:], now]):
+        if _continues(last, entry):
+            flown_over.update(last.day + timedelta(days=i) for i in range(1, (entry.day - last.day).days))
+    return Days({entry.day for entry in entries}, flown_over, now.day)
+
+
+def count_together(one: Days, other: Days, since: date) -> int:
+    """`since`부터 두 사람이 함께 이어 온 일수.
+
+    날짜는 각자의 달력 날짜다. 서울의 9일과 로스앤젤레스의 9일은 같은 날로 본다. 둘 다 그 날짜에
+    제때 기록했으면 하루를 더한다. 한 사람이라도 기록 없이 그날을 끝냈으면 처음부터 다시 센다.
+    """
+    days = (one, other)
+    until = max(day for d in days for day in (d.today, *d.recorded))
+    run = 0
+    for i in range((until - since).days + 1):
+        day = since + timedelta(days=i)
+        if all(day in d.recorded for d in days):
+            run += 1
+        elif not all(d.keeps(day) for d in days):
+            run = 0
+    return run

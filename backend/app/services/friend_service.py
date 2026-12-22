@@ -1,9 +1,9 @@
-"""친구: 코드, 요청, 수락·거절·차단, 친구에게 보이는 것.
+"""친구: 코드, 요청, 수락·거절·차단, 끊기, 함께 연속 기록, 콕 찌르기와 응원, 친구에게 보이는 것.
 
 두 사람의 관계를 바꾸는 일은 `_lock_pair`로 한 줄로 세운다. 동시에 서로 요청해도 친구 하나가 된다.
 
 보낸 사람은 거절당했는지 알 수 없다. 요청은 답과 관계없이 30일 동안 "보냄"이고 그 뒤에는 다시
-보낼 수 있다. 거절이나 차단에 따라 응답이 달라지게 바꾸지 않는다.
+보낼 수 있다. 거절이나 차단에 따라 응답이 달라지게 바꾸지 않는다. 함께 연속 기록의 요청도 같다(7일).
 """
 import re
 import secrets
@@ -18,7 +18,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.limiter import KeyLimit
-from app.models.friend import FriendBlock, FriendCode, FriendRequest, Friendship
+from app.models.friend import FriendBlock, FriendCode, FriendNudge, FriendRequest, Friendship
 from app.models.pet import Pet
 from app.models.user import User
 from app.schemas.friend import (
@@ -39,6 +39,7 @@ _code_changes = KeyLimit("friend-code-change", "5/day")
 
 # 같은 사람에게 다시 요청할 수 있을 때까지. 거절한 사람을 자주 귀찮게 하지 않는다.
 RESEND_AFTER = timedelta(days=30)
+ASK_TOGETHER_AGAIN_AFTER = timedelta(days=7)
 # 목록을 볼 때마다 친구마다 연속 기록과 상태를 계산한다.
 MAX_FRIENDS = 50
 MAX_REQUESTS_SHOWN = 50
@@ -46,6 +47,7 @@ MAX_REQUESTS_SHOWN = 50
 STATE_FRESH_FOR = timedelta(days=7)
 
 REQUEST, ACCEPTED = "friend_request", "friend_accepted"
+TOGETHER_REQUEST, TOGETHER_STARTED = "together_request", "together_started"
 _NAME_IN_NOTIFICATION = 20
 
 
@@ -121,7 +123,7 @@ async def search(db: AsyncSession, me: User, text: str, address: str) -> FriendS
     name = _name_for_strangers(found)
     if found.id == me.id:
         return FriendSearchResponse(name=display_name(me.nickname), relation="self")
-    if await _friendship_id(db, me.id, found.id):
+    if await _friendship(db, me.id, found.id):
         return FriendSearchResponse(name=display_name(found.nickname), relation="friend")
     received = await _request(db, sender=found.id, receiver=me.id)
     if received and received.declined_at is None:
@@ -147,10 +149,13 @@ async def _is_blocked(db: AsyncSession, one: UUID, other: UUID) -> bool:
     ))))
 
 
-async def _friendship_id(db: AsyncSession, one: UUID, other: UUID) -> UUID | None:
+async def _friendship(db: AsyncSession, one: UUID, other: UUID) -> Friendship | None:
     first, second = sorted((one, other))
     return await db.scalar(
-        select(Friendship.id).where(Friendship.user_a_id == first, Friendship.user_b_id == second))
+        select(Friendship)
+        .where(Friendship.user_a_id == first, Friendship.user_b_id == second)
+        .execution_options(populate_existing=True)
+    )
 
 
 async def _request(db: AsyncSession, *, sender: UUID, receiver: UUID) -> FriendRequest | None:
@@ -180,7 +185,7 @@ async def send_request(db: AsyncSession, me: User, text: str, address: str) -> s
     await _lock_pair(db, me.id, other.id)
     if await _is_blocked(db, me.id, other.id):
         raise _not_found()
-    if await _friendship_id(db, me.id, other.id):
+    if await _friendship(db, me.id, other.id):
         return "friend"
 
     # 내가 거절했어도 상대에게는 아직 "보냄"이다. 마음을 바꿔 요청하면 서로 원한 것이다.
@@ -198,10 +203,7 @@ async def send_request(db: AsyncSession, me: User, text: str, address: str) -> s
     sent.sent_at, sent.declined_at = _now(), None
     await _save(db)
     await notify_service.forget(db, other.id, REQUEST, actor_id=me.id)
-    await notify_service.notify(
-        db, [other.id], NotificationKind.FRIEND_NEWS, _request_texts(me),
-        type=REQUEST, actor_id=me.id, data={"request_id": str(sent.id)},
-    )
+    await _tell(db, me, other, NotificationKind.FRIEND_NEWS, REQUEST, _request_texts(me), request_id=str(sent.id))
     return "requested"
 
 
@@ -223,8 +225,7 @@ async def _open_request(db: AsyncSession, me: User, request_id: UUID) -> User:
 
 async def accept(db: AsyncSession, me: User, request_id: UUID) -> FriendResponse:
     sender = await _open_request(db, me, request_id)
-    await _befriend(db, me, sender)
-    return await _describe(db, sender)
+    return await _describe(db, me, sender, await _befriend(db, me, sender))
 
 
 async def decline(db: AsyncSession, me: User, request_id: UUID) -> None:
@@ -235,11 +236,15 @@ async def decline(db: AsyncSession, me: User, request_id: UUID) -> None:
 async def block(db: AsyncSession, me: User, request_id: UUID) -> None:
     """거절하고, 앞으로 이 사람과 서로 찾거나 요청할 수 없게 한다."""
     sender = await _open_request(db, me, request_id)
-    await db.execute(insert(FriendBlock).values(user_id=me.id, blocked_id=sender.id).on_conflict_do_nothing())
+    await _add_block(db, me, sender)
     await _close_received(db, me, sender)
     await db.execute(delete(FriendRequest).where(
         FriendRequest.sender_id == me.id, FriendRequest.receiver_id == sender.id))
     await notify_service.forget(db, sender.id, REQUEST, actor_id=me.id)
+
+
+async def _add_block(db: AsyncSession, me: User, other: User) -> None:
+    await db.execute(insert(FriendBlock).values(user_id=me.id, blocked_id=other.id).on_conflict_do_nothing())
 
 
 async def unblock(db: AsyncSession, me: User, blocked_id: UUID) -> None:
@@ -252,13 +257,14 @@ async def _close_received(db: AsyncSession, me: User, sender: User) -> None:
     await notify_service.forget(db, me.id, REQUEST, actor_id=sender.id)
 
 
-async def _befriend(db: AsyncSession, me: User, other: User) -> None:
+async def _befriend(db: AsyncSession, me: User, other: User) -> Friendship:
     """방금 답한 [me]와 먼저 요청한 [other]를 친구로 만든다."""
     for user in (me, other):
-        if len(await _friend_ids(db, user.id)) >= MAX_FRIENDS:
+        if len(await _friendships(db, user.id)) >= MAX_FRIENDS:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Friend limit reached")
     first, second = sorted((me.id, other.id))
-    db.add(Friendship(user_a_id=first, user_b_id=second))
+    friendship = Friendship(user_a_id=first, user_b_id=second)
+    db.add(friendship)
     # 탈퇴와 겹칠 때 서로 기다리지 않도록 사용자를 가리키는 줄부터 넣는다.
     await _save(db)
     for sender, receiver in ((me, other), (other, me)):
@@ -267,24 +273,119 @@ async def _befriend(db: AsyncSession, me: User, other: User) -> None:
     await notify_service.forget(db, other.id, REQUEST, actor_id=me.id)
     await notify_service.rewrite(
         db, me.id, REQUEST, actor_id=other.id, new_type=ACCEPTED, texts=_accepted_texts(other))
+    await _tell(db, me, other, NotificationKind.FRIEND_NEWS, ACCEPTED, _accepted_texts(me))
+    return friendship
+
+
+async def _tell(
+    db: AsyncSession, me: User, other: User, kind: NotificationKind, type: str, texts: dict, **data: str,
+) -> None:
     await notify_service.notify(
-        db, [other.id], NotificationKind.FRIEND_NEWS, _accepted_texts(me), type=ACCEPTED, actor_id=me.id)
+        db, [other.id], kind, texts, type=type, actor_id=me.id, data=data, quiet_at_night=True)
+
+
+# ── 친구 한 사람 ───────────────────────────────────────────────────────
+
+async def _lock_friend(db: AsyncSession, me: User, friend_id: UUID) -> tuple[User, Friendship]:
+    """친구와 그 관계. 두 사람을 잠근 채로 돌려준다. 친구가 아니면 까닭과 관계없이 404다."""
+    await _lock_pair(db, me.id, friend_id)
+    friendship = await _friendship(db, me.id, friend_id)
+    # 끝날 때까지 친구가 탈퇴하지 못하게 잡아 둔다.
+    friend = friendship and await db.scalar(
+        select(User).where(User.id == friend_id).with_for_update(read=True, key_share=True))
+    if friend is None:
+        raise _not_found()
+    return friend, friendship
+
+
+async def unfriend(db: AsyncSession, me: User, friend_id: UUID) -> User:
+    """끊는다. 함께 연속 기록도 끝나고, 서로에게서 온 알림도 지운다. 상대에게는 알리지 않는다."""
+    friend, friendship = await _lock_friend(db, me, friend_id)
+    await db.delete(friendship)
+    await notify_service.forget_between(db, me.id, friend.id)
+    return friend
+
+
+async def block_friend(db: AsyncSession, me: User, friend_id: UUID) -> None:
+    await _add_block(db, me, await unfriend(db, me, friend_id))
+
+
+def _together(friendship: Friendship, me_id: UUID) -> str:
+    """[me_id]에게 보이는 함께 연속 기록. 내 요청은 거절당해도 "requested"다."""
+    if friendship.together_since:
+        return "on"
+    if friendship.together_asked_by is None:
+        return "none"
+    if friendship.together_asked_by == me_id:
+        return "requested" if _now() - friendship.together_asked_at < ASK_TOGETHER_AGAIN_AFTER else "none"
+    return "none" if friendship.together_declined else "received"
+
+
+async def start_together(db: AsyncSession, me: User, friend_id: UUID) -> FriendResponse:
+    friend, friendship = await _lock_friend(db, me, friend_id)
+    relation = _together(friendship, me.id)
+    if relation == "received" or (relation == "none" and _together(friendship, friend.id) == "requested"):
+        # 친구에게는 아직 "요청 보냄"이므로, 전에 거절했어도 이제 서로 원한 것이다.
+        # 두 사람에게 모두 온 날부터 센다. 그 전에 함께 기록한 날은 넣지 않는다.
+        friendship.together_since = max([(await streak_service.for_friend(db, user)).today for user in (me, friend)])
+        friendship.together_asked_by = friendship.together_asked_at = None
+        await notify_service.forget(db, friend.id, TOGETHER_REQUEST, actor_id=me.id)
+        await notify_service.rewrite(db, me.id, TOGETHER_REQUEST, actor_id=friend.id,
+                                     new_type=TOGETHER_STARTED, texts=_together_started_texts(friend))
+        await _tell(db, me, friend, NotificationKind.TOGETHER_STREAK, TOGETHER_STARTED, _together_started_texts(me))
+    elif relation == "none":
+        friendship.together_asked_by, friendship.together_asked_at = me.id, _now()
+        friendship.together_declined = False
+        await notify_service.forget(db, friend.id, TOGETHER_REQUEST, actor_id=me.id)
+        await _tell(db, me, friend, NotificationKind.TOGETHER_STREAK, TOGETHER_REQUEST, _together_request_texts(me))
+    await db.flush()
+    return await _describe(db, me, friend, friendship)
+
+
+async def decline_together(db: AsyncSession, me: User, friend_id: UUID) -> FriendResponse:
+    """거절한다. 답할 요청이 없으면 지금 상태만 돌려준다."""
+    friend, friendship = await _lock_friend(db, me, friend_id)
+    if _together(friendship, me.id) == "received":
+        friendship.together_declined = True
+        await notify_service.forget(db, me.id, TOGETHER_REQUEST, actor_id=friend.id)
+        await db.flush()
+    return await _describe(db, me, friend, friendship)
+
+
+async def nudge(db: AsyncSession, me: User, friend_id: UUID, kind: str) -> FriendResponse:
+    """콕 찌르기(poke)나 응원(cheer). 각각 받는 사람의 하루에 한 번이다."""
+    friend, friendship = await _lock_friend(db, me, friend_id)
+    now = await streak_service.for_friend(db, friend)
+    if kind == "poke" and now.recorded_today:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Already recorded today")
+    n = FriendNudge
+    sent = await db.scalar(
+        insert(n).values(sender_id=me.id, receiver_id=friend.id, kind=kind, day=now.today)
+        # 서쪽으로 옮겨 가 날짜가 되돌아가도 다시 보내지 못한다.
+        .on_conflict_do_update(index_elements=[n.sender_id, n.receiver_id, n.kind],
+                               set_={"day": now.today}, where=n.day < now.today)
+        .returning(n.day)
+    )
+    if sent is None:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Already sent today")
+    await _tell(db, me, friend, NotificationKind.FRIEND_NEWS, f"friend_{kind}", _nudge_texts(kind, me))
+    return await _describe(db, me, friend, friendship)
 
 
 # ── 보여 주기 ─────────────────────────────────────────────────────────
 
-async def _friend_ids(db: AsyncSession, user_id: UUID) -> list[UUID]:
+async def _friendships(db: AsyncSession, user_id: UUID) -> list[tuple[User, Friendship]]:
     f = Friendship
-    return list(await db.scalars(
-        select(case((f.user_a_id == user_id, f.user_b_id), else_=f.user_a_id))
+    friend_id = case((f.user_a_id == user_id, f.user_b_id), else_=f.user_a_id)
+    rows = await db.execute(
+        select(User, f).join(User, User.id == friend_id)
         .where(or_(f.user_a_id == user_id, f.user_b_id == user_id))
         .order_by(f.created_at)
-    ))
+    )
+    return [(friend, friendship) for friend, friendship in rows]
 
 
 async def overview(db: AsyncSession, me: User) -> FriendsResponse:
-    ids = await _friend_ids(db, me.id)
-    friends = {user.id: user for user in await db.scalars(select(User).where(User.id.in_(ids)))}
     requests = await db.execute(
         select(FriendRequest.id, User.nickname)
         .join(User, User.id == FriendRequest.sender_id)
@@ -301,17 +402,27 @@ async def overview(db: AsyncSession, me: User) -> FriendsResponse:
     return FriendsResponse(
         requests=[FriendRequestResponse(id=id, name=display_name(name)) for id, name in requests],
         blocked=[BlockedUserResponse(id=id, name=display_name(name)) for id, name in blocked],
-        friends=[await _describe(db, friends[id]) for id in ids if id in friends],
+        friends=[await _describe(db, me, *friend) for friend in await _friendships(db, me.id)],
     )
 
 
-async def _describe(db: AsyncSession, friend: User) -> FriendResponse:
+async def _describe(db: AsyncSession, me: User, friend: User, friendship: Friendship) -> FriendResponse:
     """친구에게 보이는 전부. 연속 기록과 상태의 "오늘"은 그 친구의 시간대다."""
+    now = await streak_service.for_friend(db, friend)
+    since = friendship.together_since
+    nudged = dict((await db.execute(
+        select(FriendNudge.kind, FriendNudge.day)
+        .where(FriendNudge.sender_id == me.id, FriendNudge.receiver_id == friend.id))).tuples().all())
     return FriendResponse(
         id=friend.id,
         name=display_name(friend.nickname),
-        streak=(await streak_service.get_streak(db, friend)).current,
+        streak=now.current,
         state=await _state(db, friend.id),
+        recorded_today=now.recorded_today,
+        together=_together(friendship, me.id),
+        together_days=since and streak_service.count_together(
+            await streak_service.get_days(db, me), await streak_service.get_days(db, friend), since) or 0,
+        **{name: kind in nudged and nudged[kind] >= now.today for name, kind in (("poked", "poke"), ("cheered", "cheer"))},
     )
 
 
@@ -337,11 +448,11 @@ def _request_texts(sender: User) -> dict[str, dict[str, str]]:
     name = display_name(sender.nickname, _NAME_IN_NOTIFICATION)
     return {
         "ko": {"title": f"{name}님이 친구 요청을 보냈어요" if name else "친구 요청이 왔어요",
-               "body": "수락하면 서로의 연속 기록과 대략적인 상태가 보여요"},
+               "body": "수락하면 서로의 연속 기록, 오늘 기록했는지, 대략적인 상태가 보여요"},
         "en": {"title": f"{name} sent you a friend request" if name else "You have a friend request",
-               "body": "If you accept, you will see each other's streak and general status"},
+               "body": "If you accept, you will see each other's streak, whether you recorded today and general status"},
         "zh": {"title": f"{name} 想加你为好友" if name else "你收到了好友申请",
-               "body": "接受后，你们可以看到彼此的连续记录和大致状态"},
+               "body": "接受后，你们可以看到彼此的连续记录、今天是否已记录和大致状态"},
     }
 
 
@@ -354,4 +465,47 @@ def _accepted_texts(friend: User) -> dict[str, dict[str, str]]:
                "body": "You can now see each other's streak"},
         "zh": {"title": f"你和 {name} 成为好友了" if name else "你有了新好友",
                "body": "现在可以看到彼此的连续记录了"},
+    }
+
+
+def _together_request_texts(friend: User) -> dict[str, dict[str, str]]:
+    name = display_name(friend.nickname, _NAME_IN_NOTIFICATION)
+    return {
+        "ko": {"title": f"{name}님이 함께 연속 기록을 하자고 해요" if name else "친구가 함께 연속 기록을 하자고 해요",
+               "body": "둘 다 기록한 날만 함께 쌓여요"},
+        "en": {"title": f"{name} wants to keep a streak together" if name else "A friend wants to keep a streak together",
+               "body": "It grows on days you both record"},
+        "zh": {"title": f"{name} 想和你一起连续记录" if name else "好友想和你一起连续记录",
+               "body": "两人都记录的日子才会累计"},
+    }
+
+
+def _together_started_texts(friend: User) -> dict[str, dict[str, str]]:
+    name = display_name(friend.nickname, _NAME_IN_NOTIFICATION)
+    return {
+        "ko": {"title": f"{name}님과 함께 연속 기록을 시작했어요" if name else "친구와 함께 연속 기록을 시작했어요",
+               "body": "둘 다 기록한 날만 함께 쌓여요"},
+        "en": {"title": f"You and {name} started a streak together" if name else "You and a friend started a streak together",
+               "body": "It grows on days you both record"},
+        "zh": {"title": f"你和 {name} 开始一起连续记录了" if name else "你和好友开始一起连续记录了",
+               "body": "两人都记录的日子才会累计"},
+    }
+
+
+def _nudge_texts(kind: str, friend: User) -> dict[str, dict[str, str]]:
+    name = display_name(friend.nickname, _NAME_IN_NOTIFICATION)
+    if kind == "poke":
+        return {
+            "ko": {"title": f"{name}님이 콕! 찔렀어요" if name else "친구가 콕! 찔렀어요",
+                   "body": "오늘 기록을 잊지 않았나요?"},
+            "en": {"title": f"{name} poked you" if name else "A friend poked you",
+                   "body": "Did you remember to record today?"},
+            "zh": {"title": f"{name} 戳了你一下" if name else "好友戳了你一下", "body": "今天的记录别忘了哦"},
+        }
+    return {
+        "ko": {"title": f"{name}님이 응원을 보냈어요" if name else "친구가 응원을 보냈어요",
+               "body": "꾸준히 기록하는 모습을 응원해요"},
+        "en": {"title": f"{name} is cheering you on" if name else "A friend is cheering you on",
+               "body": "Keep up your records"},
+        "zh": {"title": f"{name} 为你加油" if name else "好友为你加油", "body": "继续坚持记录吧"},
     }

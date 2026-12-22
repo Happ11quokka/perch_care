@@ -1,3 +1,4 @@
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request, status
@@ -67,3 +68,37 @@ async def block(request_id: UUID, user: User = Depends(get_current_user), db: As
 @router.delete("/blocked/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def unblock(user_id: UUID, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     await service.unblock(db, user, user_id)
+
+
+# ── 친구 한 사람 ────────────────────────────────────────────────────────
+
+@router.delete("/{friend_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def unfriend(friend_id: UUID, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    """친구를 끊는다. 상대에게 알리지 않는다."""
+    await service.unfriend(db, user, friend_id)
+
+
+@router.post("/{friend_id}/block", status_code=status.HTTP_204_NO_CONTENT)
+async def block_friend(friend_id: UUID, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    """친구를 끊고 차단한다."""
+    await service.block_friend(db, user, friend_id)
+
+
+@router.post("/{friend_id}/together", response_model=FriendResponse)
+async def start_together(friend_id: UUID, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    """함께 연속 기록을 요청한다. 친구가 먼저 요청했으면 바로 시작한다."""
+    return await service.start_together(db, user, friend_id)
+
+
+@router.post("/{friend_id}/together/decline", response_model=FriendResponse)
+async def decline_together(friend_id: UUID, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    return await service.decline_together(db, user, friend_id)
+
+
+@router.post("/{friend_id}/{kind}", response_model=FriendResponse)
+async def nudge(
+    friend_id: UUID, kind: Literal["poke", "cheer"],
+    user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db),
+):
+    """콕 찌르기와 응원. 오늘 이미 보냈거나, 콕 찌를 친구가 이미 기록했으면 409."""
+    return await service.nudge(db, user, friend_id, kind)
