@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../repositories/auth_repository.dart';
 import '../../router/route_names.dart';
 import '../../services/api/api_client.dart';
 import '../../utils/error_handler.dart';
