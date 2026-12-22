@@ -4,6 +4,7 @@ import '../../../theme/colors.dart';
 import '../../../theme/radius.dart';
 import '../../../theme/spacing.dart';
 import '../../../theme/typography.dart';
+import '../../../widgets/perch/perch.dart';
 import '../../../widgets/pressable_scale.dart';
 
 /// 질문 하나와 답 (Figma "BirdRegisterBody").
@@ -76,6 +77,56 @@ class OptionTile extends StatelessWidget {
             style: PerchText.body.copyWith(
               color: AppColors.textPrimary,
               fontWeight: selected ? FontWeight.w600 : null,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 다른 답으로 넘어가는 글자 버튼 ("정확히 몰라요").
+class QuestionLink extends StatelessWidget {
+  const QuestionLink({
+    super.key,
+    required this.label,
+    required this.color,
+    required this.onTap,
+    this.showChevron = false,
+  });
+
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+  final bool showChevron;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Semantics(
+        container: true,
+        button: true,
+        child: PressableScale(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.xs,
+              children: [
+                Flexible(
+                  child: Text(
+                    label,
+                    style: PerchText.label.copyWith(color: color),
+                  ),
+                ),
+                if (showChevron)
+                  const PerchIcon(
+                    PerchIconData.chevronRight,
+                    color: AppColors.textSecondary,
+                  ),
+              ],
             ),
           ),
         ),

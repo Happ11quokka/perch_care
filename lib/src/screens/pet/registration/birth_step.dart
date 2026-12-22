@@ -5,13 +5,11 @@ import 'package:intl/intl.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../models/pet_birth.dart';
 import '../../../theme/colors.dart';
-import '../../../theme/spacing.dart';
 import '../../../theme/typography.dart';
 import '../../../utils/korean_particle.dart';
 import '../../../view_models/pet/bird_registration_view_model.dart';
-import '../../../widgets/bird_date_picker_sheet.dart';
 import '../../../widgets/perch/perch.dart';
-import '../../../widgets/pressable_scale.dart';
+import 'birth_answers.dart';
 import 'option_tile.dart';
 
 /// 나이와 가족이 된 날 (Figma N3, N3 대략 나이, O8).
@@ -23,9 +21,6 @@ class BirthStep extends ConsumerStatefulWidget {
 }
 
 class _BirthStepState extends ConsumerState<BirthStep> {
-  /// 고를 수 있는 가장 오래된 해. 대형 앵무도 넘기 어려운 나이로 둔다.
-  static const int _oldestYears = 80;
-
   final _birthText = TextEditingController();
   final _adoptionText = TextEditingController();
 
@@ -47,69 +42,26 @@ class _BirthStepState extends ConsumerState<BirthStep> {
 
   /// 고른 날짜를 입력란에 적는다.
   void _showDates() {
-    final locale = AppLocalizations.of(context).localeName;
+    final l10n = AppLocalizations.of(context);
     final BirdRegistrationState(:birthday, :adoptionDate) =
         ref.read(birdRegistrationViewModelProvider);
-    final fullDate = DateFormat.yMMMMd(locale);
-    _birthText.text = switch (birthday?.precision) {
-      null => '',
-      BirthPrecision.day => fullDate.format(birthday!.latest),
-      _ => DateFormat.yMMMM(locale).format(birthday!.latest),
-    };
-    _adoptionText.text =
-        adoptionDate == null ? '' : fullDate.format(adoptionDate);
+    _birthText.text = birthText(l10n, birthday) ?? '';
+    _adoptionText.text = adoptionDate == null
+        ? ''
+        : DateFormat.yMMMMd(l10n.localeName).format(adoptionDate);
   }
 
-  static PickedBirdDate _toPicked(DateTime d, {bool hasDay = true}) =>
-      (year: d.year, month: d.month, day: hasDay ? d.day : null);
-
-  Future<void> _pickBirthday(AppLocalizations l10n, PetBirth? current) async {
-    final today = DateTime.now();
-    final picked = await showBirdDatePicker(
-      context,
-      title: l10n.birdRegister_birthLabel,
-      first: DateTime(today.year - _oldestYears),
-      last: today,
-      initial: current == null
-          ? null
-          : _toPicked(
-              current.latest,
-              hasDay: current.precision == BirthPrecision.day,
-            ),
-      dayOptional: true,
-    );
+  Future<void> _pickBirthday(PetBirth? current) async {
+    final picked = await pickBirthday(context, current);
     if (picked == null || !mounted) return;
-    final (:year, :month, :day) = picked;
-    _viewModel.setBirthday(
-      day == null
-          ? PetBirth.month(year, month)
-          : PetBirth.day(DateTime(year, month, day)),
-    );
+    _viewModel.setBirthday(picked);
     _showDates();
   }
 
-  Future<void> _pickAdoptionDate(
-    AppLocalizations l10n,
-    DateTime? current,
-  ) async {
-    final today = DateTime.now();
-    final picked = await showBirdDatePicker(
-      context,
-      title: l10n.birdRegister_adoptionTitle,
-      first: DateTime(today.year - _oldestYears),
-      last: today,
-      initial: current == null ? null : _toPicked(current),
-      clearLabel: l10n.birdRegister_adoptionNone,
-      onClear: current == null
-          ? null
-          : () {
-              _viewModel.setAdoptionDate(null);
-              _showDates();
-            },
-    );
+  Future<void> _pickAdoptionDate(DateTime? current) async {
+    final picked = await pickAdoptionDate(context, current);
     if (picked == null || !mounted) return;
-    _viewModel
-        .setAdoptionDate(DateTime(picked.year, picked.month, picked.day!));
+    _viewModel.setAdoptionDate(picked.date);
     _showDates();
   }
 
@@ -142,13 +94,13 @@ class _BirthStepState extends ConsumerState<BirthStep> {
           controller: _birthText,
           label: l10n.birdRegister_birthLabel,
           hint: l10n.birdRegister_birthHint,
-          onTap: () => _pickBirthday(l10n, state.birthday),
+          onTap: () => _pickBirthday(state.birthday),
         ),
         Text(
           l10n.birdRegister_birthHelp,
           style: PerchText.caption.copyWith(color: AppColors.textSecondary),
         ),
-        _TextLink(
+        QuestionLink(
           label: l10n.birdRegister_birthUnsure,
           color: AppColors.textPrimary,
           showChevron: true,
@@ -159,7 +111,7 @@ class _BirthStepState extends ConsumerState<BirthStep> {
           label: l10n.birdRegister_adoptionLabel,
           hint: l10n.birdRegister_adoptionNone,
           errorText: conflict,
-          onTap: () => _pickAdoptionDate(l10n, state.adoptionDate),
+          onTap: () => _pickAdoptionDate(state.adoptionDate),
         ),
       ],
     );
@@ -173,13 +125,9 @@ class _BirthStepState extends ConsumerState<BirthStep> {
     return QuestionBody(
       title: l10n.birdRegister_roughTitle,
       children: [
-        for (final (age, label) in [
-          (ApproximateAge.underOne, l10n.birdRegister_roughUnderOne),
-          (ApproximateAge.oneToThree, l10n.birdRegister_roughOneToThree),
-          (ApproximateAge.threeOrMore, l10n.birdRegister_roughThreeOrMore),
-        ])
+        for (final age in ApproximateAge.values)
           OptionTile(
-            label: label,
+            label: roughAgeText(l10n, age),
             selected: state.roughAge == age,
             onTap: () => _viewModel.selectRoughAge(age),
           ),
@@ -192,60 +140,12 @@ class _BirthStepState extends ConsumerState<BirthStep> {
                   PerchText.caption.copyWith(color: AppColors.statusDangerText),
             ),
           ),
-        _TextLink(
+        QuestionLink(
           label: l10n.birdRegister_birthEnter,
           color: AppColors.textSecondary,
           onTap: () => _viewModel.useRoughAge(false),
         ),
       ],
-    );
-  }
-}
-
-class _TextLink extends StatelessWidget {
-  const _TextLink({
-    required this.label,
-    required this.color,
-    required this.onTap,
-    this.showChevron = false,
-  });
-
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-  final bool showChevron;
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Semantics(
-        container: true,
-        button: true,
-        child: PressableScale(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: AppSpacing.xs,
-              children: [
-                Flexible(
-                  child: Text(
-                    label,
-                    style: PerchText.label.copyWith(color: color),
-                  ),
-                ),
-                if (showChevron)
-                  const PerchIcon(
-                    PerchIconData.chevronRight,
-                    color: AppColors.textSecondary,
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

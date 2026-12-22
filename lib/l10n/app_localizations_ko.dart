@@ -2690,9 +2690,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get records_openPhotoCheck => '사진 확인';
 
   @override
-  String get records_openSummary => '건강 요약';
-
-  @override
   String get health_stable => '평소와 비슷해요';
 
   @override
@@ -2810,9 +2807,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get bodyShape_firstWeight => '첫 체중을 기록하면 체형을 알려 드려요';
-
-  @override
-  String get a11y_openBodyShape => '체형 보기';
 
   @override
   String get angbaksa_pastChats => '지난 대화';
@@ -4687,4 +4681,184 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get hospital_sourceModified => '내용을 수정해 사용함';
+
+  @override
+  String get birdProfile_more => '새 관리 메뉴';
+
+  @override
+  String get birdProfile_noBird => '새를 찾을 수 없어요';
+
+  @override
+  String get birdProfile_loadFailed => '새 정보를 불러오지 못했어요';
+
+  @override
+  String get birdProfile_genderUnknown => '성별 모름';
+
+  @override
+  String birdProfile_stage(String stage) {
+    String _temp0 = intl.Intl.selectLogic(stage, {
+      'adult': '성체',
+      'post_growth': '후속 성장기',
+      'rapid_growth': '빠른 성장기',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get birdProfile_records => '기록 · 건강';
+
+  @override
+  String birdProfile_weekChange(String change) {
+    return '최근 7일 ${change}g';
+  }
+
+  @override
+  String get birdProfile_weekSame => '최근 7일 그대로예요';
+
+  @override
+  String get birdProfile_openRecords => '기록에서 자세히 보기';
+
+  @override
+  String birdProfile_monthDays(int days) {
+    return '이번 달 $days일 기록';
+  }
+
+  @override
+  String get birdProfile_photo => '사진 확인';
+
+  @override
+  String get birdProfile_photoNone => '아직 사진으로 확인한 적이 없어요';
+
+  @override
+  String get birdProfile_photoAll => '지난 사진 결과 모두 보기';
+
+  @override
+  String birdProfile_ask(String name) {
+    return '$name에 대해 앵박사에게 물어보기';
+  }
+
+  @override
+  String get birdProfile_foods => '먹는 사료';
+
+  @override
+  String get birdProfile_foodsShared => '등록한 사료는 모든 새가 함께 써요';
+
+  @override
+  String birdProfile_perGram(String nutrient, String amount) {
+    return '1g당 $nutrient $amount';
+  }
+
+  @override
+  String birdProfile_nutrientLine(
+    String nutrient,
+    String label,
+    String amount,
+  ) {
+    return '$nutrient $label · 1g당 $amount';
+  }
+
+  @override
+  String get birdProfile_noNutrients => '적어 둔 성분이 없어요';
+
+  @override
+  String get birdProfile_info => '기본 정보';
+
+  @override
+  String get birdProfile_species => '종';
+
+  @override
+  String get birdProfile_gender => '성별';
+
+  @override
+  String get birdProfile_edit => '정보 수정';
+
+  @override
+  String get birdProfile_delete => '새 삭제';
+
+  @override
+  String foodDelete_title(String name) {
+    return '$name 삭제할까요?';
+  }
+
+  @override
+  String get foodDelete_message => '이 사료를 지워도 지난 기록은 남아 있어요.';
+
+  @override
+  String get foodDelete_done => '사료를 삭제했어요';
+
+  @override
+  String get foodDelete_failed => '사료를 삭제하지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get birdPhotos_title => '지난 사진 결과';
+
+  @override
+  String get birdPhotos_retention =>
+      '사진은 확인한 날부터 30일 동안 보관해요. 그 뒤에는 사진이 지워지고 결과만 남아요.';
+
+  @override
+  String get birdPhotos_expired => '보관 기간이 지나 결과만 남았어요';
+
+  @override
+  String get birdPhotos_notStored => '저장된 사진이 없어요';
+
+  @override
+  String get birdPhotos_imageFailed => '사진을 불러오지 못했어요';
+
+  @override
+  String get birdPhotos_oldResult => '예전 방식으로 확인한 결과라 날짜와 부위만 보여 드려요';
+
+  @override
+  String get birdPhotos_listFailed => '지난 결과를 불러오지 못했어요';
+
+  @override
+  String get birdPhotos_ask => '앵박사에게 묻기';
+
+  @override
+  String get birdPhotos_deleteTitle => '이 결과를 삭제할까요?';
+
+  @override
+  String get birdPhotos_deleteMessage => '사진과 확인 결과가 지워지고 되돌릴 수 없어요.';
+
+  @override
+  String get birdPhotos_deleted => '결과를 삭제했어요';
+
+  @override
+  String get birdPhotos_deleteFailed => '결과를 삭제하지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get birdEdit_name => '이름';
+
+  @override
+  String get birdEdit_unknown => '모름';
+
+  @override
+  String get birdEdit_stageNote => '성장 단계는 생일로 자동 계산돼요';
+
+  @override
+  String birdDelete_title(String name) {
+    return '$name 삭제할까요?';
+  }
+
+  @override
+  String get birdDelete_message =>
+      '체중, 사료 기록, 메모와 기운, 사진과 확인 결과가 모두 지워지고 되돌릴 수 없어요. 보낸 병원 방문 요약 링크도 열리지 않아요.';
+
+  @override
+  String get birdDelete_streak => '이 새만 기록한 날은 연속 기록에서 빠져요.';
+
+  @override
+  String get birdDelete_kept => '등록한 사료와 앵박사와 나눈 대화는 남아요.';
+
+  @override
+  String birdDelete_done(String name) {
+    return '$name 삭제했어요';
+  }
+
+  @override
+  String get birdDelete_failed => '삭제하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요';
+
+  @override
+  String get a11y_openBirdProfile => '새 프로필 보기';
 }

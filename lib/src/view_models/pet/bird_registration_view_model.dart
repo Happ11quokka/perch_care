@@ -14,9 +14,25 @@ enum BirdRegistrationStep { name, species, birth, gender, done }
 /// 종 질문의 답.
 sealed class SpeciesAnswer {
   const SpeciesAnswer();
+
+  /// 등록·수정 요청에 넣는 값.
+  ({String species, String? breed, String? breedId}) get fields =>
+      switch (this) {
+        KnownBreed(:final breedId, :final label) => (
+            species: 'bird',
+            breed: label,
+            breedId: breedId,
+          ),
+        TypedSpecies(:final name) => (
+            species: name,
+            breed: name,
+            breedId: null,
+          ),
+        UnknownSpecies() => (species: 'bird', breed: null, breedId: null),
+      };
 }
 
-/// 품종 표에서 골랐다. [label]은 화면에 보인 이름이다.
+/// 품종 표에서 골랐다. [label]은 화면에 보인 이름이고 앱 언어에 따라 다르다.
 class KnownBreed extends SpeciesAnswer {
   const KnownBreed(this.breedId, this.label);
 
@@ -25,10 +41,10 @@ class KnownBreed extends SpeciesAnswer {
 
   @override
   bool operator ==(Object other) =>
-      other is KnownBreed && breedId == other.breedId && label == other.label;
+      other is KnownBreed && breedId == other.breedId;
 
   @override
-  int get hashCode => Object.hash(breedId, label);
+  int get hashCode => breedId.hashCode;
 }
 
 /// 표에 없어 직접 적었다.
@@ -94,9 +110,8 @@ class BirdRegistrationState {
 
   /// 태어나기 전에 가족이 되었다고 적었다.
   bool get adoptedBeforeBirth {
-    final earliest = birth?.earliest;
     final adopted = adoptionDate;
-    return earliest != null && adopted != null && adopted.isBefore(earliest);
+    return adopted != null && (birth?.isAfter(adopted) ?? false);
   }
 
   /// "다음"을 누를 수 있다.
@@ -205,11 +220,7 @@ class BirdRegistrationViewModel
 
   Future<void> _register({required String? gender}) async {
     final repo = ref.read(petRepositoryProvider);
-    final (species, breed, breedId) = switch (state.species!) {
-      KnownBreed(:final breedId, :final label) => ('bird', label, breedId),
-      TypedSpecies(:final name) => (name, name, null),
-      UnknownSpecies() => ('bird', null, null),
-    };
+    final (:species, :breed, :breedId) = state.species!.fields;
 
     // 저장하는 동안 화면이 사라져도 끝까지 마친다.
     final link = ref.keepAlive();

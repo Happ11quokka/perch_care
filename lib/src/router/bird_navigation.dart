@@ -1,0 +1,41 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../view_models/pet/active_pet_view_model.dart';
+import 'route_names.dart';
+import 'routes/bird_routes.dart';
+
+/// 새 프로필을 연다. 지금 화면 위에 쌓이고, 앱이 보고 있는 새는 바뀌지 않는다.
+Future<void> openBirdProfile(BuildContext context, String petId) => context
+    .pushNamed<void>(BirdRouteNames.profile, pathParameters: {'id': petId});
+
+/// 새의 지난 사진 결과를 연다. [checkId]를 주면 그 결과를 펼쳐 둔다.
+Future<void> openBirdPhotos(
+  BuildContext context,
+  String petId, {
+  String? checkId,
+}) => context.pushNamed<void>(
+  BirdRouteNames.photos,
+  pathParameters: {'id': petId},
+  queryParameters: {'open': ?checkId},
+);
+
+/// 새의 정보 수정을 연다.
+Future<void> openBirdEdit(BuildContext context, String petId) =>
+    context.pushNamed<void>(BirdRouteNames.edit, pathParameters: {'id': petId});
+
+/// 기록 탭으로 간다. 기록 탭은 보고 있는 새를 보여 주므로 그 새를 [petId]로 바꾼다.
+void openBirdRecords(BuildContext context, String petId) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  unawaited(
+    container.read(activePetViewModelProvider.notifier).switchPet(petId),
+  );
+  // 앞서 고른 새로 바꾸는 중이면 바뀌지 않는다. 다른 새의 기록을 보이지 않는다.
+  if (container.read(activePetViewModelProvider).valueOrNull?.id != petId) {
+    return;
+  }
+  context.goNamed(RouteNames.records);
+}

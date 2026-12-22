@@ -25,7 +25,7 @@ class HealthCheckHistoryViewModel
     return ref.read(healthCheckRepositoryProvider).loadHistory(petId);
   }
 
-  /// 스와이프 삭제 — repo.delete(로컬+이미지+서버 best-effort) 후 state에서 낙관적으로 제거.
+  /// 스와이프 삭제. 서버가 지우지 못했으면 예외를 던지고 목록은 그대로다.
   Future<void> delete(HealthCheckRecord record) async {
     await ref.read(healthCheckRepositoryProvider).delete(record);
     final current = state.valueOrNull ?? const [];
