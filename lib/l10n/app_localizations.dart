@@ -220,6 +220,240 @@ abstract class AppLocalizations {
   /// **'시작하기'**
   String get btn_start;
 
+  /// No description provided for @intro_skip.
+  ///
+  /// In ko, this message translates to:
+  /// **'건너뛰기'**
+  String get intro_skip;
+
+  /// No description provided for @intro_next.
+  ///
+  /// In ko, this message translates to:
+  /// **'다음'**
+  String get intro_next;
+
+  /// No description provided for @intro_weightTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'하루 한 번, 체중만 기록하세요'**
+  String get intro_weightTitle;
+
+  /// No description provided for @intro_weightBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'작은 변화도 흐름으로 보여 드려요'**
+  String get intro_weightBody;
+
+  /// No description provided for @intro_askTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이상해 보이면 바로 물어보세요'**
+  String get intro_askTitle;
+
+  /// No description provided for @intro_askBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록과 사진을 함께 보며 답해 드려요'**
+  String get intro_askBody;
+
+  /// No description provided for @intro_friendTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구와 함께하면 더 꾸준해요'**
+  String get intro_friendTitle;
+
+  /// No description provided for @intro_friendBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'서로의 연속 기록을 응원해요'**
+  String get intro_friendBody;
+
+  /// No description provided for @intro_sampleStreak.
+  ///
+  /// In ko, this message translates to:
+  /// **'7일째'**
+  String get intro_sampleStreak;
+
+  /// No description provided for @intro_sampleToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'· 오늘 2마리 중 1마리 기록'**
+  String get intro_sampleToday;
+
+  /// No description provided for @intro_sampleFriend.
+  ///
+  /// In ko, this message translates to:
+  /// **'민지'**
+  String get intro_sampleFriend;
+
+  /// No description provided for @intro_sampleTogether.
+  ///
+  /// In ko, this message translates to:
+  /// **'함께 5일'**
+  String get intro_sampleTogether;
+
+  /// No description provided for @intro_sampleFriendStreak.
+  ///
+  /// In ko, this message translates to:
+  /// **'21일'**
+  String get intro_sampleFriendStreak;
+
+  /// No description provided for @intro_page.
+  ///
+  /// In ko, this message translates to:
+  /// **'소개 {total}장 중 {page}장'**
+  String intro_page(int page, int total);
+
+  /// No description provided for @login_headline.
+  ///
+  /// In ko, this message translates to:
+  /// **'우리 새 건강 기록,\n오늘부터 시작해요'**
+  String get login_headline;
+
+  /// No description provided for @login_continueEmail.
+  ///
+  /// In ko, this message translates to:
+  /// **'이메일로 계속하기'**
+  String get login_continueEmail;
+
+  /// No description provided for @email_continue.
+  ///
+  /// In ko, this message translates to:
+  /// **'계속하기'**
+  String get email_continue;
+
+  /// No description provided for @email_welcomeBack.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 오셨네요'**
+  String get email_welcomeBack;
+
+  /// No description provided for @email_forgotPassword.
+  ///
+  /// In ko, this message translates to:
+  /// **'비밀번호를 잊었어요'**
+  String get email_forgotPassword;
+
+  /// No description provided for @email_createPassword.
+  ///
+  /// In ko, this message translates to:
+  /// **'비밀번호를 만들어 주세요'**
+  String get email_createPassword;
+
+  /// No description provided for @email_passwordAgain.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 번 더'**
+  String get email_passwordAgain;
+
+  /// No description provided for @email_passwordRule.
+  ///
+  /// In ko, this message translates to:
+  /// **'8자 이상, 영문과 숫자를 섞어 주세요'**
+  String get email_passwordRule;
+
+  /// No description provided for @reset_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'비밀번호 다시 만들기'**
+  String get reset_title;
+
+  /// No description provided for @reset_codeSent.
+  ///
+  /// In ko, this message translates to:
+  /// **'{email} 주소로 6자리 코드를 보냈어요'**
+  String reset_codeSent(String email);
+
+  /// No description provided for @reset_codeLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'6자리 코드'**
+  String get reset_codeLabel;
+
+  /// No description provided for @reset_codeRequired.
+  ///
+  /// In ko, this message translates to:
+  /// **'6자리 코드를 모두 입력해 주세요'**
+  String get reset_codeRequired;
+
+  /// No description provided for @reset_submit.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾸기'**
+  String get reset_submit;
+
+  /// No description provided for @reset_resend.
+  ///
+  /// In ko, this message translates to:
+  /// **'코드 다시 받기'**
+  String get reset_resend;
+
+  /// No description provided for @reset_tooMany.
+  ///
+  /// In ko, this message translates to:
+  /// **'시도가 너무 많아요. 잠시 뒤 코드를 다시 받아 주세요'**
+  String get reset_tooMany;
+
+  /// No description provided for @account_existsGoogle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 이메일은 Google로 가입돼 있어요'**
+  String get account_existsGoogle;
+
+  /// No description provided for @account_existsApple.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 이메일은 Apple로 가입돼 있어요'**
+  String get account_existsApple;
+
+  /// No description provided for @account_existsEmail.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 이메일은 비밀번호로 가입돼 있어요'**
+  String get account_existsEmail;
+
+  /// No description provided for @account_exists.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 이메일로 가입한 계정이 있어요'**
+  String get account_exists;
+
+  /// No description provided for @account_existsBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'같은 계정으로 이어서 로그인할까요?'**
+  String get account_existsBody;
+
+  /// No description provided for @account_noMethodBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기기에서는 가입한 방식으로 로그인할 수 없어요. 비밀번호를 만들면 이메일로 로그인할 수 있어요.'**
+  String get account_noMethodBody;
+
+  /// No description provided for @account_continueGoogle.
+  ///
+  /// In ko, this message translates to:
+  /// **'Google 계정으로 계속하기'**
+  String get account_continueGoogle;
+
+  /// No description provided for @account_continueApple.
+  ///
+  /// In ko, this message translates to:
+  /// **'Apple로 계속하기'**
+  String get account_continueApple;
+
+  /// No description provided for @account_createPassword.
+  ///
+  /// In ko, this message translates to:
+  /// **'비밀번호 만들기'**
+  String get account_createPassword;
+
+  /// No description provided for @account_otherMethods.
+  ///
+  /// In ko, this message translates to:
+  /// **'다른 방법 보기'**
+  String get account_otherMethods;
+
   /// No description provided for @login_title.
   ///
   /// In ko, this message translates to:
@@ -229,7 +463,7 @@ abstract class AppLocalizations {
   /// No description provided for @login_google.
   ///
   /// In ko, this message translates to:
-  /// **'Google로 로그인'**
+  /// **'Google 계정으로 로그인'**
   String get login_google;
 
   /// No description provided for @login_apple.
@@ -457,7 +691,7 @@ abstract class AppLocalizations {
   /// No description provided for @input_newPassword.
   ///
   /// In ko, this message translates to:
-  /// **'새로운 비밀번호'**
+  /// **'새 비밀번호'**
   String get input_newPassword;
 
   /// No description provided for @input_confirmPassword.
@@ -1249,7 +1483,7 @@ abstract class AppLocalizations {
   /// No description provided for @error_invalidCode.
   ///
   /// In ko, this message translates to:
-  /// **'코드가 올바르지 않습니다. 다시 확인해 주세요.'**
+  /// **'코드가 맞지 않거나 시간이 지났어요'**
   String get error_invalidCode;
 
   /// No description provided for @error_passwordChange.
@@ -1303,13 +1537,13 @@ abstract class AppLocalizations {
   /// No description provided for @snackbar_codeResent.
   ///
   /// In ko, this message translates to:
-  /// **'코드가 다시 전송되었습니다.'**
+  /// **'코드를 다시 보냈어요'**
   String get snackbar_codeResent;
 
   /// No description provided for @snackbar_passwordChanged.
   ///
   /// In ko, this message translates to:
-  /// **'비밀번호가 성공적으로 변경되었습니다.'**
+  /// **'비밀번호를 바꿨어요'**
   String get snackbar_passwordChanged;
 
   /// No description provided for @snackbar_saved.
@@ -2215,7 +2449,7 @@ abstract class AppLocalizations {
   /// No description provided for @error_loginInvalidCredentials.
   ///
   /// In ko, this message translates to:
-  /// **'이메일 또는 비밀번호가 올바르지 않습니다.'**
+  /// **'이메일 또는 비밀번호가 맞지 않아요. Apple이나 Google로 가입했다면 그 방법으로 로그인해 주세요.'**
   String get error_loginInvalidCredentials;
 
   /// No description provided for @error_loginUserNotFound.

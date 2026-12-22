@@ -60,7 +60,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Apple로 로그인'), findsOneWidget);
-      expect(find.text('Google로 로그인'), findsOneWidget);
+      expect(find.text('Google 계정으로 로그인'), findsOneWidget);
     });
   });
 
@@ -70,8 +70,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Apple로 로그인'), findsNothing);
-      expect(find.text('Google로 로그인'), findsOneWidget);
-      expect(find.text('이메일로 로그인'), findsOneWidget);
+      expect(find.text('Google 계정으로 로그인'), findsOneWidget);
+      expect(find.text('이메일로 계속하기'), findsOneWidget);
     });
   });
 }

@@ -51,6 +51,7 @@ class AppRouter {
       if (isLoggedIn && (currentPath == RoutePaths.login ||
           currentPath == RoutePaths.signup ||
           currentPath == RoutePaths.emailLogin ||
+          currentPath == RoutePaths.emailPassword ||
           currentPath == RoutePaths.onboarding)) {
         return AppTab.start.path;
       }

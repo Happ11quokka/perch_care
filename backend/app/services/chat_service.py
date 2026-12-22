@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException, status
 from app.models.ai_chat_session import AiChatSession
 from app.models.ai_chat_message import AiChatMessage
+from app.services import pet_service
 
 
 async def create_session(
@@ -14,6 +15,9 @@ async def create_session(
     first_message: str,
 ) -> AiChatSession:
     """새 채팅 세션을 생성하고 첫 번째 사용자 메시지를 추가한다."""
+    if pet_id is not None:
+        await pet_service.get_pet_by_id(db, pet_id, user_id)  # 소유권 확인
+
     now = datetime.now(timezone.utc)
     title = first_message[:50]
 

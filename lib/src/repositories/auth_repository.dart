@@ -25,6 +25,20 @@ class LoginSignupRequired extends LoginOutcome {
   final String? providerEmail;
 }
 
+/// 계정에 로그인하는 방법. 서버가 새로 보내는 모르는 값은 버린다.
+enum LoginMethod { email, google, apple }
+
+/// 같은 이메일로 다른 방법을 써서 가입한 계정이 이미 있는 경우. 로그인되지 않았고
+/// 계정도 연결되지 않았다. 원래 방법으로 로그인하도록 안내한다.
+class LoginAccountExists extends LoginOutcome {
+  LoginAccountExists({required this.email, required this.methods});
+
+  final String email;
+
+  /// 그 계정에 로그인할 수 있는 방법. 이 앱이 지원하는 방법이 없으면 비어 있다.
+  final List<LoginMethod> methods;
+}
+
 /// 인증 도메인 Repository — ViewModel이 의존하는 단일 데이터 접근 지점.
 ///
 /// ViewModel은 이 인터페이스만 바라보고 `AuthService` / `TokenService` 구현을
@@ -32,6 +46,9 @@ class LoginSignupRequired extends LoginOutcome {
 /// 단위 테스트할 수 있다.
 abstract class AuthRepository {
   bool get isLoggedIn;
+
+  /// 이 이메일로 가입한 계정이 있는지. 가입한 방법은 알려 주지 않는다.
+  Future<bool> isEmailRegistered(String email);
 
   Future<LoginOutcome> signInWithEmail({
     required String email,
@@ -119,6 +136,10 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   bool get isLoggedIn => _service.isLoggedIn;
+
+  @override
+  Future<bool> isEmailRegistered(String email) =>
+      _service.isEmailRegistered(email);
 
   @override
   Future<LoginOutcome> signInWithEmail({
@@ -219,6 +240,14 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   Future<LoginOutcome> _mapSocialResult(SocialLoginResult result) async {
+    final existing = result.existingLoginMethods;
+    if (existing != null) {
+      final known = LoginMethod.values.asNameMap();
+      return LoginAccountExists(
+        email: result.providerEmail ?? '',
+        methods: [for (final name in existing) ?known[name]],
+      );
+    }
     if (result.signupRequired) {
       return LoginSignupRequired(
         provider: result.provider!,

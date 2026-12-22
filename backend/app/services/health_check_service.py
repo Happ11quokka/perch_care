@@ -58,8 +58,8 @@ async def get_checks_by_date_range(db: AsyncSession, pet_id: UUID, start: dateti
     return list(result.scalars().all())
 
 
-async def get_check_by_id(db: AsyncSession, check_id: UUID) -> AiHealthCheck:
-    result = await db.execute(select(AiHealthCheck).where(AiHealthCheck.id == check_id))
+async def get_check_by_id(db: AsyncSession, pet_id: UUID, check_id: UUID) -> AiHealthCheck:
+    result = await db.execute(select(AiHealthCheck).where(AiHealthCheck.id == check_id, AiHealthCheck.pet_id == pet_id))
     check = result.scalar_one_or_none()
     if not check:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Health check not found")
@@ -73,6 +73,6 @@ async def create_check(db: AsyncSession, pet_id: UUID, data: HealthCheckCreate) 
     return check
 
 
-async def delete_check(db: AsyncSession, check_id: UUID) -> None:
-    check = await get_check_by_id(db, check_id)
+async def delete_check(db: AsyncSession, pet_id: UUID, check_id: UUID) -> None:
+    check = await get_check_by_id(db, pet_id, check_id)
     await db.delete(check)

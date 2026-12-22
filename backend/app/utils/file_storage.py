@@ -43,17 +43,19 @@ async def save_image_bytes(
     return f"/uploads/{sub_dir}/{user_id}/{filename}"
 
 
-def delete_upload_file(file_url: str) -> bool:
+def delete_upload_file(file_url: str, user_id: str, sub_dir: str = "health-check-images") -> bool:
     """업로드 파일을 URL 경로로 삭제한다.
+
+    file_url은 앱이 보낸 값일 수 있어 user_id의 폴더 바로 아래 파일만 지운다.
 
     Returns True if deleted, False if URL invalid or file missing.
     Raises on I/O errors (permission, etc.) so caller can decide retry.
     """
-    if not file_url.startswith("/uploads/"):
+    folder, _, filename = file_url.rpartition("/")
+    if folder != f"/uploads/{sub_dir}/{user_id}":
         return False
-    relative_path = file_url.removeprefix("/uploads/")
-    file_path = os.path.join(settings.upload_dir, relative_path)
-    if not os.path.exists(file_path):
+    file_path = os.path.join(settings.upload_dir, sub_dir, user_id, filename)
+    if not os.path.isfile(file_path):
         return False
     os.remove(file_path)
     return True

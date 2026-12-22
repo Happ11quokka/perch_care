@@ -4,21 +4,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../theme/colors.dart';
-import '../../router/app_tab.dart';
-import '../../router/route_names.dart';
-import '../../router/route_paths.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../repositories/auth_repository.dart';
+import '../../router/route_names.dart';
+import '../../theme/colors.dart';
+import '../../theme/spacing.dart';
+import '../../theme/typography.dart';
 import '../../utils/error_handler.dart';
 import '../../utils/platform_support.dart';
 import '../../view_models/auth/auth_view_model.dart';
-import '../../view_models/auth/post_login_destination.dart';
-import '../../widgets/app_loading.dart';
-import '../../widgets/app_snack_bar.dart';
-import '../../widgets/pressable_scale.dart';
-import '../../../l10n/app_localizations.dart';
+import '../../widgets/perch/perch.dart';
+import 'account_exists_sheet.dart';
+import 'auth_page.dart';
+import 'social_login_button.dart';
 
-/// 로그인 화면 - Figma 디자인 기반
+/// 로그인 첫 화면 (Figma O3): Apple · Google · 이메일.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -27,254 +27,167 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
-  bool _isGoogleLoading = false;
-  bool _isAppleLoading = false;
+  /// 진행 중인 방법. 하나가 끝날 때까지 다른 버튼도 막는다.
+  LoginMethod? _busy;
 
-  bool _hasNavigatedAfterLogin = false;
-
-  /// 인증 성공 후 라우팅. [hasPets] tri-state → 목적지 결정.
-  /// 재진입 가드로 중복 네비게이션을 막는다.
-  void _navigateAfterLogin(bool? hasPets) {
-    if (!mounted || _hasNavigatedAfterLogin) return;
-    _hasNavigatedAfterLogin = true;
-
-    switch (destinationForHasPets(hasPets)) {
-      case PostLoginDestination.onboarding:
-        context.goNamed(RouteNames.profileSetup);
-      case PostLoginDestination.home:
-        context.go(AppTab.start.path);
-    }
-  }
-
-  /// 소셜 로그인 결과 처리
-  void _handleSocialLoginResult(LoginOutcome outcome) {
-    switch (outcome) {
-      case LoginAuthenticated(:final hasPets):
-        _navigateAfterLogin(hasPets);
-      case LoginSignupRequired():
-        final l10n = AppLocalizations.of(context);
-        AppSnackBar.error(context, message: l10n.error_socialAccountConflict);
-    }
-  }
-
-  Future<void> _handleGoogleLogin() async {
-    if (_isGoogleLoading) return;
-    setState(() => _isGoogleLoading = true);
+  Future<void> _signIn(LoginMethod method) async {
+    if (_busy != null) return;
     final l10n = AppLocalizations.of(context);
+    final viewModel = ref.read(authViewModelProvider.notifier);
+
+    LoginOutcome? outcome;
+    setState(() => _busy = method);
     try {
-      final outcome = await ref.read(authViewModelProvider.notifier).loginWithGoogle();
-      if (!mounted) return;
-      if (outcome == null) return; // 사용자 취소 — 에러 없이 조용히 종료
-      _handleSocialLoginResult(outcome);
+      outcome = method == LoginMethod.apple
+          ? await viewModel.loginWithApple()
+          : await viewModel.loginWithGoogle();
     } catch (e, stackTrace) {
-      if (kDebugMode) debugPrint('[Google] Error: $e');
-      if (kDebugMode) debugPrint('[Google] StackTrace: $stackTrace');
+      if (kDebugMode) debugPrint('[${method.name}] $e\n$stackTrace');
       if (!mounted) return;
-      final msg = ErrorHandler.getUserMessage(e, l10n, context: ErrorContext.socialLogin);
-      AppSnackBar.error(context, message: msg);
+      showAuthError(
+        context,
+        ErrorHandler.getUserMessage(e, l10n, context: ErrorContext.socialLogin),
+      );
     } finally {
-      if (mounted) setState(() => _isGoogleLoading = false);
+      if (mounted) setState(() => _busy = null);
+    }
+    if (!mounted) return;
+
+    switch (outcome) {
+      case null: // 사용자가 취소했거나 위에서 오류를 보여 줬다
+        return;
+      case LoginAuthenticated(:final hasPets):
+        goAfterLogin(context, hasPets);
+      case LoginAccountExists():
+        await _continueWithExisting(outcome);
+      case LoginSignupRequired():
+        showAuthError(context, l10n.error_unexpected);
     }
   }
 
-  Future<void> _handleAppleLogin() async {
-    if (_isAppleLoading) return;
-    setState(() => _isAppleLoading = true);
+  Future<void> _continueWithExisting(LoginAccountExists account) async {
+    final choice = await showAccountExistsSheet(context, account);
+    if (!mounted) return;
+    switch (choice) {
+      case null:
+        return;
+      case AccountExistsChoice.google:
+        await _signIn(LoginMethod.google);
+      case AccountExistsChoice.apple:
+        await _signIn(LoginMethod.apple);
+      case AccountExistsChoice.email:
+        context.pushNamed(RouteNames.emailPassword, extra: account.email);
+      case AccountExistsChoice.createPassword:
+        await _createPassword(account.email);
+    }
+  }
+
+  Future<void> _createPassword(String email) async {
     final l10n = AppLocalizations.of(context);
+    setState(() => _busy = LoginMethod.email);
     try {
-      final outcome = await ref.read(authViewModelProvider.notifier).loginWithApple();
-      if (!mounted) return;
-      if (outcome == null) return; // 사용자 취소 — 에러 없이 조용히 종료
-      _handleSocialLoginResult(outcome);
+      await ref.read(authViewModelProvider.notifier).sendResetCode(email);
     } catch (e) {
       if (!mounted) return;
-      if (kDebugMode) debugPrint('[Apple] Error: $e');
-      final msg = ErrorHandler.getUserMessage(e, l10n, context: ErrorContext.socialLogin);
-      AppSnackBar.error(context, message: msg);
+      showAuthError(
+        context,
+        ErrorHandler.getUserMessage(
+          e,
+          l10n,
+          context: ErrorContext.forgotPassword,
+        ),
+      );
+      return;
     } finally {
-      if (mounted) setState(() => _isAppleLoading = false);
+      if (mounted) setState(() => _busy = null);
+    }
+    if (!mounted) return;
+    final changed = await context.pushNamed<bool>(
+      RouteNames.forgotPasswordReset,
+      extra: email,
+    );
+    if (changed == true && mounted) {
+      context.pushNamed(RouteNames.emailPassword, extra: email);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final idle = _busy == null;
     return Scaffold(
-      backgroundColor: AppColors.white,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.nearBlack),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(RoutePaths.onboarding);
-            }
-          },
-        ),
-        centerTitle: true,
-        title: Text(
-          l10n.login_title,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w500,
-            color: AppColors.nearBlack,
-            letterSpacing: -0.5,
-          ),
-        ),
-      ),
+      backgroundColor: AppColors.surfacePage,
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 100),
-                      // Social Login Buttons
-                      _buildSocialLoginButton(
-                        icon: _buildGoogleIcon(),
-                        label: l10n.login_google,
-                        onTap: _handleGoogleLogin,
-                        isLoading: _isGoogleLoading,
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(24, 96, 24, 32),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SvgPicture.asset(
+                      'assets/images/logo_perch.svg',
+                      width: 56,
+                      height: 56,
+                      excludeFromSemantics: true,
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        l10n.login_headline,
+                        style: PerchText.titleL
+                            .copyWith(color: AppColors.textPrimary),
                       ),
-                      // Apple 로그인은 Apple 플랫폼에서만 동작한다 (감사 F10).
-                      if (canStartAppleSignIn) ...[
-                        const SizedBox(height: 12),
-                        _buildSocialLoginButton(
-                          icon: SvgPicture.asset(
-                            'assets/images/btn_apple/btn_apple.svg',
-                            width: 20,
-                            height: 20,
-                            colorFilter: const ColorFilter.mode(
-                              Colors.white,
-                              BlendMode.srcIn,
-                            ),
-                          ),
-                          label: l10n.login_apple,
-                          onTap: _handleAppleLogin,
-                          isLoading: _isAppleLoading,
-                          backgroundColor: Colors.black,
-                          textColor: Colors.white,
-                          borderColor: Colors.black,
-                        ),
-                      ],
-                      const SizedBox(height: 12),
-                      _buildSocialLoginButton(
-                        icon: const Icon(
-                          Icons.email_outlined,
-                          size: 20,
-                          color: AppColors.brandDark,
-                        ),
-                        label: l10n.login_email,
-                        onTap: () => context.pushNamed(RouteNames.emailLogin),
-                        isLoading: false,
-                        borderColor: AppColors.brandPrimary,
-                        textColor: AppColors.brandDark,
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
-            // Bottom Sign Up Section
-            Padding(
-              padding: const EdgeInsets.only(bottom: 50),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    l10n.login_notMember,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                      color: AppColors.textSecondary,
-                      letterSpacing: -0.35,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Semantics(
-                    button: true,
-                    label: l10n.login_signup,
-                    child: GestureDetector(
-                    onTap: () => context.pushNamed(RouteNames.signup),
-                    child: Text(
-                      l10n.login_signup,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.brandTextOnLight,
-                        letterSpacing: -0.35,
-                        decoration: TextDecoration.underline,
-                        decorationColor: AppColors.brandPrimary,
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  0,
+                  AppSpacing.xl,
+                  AppSpacing.massive,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Apple 로그인은 Apple 플랫폼에서만 동작한다 (감사 F10).
+                    if (canStartAppleSignIn) ...[
+                      SocialLoginButton.apple(
+                        label: l10n.login_apple,
+                        loading: _busy == LoginMethod.apple,
+                        onPressed:
+                            idle ? () => _signIn(LoginMethod.apple) : null,
                       ),
+                      const SizedBox(height: 10),
+                    ],
+                    SocialLoginButton.google(
+                      label: l10n.login_google,
+                      loading: _busy == LoginMethod.google,
+                      onPressed:
+                          idle ? () => _signIn(LoginMethod.google) : null,
                     ),
+                    const SizedBox(height: 10),
+                    PerchButton.text(
+                      label: l10n.login_continueEmail,
+                      onPressed: idle
+                          ? () => context.pushNamed(RouteNames.emailLogin)
+                          : null,
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildSocialLoginButton({
-    required Widget icon,
-    required String label,
-    required VoidCallback onTap,
-    required bool isLoading,
-    Color backgroundColor = Colors.white,
-    Color textColor = const Color(0xFF1F1F1F),
-    Color borderColor = const Color(0xFF747775),
-  }) {
-    return Semantics(
-      button: true,
-      label: label,
-      child: PressableScale(
-        onTap: isLoading ? null : onTap,
-        child: Container(
-          height: 56,
-          decoration: BoxDecoration(
-            color: backgroundColor,
-            border: Border.all(color: borderColor, width: 1),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (isLoading)
-                AppLoading.button()
-              else
-                icon,
-              const SizedBox(width: 10),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: textColor,
-                  letterSpacing: -0.3,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGoogleIcon() {
-    return SvgPicture.asset(
-      'assets/images/btn_google/btn_google.svg',
-      width: 20,
-      height: 20,
     );
   }
 }
