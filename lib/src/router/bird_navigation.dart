@@ -35,7 +35,7 @@ void openBirdRecords(BuildContext context, String petId) {
   unawaited(
     container.read(activePetViewModelProvider.notifier).switchPet(petId),
   );
-  // 앞서 고른 새로 바꾸는 중이면 바뀌지 않는다. 다른 새의 기록을 보이지 않는다.
+  // 목록에 없는 새면 바로 바뀌지 않는다. 다른 새의 기록을 보이지 않는다.
   if (container.read(activePetViewModelProvider).valueOrNull?.id != petId) {
     return;
   }
@@ -43,7 +43,17 @@ void openBirdRecords(BuildContext context, String petId) {
 }
 
 /// 기록 탭이 열리면 새의 그래프를 펼치게 한다. [petId]가 없거나 지운 새면 보고 있는 새다.
-void requestBirdGraph(ProviderContainer container, String? petId) {
+Future<void> requestBirdGraph(ProviderContainer container, String? petId) async {
+  if (!container.read(petListViewModelProvider).hasValue ||
+      !container.read(activePetViewModelProvider).hasValue) {
+    // 로그인한 직후라 아직 새를 읽지 않았다.
+    try {
+      await container.read(petListViewModelProvider.future);
+      await container.read(activePetViewModelProvider.future);
+    } catch (_) {
+      // 읽지 못한 까닭은 기록 탭이 보여 준다.
+    }
+  }
   final pets = container.read(petListViewModelProvider).valueOrNull ?? const [];
   if (petId != null && pets.any((pet) => pet.id == petId)) {
     unawaited(

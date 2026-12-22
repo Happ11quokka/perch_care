@@ -330,9 +330,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<int> sendUnsentRecords() async {
     final sync = SyncService.instance;
-    if (sync.pendingCount > 0) {
-      await sync.processQueue().timeout(_sendTimeout, onTimeout: () {});
-    }
+    await sync.processQueue().timeout(_sendTimeout, onTimeout: () {});
     return sync.pendingCount;
   }
 

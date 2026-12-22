@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -123,7 +121,7 @@ void main() {
       );
     });
 
-    test('switchPet() 재진입 가드 — 진행 중 재호출은 무시된다', () async {
+    test('바꾸는 중에 다른 새를 누르면 마지막에 누른 새로 이어서 바꾼다', () async {
       when(() => repo.getActivePet(forceRefresh: false))
           .thenAnswer((_) async => _pet('p1'));
       when(() => repo.getMyPets())
@@ -133,7 +131,7 @@ void main() {
       when(() => repo.setActivePet(any()))
           .thenAnswer((_) => setActivePetGate.future);
       when(() => repo.getActivePet(forceRefresh: true))
-          .thenAnswer((_) async => _pet('p2'));
+          .thenAnswer((_) async => _pet('p3'));
 
       final container = _container(repo);
       await container.read(activePetViewModelProvider.future);
@@ -141,18 +139,74 @@ void main() {
 
       final notifier = container.read(activePetViewModelProvider.notifier);
       final first = notifier.switchPet('p2');
-      final second = notifier.switchPet('p3'); // 진행 중 연타 → 무시
+      final second = notifier.switchPet('p3');
+      expect(container.read(activePetViewModelProvider).valueOrNull?.id, 'p3');
 
       setActivePetGate.complete();
       await first;
       await second;
 
-      verify(() => repo.setActivePet('p2')).called(1);
-      verifyNever(() => repo.setActivePet('p3'));
+      verifyInOrder([
+        () => repo.setActivePet('p2'),
+        () => repo.setActivePet('p3'),
+      ]);
       expect(
         container.read(activePetViewModelProvider).valueOrNull?.id,
-        'p2',
+        'p3',
       );
+    });
+
+    test('이어서 바꾼 새를 서버가 거절하면 서버가 마지막으로 받은 새로 돌아간다', () async {
+      when(() => repo.getActivePet(forceRefresh: false))
+          .thenAnswer((_) async => _pet('p1'));
+      when(() => repo.getMyPets())
+          .thenAnswer((_) async => [_pet('p1'), _pet('p2'), _pet('p3')]);
+      final gate = Completer<void>();
+      when(() => repo.setActivePet('p2')).thenAnswer((_) => gate.future);
+      when(() => repo.setActivePet('p3')).thenThrow(Exception('500'));
+
+      final container = _container(repo);
+      await container.read(activePetViewModelProvider.future);
+      await container.read(petListViewModelProvider.future);
+      final notifier = container.read(activePetViewModelProvider.notifier);
+      final switching = notifier.switchPet('p2');
+      unawaited(notifier.switchPet('p3'));
+      gate.complete();
+      await switching;
+
+      final state = container.read(activePetViewModelProvider);
+      expect((state.hasError, state.valueOrNull?.id), (true, 'p2'));
+      // 끝난 뒤에는 다시 고를 수 있다.
+      when(() => repo.setActivePet('p3')).thenAnswer((_) async {});
+      when(() => repo.getActivePet(forceRefresh: true))
+          .thenAnswer((_) async => _pet('p3'));
+      await notifier.switchPet('p3');
+      expect(container.read(activePetViewModelProvider).valueOrNull?.id, 'p3');
+    });
+
+    test('바꾸는 중에 사용자가 바뀌면 앞 사람의 새를 되돌려 놓지 않는다', () async {
+      when(() => repo.getActivePet(forceRefresh: false))
+          .thenAnswer((_) async => _pet('p1'));
+      when(() => repo.getMyPets())
+          .thenAnswer((_) async => [_pet('p1'), _pet('p2')]);
+      final gate = Completer<void>();
+      when(() => repo.setActivePet('p2')).thenAnswer((_) => gate.future);
+
+      final container = _container(repo);
+      await container.read(activePetViewModelProvider.future);
+      await container.read(petListViewModelProvider.future);
+      final notifier = container.read(activePetViewModelProvider.notifier);
+      final switching = notifier.switchPet('p2');
+
+      when(() => repo.getActivePet(forceRefresh: false))
+          .thenAnswer((_) async => _pet('n1'));
+      notifier.forget();
+      await container.read(activePetViewModelProvider.future);
+      gate.completeError(Exception('401'));
+      await switching;
+
+      final state = container.read(activePetViewModelProvider);
+      expect((state.hasError, state.valueOrNull?.id), (false, 'n1'));
     });
 
     test('switchPet() 동일 펫 재선택은 서버 호출 없이 무시된다', () async {
@@ -176,7 +230,7 @@ void main() {
       when(() => repo.getMyPets())
           .thenAnswer((_) async => [_pet('p1'), _pet('p2')]);
       when(() => repo.setActivePet('p2'))
-          .thenThrow(const SocketException('offline'));
+          .thenThrow(ActivePetNotSent());
       when(() => repo.upsertLocalCache(any())).thenAnswer((_) async {});
 
       final container = _container(repo);
@@ -191,6 +245,17 @@ void main() {
       final cached =
           verify(() => repo.upsertLocalCache(captureAny())).captured.single;
       expect((cached as Pet).id, 'p2');
+
+      // 새 정보를 고치는 등으로 다시 읽어도, 서버가 모르는 이 새를 지킨다.
+      when(() => repo.getActivePet(forceRefresh: true))
+          .thenAnswer((_) async => _pet('p1'));
+      when(() => repo.getMyPets(forceRefresh: true))
+          .thenAnswer((_) async => [_pet('p1'), _pet('p2', name: '새 이름')]);
+      await container.read(activePetViewModelProvider.notifier).refresh();
+      expect(
+        container.read(activePetViewModelProvider).valueOrNull?.name,
+        '새 이름',
+      );
     });
 
     test('switchPet() 실패 시 AsyncError 상태로 전파되고 이전 펫으로 롤백된다', () async {
@@ -288,6 +353,24 @@ void main() {
       test('지운 뒤 목록을 받지 못하면 기기에 있는 새로 간다', () async {
         await delete('p1', remaining: null);
         expect(active(), 'p4');
+      });
+
+      test('목록을 받지 못해도 보고 있던 목록의 다른 새로 간다', () async {
+        when(() => repo.getActivePet(forceRefresh: false))
+            .thenAnswer((_) async => _pet('p1'));
+        when(() => repo.getMyPets())
+            .thenAnswer((_) async => [_pet('p1'), _pet('p2')]);
+        when(() => repo.getMyPets(forceRefresh: true))
+            .thenThrow(Exception('network'));
+        when(() => repo.deletePet(any())).thenAnswer((_) async {});
+        when(() => repo.removeLocalCache(any())).thenAnswer((_) async {});
+        when(() => repo.upsertLocalCache(any())).thenAnswer((_) async {});
+        when(() => repo.getLocalPets()).thenAnswer((_) async => const []);
+        container = _container(repo);
+        await container.read(activePetViewModelProvider.future);
+        await container.read(petListViewModelProvider.future);
+        await container.read(activePetViewModelProvider.notifier).deletePet('p1');
+        expect(active(), 'p2');
       });
 
       test('서버가 지우지 못하면 아무것도 바뀌지 않는다', () async {

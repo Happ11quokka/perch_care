@@ -27,6 +27,10 @@ class SyncService with WidgetsBindingObserver {
   static const _deadLetterKey = 'sync_dead_letter';
   static const _maxRetries = 5;
   static const _maxTotalRetries = 20; // 전체 세션 합산 최대 재시도
+
+  /// 한 항목이 이어서 이만큼 막히면 그 뒤의 것부터 보낸다.
+  static const _stallsToPassOver = 3;
+  static const _maxStuck = 3;
   static const defaultEntityId = 'default';
 
   /// 체중 측정의 저장, 수정, 삭제. entityId는 측정 ID이고 한 측정은 큐에 한 항목만 있다.
@@ -196,8 +200,10 @@ class SyncService with WidgetsBindingObserver {
     }
   }
 
-  /// 지금 로그인한 사용자의 기록 중 아직 서버에 없는 것의 수.
-  int get pendingCount => _queue.where(_isMine).length;
+  /// 지금 로그인한 사용자의 기록 중 아직 서버에 없는 것의 수. 누가 기록했는지 확인하지 못한
+  /// 옛 항목은 다른 사람의 것일 수 있어 세지 않는다.
+  int get pendingCount =>
+      _queue.where((item) => item.userId != null && _isMine(item)).length;
 
   /// 특정 type+petId의 모든 pending 항목 반환. petId를 빼면 모든 새의 것이다.
   List<SyncItem> getPendingItems(String type, [String? petId]) {
@@ -283,11 +289,20 @@ class SyncService with WidgetsBindingObserver {
     if (user == null) return;
 
     var sent = false;
+    final stuck = <SyncItem>[];
+    // 이 항목만 계속 막히면 다음에 보내고 나머지를 이어서 보낸다. 여럿이 막히면 연결 탓이다.
+    bool passOver(SyncItem item) {
+      if (++item.stalls < _stallsToPassOver) return false;
+      stuck.add(item);
+      return stuck.length < _maxStuck;
+    }
+
     for (final item in List.of(_queue)) {
       // 보내는 동안 로그아웃하거나 다른 계정으로 바뀌면 멈춘다.
       if (TokenService.instance.userId != user) break;
       if (!_queue.contains(item) || !_isMine(item)) continue;
       if (item.retryCount >= _maxRetries) continue;
+      if (stuck.any((earlier) => earlier._goesBefore(item))) continue;
 
       try {
         final outcome = await _send(item, user);
@@ -295,7 +310,13 @@ class SyncService with WidgetsBindingObserver {
         sent = sent || outcome == _Sent.ok;
         _queue.remove(item);
       } on ApiException catch (e) {
-        if (_isTemporary(e.statusCode)) break;
+        if (_isTemporary(e.statusCode)) {
+          // 401과 429는 다른 항목도 똑같이 막힌다.
+          if (!const {401, 429}.contains(e.statusCode) && passOver(item)) {
+            continue;
+          }
+          break;
+        }
         if (const {400, 409, 422}.contains(e.statusCode)) {
           await _moveToDeadLetter(item); // 다시 보내도 같은 답이 온다
         } else {
@@ -313,6 +334,7 @@ class SyncService with WidgetsBindingObserver {
       } catch (e) {
         // 연결 문제. 나머지도 못 보내니 기다린다.
         _log('waiting for connection: $e', item);
+        if (e is TimeoutException && passOver(item)) continue;
         break;
       }
       await _persist();
@@ -634,6 +656,9 @@ class SyncItem {
   int retryCount;
   int totalRetryCount; // 전체 세션 누적 재시도 (init에서 리셋 안 함)
 
+  /// 앱을 켠 뒤로 시간 초과나 서버 오류로 못 보낸 횟수. 저장하지 않는다.
+  int stalls = 0;
+
   /// 기록한 사용자. 옛 앱이 쌓은 항목은 null이다.
   String? userId;
 
@@ -664,6 +689,13 @@ class SyncItem {
       petId == other.petId &&
       date == other.date &&
       entityId == other.entityId;
+
+  /// 이것이 도착하기 전에 [later]를 보내면 안 되는지. 같은 새의 같은 날은 적은 순서대로
+  /// 보내고, 등록한 사료는 그것을 쓴 끼니보다 먼저 보낸다.
+  bool _goesBefore(SyncItem later) =>
+      (petId == later.petId && date == later.date) ||
+      (type == SyncService.registeredFoodType &&
+          later.type == SyncService.mealType);
 
   bool get isDelete => payload[SyncService.deletedKey] == true;
   bool get isEdit => payload[SyncService.editedKey] == true;

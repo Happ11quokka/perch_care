@@ -39,7 +39,9 @@ class AccountLocalData {
   static Future<void> erase(String user) async {
     var pets = <String>{};
     await _each([
+      // 휴대폰에 저장한 목록에는 한 번이라도 고른 새만 있어, 서버에서 받아 둔 목록도 본다.
       () async => pets = {
+            for (final pet in PetService.instance.knownPets) pet.id,
             for (final pet in await PetLocalCacheService.instance.getPets())
               pet.id,
           },

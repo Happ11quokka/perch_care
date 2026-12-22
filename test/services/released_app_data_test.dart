@@ -195,7 +195,8 @@ void main() {
       await launch();
     }
     expect(server.posts, isEmpty);
-    expect(sync.pendingCount, 2);
+    expect(sync.getPendingItems('food'), hasLength(1));
+    expect(sync.getPendingItems('water'), hasLength(1));
 
     server.online = true;
     await launch();

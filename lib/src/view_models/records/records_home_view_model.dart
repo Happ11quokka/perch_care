@@ -12,6 +12,7 @@ import '../../providers/today_provider.dart';
 import '../../repositories/daily_record_repository.dart';
 import '../../repositories/meal_repository.dart';
 import '../../repositories/weight_repository.dart';
+import '../angbaksa/bird_today_view_model.dart';
 import '../base/user_scoped.dart';
 import '../pet/active_pet_view_model.dart';
 
@@ -81,6 +82,10 @@ class RecordsHomeViewModel extends AsyncNotifier<RecordsHomeState>
 
   @override
   Future<RecordsHomeState> build() async {
+    // 쌓아 둔 기록이 서버에 도착하면 서버 ID를 받아야 고치거나 지울 수 있다.
+    final arrived = ref.watch(healthStateRepositoryProvider).recordsArrived;
+    arrived.addListener(refresh);
+    ref.onDispose(() => arrived.removeListener(refresh));
     ref.watch(activePetViewModelProvider.select(activePetContentKey));
     final today = ref.watch(todayProvider.select((day) => day));
     final pet = ref.read(activePetViewModelProvider).valueOrNull;
@@ -124,6 +129,7 @@ class RecordsHomeViewModel extends AsyncNotifier<RecordsHomeState>
   Future<void> skip(String petId, DateTime day, RecordStep step) async {
     await _daily.skipStep(petId, day, step);
     ref.invalidateSelf();
+    ref.invalidate(birdTodayViewModelProvider);
   }
 
   Future<DayProgress> _fetchProgress(String petId, DateTime day) async {

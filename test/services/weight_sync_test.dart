@@ -259,7 +259,7 @@ void main() {
       'weight': 37.2,
     };
     await repo.fetchAll(petId: 'pet-a');
-    expect(sync.pendingCount, 1);
+    expect(sync.getPendingItems('weight'), hasLength(1));
 
     server.weightStatus = null;
     await sync.processQueue();

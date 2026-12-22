@@ -1,4 +1,5 @@
 // 스펙의 "체중 → 사료 → 메모 → 다음 새 → 완료" 흐름 (H1 → S1 → S2a → S3 → H8 → H11).
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -170,6 +171,15 @@ class _PetList extends PetListViewModel {
 }
 
 /// 서버 없이 바로 바뀌는 보고 있는 새.
+class _SlowPetList extends PetListViewModel {
+  _SlowPetList(this._pets);
+
+  final Future<List<Pet>> _pets;
+
+  @override
+  Future<List<Pet>> build() => _pets;
+}
+
 class _ActivePet extends ControllableActivePet {
   _ActivePet() : super(initial: testPet('p1'));
 
@@ -916,6 +926,22 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(WeightGraph), findsNothing);
       }
+    });
+
+    testWidgets('로그인한 직후라 새를 아직 읽지 못했으면 읽은 뒤에 펼친다', (tester) async {
+      records = [record(0, 38.7).copyWith(petId: 'p2')];
+      final list = Completer<List<Pet>>();
+      final (container, router) = await openTabs(tester, [
+        petListViewModelProvider.overrideWith(() => _SlowPetList(list.future)),
+      ]);
+      router.go(birdGraphPath('p2'));
+      await pumpFrames(tester);
+      expect(container.read(recordsRequestProvider), isNull);
+
+      list.complete([testPet('p1'), testPet('p2')]);
+      await tester.pumpAndSettle();
+      expect(container.read(activePetViewModelProvider).value!.id, 'p2');
+      expect(find.byType(WeightGraph), findsOneWidget);
     });
 
     testWidgets('오늘 체중이 없으면 재자고 하고, 재면 이어서 펼친다', (tester) async {

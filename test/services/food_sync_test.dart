@@ -29,6 +29,9 @@ class _FakeServer {
   final deletedFoods = <String>{};
   final meals = <String, Map<String, dynamic>>{};
 
+  /// 보내면 늘 503이 오는 끼니.
+  final broken = <String>{};
+
   /// 응답을 만든 뒤 보내기 전에 할 일.
   Future<void> Function()? beforeReply;
 
@@ -79,6 +82,7 @@ class _FakeServer {
       });
     }
     if (request.method == 'POST') {
+      if (broken.contains(body['id'])) return http.Response('{}', 503);
       meals.putIfAbsent(body['id'] as String, () => {...body, 'pet': petId});
       return _json(body);
     }
@@ -117,11 +121,16 @@ const FoodDraft _pellet = (
   nutrients: {Nutrient.protein: NutrientAmount(18, NutrientBound.min)},
 );
 
-Meal _meal(RegisteredFood food, double grams, {String petId = 'pet-a'}) {
+Meal _meal(
+  RegisteredFood food,
+  double grams, {
+  String petId = 'pet-a',
+  int daysAgo = 0,
+}) {
   final now = DateTime.now();
   return Meal(
     petId: petId,
-    date: DateTime(now.year, now.month, now.day),
+    date: DateTime(now.year, now.month, now.day - daysAgo),
     hour: 20,
     minute: 5,
     foodId: food.id,
@@ -186,6 +195,30 @@ void main() {
     // 서버 목록으로 바꿔도 두 번 보이지 않는다.
     expect(await foods.fetchAll(), hasLength(1));
     expect(await meals.fetchRecent(petId: 'pet-a'), hasLength(1));
+  });
+
+  test('한 기록만 계속 막히면 다른 날의 기록부터 보내고, 풀리면 마저 보낸다', () async {
+    server.online = false;
+    final food = await foods.register(_pellet);
+    final stuck = await meals.save(_meal(food, 6));
+    final sameDay = await meals.save(_meal(food, 7));
+    final otherDay = await meals.save(_meal(food, 8, daysAgo: 1));
+
+    server
+      ..online = true
+      ..broken.add(stuck.id!);
+    await sync.processQueue();
+    expect(server.meals, isEmpty);
+    await sync.processQueue();
+    await sync.processQueue();
+    // 같은 새의 같은 날은 순서를 지켜야 하므로 함께 기다린다.
+    expect(server.meals.keys, [otherDay.id]);
+    expect(sync.pendingCount, 2);
+
+    server.broken.clear();
+    await sync.processQueue();
+    expect(server.meals.keys, [otherDay.id, stuck.id, sameDay.id]);
+    expect(sync.pendingCount, 0);
   });
 
   test('사료를 지워도 지난 기록의 이름과 양이 남는다', () async {

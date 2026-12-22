@@ -23,7 +23,8 @@ class DayProgressStorage {
         : const DayProgress();
   }
 
-  /// [day]보다 나중 날이 남아 있으면 아무것도 바꾸지 않는다.
+  /// [day]보다 나중 날이 남아 있으면 아무것도 바꾸지 않는다. 오늘보다도 나중이면 휴대폰
+  /// 날짜가 앞서 있을 때 적은 것이라 덮는다.
   ///
   /// 읽고 쓰는 사이에 기다리지 않아서 동시에 불러도 서로의 변경을 덮지 않는다.
   Future<void> update(
@@ -34,7 +35,11 @@ class DayProgressStorage {
     final prefs = await SharedPreferences.getInstance();
     final date = SyncService.dateKey(day);
     final saved = _read(prefs, petId);
-    if (saved != null && saved.date.compareTo(date) > 0) return;
+    if (saved != null &&
+        saved.date.compareTo(date) > 0 &&
+        saved.date.compareTo(SyncService.dateKey(DateTime.now())) <= 0) {
+      return;
+    }
 
     final next =
         change(saved?.date == date ? saved!.progress : const DayProgress());
