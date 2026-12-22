@@ -7,11 +7,12 @@
 import asyncio
 import logging
 import time
-from datetime import datetime, timezone
+from collections import Counter
+from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 from fastapi import HTTPException, status
-from sqlalchemy import select, update
+from sqlalchemy import select, tuple_, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
@@ -20,7 +21,8 @@ from app.models.ai_chat_message import AiChatMessage
 from app.models.ai_chat_session import AiChatSession, AiChatSessionBird
 from app.models.pet import Pet
 from app.schemas.consultation import (
-    AskResponse, Conversation, ConversationBird, ConversationMessage, ConversationSummary, QuestionCreate,
+    AskResponse, Conversation, ConversationBird, ConversationMessage, ConversationSummary, PhoneConversation,
+    PhoneMessage, QuestionCreate,
 )
 from app.services import chat_service, consultation_answer, pet_service, quota_service
 from app.services.consultation_records import recent_records
@@ -28,7 +30,6 @@ from app.services.consultation_records import recent_records
 logger = logging.getLogger(__name__)
 
 _ANSWER_TIMEOUT_SECONDS = 50  # 앱은 60초를 기다린다
-_MESSAGES = 200
 _EARLIER_QUESTIONS = 6
 
 
@@ -50,6 +51,9 @@ async def ask(user_id: UUID, body: QuestionCreate, language: str) -> AskResponse
             birds = [await pet_service.get_pet_by_id(db, bird_id, user_id) for bird_id in body.bird_ids]
             session = None
 
+        if session is not None and session.from_released_app:
+            # 옛 답은 AI에 보내지 않는다. 여기서 이어 물으면 화면에 보이는 앞의 답을 모르고 답하게 된다.
+            raise HTTPException(status.HTTP_409_CONFLICT, "This conversation is read-only")
         if await quota_service.questions_in_progress(db, [body.id]):
             raise HTTPException(status.HTTP_409_CONFLICT, "Still answering this question")
         # 한도를 보기 전에 정한다. 뒤에 정하면 그사이 달이 바뀌어 한 달 뒤를 알려 줄 수 있다.
@@ -101,6 +105,7 @@ async def _start(db: AsyncSession, user_id: UUID, id: UUID, birds: list[Pet], te
     now = datetime.now(timezone.utc)
     session = AiChatSession(
         id=id, user_id=user_id, title=text[:50], started_at=now, last_message_at=now, message_count=0,
+        from_released_app=False,
         # 두 마리면 비운다. 한 마리만 넣으면 pet_id를 읽는 곳이 그 새만의 대화로 안다.
         pet_id=birds[0].id if len(birds) == 1 else None,
     )
@@ -166,46 +171,109 @@ async def _release(question_id: UUID) -> None:
 
 # ── 읽기 ──────────────────────────────────────────────────────────────
 
-async def list_conversations(db: AsyncSession, user_id: UUID, limit: int) -> list[ConversationSummary]:
-    """최근 순. 출시된 앱에서 한 대화도 함께 온다."""
+async def list_conversations(
+    db: AsyncSession, user_id: UUID, limit: int, after: tuple[datetime, UUID] | None = None,
+) -> list[ConversationSummary]:
+    """최근 순. 출시된 앱에서 한 대화도 함께 온다. after는 앞 쪽의 마지막 대화."""
+    order = tuple_(AiChatSession.last_message_at, AiChatSession.id)
+    query = select(AiChatSession).where(AiChatSession.user_id == user_id)
+    if after is not None:
+        query = query.where(order < tuple_(*after))
     sessions = list(await db.scalars(
-        select(AiChatSession).where(AiChatSession.user_id == user_id)
-        .order_by(AiChatSession.last_message_at.desc()).limit(limit)))
+        query.order_by(AiChatSession.last_message_at.desc(), AiChatSession.id.desc()).limit(limit)))
     birds = await _birds_of(db, sessions)
     return [_summary(session, birds[session.id]) for session in sessions]
 
 
-async def get_conversation(db: AsyncSession, user_id: UUID, conversation_id: UUID) -> Conversation:
+async def get_conversation(
+    db: AsyncSession, user_id: UUID, conversation_id: UUID, limit: int, before: UUID | None = None,
+) -> Conversation:
     session = await chat_service.get_session_by_id(db, conversation_id, user_id)
-    newest = await db.scalars(
-        select(AiChatMessage).where(AiChatMessage.session_id == session.id)
-        .order_by(AiChatMessage.created_at.desc()).limit(_MESSAGES))
-    messages = list(reversed(newest.all()))
+    # 답은 늦게 올 수 있으므로 질문으로 쪽을 나누고 답을 붙인다. 출시된 앱의 답은 어느 질문의 것인지
+    # 몰라서 질문처럼 센다.
+    query = select(AiChatMessage).where(AiChatMessage.session_id == session.id, AiChatMessage.reply_to_id.is_(None))
+    if before is not None:
+        first = await db.scalar(select(AiChatMessage).where(
+            AiChatMessage.id == before, AiChatMessage.session_id == session.id))
+        if first is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Message not found")
+        query = query.where(tuple_(AiChatMessage.created_at, AiChatMessage.id) < tuple_(first.created_at, first.id))
+    newest = (await db.scalars(
+        query.order_by(AiChatMessage.created_at.desc(), AiChatMessage.id.desc()).limit(limit + 1))).all()
     birds = (await _birds_of(db, [session]))[session.id]
     return Conversation(
-        **_summary(session, birds).model_dump(), messages=await _shown(db, messages))
+        **_summary(session, birds).model_dump(), has_earlier=len(newest) > limit,
+        messages=await _shown(db, session, list(reversed(newest[:limit]))))
 
 
-async def _shown(db: AsyncSession, messages: list[AiChatMessage]) -> list[ConversationMessage]:
-    """답을 그 질문 바로 뒤에 둔다. 다시 물어 늦게 온 답은 저장된 순서가 다를 수 있다."""
-    replies = {m.reply_to_id: m for m in messages if m.reply_to_id}
-    questions = {m.id for m in messages if m.role == "user"}
-    waiting = await quota_service.questions_in_progress(db, [id for id in questions if id not in replies])
+async def _shown(
+    db: AsyncSession, session: AiChatSession, messages: list[AiChatMessage],
+) -> list[ConversationMessage]:
+    """질문 바로 뒤에 그 답을 둔다."""
+    if session.from_released_app:
+        # 답이 없는 질문도 있지만 다시 물을 수 없으므로 상태를 말하지 않는다.
+        return [_message(m, "answered" if m.role == "user" else None) for m in messages]
+    replies = {m.reply_to_id: m for m in await db.scalars(
+        select(AiChatMessage).where(AiChatMessage.reply_to_id.in_([m.id for m in messages])))}
+    waiting = await quota_service.questions_in_progress(db, [m.id for m in messages if m.id not in replies])
     shown = []
-    for i, message in enumerate(messages):
-        if message.reply_to_id in questions:
-            continue
-        if message.role != "user":
-            shown.append(_message(message))
-            continue
+    for message in messages:
         reply = replies.get(message.id)
-        # 출시된 앱에서 한 대화는 바로 뒤에 저장된 답으로 안다.
-        followed = i + 1 < len(messages) and messages[i + 1].role == "assistant" and not messages[i + 1].reply_to_id
-        state = "answered" if reply or followed else "answering" if message.id in waiting else "unanswered"
-        shown.append(_message(message, state))
+        state = "answered" if reply else "answering" if message.id in waiting else "unanswered"
+        shown.append(_message(message, state if message.role == "user" else None))
         if reply:
             shown.append(_message(reply))
     return shown
+
+
+# ── 휴대폰에만 있는 대화 ──────────────────────────────────────────────
+
+async def bring_from_phone(db: AsyncSession, user_id: UUID, body: PhoneConversation) -> None:
+    """출시된 앱은 휴대폰에 최근 100개를 남기고 서버에도 보냈지만, 보내지 못한 것은 휴대폰에만 있다.
+
+    서버에 이미 있는 질문과 답은 빼고, 남은 것을 읽기만 하는 대화 하나로 저장한다.
+    """
+    bird = await pet_service.get_pet_by_id(db, body.bird_id, user_id)
+    await quota_service.lock_questions(db, user_id)  # 같은 것을 동시에 두 번 보내도 한 번만 저장한다
+    saved = Counter((await db.execute(
+        select(AiChatMessage.role, AiChatMessage.content)
+        .join(AiChatSession, AiChatSession.id == AiChatMessage.session_id)
+        .where(AiChatSession.user_id == user_id, AiChatSession.pet_id == bird.id, AiChatSession.from_released_app)
+    )).tuples().all())
+
+    # 질문과 그 답은 함께 다룬다. 답만 못 보냈으면 질문도 다시 저장해야 무엇에 한 답인지 안다.
+    exchanges: list[list[PhoneMessage]] = []
+    for message in body.messages:
+        if message.role == "user" or not exchanges:
+            exchanges.append([])
+        exchanges[-1].append(message)
+    only_here: list[PhoneMessage] = []
+    for exchange in exchanges:
+        texts = Counter((m.role, m.text) for m in exchange)
+        if texts <= saved:
+            saved -= texts
+        else:
+            only_here += exchange
+    if not only_here:
+        return
+
+    # 휴대폰의 시계가 틀렸어도 순서를 지키고, 앞으로 할 대화보다 위에 오지 않게 한다.
+    now = datetime.now(timezone.utc)
+    latest = now - timedelta(microseconds=len(only_here))
+    times: list[datetime] = []
+    for message in only_here:
+        at = min(message.sent_at, latest)
+        times.append(max(at, times[-1] + timedelta(microseconds=1)) if times else at)
+    title = next((m.text for m in only_here if m.role == "user"), only_here[0].text)[:50]
+    session = AiChatSession(
+        user_id=user_id, pet_id=bird.id, title=title, started_at=times[0], last_message_at=times[-1],
+        message_count=len(only_here), from_released_app=True)
+    db.add(session)
+    await db.flush()
+    db.add(AiChatSessionBird(session_id=session.id, position=0, pet_id=bird.id, name=bird.name))
+    db.add_all(AiChatMessage(session_id=session.id, role=m.role, content=m.text, created_at=at)
+               for m, at in zip(only_here, times))
+    await db.flush()
 
 
 async def _birds_of(db: AsyncSession, sessions: list[AiChatSession]) -> dict[UUID, list[ConversationBird]]:
@@ -216,12 +284,6 @@ async def _birds_of(db: AsyncSession, sessions: list[AiChatSession]) -> dict[UUI
         .where(AiChatSessionBird.session_id.in_(birds)).order_by(AiChatSessionBird.position))
     for bird, name in linked:
         birds[bird.session_id].append(ConversationBird(id=bird.pet_id, name=name or bird.name))
-    # 출시된 앱에서 한 대화.
-    names = dict((await db.execute(
-        select(Pet.id, Pet.name).where(Pet.id.in_([s.pet_id for s in sessions if s.pet_id])))).tuples().all())
-    for session in sessions:
-        if not birds[session.id] and session.pet_id in names:
-            birds[session.id] = [ConversationBird(id=session.pet_id, name=names[session.pet_id])]
     return birds
 
 
@@ -239,7 +301,8 @@ async def _answered(
 def _summary(session: AiChatSession, birds: list[ConversationBird]) -> ConversationSummary:
     return ConversationSummary(
         id=session.id, title=session.title, birds=birds, started_at=session.started_at,
-        last_message_at=session.last_message_at, message_count=session.message_count)
+        last_message_at=session.last_message_at, message_count=session.message_count,
+        can_continue=not session.from_released_app)
 
 
 def _message(message: AiChatMessage, state: str | None = None) -> ConversationMessage:

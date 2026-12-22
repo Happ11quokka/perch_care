@@ -2,6 +2,7 @@
 
 주소는 접속 기록에 남으므로 새의 ID는 주소에 넣지 않고 본문으로만 받는다.
 """
+from datetime import datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Query
@@ -12,7 +13,9 @@ from app.database import async_session_factory, get_db
 from app.dependencies import get_current_user, security
 from app.limiter import KeyLimit
 from app.models.user import User
-from app.schemas.consultation import AskResponse, Conversation, ConversationSummary, QuestionCreate
+from app.schemas.consultation import (
+    AskResponse, Conversation, ConversationSummary, PhoneConversation, QuestionCreate,
+)
 from app.services import consultation_service
 from app.services.visit_summary_service import language_of
 
@@ -39,17 +42,34 @@ async def ask(
 
 @router.get("", response_model=list[ConversationSummary])
 async def list_conversations(
-    limit: int = Query(50, ge=1, le=200),
+    limit: int = Query(30, ge=1, le=200),
+    before: datetime | None = None,
+    before_id: UUID | None = None,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    return await consultation_service.list_conversations(db, current_user.id, limit)
+    """최근 순. 다음 쪽은 마지막 대화의 last_message_at과 id를 before와 before_id에 준다."""
+    after = (before, before_id) if before and before_id else None
+    return await consultation_service.list_conversations(db, current_user.id, limit, after)
+
+
+@router.post("/from-phone", status_code=204)
+async def bring_from_phone(
+    body: PhoneConversation,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """출시된 앱이 서버에 저장하지 못해 휴대폰에만 있는 대화를 저장한다. 여러 번 보내도 한 번만 저장한다."""
+    await consultation_service.bring_from_phone(db, current_user.id, body)
 
 
 @router.get("/{conversation_id}", response_model=Conversation)
 async def get_conversation(
     conversation_id: UUID,
+    limit: int = Query(40, ge=1, le=200),
+    before: UUID | None = None,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    return await consultation_service.get_conversation(db, current_user.id, conversation_id)
+    """최근 질문 limit개와 그 답. 출시된 앱의 대화는 답도 하나로 센다. before는 이 메시지보다 앞의 것."""
+    return await consultation_service.get_conversation(db, current_user.id, conversation_id, limit, before)

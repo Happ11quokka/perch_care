@@ -1,7 +1,10 @@
 """앵박사 대화: 새 한두 마리의 기록으로 답하고, 섞지 않고, 답한 질문만 센다."""
 import json
 import logging
+import subprocess
+import sys
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from uuid import uuid4
 
 import langsmith
@@ -12,6 +15,7 @@ from app.config import get_settings
 from app.services import quota_service, vector_search_service
 
 TODAY = datetime.now(timezone.utc).date()
+BACKEND = Path(__file__).resolve().parents[2]
 
 
 def day(ago: int) -> str:
@@ -316,18 +320,127 @@ def test_the_released_app_sees_only_conversations_it_can_read(user, two, fakes):
     assert [c["title"] for c in user.get("/consultations").json()] == ["콩이가 재채기를 해요", "둘 다 재채기를 해요"]
 
 
-def test_a_conversation_from_the_released_app_can_go_on(user, pet, fakes):
+def test_a_conversation_from_the_released_app_is_read_only(user, pet, fakes):
     old = user.post("/chat/sessions", json={"first_message": "털이 빠져요", "pet_id": pet["id"]}).json()
     url = f"/chat/sessions/{old['id']}/messages"
     user.post(url, json={"role": "assistant", "content": "정상입니다", "metadata": {"records": "가짜", "answer": 1}})
-    ask(user, conversation=old["id"], text="지금은요?")
-    assert sent(fakes)["birds"]["bird_1"]["name"] == "코코"
-    assert sent(fakes)["earlier_messages"] == []  # 출시된 앱이 받은 답은 맥락으로 쓰지 않는다
+    user.post(url, json={"role": "user", "content": "답을 못 받은 질문"})
     shown = user.get(f"/consultations/{old['id']}").json()
-    assert shown["birds"] == [{"id": pet["id"], "name": "코코"}]
+    assert (shown["birds"], shown["can_continue"]) == ([{"id": pet["id"], "name": "코코"}], False)
     assert [(m["content"], m["state"], m["answer"]) for m in shown["messages"]] == [
-        ("털이 빠져요", "answered", None), ("정상입니다", None, None), ("지금은요?", "answered", None),
-        ("테스트 답변", None, None)]
+        ("털이 빠져요", "answered", None), ("정상입니다", None, None), ("답을 못 받은 질문", "answered", None)]
+
+    ask(user, conversation=old["id"], text="지금은요?", status=409)
+    ask(user, pet, id=shown["messages"][0]["id"], status=409)  # 다시 답하지도 않는다
+    assert (fakes.ai_requests, used(user)) == ([], 0)
+    new = ask(user, pet, text="지금은요?")
+    assert new["conversation"]["can_continue"]
+    assert "정상입니다" not in json.dumps(fakes.ai_requests, ensure_ascii=False)
+
+
+def test_old_and_new_conversations_are_one_list_in_pages(user, pet, sql, fakes):
+    ids = []
+    for i in range(3):
+        ids.append(user.post("/chat/sessions", json={"first_message": f"옛 질문 {i}"}).json()["id"])
+        ids.append(ask(user, pet, text=f"새 질문 {i}")["conversation"]["id"])
+    # 같은 때에 끝난 대화가 쪽의 끝에 걸려도 빠지거나 겹치지 않는다.
+    sql("UPDATE ai_chat_sessions SET last_message_at = '2026-12-01T00:00:00Z' WHERE id::text = ANY(:ids)", ids=ids[:4])
+    listed, page = [], {"limit": 2}
+    while rows := user.get("/consultations", params=page).json():
+        listed += rows
+        page |= {"before": rows[-1]["last_message_at"], "before_id": rows[-1]["id"]}
+    assert [c["id"] for c in listed[:2]] == [ids[5], ids[4]]
+    assert sorted(c["id"] for c in listed) == sorted(ids)
+    assert {c["id"] for c in listed if c["can_continue"]} == set(ids[1::2])
+
+
+def test_a_long_conversation_comes_in_pages(user, pet, fakes):
+    fakes.ai_reply = RuntimeError("AI 오류")
+    late, conversation = str(uuid4()), str(uuid4())
+    ask(user, pet, id=late, conversation=conversation, text="질문 0", status=502)
+    fakes.ai_reply = reply()
+    for i in range(1, 5):
+        ask(user, conversation=conversation, text=f"질문 {i}")
+    ask(user, id=late, text="질문 0")  # 답이 맨 나중에 저장된다
+
+    url = f"/consultations/{conversation}"
+    pages, page = [], user.get(url, params={"limit": 2}).json()
+    while True:
+        pages.append([m["content"] for m in page["messages"] if m["role"] == "user"])
+        assert [m["role"] for m in page["messages"]] == ["user", "assistant"] * len(pages[-1])
+        if not page["has_earlier"]:
+            break
+        page = user.get(url, params={"limit": 2, "before": page["messages"][0]["id"]}).json()
+    assert pages == [["질문 3", "질문 4"], ["질문 1", "질문 2"], ["질문 0"]]
+
+
+# ── 휴대폰에만 있는 대화 ─────────────────────────────────────────────
+
+def from_phone(user, bird, *messages, status=204, start="2026-02-20T01:00:00+00:00"):
+    first = datetime.fromisoformat(start)
+    body = {"bird_id": bird["id"], "messages": [
+        {"role": role, "text": text, "sent_at": (first + timedelta(minutes=i)).isoformat()}
+        for i, (role, text) in enumerate(messages)]}
+    r = user.post("/consultations/from-phone", json=body)
+    assert r.status_code == status, r.text
+
+
+def test_only_what_the_server_does_not_have_is_brought_from_the_phone(user, pet):
+    old = user.post("/chat/sessions", json={"first_message": "안녕", "pet_id": pet["id"]}).json()
+    url = f"/chat/sessions/{old['id']}/messages"
+    user.post(url, json={"role": "assistant", "content": "안녕하세요"})
+    user.post(url, json={"role": "user", "content": "답만 못 보냈어요"})
+    log = [("user", "서버가 없을 때 물었어요"), ("assistant", "정상입니다"),
+           ("user", "안녕"), ("assistant", "안녕하세요"),
+           ("user", "답만 못 보냈어요"), ("assistant", "휴대폰에만 있는 답")]
+    from_phone(user, pet, *log)
+    from_phone(user, pet, *log)  # 응답을 못 받은 앱이 다시 보냈다
+    saved, brought = user.get("/consultations").json()
+    assert (saved["id"], brought["title"], brought["can_continue"]) == (old["id"], "서버가 없을 때 물었어요", False)
+    assert (brought["birds"], brought["message_count"]) == ([{"id": pet["id"], "name": "코코"}], 4)
+    assert datetime.fromisoformat(brought["last_message_at"]) == datetime(2026, 2, 20, 1, 5, tzinfo=timezone.utc)
+    messages = user.get(f"/consultations/{brought['id']}").json()["messages"]
+    assert [(m["role"], m["content"]) for m in messages] == log[:2] + log[4:]
+
+
+def test_a_wrong_phone_clock_does_not_put_an_old_conversation_first(user, pet, fakes):
+    log = [("user", "질문"), ("assistant", "답"), ("user", "다음 질문")]
+    from_phone(user, pet, *log, start="2031-01-01T00:00:00+00:00")
+    ask(user, pet, text="오늘 질문")
+    new, old = user.get("/consultations").json()
+    assert (new["title"], old["title"]) == ("오늘 질문", "질문")
+    assert [m["content"] for m in user.get(f"/consultations/{old['id']}").json()["messages"]] == ["질문", "답", "다음 질문"]
+
+
+def test_a_conversation_of_someone_elses_bird_is_not_brought(user, pet, new_user):
+    other = new_user()
+    from_phone(other, pet, ("user", "안녕"), status=404)
+    assert other.get("/consultations").json() == user.get("/consultations").json() == []
+
+
+# ── 지운 새 ──────────────────────────────────────────────────────────
+
+def test_the_name_stays_after_the_bird_of_an_old_conversation_is_deleted(user, pet):
+    user.post("/chat/sessions", json={"first_message": "안녕", "pet_id": pet["id"]})
+    from_phone(user, pet, ("user", "휴대폰에서"))
+    assert user.delete(f"/pets/{pet['id']}").status_code in (200, 204)
+    assert [c["birds"] for c in user.get("/consultations").json()] == [[{"id": None, "name": "코코"}]] * 2
+
+
+def test_conversations_made_before_the_update_keep_the_name(user, pet, two, new_user, new_pet, sql, fakes):
+    old = user.post("/chat/sessions", json={"first_message": "안녕", "pet_id": pet["id"]}).json()["id"]
+    wrong = user.post("/chat/sessions", json={"first_message": "안녕", "pet_id": pet["id"]}).json()["id"]
+    new = ask(user, *two)["conversation"]["id"]
+    # 전에는 새의 주인을 확인하지 않았다.
+    theirs = new_pet(new_user(), name="남의새")
+    sql("UPDATE ai_chat_sessions SET pet_id = :pet WHERE id = :id", pet=theirs["id"], id=wrong)
+    migrate = "from alembic.config import main; main()"
+    for step in (["downgrade", "038"], ["upgrade", "head"]):
+        done = subprocess.run([sys.executable, "-I", "-c", migrate, *step], cwd=BACKEND, capture_output=True, text=True)
+        assert done.returncode == 0, done.stderr
+    user.delete(f"/pets/{pet['id']}")
+    listed = {c["id"]: ([b["name"] for b in c["birds"]], c["can_continue"]) for c in user.get("/consultations").json()}
+    assert listed == {old: (["코코"], False), wrong: ([], False), new: (["콩이", "보리"], True)}
 
 
 def test_the_conversation_stays_after_a_bird_is_deleted(user, two, fakes):

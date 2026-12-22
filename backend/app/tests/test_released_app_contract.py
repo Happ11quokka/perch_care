@@ -341,7 +341,9 @@ def test_chat_history(user, pet):
 def test_chat_session_list(user, pet):
     ok(user.post("/chat/sessions", json={"first_message": "안녕", "pet_id": pet["id"]}), 201)
     [listed] = ok(user.get("/chat/sessions"))
-    # 앱은 started_at도 읽지만 이 목록에는 원래 없다. 지금 응답 그대로만 확인한다.
+    # 앱은 started_at이 없어 이 목록을 읽지 못하고 휴대폰의 대화를 보여 준다. 더하면 앱이 서버의 최근 대화
+    # 하나로 휴대폰의 대화를 덮어써서, 휴대폰에만 있던 것이 사라진다.
+    assert "started_at" not in listed
     check(listed, {"id": is_id, "pet_id": pet["id"], "title": "안녕", "message_count": 1, "last_message_at": is_time})
 
 
