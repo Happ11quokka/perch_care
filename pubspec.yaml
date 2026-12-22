@@ -75,6 +75,7 @@ flutter:
     - assets/images/home_vector/
     - assets/images/profile/
     - assets/images/icons/
+    - assets/images/mood/
     - assets/images/bird/
     - assets/images/shelter/
     # OFL은 폰트 배포 시 라이선스 동봉을 요구한다 — 앱 번들에 함께 넣는다.
