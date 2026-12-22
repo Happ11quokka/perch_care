@@ -431,11 +431,16 @@ def test_low_battery_is_told_once_per_discharge(user, device, alerts, fakes):
 
 def test_nothing_is_sent_at_night_in_the_owners_timezone_and_language(user, device, alerts):
     device.send(battery_percent=15)
-    assert alerts(seoul(21)) == alerts(seoul(23, 59)) == alerts(seoul(7, 59, days=1)) == []
+    assert alerts(seoul(22)) == alerts(seoul(23, 59)) == alerts(seoul(7, 59, days=1)) == []
     user.put("/users/me/notification-settings", json={"timezone": "America/New_York", "language": "en"})
     assert alerts(seoul(12)) == []  # 뉴욕은 밤이다
     user.put("/users/me/notification-settings", json={"timezone": "Asia/Seoul", "language": "zh"})
     assert alerts(seoul(8, days=1)) == ["Lopi 休息屋电量 15%"]
+
+
+def test_the_evening_before_ten_is_not_night(device, alerts):
+    device.send(battery_percent=15)
+    assert alerts(seoul(21, 59)) == ["Lopi 쉼터 배터리 15%"]
 
 
 def test_charging_before_morning_cancels_the_battery_alert(device, alerts):

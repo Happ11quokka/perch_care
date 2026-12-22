@@ -156,7 +156,7 @@ class PushNotificationService {
       final lang = languageCodeResolver?.call()
           ?? WidgetsBinding.instance.platformDispatcher.locale.languageCode;
       // Normalize to supported languages
-      final language = const ['ko', 'en', 'zh'].contains(lang) ? lang : 'zh';
+      final language = const ['ko', 'en', 'zh'].contains(lang) ? lang : 'ko';
       await _api.post('/users/me/device-token', body: {
         'token': token,
         'platform': platform,

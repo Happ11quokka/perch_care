@@ -31,7 +31,8 @@ _TEXT = {
         "species_unknown": "종 모름", "age_unknown": "나이 모름", "sex_unknown": "성별 모름",
         "male": "수컷", "female": "암컷",
         "born": "{birth}생 ({age})", "day": "생후 1일", "days": "생후 {n}일", "month": "1개월",
-        "months": "{n}개월", "under_month": "1개월 미만", "years": "{n}살", "about": "약 {age}",
+        "months": "{n}개월", "under_month": "1개월 미만", "year": "1살", "years": "{n}살",
+        "about": "약 {age}", "years_up_to": "{n}살 이하",
         "years_between": "약 {low}~{high}살", "years_or_more": "{n}살 이상",
         "not_included": "AI가 쓴 글이라 내용은 넣지 않았어요",
         "photo": "사진", "full_body": "전체 모습", "eye": "눈", "beak": "부리", "feather": "깃털", "foot": "발",
@@ -42,8 +43,8 @@ _TEXT = {
         "species_unknown": "Species unknown", "age_unknown": "Age unknown", "sex_unknown": "Sex unknown",
         "male": "Male", "female": "Female",
         "born": "Born {birth} ({age})", "day": "1 day old", "days": "{n} days old", "month": "1 month old",
-        "months": "{n} months old", "under_month": "less than a month old", "years": "{n} years old",
-        "about": "about {age}",
+        "months": "{n} months old", "under_month": "less than a month old", "year": "1 year old",
+        "years": "{n} years old", "about": "About {age}", "years_up_to": "{n} or younger",
         "years_between": "About {low} to {high} years old", "years_or_more": "{n} years or older",
         "not_included": "Written by AI, so the details are left out",
         "photo": "Photo", "full_body": "Whole body", "eye": "Eye", "beak": "Beak", "feather": "Feathers",
@@ -54,7 +55,8 @@ _TEXT = {
         "species_unknown": "品种未知", "age_unknown": "年龄未知", "sex_unknown": "性别未知",
         "male": "雄性", "female": "雌性",
         "born": "{birth} 出生（{age}）", "day": "1天", "days": "{n}天", "month": "1个月", "months": "{n}个月",
-        "under_month": "不到1个月", "years": "{n}岁", "about": "约{age}",
+        "under_month": "不到1个月", "year": "1岁", "years": "{n}岁",
+        "about": "约{age}", "years_up_to": "{n}岁以下",
         "years_between": "约{low}~{high}岁", "years_or_more": "{n}岁以上",
         "not_included": "内容由AI撰写，因此未列出",
         "photo": "照片", "full_body": "全身", "eye": "眼睛", "beak": "喙", "feather": "羽毛", "foot": "脚",
@@ -182,28 +184,35 @@ def _sex(pet: Pet, words: dict) -> str:
 
 
 def _age(pet: Pet, on: date, words: dict) -> str:
+    """앱의 `bird_age_text.dart`와 같은 규칙이다. 아는 만큼만, 가장 어린 쪽으로 센다."""
     window = birth_window(pet)
     if window is None:
         return words["age_unknown"]
     earliest, latest = window
+    months = _months(latest, on)
+    years = _count(words, "year", months // 12)
     if pet.birth_precision == "approximate":
-        low = _months(latest, on) // 12
+        low = months // 12
         if earliest is None:
             return words["years_or_more"].format(n=low)
-        return words["years_between"].format(low=low, high=_months(earliest, on) // 12)
+        high = _months(earliest, on) // 12
+        if low == high:
+            return words["about"].format(age=years)
+        return words["years_between" if low else "years_up_to"].format(low=low, high=high, n=high)
 
-    months = _months(earliest, on)
-    if months >= 24:
-        age = words["years"].format(n=months // 12)
-    elif months >= 3 or pet.birth_precision == "month":
-        age = words["month"] if months == 1 else words["months"].format(n=months)
+    days = max((on - latest).days, 0)
+    if pet.birth_precision != "month" and days < 100:
+        age = _count(words, "day", days)
+    elif months == 0:
+        age = words["under_month"]
     else:
-        days = max((on - earliest).days, 0)
-        age = words["day"] if days == 1 else words["days"].format(n=days)
-    if pet.birth_precision == "month":
-        age = words["about"].format(age=age) if months else words["under_month"]
-        return words["born"].format(birth=earliest.strftime("%Y-%m"), age=age)
-    return words["born"].format(birth=earliest, age=age)
+        age = _count(words, "month", months) if months < 12 else years
+    birth = earliest.strftime("%Y-%m") if pet.birth_precision == "month" else earliest
+    return words["born"].format(birth=birth, age=age)
+
+
+def _count(words: dict, unit: str, n: int) -> str:
+    return words[unit] if n == 1 else words[f"{unit}s"].format(n=n)
 
 
 def _months(since: date, on: date) -> int:

@@ -2,9 +2,12 @@ import '../../../l10n/app_localizations.dart';
 import '../../models/pet_birth.dart';
 
 /// 새의 나이. 아는 만큼만 말하고, 생일을 모르면 null이다.
+/// 진료용 요약의 `visit_summary_service._age`(서버)와 같은 규칙이다.
 String? birdAgeText(AppLocalizations l10n, PetBirth? birth, DateTime today) {
-  if (birth == null || birth.latest.isAfter(today)) return null;
-  final youngest = _months(birth.latest, today);
+  if (birth == null || birth.isAfter(today)) return null;
+  // 이번 달에 태어난 것만 알면 가장 늦은 날이 아직 오지 않았다.
+  final latest = birth.latest.isAfter(today) ? today : birth.latest;
+  final youngest = _months(latest, today);
   final earliest = birth.earliest;
 
   if (birth.precision == BirthPrecision.approximate) {
@@ -18,8 +21,7 @@ String? birdAgeText(AppLocalizations l10n, PetBirth? birth, DateTime today) {
   }
 
   final days = DateTime.utc(today.year, today.month, today.day)
-      .difference(DateTime.utc(
-          birth.latest.year, birth.latest.month, birth.latest.day))
+      .difference(DateTime.utc(latest.year, latest.month, latest.day))
       .inDays;
   if (birth.precision == BirthPrecision.day && days < 100) {
     return l10n.birdAge_days(days);

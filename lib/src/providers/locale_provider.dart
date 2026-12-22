@@ -76,9 +76,6 @@ class LocaleProvider extends ChangeNotifier {
         WidgetsBinding.instance.platformDispatcher.locale.languageCode;
     return supportedLocales.any((l) => l.languageCode == code) ? code : 'ko';
   }
-
-  /// 현재 설정된 언어 코드 (null이면 기기 설정)
-  String? get currentLanguageCode => _locale?.languageCode;
 }
 
 // ---------------------------------------------------------------------------

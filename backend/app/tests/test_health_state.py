@@ -2,6 +2,7 @@
 
 체형 단계는 test_body_shape.py.
 """
+import json
 from datetime import date, datetime, timedelta, timezone
 from uuid import uuid4
 
@@ -47,6 +48,15 @@ class Bird:
     def eat(self, *grams, last_ago=0, target=0, count=1):
         for i, total in enumerate(reversed(grams)):
             self._save("food-records", last_ago + i, total_grams=total, target_grams=target, count=count)
+        return self
+
+    def eat_nothing(self, ago, served=0):
+        """출시된 앱에서 먹은 양을 0g으로 적은 날. served는 함께 적은 준 양이다."""
+        entries = [{"foodName": "펠릿", "type": "eating", "grams": 0}]
+        if served:
+            entries.append({"foodName": "펠릿", "type": "serving", "grams": served})
+        self._save("food-records", ago, total_grams=0, target_grams=served, count=len(entries),
+                   entries_json=json.dumps(entries))
         return self
 
     def feel(self, mood, ago=0):
@@ -181,8 +191,12 @@ def test_days_without_eaten_amount_are_not_zero_grams(bird):
         assert s["food_change"] is None and s["probabilities"] == alone["probabilities"]
 
 
-def test_bird_that_ate_nothing_is_reported(bird):
-    s = bird().weigh(*FLAT).eat(*[12] * 14, last_ago=3).eat(0, 0, 0).state()
+@pytest.mark.parametrize("served", [0, 12])
+def test_bird_that_ate_nothing_is_reported(bird, served):
+    b = bird().weigh(*FLAT).eat(*[12] * 14, last_ago=3)
+    for ago in range(3):
+        b.eat_nothing(ago, served)
+    s = b.state()
     assert s["food_change"] < -0.9 and s["status"] == "changed"
 
 

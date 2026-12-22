@@ -10,7 +10,6 @@ from collections.abc import Collection, Mapping
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 from uuid import UUID, uuid4
-from zoneinfo import ZoneInfo
 
 from sqlalchemy import delete, func, insert, or_, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -23,6 +22,7 @@ from app.models.notification_settings import NotificationSettings
 from app.models.push_outbox import PushOutbox
 from app.models.user import User
 from app.services import push_service
+from app.services.night import is_night
 from app.services.notification_settings_service import DEFAULT_LANGUAGE, DEFAULTS, get_language, language_of_user
 
 logger = logging.getLogger(__name__)
@@ -30,8 +30,6 @@ logger = logging.getLogger(__name__)
 # 서버가 멈췄다 켜졌을 때 이보다 오래된 푸시는 보내지 않는다. 앱 안 알림은 남아 있다.
 PUSH_EXPIRES_AFTER = timedelta(hours=1)
 KEEP_SENT_FOR = timedelta(days=30)
-# 받는 사람의 현지 시각으로 이 사이에는 다른 사용자가 보낸 푸시로 휴대폰을 울리지 않는다.
-NIGHT_STARTS, NIGHT_ENDS = 22, 8
 _BATCH = 100
 _PARALLEL_SENDS = 8
 
@@ -49,14 +47,6 @@ class NotificationKind(str, Enum):
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
-
-
-def _is_night(zone: str | None) -> bool:
-    """시간대를 모르면 밤인지 알 수 없으므로 보낸다."""
-    if zone is None:
-        return False
-    hour = _now().astimezone(ZoneInfo(zone)).hour
-    return hour >= NIGHT_STARTS or hour < NIGHT_ENDS
 
 
 async def notify(
@@ -108,7 +98,8 @@ async def notify(
                 .on_conflict_do_nothing(index_elements=[PushOutbox.user_id, PushOutbox.once_key])
                 .returning(PushOutbox.user_id),
                 [{"user_id": user_id, **push, "data": {**opens, "notification_id": str(ids[user_id])},
-                  "taken_at": _now() if quiet_at_night and _is_night(zone) else None}
+                  # 시간대를 모르면 밤인지 알 수 없으므로 보낸다.
+                  "taken_at": _now() if quiet_at_night and zone and is_night(_now(), zone) else None}
                  for user_id, _, zone in recipients],
             )).all())
             inbox = [

@@ -232,6 +232,21 @@ void main() {
         ),
       );
 
+  testWidgets('질문은 서버가 받는 2000자까지만 쓸 수 있다', (tester) async {
+    server.answer = answerTwo;
+    await open(tester);
+    final field = find.byType(TextField);
+    int typed() =>
+        tester.widget<TextField>(field).controller!.text.runes.length;
+
+    await tester.enterText(field, '새🐦' * 1001);
+    expect(typed(), 2000);
+    // 꽉 찬 뒤에는 가운데에 더 써도 뒤의 글이 밀려나지 않는다.
+    await tester.enterText(field, '앞${'새🐦' * 1000}');
+    expect(tester.widget<TextField>(field).controller!.text, startsWith('새'));
+    expect(typed(), 2000);
+  });
+
   testWidgets('두 마리에게 묻고, 새마다 붙인 기록과 접힌 답을 본다', (tester) async {
     server.answer = answerTwo;
     await open(tester);
