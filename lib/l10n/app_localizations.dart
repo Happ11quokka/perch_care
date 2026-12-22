@@ -7378,6 +7378,12 @@ abstract class AppLocalizations {
   /// **'알림'**
   String get settings_groupNotifications;
 
+  /// No description provided for @settings_groupRecords.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록'**
+  String get settings_groupRecords;
+
   /// No description provided for @settings_groupApp.
   ///
   /// In ko, this message translates to:
@@ -7557,6 +7563,30 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'앵박사의 답은 참고용이고 진단을 대신하지 않아요. 새의 건강이 걱정되면 꼭 수의사와 상담해 주세요.'**
   String get faq_answerA;
+
+  /// No description provided for @faq_editQ.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록을 고치거나 지우려면?'**
+  String get faq_editQ;
+
+  /// No description provided for @faq_editA.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 탭의 ‘캘린더’에서 날짜를 누르고 아래 시트를 위로 올린 뒤, 체중·사료·메모 오른쪽의 ‘···’에서 수정하거나 지울 수 있어요. 캘린더는 그 새의 오늘 체중을 재면 열려요. 지운 기록은 되돌릴 수 없어요.'**
+  String get faq_editA;
+
+  /// No description provided for @faq_exportQ.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록을 파일로 받을 수 있어요?'**
+  String get faq_exportQ;
+
+  /// No description provided for @faq_exportA.
+  ///
+  /// In ko, this message translates to:
+  /// **'설정의 ‘기록 내보내기’에서 엑셀이나 CSV 파일로 받을 수 있어요. 병원에 보여 줄 최근 30일 요약은 기록 탭의 ‘캘린더’에 있는 ‘병원 방문 요약’에서 링크로 보낼 수 있어요.'**
+  String get faq_exportA;
 
   /// No description provided for @faq_deleteBirdQ.
   ///
@@ -7785,6 +7815,132 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{name} 병원 방문 요약 · 7일 동안 열려요'**
   String visitSummary_shareText(String name);
+
+  /// No description provided for @export_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 내보내기'**
+  String get export_title;
+
+  /// No description provided for @export_birds.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 (여러 마리 선택 가능)'**
+  String get export_birds;
+
+  /// No description provided for @export_period.
+  ///
+  /// In ko, this message translates to:
+  /// **'기간'**
+  String get export_period;
+
+  /// No description provided for @export_periodAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'전체'**
+  String get export_periodAll;
+
+  /// No description provided for @export_period30.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 30일'**
+  String get export_period30;
+
+  /// No description provided for @export_periodCustom.
+  ///
+  /// In ko, this message translates to:
+  /// **'직접 고르기'**
+  String get export_periodCustom;
+
+  /// No description provided for @export_start.
+  ///
+  /// In ko, this message translates to:
+  /// **'첫날'**
+  String get export_start;
+
+  /// No description provided for @export_end.
+  ///
+  /// In ko, this message translates to:
+  /// **'마지막 날'**
+  String get export_end;
+
+  /// No description provided for @export_items.
+  ///
+  /// In ko, this message translates to:
+  /// **'포함 항목'**
+  String get export_items;
+
+  /// No description provided for @export_photo.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 확인 결과'**
+  String get export_photo;
+
+  /// No description provided for @export_format.
+  ///
+  /// In ko, this message translates to:
+  /// **'파일 형식'**
+  String get export_format;
+
+  /// No description provided for @export_xlsx.
+  ///
+  /// In ko, this message translates to:
+  /// **'엑셀(.xlsx)'**
+  String get export_xlsx;
+
+  /// No description provided for @export_rowNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 한 마리의 하루가 한 줄이에요. 체중을 여러 번 잰 날은 직접 잰 마지막 값이 들어가요.'**
+  String get export_rowNote;
+
+  /// No description provided for @export_create.
+  ///
+  /// In ko, this message translates to:
+  /// **'파일 만들기'**
+  String get export_create;
+
+  /// No description provided for @export_creating.
+  ///
+  /// In ko, this message translates to:
+  /// **'파일을 만들고 있어요'**
+  String get export_creating;
+
+  /// No description provided for @export_created.
+  ///
+  /// In ko, this message translates to:
+  /// **'{format, select, xlsx{엑셀} other{CSV}} 파일을 만들었어요 · 공유 창으로 이동해요'**
+  String export_created(String format);
+
+  /// No description provided for @export_none.
+  ///
+  /// In ko, this message translates to:
+  /// **'고른 조건에 맞는 기록이 없어요. 기간이나 항목을 바꿔 보세요.'**
+  String get export_none;
+
+  /// No description provided for @export_tooMany.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록이 너무 많아요. 새나 기간을 나눠서 만들어 주세요.'**
+  String get export_tooMany;
+
+  /// No description provided for @export_unsentTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 전송하지 못한 기록이 있어요'**
+  String get export_unsentTitle;
+
+  /// No description provided for @export_unsentMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 {count}건이 파일에 반영되지 않아요. 인터넷에 연결되면 저절로 전송돼요.'**
+  String export_unsentMessage(int count);
+
+  /// No description provided for @export_unsentConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'그래도 만들기'**
+  String get export_unsentConfirm;
 
   /// No description provided for @hospital_title.
   ///

@@ -21,6 +21,7 @@ import '../repositories/meal_repository.dart';
 import '../repositories/notification_repository.dart';
 import '../repositories/notification_settings_repository.dart';
 import '../repositories/pet_repository.dart';
+import '../repositories/record_export_repository.dart';
 import '../repositories/registered_food_repository.dart';
 import '../repositories/report_share_repository.dart';
 import '../repositories/schedule_repository.dart';
@@ -72,6 +73,10 @@ final mealRepositoryProvider = Provider<MealRepository>(
 
 final streakRepositoryProvider = Provider<StreakRepository>(
   (ref) => StreakRepositoryImpl(),
+);
+
+final recordExportRepositoryProvider = Provider<RecordExportRepository>(
+  (ref) => RecordExportRepositoryImpl(),
 );
 
 final waterRepositoryProvider = Provider<WaterRepository>(

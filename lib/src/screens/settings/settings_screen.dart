@@ -21,6 +21,7 @@ import '../../utils/error_handler.dart';
 import '../../view_models/account/account_view_model.dart';
 import '../../view_models/auth/auth_view_model.dart';
 import '../../widgets/perch/perch.dart';
+import '../export/record_export_sheet.dart';
 import 'language_sheet.dart';
 import 'settings_page.dart';
 
@@ -80,7 +81,15 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      // 자리: "기록" 묶음의 "기록 내보내기" (#21).
+      SettingsGroup(
+        title: l10n.settings_groupRecords,
+        rows: [
+          SettingsRow(
+            label: l10n.export_title,
+            onTap: () => showRecordExportSheet(context),
+          ),
+        ],
+      ),
       SettingsGroup(
         title: l10n.settings_groupApp,
         rows: [
