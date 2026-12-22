@@ -2,7 +2,7 @@
 
 > Riverpod 기반 "부분 MVVM"(Provider + Service 싱글턴 직접 호출 혼재)에서 표준 MVVM 5-layer 구조로의 점진 승격. 핵심 도메인(pet / home / weight / food / water) 우선 전환 완료.
 >
-> **갱신** — 2026-05-14
+> **갱신** — 2026-12. 2026-04~05의 전환 기록이다. 아래의 체중 상세 화면은 2026-12 개편에서 없어졌다. 지금의 화면과 도메인은 [app-structure.md](app-structure.md)를 본다.
 
 ## Key Contributions
 
@@ -123,25 +123,14 @@ sequenceDiagram
 
 ## 도메인 전환 현황
 
-| 도메인 | 상태 | Repository | ViewModel |
-|---|---|---|---|
-| pet | 완료 (2026-04) | `PetRepository` | `PetListViewModel`, `ActivePetViewModel`, `PetAddViewModel` |
-| home | 완료 (2026-04) | `HomeRepository` + `HomeState` | `HomeViewModel` |
-| weight | 완료 (2026-04) | `WeightRepository` | `WeightAddViewModel` |
-| food | 완료 (2026-04) | `FoodRepository` | `FoodRecordViewModel` |
-| water | 완료 (2026-04) | `WaterRepository` | `WaterRecordViewModel` |
-| **weight_detail (화면)** | **미완료** | — | 버그 (#2/#3) |
-| 그 외 (auth/health_check/ai_encyclopedia/bhi/premium 등) | 필요 시 점진 전환 | — | — |
+2026-05에는 pet, home, weight, food, water를 옮겼고 체중 상세 화면이 남아 있었다. 2026-12 개편으로 남은 화면을 모두 새 구조로 만들면서 전환이 끝났다. 분야별 Repository와 ViewModel은 [app-structure.md](app-structure.md)에 있다.
 
 ## 핵심 파일
 
 - `lib/src/view_models/base/async_view_model.dart` — `runLoad` / `runAction` 헬퍼
-- `lib/src/repositories/save_outcome.dart` — `SaveOutcome { online, offline }`
 - `lib/src/repositories/` — 도메인별 Repository 추상 + Impl
 - `lib/src/providers/repository_providers.dart` — DI
-- `lib/src/view_models/` — 도메인별 ViewModel (pet/, home/, weight/ 등)
+- `lib/src/view_models/` — 도메인별 ViewModel (pet/, records/, angbaksa/ 등)
 - `test/view_models/pet/pet_list_view_model_test.dart` — Repository mock 단위 테스트 예시
-
-**버그 위치**: `lib/src/screens/weight/weight_detail_screen.dart` (line 197 `_switchPet`, line 360~367 build 내 자동 동기화 블록)
 
 **관련**: [use-case-diagrams.md](use-case-diagrams.md), [sequence-diagrams.md](sequence-diagrams.md)

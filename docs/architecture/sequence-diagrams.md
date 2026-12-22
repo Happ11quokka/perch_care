@@ -5,6 +5,8 @@
 > **범위** — 15개 대표 시나리오 (Auth/Pet/Tracking/AI Vision/AI Chat/IAP/Push/Reports/Admin/Sync/Scheduler).
 >
 > **갱신** — 2026-05-13
+>
+> **2026-12 개편** — 앱 쪽 화면과 흐름은 출시된 앱(2.1.x)의 것이다. 새 앱의 구조는 [app-structure.md](app-structure.md)를 본다. 여기 나오는 서버 API는 출시된 앱이 쓰므로 그대로 있다.
 
 ## 목차
 

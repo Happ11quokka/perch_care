@@ -5,6 +5,8 @@
 > **범위** — Flutter 앱 모든 화면/액션 + FastAPI 16개 라우터(약 100개 endpoint) + 외부 통합 14개 + 어드민 대시보드.
 >
 > **마지막 갱신** — 2026-05-13 (Railway `superb-kindness/staging` 기준).
+>
+> **2026-12 개편** — 앱 쪽 화면과 흐름은 출시된 앱(2.1.x)의 것이다. 새 앱의 구조는 [app-structure.md](app-structure.md)를 본다. 여기 나오는 서버 API는 출시된 앱이 쓰므로 그대로 있다.
 
 ## 목차
 

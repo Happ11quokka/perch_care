@@ -116,6 +116,7 @@ JSON 파싱이 실패하면 temperature를 낮춰(0.2 → 0.1) 1회 재시도하
 
 **BHI와 AI 상담의 실제 관계 (코드로 검증)**: 이 부분은 처음 다이어그램 초안에서 "BHI 점수가 AI 응답에 직접 주입된다"고 잘못 그렸다가, `backend/app/services/ai_service.py`와 `lib/src/screens/ai_encyclopedia/ai_encyclopedia_screen.dart`를 다시 읽고 정정한 내용이다:
 
+- (2026-12 개편으로 새 앱에는 BHI 화면과 이 대화 화면이 없다. 아래는 출시된 앱 2.1.x와 그 API의 동작이고, 새 앱의 앵박사는 `POST /consultations/questions`를 쓴다.)
 - `bhi_service.calculate_bhi()`는 BHI 화면에 표시할 **0-100 합성 점수**를 계산한다.
 - `ai_service._build_rag_context(db, pet_id, ...)`는 **별도로** 같은 `WeightRecord`/`FoodRecord`/`WaterRecord` 테이블에서 최근 30일치 원시 기록을 조회해 텍스트로 만들고, 이를 RAG 지식(Axis 1)과 함께 시스템 프롬프트에 주입한다.
 - Flutter 쪽에서 만들어 보내는 `pet_profile_context`(`ai_encyclopedia_screen.dart`의 `_buildPetProfileContext()`)는 이름·품종·나이·성별 같은 **정적 프로필 정보만** 담고 있고, BHI 점수는 포함하지 않는다.
