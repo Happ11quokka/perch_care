@@ -44,3 +44,8 @@ class Pet(Base):
     def current_growth_stage(self) -> str | None:
         """오늘 나이로 계산한 성장 단계. `breed_standard`를 미리 불러와야 한다."""
         return growth_stage_rules.current_stage(self, date.today())
+
+    @property
+    def breed_key(self) -> str | None:
+        """품종 표의 영어 이름. `breed_standard`를 미리 불러와야 한다."""
+        return self.breed_standard.breed_name_en if self.breed_standard else None

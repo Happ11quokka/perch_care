@@ -80,6 +80,11 @@ class MealHistory {
 
   final List<Meal> meals;
 
+  /// [day]의 기록이 있는지. 출시된 앱이 적은 것과 준 양만 적은 것도 센다.
+  bool hasAny(DateTime day) => meals.any((m) => _dateOnly(m.date) == _dateOnly(day));
+
+  static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
   /// [day]까지의 기록 중 가장 나중 것. [foodId]를 주면 그 사료의 것만 본다.
   /// 출시된 앱이 적은 항목은 등록한 사료가 아니라서 보지 않는다.
   Meal? last(DateTime day, {String? foodId}) {

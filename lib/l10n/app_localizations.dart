@@ -4966,6 +4966,30 @@ abstract class AppLocalizations {
   /// **'체중 기록하기'**
   String get records_recordWeight;
 
+  /// No description provided for @records_recordFood.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료 기록하기'**
+  String get records_recordFood;
+
+  /// No description provided for @records_writeMemo.
+  ///
+  /// In ko, this message translates to:
+  /// **'메모 남기기'**
+  String get records_writeMemo;
+
+  /// No description provided for @records_recordNextBird.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}도 기록하기'**
+  String records_recordNextBird(String name);
+
+  /// No description provided for @records_doneToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 {name} 기록 완료'**
+  String records_doneToday(String name);
+
   /// No description provided for @records_weightToday.
   ///
   /// In ko, this message translates to:
@@ -5074,6 +5098,162 @@ abstract class AppLocalizations {
   /// **'{count}번 더 기록하면 평소와 비교할 수 있어요'**
   String health_needRecords(int count);
 
+  /// No description provided for @bodyShape_step.
+  ///
+  /// In ko, this message translates to:
+  /// **'체형 {number}단계 · {name}'**
+  String bodyShape_step(int number, String name);
+
+  /// No description provided for @bodyShape_row.
+  ///
+  /// In ko, this message translates to:
+  /// **'{number}단계 · {name}'**
+  String bodyShape_row(int number, String name);
+
+  /// No description provided for @bodyShape_thin.
+  ///
+  /// In ko, this message translates to:
+  /// **'마름'**
+  String get bodyShape_thin;
+
+  /// No description provided for @bodyShape_slightlyLight.
+  ///
+  /// In ko, this message translates to:
+  /// **'조금 가벼움'**
+  String get bodyShape_slightlyLight;
+
+  /// No description provided for @bodyShape_justRight.
+  ///
+  /// In ko, this message translates to:
+  /// **'알맞음'**
+  String get bodyShape_justRight;
+
+  /// No description provided for @bodyShape_slightlyPlump.
+  ///
+  /// In ko, this message translates to:
+  /// **'조금 통통함'**
+  String get bodyShape_slightlyPlump;
+
+  /// No description provided for @bodyShape_overweight.
+  ///
+  /// In ko, this message translates to:
+  /// **'과체중'**
+  String get bodyShape_overweight;
+
+  /// No description provided for @bodyShape_below.
+  ///
+  /// In ko, this message translates to:
+  /// **'{grams}g 미만'**
+  String bodyShape_below(String grams);
+
+  /// No description provided for @bodyShape_range.
+  ///
+  /// In ko, this message translates to:
+  /// **'{low}~{high}g'**
+  String bodyShape_range(String low, String high);
+
+  /// No description provided for @bodyShape_above.
+  ///
+  /// In ko, this message translates to:
+  /// **'{grams}g 초과'**
+  String bodyShape_above(String grams);
+
+  /// No description provided for @bodyShape_trend.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중 추이'**
+  String get bodyShape_trend;
+
+  /// No description provided for @bodyShape_howTo.
+  ///
+  /// In ko, this message translates to:
+  /// **'단계와 계산 방법 보기'**
+  String get bodyShape_howTo;
+
+  /// No description provided for @bodyShape_similar.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 체중 {weight}g은 알맞은 범위와 비슷해요'**
+  String bodyShape_similar(String weight);
+
+  /// No description provided for @bodyShape_lighter.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 체중 {weight}g은 알맞은 범위보다 {percent}% 가벼워요'**
+  String bodyShape_lighter(String weight, int percent);
+
+  /// No description provided for @bodyShape_heavier.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 체중 {weight}g은 알맞은 범위보다 {percent}% 무거워요'**
+  String bodyShape_heavier(String weight, int percent);
+
+  /// No description provided for @bodyShape_edge.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 체중 {weight}g은 알맞은 범위의 끝에 가까워요'**
+  String bodyShape_edge(String weight);
+
+  /// No description provided for @bodyShape_method.
+  ///
+  /// In ko, this message translates to:
+  /// **'계산 방법: 같은 품종 성체의 참고 체중 범위와 최근 체중을 비교해요. 성별이나 타고난 몸집은 반영하지 않아요.'**
+  String get bodyShape_method;
+
+  /// No description provided for @bodyShape_median.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 체중은 마지막으로 잰 {count}일의 가운데 값이에요. 한 번 무겁거나 잘못 잰 값으로는 단계가 쉽게 바뀌지 않고, 경계 근처에서는 확실히 넘어야 바뀌어요.'**
+  String bodyShape_median(int count);
+
+  /// No description provided for @bodyShape_fewWeights.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 {count}일 기록으로 본 단계라 더 재면 바뀔 수 있어요.'**
+  String bodyShape_fewWeights(int count);
+
+  /// No description provided for @bodyShape_growing.
+  ///
+  /// In ko, this message translates to:
+  /// **'자라는 시기라 체형 단계 대신 체중 추이를 보여 드려요'**
+  String get bodyShape_growing;
+
+  /// No description provided for @bodyShape_noReference.
+  ///
+  /// In ko, this message translates to:
+  /// **'참고할 품종 체중이 없어서 체중 추이만 보여 드려요'**
+  String get bodyShape_noReference;
+
+  /// No description provided for @bodyShape_underReview.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 품종의 체중 기준을 확인하고 있어요. 지금은 체중 추이만 보여 드려요'**
+  String get bodyShape_underReview;
+
+  /// No description provided for @bodyShape_ageUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'생일이나 대략 나이를 등록하면 체형도 보여 드려요'**
+  String get bodyShape_ageUnknown;
+
+  /// No description provided for @bodyShape_noRecentWeight.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근에 잰 체중이 없어요. 다시 재면 체형을 보여 드려요'**
+  String get bodyShape_noRecentWeight;
+
+  /// No description provided for @bodyShape_firstWeight.
+  ///
+  /// In ko, this message translates to:
+  /// **'첫 체중을 기록하면 체형을 알려 드려요'**
+  String get bodyShape_firstWeight;
+
+  /// No description provided for @a11y_openBodyShape.
+  ///
+  /// In ko, this message translates to:
+  /// **'체형 보기'**
+  String get a11y_openBodyShape;
+
   /// No description provided for @weightSheet_title.
   ///
   /// In ko, this message translates to:
@@ -5175,6 +5355,72 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{food} 첫 기록이에요'**
   String foodSheet_first(String food);
+
+  /// No description provided for @memoSheet_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 메모'**
+  String get memoSheet_title;
+
+  /// No description provided for @memoSheet_mood.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 기운'**
+  String get memoSheet_mood;
+
+  /// No description provided for @memoSheet_notes.
+  ///
+  /// In ko, this message translates to:
+  /// **'메모'**
+  String get memoSheet_notes;
+
+  /// No description provided for @memoSheet_hint.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 눈에 띈 점을 적어 주세요'**
+  String get memoSheet_hint;
+
+  /// No description provided for @memoSheet_askAngbaksa.
+  ///
+  /// In ko, this message translates to:
+  /// **'기운 없는 날이 이어지면 앵박사에게 물어보세요'**
+  String get memoSheet_askAngbaksa;
+
+  /// No description provided for @mood_great.
+  ///
+  /// In ko, this message translates to:
+  /// **'쌩쌩해요'**
+  String get mood_great;
+
+  /// No description provided for @mood_good.
+  ///
+  /// In ko, this message translates to:
+  /// **'좋아요'**
+  String get mood_good;
+
+  /// No description provided for @mood_normal.
+  ///
+  /// In ko, this message translates to:
+  /// **'보통'**
+  String get mood_normal;
+
+  /// No description provided for @mood_bad.
+  ///
+  /// In ko, this message translates to:
+  /// **'처져요'**
+  String get mood_bad;
+
+  /// No description provided for @mood_sick.
+  ///
+  /// In ko, this message translates to:
+  /// **'없어요'**
+  String get mood_sick;
+
+  /// No description provided for @mood_ofDay.
+  ///
+  /// In ko, this message translates to:
+  /// **'기운: {mood}'**
+  String mood_ofDay(String mood);
 
   /// No description provided for @foodForm_manualTitle.
   ///
@@ -5355,6 +5601,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'사료 기록을 저장하지 못했어요. 다시 시도해 주세요'**
   String get error_saveFoodFailed;
+
+  /// No description provided for @error_saveMemoFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'메모를 저장하지 못했어요. 다시 시도해 주세요'**
+  String get error_saveMemoFailed;
 
   /// No description provided for @a11y_foodWheel.
   ///
@@ -6391,7 +6643,7 @@ abstract class AppLocalizations {
   /// No description provided for @visitSummary_unsent.
   ///
   /// In ko, this message translates to:
-  /// **'아직 전송하지 못한 체중 {count}건이 빠져 있어요. 인터넷에 연결되면 링크에도 보여요.'**
+  /// **'아직 전송하지 못한 기록 {count}건이 빠져 있어요. 인터넷에 연결되면 링크에도 보여요.'**
   String visitSummary_unsent(int count);
 
   /// No description provided for @visitSummary_loadFailed.

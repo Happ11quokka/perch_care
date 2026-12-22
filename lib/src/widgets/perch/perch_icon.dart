@@ -16,6 +16,7 @@ enum PerchIconData {
   back('back', 24),
   close('close', 20),
   chevronRight('chevron_right', 16),
+  chevronDown('chevron_down', 16),
   monthPrev('month_prev', 16),
   monthNext('month_next', 16),
   lock('lock', 24),

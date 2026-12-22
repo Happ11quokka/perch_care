@@ -2717,6 +2717,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get records_recordWeight => 'Record weight';
 
   @override
+  String get records_recordFood => 'Record food';
+
+  @override
+  String get records_writeMemo => 'Leave a note';
+
+  @override
+  String records_recordNextBird(String name) {
+    return 'Record $name too';
+  }
+
+  @override
+  String records_doneToday(String name) {
+    return '$name is done for today';
+  }
+
+  @override
   String records_weightToday(String weight) {
     return 'Today $weight g';
   }
@@ -2793,6 +2809,119 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String bodyShape_step(int number, String name) {
+    return 'Body shape $number of 5 · $name';
+  }
+
+  @override
+  String bodyShape_row(int number, String name) {
+    return '$number · $name';
+  }
+
+  @override
+  String get bodyShape_thin => 'Thin';
+
+  @override
+  String get bodyShape_slightlyLight => 'A little light';
+
+  @override
+  String get bodyShape_justRight => 'Just right';
+
+  @override
+  String get bodyShape_slightlyPlump => 'A little plump';
+
+  @override
+  String get bodyShape_overweight => 'Overweight';
+
+  @override
+  String bodyShape_below(String grams) {
+    return 'Under $grams g';
+  }
+
+  @override
+  String bodyShape_range(String low, String high) {
+    return '$low–$high g';
+  }
+
+  @override
+  String bodyShape_above(String grams) {
+    return 'Over $grams g';
+  }
+
+  @override
+  String get bodyShape_trend => 'Weight trend';
+
+  @override
+  String get bodyShape_howTo => 'See the steps and how it works';
+
+  @override
+  String bodyShape_similar(String weight) {
+    return 'Recent weight of $weight g is close to the just-right range';
+  }
+
+  @override
+  String bodyShape_lighter(String weight, int percent) {
+    return 'Recent weight of $weight g is $percent% below the just-right range';
+  }
+
+  @override
+  String bodyShape_heavier(String weight, int percent) {
+    return 'Recent weight of $weight g is $percent% above the just-right range';
+  }
+
+  @override
+  String bodyShape_edge(String weight) {
+    return 'Recent weight of $weight g is near the edge of the just-right range';
+  }
+
+  @override
+  String get bodyShape_method =>
+      'How it works: we compare recent weight with the reference range for adults of the same breed. Sex and natural build are not taken into account.';
+
+  @override
+  String bodyShape_median(int count) {
+    return 'Recent weight is the middle value of the last $count days you weighed. One heavy or mistyped weight rarely moves the step, and near a boundary it only changes once the weight is clearly past it.';
+  }
+
+  @override
+  String bodyShape_fewWeights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'This is based on $count days of weighing',
+      one: 'This is based on 1 day of weighing',
+    );
+    return '$_temp0, so it may change as you add more.';
+  }
+
+  @override
+  String get bodyShape_growing =>
+      'Still growing, so we show the weight trend instead of a body shape step';
+
+  @override
+  String get bodyShape_noReference =>
+      'There is no reference weight for this breed, so we only show the weight trend';
+
+  @override
+  String get bodyShape_underReview =>
+      'We\'re checking the weight standard for this breed. For now we only show the weight trend';
+
+  @override
+  String get bodyShape_ageUnknown =>
+      'Add a birthday or rough age to see body shape too';
+
+  @override
+  String get bodyShape_noRecentWeight =>
+      'No recent weight. Weigh again to see body shape';
+
+  @override
+  String get bodyShape_firstWeight =>
+      'Record the first weight to see body shape';
+
+  @override
+  String get a11y_openBodyShape => 'See body shape';
+
+  @override
   String weightSheet_title(String name) {
     return '$name\'s weight';
   }
@@ -2863,6 +2992,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String foodSheet_first(String food) {
     return 'First record of $food';
+  }
+
+  @override
+  String get memoSheet_title => 'Today\'s note';
+
+  @override
+  String get memoSheet_mood => 'Energy today';
+
+  @override
+  String get memoSheet_notes => 'Note';
+
+  @override
+  String get memoSheet_hint => 'Write down anything you noticed today';
+
+  @override
+  String get memoSheet_askAngbaksa =>
+      'If low-energy days continue, ask Dr. Parrot';
+
+  @override
+  String get mood_great => 'Lively';
+
+  @override
+  String get mood_good => 'Good';
+
+  @override
+  String get mood_normal => 'Normal';
+
+  @override
+  String get mood_bad => 'Low';
+
+  @override
+  String get mood_sick => 'None';
+
+  @override
+  String mood_ofDay(String mood) {
+    return 'Energy: $mood';
   }
 
   @override
@@ -2965,6 +3130,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_saveFoodFailed =>
       'Couldn\'t save the food record. Please try again';
+
+  @override
+  String get error_saveMemoFailed =>
+      'Couldn\'t save the note. Please try again';
 
   @override
   String get a11y_foodWheel => 'Food amount';
@@ -3622,8 +3791,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count weights have not been sent yet.',
-      one: '1 weight has not been sent yet.',
+      other: '$count records have not been sent yet.',
+      one: '1 record has not been sent yet.',
     );
     return '$_temp0 The link will include everything once you are online.';
   }

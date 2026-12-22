@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,6 +33,8 @@ ProviderContainer _container(PetRepository repo) {
 }
 
 void main() {
+  setUpAll(() => registerFallbackValue(_pet('p')));
+
   late MockPetRepository repo;
 
   setUp(() {
@@ -164,6 +168,29 @@ void main() {
 
       verifyNever(() => repo.setActivePet(any()));
       verifyNever(() => repo.getActivePet(forceRefresh: true));
+    });
+
+    test('switchPet() 연결이 끊겨도 바꾼 펫에 머물고 기기에 남긴다', () async {
+      when(() => repo.getActivePet(forceRefresh: false))
+          .thenAnswer((_) async => _pet('p1'));
+      when(() => repo.getMyPets())
+          .thenAnswer((_) async => [_pet('p1'), _pet('p2')]);
+      when(() => repo.setActivePet('p2'))
+          .thenThrow(const SocketException('offline'));
+      when(() => repo.upsertLocalCache(any())).thenAnswer((_) async {});
+
+      final container = _container(repo);
+      await container.read(activePetViewModelProvider.future);
+      await container.read(petListViewModelProvider.future);
+      await container
+          .read(activePetViewModelProvider.notifier)
+          .switchPet('p2');
+
+      final state = container.read(activePetViewModelProvider);
+      expect((state.hasError, state.valueOrNull?.id), (false, 'p2'));
+      final cached =
+          verify(() => repo.upsertLocalCache(captureAny())).captured.single;
+      expect((cached as Pet).id, 'p2');
     });
 
     test('switchPet() 실패 시 AsyncError 상태로 전파되고 이전 펫으로 롤백된다', () async {
