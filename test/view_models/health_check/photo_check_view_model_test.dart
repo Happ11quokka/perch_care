@@ -1,0 +1,272 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:perch_care/src/models/photo_check.dart';
+import 'package:perch_care/src/providers/repository_providers.dart';
+import 'package:perch_care/src/repositories/health_check_repository.dart';
+import 'package:perch_care/src/services/api/api_client.dart';
+import 'package:perch_care/src/services/storage/health_check_storage_service.dart';
+import 'package:perch_care/src/view_models/health_check/photo_check_view_model.dart';
+
+typedef _Sent = ({Uint8List photo, PhotoTarget? target, String language});
+
+/// 사진과 서버의 답을 정해 두고, 보낸 요청을 모은다.
+class _FakeRepository extends Fake implements HealthCheckRepository {
+  Object? photo = Uint8List.fromList([1, 2, 3]);
+  final replies = <Object>[];
+  final sent = <_Sent>[];
+  final picked = <bool>[];
+
+  @override
+  Future<Uint8List?> pickPhoto({required bool fromCamera}) async {
+    picked.add(fromCamera);
+    if (photo is Exception) throw photo! as Exception;
+    return photo as Uint8List?;
+  }
+
+  @override
+  Future<PhotoCheckOutcome> checkPhoto({
+    required String petId,
+    required Uint8List imageBytes,
+    required String language,
+    PhotoTarget? target,
+  }) async {
+    sent.add((photo: imageBytes, target: target, language: language));
+    final reply = replies.removeAt(0);
+    if (reply is Exception) throw reply;
+    if (reply is Completer<PhotoCheckOutcome>) return reply.future;
+    return reply as PhotoCheckOutcome;
+  }
+}
+
+HealthCheckRecord _record(PhotoTarget target, {Map<String, dynamic>? result}) =>
+    HealthCheckRecord(
+      id: 'c1',
+      petId: 'p1',
+      mode: target == PhotoTarget.droppings ? 'droppings' : 'part_specific',
+      result: result ?? {'target': target.key, 'wording': 'observed'},
+      status: 'caution',
+      checkedAt: DateTime(2026, 12, 9),
+    );
+
+PhotoChecked _checked(PhotoTarget target) => PhotoChecked(_record(target));
+
+void main() {
+  late _FakeRepository repo;
+  late ProviderContainer container;
+  late PhotoCheckViewModel vm;
+
+  setUp(() {
+    repo = _FakeRepository();
+    container = ProviderContainer(
+      overrides: [healthCheckRepositoryProvider.overrideWithValue(repo)],
+    );
+    addTearDown(container.dispose);
+    container.listen(photoCheckViewModelProvider('p1'), (_, __) {});
+    vm = container.read(photoCheckViewModelProvider('p1').notifier);
+  });
+
+  PhotoCheckState state() => container.read(photoCheckViewModelProvider('p1'));
+  Future<void> take({bool fromCamera = true}) =>
+      vm.pick(fromCamera: fromCamera, language: 'ko');
+
+  test('사진을 찍으면 부위를 고르지 않아도 결과가 나온다', () async {
+    repo.replies.add(_checked(PhotoTarget.droppings));
+    await take();
+    expect(repo.sent.single.target, isNull);
+    expect(repo.sent.single.language, 'ko');
+    final done = state() as PhotoCheckDone;
+    expect(PhotoTarget.of(done.record), PhotoTarget.droppings);
+  });
+
+  test('카메라 권한을 거부하면 안내하고, 앨범에서 이어갈 수 있다', () async {
+    repo.photo = const PhotoAccessDeniedException();
+    await take();
+    expect((state() as PhotoCheckReady).accessDenied, isTrue);
+    expect(repo.sent, isEmpty);
+
+    repo.photo = Uint8List.fromList([1]);
+    repo.replies.add(_checked(PhotoTarget.eye));
+    await take(fromCamera: false);
+    expect(repo.picked, [true, false]);
+    expect(state(), isA<PhotoCheckDone>());
+  });
+
+  test('사진을 고르다 취소하면 그대로 기다린다', () async {
+    repo.photo = null;
+    await take();
+    expect(state(), isA<PhotoCheckReady>());
+    expect(repo.sent, isEmpty);
+  });
+
+  test('흐린 사진은 다시 찍기로 안내하고 새 사진을 받는다', () async {
+    repo.replies.add(const PhotoNeedsRetake(PhotoRetakeReason.blurry));
+    await take();
+    expect((state() as PhotoCheckRetake).reason, PhotoRetakeReason.blurry);
+    vm.retake();
+    expect(state(), isA<PhotoCheckReady>());
+  });
+
+  test('새를 찾지 못하면 고른 부위로 같은 사진을 다시 보낸다', () async {
+    repo.replies.addAll([
+      const PhotoNeedsRetake(PhotoRetakeReason.noSubject),
+      _checked(PhotoTarget.foot),
+    ]);
+    await take();
+    await vm.checkAs(PhotoTarget.foot, language: 'ko');
+    expect(repo.sent.last.target, PhotoTarget.foot);
+    expect(repo.sent.last.photo, same(repo.sent.first.photo));
+    expect(state(), isA<PhotoCheckDone>());
+  });
+
+  test('부위를 바꾸면 같은 사진을 보내고 결과가 바뀐다', () async {
+    repo.replies.addAll([
+      _checked(PhotoTarget.droppings),
+      _checked(PhotoTarget.beak),
+    ]);
+    await take();
+    expect(await vm.changeTarget(PhotoTarget.beak, language: 'ko'), isNull);
+    expect(repo.sent.last.photo, same(repo.sent.first.photo));
+    expect(
+      PhotoTarget.of((state() as PhotoCheckDone).record),
+      PhotoTarget.beak,
+    );
+    // 지금 부위를 다시 고르면 보내지 않는다.
+    await vm.changeTarget(PhotoTarget.beak, language: 'ko');
+    expect(repo.sent, hasLength(2));
+  });
+
+  test('부위를 바꾸지 못하면 앞의 결과가 남는다', () async {
+    repo.replies.addAll([
+      _checked(PhotoTarget.eye),
+      const PhotoNeedsRetake(PhotoRetakeReason.targetNotVisible),
+      ApiException(statusCode: 502, message: ''),
+    ]);
+    await take();
+    final before = state();
+    expect(
+      await vm.changeTarget(PhotoTarget.foot, language: 'ko'),
+      PhotoTargetChangeFailure.notVisible,
+    );
+    expect(state(), same(before));
+    expect(
+      await vm.changeTarget(PhotoTarget.foot, language: 'ko'),
+      PhotoTargetChangeFailure.failed,
+    );
+    expect(state(), same(before));
+  });
+
+  test('한도를 다 쓰면 몇 번인지와 다시 쓸 수 있는 날을 준다', () async {
+    repo.replies.add(PhotoCheckOutcome.fromJson({
+      'outcome': 'limit_reached',
+      'monthly_limit': 10,
+      'resets_at': '2027-01-01T00:00:00Z',
+    }));
+    await take();
+    final limit = (state() as PhotoCheckLimit).limit;
+    expect(limit.monthlyLimit, 10);
+    expect(limit.resetsAt, DateTime.utc(2027).toLocal());
+  });
+
+  test('실패하면 같은 사진으로 다시 시도한다', () async {
+    repo.replies.addAll([
+      TimeoutException('slow'),
+      _checked(PhotoTarget.eye),
+    ]);
+    await take();
+    expect((state() as PhotoCheckFailed).error, PhotoCheckError.failed);
+    await vm.retry(language: 'ko');
+    expect(repo.sent.last.photo, same(repo.sent.first.photo));
+    expect(state(), isA<PhotoCheckDone>());
+  });
+
+  for (final (code, error) in [
+    (413, PhotoCheckError.tooLarge),
+    (400, PhotoCheckError.unreadable),
+    (429, PhotoCheckError.tooManyRequests),
+    (500, PhotoCheckError.failed),
+  ]) {
+    test('서버가 $code을 주면 ${error.name}으로 안내한다', () async {
+      repo.replies.add(ApiException(statusCode: code, message: ''));
+      await take();
+      expect((state() as PhotoCheckFailed).error, error);
+    });
+  }
+
+  test('10MB를 넘는 사진은 보내지 않는다', () async {
+    repo.photo = Uint8List(maxPhotoBytes + 1);
+    await take();
+    expect((state() as PhotoCheckFailed).error, PhotoCheckError.tooLarge);
+    expect(repo.sent, isEmpty);
+  });
+
+  test('닫은 뒤에 온 응답은 버린다', () async {
+    final slow = Completer<PhotoCheckOutcome>();
+    repo.replies.add(slow);
+    final running = take();
+    await Future<void>.delayed(Duration.zero);
+    expect(state(), isA<PhotoCheckRunning>());
+    vm.retake();
+    slow.complete(_checked(PhotoTarget.eye));
+    await running;
+    expect(state(), isA<PhotoCheckReady>());
+  });
+
+  group('수의사 검토 전에 보여도 되는 글', () {
+    final written = {
+      'findings': [
+        {
+          'observation': '결막염으로 보입니다',
+          'severity': 'warning',
+          'possible_causes': ['세균 감염'],
+        },
+      ],
+      'recommendations': ['항생제가 필요합니다'],
+      'vet_visit_needed': true,
+      'vet_reason': '감염입니다',
+    };
+
+    test('스위치가 꺼져 있으면 AI가 쓴 글을 모두 가린다', () {
+      final text = PhotoResultText.of(
+        _record(PhotoTarget.eye, result: written),
+        assertiveAllowed: false,
+      );
+      expect(text.withheld, isTrue);
+      expect(
+        [...text.observations, ...text.causes, ...text.nextSteps],
+        isEmpty,
+      );
+      expect(text.vetReason, isNull);
+    });
+
+    test('켜져 있으면 모두 보인다', () {
+      final text = PhotoResultText.of(
+        _record(PhotoTarget.eye, result: written),
+        assertiveAllowed: true,
+      );
+      expect(text.observations, ['결막염으로 보입니다']);
+      expect(text.causes, ['세균 감염']);
+      expect(text.vetReason, '감염입니다');
+    });
+
+    test('서버가 정한 문장은 꺼져 있어도 보인다', () {
+      final text = PhotoResultText.of(
+        _record(PhotoTarget.eye, result: {
+          'wording': 'observed',
+          'findings': [
+            {'observation': '눈 주위가 젖어 있어요', 'severity': 'caution'},
+          ],
+          'recommendations': ['병원에 물어보세요'],
+        }),
+        assertiveAllowed: false,
+      );
+      expect(text.withheld, isFalse);
+      expect(text.observations, ['눈 주위가 젖어 있어요']);
+      expect(text.nextSteps, ['병원에 물어보세요']);
+    });
+  });
+}

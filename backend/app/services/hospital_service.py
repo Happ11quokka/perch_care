@@ -40,18 +40,22 @@ EVIDENCE_LEVELS = {"공식 페이지": "official_page", "앵가 대면 확인": 
 # 앱에 보여 줄 출처. 앵가는 CC BY 4.0이라 이름, 링크, 라이선스, 수정 사실을 적어야 한다.
 ATTRIBUTIONS = {
     "aengga": dict(name="앵가(Aengga)", url="https://aengga.org/data/", license="CC BY 4.0",
-                   license_url="https://creativecommons.org/licenses/by/4.0/", modified=True, used_for="list"),
+                   license_url="https://creativecommons.org/licenses/by/4.0/", modified=True),
     "seoul_open_data": dict(name="서울특별시 동물병원 인허가 정보", url="https://data.seoul.go.kr/dataList/OA-16007/S/1/datasetView.do",
-                            license="이용허락범위 제한 없음", license_url=None, modified=True, used_for="coordinates"),
+                            license="이용허락범위 제한 없음", license_url=None, modified=True),
     "national_agents": dict(name="전국동물등록대행기관표준데이터", url="https://www.data.go.kr/data/15155659/standard.do",
                             license="공공데이터포털 이용정책", license_url="https://www.data.go.kr/ugs/selectPortalPolicyView.do",
-                            modified=False, used_for="coordinates"),
+                            modified=False),
     "national_permits": dict(name="행정안전부 동물병원 인허가 정보", url="https://www.data.go.kr/data/15045050/fileData.do",
-                             license="이용허락범위 제한 없음", license_url=None, modified=True, used_for="coordinates"),
+                             license="이용허락범위 제한 없음", license_url=None, modified=True),
 }
 
 # 주소와 좌표는 한 묶음이다. 하나를 운영자가 고치면 재등록이 나머지를 옛 주소 기준으로 되돌리지 않게 함께 지킨다.
 LOCATION = {"address", "latitude", "longitude", "coordinate_source"}
+# 전화번호와 그 출처, 날짜도 한 묶음이다.
+PHONE = {"phone", "phone_source", "phone_as_of"}
+# 병원 공식 채널에서 옮겼거나 운영자가 확인한 번호. 나머지(공공 자료)는 '확인 안 됨'이다.
+CONFIRMED_PHONE_SOURCES = {"official_channel", "operator"}
 
 
 def now() -> datetime:
@@ -79,9 +83,22 @@ def _apply(hospital: Hospital, values: dict) -> dict:
 
 # ── 등록 ─────────────────────────────────────────────────────────────
 
+def _read_matches(name: str) -> dict[str, dict]:
+    with (DATA / name).open(encoding="utf-8") as f:
+        return {r["id"]: r for r in csv.DictReader(f)}
+
+
+def _draft_phone(draft: dict, listed: dict | None) -> dict:
+    """공식 채널의 번호를 먼저 쓰고, 없으면 공공 자료의 번호를 쓴다."""
+    if draft["phone"]:
+        return dict(phone=draft["phone"], phone_source="official_channel", phone_as_of=SOURCE_CHECKED_ON)
+    if listed and listed["address"] == draft["address"]:
+        return dict(phone=listed["phone"], phone_source=listed["source"], phone_as_of=date.fromisoformat(listed["as_of"]))
+    return dict(phone=None, phone_source=None, phone_as_of=None)
+
+
 def _read_draft() -> dict[str, dict]:
-    with (DATA / "coordinates.csv").open(encoding="utf-8") as f:
-        coordinates = {r["id"]: r for r in csv.DictReader(f)}
+    coordinates, phones = _read_matches("coordinates.csv"), _read_matches("phones.csv")
     opening = json.loads((DATA / "hours.json").read_text(encoding="utf-8"))
     draft = {}
     with (DATA / "hospitals-draft.csv").open(encoding="utf-8-sig") as f:
@@ -102,7 +119,7 @@ def _read_draft() -> dict[str, dict]:
                 latitude=float(point["latitude"]) if point else None,
                 longitude=float(point["longitude"]) if point else None,
                 coordinate_source=point["source"] if point else None,
-                phone=r["phone"],
+                **_draft_phone(r, phones.get(r["id"])),
                 hours=_dump_week(week.get("hours")),
                 bird_hours=_dump_week(week.get("bird_hours")),
                 hours_text=r["hours"],
@@ -129,12 +146,18 @@ def _dump_week(week: dict | WeekHours | None) -> dict | None:
 
 def _importable(hospital: Hospital, values: dict) -> dict:
     """초안에서 가져와도 되는 값. 운영자가 고친 항목은 빼고, 확인을 마친 병원은 빈칸만 채운다."""
-    values = {k: v for k, v in values.items() if k not in hospital.operator_fields}
-    if hospital.verification_status == "confirmed":
-        if values.get("address") != hospital.address:  # 다른 주소의 좌표로 채우지 않는다
-            values = {k: v for k, v in values.items() if k not in LOCATION}
-        values = {k: v for k, v in values.items() if getattr(hospital, k) is None}
-    return values
+    skip = set(hospital.operator_fields)
+    confirmed = hospital.verification_status == "confirmed"
+    if confirmed and values["address"] != hospital.address:  # 다른 주소의 좌표로 채우지 않는다
+        skip |= LOCATION
+    if "phone" in skip or (confirmed and hospital.phone):
+        skip |= PHONE
+    elif values["phone_source"] not in CONFIRMED_PHONE_SOURCES and (
+        # 확인된 번호를 공공 자료로 바꾸거나 지우지 않고, 옮긴 병원에 옛 주소의 번호를 넣지 않는다
+        hospital.phone_source in CONFIRMED_PHONE_SOURCES or values["address"] != hospital.address and "address" in skip
+    ):
+        skip |= PHONE
+    return {k: v for k, v in values.items() if k not in skip and (not confirmed or getattr(hospital, k) is None)}
 
 
 async def import_draft(db: AsyncSession) -> ImportResult:
@@ -184,6 +207,14 @@ def _normalize(hospital: Hospital, sent: dict) -> dict:
         # 좌표 없이 주소만 바뀌면 옛 좌표는 틀린 값이 된다.
         values |= {"latitude": None, "longitude": None, "coordinate_source": None}
 
+    phone_confirmed = values.pop("phone_confirmed", False)
+    if phone_confirmed and not values.get("phone", hospital.phone):
+        raise _invalid("확인할 전화번호가 없습니다.")
+    if "phone" in values or phone_confirmed:
+        values["phone"] = values.get("phone", hospital.phone)
+        has_phone = values["phone"] is not None
+        values |= {"phone_source": "operator" if has_phone else None, "phone_as_of": now().date() if has_phone else None}
+
     if values.get("verification_status") == "pending":
         values.setdefault("verified_on", None)
     if values.get("night_bird_care") == "unknown":
@@ -226,6 +257,8 @@ async def update_hospital(db: AsyncSession, hospital_id: UUID, data: HospitalUpd
     touched = set(values)
     if touched & LOCATION:
         touched |= LOCATION
+    if touched & PHONE:
+        touched |= PHONE
     hospital.operator_fields = sorted({*hospital.operator_fields, *touched})
     await db.flush()
     return (await _admin_responses(db, [hospital]))[0]
@@ -267,7 +300,8 @@ def _address_complete(address: str | None) -> bool:
 def _response_fields(h: Hospital, calendar: HolidayCalendar, at: datetime) -> dict:
     hours = WeekHours.model_validate(h.hours) if h.hours else None
     bird_hours = WeekHours.model_validate(h.bird_hours) if h.bird_hours else None
-    computed = dict(address_complete=_address_complete(h.address), hours=hours, bird_hours=bird_hours,
+    computed = dict(address_complete=_address_complete(h.address),
+                    phone_confirmed=h.phone_source in CONFIRMED_PHONE_SOURCES if h.phone else None, hours=hours, bird_hours=bird_hours,
                     status=open_status(hours, bird_hours, at, calendar))
     return computed | {f: getattr(h, f) for f in HospitalResponse.model_fields if f not in computed}
 
@@ -284,7 +318,8 @@ def is_emergency(h: Hospital) -> bool:
 async def list_hospitals(db: AsyncSession, region: Region | None, emergency: bool) -> HospitalListResponse:
     hospitals = list(await db.scalars(select(Hospital).where(Hospital.is_active).order_by(Hospital.name, Hospital.id)))
     calendar, at = await _calendar(db), now()
-    sources = {h.source for h in hospitals} | {h.coordinate_source for h in hospitals}
+    sources = {"list": {h.source for h in hospitals}, "coordinates": {h.coordinate_source for h in hospitals},
+               "phone": {h.phone_source for h in hospitals}}
     return HospitalListResponse(
         hospitals=[
             HospitalResponse(**_response_fields(h, calendar, at)) for h in hospitals
@@ -296,7 +331,10 @@ async def list_hospitals(db: AsyncSession, region: Region | None, emergency: boo
             RegionCount(region=r, total=len(rows), emergency_total=sum(map(is_emergency, rows)))
             for r in Region if (rows := [h for h in hospitals if h.region == r])
         ],
-        attributions=[{"source": key, **value} for key, value in ATTRIBUTIONS.items() if key in sources],
+        attributions=[
+            {"source": key, **value, "used_for": used_for} for key, value in ATTRIBUTIONS.items()
+            if (used_for := [use for use, names in sources.items() if key in names])
+        ],
     )
 
 

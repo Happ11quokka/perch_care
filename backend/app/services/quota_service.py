@@ -9,10 +9,10 @@ Quota 체크 시 pg_advisory_xact_lock으로 사용자별 직렬화하여 동시
 """
 
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
-from sqlalchemy import func, select, text
+from sqlalchemy import delete, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
@@ -223,3 +223,80 @@ async def check_and_reserve_vision(
         "monthly_used": used + 1,
         "remaining": remaining - 1,
     }, reservation
+
+
+# ── 사진 확인: 같은 사진은 한 번만 센다 ─────────────────────────────────
+# 같은 사진인지는 서버가 받은 파일의 해시로 정한다. 앱이 "같은 사진"이라고 주장할 방법이 없다.
+# AI를 기다리는 동안 트랜잭션을 잡지 않으므로, 아래 함수는 각각 부른 쪽이 바로 commit한다.
+
+# 서버가 분석 중에 꺼지면 예약만 남는다. 이 시간이 지난 예약은 다음 요청이 지운다.
+_ABANDONED_AFTER = timedelta(minutes=10)
+
+
+def next_reset_at() -> datetime:
+    """월 한도가 다시 시작되는 때(UTC 기준 다음 달 1일)."""
+    now = datetime.now(timezone.utc)
+    year, month = (now.year + 1, 1) if now.month == 12 else (now.year, now.month + 1)
+    return datetime(year, month, 1, tzinfo=timezone.utc)
+
+
+async def _lock_vision(db: AsyncSession, user_id: UUID) -> None:
+    await db.execute(
+        text("SELECT pg_advisory_xact_lock(:ns, :key)"),
+        {"ns": _LOCK_NS_VISION, "key": _user_lock_key(user_id)},
+    )
+
+
+async def reserve_photo(
+    db: AsyncSession, user_id: UUID, pet_id: UUID, image_sha256: str, image_size_bytes: int,
+) -> AiVisionLog | None:
+    """이 사진의 자리를 잡는다. 이미 센 사진이면 그 줄을 다시 쓴다. 한도를 다 썼으면 None."""
+    await _lock_vision(db, user_id)
+    now = datetime.now(timezone.utc)
+    await db.execute(
+        delete(AiVisionLog).where(
+            AiVisionLog.user_id == user_id,
+            AiVisionLog.image_sha256.is_not(None),
+            AiVisionLog.overall_status.is_(None),
+            AiVisionLog.created_at < now - _ABANDONED_AFTER,
+        )
+    )
+    log = await db.scalar(
+        select(AiVisionLog).where(AiVisionLog.user_id == user_id, AiVisionLog.image_sha256 == image_sha256)
+    )
+    if log is None:
+        if await get_vision_remaining(db, user_id) <= 0:
+            return None
+        log = AiVisionLog(
+            user_id=user_id, pet_id=pet_id, mode="photo", image_size_bytes=image_size_bytes,
+            response_time_ms=0, model="gpt-4o", tier="free", image_sha256=image_sha256, in_flight=0,
+        )
+        db.add(log)
+    elif log.overall_status is None:
+        log.created_at = now
+    log.in_flight += 1
+    await db.flush()
+    return log
+
+
+async def release_photo(db: AsyncSession, user_id: UUID, log_id: UUID) -> None:
+    """결과를 내지 못한 요청이 끝났다. 이 사진으로 낸 결과도, 진행 중인 요청도 없으면 횟수를 돌려준다."""
+    await _lock_vision(db, user_id)
+    log = await db.get(AiVisionLog, log_id)
+    if log is None:
+        return
+    log.in_flight = max(0, log.in_flight - 1)
+    if log.in_flight == 0 and log.overall_status is None:
+        await db.delete(log)
+
+
+async def complete_photo(
+    db: AsyncSession, user_id: UUID, log_id: UUID, *,
+    mode: str, part: str | None, status: str, confidence: float | None, elapsed_ms: int,
+) -> None:
+    """결과를 냈다. 이때부터 이 사진은 센 사진이다. 결과 저장과 같은 트랜잭션에서 부른다."""
+    await _lock_vision(db, user_id)
+    log = await db.get_one(AiVisionLog, log_id)
+    log.in_flight = max(0, log.in_flight - 1)
+    log.mode, log.part = mode, part
+    log.overall_status, log.confidence_score, log.response_time_ms = status, confidence, elapsed_ms

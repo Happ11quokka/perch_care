@@ -2910,4 +2910,192 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendar_dayRecorded => 'Has records';
+
+  @override
+  String get photo_title => 'Photo check';
+
+  @override
+  String get photo_frameGuide =>
+      'Fit the part you are wondering about in the photo';
+
+  @override
+  String get photo_noNeedToPick => 'No need to choose a body part';
+
+  @override
+  String get photo_shutter => 'Take a photo';
+
+  @override
+  String get photo_album => 'Choose from album';
+
+  @override
+  String get photo_accessDeniedTitle => 'Camera or photo access is off';
+
+  @override
+  String get photo_accessDeniedBody =>
+      'Allow access in Settings, or choose a photo from your album';
+
+  @override
+  String get photo_openSettings => 'Open Settings';
+
+  @override
+  String get photo_pickFailed =>
+      'Could not get the photo. Try again or choose one from your album';
+
+  @override
+  String get photo_runningTitle => 'Checking photo';
+
+  @override
+  String get photo_runningHeading => 'Looking at the photo';
+
+  @override
+  String get photo_runningBody => 'Finding what can be seen in the photo';
+
+  @override
+  String get photo_resultTitle => 'Photo check result';
+
+  @override
+  String get photo_retakeBlurryTitle => 'The photo is too unclear to check';
+
+  @override
+  String get photo_retakeBlurryBody =>
+      'Take it a little closer in a bright place';
+
+  @override
+  String get photo_retakeNoSubjectTitle =>
+      'No bird or droppings found in the photo';
+
+  @override
+  String get photo_retakeNoSubjectBody =>
+      'Take it so the part you are wondering about looks large. If this is wrong, choose the part yourself';
+
+  @override
+  String get photo_retakeNotVisibleTitle => 'The part to check is hard to see';
+
+  @override
+  String get photo_retakeNotCounted => 'This photo was not counted';
+
+  @override
+  String get photo_retake => 'Take again';
+
+  @override
+  String get photo_pickTarget => 'Choose the part myself';
+
+  @override
+  String get photo_askInText => 'Ask Dr. Parrot in text';
+
+  @override
+  String get photo_askMore => 'Keep asking Dr. Parrot';
+
+  @override
+  String get photo_retry => 'Try again';
+
+  @override
+  String photo_limitTitle(int count) {
+    return 'You have used all $count\nphoto checks this month';
+  }
+
+  @override
+  String photo_limitBody(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'You can use it again from $dateString';
+  }
+
+  @override
+  String get photo_errorTitle => 'Could not check the photo';
+
+  @override
+  String get photo_errorFailed =>
+      'Check your internet connection and try again in a moment';
+
+  @override
+  String get photo_errorTooLarge =>
+      'The photo is too large. Choose one smaller than 10MB';
+
+  @override
+  String get photo_errorUnreadable =>
+      'This photo cannot be opened. Choose another one';
+
+  @override
+  String get photo_errorTooMany =>
+      'Too many checks in a short time. Try again later';
+
+  @override
+  String photo_targetName(String target) {
+    String _temp0 = intl.Intl.selectLogic(target, {
+      'full_body': 'Whole body',
+      'eye': 'Eye',
+      'beak': 'Beak',
+      'feather': 'Feathers',
+      'foot': 'Foot',
+      'droppings': 'Droppings',
+      'other': 'Photo',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String photo_checkedAs(String target) {
+    String _temp0 = intl.Intl.selectLogic(target, {
+      'full_body': 'whole body',
+      'eye': 'eye',
+      'beak': 'beak',
+      'feather': 'feathers',
+      'foot': 'foot',
+      'droppings': 'droppings',
+      'other': 'photo',
+    });
+    return 'Checked as $_temp0';
+  }
+
+  @override
+  String get photo_change => 'Change';
+
+  @override
+  String get photo_changeTitle => 'Which part is it?';
+
+  @override
+  String get photo_changeNotice =>
+      'Changing the part does not use another check';
+
+  @override
+  String get photo_changeNotVisible => 'That part is hard to see in this photo';
+
+  @override
+  String get photo_changeFailed => 'Could not change the part. Try again';
+
+  @override
+  String get photo_seen => 'What can be seen';
+
+  @override
+  String get photo_possibleCauses => 'Possible causes';
+
+  @override
+  String get photo_nextStep => 'What to do next';
+
+  @override
+  String get photo_noticeNotable =>
+      'There was something to look at. Show the photo to a vet who treats birds and ask about it.';
+
+  @override
+  String get photo_noticeNothing =>
+      'Nothing stood out. If something seems different from usual, ask a vet who treats birds.';
+
+  @override
+  String get photo_noticeUnclear =>
+      'It was hard to tell from the photo. If you are worried, ask a vet who treats birds.';
+
+  @override
+  String get photo_statusNotable => 'Something to look at';
+
+  @override
+  String get photo_statusNothing => 'Nothing stood out';
+
+  @override
+  String get photo_statusUnclear => 'Hard to tell';
+
+  @override
+  String get photo_disclaimer =>
+      'This is based on one photo only. It is not a diagnosis.';
 }
