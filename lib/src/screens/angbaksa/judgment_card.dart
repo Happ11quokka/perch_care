@@ -103,17 +103,22 @@ class JudgmentCard extends StatelessWidget {
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                PerchButton.secondary(
-                  label: l10n.angbaksa_nearbyHospital,
-                  size: PerchButtonSize.small,
-                  icon: const PerchIcon(PerchIconData.map, size: 20),
-                  onPressed: () =>
-                      openHospitalSearch(context, emergency: urgent),
+                // 글자만큼만 차지해 나란히 두고, 자리가 모자라면 아래로 내린다.
+                IntrinsicWidth(
+                  child: PerchButton.secondary(
+                    label: l10n.angbaksa_nearbyHospital,
+                    size: PerchButtonSize.small,
+                    icon: const PerchIcon(PerchIconData.map, size: 20),
+                    onPressed: () =>
+                        openHospitalSearch(context, emergency: urgent),
+                  ),
                 ),
                 if (onVisitSummary != null)
-                  PerchButton.text(
-                    label: l10n.angbaksa_visitSummary,
-                    onPressed: onVisitSummary,
+                  IntrinsicWidth(
+                    child: PerchButton.text(
+                      label: l10n.angbaksa_visitSummary,
+                      onPressed: onVisitSummary,
+                    ),
                   ),
               ],
             ),
