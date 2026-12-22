@@ -11,7 +11,9 @@ enum PerchIconData {
   /// 새 칩의 "오늘 기록" 표시용 작은 체크.
   checkSmall('check_small', 12),
   plus('plus', 16),
+  back('back', 24),
   feather('feather', 24),
+  birdThumb('bird_thumb', 28),
   profile('profile', 24),
   angbaksaFace('angbaksa_face', 16.2857);
 

@@ -20,6 +20,11 @@ class SocialLoginResult {
   final String? provider;
   final String? providerId;
   final String? providerEmail;
+
+  /// 같은 이메일로 이미 가입한 계정이 있을 때, 그 계정에 로그인할 수 있는 방법
+  /// (email, google, apple, …). 그 밖의 결과에서는 null.
+  final List<String>? existingLoginMethods;
+
   /// 서버가 알려준 펫 보유 여부. 인증 성공 시에만 의미 있음.
   final bool hasPets;
 
@@ -29,6 +34,7 @@ class SocialLoginResult {
     this.provider,
     this.providerId,
     this.providerEmail,
+    this.existingLoginMethods,
     this.hasPets = false,
   });
 
@@ -45,6 +51,15 @@ class SocialLoginResult {
     provider: provider,
     providerId: providerId,
     providerEmail: providerEmail,
+  );
+
+  factory SocialLoginResult.accountExists({
+    required String email,
+    required List<String> loginMethods,
+  }) => SocialLoginResult._(
+    success: false,
+    providerEmail: email,
+    existingLoginMethods: loginMethods,
   );
 }
 
@@ -114,6 +129,16 @@ class AuthService {
     AnalyticsService.instance.logSignUp('email');
   }
 
+  /// 이메일 가입 여부. 이메일 첫 화면이 로그인과 가입 중 어디로 갈지 정할 때 쓴다.
+  Future<bool> isEmailRegistered(String email) async {
+    final response = await _api.post(
+      '/auth/email-status',
+      body: {'email': email},
+      auth: false,
+    );
+    return response['registered'] as bool;
+  }
+
   /// 이메일 로그인
   Future<void> signInWithEmailPassword({
     required String email,
@@ -138,7 +163,8 @@ class AuthService {
   Future<SocialLoginResult> signInWithGoogle({required String idToken}) async {
     final response = await _api.post(
       '/auth/oauth/google',
-      body: {'id_token': idToken},
+      // 같은 이메일의 다른 계정에 자동으로 연결하지 않는다 (#32)
+      body: {'id_token': idToken, 'auto_link': false},
       auth: false,
     );
 
@@ -158,6 +184,7 @@ class AuthService {
       '/auth/oauth/apple',
       body: {
         'id_token': idToken,
+        'auto_link': false,
         if (userIdentifier != null) 'user_identifier': userIdentifier,
         if (fullName != null) 'full_name': fullName,
         if (email != null) 'email': email,
@@ -180,6 +207,13 @@ class AuthService {
         provider: map['provider'] as String? ?? '',
         providerId: map['provider_id'] as String?,
         providerEmail: map['provider_email'] as String?,
+      );
+    }
+
+    if (responseStatus == 'account_exists') {
+      return SocialLoginResult.accountExists(
+        email: map['provider_email'] as String? ?? '',
+        loginMethods: (map['login_methods'] as List? ?? const []).cast<String>(),
       );
     }
 

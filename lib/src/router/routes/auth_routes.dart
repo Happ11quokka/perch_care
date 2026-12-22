@@ -1,10 +1,10 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/terms_content.dart';
-import '../../screens/forgot_password/forgot_password_code_screen.dart';
-import '../../screens/forgot_password/forgot_password_method_screen.dart';
 import '../../screens/forgot_password/forgot_password_reset_screen.dart';
 import '../../screens/login/email_login_screen.dart';
+import '../../screens/login/email_password_screen.dart';
 import '../../screens/login/login_screen.dart';
 import '../../screens/onboarding/onboarding_screen.dart';
 import '../../screens/signup/signup_screen.dart';
@@ -20,11 +20,18 @@ const publicPaths = {
   RoutePaths.login,
   RoutePaths.signup,
   RoutePaths.emailLogin,
-  RoutePaths.forgotPasswordMethod,
-  RoutePaths.forgotPasswordCode,
+  RoutePaths.emailPassword,
   RoutePaths.forgotPasswordReset,
   RoutePaths.termsDetailPublic,
 };
+
+/// 이메일을 `extra`로 받는 화면. 앱이 다시 시작돼 값이 없으면 이메일부터 받는다.
+Widget _withEmail(GoRouterState state, Widget Function(String email) build) {
+  final email = state.extra;
+  return email is String && email.isNotEmpty
+      ? build(email)
+      : const EmailLoginScreen();
+}
 
 /// 로그인 전 화면. 탭 바깥이라 하단 탭바가 없다.
 final List<RouteBase> authRoutes = [
@@ -45,7 +52,8 @@ final List<RouteBase> authRoutes = [
   GoRoute(
     path: RoutePaths.signup,
     name: RouteNames.signup,
-    builder: (context, state) => const SignupScreen(),
+    builder: (context, state) =>
+        _withEmail(state, (email) => SignupScreen(email: email)),
   ),
   GoRoute(
     path: RoutePaths.emailLogin,
@@ -53,34 +61,18 @@ final List<RouteBase> authRoutes = [
     builder: (context, state) => const EmailLoginScreen(),
   ),
   GoRoute(
-    path: RoutePaths.forgotPasswordMethod,
-    name: RouteNames.forgotPasswordMethod,
-    builder: (context, state) => const ForgotPasswordMethodScreen(),
-  ),
-  GoRoute(
-    path: RoutePaths.forgotPasswordCode,
-    name: RouteNames.forgotPasswordCode,
-    builder: (context, state) {
-      final extra = state.extra;
-      final map = extra is Map<String, dynamic> ? extra : null;
-      return ForgotPasswordCodeScreen(
-        method: map?['method'] ?? 'phone',
-        destination: map?['destination'] ?? '',
-      );
-    },
+    path: RoutePaths.emailPassword,
+    name: RouteNames.emailPassword,
+    builder: (context, state) =>
+        _withEmail(state, (email) => EmailPasswordScreen(email: email)),
   ),
   GoRoute(
     path: RoutePaths.forgotPasswordReset,
     name: RouteNames.forgotPasswordReset,
-    builder: (context, state) {
-      final extra = state.extra;
-      final map = extra is Map<String, dynamic> ? extra : null;
-      return ForgotPasswordResetScreen(
-        identifier: map?['identifier'] ?? '',
-        code: map?['code'] ?? '',
-        method: map?['method'] ?? 'email',
-      );
-    },
+    builder: (context, state) => _withEmail(
+      state,
+      (email) => ForgotPasswordResetScreen(email: email),
+    ),
   ),
   GoRoute(
     path: RoutePaths.termsDetailPublic,

@@ -100,6 +100,22 @@ void main() {
   });
 
   group('signInWithGoogle', () {
+    test('이미 가입한 계정이면 아는 방법만 골라 LoginAccountExists로 전달한다', () async {
+      when(() => service.signInWithGoogle(idToken: any(named: 'idToken')))
+          .thenAnswer((_) async => SocialLoginResult.accountExists(
+                email: 'a@b.com',
+                loginMethods: ['email', 'apple', 'something-new'],
+              ));
+
+      final result = await repo.signInWithGoogle(idToken: 'tok');
+
+      expect(result, isA<LoginAccountExists>());
+      final existing = result as LoginAccountExists;
+      expect(existing.email, 'a@b.com');
+      expect(existing.methods, [LoginMethod.email, LoginMethod.apple]);
+      verifyNever(() => service.hasPets());
+    });
+
     test('signupRequired maps to LoginSignupRequired', () async {
       when(() => service.signInWithGoogle(idToken: any(named: 'idToken')))
           .thenAnswer((_) async => SocialLoginResult.signupNeeded(

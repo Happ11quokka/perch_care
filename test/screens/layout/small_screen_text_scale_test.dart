@@ -221,7 +221,15 @@ final _routes = <String, _Route>{
     path: RoutePaths.healthCheckCapture,
     extra: {'mode': VisionMode.partSpecific},
   ),
+  'intro': (path: RoutePaths.onboarding, extra: null),
+  'login': (path: RoutePaths.login, extra: null),
   'email-login': (path: RoutePaths.emailLogin, extra: null),
+  'email-password': (path: RoutePaths.emailPassword, extra: 'bird@example.com'),
+  'signup': (path: RoutePaths.signup, extra: 'bird@example.com'),
+  'password-reset': (
+    path: RoutePaths.forgotPasswordReset,
+    extra: 'bird@example.com',
+  ),
   'weight-record': (path: RoutePaths.weightRecord, extra: null),
 };
 
