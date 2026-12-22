@@ -2885,6 +2885,94 @@ class AppLocalizationsZh extends AppLocalizations {
   String get foodForm_saveFailed => '无法添加食物，请重试';
 
   @override
+  String get foodForm_boundMin => '≥';
+
+  @override
+  String get foodForm_boundMax => '≤';
+
+  @override
+  String get foodForm_boundNone => '无';
+
+  @override
+  String get foodForm_changeBound => '更改最低或最高';
+
+  @override
+  String get foodLabel_heading => '请拍下包装背面的\n成分表';
+
+  @override
+  String get foodLabel_exampleTitle => '成分分析保证值 · Guaranteed Analysis';
+
+  @override
+  String get foodLabel_exampleNote => '标有“成分分析保证值”或“Guaranteed Analysis”的表格';
+
+  @override
+  String get foodLabel_aiNote => 'AI 读取后按每 1 g 的营养保存';
+
+  @override
+  String foodLabel_remaining(int limit, int count) {
+    return '今天共 $limit 次，还剩 $count 次';
+  }
+
+  @override
+  String get foodLabel_take => '拍摄成分表';
+
+  @override
+  String get foodLabel_frameGuide => '请让文字占满画面';
+
+  @override
+  String get foodLabel_badge => '请把成分表拍进方框内';
+
+  @override
+  String get foodLabel_runningTitle => '正在读取成分表';
+
+  @override
+  String get foodLabel_runningHeading => '正在读取成分表';
+
+  @override
+  String get foodLabel_runningBody => '正在整理营养成分';
+
+  @override
+  String get foodLabel_confirmTitle => '确认成分表';
+
+  @override
+  String get foodLabel_readValues => '从成分表读取的数值';
+
+  @override
+  String get foodLabel_someMissing => '未能读取或包装上没有标示的成分已留空';
+
+  @override
+  String get foodLabel_notRead => '未读到';
+
+  @override
+  String get foodLabel_canEdit => '读错的数值可以点按修改';
+
+  @override
+  String get foodLabel_compare => '这些数值由 AI 读取，请与包装上的标示核对';
+
+  @override
+  String get foodLabel_unreadableTitle => '看不清成分表上的文字';
+
+  @override
+  String get foodLabel_unreadableBody => '请在明亮的地方拍摄，让文字占满画面';
+
+  @override
+  String foodLabel_limitTitle(int count) {
+    return '今天的 $count 次\n成分表读取已用完';
+  }
+
+  @override
+  String get foodLabel_failuresTitle => '今天无法再读取成分表';
+
+  @override
+  String get foodLabel_failuresBody => '未能读取的照片太多了。明天可以再拍。\n在此之前可以手动输入';
+
+  @override
+  String get foodLabel_limitBody => '明天可以再拍。\n在此之前可以手动输入';
+
+  @override
+  String get foodLabel_errorTitle => '无法读取成分表';
+
+  @override
   String get error_saveFoodFailed => '无法保存食物记录，请重试';
 
   @override

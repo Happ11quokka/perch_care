@@ -50,11 +50,11 @@
 		<string>_dartobservatory._tcp</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>반려동물 건강 체크를 위해 카메라를 사용합니다.</string>
+	<string>반려동물 건강 체크와 사료 성분표 읽기를 위해 카메라를 사용합니다.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Flutter 디버그 모드에서 핫 리로드를 위해 사용됩니다.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>반려동물 사진을 선택하기 위해 사진 라이브러리에 접근합니다.</string>
+	<string>반려동물 사진과 사료 성분표 사진을 선택하기 위해 사진 라이브러리에 접근합니다.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

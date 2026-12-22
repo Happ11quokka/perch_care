@@ -10,7 +10,23 @@ import 'health_check_history_view_model.dart';
 /// 서버의 `max_upload_size`.
 const int maxPhotoBytes = 10 * 1024 * 1024;
 
-enum PhotoCheckError { tooLarge, unreadable, tooManyRequests, failed }
+enum PhotoCheckError {
+  tooLarge,
+  unreadable,
+  tooManyRequests,
+  failed;
+
+  factory PhotoCheckError.of(Object error) =>
+      switch (error is ApiException ? error.statusCode : null) {
+        413 => tooLarge,
+        400 => unreadable,
+        429 => tooManyRequests,
+        _ => failed,
+      };
+
+  /// 같은 사진을 다시 보내 볼 만한지. 사진이 문제면 다시 보내도 같다.
+  bool get canResend => this == failed || this == tooManyRequests;
+}
 
 sealed class PhotoCheckState {
   const PhotoCheckState();
@@ -176,17 +192,7 @@ class PhotoCheckViewModel
     } catch (e) {
       debugPrint('[PhotoCheck] check failed: $e');
       if (request != _latest) return;
-      final code = e is ApiException ? e.statusCode : null;
-      state = PhotoCheckFailed(
-        photo,
-        switch (code) {
-          413 => PhotoCheckError.tooLarge,
-          400 => PhotoCheckError.unreadable,
-          429 => PhotoCheckError.tooManyRequests,
-          _ => PhotoCheckError.failed,
-        },
-        target: target,
-      );
+      state = PhotoCheckFailed(photo, PhotoCheckError.of(e), target: target);
     }
   }
 
