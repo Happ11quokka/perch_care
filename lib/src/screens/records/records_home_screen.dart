@@ -171,6 +171,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
     final state = ref.read(recordsHomeViewModelProvider).valueOrNull;
     if (state?.pet?.id != petId) return;
     ref.read(weightSheetRequestProvider.notifier).state = null;
+    setState(() => _section = _Section.record);
     unawaited(_recordWeight(state!));
   }
 
