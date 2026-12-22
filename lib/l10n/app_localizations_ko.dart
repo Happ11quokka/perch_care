@@ -2738,9 +2738,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get records_noBird => '새를 등록하면 기록을 시작할 수 있어요';
 
   @override
-  String get records_openFood => '사료 기록';
-
-  @override
   String get records_openPhotoCheck => '사진 확인';
 
   @override
@@ -2805,6 +2802,138 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get a11y_typeWeight => '숫자로 입력하기';
+
+  @override
+  String foodSheet_title(String name) {
+    return '$name 사료';
+  }
+
+  @override
+  String get foodSheet_addFood => '사료 등록';
+
+  @override
+  String get foodSheet_empty => '먹는 사료를 등록하면 다음부터는 골라서 g만 기록해요';
+
+  @override
+  String foodSheet_today(String grams, String food) {
+    return '오늘 ${grams}g · $food';
+  }
+
+  @override
+  String foodSheet_yesterday(String grams, String food) {
+    return '어제 ${grams}g · $food';
+  }
+
+  @override
+  String foodSheet_last(String date, String grams, String food) {
+    return '$date ${grams}g · $food';
+  }
+
+  @override
+  String foodSheet_first(String food) {
+    return '$food 첫 기록이에요';
+  }
+
+  @override
+  String get foodForm_manualTitle => '직접 입력하기';
+
+  @override
+  String get foodForm_name => '사료 이름';
+
+  @override
+  String get foodForm_nameHint => '예: 소형 펠릿';
+
+  @override
+  String get foodForm_nameRequired => '사료 이름을 입력해 주세요';
+
+  @override
+  String get foodForm_kind => '사료 종류';
+
+  @override
+  String get foodForm_kindPellet => '펠릿';
+
+  @override
+  String get foodForm_kindSeed => '씨앗';
+
+  @override
+  String get foodForm_kindFormula => '이유식';
+
+  @override
+  String get foodForm_kindTreat => '간식';
+
+  @override
+  String get foodForm_nutrients => '성분표';
+
+  @override
+  String get foodForm_nutrientsOptional => '모르는 성분은 비워 두세요';
+
+  @override
+  String get foodForm_columnNutrient => '성분';
+
+  @override
+  String get foodForm_columnLabel => '표기';
+
+  @override
+  String get foodForm_columnPerGram => '1g당';
+
+  @override
+  String get foodForm_protein => '조단백질';
+
+  @override
+  String get foodForm_fat => '조지방';
+
+  @override
+  String get foodForm_fiber => '조섬유';
+
+  @override
+  String get foodForm_ash => '조회분';
+
+  @override
+  String get foodForm_calcium => '칼슘';
+
+  @override
+  String get foodForm_phosphorus => '인';
+
+  @override
+  String get foodForm_moisture => '수분';
+
+  @override
+  String get foodForm_energy => '열량';
+
+  @override
+  String foodForm_atLeast(String amount) {
+    return '$amount 이상';
+  }
+
+  @override
+  String foodForm_atMost(String amount) {
+    return '$amount 이하';
+  }
+
+  @override
+  String foodForm_example(String amount) {
+    return '예: $amount';
+  }
+
+  @override
+  String foodForm_percentTooBig(String nutrient) {
+    return '$nutrient: 100%를 넘을 수 없어요';
+  }
+
+  @override
+  String get foodForm_energyTooBig => '열량은 1g당 값이에요. kcal/kg이면 1000으로 나눠 주세요';
+
+  @override
+  String get foodForm_saved => '사료를 등록했어요';
+
+  @override
+  String get foodForm_saveFailed => '사료를 등록하지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get error_saveFoodFailed => '사료 기록을 저장하지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get a11y_foodWheel => '사료 양';
 
   @override
   String get calendar_title => '캘린더';

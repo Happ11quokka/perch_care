@@ -2693,9 +2693,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get records_noBird => '添加鹦鹉后即可开始记录';
 
   @override
-  String get records_openFood => '食量记录';
-
-  @override
   String get records_openPhotoCheck => '照片检查';
 
   @override
@@ -2760,6 +2757,138 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get a11y_typeWeight => '输入数字';
+
+  @override
+  String foodSheet_title(String name) {
+    return '$name的食物';
+  }
+
+  @override
+  String get foodSheet_addFood => '添加食物';
+
+  @override
+  String get foodSheet_empty => '添加鹦鹉吃的食物后，下次只需选择克数';
+
+  @override
+  String foodSheet_today(String grams, String food) {
+    return '今天 $grams g · $food';
+  }
+
+  @override
+  String foodSheet_yesterday(String grams, String food) {
+    return '昨天 $grams g · $food';
+  }
+
+  @override
+  String foodSheet_last(String date, String grams, String food) {
+    return '$date $grams g · $food';
+  }
+
+  @override
+  String foodSheet_first(String food) {
+    return '第一次记录$food';
+  }
+
+  @override
+  String get foodForm_manualTitle => '手动输入';
+
+  @override
+  String get foodForm_name => '食物名称';
+
+  @override
+  String get foodForm_nameHint => '例：小颗粒滋养丸';
+
+  @override
+  String get foodForm_nameRequired => '请输入食物名称';
+
+  @override
+  String get foodForm_kind => '食物种类';
+
+  @override
+  String get foodForm_kindPellet => '滋养丸';
+
+  @override
+  String get foodForm_kindSeed => '种子';
+
+  @override
+  String get foodForm_kindFormula => '奶粉';
+
+  @override
+  String get foodForm_kindTreat => '零食';
+
+  @override
+  String get foodForm_nutrients => '成分表';
+
+  @override
+  String get foodForm_nutrientsOptional => '不知道的成分可以留空';
+
+  @override
+  String get foodForm_columnNutrient => '成分';
+
+  @override
+  String get foodForm_columnLabel => '标示值';
+
+  @override
+  String get foodForm_columnPerGram => '每 1 g';
+
+  @override
+  String get foodForm_protein => '粗蛋白';
+
+  @override
+  String get foodForm_fat => '粗脂肪';
+
+  @override
+  String get foodForm_fiber => '粗纤维';
+
+  @override
+  String get foodForm_ash => '粗灰分';
+
+  @override
+  String get foodForm_calcium => '钙';
+
+  @override
+  String get foodForm_phosphorus => '磷';
+
+  @override
+  String get foodForm_moisture => '水分';
+
+  @override
+  String get foodForm_energy => '热量';
+
+  @override
+  String foodForm_atLeast(String amount) {
+    return '≥ $amount';
+  }
+
+  @override
+  String foodForm_atMost(String amount) {
+    return '≤ $amount';
+  }
+
+  @override
+  String foodForm_example(String amount) {
+    return '例：$amount';
+  }
+
+  @override
+  String foodForm_percentTooBig(String nutrient) {
+    return '$nutrient：不能超过100%';
+  }
+
+  @override
+  String get foodForm_energyTooBig => '热量按每 1 g 填写。如果标示为 kcal/kg，请除以 1000';
+
+  @override
+  String get foodForm_saved => '已添加食物';
+
+  @override
+  String get foodForm_saveFailed => '无法添加食物，请重试';
+
+  @override
+  String get error_saveFoodFailed => '无法保存食物记录，请重试';
+
+  @override
+  String get a11y_foodWheel => '食物克数';
 
   @override
   String get calendar_title => '日历';

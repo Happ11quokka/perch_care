@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import '../api/api_client.dart';
 import '../api/token_service.dart';
+import '../food/meal_service.dart';
+import '../food/registered_food_service.dart';
 import '../pet/pet_local_cache_service.dart';
 import '../pet/pet_service.dart';
 import '../sync/sync_service.dart';
@@ -377,6 +379,8 @@ class AuthService {
 
     // 로컬 스토리지 정리
     await SyncService.instance.discardCurrentUser();
+    await RegisteredFoodService.instance.local.clear();
+    await MealService.instance.clearLocal();
     await _petCache.clearAll();
     await LocalImageStorageService.instance.clearAll();
     await HealthCheckStorageService.instance.clearAll();

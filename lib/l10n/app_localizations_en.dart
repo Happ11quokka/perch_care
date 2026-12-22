@@ -2826,9 +2826,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get records_noBird => 'Add a bird to start recording';
 
   @override
-  String get records_openFood => 'Food';
-
-  @override
   String get records_openPhotoCheck => 'Photo check';
 
   @override
@@ -2902,6 +2899,142 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get a11y_typeWeight => 'Type the weight';
+
+  @override
+  String foodSheet_title(String name) {
+    return '$name\'s food';
+  }
+
+  @override
+  String get foodSheet_addFood => 'Add food';
+
+  @override
+  String get foodSheet_empty =>
+      'Add the food your bird eats, then just pick the grams next time';
+
+  @override
+  String foodSheet_today(String grams, String food) {
+    return 'Today $grams g · $food';
+  }
+
+  @override
+  String foodSheet_yesterday(String grams, String food) {
+    return 'Yesterday $grams g · $food';
+  }
+
+  @override
+  String foodSheet_last(String date, String grams, String food) {
+    return '$date $grams g · $food';
+  }
+
+  @override
+  String foodSheet_first(String food) {
+    return 'First record of $food';
+  }
+
+  @override
+  String get foodForm_manualTitle => 'Enter manually';
+
+  @override
+  String get foodForm_name => 'Food name';
+
+  @override
+  String get foodForm_nameHint => 'e.g. Small pellets';
+
+  @override
+  String get foodForm_nameRequired => 'Enter the food name';
+
+  @override
+  String get foodForm_kind => 'Food type';
+
+  @override
+  String get foodForm_kindPellet => 'Pellets';
+
+  @override
+  String get foodForm_kindSeed => 'Seeds';
+
+  @override
+  String get foodForm_kindFormula => 'Hand-feeding formula';
+
+  @override
+  String get foodForm_kindTreat => 'Treats';
+
+  @override
+  String get foodForm_nutrients => 'Guaranteed analysis';
+
+  @override
+  String get foodForm_nutrientsOptional =>
+      'Leave blank anything you don\'t know';
+
+  @override
+  String get foodForm_columnNutrient => 'Nutrient';
+
+  @override
+  String get foodForm_columnLabel => 'On the label';
+
+  @override
+  String get foodForm_columnPerGram => 'Per 1 g';
+
+  @override
+  String get foodForm_protein => 'Crude protein';
+
+  @override
+  String get foodForm_fat => 'Crude fat';
+
+  @override
+  String get foodForm_fiber => 'Crude fiber';
+
+  @override
+  String get foodForm_ash => 'Crude ash';
+
+  @override
+  String get foodForm_calcium => 'Calcium';
+
+  @override
+  String get foodForm_phosphorus => 'Phosphorus';
+
+  @override
+  String get foodForm_moisture => 'Moisture';
+
+  @override
+  String get foodForm_energy => 'Energy';
+
+  @override
+  String foodForm_atLeast(String amount) {
+    return '$amount min';
+  }
+
+  @override
+  String foodForm_atMost(String amount) {
+    return '$amount max';
+  }
+
+  @override
+  String foodForm_example(String amount) {
+    return 'e.g. $amount';
+  }
+
+  @override
+  String foodForm_percentTooBig(String nutrient) {
+    return '$nutrient: can\'t be more than 100%';
+  }
+
+  @override
+  String get foodForm_energyTooBig =>
+      'Energy is per 1 g. If the label says kcal/kg, divide by 1000';
+
+  @override
+  String get foodForm_saved => 'Food added';
+
+  @override
+  String get foodForm_saveFailed => 'Couldn\'t add the food. Please try again';
+
+  @override
+  String get error_saveFoodFailed =>
+      'Couldn\'t save the food record. Please try again';
+
+  @override
+  String get a11y_foodWheel => 'Food amount';
 
   @override
   String get calendar_title => 'Calendar';

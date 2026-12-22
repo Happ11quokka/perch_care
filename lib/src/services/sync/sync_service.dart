@@ -7,6 +7,8 @@ import '../api/api_client.dart';
 import '../api/token_service.dart';
 import '../bhi/bhi_service.dart';
 import '../food/food_record_service.dart';
+import '../food/meal_service.dart';
+import '../food/registered_food_service.dart';
 import '../pet/pet_service.dart';
 import '../water/water_record_service.dart';
 import '../weight/weight_service.dart';
@@ -30,6 +32,16 @@ class SyncService with WidgetsBindingObserver {
   /// 체중 측정 저장. payload는 `POST /pets/{id}/weight-measurements/`의 본문이고
   /// entityId는 측정 ID다.
   static const weightMeasurementType = 'weight_measurement';
+
+  /// 사료 기록 하나. payload는 `POST /pets/{id}/meals/`의 본문이고 entityId는 기록 ID다.
+  static const mealType = 'meal';
+
+  /// 등록한 사료. payload는 `POST /registered-foods/`의 본문이거나 [deletedKey]만 있는
+  /// 삭제다. 새에 딸리지 않아 petId는 [noPet], 날짜는 [noDate]다.
+  static const registeredFoodType = 'registered_food';
+  static const deletedKey = 'deleted';
+  static const noPet = '';
+  static const noDate = '';
 
   static String dateKey(DateTime date) =>
       date.toIso8601String().split('T').first;
@@ -446,6 +458,16 @@ class SyncService with WidgetsBindingObserver {
   }
 
   Future<_Sent> _send(SyncItem item, String user) async {
+    if (item.type == registeredFoodType) {
+      final foods = RegisteredFoodService.instance;
+      if (item.payload[deletedKey] == true) {
+        await foods.delete(item.entityId);
+      } else {
+        await foods.post(item.payload);
+      }
+      return _Sent.ok;
+    }
+
     // 새가 있는지 먼저 본다. 저장 요청의 404만으로는 새가 없는 것인지 알 수 없다.
     final pet = await PetService.instance.getPetById(item.petId);
     if (item.userId != null) {
@@ -485,6 +507,9 @@ class SyncService with WidgetsBindingObserver {
         break;
       case weightMeasurementType:
         await WeightService.instance.postMeasurement(item.petId, item.payload);
+        break;
+      case mealType:
+        await MealService.instance.post(item.petId, item.payload);
         break;
       case 'weight':
         // 이전 버전 앱이 쌓은 항목. 이미 도착했을 수 있어, 같은 날 같은 시각을
@@ -526,10 +551,10 @@ enum _Sent {
 
 /// 동기화 큐 아이템
 class SyncItem {
-  final String type; // 'food', 'water', 'weight_measurement', 옛 앱의 'weight'
+  final String type; // 'food', 'water', 옛 앱의 'weight', SyncService의 ...Type
   final String petId;
   final String date; // YYYY-MM-DD
-  final String entityId; // dedup 키 — food/water는 default, 체중은 측정 ID
+  final String entityId; // dedup 키 — food/water는 default, 나머지는 기록 ID
   final Map<String, dynamic> payload;
   final DateTime createdAt;
   int retryCount;
