@@ -389,7 +389,7 @@ void main() {
       ),
     ).thenAnswer((_) async {
       signedIn = true;
-      return LoginAuthenticated(true);
+      return LoginAuthenticated(null);
     });
     final c = ProviderContainer(
       overrides: [
