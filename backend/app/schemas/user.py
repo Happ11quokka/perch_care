@@ -29,6 +29,8 @@ class ProfileResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     social_accounts: list[SocialAccountResponse] = []
+    # 이메일과 비밀번호로 로그인할 수 있는지.
+    has_password: bool
 
     model_config = {"from_attributes": True}
 

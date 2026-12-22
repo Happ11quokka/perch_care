@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import delete, func, select
@@ -82,10 +83,11 @@ async def delete_my_account(
 @router.delete("/me/social-accounts/{provider}", status_code=204)
 async def unlink_social_account(
     provider: str,
+    account_id: UUID | None = None,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    await user_service.unlink_social_account(db, current_user.id, provider)
+    await user_service.unlink_social_account(db, current_user.id, provider, account_id)
 
 
 @router.post("/me/device-token", status_code=200)
