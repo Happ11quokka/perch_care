@@ -1,19 +1,58 @@
+import logging
 import secrets
 from uuid import UUID
 from datetime import datetime, timedelta, timezone
-from sqlalchemy import select, exists, func, text
+from sqlalchemy import delete, select, exists, func, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from fastapi import HTTPException, status
+from fastapi.concurrency import run_in_threadpool
+from app.limiter import EmailLimit
+from app.models.device_token import DeviceToken
 from app.models.user import User
 from app.models.pet import Pet
 from app.models.social_account import SocialAccount
 from app.models.password_reset_code import PasswordResetCode
-from app.utils.security import hash_password, verify_password, create_access_token, create_refresh_token, decode_token
+from app.models.signup_code import SignupCode
+from app.utils.security import hash_password, verify_password, create_access_token, create_refresh_token, decode_token, is_current_token
 
-_MAX_RESET_ATTEMPTS = 5
-# Advisory lock namespace (quota_service 100/101, demo_quota_service 102/103과 구분)
-_LOCK_NS_PASSWORD_RESET = 104
+logger = logging.getLogger(__name__)
+
+_CODE_LIFETIME = timedelta(minutes=10)
+_MAX_CODE_ATTEMPTS = 5
+# Advisory lock namespaces (quota_service 100/101, demo_quota_service 102/103과 구분)
+_CODE_LOCK_NS = {PasswordResetCode: 104, SignupCode: 105}
+_CODE_NAME = {PasswordResetCode: "reset code", SignupCode: "signup code"}
+
+# 이메일 주소마다 코드를 새로 받는 횟수
+_signup_code_limit = EmailLimit("signup-code", "5/hour;10/day")
+_reset_code_limit = EmailLimit("reset-code", "5/hour;10/day")
+# 연달아 틀린 횟수. 로그인하거나 비밀번호를 다시 만들면 0이 된다.
+_login_limit = EmailLimit("login", "20/hour")
+
+
+def _session(user: User, has_pets: bool) -> dict:
+    """로그인·가입·갱신 응답의 토큰."""
+    return {
+        "access_token": create_access_token(str(user.id), user.token_version),
+        "refresh_token": create_refresh_token(str(user.id), user.token_version),
+        "token_type": "bearer",
+        "has_pets": has_pets,
+    }
+
+
+async def _set_password(db: AsyncSession, user: User, password: str) -> None:
+    """비밀번호를 바꾸고 모든 기기에서 로그아웃한다. 비밀번호를 바꾸는 곳은 모두 이 함수를 쓴다.
+
+    지금 기기만 로그인을 유지해야 하면 이 함수를 부른 뒤 _session()으로 새 토큰을 만들어 준다.
+    """
+    user.hashed_password = hash_password(password)
+    user.token_version = User.token_version + 1
+    # 로그아웃된 기기에는 푸시도 보내지 않는다. 앱은 다시 켜거나 로그인할 때 토큰을 다시 등록한다.
+    await db.execute(delete(DeviceToken).where(DeviceToken.user_id == user.id))
+    await db.flush()
+    await db.refresh(user)
 
 
 async def _user_has_pets(db: AsyncSession, user_id: UUID) -> bool:
@@ -61,28 +100,71 @@ async def signup(db: AsyncSession, email: str, password: str, nickname: str | No
     db.add(user)
     await db.flush()
 
-    return {
-        "access_token": create_access_token(str(user.id)),
-        "refresh_token": create_refresh_token(str(user.id)),
-        "token_type": "bearer",
-        "has_pets": False,
-    }
+    return _session(user, has_pets=False)
+
+
+async def request_signup_code(db: AsyncSession, email: str, language: str) -> dict:
+    """가입할 이메일로 확인 코드를 보낸다. 계정은 아직 만들지 않는다."""
+    _signup_code_limit.hit(email)
+    if await is_email_registered(db, email):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Signup failed")
+
+    code = await _issue_code(db, SignupCode, email)
+    # 가입을 마치지 않은 주소는 한 시간 뒤부터 지운다. 다른 요청이 쓰는 행은 기다리지 않고 건너뛴다.
+    abandoned = (
+        select(SignupCode.email)
+        .where(SignupCode.expires_at < datetime.now(timezone.utc) - timedelta(hours=1))
+        .with_for_update(skip_locked=True)
+    )
+    await db.execute(delete(SignupCode).where(SignupCode.email.in_(abandoned)))
+    # 메일을 보내는 동안 DB 연결과 잠금을 잡고 있지 않는다.
+    await db.commit()
+
+    from app.utils.email import send_signup_code_email
+    try:
+        await run_in_threadpool(send_signup_code_email, email, code, language)
+    except Exception as e:
+        logger.error("Failed to send signup code: %s", type(e).__name__)
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Failed to send email")
+
+    return {"message": "Signup code sent"}
+
+
+async def signup_verified(db: AsyncSession, email: str, code: str, password: str, nickname: str | None = None) -> dict:
+    """코드로 이메일을 확인하고 계정을 만든다."""
+    stored = await _check_code(db, SignupCode, email, code)
+    taken = HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Signup failed")
+    if await is_email_registered(db, email):
+        raise taken
+
+    user = User(
+        email=email,
+        hashed_password=hash_password(password),
+        nickname=nickname,
+        email_verified_at=datetime.now(timezone.utc),
+    )
+    db.add(user)
+    await db.delete(stored)
+    try:
+        await db.flush()
+    except IntegrityError:
+        # 그 사이에 같은 이메일로 다른 가입이 끝났다.
+        raise taken
+
+    return _session(user, has_pets=False)
 
 
 async def login(db: AsyncSession, email: str, password: str) -> dict:
+    _login_limit.hit(email)
     user = await _find_user_by_email(db, email)
 
     if not user or not user.hashed_password or not verify_password(password, user.hashed_password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
+    _login_limit.clear(email)
 
     has_pets = await _user_has_pets(db, user.id)
 
-    return {
-        "access_token": create_access_token(str(user.id)),
-        "refresh_token": create_refresh_token(str(user.id)),
-        "token_type": "bearer",
-        "has_pets": has_pets,
-    }
+    return _session(user, has_pets)
 
 
 async def refresh_tokens(db: AsyncSession, refresh_token: str) -> dict:
@@ -95,15 +177,12 @@ async def refresh_tokens(db: AsyncSession, refresh_token: str) -> dict:
     user = result.scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
+    if not is_current_token(payload, user.token_version):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid refresh token")
 
     has_pets = await _user_has_pets(db, user.id)
 
-    return {
-        "access_token": create_access_token(str(user.id)),
-        "refresh_token": create_refresh_token(str(user.id)),
-        "token_type": "bearer",
-        "has_pets": has_pets,
-    }
+    return _session(user, has_pets)
 
 
 async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: str | None = None, nickname: str | None = None, auto_link: bool = True) -> dict:
@@ -125,15 +204,11 @@ async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: 
 
         has_pets = await _user_has_pets(db, user.id)
 
-        return {
-            "status": "authenticated",
-            "access_token": create_access_token(str(user.id)),
-            "refresh_token": create_refresh_token(str(user.id)),
-            "token_type": "bearer",
-            "has_pets": has_pets,
-        }
+        return {"status": "authenticated", **_session(user, has_pets)}
 
     # === Auto-create user for new OAuth users ===
+
+    provider_confirmed_email = bool(email)
 
     # Handle missing email
     if not email:
@@ -177,13 +252,7 @@ async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: 
 
         has_pets = await _user_has_pets(db, existing_user.id)
 
-        return {
-            "status": "authenticated",
-            "access_token": create_access_token(str(existing_user.id)),
-            "refresh_token": create_refresh_token(str(existing_user.id)),
-            "token_type": "bearer",
-            "has_pets": has_pets,
-        }
+        return {"status": "authenticated", **_session(existing_user, has_pets)}
 
     # Create new user + social account
     final_nickname = nickname or email.split('@')[0]
@@ -191,6 +260,7 @@ async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: 
         email=email,
         hashed_password=None,  # OAuth users don't have password
         nickname=final_nickname,
+        email_verified_at=datetime.now(timezone.utc) if provider_confirmed_email else None,
     )
     db.add(new_user)
     await db.flush()
@@ -204,50 +274,71 @@ async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: 
     db.add(new_social)
     await db.flush()
 
-    return {
-        "status": "authenticated",
-        "access_token": create_access_token(str(new_user.id)),
-        "refresh_token": create_refresh_token(str(new_user.id)),
-        "token_type": "bearer",
-        "has_pets": False,
-    }
+    return {"status": "authenticated", **_session(new_user, has_pets=False)}
 
 
-async def _get_reset_code(db: AsyncSession, email: str) -> PasswordResetCode | None:
-    """이메일로 리셋 코드 조회. 같은 이메일의 요청은 트랜잭션이 끝날 때까지 한 번에 하나씩 처리한다."""
+async def _get_code(db: AsyncSession, model: type, email: str):
+    """이메일로 코드를 찾는다. 같은 이메일의 요청은 트랜잭션이 끝날 때까지 한 번에 하나씩 처리한다."""
     await db.execute(
         text("SELECT pg_advisory_xact_lock(:ns, hashtext(:email))"),
-        {"ns": _LOCK_NS_PASSWORD_RESET, "email": email},
+        {"ns": _CODE_LOCK_NS[model], "email": email},
     )
-    result = await db.execute(
-        select(PasswordResetCode).where(PasswordResetCode.email == email)
-    )
+    result = await db.execute(select(model).where(model.email == email))
     return result.scalar_one_or_none()
+
+
+async def _issue_code(db: AsyncSession, model: type, email: str) -> str:
+    """6자리 코드를 만들어 저장한다. 전에 보낸 코드는 쓸 수 없게 된다."""
+    code = f"{secrets.randbelow(1000000):06d}"
+    expires_at = datetime.now(timezone.utc) + _CODE_LIFETIME
+
+    existing = await _get_code(db, model, email)
+    if existing:
+        existing.code = code
+        existing.expires_at = expires_at
+        existing.attempts = 0
+    else:
+        db.add(model(email=email, code=code, expires_at=expires_at))
+    await db.flush()
+    return code
+
+
+async def _check_code(db: AsyncSession, model: type, email: str, code: str):
+    """코드가 맞으면 저장된 행을 돌려준다. 다섯 번 틀리면 새 코드를 받아야 한다."""
+    invalid = HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Invalid or expired {_CODE_NAME[model]}")
+    stored = await _get_code(db, model, email)
+    if not stored:
+        raise invalid
+
+    # 예외가 나면 get_db가 되돌리므로 삭제와 횟수는 먼저 커밋한다.
+    if datetime.now(timezone.utc) > stored.expires_at:
+        await db.delete(stored)
+        await db.commit()
+        raise invalid
+
+    if stored.attempts >= _MAX_CODE_ATTEMPTS:
+        await db.delete(stored)
+        await db.commit()
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many attempts. Please request a new code.")
+
+    if stored.code != code:
+        stored.attempts += 1
+        await db.commit()
+        raise invalid
+
+    return stored
 
 
 async def request_password_reset(db: AsyncSession, email: str) -> dict:
     """Generate a 6-digit reset code and store it in DB (10 min expiry)."""
     email = email.strip().lower()
+    _reset_code_limit.hit(email)
     user = await _find_user_by_email(db, email)
 
     if not user:
         return {"message": "If that email exists, a reset code has been sent."}
 
-    code = f"{secrets.randbelow(1000000):06d}"
-
-    # 기존 코드가 있으면 교체 (upsert)
-    existing = await _get_reset_code(db, email)
-    if existing:
-        existing.code = code
-        existing.expires_at = datetime.now(timezone.utc) + timedelta(minutes=10)
-        existing.attempts = 0
-    else:
-        db.add(PasswordResetCode(
-            email=email,
-            code=code,
-            expires_at=datetime.now(timezone.utc) + timedelta(minutes=10),
-        ))
-    await db.flush()
+    code = await _issue_code(db, PasswordResetCode, email)
 
     from app.utils.email import send_reset_code_email
     try:
@@ -260,57 +351,23 @@ async def request_password_reset(db: AsyncSession, email: str) -> dict:
 
 async def verify_reset_code(db: AsyncSession, email: str, code: str) -> dict:
     """Verify the reset code is valid and not expired. Max 5 attempts."""
-    email = email.strip().lower()
-    stored = await _get_reset_code(db, email)
-
-    if not stored:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired reset code")
-
-    if datetime.now(timezone.utc) > stored.expires_at:
-        await db.delete(stored)
-        await db.commit()
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired reset code")
-
-    if stored.attempts >= _MAX_RESET_ATTEMPTS:
-        await db.delete(stored)
-        await db.commit()
-        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many attempts. Please request a new code.")
-
-    if stored.code != code:
-        stored.attempts += 1
-        await db.commit()
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired reset code")
-
+    await _check_code(db, PasswordResetCode, email.strip().lower(), code)
     return {"message": "Code verified successfully"}
 
 
 async def update_password(db: AsyncSession, email: str, code: str, new_password: str) -> dict:
-    """Verify code again and update the user's password."""
+    """Verify code again and update the user's password. 모든 기기에서 로그아웃된다."""
     email = email.strip().lower()
-    stored = await _get_reset_code(db, email)
-
-    if not stored or datetime.now(timezone.utc) > stored.expires_at:
-        if stored:
-            await db.delete(stored)
-            await db.commit()
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired reset code")
-
-    if stored.attempts >= _MAX_RESET_ATTEMPTS:
-        await db.delete(stored)
-        await db.commit()
-        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many attempts. Please request a new code.")
-
-    if stored.code != code:
-        stored.attempts += 1
-        await db.commit()
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired reset code")
+    stored = await _check_code(db, PasswordResetCode, email, code)
 
     user = await _find_user_by_email(db, email)
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
-    user.hashed_password = hash_password(new_password)
     await db.delete(stored)
-    await db.flush()
+    if user.email_verified_at is None:
+        user.email_verified_at = datetime.now(timezone.utc)  # 메일로 받은 코드를 썼다
+    await _set_password(db, user, new_password)
+    _login_limit.clear(email)
 
     return {"message": "Password updated successfully"}

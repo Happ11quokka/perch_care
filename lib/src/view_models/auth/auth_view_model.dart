@@ -47,19 +47,28 @@ class AuthViewModel extends AsyncNotifier<void> {
   Future<bool> isEmailRegistered(String email) =>
       _run(() => _repo.isEmailRegistered(email.trim()));
 
-  /// 이메일 가입. 가입하면 바로 로그인된 상태다.
+  /// 가입할 이메일로 확인 코드를 보낸다. 계정은 아직 만들지 않는다.
+  Future<void> sendSignupCode(String email, {required String language}) =>
+      _run(() => _repo.sendSignupCode(
+            email.trim().toLowerCase(),
+            language: language,
+          ));
+
+  /// 메일로 받은 코드로 가입한다. 가입하면 바로 로그인된 상태다.
   ///
   /// 주소는 소문자로 저장한다. 나중에 대소문자를 다르게 적거나 소셜 로그인을 해도
   /// 같은 계정으로 알아보게 하기 위해서다.
   Future<LoginOutcome> signUpWithEmail({
     required String email,
     required String password,
+    required String code,
     bool marketingAgreed = false,
   }) {
     return _run(() async {
       await _repo.signUpWithEmail(
         email: email.trim().toLowerCase(),
         password: password,
+        code: code,
         marketingAgreed: marketingAgreed,
       );
       final outcome = LoginAuthenticated(false);

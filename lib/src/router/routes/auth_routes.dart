@@ -7,11 +7,15 @@ import '../../screens/login/email_login_screen.dart';
 import '../../screens/login/email_password_screen.dart';
 import '../../screens/login/login_screen.dart';
 import '../../screens/onboarding/onboarding_screen.dart';
+import '../../screens/signup/signup_code_screen.dart';
 import '../../screens/signup/signup_screen.dart';
 import '../../screens/terms/terms_detail_screen.dart';
 import '../route_helpers.dart';
 import '../route_names.dart';
 import '../route_paths.dart';
+
+/// 가입할 이메일로 받은 코드 확인. `extra`로 [SignupDraft]를 받는다.
+const signupCodePath = '/signup/code';
 
 /// 인증 없이 접근 가능한 경로 목록. 로그인 전 화면을 더하면 여기에도 넣는다
 const publicPaths = {
@@ -19,6 +23,7 @@ const publicPaths = {
   RoutePaths.onboarding,
   RoutePaths.login,
   RoutePaths.signup,
+  signupCodePath,
   RoutePaths.emailLogin,
   RoutePaths.emailPassword,
   RoutePaths.forgotPasswordReset,
@@ -54,6 +59,15 @@ final List<RouteBase> authRoutes = [
     name: RouteNames.signup,
     builder: (context, state) =>
         _withEmail(state, (email) => SignupScreen(email: email)),
+  ),
+  GoRoute(
+    path: signupCodePath,
+    builder: (context, state) {
+      final draft = state.extra;
+      return draft is SignupDraft
+          ? SignupCodeScreen(draft: draft)
+          : const EmailLoginScreen();
+    },
   ),
   GoRoute(
     path: RoutePaths.emailLogin,

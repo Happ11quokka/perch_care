@@ -7,12 +7,12 @@ import jwt
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import HTMLResponse
 from slowapi import Limiter
-from slowapi.util import get_remote_address
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
 from app.database import get_db
 from app.dependencies import get_current_user, verify_pet_ownership
+from app.limiter import client_ip
 from app.models.pet import Pet
 from app.models.user import User
 from app.services.report_service import generate_health_html, generate_vet_summary_html
@@ -27,7 +27,7 @@ def _get_user_rate_limit_key(request: Request) -> str:
         payload = decode_token(auth_header[7:])
         if payload and payload.get("sub"):
             return f"user:{payload['sub']}"
-    return f"ip:{get_remote_address(request)}"
+    return f"ip:{client_ip(request)}"
 
 
 limiter = Limiter(key_func=_get_user_rate_limit_key)

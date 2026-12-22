@@ -56,9 +56,14 @@ abstract class AuthRepository {
     required String password,
   });
 
+  /// 가입할 이메일로 확인 코드를 보낸다. [language]는 메일 언어(ko, en, zh).
+  Future<void> sendSignupCode(String email, {required String language});
+
+  /// 메일로 받은 [code]로 가입하고 로그인한다.
   Future<void> signUpWithEmail({
     required String email,
     required String password,
+    required String code,
     String? nickname,
     bool marketingAgreed = false,
   });
@@ -153,15 +158,21 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<void> sendSignupCode(String email, {required String language}) =>
+      _service.sendSignupCode(email, language: language);
+
+  @override
   Future<void> signUpWithEmail({
     required String email,
     required String password,
+    required String code,
     String? nickname,
     bool marketingAgreed = false,
   }) {
     return _service.signUpWithEmail(
       email: email,
       password: password,
+      code: code,
       nickname: nickname,
       marketingAgreed: marketingAgreed,
     );
