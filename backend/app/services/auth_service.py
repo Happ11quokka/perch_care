@@ -15,6 +15,8 @@ from app.models.pet import Pet
 from app.models.social_account import SocialAccount
 from app.models.password_reset_code import PasswordResetCode
 from app.models.signup_code import SignupCode
+from app.schemas.first_use import Agreement
+from app.services import first_use_service
 from app.utils.security import hash_password, verify_password, create_access_token, create_refresh_token, decode_token, is_current_token
 
 logger = logging.getLogger(__name__)
@@ -39,6 +41,14 @@ def _session(user: User, has_pets: bool) -> dict:
         "refresh_token": create_refresh_token(str(user.id), user.token_version),
         "token_type": "bearer",
         "has_pets": has_pets,
+    }
+
+
+async def _login_session(db: AsyncSession, user: User) -> dict:
+    """로그인 응답. 새 앱이 어디로 갈지 정하도록 첫 사용 흐름의 다음 단계도 담는다."""
+    return {
+        **_session(user, await _user_has_pets(db, user.id)),
+        "next_step": await first_use_service.next_step(db, user.id, starting=True),
     }
 
 
@@ -130,8 +140,11 @@ async def request_signup_code(db: AsyncSession, email: str, language: str) -> di
     return {"message": "Signup code sent"}
 
 
-async def signup_verified(db: AsyncSession, email: str, code: str, password: str, nickname: str | None = None) -> dict:
-    """코드로 이메일을 확인하고 계정을 만든다."""
+async def signup_verified(
+    db: AsyncSession, email: str, code: str, password: str, nickname: str | None = None,
+    agreements: list[Agreement] | None = None,
+) -> dict:
+    """코드로 이메일을 확인하고 계정을 만든다. 동의한 약관도 함께 남긴다."""
     stored = await _check_code(db, SignupCode, email, code)
     taken = HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Signup failed")
     if await is_email_registered(db, email):
@@ -151,7 +164,11 @@ async def signup_verified(db: AsyncSession, email: str, code: str, password: str
         # 그 사이에 같은 이메일로 다른 가입이 끝났다.
         raise taken
 
-    return _session(user, has_pets=False)
+    if agreements:
+        await first_use_service.agree(db, user, agreements)
+    else:
+        await first_use_service.mark(db, user.id)
+    return await _login_session(db, user)
 
 
 async def login(db: AsyncSession, email: str, password: str) -> dict:
@@ -162,9 +179,7 @@ async def login(db: AsyncSession, email: str, password: str) -> dict:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
     _login_limit.clear(email)
 
-    has_pets = await _user_has_pets(db, user.id)
-
-    return _session(user, has_pets)
+    return await _login_session(db, user)
 
 
 async def refresh_tokens(db: AsyncSession, refresh_token: str) -> dict:
@@ -202,9 +217,7 @@ async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: 
         if not user:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
 
-        has_pets = await _user_has_pets(db, user.id)
-
-        return {"status": "authenticated", **_session(user, has_pets)}
+        return {"status": "authenticated", **await _login_session(db, user)}
 
     # === Auto-create user for new OAuth users ===
 
@@ -250,12 +263,11 @@ async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: 
         db.add(new_social)
         await db.flush()
 
-        has_pets = await _user_has_pets(db, existing_user.id)
-
-        return {"status": "authenticated", **_session(existing_user, has_pets)}
+        return {"status": "authenticated", **await _login_session(db, existing_user)}
 
     # Create new user + social account
-    final_nickname = nickname or email.split('@')[0]
+    # 새 앱은 바로 뒤에 이름을 묻는다. 친구에게 보일 이름이라 이메일 앞부분으로 채우지 않는다.
+    final_nickname = nickname or (email.split('@')[0] if auto_link else None)
     new_user = User(
         email=email,
         hashed_password=None,  # OAuth users don't have password
@@ -274,7 +286,9 @@ async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: 
     db.add(new_social)
     await db.flush()
 
-    return {"status": "authenticated", **_session(new_user, has_pets=False)}
+    if not auto_link:
+        await first_use_service.mark(db, new_user.id)
+    return {"status": "authenticated", **await _login_session(db, new_user)}
 
 
 async def _get_code(db: AsyncSession, model: type, email: str):

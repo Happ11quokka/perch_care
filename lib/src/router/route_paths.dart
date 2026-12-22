@@ -17,10 +17,8 @@ class RoutePaths {
   static const String records = '/records';
   static const String profile = '/profile';
 
-  // 앵박사 탭 하위 경로 (가입 직후 설정은 시작 탭 아래에 둔다)
-  static const String petAdd = '/angbaksa/pet/add';
+  // 앵박사 탭 하위 경로
   static const String profileSetup = '/angbaksa/profile/setup';
-  static const String profileSetupComplete = '/angbaksa/profile/setup/complete';
 
   // 기록 탭 하위 경로
   static const String notification = '/records/notification';

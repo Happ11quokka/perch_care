@@ -19,17 +19,26 @@ import 'shelter_step_layout.dart';
 import 'wifi_steps.dart';
 
 /// 쉼터 연결 (Figma D1~D8). 닫으면 프로필, 마치면 기록 탭으로 간다.
+///
+/// [onExit]이 있으면 닫거나 마쳤을 때 그것을 대신 부른다 (첫 사용 흐름).
 class ShelterSetupScreen extends ConsumerWidget {
-  const ShelterSetupScreen({super.key});
+  const ShelterSetupScreen({super.key, this.onExit});
+
+  final void Function(BuildContext context)? onExit;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(shelterSetupViewModelProvider);
     final isDone = state.step == ShelterSetupStep.done;
 
+    void exit(String location) {
+      final onExit = this.onExit;
+      onExit == null ? context.go(location) : onExit(context);
+    }
+
     void back() {
       if (isDone) {
-        context.goNamed(AppTab.records.routeName);
+        exit(AppTab.records.path);
       } else if (!ref.read(shelterSetupViewModelProvider.notifier).back()) {
         context.popOrGo(AppTab.profile.path);
       }
@@ -46,7 +55,7 @@ class ShelterSetupScreen extends ConsumerWidget {
           child: _Step(
             state: state,
             onBack: back,
-            onClose: isDone ? null : () => context.go(AppTab.profile.path),
+            onClose: isDone ? null : () => exit(AppTab.profile.path),
           ),
         ),
       ),

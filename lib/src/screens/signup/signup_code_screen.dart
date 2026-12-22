@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../models/first_use.dart';
 import '../../services/api/api_client.dart';
 import '../../utils/error_handler.dart';
 import '../../view_models/auth/auth_view_model.dart';
@@ -14,12 +15,12 @@ class SignupDraft {
   const SignupDraft({
     required this.email,
     required this.password,
-    this.marketingAgreed = false,
+    required this.consent,
   });
 
   final String email;
   final String password;
-  final bool marketingAgreed;
+  final TermsConsent consent;
 }
 
 /// 가입할 이메일로 받은 6자리 코드를 확인한다. 코드가 맞으면 계정이 만들어지고 로그인된다.
@@ -53,13 +54,14 @@ class _SignupCodeScreenState extends ConsumerState<SignupCodeScreen> {
     }
     FocusScope.of(context).unfocus();
     try {
-      await ref.read(authViewModelProvider.notifier).signUpWithEmail(
-            email: widget.draft.email,
-            password: widget.draft.password,
-            code: _code.text,
-            marketingAgreed: widget.draft.marketingAgreed,
-          );
-      if (mounted) goAfterLogin(context, false);
+      final outcome =
+          await ref.read(authViewModelProvider.notifier).signUpWithEmail(
+                email: widget.draft.email,
+                password: widget.draft.password,
+                code: _code.text,
+                consent: widget.draft.consent,
+              );
+      if (mounted) goAfterLogin(context, outcome);
     } catch (e) {
       if (!mounted) return;
       final message =

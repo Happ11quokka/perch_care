@@ -7,21 +7,15 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import '../../utils/image_crop_helper.dart';
 import '../../theme/colors.dart';
-import '../../router/route_names.dart';
 import '../../providers/repository_providers.dart';
 import '../../services/api/token_service.dart';
 import '../../services/storage/local_image_storage_service.dart';
 import '../../widgets/app_snack_bar.dart';
 import '../../../l10n/app_localizations.dart';
 
-/// 프로필 설정 화면
+/// 내 프로필 수정. 저장하거나 다음에를 누르면 앞 화면으로 돌아간다.
 class ProfileSetupScreen extends ConsumerStatefulWidget {
-  /// 최초 설정 플로우 여부.
-  /// true(온보딩): 완료/다음에 → 펫 등록(isInitialSetup) 화면으로 진행.
-  /// false(프로필 수정): 완료 → 저장 후 복귀, 다음에 → 취소 후 복귀.
-  final bool isInitialSetup;
-
-  const ProfileSetupScreen({super.key, this.isInitialSetup = true});
+  const ProfileSetupScreen({super.key});
 
   @override
   ConsumerState<ProfileSetupScreen> createState() => _ProfileSetupScreenState();
@@ -416,15 +410,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     });
   }
 
-  void _handleSkip() {
-    if (widget.isInitialSetup) {
-      // 다음에 - 펫 등록 화면으로 이동 (초기 설정 플로우)
-      context.goNamed(RouteNames.petAdd, extra: {'isInitialSetup': true});
-    } else {
-      // 수정 모드 - 저장 없이 프로필 화면으로 복귀 (취소)
-      context.pop();
-    }
-  }
+  void _handleSkip() => context.pop();
 
   Future<void> _handleComplete() async {
     if (_isSaving) return;
@@ -438,13 +424,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             : null,
       );
       if (!mounted) return;
-      if (widget.isInitialSetup) {
-        // 프로필 저장 후 펫 등록 화면으로 이동 (초기 설정 플로우)
-        context.goNamed(RouteNames.petAdd, extra: {'isInitialSetup': true});
-      } else {
-        // 수정 모드 - 저장 후 프로필 화면으로 복귀
-        context.pop();
-      }
+      context.pop();
     } catch (e) {
       if (!mounted) return;
       AppSnackBar.error(context, message: l10n.profileSetup_saveError);

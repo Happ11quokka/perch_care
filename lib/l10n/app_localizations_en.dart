@@ -47,21 +47,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get common_updated => 'Updated successfully.';
-
-  @override
-  String get common_registered => 'Registered successfully.';
-
-  @override
   String get common_collapse => 'Collapse';
 
   @override
   String common_showAll(int count) {
     return 'Show all ($count)';
   }
-
-  @override
-  String get pet_loadError => 'Failed to load pet information.';
 
   @override
   String get onboarding_title => 'Nice to meet you!';
@@ -274,7 +265,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get terms_requiredPrivacy => '[Required] Privacy Policy';
 
   @override
-  String get terms_optionalMarketing => '[Optional] Marketing Communications';
+  String get terms_optionalMarketing => '[Optional] News and offers';
 
   @override
   String get terms_termsOfService => 'Terms of Service';
@@ -523,18 +514,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get breed_selectTitle => 'Select Breed';
-
-  @override
-  String get breed_searchHint => 'Search breeds...';
-
-  @override
-  String get breed_noBreeds => 'No breeds available';
-
-  @override
-  String get breed_notFound => 'No breeds found';
-
-  @override
   String get weightDetail_title => 'Records';
 
   @override
@@ -730,9 +709,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pet_species_hint => 'Species';
 
   @override
-  String get pet_growthStage_hint => 'Select growth stage';
-
-  @override
   String get pet_genderMale => 'Male';
 
   @override
@@ -740,21 +716,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pet_genderUnknown => 'Unknown';
-
-  @override
-  String get pet_growthRapid => 'Rapid Growth';
-
-  @override
-  String get pet_growthPost => 'Post Growth';
-
-  @override
-  String get pet_growthAdult => 'Adult';
-
-  @override
-  String get dialog_selectGender => 'Select Gender';
-
-  @override
-  String get dialog_selectGrowthStage => 'Select Growth Stage';
 
   @override
   String get error_googleLogin => 'Error during Google login.';
@@ -2423,15 +2384,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSetup_saveError => 'Error saving profile.';
 
   @override
-  String get profileSetup_doneTitle => 'Setup Complete';
-
-  @override
-  String get profileSetup_doneMessage => 'Setup is complete!';
-
-  @override
-  String get profileSetup_startRecording => 'Start Recording!';
-
-  @override
   String get timePicker_title => 'Select Time';
 
   @override
@@ -2545,9 +2497,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get a11y_wciHealthStatus => 'WCI health status';
-
-  @override
-  String get a11y_editPetPhoto => 'Edit pet photo';
 
   @override
   String get a11y_selectLanguage => 'Select language';
@@ -3588,4 +3537,36 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shelter_notRegistered =>
       'This device is no longer connected. Connect it again';
+
+  @override
+  String get terms_consentTitle => 'Please agree to continue';
+
+  @override
+  String get terms_agreeAndContinue => 'Agree and continue';
+
+  @override
+  String get nickname_title => 'What name should\nfriends see?';
+
+  @override
+  String get nickname_note => 'You can change it later';
+
+  @override
+  String get shelterAsk_title => 'Do you have a Lopi shelter?';
+
+  @override
+  String get shelterAsk_body =>
+      'Hang it in the cage and it records\nyour bird\'s weight on every visit';
+
+  @override
+  String get shelterAsk_yes => 'Yes, connect it now';
+
+  @override
+  String get shelterAsk_later => 'Not now';
+
+  @override
+  String get reminderPrompt_title => 'Want a reminder for tomorrow?';
+
+  @override
+  String get reminderPrompt_denied =>
+      'Your time is saved. To get reminders, turn on notifications in your phone\'s settings';
 }

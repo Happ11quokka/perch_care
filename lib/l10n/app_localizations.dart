@@ -172,18 +172,6 @@ abstract class AppLocalizations {
   /// **'저장 중 오류가 발생했습니다: {error}'**
   String common_saveError(String error);
 
-  /// No description provided for @common_updated.
-  ///
-  /// In ko, this message translates to:
-  /// **'수정되었습니다.'**
-  String get common_updated;
-
-  /// No description provided for @common_registered.
-  ///
-  /// In ko, this message translates to:
-  /// **'등록되었습니다.'**
-  String get common_registered;
-
   /// No description provided for @common_collapse.
   ///
   /// In ko, this message translates to:
@@ -195,12 +183,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'전체 보기 ({count}건)'**
   String common_showAll(int count);
-
-  /// No description provided for @pet_loadError.
-  ///
-  /// In ko, this message translates to:
-  /// **'펫 정보를 불러오는데 실패했습니다.'**
-  String get pet_loadError;
 
   /// No description provided for @onboarding_title.
   ///
@@ -595,19 +577,19 @@ abstract class AppLocalizations {
   /// No description provided for @terms_requiredTerms.
   ///
   /// In ko, this message translates to:
-  /// **'[필수] 이용약관 동의'**
+  /// **'[필수] 이용약관'**
   String get terms_requiredTerms;
 
   /// No description provided for @terms_requiredPrivacy.
   ///
   /// In ko, this message translates to:
-  /// **'[필수] 개인정보 수집 및 이용 동의'**
+  /// **'[필수] 개인정보 수집 · 이용'**
   String get terms_requiredPrivacy;
 
   /// No description provided for @terms_optionalMarketing.
   ///
   /// In ko, this message translates to:
-  /// **'[선택] 마케팅 정보 수신 동의'**
+  /// **'[선택] 소식 · 혜택 알림'**
   String get terms_optionalMarketing;
 
   /// No description provided for @terms_termsOfService.
@@ -1036,30 +1018,6 @@ abstract class AppLocalizations {
   /// **'범위: {min}g - {max}g'**
   String weight_breedRangeFull(double min, double max);
 
-  /// No description provided for @breed_selectTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'품종 선택'**
-  String get breed_selectTitle;
-
-  /// No description provided for @breed_searchHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'품종 검색...'**
-  String get breed_searchHint;
-
-  /// No description provided for @breed_noBreeds.
-  ///
-  /// In ko, this message translates to:
-  /// **'등록된 품종이 없습니다'**
-  String get breed_noBreeds;
-
-  /// No description provided for @breed_notFound.
-  ///
-  /// In ko, this message translates to:
-  /// **'검색 결과가 없습니다'**
-  String get breed_notFound;
-
   /// No description provided for @weightDetail_title.
   ///
   /// In ko, this message translates to:
@@ -1402,12 +1360,6 @@ abstract class AppLocalizations {
   /// **'종'**
   String get pet_species_hint;
 
-  /// No description provided for @pet_growthStage_hint.
-  ///
-  /// In ko, this message translates to:
-  /// **'성장 단계를 선택해 주세요'**
-  String get pet_growthStage_hint;
-
   /// No description provided for @pet_genderMale.
   ///
   /// In ko, this message translates to:
@@ -1425,36 +1377,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'모름'**
   String get pet_genderUnknown;
-
-  /// No description provided for @pet_growthRapid.
-  ///
-  /// In ko, this message translates to:
-  /// **'빠른성장'**
-  String get pet_growthRapid;
-
-  /// No description provided for @pet_growthPost.
-  ///
-  /// In ko, this message translates to:
-  /// **'후속성장'**
-  String get pet_growthPost;
-
-  /// No description provided for @pet_growthAdult.
-  ///
-  /// In ko, this message translates to:
-  /// **'청년'**
-  String get pet_growthAdult;
-
-  /// No description provided for @dialog_selectGender.
-  ///
-  /// In ko, this message translates to:
-  /// **'성별 선택'**
-  String get dialog_selectGender;
-
-  /// No description provided for @dialog_selectGrowthStage.
-  ///
-  /// In ko, this message translates to:
-  /// **'성장 단계 선택'**
-  String get dialog_selectGrowthStage;
 
   /// No description provided for @error_googleLogin.
   ///
@@ -4462,24 +4384,6 @@ abstract class AppLocalizations {
   /// **'프로필 저장 중 오류가 발생했습니다.'**
   String get profileSetup_saveError;
 
-  /// No description provided for @profileSetup_doneTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'설정 완료'**
-  String get profileSetup_doneTitle;
-
-  /// No description provided for @profileSetup_doneMessage.
-  ///
-  /// In ko, this message translates to:
-  /// **'설정이 완료되었습니다!'**
-  String get profileSetup_doneMessage;
-
-  /// No description provided for @profileSetup_startRecording.
-  ///
-  /// In ko, this message translates to:
-  /// **'기록 시작!'**
-  String get profileSetup_startRecording;
-
   /// No description provided for @timePicker_title.
   ///
   /// In ko, this message translates to:
@@ -4689,12 +4593,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'WCI 건강 상태'**
   String get a11y_wciHealthStatus;
-
-  /// No description provided for @a11y_editPetPhoto.
-  ///
-  /// In ko, this message translates to:
-  /// **'펫 사진 수정'**
-  String get a11y_editPetPhoto;
 
   /// No description provided for @a11y_selectLanguage.
   ///
@@ -6375,6 +6273,66 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'이 기기의 연결이 끊겼어요. 다시 연결해 주세요'**
   String get shelter_notRegistered;
+
+  /// No description provided for @terms_consentTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'서비스 이용에 동의해 주세요'**
+  String get terms_consentTitle;
+
+  /// No description provided for @terms_agreeAndContinue.
+  ///
+  /// In ko, this message translates to:
+  /// **'동의하고 계속하기'**
+  String get terms_agreeAndContinue;
+
+  /// No description provided for @nickname_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구에게 보일\n이름을 정해 주세요'**
+  String get nickname_title;
+
+  /// No description provided for @nickname_note.
+  ///
+  /// In ko, this message translates to:
+  /// **'나중에 바꿀 수 있어요'**
+  String get nickname_note;
+
+  /// No description provided for @shelterAsk_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'Lopi 쉼터가 있나요?'**
+  String get shelterAsk_title;
+
+  /// No description provided for @shelterAsk_body.
+  ///
+  /// In ko, this message translates to:
+  /// **'새장에 걸어 두면 들어갈 때마다\n체중을 자동으로 기록해 드려요'**
+  String get shelterAsk_body;
+
+  /// No description provided for @shelterAsk_yes.
+  ///
+  /// In ko, this message translates to:
+  /// **'있어요 · 지금 연결하기'**
+  String get shelterAsk_yes;
+
+  /// No description provided for @shelterAsk_later.
+  ///
+  /// In ko, this message translates to:
+  /// **'나중에 할게요'**
+  String get shelterAsk_later;
+
+  /// No description provided for @reminderPrompt_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'내일도 잊지 않게 알려 드릴까요?'**
+  String get reminderPrompt_title;
+
+  /// No description provided for @reminderPrompt_denied.
+  ///
+  /// In ko, this message translates to:
+  /// **'시간을 저장했어요. 알림을 받으려면 휴대폰 설정에서 알림을 켜 주세요'**
+  String get reminderPrompt_denied;
 }
 
 class _AppLocalizationsDelegate

@@ -29,7 +29,7 @@ Widget _app(AuthRepository repo, {Locale locale = const Locale('ko')}) {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: const [Locale('ko'), Locale('en'), Locale('zh')],
-      home: const ProfileSetupScreen(isInitialSetup: false),
+      home: const ProfileSetupScreen(),
     ),
   );
 }
@@ -53,7 +53,7 @@ Widget _routedApp(AuthRepository repo) {
       GoRoute(
         path: '/setup',
         builder: (context, state) =>
-            const ProfileSetupScreen(isInitialSetup: false),
+            const ProfileSetupScreen(),
       ),
     ],
   );

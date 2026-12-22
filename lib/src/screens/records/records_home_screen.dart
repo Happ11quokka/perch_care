@@ -21,6 +21,7 @@ import '../../theme/durations.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/food/meal_add_view_model.dart';
+import '../../view_models/first_use/reminder_prompt_view_model.dart';
 import '../../view_models/health_state/health_state_view_model.dart';
 import '../../view_models/home/home_view_model.dart';
 import '../../view_models/records/records_calendar_view_model.dart';
@@ -94,8 +95,11 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   }
 
   Future<void> _recordWeight(RecordsHomeState state) async {
-    await _enterWeight(state);
+    final saved = await _enterWeight(state);
     await _celebrateStreak();
+    if (!saved || !mounted) return;
+    // 기록 뒤에 이어지는 시트가 모두 끝난 마지막에 둔다.
+    await ref.read(reminderPromptViewModelProvider.notifier).afterRecord();
   }
 
   /// 연속 7·30·100일이 된 날, 이어지는 시트가 모두 닫힌 뒤 연속 기록 시트를 한 번 연다.
@@ -118,7 +122,8 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
     return route.isCurrent && _isInFront(Navigator.of(context).context);
   }
 
-  Future<void> _enterWeight(RecordsHomeState state) async {
+  /// 체중 시트와 그 뒤에 이어지는 시트를 차례로 연다. 체중을 저장했으면 true다.
+  Future<bool> _enterWeight(RecordsHomeState state) async {
     final l10n = AppLocalizations.of(context);
     final pet = state.pet!;
     final today = DateTime.now();
@@ -138,7 +143,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
       },
       date: today,
     );
-    if (input == null || !mounted) return;
+    if (input == null || !mounted) return false;
 
     try {
       await ref.read(weightAddViewModelProvider.notifier).saveRecord(
@@ -152,11 +157,12 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
           );
     } catch (_) {
       _showSaveError(l10n.error_saveWeightFailed);
-      return;
+      return false;
     }
-    if (!mounted) return;
+    if (!mounted) return true;
     setState(() => _celebratedPetId = pet.id);
     await _recordFood(state);
+    return true;
   }
 
   /// 사료 시트를 열고 고른 것을 저장한다.
@@ -391,6 +397,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                       Expanded(
                         // 자리: 체형 단계 그림(#16). 지금은 디자인 H1의 그림이다.
                         child: _BirdStage(
+                          hasWeight: !state.weights.isEmpty,
                           celebrating: _celebratedPetId == state.pet!.id,
                         ),
                       ),
@@ -461,8 +468,10 @@ class _StageLight extends StatelessWidget {
 
 /// 가운데 새 그림. 남은 높이에 맞춰 줄어들고, 체중을 저장하면 반짝인다.
 class _BirdStage extends StatelessWidget {
-  const _BirdStage({required this.celebrating});
+  const _BirdStage({required this.hasWeight, required this.celebrating});
 
+  /// 첫 체중을 기록하기 전에는 흐린 새를 보여 준다 (Figma H0).
+  final bool hasWeight;
   final bool celebrating;
 
   @override
@@ -481,14 +490,20 @@ class _BirdStage extends StatelessWidget {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    _MultiplyBlend(
-                      child: Image.asset(
-                        'assets/images/home_vector/lv2.png',
-                        height: 280,
-                        fit: BoxFit.contain,
+                    if (hasWeight)
+                      _MultiplyBlend(
+                        child: Image.asset(
+                          'assets/images/home_vector/lv2.png',
+                          height: 280,
+                          fit: BoxFit.contain,
+                          excludeFromSemantics: true,
+                        ),
+                      )
+                    else
+                      SvgPicture.asset(
+                        'assets/images/bird/cockatiel_lv0.svg',
                         excludeFromSemantics: true,
                       ),
-                    ),
                     Positioned.fill(
                       child: AnimatedScale(
                         scale: celebrating ? 1 : 0.8,

@@ -24,6 +24,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:perch_care/l10n/app_localizations.dart';
 import 'package:perch_care/src/models/ai_health_check.dart';
 import 'package:perch_care/src/models/bhi_result.dart';
+import 'package:perch_care/src/models/first_use.dart';
 import 'package:perch_care/src/models/notification_settings.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
@@ -41,12 +42,14 @@ import 'package:perch_care/src/router/app_router.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/route_paths.dart';
 import 'package:perch_care/src/router/routes/auth_routes.dart';
+import 'package:perch_care/src/router/routes/first_use_routes.dart';
 import 'package:perch_care/src/router/routes/health_routes.dart';
 import 'package:perch_care/src/screens/signup/signup_code_screen.dart';
 import 'package:perch_care/src/services/api/token_service.dart';
 import 'package:perch_care/src/services/firebase/firebase_init.dart';
 import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
 import 'package:perch_care/src/theme/app_theme.dart';
+import 'package:perch_care/src/view_models/first_use/first_use_view_model.dart';
 import 'package:perch_care/src/view_models/home/home_state.dart';
 import 'package:perch_care/src/view_models/home/home_view_model.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
@@ -112,7 +115,19 @@ class _HomeFixture extends HomeViewModel {
   Future<void> processOfflineQueue() async {}
 }
 
-List<Override> _overrides() {
+class _FirstUseFixture extends FirstUseViewModel {
+  _FirstUseFixture(this.step);
+
+  final FirstUseStep? step;
+
+  @override
+  FirstUseStep? build() => step;
+
+  @override
+  Future<String?> suggestedNickname() async => 'Layout user';
+}
+
+List<Override> _overrides(FirstUseStep? firstUseStep) {
   final images = _ImageMock();
   final auth = _AuthMock();
   final pets = _PetMock();
@@ -173,6 +188,8 @@ List<Override> _overrides() {
     activePetViewModelProvider.overrideWith(_ActiveFixture.new),
     petListViewModelProvider.overrideWith(_ListFixture.new),
     homeViewModelProvider.overrideWith(_HomeFixture.new),
+    firstUseViewModelProvider
+        .overrideWith(() => _FirstUseFixture(firstUseStep)),
   ];
 }
 
@@ -189,9 +206,14 @@ Map<String, Object> _coachMarksSeen() => {
         'coach_mark_seen_$screen': true,
     };
 
-Widget _app(GoRouter router, {required String language, required double scale}) {
+Widget _app(
+  GoRouter router, {
+  required String language,
+  required double scale,
+  FirstUseStep? firstUseStep,
+}) {
   return ProviderScope(
-    overrides: _overrides(),
+    overrides: _overrides(firstUseStep),
     child: MaterialApp.router(
       routerConfig: router,
       theme: AppTheme.light,
@@ -240,7 +262,6 @@ final _routes = <String, _Route>{
     path: '${RoutePaths.profile}/settings/notifications',
     extra: null,
   ),
-  'pet-add': (path: RoutePaths.petAdd, extra: null),
   'bird-register': (path: '${RoutePaths.profile}/bird/new', extra: null),
   'health-check-capture': (
     path: RoutePaths.healthCheckCapture,
@@ -253,12 +274,19 @@ final _routes = <String, _Route>{
   'signup': (path: RoutePaths.signup, extra: 'bird@example.com'),
   'signup-code': (
     path: signupCodePath,
-    extra: const SignupDraft(email: 'bird@example.com', password: 'password1'),
+    extra: const SignupDraft(
+      email: 'bird@example.com',
+      password: 'password1',
+      consent: TermsConsent(marketing: false),
+    ),
   ),
   'password-reset': (
     path: RoutePaths.forgotPasswordReset,
     extra: 'bird@example.com',
   ),
+  for (final step in ['terms', 'nickname', 'bird'])
+    'first-use-$step': (path: firstUsePath, extra: null),
+  'first-use-shelter': (path: firstUseShelterPath, extra: _pet),
   'weight-record': (path: RoutePaths.weightRecord, extra: null),
 };
 
@@ -388,6 +416,8 @@ void main() {
               router,
               language: scenario.language,
               scale: scenario.scale,
+              firstUseStep: FirstUseStep.values
+                  .asNameMap()[entry.key.replaceFirst('first-use-', '')],
             ));
             await _frames(tester);
             await tester.pumpWidget(const SizedBox.shrink());

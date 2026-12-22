@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart' show TimeOfDay;
 
+import '../data/terms_content.dart';
+
 /// 켜고 끌 수 있는 알림 종류. [key]는 서버 항목 이름이다.
 enum NotificationToggle {
   recordReminder('record_reminder'),
@@ -53,6 +55,9 @@ class NotificationSettingsChange {
 
   Map<String, dynamic> toJson() => {
         for (final MapEntry(:key, :value) in toggles.entries) key.key: value,
+        // 소식 수신은 동의라서 어느 글에 답했는지도 남긴다.
+        if (toggles.containsKey(NotificationToggle.marketing))
+          'marketing_version': TermsContent.version,
         if (reminderTime case final time?)
           'reminder_time': '${time.hour.toString().padLeft(2, '0')}:'
               '${time.minute.toString().padLeft(2, '0')}',
