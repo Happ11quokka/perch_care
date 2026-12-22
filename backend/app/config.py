@@ -65,6 +65,8 @@ class Settings(BaseSettings):
     # AI Quota (환경변수로 재배포 없이 조정 가능)
     free_encyclopedia_monthly_limit: int = 30  # 월간 한도 (2026-04-25: 50 → 30 축소, 챗봇 공통)
     free_vision_monthly_limit: int = 10        # 월간 한도 (2026-04-25: 30 → 10 축소)
+    food_label_daily_limit: int = 3            # 성분표 읽기 (사진 확인의 월 한도와 따로 센다)
+    food_label_daily_failure_limit: int = 10   # 실패는 위 횟수에서 빼지만 비용은 들어 따로 막는다
 
     # Admin
     admin_api_key: str = ""  # 관리자 API 키 (코드 생성 등)
