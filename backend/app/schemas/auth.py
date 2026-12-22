@@ -1,5 +1,7 @@
 import re
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from typing import Annotated
+
+from pydantic import AfterValidator, BaseModel, Field, StringConstraints, field_validator
 
 
 def _validate_password_strength(password: str) -> str:
@@ -12,6 +14,18 @@ def _validate_password_strength(password: str) -> str:
     return password
 
 
+def _lower(email: str) -> str:
+    return email.lower()
+
+
+# 새 가입에서 쓰는 이메일. 소문자로 맞춘다. 앱의 isValidEmail처럼 오타를 거르는 정도로만 본다.
+NewEmail = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, max_length=255, pattern=r"^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$"),
+    AfterValidator(_lower),
+]
+
+
 class SignUpRequest(BaseModel):
     email: str
     password: str
@@ -21,6 +35,16 @@ class SignUpRequest(BaseModel):
     @classmethod
     def check_password(cls, v: str) -> str:
         return _validate_password_strength(v)
+
+
+class SignupCodeRequest(BaseModel):
+    email: NewEmail
+    language: str = "ko"  # 메일 언어: ko, en, zh
+
+
+class VerifiedSignUpRequest(SignUpRequest):
+    email: NewEmail
+    code: str
 
 
 class LoginRequest(BaseModel):

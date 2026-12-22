@@ -213,6 +213,7 @@ void main() {
       when(() => f.authRepo.signUpWithEmail(
             email: 'me@example.com',
             password: 'password1',
+            code: '123456',
             marketingAgreed: true,
           )).thenAnswer((_) async => f.signedIn = true);
       final vm = await f.primeBeforeLogin();
@@ -220,11 +221,40 @@ void main() {
       final outcome = await vm.signUpWithEmail(
         email: ' Me@Example.com',
         password: 'password1',
+        code: '123456',
         marketingAgreed: true,
       );
 
       expect((outcome as LoginAuthenticated).hasPets, isFalse);
       await f.expectSessionReloaded();
+    });
+
+    test('가입 코드도 소문자 주소로 받고, 코드가 틀리면 세션을 바꾸지 않는다', () async {
+      final f = _SessionFixture();
+      when(() => f.authRepo.sendSignupCode('me@example.com', language: 'ko'))
+          .thenAnswer((_) async {});
+      when(() => f.authRepo.signUpWithEmail(
+            email: 'me@example.com',
+            password: 'password1',
+            code: '000000',
+          )).thenThrow(ApiException(statusCode: 400, message: 'invalid'));
+      final vm = await f.primeBeforeLogin();
+
+      await vm.sendSignupCode(' Me@Example.com', language: 'ko');
+      await expectLater(
+        vm.signUpWithEmail(
+          email: 'Me@Example.com',
+          password: 'password1',
+          code: '000000',
+        ),
+        throwsA(isA<ApiException>()),
+      );
+
+      verify(() =>
+              f.authRepo.sendSignupCode('me@example.com', language: 'ko'))
+          .called(1);
+      expect(f.container.read(authViewModelProvider).hasError, isTrue);
+      await f.expectSessionUntouched();
     });
 
     test('코드가 틀리면 비밀번호를 바꾸지 않고 오류를 전달한다', () async {

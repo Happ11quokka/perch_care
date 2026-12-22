@@ -245,6 +245,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get signup_title => '注册';
 
   @override
+  String get signup_confirmEmail => '请验证邮箱';
+
+  @override
   String get signup_button => '注册';
 
   @override

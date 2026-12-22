@@ -39,8 +39,15 @@ class PushNotificationService {
       _openedNotificationIds;
 
   /// 초기화: 권한 요청 + 토큰 등록 + 리스너 설정
+  ///
+  /// 앱 시작과 로그인 때마다 부른다. 이미 초기화했으면 이 기기만 지금
+  /// 로그인한 사용자로 다시 등록한다.
   Future<void> initialize() async {
-    if (_isInitialized) return;
+    if (_isInitialized) {
+      final token = await _messaging.getToken();
+      if (token != null) await _registerToken(token);
+      return;
+    }
     if (!FirebaseInit.isAvailable) {
       if (kDebugMode) debugPrint('[Push] Firebase 미초기화 — 푸시 비활성화');
       return;

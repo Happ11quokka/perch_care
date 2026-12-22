@@ -72,12 +72,14 @@ class ErrorHandler {
   /// 회원가입 에러
   static String _getSignupError(ApiException error, AppLocalizations l10n) {
     switch (error.statusCode) {
+      case 400:
+        return l10n.error_invalidCode;
       case 409:
         return l10n.error_signupEmailExists;
       case 422:
         return l10n.error_signupInvalidData;
       case 429:
-        return l10n.error_tooManyRequests;
+        return l10n.reset_tooMany;
       default:
         return l10n.error_unexpected;
     }

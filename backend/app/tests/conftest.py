@@ -147,7 +147,7 @@ def fakes(monkeypatch):
         ai_requests=[],             # OpenAI에 보낸 요청
         pushes=[],                  # 보낸 푸시: token, title, body, data
         push_result=(True, False),  # (성공 여부, 만료된 토큰인지)
-        emails=[],                  # 보낸 메일: to, code
+        emails=[],                  # 보낸 메일: to, code (가입 코드는 language도)
         social={},                  # 소셜 토큰 → 검증된 신원. 없는 토큰은 검증 실패
     )
 
@@ -170,6 +170,9 @@ def fakes(monkeypatch):
     monkeypatch.setattr(push_service, "_send_single", push)
     monkeypatch.setattr(email, "send_reset_code_email",
                         lambda to_email, code: f.emails.append({"to": to_email, "code": code}))
+    monkeypatch.setattr(email, "send_signup_code_email",
+                        lambda to_email, code, language: f.emails.append(
+                            {"to": to_email, "code": code, "language": language}))
     for verify in ("verify_google_id_token", "verify_apple_id_token", "verify_kakao_access_token"):
         monkeypatch.setattr(security, verify, f.social.get)
     return f
