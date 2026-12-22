@@ -121,6 +121,9 @@ class HospitalResponse(BaseModel):
     latitude: float | None
     longitude: float | None
     phone: str | None
+    phone_confirmed: bool | None  # false면 공공 자료에서 옮긴 번호. 번호가 없으면 null
+    phone_source: str | None
+    phone_as_of: date | None
     status: OpenStatus
     hours: WeekHours | None
     bird_hours: WeekHours | None
@@ -148,7 +151,7 @@ class Attribution(BaseModel):
     license: str
     license_url: str | None
     modified: bool
-    used_for: Literal["list", "coordinates"]
+    used_for: list[Literal["list", "coordinates", "phone"]]
 
 
 class HospitalListResponse(BaseModel):
@@ -174,6 +177,7 @@ class HospitalUpdate(BaseModel):
     latitude: float | None = Field(None, ge=33, le=39)
     longitude: float | None = Field(None, ge=124, le=132)
     phone: Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[0-9+][0-9-]{2,28}[0-9]$")] | None = None
+    phone_confirmed: Literal[True] = None  # 지금 번호로 통화했다는 표시. 새 번호를 적으면 보내지 않아도 된다
     hours: WeekHours | None = None
     bird_hours: WeekHours | None = None
     hours_text: _text(500) | None = None

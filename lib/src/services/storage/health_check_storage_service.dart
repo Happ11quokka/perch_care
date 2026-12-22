@@ -41,6 +41,10 @@ class HealthCheckRecord {
     );
   }
 
+  /// 서버 응답의 한 줄. 저장본과 달리 종류가 `check_type`에 온다.
+  factory HealthCheckRecord.fromServerJson(Map<String, dynamic> json) =>
+      HealthCheckRecord.fromJson({...json, 'mode': json['check_type']});
+
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -196,19 +200,10 @@ class HealthCheckStorageService {
     try {
       final data = await ApiClient.instance.get('/pets/$petId/health-checks/');
       final list = data as List<dynamic>;
-      return list.map((item) {
-        final json = item as Map<String, dynamic>;
-        return HealthCheckRecord(
-          id: json['id'] as String,
-          petId: json['pet_id'] as String?,
-          mode: json['check_type'] as String,
-          imageUrl: json['image_url'] as String?,
-          result: json['result'] as Map<String, dynamic>,
-          confidenceScore: (json['confidence_score'] as num?)?.toDouble(),
-          status: json['status'] as String? ?? 'normal',
-          checkedAt: DateTime.parse(json['checked_at'] as String),
-        );
-      }).toList();
+      return list
+          .map((item) =>
+              HealthCheckRecord.fromServerJson(item as Map<String, dynamic>))
+          .toList();
     } catch (e) {
       debugPrint('[HealthCheckStorage] 서버 조회 실패: $e');
       rethrow;
