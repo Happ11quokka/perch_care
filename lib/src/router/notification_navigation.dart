@@ -6,6 +6,7 @@ import 'route_paths.dart';
 import 'routes/auth_routes.dart';
 import 'routes/friend_routes.dart';
 import 'routes/health_routes.dart';
+import 'routes/shelter_routes.dart';
 
 /// 알림의 `data`로 열 위치를 정한다. 푸시와 알림함이 함께 쓴다.
 ///
@@ -22,6 +23,15 @@ String? notificationLocation(Map<String, dynamic> data) =>
       'friend_request' => AppTab.profile.path,
       'friend_accepted' when data['actor_id'] is String =>
         friendPath(data['actor_id'] as String),
+      // 꺼진 기능이면 라우터가 시작 탭으로 돌려보낸다.
+      'shelter_question' => _shelter(data, shelterReadingsPath),
+      'shelter_battery' => _shelter(data, shelterDevicePath),
+      _ => null,
+    };
+
+String? _shelter(Map<String, dynamic> data, String Function(String) path) =>
+    switch (data['shelter_id']) {
+      final String id when id.isNotEmpty => path(id),
       _ => null,
     };
 

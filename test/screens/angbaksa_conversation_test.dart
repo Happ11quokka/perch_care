@@ -10,7 +10,6 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:perch_care/l10n/app_localizations.dart';
-import 'package:perch_care/src/models/ai_quota.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/models/weight_history.dart';
 import 'package:perch_care/src/models/weight_record.dart';

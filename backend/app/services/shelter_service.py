@@ -1,5 +1,8 @@
 """Lopi 쉼터: 기기 등록, 새 배정, 측정 받기. 아직 펌웨어가 없어 가상 기기로만 쓴다.
 
+새 추정 규칙은 shelter_bird_guess, 받은 측정의 새를 정하고 바꾸는 것은 shelter_reading_service,
+알림은 shelter_alert_service에 있다.
+
 등록: 서버가 준 문제를 기기가 공장 키로 풀어야 등록된다. 기기를 손에 쥔 사람만 할 수 있고, 주인이 있는
 기기는 다른 사람이 등록할 수 없다. 등록하면 기기에 토큰을 주고, 그 뒤로는 토큰으로만 측정을 받는다.
 끊기: 토큰을 지우면 그 순간부터 아무것도 보낼 수 없다.
@@ -8,15 +11,16 @@ import hashlib
 import hmac
 import secrets
 import uuid
+from bisect import insort
 from collections.abc import Iterable
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException, status
 from jose import jwt
 from pydantic import ValidationError
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -28,6 +32,7 @@ from app.models.weight_measurement import SHELTER, WeightMeasurement
 from app.schemas.shelter import DeviceReading, DeviceReport, ShelterClaim
 from app.services import weight_service
 from app.services.feature_switch_service import Feature, enabled_features
+from app.services.shelter_bird_guess import RECENT_DAYS, Known, guess_bird, recent_weight
 from app.utils.security import decode_token
 
 _CHALLENGE_TYPE = "shelter_claim"
@@ -36,6 +41,13 @@ _CHALLENGE_MINUTES = 5
 _SERIAL_LETTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 # 기기가 센 시간은 조금씩 어긋난다. 그보다 크게 등록 전으로 가면 잘못 센 시간이다.
 _AGE_DRIFT = timedelta(days=1)
+
+# 이만큼 연락이 없으면 끊긴 것으로 보인다. 기기가 신호를 보내는 간격이 정해지면 맞춘다.
+DISCONNECTED_AFTER = timedelta(hours=24)
+# 배터리가 이 아래면 충전하라고 한다. 알린 뒤 RECHARGED 위로 올라가야 충전한 것이고, 그 뒤에 다시
+# 떨어지면 또 알린다. 경계에서 값이 오르내려도 한 번만 알리려고 둘을 띄웠다.
+LOW_BATTERY = 20
+RECHARGED = 30
 
 
 # ── 등록과 끊기 ────────────────────────────────────────────────────────
@@ -87,10 +99,13 @@ async def claim(db: AsyncSession, user_id: UUID, data: ShelterClaim) -> tuple[Sh
         shelter.owner_id = user_id
         shelter.claim_id = uuid.uuid4()
         shelter.claimed_at = datetime.now(timezone.utc)
-        shelter.last_seen_at = None
+        # 이전 주인의 설정과 알린 기록은 이어받지 않는다.
+        shelter.alerts_enabled = True
+        shelter.low_battery_notified_at = shelter.question_notified_at = None
     token = secrets.token_urlsafe(32)
     shelter.token_hash = _hash(token)
     shelter.timezone = data.timezone
+    shelter.last_seen_at = datetime.now(timezone.utc)
     await db.flush()
     return shelter, token
 
@@ -148,10 +163,9 @@ async def create_virtual_device(db: AsyncSession, user_id: UUID) -> Shelter:
 
 # ── 새 배정 ───────────────────────────────────────────────────────────
 
-async def describe(db: AsyncSession, shelters: Iterable[Shelter]) -> list[dict]:
-    """응답 모양. 토큰과 공장 키는 넣지 않는다."""
-    shelters = list(shelters)
-    birds: dict[UUID, list[UUID]] = {s.id: [] for s in shelters}
+async def birds_of(db: AsyncSession, shelter_ids: Iterable[UUID]) -> dict[UUID, list[UUID]]:
+    """쉼터마다 쓰는 새. 등록한 순서다."""
+    birds: dict[UUID, list[UUID]] = {shelter_id: [] for shelter_id in shelter_ids}
     rows = await db.execute(
         select(ShelterBird.shelter_id, ShelterBird.pet_id)
         .join(Pet, Pet.id == ShelterBird.pet_id)
@@ -160,10 +174,25 @@ async def describe(db: AsyncSession, shelters: Iterable[Shelter]) -> list[dict]:
     )
     for shelter_id, pet_id in rows:
         birds[shelter_id].append(pet_id)
+    return birds
+
+
+async def describe(db: AsyncSession, shelters: Iterable[Shelter]) -> list[dict]:
+    """응답 모양. 토큰과 공장 키는 넣지 않는다. 주인이 있는 쉼터만 받는다."""
+    shelters = list(shelters)
+    birds = await birds_of(db, [s.id for s in shelters])
+    now = datetime.now(timezone.utc)
     return [
         {
             "id": s.id, "serial": s.serial, "is_virtual": s.is_virtual, "pet_ids": birds[s.id],
             "last_seen_at": s.last_seen_at, "battery_percent": s.battery_percent, "firmware": s.firmware,
+            "connected": s.last_seen_at is not None and now - s.last_seen_at < DISCONNECTED_AFTER,
+            "low_battery": s.battery_percent is not None and s.battery_percent <= LOW_BATTERY,
+            "today_count": await db.scalar(select(func.count()).where(
+                ShelterReading.shelter_id == s.id, ShelterReading.user_id == s.owner_id,
+                ShelterReading.recorded_date == now.astimezone(ZoneInfo(s.timezone)).date(),
+            )),
+            "alerts_enabled": s.alerts_enabled,
         }
         for s in shelters
     ]
@@ -205,35 +234,63 @@ async def receive(db: AsyncSession, shelter: Shelter, report: DeviceReport) -> l
     shelter.last_seen_at = now
     if report.battery_percent is not None:
         shelter.battery_percent = report.battery_percent
+        if report.battery_percent >= RECHARGED:
+            shelter.low_battery_notified_at = None
     if report.firmware is not None:
         shelter.firmware = report.firmware
 
-    birds = list(await db.scalars(select(ShelterBird.pet_id).where(ShelterBird.shelter_id == shelter.id)))
     results: list[str] = []
-    assigned: dict[UUID, list[ShelterReading]] = {}
+    added: list[tuple[int, ShelterReading]] = []
     for raw in report.readings:
         reading = _to_reading(shelter, raw, now)
         if reading is None:
             results.append("ignored")
             continue
-        added = await db.scalar(
+        new = await db.scalar(
             insert(ShelterReading).values(**reading).on_conflict_do_nothing(index_elements=["id"])
             .returning(ShelterReading)
         )
-        if added is None:
-            results.append("duplicate")
-            continue
-        pet_id = _choose_bird(birds)
-        if pet_id is None:
-            results.append("waiting")
-        else:
-            assigned.setdefault(pet_id, []).append(added)
-            results.append("saved")
+        if new is not None:
+            added.append((len(results), new))
+        # 이미 받은 것은 보호자가 빼거나 옮겼어도 그대로 둔다.
+        results.append("duplicate" if new is None else "waiting")
+    if not added:
+        return results
 
-    # 새가 여럿이면 늘 같은 순서로 잠가야 동시에 온 요청끼리 서로 기다리지 않는다.
+    birds = sorted((await birds_of(db, [shelter.id]))[shelter.id])
+    for pet_id in birds:  # 늘 같은 순서로 잠가야 동시에 온 요청끼리 서로 기다리지 않는다
+        await weight_service.lock_weights(db, pet_id)
+    known = await known_weights(db, birds, min(r.recorded_date for _, r in added))
+    assigned: dict[UUID, list[ShelterReading]] = {}
+    # 잰 순서로 정해야 앞서 정한 값이 다음 값의 최근 체중이 된다.
+    for i, r in sorted(added, key=lambda item: item[1].measured_at):
+        at = (r.recorded_date, r.measured_time)
+        pet_id = guess_bird(r.weight, {bird: recent_weight(known[bird], *at) for bird in birds})
+        if pet_id is None:
+            continue
+        results[i] = "saved"
+        insort(known[pet_id], Known(*at, r.weight))
+        assigned.setdefault(pet_id, []).append(r)
     for pet_id in sorted(assigned):
         await assign(db, pet_id, assigned[pet_id])
     return results
+
+
+async def known_weights(db: AsyncSession, pet_ids: Iterable[UUID], first_day: date) -> dict[UUID, list[Known]]:
+    """`first_day`부터의 측정을 추정하는 데 쓸 체중. 직접 잰 값과 쉼터 값을 모두 보고, 뺀 값은 보지 않는다."""
+    known: dict[UUID, list[Known]] = {pet_id: [] for pet_id in pet_ids}
+    rows = await db.execute(
+        select(WeightMeasurement.pet_id, WeightMeasurement.recorded_date, WeightMeasurement.measured_time,
+               WeightMeasurement.weight)
+        .where(WeightMeasurement.pet_id.in_(known), WeightMeasurement.excluded_at.is_(None),
+               WeightMeasurement.weight > 0,
+               WeightMeasurement.recorded_date >= first_day - timedelta(days=RECENT_DAYS))
+    )
+    for pet_id, day, at, weight in rows:
+        known[pet_id].append(Known(day, at or time.min, weight))
+    for weights in known.values():
+        weights.sort()
+    return known
 
 
 def _to_reading(shelter: Shelter, raw: object, now: datetime) -> dict | None:
@@ -260,14 +317,6 @@ def _to_reading(shelter: Shelter, raw: object, now: datetime) -> dict | None:
         "measured_time": local.time().replace(microsecond=0),
         "utc_offset_minutes": int(local.utcoffset().total_seconds() // 60),
     }
-
-
-def _choose_bird(birds: list[UUID]) -> UUID | None:
-    """측정의 새. 정할 수 없으면 None이고, 측정은 새를 정할 때까지 따로 둔다.
-
-    지금은 쉼터를 쓰는 새가 한 마리일 때만 정한다. 최근 체중으로 추정하는 것은 #43이 여기에 더한다.
-    """
-    return birds[0] if len(birds) == 1 else None
 
 
 async def assign(db: AsyncSession, pet_id: UUID, readings: list[ShelterReading]) -> None:

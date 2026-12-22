@@ -3476,7 +3476,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dayDetail_excludeMessage =>
-      '쉼터가 잰 값은 고칠 수 없고 뺄 수만 있어요. 뺀 측정은 다시 넣을 수 없어요.';
+      '쉼터가 잰 값은 고칠 수 없고 뺄 수만 있어요. 뺀 측정은 쉼터가 연결되어 있는 동안 \'쉼터 측정\'에서 다시 넣을 수 있어요.';
 
   @override
   String get dayDetail_excludeAction => '빼기';
@@ -4410,6 +4410,208 @@ class AppLocalizationsKo extends AppLocalizations {
   String visitSummary_shareText(String name) {
     return '$name 병원 방문 요약 · 7일 동안 열려요';
   }
+
+  @override
+  String shelter_hintAsk(String what) {
+    return '쉼터에 오른 새가 누구였나요? · $what';
+  }
+
+  @override
+  String shelter_hintBattery(int percent) {
+    return 'Lopi 쉼터 배터리 $percent% · 충전해 주세요';
+  }
+
+  @override
+  String get shelter_hintDisconnected => 'Lopi 쉼터와 연결이 끊겼어요';
+
+  @override
+  String get shelter_today => '오늘';
+
+  @override
+  String get shelter_askTitle => '쉼터에 오른 새가 누구였나요?';
+
+  @override
+  String shelter_askCount(String date, int count) {
+    return '$date · $count번 쟀어요';
+  }
+
+  @override
+  String get shelter_askPick => '여러 마리가 섞였으면 한 새의 것만 골라 나누어 답해 주세요';
+
+  @override
+  String shelter_usualWeight(String weight) {
+    return '평소 ${weight}g';
+  }
+
+  @override
+  String get shelter_noRecentWeight => '최근 체중 없음';
+
+  @override
+  String get shelter_askNone => '이 중에 없어요';
+
+  @override
+  String get shelter_askNoneBody => '이번 측정에서 뺄게요';
+
+  @override
+  String shelter_answered(String name) {
+    return '$name 기록에 넣었어요';
+  }
+
+  @override
+  String shelter_moved(String name) {
+    return '$name 기록으로 옮겼어요';
+  }
+
+  @override
+  String get shelter_restored => '이 측정을 다시 넣었어요';
+
+  @override
+  String get shelter_restoredAsk => '다시 넣었어요. 어느 새였는지 골라 주세요';
+
+  @override
+  String get shelter_alreadyChanged => '다른 곳에서 이미 정리한 측정이에요';
+
+  @override
+  String get shelter_move => '다른 새로 옮기기';
+
+  @override
+  String get shelter_moveTitle => '누구의 측정이었나요?';
+
+  @override
+  String get shelter_restore => '다시 넣기';
+
+  @override
+  String shelter_todayTitle(String name) {
+    return '오늘 쉼터 측정 · $name';
+  }
+
+  @override
+  String shelter_mainShelter(String time) {
+    return '대표 · $time 가장 먼저 잰 안정 값';
+  }
+
+  @override
+  String get shelter_mainManual => '대표 · 직접 잰 값';
+
+  @override
+  String get shelter_todayWeight => '오늘 체중';
+
+  @override
+  String get shelter_excludedLabel => '뺀 측정';
+
+  @override
+  String get shelter_noneOfBirds => '어느 새도 아님';
+
+  @override
+  String get shelter_weighAgain => '손으로 다시 재기';
+
+  @override
+  String get shelter_openDay => '이날 기록 전체 보기';
+
+  @override
+  String get shelter_readings => '쉼터 측정';
+
+  @override
+  String shelter_readingsWaiting(int count) {
+    return '물어볼 측정 $count건';
+  }
+
+  @override
+  String get shelter_readingsEmpty => '최근 30일 동안 잰 값이 없어요';
+
+  @override
+  String get shelter_readingsFailed => '쉼터 측정을 불러오지 못했어요';
+
+  @override
+  String get shelter_connected => '연결됨';
+
+  @override
+  String get shelter_disconnected => '연결 끊김';
+
+  @override
+  String shelter_battery(int percent) {
+    return '배터리 $percent%';
+  }
+
+  @override
+  String shelter_todayCount(int count) {
+    return '오늘 $count번 측정';
+  }
+
+  @override
+  String shelter_lastSeen(String time) {
+    return '마지막 연락 $time';
+  }
+
+  @override
+  String get shelter_chargeSoon => '배터리가 부족해요. USB-C로 충전해 주세요';
+
+  @override
+  String get shelter_reconnectHelp =>
+      '허브의 전원과 배터리, 집 인터넷을 확인해 주세요. 쉼터가 가진 측정은 다시 연결되면 들어와요';
+
+  @override
+  String get shelter_whichBirds => '어느 새가 쓰나요';
+
+  @override
+  String get shelter_zeroAgain => '영점 다시 맞추기';
+
+  @override
+  String get shelter_alerts => '쉼터 알림';
+
+  @override
+  String get shelter_alertsBody => '누구인지 물어볼 때와 배터리가 부족할 때 알려요';
+
+  @override
+  String get shelter_unlink => '연결 해제';
+
+  @override
+  String get shelter_unlinkTitle => '쉼터 연결을 끊을까요?';
+
+  @override
+  String get shelter_unlinkBody => '지금까지의 체중 기록은 그대로 남아요.';
+
+  @override
+  String shelter_unlinkWaiting(int count) {
+    return '누구인지 아직 고르지 않은 측정 $count개는 기록에 들어가지 않아요.';
+  }
+
+  @override
+  String get shelter_unlinkAction => '끊기';
+
+  @override
+  String get shelter_unlinked => '쉼터 연결을 끊었어요';
+
+  @override
+  String get shelter_changeFailed => '바꾸지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요';
+
+  @override
+  String get shelter_carryTitle => '들고 나가도 괜찮나요?';
+
+  @override
+  String get shelter_carryBody =>
+      '입구를 닫고 그대로 들고 나가도 돼요. 이동하는 동안에는 무게가 흔들려 기록되지 않을 수 있어요. 다시 걸어 두면 영점을 맞춰 주세요.';
+
+  @override
+  String get shelter_info => '기기 정보';
+
+  @override
+  String get shelter_infoSerial => '일련번호';
+
+  @override
+  String get shelter_infoFirmware => '펌웨어';
+
+  @override
+  String get shelter_infoUnknown => '아직 몰라요';
+
+  @override
+  String get shelter_virtualBattery => '배터리 바꾸고 상태 보내기';
+
+  @override
+  String get shelter_virtualSent => '상태를 보냈어요';
+
+  @override
+  String get shelter_virtualNotSent => '상태를 보내지 못했어요';
 
   @override
   String get hospital_title => '조류 진료 병원';

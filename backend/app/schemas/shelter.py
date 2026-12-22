@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime, time
 from typing import Any, Literal
 from uuid import UUID
 
@@ -30,6 +30,62 @@ class ShelterResponse(BaseModel):
     last_seen_at: datetime | None
     battery_percent: int | None
     firmware: str | None
+    connected: bool  # 얼마 동안 연락이 없으면 끊긴 것인지는 서버가 정한다
+    low_battery: bool
+    today_count: int  # 쉼터가 있는 곳의 오늘 잰 횟수. 새를 모르는 값과 뺀 값도 센다
+    alerts_enabled: bool
+
+
+class ShelterAlertsUpdate(BaseModel):
+    enabled: bool
+
+
+class QuestionReading(BaseModel):
+    id: UUID
+    measured_time: time
+    weight: float
+
+    model_config = {"from_attributes": True}
+
+
+class QuestionBird(BaseModel):
+    pet_id: UUID
+    recent_weight: float | None
+
+
+class ShelterQuestion(BaseModel):
+    """어느 새인지 물어볼 측정 묶음. 한 번에 답할 수 있게 비슷한 값끼리 모았다."""
+    shelter_id: UUID
+    recorded_date: date
+    readings: list[QuestionReading]  # 잰 순서
+    birds: list[QuestionBird]
+
+
+class ReadingBirdUpdate(BaseModel):
+    """측정의 새를 정하거나, 옮기거나, 뺀다. null은 어느 새도 아니라는 뜻이다."""
+    reading_ids: list[UUID] = Field(min_length=1, max_length=500)
+    # 앱이 보던 새. 그사이 다른 기기에서 바꾼 측정은 건드리지 않는다. 아직 모르던 값이면 null.
+    from_pet_id: UUID | None
+    to_pet_id: UUID | None
+
+
+class ReadingBirdResponse(BaseModel):
+    applied: list[UUID]
+    skipped: list[UUID]  # 다른 곳에서 이미 정리한 측정
+
+
+class ReadingRestore(BaseModel):
+    reading_ids: list[UUID] = Field(min_length=1, max_length=500)
+
+
+class ReadingResponse(BaseModel):
+    id: UUID
+    shelter_id: UUID
+    recorded_date: date
+    measured_time: time
+    weight: float
+    pet_id: UUID | None  # null이면 아직 모르거나(excluded가 거짓) 어느 새도 아니다
+    excluded: bool
 
 
 class ShelterClaimResponse(BaseModel):

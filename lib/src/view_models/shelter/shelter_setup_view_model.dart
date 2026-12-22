@@ -11,6 +11,7 @@ import '../../providers/service_providers.dart';
 import '../../repositories/shelter_repository.dart';
 import '../../services/shelter/shelter_link.dart';
 import '../pet/pet_list_view_model.dart';
+import 'shelter_readings_view_model.dart';
 import 'shelters_view_model.dart';
 
 enum ShelterSetupStep {
@@ -48,6 +49,7 @@ class ShelterSetupState {
   const ShelterSetupState({
     required this.usesWifi,
     this.step = ShelterSetupStep.prepare,
+    this.single = false,
     this.busy = false,
     this.error,
     this.nearby = const [],
@@ -60,6 +62,9 @@ class ShelterSetupState {
 
   final bool usesWifi;
   final ShelterSetupStep step;
+
+  /// 기기 화면에서 영점이나 새 고르기만 열었다. 앞뒤 단계가 없다.
+  final bool single;
 
   /// 기기나 서버의 답을 기다리는 중이다.
   final bool busy;
@@ -80,8 +85,9 @@ class ShelterSetupState {
   /// 머리에 보이는 전체 단계 수.
   int get totalSteps => usesWifi ? 6 : 5;
 
-  /// 머리에 보이는 지금 단계. 끝난 화면에는 없다.
+  /// 머리에 보이는 지금 단계. 끝난 화면과 한 단계만 연 화면에는 없다.
   int? get stepNumber {
+    if (single) return null;
     final afterWifi = usesWifi ? 1 : 0;
     return switch (step) {
       ShelterSetupStep.prepare => 1,
@@ -98,6 +104,7 @@ class ShelterSetupState {
 
   ShelterSetupState copyWith({
     ShelterSetupStep? step,
+    bool? single,
     bool busy = false,
     ShelterSetupError? error,
     List<NearbyShelter>? nearby,
@@ -109,6 +116,7 @@ class ShelterSetupState {
   }) => ShelterSetupState(
     usesWifi: usesWifi,
     step: step ?? this.step,
+    single: single ?? this.single,
     busy: busy,
     error: error,
     nearby: nearby ?? this.nearby,
@@ -158,6 +166,24 @@ class ShelterSetupViewModel extends AutoDisposeNotifier<ShelterSetupState> {
       return null;
     }
   }
+
+  // ── 연결한 쉼터에서 한 단계만 (D10) ─────────────────────────────────────
+
+  Future<void> openBirds(Shelter shelter) {
+    _shelter = shelter;
+    state = state.copyWith(single: true);
+    return loadBirds();
+  }
+
+  Future<void> openZero(Shelter shelter) {
+    _shelter = shelter;
+    state = state.copyWith(single: true);
+    return setZero();
+  }
+
+  /// 영점을 맞출 기기. 한 단계만 열었으면 가까이에서 그 쉼터를 찾는다.
+  Future<NearbyShelter> _nearby() async => _device ??= (await _link.scan())
+      .firstWhere((device) => device.serial == _shelter!.serial);
 
   // ── 찾기 (D1~D3) ───────────────────────────────────────────────────
 
@@ -242,7 +268,7 @@ class ShelterSetupViewModel extends AutoDisposeNotifier<ShelterSetupState> {
   Future<void> setZero() async {
     state = state.copyWith(step: ShelterSetupStep.zero, busy: true);
     final result = await _await(
-      _device!.setZero,
+      () async => (await _nearby()).setZero(),
       (e) => e is ShelterNotEmptyException
           ? ShelterSetupError.notEmpty
           : ShelterSetupError.zero,
@@ -300,17 +326,20 @@ class ShelterSetupViewModel extends AutoDisposeNotifier<ShelterSetupState> {
     state = state.copyWith(selectedPetIds: selected);
   }
 
-  Future<void> saveBirds() async {
-    if (state.busy || state.selectedPetIds.isEmpty) return;
+  /// 저장했으면 true. 한 단계만 열었으면 부른 쪽이 화면을 닫는다.
+  Future<bool> saveBirds() async {
+    if (state.busy || state.selectedPetIds.isEmpty) return false;
     state = state.copyWith(busy: true);
     final result = await _await(
       () => _repo.setBirds(_shelter!.id, state.selectedPetIds.toList()),
       (_) => ShelterSetupError.birds,
     );
-    if (result == null) return;
+    if (result == null) return false;
     _shelter = result.$1;
     ref.invalidate(sheltersViewModelProvider);
-    state = state.copyWith(step: ShelterSetupStep.done);
+    ref.invalidate(shelterQuestionsProvider);
+    state = state.copyWith(step: state.single ? null : ShelterSetupStep.done);
+    return true;
   }
 
   /// 앞 단계로 간다. 첫 단계나 마지막 화면이면 false이고, 부른 쪽이 화면을 닫는다.
@@ -321,6 +350,7 @@ class ShelterSetupViewModel extends AutoDisposeNotifier<ShelterSetupState> {
         (state.step == ShelterSetupStep.found ||
             state.step == ShelterSetupStep.birds);
     if (saving) return true;
+    if (state.single) return false;
     final previous = switch (state.step) {
       ShelterSetupStep.prepare || ShelterSetupStep.done => null,
       ShelterSetupStep.search ||

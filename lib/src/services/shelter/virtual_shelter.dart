@@ -145,7 +145,19 @@ class VirtualShelter implements ShelterLink, NearbyShelter {
     return _send(memory);
   }
 
-  /// 마지막 측정의 결과를 돌려준다.
+  /// 배터리가 [percent]가 되어 상태를 알린다. 서버에 닿지 못하면 false다.
+  Future<bool> reportBattery(int percent) async {
+    final memory = await _load();
+    if (memory?.token == null) return false;
+    memory!.battery = percent;
+    await _save();
+    return switch (await _send(memory)) {
+      VirtualSitResult.queued || VirtualSitResult.cutOff => false,
+      _ => true,
+    };
+  }
+
+  /// 마지막 측정의 결과를 돌려준다. 상태만 보냈으면 saved다.
   Future<VirtualSitResult> _send(_Memory memory) async {
     final sending = memory.readings.take(100).toList();
     final http.Response response;
@@ -178,7 +190,7 @@ class VirtualShelter implements ShelterLink, NearbyShelter {
                         1000,
                   },
               ],
-              'battery_percent': 100,
+              'battery_percent': memory.battery,
               'firmware': 'virtual-1',
             }),
           )
@@ -202,8 +214,8 @@ class VirtualShelter implements ShelterLink, NearbyShelter {
     if (memory.readings.isNotEmpty) return _send(memory);
     final results =
         (jsonDecode(response.body) as Map<String, dynamic>)['results'] as List;
-    return switch (results.last) {
-      'saved' || 'duplicate' => VirtualSitResult.saved,
+    return switch (results.lastOrNull) {
+      null || 'saved' || 'duplicate' => VirtualSitResult.saved,
       'waiting' => VirtualSitResult.waiting,
       _ => VirtualSitResult.ignored,
     };
@@ -231,6 +243,7 @@ class _Memory {
     required this.key,
     this.token,
     this.claimId,
+    this.battery = 100,
     List<Map<String, dynamic>>? readings,
   }) : readings = readings ?? [];
 
@@ -239,6 +252,7 @@ class _Memory {
     key: json['key'] as String,
     token: json['token'] as String?,
     claimId: json['claim_id'] as String?,
+    battery: json['battery'] as int? ?? 100,
     readings: (json['readings'] as List).cast<Map<String, dynamic>>(),
   );
 
@@ -246,6 +260,7 @@ class _Memory {
   final String key;
   String? token;
   String? claimId;
+  int battery;
 
   /// 서버가 받았다고 할 때까지 남겨 두는 측정.
   final List<Map<String, dynamic>> readings;
@@ -255,6 +270,7 @@ class _Memory {
     'key': key,
     'token': token,
     'claim_id': claimId,
+    'battery': battery,
     'readings': readings,
   };
 }
