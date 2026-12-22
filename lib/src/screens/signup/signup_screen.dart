@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../router/route_names.dart';
+import '../../router/routes/auth_routes.dart';
 import '../../utils/credential_rules.dart';
 import '../../utils/error_handler.dart';
 import '../../view_models/auth/auth_view_model.dart';
 import '../../widgets/perch/perch.dart';
 import '../../widgets/terms_agreement_section.dart';
 import '../login/auth_page.dart';
+import 'signup_code_screen.dart';
 
-/// 처음 쓰는 이메일의 가입 (Figma E3).
+/// 처음 쓰는 이메일의 가입 (Figma E3). 이메일로 코드를 보내고 [SignupCodeScreen]으로 넘어간다.
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key, required this.email});
 
@@ -41,7 +44,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   bool get _canSubmit =>
       _requiredTermsAgreed && !ref.read(authViewModelProvider).isLoading;
 
-  Future<void> _signUp() async {
+  Future<void> _sendCode() async {
     if (!_canSubmit) return;
     final l10n = AppLocalizations.of(context);
     final password = _password.text;
@@ -56,12 +59,18 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
     FocusScope.of(context).unfocus();
     try {
-      await ref.read(authViewModelProvider.notifier).signUpWithEmail(
-            email: widget.email,
-            password: password,
-            marketingAgreed: _marketingAgreed,
-          );
-      if (mounted) goAfterLogin(context, false);
+      await ref
+          .read(authViewModelProvider.notifier)
+          .sendSignupCode(widget.email, language: l10n.localeName);
+      if (!mounted) return;
+      context.push(
+        signupCodePath,
+        extra: SignupDraft(
+          email: widget.email,
+          password: password,
+          marketingAgreed: _marketingAgreed,
+        ),
+      );
     } catch (e) {
       if (!mounted) return;
       showAuthError(
@@ -86,7 +95,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       actions: [
         PerchButton(
           label: l10n.signup_title,
-          onPressed: _canSubmit ? _signUp : null,
+          onPressed: _canSubmit ? _sendCode : null,
         ),
       ],
       children: [
@@ -110,7 +119,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.newPassword],
             onChanged: _clearErrors,
-            onSubmitted: (_) => _signUp(),
+            onSubmitted: (_) => _sendCode(),
           ),
         ),
         // 약관 시트(O4, #33)가 생기면 그쪽으로 옮긴다. 그때까지 동의 없이 가입되지 않게 둔다.

@@ -99,6 +99,7 @@
   "dialog_goSignup": "Go to Sign Up",
 
   "signup_title": "Sign Up",
+  "signup_confirmEmail": "Confirm your email",
   "signup_button": "Sign Up",
   "signup_alreadyMember": "Already have an account?",
   "signup_completeTitle": "Sign Up Complete",

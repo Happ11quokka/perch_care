@@ -38,6 +38,8 @@ import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/router/app_router.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/route_paths.dart';
+import 'package:perch_care/src/router/routes/auth_routes.dart';
+import 'package:perch_care/src/screens/signup/signup_code_screen.dart';
 import 'package:perch_care/src/services/api/token_service.dart';
 import 'package:perch_care/src/services/firebase/firebase_init.dart';
 import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
@@ -226,6 +228,10 @@ final _routes = <String, _Route>{
   'email-login': (path: RoutePaths.emailLogin, extra: null),
   'email-password': (path: RoutePaths.emailPassword, extra: 'bird@example.com'),
   'signup': (path: RoutePaths.signup, extra: 'bird@example.com'),
+  'signup-code': (
+    path: signupCodePath,
+    extra: const SignupDraft(email: 'bird@example.com', password: 'password1'),
+  ),
   'password-reset': (
     path: RoutePaths.forgotPasswordReset,
     extra: 'bird@example.com',
