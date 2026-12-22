@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../models/first_use.dart';
-import '../../services/api/api_client.dart';
+import '../../repositories/auth_repository.dart';
 import '../../utils/error_handler.dart';
 import '../../view_models/auth/auth_view_model.dart';
 import '../../widgets/perch/perch.dart';
@@ -62,15 +62,14 @@ class _SignupCodeScreenState extends ConsumerState<SignupCodeScreen> {
                 consent: widget.draft.consent,
               );
       if (mounted) goAfterLogin(context, outcome);
+    } on WrongCode {
+      if (mounted) setState(() => _codeError = l10n.error_invalidCode);
     } catch (e) {
       if (!mounted) return;
-      final message =
-          ErrorHandler.getUserMessage(e, l10n, context: ErrorContext.signup);
-      if (e is ApiException && e.statusCode == 400) {
-        setState(() => _codeError = message);
-      } else {
-        showAuthError(context, message);
-      }
+      showAuthError(
+        context,
+        ErrorHandler.getUserMessage(e, l10n, context: ErrorContext.signup),
+      );
     }
   }
 

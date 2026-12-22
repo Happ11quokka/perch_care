@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../repositories/auth_repository.dart';
 import '../../router/route_paths.dart';
-import '../../services/api/api_client.dart';
 import '../../utils/credential_rules.dart';
 import '../../utils/error_handler.dart';
 import '../../view_models/auth/auth_view_model.dart';
@@ -67,18 +67,18 @@ class _ForgotPasswordResetScreenState
       } else {
         context.go(RoutePaths.login);
       }
+    } on WrongCode {
+      if (mounted) setState(() => _codeError = l10n.error_invalidCode);
     } catch (e) {
       if (!mounted) return;
-      final message = ErrorHandler.getUserMessage(
-        e,
-        l10n,
-        context: ErrorContext.forgotPassword,
+      showAuthError(
+        context,
+        ErrorHandler.getUserMessage(
+          e,
+          l10n,
+          context: ErrorContext.forgotPassword,
+        ),
       );
-      if (e is ApiException && e.statusCode == 400) {
-        setState(() => _codeError = message);
-      } else {
-        showAuthError(context, message);
-      }
     }
   }
 

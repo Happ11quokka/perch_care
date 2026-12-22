@@ -6,6 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/hospital.dart';
 import '../services/api/api_client.dart';
 
+/// 오늘은 틀린 정보를 더 알릴 수 없다.
+class ReportLimitReached implements Exception {}
+
 abstract class HospitalRepository {
   /// 전국 목록. 고른 지역이나 위치는 보내지 않는다. 주소에 넣으면 서버의 접속 기록에
   /// 남기 때문이다. 받은 목록은 휴대폰에 두어 인터넷이 없을 때 [lastKnown]으로 본다.
@@ -18,7 +21,7 @@ abstract class HospitalRepository {
   /// 않는다. 실패해도 알리지 않는다.
   Future<void> prepareForOffline();
 
-  /// 틀린 정보를 알린다. 하루 한도를 넘으면 [ApiException] 429.
+  /// 틀린 정보를 알린다. 하루 한도를 넘으면 [ReportLimitReached].
   Future<void> report({
     required String hospitalId,
     required HospitalReportKind kind,
@@ -92,9 +95,15 @@ class HospitalRepositoryImpl implements HospitalRepository {
     required String hospitalId,
     required HospitalReportKind kind,
     String? detail,
-  }) =>
-      _api.post(
+  }) async {
+    try {
+      await _api.post(
         '/hospitals/$hospitalId/reports',
         body: {'kind': kind.code, 'detail': ?detail},
       );
+    } on ApiException catch (e) {
+      if (e.statusCode == 429) throw ReportLimitReached();
+      rethrow;
+    }
+  }
 }

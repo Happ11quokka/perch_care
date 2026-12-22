@@ -6,10 +6,33 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../models/account.dart';
 import '../models/first_use.dart';
+import '../services/api/api_client.dart';
 import '../services/api/token_service.dart';
 import '../services/auth/account_local_data.dart';
 import '../services/auth/auth_service.dart';
 import '../services/sync/sync_service.dart';
+
+/// 이메일이나 비밀번호가 맞지 않는다.
+class WrongCredentials implements Exception {}
+
+/// 메일로 받은 코드가 맞지 않거나 지났다.
+class WrongCode implements Exception {}
+
+/// 이 소셜 계정은 이미 연결되어 있다. 내 계정일 수도, 다른 사람의 것일 수도 있다.
+class AlreadyLinked implements Exception {}
+
+/// 마지막 로그인 방법이라 끊을 수 없다.
+class LastLoginMethod implements Exception {}
+
+/// 상태 코드 하나를 도메인 예외로 바꾼다. 나머지는 `ErrorHandler`가 문구로 바꾼다.
+Future<T> _refused<T>(int status, Exception as, Future<T> Function() send) async {
+  try {
+    return await send();
+  } on ApiException catch (e) {
+    if (e.statusCode == status) throw as;
+    rethrow;
+  }
+}
 
 /// 로그인 결과 — 이메일/소셜 공통.
 sealed class LoginOutcome {}
@@ -53,6 +76,7 @@ abstract class AuthRepository {
   /// 이 이메일로 가입한 계정이 있는지. 가입한 방법은 알려 주지 않는다.
   Future<bool> isEmailRegistered(String email);
 
+  /// 맞지 않으면 [WrongCredentials].
   Future<LoginAuthenticated> signInWithEmail({
     required String email,
     required String password,
@@ -61,7 +85,8 @@ abstract class AuthRepository {
   /// 가입할 이메일로 확인 코드를 보낸다. [language]는 메일 언어(ko, en, zh).
   Future<void> sendSignupCode(String email, {required String language});
 
-  /// 메일로 받은 [code]로 가입하고 로그인한다. [consent]도 함께 저장된다.
+  /// 메일로 받은 [code]로 가입하고 로그인한다. [consent]도 함께 저장된다. 코드가 맞지 않으면
+  /// [WrongCode].
   Future<LoginAuthenticated> signUpWithEmail({
     required String email,
     required String password,
@@ -110,6 +135,7 @@ abstract class AuthRepository {
     String method = 'email',
   });
 
+  /// 코드가 맞지 않으면 [WrongCode].
   Future<void> updatePassword({
     required String identifier,
     required String code,
@@ -126,10 +152,10 @@ abstract class AuthRepository {
   Future<void> updateNickname(String nickname);
 
   /// 소셜 로그인 창을 띄우고 그 계정을 연결한다. 사용자가 창을 닫으면 null.
-  /// 이미 연결된 계정이면(내 계정이든 다른 사람의 것이든) 409를 던진다.
+  /// 이미 연결된 계정이면 [AlreadyLinked].
   Future<LinkedAccount?> link(SocialProvider provider);
 
-  /// 연결을 끊는다. 마지막 로그인 방법이면 서버가 409로 거절한다.
+  /// 연결을 끊는다. 이미 끊겼으면 성공이고, 마지막 로그인 방법이면 [LastLoginMethod].
   Future<void> unlink(LinkedAccount account);
 }
 
@@ -155,7 +181,11 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
   }) async {
     return LoginAuthenticated(
-      await _service.signInWithEmailPassword(email: email, password: password),
+      await _refused(
+        401,
+        WrongCredentials(),
+        () => _service.signInWithEmailPassword(email: email, password: password),
+      ),
     );
   }
 
@@ -171,11 +201,15 @@ class AuthRepositoryImpl implements AuthRepository {
     required TermsConsent consent,
   }) async {
     return LoginAuthenticated(
-      await _service.signUpWithEmail(
-        email: email,
-        password: password,
-        code: code,
-        consent: consent,
+      await _refused(
+        400,
+        WrongCode(),
+        () => _service.signUpWithEmail(
+          email: email,
+          password: password,
+          code: code,
+          consent: consent,
+        ),
       ),
     );
   }
@@ -325,11 +359,15 @@ class AuthRepositoryImpl implements AuthRepository {
     required String newPassword,
     String method = 'email',
   }) {
-    return _service.updatePassword(
-      identifier: identifier,
-      code: code,
-      newPassword: newPassword,
-      method: method,
+    return _refused(
+      400,
+      WrongCode(),
+      () => _service.updatePassword(
+        identifier: identifier,
+        code: code,
+        newPassword: newPassword,
+        method: method,
+      ),
     );
   }
 
@@ -375,10 +413,23 @@ class AuthRepositoryImpl implements AuthRepository {
     };
     return idToken == null
         ? null
-        : _service.linkSocialAccount(provider, idToken: idToken);
+        : _refused(
+            409,
+            AlreadyLinked(),
+            () => _service.linkSocialAccount(provider, idToken: idToken),
+          );
   }
 
   @override
-  Future<void> unlink(LinkedAccount account) =>
-      _service.unlinkSocialAccount(account);
+  Future<void> unlink(LinkedAccount account) async {
+    try {
+      await _refused(
+        409,
+        LastLoginMethod(),
+        () => _service.unlinkSocialAccount(account),
+      );
+    } on ApiException catch (e) {
+      if (e.statusCode != 404) rethrow; // 404면 이미 끊겼다
+    }
+  }
 }

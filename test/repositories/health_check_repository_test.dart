@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:perch_care/src/models/health_check_record.dart';
 import 'package:perch_care/src/repositories/health_check_repository.dart';
 import 'package:perch_care/src/services/api/api_client.dart';
 import 'package:perch_care/src/services/health_check/health_check_service.dart';

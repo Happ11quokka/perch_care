@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../models/consultation.dart';
-import '../services/storage/health_check_storage_service.dart';
+import '../models/health_check_record.dart';
 import '../theme/durations.dart';
 import '../widgets/perch/perch.dart';
 import 'routes/chat_routes.dart';

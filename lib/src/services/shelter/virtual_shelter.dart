@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../config/environment.dart';
+import '../../models/nearby_shelter.dart';
 import '../api/api_client.dart';
 import 'shelter_link.dart';
 

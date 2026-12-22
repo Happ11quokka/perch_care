@@ -26,6 +26,7 @@ import '../repositories/session_repository.dart';
 import '../repositories/shelter_repository.dart';
 import '../repositories/streak_repository.dart';
 import '../repositories/weight_repository.dart';
+import 'service_providers.dart';
 
 /// Repository 레이어 DI — ViewModel은 이 provider만 `ref.read()` 하여 데이터 접근.
 ///
@@ -118,7 +119,7 @@ final notificationSettingsRepositoryProvider =
 );
 
 final shelterRepositoryProvider = Provider<ShelterRepository>(
-  (ref) => ShelterRepositoryImpl(),
+  (ref) => ShelterRepositoryImpl(ref.watch(shelterLinkProvider)),
 );
 
 final friendRepositoryProvider = Provider<FriendRepository>(

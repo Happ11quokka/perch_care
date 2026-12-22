@@ -460,7 +460,7 @@ void main() {
           kind: any(named: 'kind'),
           detail: any(named: 'detail'),
         )).thenThrow(error);
-    fail(ApiException(statusCode: 429, message: ''));
+    fail(ReportLimitReached());
     expect(await report(), HospitalReportOutcome.dailyLimit);
     fail(TimeoutException(''));
     expect(await report(), HospitalReportOutcome.failed);

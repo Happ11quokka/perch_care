@@ -4,12 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/food_label.dart';
-import '../../models/photo_check.dart' show PhotoAccessDeniedException;
+import '../../models/photo_check.dart'
+    show PhotoAccessDeniedException, PhotoCheckError;
 import '../../models/registered_food.dart';
 import '../../providers/repository_providers.dart';
 import '../../repositories/food_label_repository.dart';
-import '../health_check/photo_check_view_model.dart'
-    show PhotoCheckError, maxPhotoBytes;
+import '../health_check/photo_check_view_model.dart' show maxPhotoBytes;
 
 /// 성분표를 찍어 등록하는 흐름의 한 단계.
 sealed class FoodLabelStep {

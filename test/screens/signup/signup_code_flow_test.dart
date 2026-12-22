@@ -17,7 +17,6 @@ import 'package:perch_care/src/repositories/pet_repository.dart';
 import 'package:perch_care/src/router/route_paths.dart';
 import 'package:perch_care/src/router/routes/auth_routes.dart';
 import 'package:perch_care/src/router/routes/first_use_routes.dart';
-import 'package:perch_care/src/services/api/api_client.dart';
 
 class _AuthMock extends Mock implements AuthRepository {}
 
@@ -50,7 +49,7 @@ void main() {
           consent: any(named: 'consent'),
         );
     when(() => signUp('000000'))
-        .thenThrow(ApiException(statusCode: 400, message: 'invalid'));
+        .thenThrow(WrongCode());
     when(() => signUp('123456'))
         .thenAnswer((_) => signedUp.future);
 

@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../repositories/auth_repository.dart';
 import '../../router/route_names.dart';
-import '../../services/api/api_client.dart';
 import '../../utils/error_handler.dart';
 import '../../view_models/auth/auth_view_model.dart';
 import '../../widgets/perch/perch.dart';
@@ -45,15 +45,14 @@ class _EmailPasswordScreenState extends ConsumerState<EmailPasswordScreen> {
           .signInWithEmail(email: widget.email, password: _password.text);
       if (!mounted) return;
       goAfterLogin(context, outcome);
+    } on WrongCredentials {
+      if (mounted) setState(() => _error = l10n.error_loginInvalidCredentials);
     } catch (e) {
       if (!mounted) return;
-      final message =
-          ErrorHandler.getUserMessage(e, l10n, context: ErrorContext.login);
-      if (e is ApiException && e.statusCode == 401) {
-        setState(() => _error = message);
-      } else {
-        showAuthError(context, message);
-      }
+      showAuthError(
+        context,
+        ErrorHandler.getUserMessage(e, l10n, context: ErrorContext.login),
+      );
     }
   }
 

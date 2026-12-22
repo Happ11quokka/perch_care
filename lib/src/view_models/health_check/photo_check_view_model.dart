@@ -1,32 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../models/health_check_record.dart';
 import '../../models/photo_check.dart';
 import '../../providers/repository_providers.dart';
-import '../../services/api/api_client.dart';
-import '../../services/storage/health_check_storage_service.dart';
 import 'bird_photo_checks_view_model.dart';
 
 /// 서버의 `max_upload_size`.
 const int maxPhotoBytes = 10 * 1024 * 1024;
-
-enum PhotoCheckError {
-  tooLarge,
-  unreadable,
-  tooManyRequests,
-  failed;
-
-  factory PhotoCheckError.of(Object error) =>
-      switch (error is ApiException ? error.statusCode : null) {
-        413 => tooLarge,
-        400 => unreadable,
-        429 => tooManyRequests,
-        _ => failed,
-      };
-
-  /// 같은 사진을 다시 보내 볼 만한지. 사진이 문제면 다시 보내도 같다.
-  bool get canResend => this == failed || this == tooManyRequests;
-}
 
 sealed class PhotoCheckState {
   const PhotoCheckState();

@@ -1,11 +1,13 @@
 import 'dart:typed_data';
 
+import '../models/health_check_record.dart';
 import '../models/photo_check.dart';
 import '../services/api/api_client.dart';
 import '../services/health_check/health_check_service.dart';
 import '../services/photo/photo_picker.dart';
 import '../services/storage/health_check_storage_service.dart';
 import '../services/storage/local_image_storage_service.dart';
+import 'photo_refusal.dart';
 
 /// 건강체크(AI 비전 분석) Repository.
 ///
@@ -18,6 +20,7 @@ abstract class HealthCheckRepository {
 
   /// 사진 확인. [target]을 빼면 서버가 부위를 정한다. 부위를 바꿀 때는 **같은 바이트**를
   /// 다시 보낸다. 그래야 서버가 같은 사진으로 알아보고 횟수를 더 쓰지 않는다.
+  /// 서버가 사진을 받지 않으면 [PhotoRefused].
   Future<PhotoCheckOutcome> checkPhoto({
     required String petId,
     required Uint8List imageBytes,
@@ -60,11 +63,13 @@ class HealthCheckRepositoryImpl implements HealthCheckRepository {
     required String language,
     PhotoTarget? target,
   }) async {
-    final outcome = PhotoCheckOutcome.fromJson(await _service.checkPhoto(
-      petId: petId,
-      imageBytes: imageBytes,
-      language: language,
-      target: target?.key,
+    final outcome = PhotoCheckOutcome.fromJson(await sendPhoto(
+      () => _service.checkPhoto(
+        petId: petId,
+        imageBytes: imageBytes,
+        language: language,
+        target: target?.key,
+      ),
     ));
     // 서버에 이미 저장됐다. 오프라인에서 지난 결과를 볼 수 있게 한 줄만 남긴다.
     if (outcome is PhotoChecked) await _storage.saveRecord(outcome.record);

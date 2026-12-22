@@ -5,11 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:perch_care/src/models/health_check_record.dart';
 import 'package:perch_care/src/models/photo_check.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/repositories/health_check_repository.dart';
 import 'package:perch_care/src/services/api/api_client.dart';
-import 'package:perch_care/src/services/storage/health_check_storage_service.dart';
 import 'package:perch_care/src/view_models/health_check/photo_check_view_model.dart';
 
 typedef _Sent = ({Uint8List photo, PhotoTarget? target, String language});
@@ -184,14 +184,9 @@ void main() {
     expect(state(), isA<PhotoCheckDone>());
   });
 
-  for (final (code, error) in [
-    (413, PhotoCheckError.tooLarge),
-    (400, PhotoCheckError.unreadable),
-    (429, PhotoCheckError.tooManyRequests),
-    (500, PhotoCheckError.failed),
-  ]) {
-    test('서버가 $code을 주면 ${error.name}으로 안내한다', () async {
-      repo.replies.add(ApiException(statusCode: code, message: ''));
+  for (final error in PhotoCheckError.values) {
+    test('서버가 ${error.name}으로 거절하면 그대로 안내한다', () async {
+      repo.replies.add(PhotoRefused(error));
       await take();
       expect((state() as PhotoCheckFailed).error, error);
     });

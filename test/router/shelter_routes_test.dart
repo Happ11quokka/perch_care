@@ -31,6 +31,8 @@ class _Switches implements FeatureSwitchRepository {
 class _NoShelters extends Fake implements ShelterRepository {
   @override
   Future<List<Shelter>> getMine() async => const [];
+  @override
+  bool get usesWifi => true;
 }
 
 void main() {

@@ -18,6 +18,7 @@ import 'package:perch_care/src/repositories/pet_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/services/api/api_client.dart';
 import 'package:perch_care/src/services/api/token_service.dart';
+import 'package:perch_care/src/models/health_check_record.dart';
 import 'package:perch_care/src/services/storage/health_check_storage_service.dart';
 import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
 import 'package:perch_care/src/services/sync/sync_service.dart';

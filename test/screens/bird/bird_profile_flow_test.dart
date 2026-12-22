@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:perch_care/src/models/body_shape.dart';
 import 'package:perch_care/src/models/day_progress.dart';
+import 'package:perch_care/src/models/health_check_record.dart';
 import 'package:perch_care/src/models/health_state.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/models/pet_birth.dart';
@@ -32,7 +33,6 @@ import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/route_names.dart';
 import 'package:perch_care/src/router/routes/bird_routes.dart';
 import 'package:perch_care/src/router/routes/chat_routes.dart';
-import 'package:perch_care/src/services/storage/health_check_storage_service.dart';
 import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
 import 'package:perch_care/src/view_models/records/records_calendar_view_model.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';

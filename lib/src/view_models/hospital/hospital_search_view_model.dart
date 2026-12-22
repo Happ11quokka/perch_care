@@ -8,7 +8,6 @@ import '../../providers/repository_providers.dart';
 import '../../providers/today_provider.dart';
 import '../../repositories/hospital_repository.dart';
 import '../../repositories/location_repository.dart';
-import '../../services/api/api_client.dart';
 
 /// 목록 한 줄. 병원이나 기기의 위치를 모르면 [meters]는 null이다.
 typedef HospitalResult = ({Hospital hospital, double? meters});
@@ -339,10 +338,8 @@ class HospitalSearchViewModel
     try {
       await _repo.report(hospitalId: hospitalId, kind: kind, detail: detail);
       return HospitalReportOutcome.sent;
-    } on ApiException catch (e) {
-      return e.statusCode == 429
-          ? HospitalReportOutcome.dailyLimit
-          : HospitalReportOutcome.failed;
+    } on ReportLimitReached {
+      return HospitalReportOutcome.dailyLimit;
     } catch (_) {
       return HospitalReportOutcome.failed;
     }

@@ -21,7 +21,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:perch_care/l10n/app_localizations.dart';
-import 'package:perch_care/src/services/storage/health_check_storage_service.dart';
+import 'package:perch_care/src/models/health_check_record.dart';
 import 'package:perch_care/src/services/maps/map_links.dart';
 import 'package:perch_care/src/models/account.dart';
 import 'package:perch_care/src/models/app_feature.dart';
@@ -194,6 +194,8 @@ class _Notifications extends Fake implements NotificationRepository {
 }
 
 class _Shelters extends Fake implements ShelterRepository {
+  @override
+  bool get usesWifi => true;
   @override
   Future<List<Shelter>> getMine() async => [
         Shelter(

@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
-import '../services/storage/health_check_storage_service.dart';
+import '../models/health_check_record.dart';
 import 'routes/health_check_routes.dart';
 
 /// 사진 확인을 마치고 돌아온 결과.

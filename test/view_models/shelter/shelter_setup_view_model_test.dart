@@ -9,10 +9,10 @@ import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:perch_care/src/models/nearby_shelter.dart';
 import 'package:perch_care/src/models/shelter.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
-import 'package:perch_care/src/providers/service_providers.dart';
 import 'package:perch_care/src/repositories/pet_repository.dart';
 import 'package:perch_care/src/repositories/shelter_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
@@ -34,6 +34,13 @@ class _FakeRepository extends Fake implements ShelterRepository {
   String claimId = 'claim-1';
   List<String> petIds = const [];
   final saved = <List<String>>[];
+  late ShelterLink link;
+
+  @override
+  bool get usesWifi => link.usesWifi;
+
+  @override
+  Future<List<NearbyShelter>> findNearby() => link.scan();
 
   @override
   Future<List<Shelter>> getMine() async => const [];
@@ -119,8 +126,8 @@ void main() {
       );
 
   ProviderContainer open(ShelterLink link) {
+    repo.link = link;
     final container = ProviderContainer(overrides: [
-      shelterLinkProvider.overrideWithValue(link),
       shelterRepositoryProvider.overrideWithValue(repo),
       petRepositoryProvider.overrideWithValue(pets),
       weightRepositoryProvider.overrideWithValue(weights),
