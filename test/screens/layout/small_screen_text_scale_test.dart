@@ -35,7 +35,6 @@ import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/providers/service_providers.dart';
 import 'package:perch_care/src/repositories/ai_quota_repository.dart';
 import 'package:perch_care/src/repositories/auth_repository.dart';
-import 'package:perch_care/src/repositories/chat_repository.dart';
 import 'package:perch_care/src/repositories/food_repository.dart';
 import 'package:perch_care/src/repositories/health_check_repository.dart';
 import 'package:perch_care/src/repositories/hospital_repository.dart';
@@ -63,6 +62,8 @@ import 'package:perch_care/src/view_models/home/home_view_model.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
 
+import '../../support/fake_consultations.dart';
+
 class _ImageMock extends Mock implements LocalImageStorageService {}
 
 class _AuthMock extends Mock implements AuthRepository {}
@@ -74,8 +75,6 @@ class _FoodMock extends Mock implements FoodRepository {}
 class _WaterMock extends Mock implements WaterRepository {}
 
 class _WeightMock extends Mock implements WeightRepository {}
-
-class _ChatMock extends Mock implements ChatRepository {}
 
 class _HealthMock extends Mock implements HealthCheckRepository {}
 
@@ -98,6 +97,45 @@ final _pet = Pet(
   createdAt: DateTime(2026),
   updatedAt: DateTime(2026),
 );
+
+const _longLine = 'Weigh at the same time every morning before the first meal';
+
+final _consultations = FakeConsultations()
+  ..stored.add(
+    conversationJson(
+      'layout-chat',
+      {'layout-pet': 'Bird layout-pet'},
+      messages: [
+        questionJson('q1', 'Why did the weight change over the last few days?'),
+        answerJson(
+          'a1',
+          answer: {
+            'headline': 'The last weights are lower than the ones before',
+            'from_records': [
+              {
+                'bird_id': 'layout-pet',
+                'name': 'Bird layout-pet',
+                'lines': [_longLine],
+              },
+            ],
+            'care': [_longLine],
+            'see_vet': [_longLine],
+          },
+          records: [
+            recordsJson(
+              'layout-pet',
+              'Bird layout-pet',
+              weights: [1040.4, 1039.2, 1038.6],
+              mealDays: 5,
+              memo: 'memo',
+              compared: 'changed',
+            ),
+          ],
+        ),
+        questionJson('q2', 'w' * 60, state: 'unanswered'),
+      ],
+    ),
+  );
 
 final _visitSummary = VisitSummary(
   birdName: 'Bird layout-pet',
@@ -230,7 +268,6 @@ List<Override> _overrides(
   final food = _FoodMock();
   final water = _WaterMock();
   final weight = _WeightMock();
-  final chat = _ChatMock();
   final health = _HealthMock();
   final notifications = _NotificationMock();
   final reports = _ReportShareMock();
@@ -289,8 +326,6 @@ List<Override> _overrides(
       .thenAnswer((_) async => []);
   when(() => weight.fetchAll(petId: any(named: 'petId')))
       .thenAnswer((_) async => []);
-  when(() => chat.loadConversation(any()))
-      .thenAnswer((_) async => const ConversationLoad(messages: []));
   when(() => health.loadHistory(any())).thenAnswer((_) async => []);
   when(() => notifications.fetch()).thenAnswer((_) async => []);
   when(() => notifications.subscribe())
@@ -302,7 +337,7 @@ List<Override> _overrides(
     foodRepositoryProvider.overrideWithValue(food),
     waterRepositoryProvider.overrideWithValue(water),
     weightRepositoryProvider.overrideWithValue(weight),
-    chatRepositoryProvider.overrideWithValue(chat),
+    consultationRepositoryProvider.overrideWithValue(_consultations),
     aiQuotaRepositoryProvider.overrideWithValue(_QuotaFixture(questionsLeft)),
     healthCheckRepositoryProvider.overrideWithValue(health),
     reportShareRepositoryProvider.overrideWithValue(reports),

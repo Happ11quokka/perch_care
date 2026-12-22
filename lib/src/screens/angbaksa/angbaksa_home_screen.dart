@@ -5,17 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../models/ai_quota.dart';
 import '../../models/pet.dart';
 import '../../providers/repository_providers.dart';
 import '../../router/chat_navigation.dart';
-import '../../router/hospital_navigation.dart';
 import '../../router/photo_check_navigation.dart';
 import '../../router/route_names.dart';
 import '../../router/routes/bird_routes.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
-import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/angbaksa/ai_quota_view_model.dart';
@@ -26,7 +23,10 @@ import '../../view_models/pet/active_pet_view_model.dart';
 import '../../view_models/records/records_home_view_model.dart';
 import '../../widgets/perch/perch.dart';
 import '../hospital/emergency_sheet.dart';
+import 'ask_bar.dart';
 import 'greeting_card.dart';
+import 'pick_bird.dart';
+import 'question_limit_card.dart';
 
 /// 앵박사 탭 첫 화면 (A0, 한도에 도달하면 A7).
 ///
@@ -99,32 +99,16 @@ class _AngbaksaHomeScreenState extends ConsumerState<AngbaksaHomeScreen> {
   }
 
   Future<void> _checkPhoto(List<Pet> birds) async {
-    final bird = birds.length == 1 ? birds.single : await _pickBird(birds);
-    if (bird == null || !mounted) return;
-    final result = await openPhotoCheck(context, petId: bird.id);
+    final birdId = await pickBird(
+      context,
+      [for (final bird in birds) (id: bird.id, name: bird.name)],
+      title: AppLocalizations.of(context).angbaksa_photoWhich,
+    );
+    if (birdId == null || !mounted) return;
+    final result = await openPhotoCheck(context, petId: birdId);
     if (result == null || !result.askAngbaksa || !mounted) return;
     // 자리: 사진 결과를 대화에 붙인다(#26).
-    unawaited(openChat(context, birdIds: [bird.id]));
-  }
-
-  Future<Pet?> _pickBird(List<Pet> birds) {
-    return showPerchBottomSheet<Pet>(
-      context,
-      builder: (sheet) => PerchBottomSheet(
-        title: AppLocalizations.of(sheet).angbaksa_photoWhich,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.sm,
-          children: [
-            for (final bird in birds)
-              PerchButton.secondary(
-                label: bird.name,
-                onPressed: () => Navigator.of(sheet).pop(bird),
-              ),
-          ],
-        ),
-      ),
-    );
+    unawaited(openChat(context, birdIds: [birdId]));
   }
 
   void _onGreetingAction(Greeting greeting, GreetingAction action) {
@@ -233,8 +217,8 @@ class _AngbaksaHomeScreenState extends ConsumerState<AngbaksaHomeScreen> {
                           : () => _onGreetingAction(greeting, action!),
                     ),
                     if (exhausted)
-                      _LimitCard(
-                        limit: quota.questions,
+                      QuestionLimitCard(
+                        limit: quota.questions.limit,
                         resetsAt: quota.resetsAt,
                         onViewRecords: () =>
                             _openRecords(birds.selected.firstOrNull),
@@ -257,7 +241,7 @@ class _AngbaksaHomeScreenState extends ConsumerState<AngbaksaHomeScreen> {
               ),
             ),
             if (!exhausted)
-              _InputBar(
+              AskBar(
                 controller: _input,
                 hint: birds.selected.isEmpty
                     ? l10n.angbaksa_inputHintNoBird
@@ -395,181 +379,4 @@ class _QuickQuestions extends StatelessWidget {
         QuickQuestion.noEnergy => l10n.angbaksa_quickNoEnergy,
         QuickQuestion.weightNormal => l10n.angbaksa_quickWeightNormal,
       };
-}
-
-/// 이번 달 질문을 다 썼을 때 (A7).
-class _LimitCard extends StatelessWidget {
-  const _LimitCard({
-    required this.limit,
-    required this.resetsAt,
-    required this.onViewRecords,
-  });
-
-  final MonthlyLimit limit;
-  final DateTime resetsAt;
-  final VoidCallback onViewRecords;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return PerchCard(
-      child: Column(
-        spacing: AppSpacing.md,
-        children: [
-          const PerchIcon(
-            PerchIconData.limit,
-            color: AppColors.textSecondary,
-          ),
-          Text(
-            l10n.angbaksa_limitTitle(limit.limit),
-            textAlign: TextAlign.center,
-            style: PerchText.titleL.copyWith(color: AppColors.textPrimary),
-          ),
-          Text(
-            l10n.photo_limitBody(resetsAt),
-            textAlign: TextAlign.center,
-            style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
-          ),
-          PerchButton(
-            label: l10n.angbaksa_findHospital,
-            onPressed: () => unawaited(openHospitalSearch(context)),
-          ),
-          PerchButton.text(
-            label: l10n.angbaksa_viewRecords,
-            onPressed: onViewRecords,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _InputBar extends StatelessWidget {
-  const _InputBar({
-    required this.controller,
-    required this.hint,
-    required this.onSend,
-    required this.onPhoto,
-  });
-
-  final TextEditingController controller;
-  final String hint;
-  final VoidCallback onSend;
-  final VoidCallback? onPhoto;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return ColoredBox(
-      color: AppColors.surfaceCard,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: 6,
-        ),
-        child: Row(
-          spacing: AppSpacing.sm,
-          children: [
-            _RoundButton(
-              label: l10n.angbaksa_photo,
-              icon: PerchIconData.camera,
-              iconSize: 18,
-              diameter: 44,
-              onPressed: onPhoto,
-            ),
-            Expanded(
-              child: TextField(
-                controller: controller,
-                minLines: 1,
-                maxLines: 4,
-                textInputAction: TextInputAction.send,
-                onSubmitted: (_) => onSend(),
-                style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
-                decoration: InputDecoration(
-                  isDense: true,
-                  filled: true,
-                  fillColor: AppColors.surfaceSunken,
-                  hintText: hint,
-                  hintMaxLines: 1,
-                  hintStyle: PerchText.bodyS
-                      .copyWith(color: AppColors.textSecondary),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: AppSpacing.md,
-                  ),
-                  border: _border,
-                  enabledBorder: _border,
-                  focusedBorder: _border,
-                ),
-              ),
-            ),
-            _RoundButton(
-              label: l10n.a11y_sendMessage,
-              icon: PerchIconData.send,
-              iconSize: 16,
-              diameter: 36,
-              onPressed: onSend,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  static const _border = OutlineInputBorder(
-    borderRadius: AppRadius.radiusXxl,
-    borderSide: BorderSide.none,
-  );
-}
-
-/// 누르는 영역은 늘 44다.
-class _RoundButton extends StatelessWidget {
-  const _RoundButton({
-    required this.label,
-    required this.icon,
-    required this.iconSize,
-    required this.diameter,
-    required this.onPressed,
-  });
-
-  final String label;
-  final PerchIconData icon;
-  final double iconSize;
-  final double diameter;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      container: true,
-      button: true,
-      enabled: onPressed != null,
-      label: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onPressed,
-        child: SizedBox.square(
-          dimension: 44,
-          child: Center(
-            child: Container(
-              width: diameter,
-              height: diameter,
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.surfaceSunken,
-              ),
-              child: PerchIcon(
-                icon,
-                size: iconSize,
-                color: onPressed == null
-                    ? AppColors.textDisabled
-                    : AppColors.textSecondary,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

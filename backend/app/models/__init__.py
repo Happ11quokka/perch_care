@@ -16,7 +16,7 @@ from app.models.social_account import SocialAccount
 from app.models.ai_encyclopedia_log import AiEncyclopediaLog
 from app.models.device_token import DeviceToken
 from app.models.ai_vision_log import AiVisionLog
-from app.models.ai_chat_session import AiChatSession
+from app.models.ai_chat_session import AiChatSession, AiChatSessionBird
 from app.models.ai_chat_message import AiChatMessage
 from app.models.pet_insight import PetInsight
 from app.models.breed_standard import BreedStandard
@@ -36,4 +36,4 @@ from app.models.deleted_record import DeletedRecord
 # KnowledgeChunk uses separate VectorBase — NOT registered in main Base.metadata
 # Import it directly where needed: from app.models.knowledge_chunk import KnowledgeChunk
 
-__all__ = ["Base", "User", "Pet", "WeightRecord", "WeightMeasurement", "DailyRecord", "FoodRecord", "FoodMeal", "RegisteredFood", "FoodLabelReading", "WaterRecord", "AiHealthCheck", "Schedule", "Notification", "SocialAccount", "AiEncyclopediaLog", "DeviceToken", "AiVisionLog", "AiChatSession", "AiChatMessage", "PetInsight", "BreedStandard", "PasswordResetCode", "SignupCode", "DemoUsageLog", "FeatureSwitch", "FeatureTester", "Hospital", "HospitalChange", "HospitalReport", "HolidayOverride", "NotificationSettings", "PushOutbox", "Shelter", "ShelterBird", "ShelterReading", "TermsAgreement", "FirstUseStep", "DeletedRecord", "FriendBlock", "FriendCode", "FriendNudge", "FriendRequest", "Friendship"]
+__all__ = ["Base", "User", "Pet", "WeightRecord", "WeightMeasurement", "DailyRecord", "FoodRecord", "FoodMeal", "RegisteredFood", "FoodLabelReading", "WaterRecord", "AiHealthCheck", "Schedule", "Notification", "SocialAccount", "AiEncyclopediaLog", "DeviceToken", "AiVisionLog", "AiChatSession", "AiChatSessionBird", "AiChatMessage", "PetInsight", "BreedStandard", "PasswordResetCode", "SignupCode", "DemoUsageLog", "FeatureSwitch", "FeatureTester", "Hospital", "HospitalChange", "HospitalReport", "HolidayOverride", "NotificationSettings", "PushOutbox", "Shelter", "ShelterBird", "ShelterReading", "TermsAgreement", "FirstUseStep", "DeletedRecord", "FriendBlock", "FriendCode", "FriendNudge", "FriendRequest", "Friendship"]

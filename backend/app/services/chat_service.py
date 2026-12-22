@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from sqlalchemy import select, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException, status
-from app.models.ai_chat_session import AiChatSession
+from app.models.ai_chat_session import AiChatSession, AiChatSessionBird
 from app.models.ai_chat_message import AiChatMessage
 from app.services import pet_service
 
@@ -48,10 +48,16 @@ async def get_user_sessions(
     user_id: UUID,
     limit: int = 50,
 ) -> list[AiChatSession]:
-    """사용자의 채팅 세션 목록을 최근순으로 반환한다."""
+    """사용자의 채팅 세션 목록을 최근순으로 반환한다.
+
+    출시된 앱은 대화 하나에 새가 한 마리라고 알고 pet_id로 고른다. 두 마리 대화는 새 없는 대화로
+    잘못 읽히므로 뺀다. 새 앱은 consultation_service.list_conversations를 쓴다.
+    """
+    two_birds = select(AiChatSessionBird).where(
+        AiChatSessionBird.session_id == AiChatSession.id, AiChatSessionBird.position == 1)
     result = await db.execute(
         select(AiChatSession)
-        .where(AiChatSession.user_id == user_id)
+        .where(AiChatSession.user_id == user_id, ~two_birds.exists())
         .order_by(AiChatSession.last_message_at.desc())
         .limit(limit)
     )

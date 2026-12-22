@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../theme/colors.dart';
+import '../../theme/radius.dart';
+import '../../theme/spacing.dart';
+import '../../theme/typography.dart';
+import '../../widgets/perch/perch.dart';
+
+/// 질문을 쓰는 줄. 대화 첫 화면과 대화 화면이 함께 쓴다.
+class AskBar extends StatelessWidget {
+  const AskBar({
+    super.key,
+    required this.controller,
+    required this.hint,
+    required this.onSend,
+    required this.onPhoto,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final VoidCallback onSend;
+
+  /// null이면 사진 버튼을 누를 수 없다.
+  final VoidCallback? onPhoto;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ColoredBox(
+      color: AppColors.surfaceCard,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: 6,
+        ),
+        child: Row(
+          spacing: AppSpacing.sm,
+          children: [
+            _RoundButton(
+              label: l10n.angbaksa_photo,
+              icon: PerchIconData.camera,
+              iconSize: 18,
+              diameter: 44,
+              onPressed: onPhoto,
+            ),
+            Expanded(
+              child: TextField(
+                controller: controller,
+                minLines: 1,
+                maxLines: 4,
+                textInputAction: TextInputAction.send,
+                onSubmitted: (_) => onSend(),
+                style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
+                decoration: InputDecoration(
+                  isDense: true,
+                  filled: true,
+                  fillColor: AppColors.surfaceSunken,
+                  hintText: hint,
+                  hintMaxLines: 1,
+                  hintStyle: PerchText.bodyS
+                      .copyWith(color: AppColors.textSecondary),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.md,
+                  ),
+                  border: _border,
+                  enabledBorder: _border,
+                  focusedBorder: _border,
+                ),
+              ),
+            ),
+            _RoundButton(
+              label: l10n.a11y_sendMessage,
+              icon: PerchIconData.send,
+              iconSize: 16,
+              diameter: 36,
+              onPressed: onSend,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static const _border = OutlineInputBorder(
+    borderRadius: AppRadius.radiusXxl,
+    borderSide: BorderSide.none,
+  );
+}
+
+/// 누르는 영역은 늘 44다.
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
+    required this.label,
+    required this.icon,
+    required this.iconSize,
+    required this.diameter,
+    required this.onPressed,
+  });
+
+  final String label;
+  final PerchIconData icon;
+  final double iconSize;
+  final double diameter;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: onPressed != null,
+      label: label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onPressed,
+        child: SizedBox.square(
+          dimension: 44,
+          child: Center(
+            child: Container(
+              width: diameter,
+              height: diameter,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.surfaceSunken,
+              ),
+              child: PerchIcon(
+                icon,
+                size: iconSize,
+                color: onPressed == null
+                    ? AppColors.textDisabled
+                    : AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

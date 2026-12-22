@@ -15,7 +15,8 @@ def _normalize_url(url: str) -> str:
 
 
 # ── Main database (users, pets, weights, etc.) ──
-engine = create_async_engine(_normalize_url(settings.database_url), echo=False)
+# DB 오류가 로그에 남을 때 저장하려던 값(질문, 메모 등)은 빼고 남긴다.
+engine = create_async_engine(_normalize_url(settings.database_url), echo=False, hide_parameters=True)
 async_session_factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 

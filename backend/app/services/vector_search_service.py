@@ -97,7 +97,7 @@ async def search_knowledge(
         logger.warning(f"Vector search timed out after {timeout_seconds}s (query_len={len(query)})")
         return []
     except Exception as e:
-        logger.warning(f"Vector search failed: {e}")
+        logger.warning("Vector search failed: %s", type(e).__name__)  # 오류 글에 질문이 섞일 수 있다
         return []
 
 

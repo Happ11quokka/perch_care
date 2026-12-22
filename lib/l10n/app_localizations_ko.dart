@@ -2952,6 +2952,93 @@ class AppLocalizationsKo extends AppLocalizations {
   String get angbaksa_inputHintNoBird => '무엇이든 물어보세요';
 
   @override
+  String angbaksa_talkingAbout(String names) {
+    return '$names에 대해 이야기 중';
+  }
+
+  @override
+  String get angbaksa_followUpHint => '추가 증상이나 질문을 입력해 주세요';
+
+  @override
+  String get angbaksa_visitSummary => '병원에 보여줄 요약';
+
+  @override
+  String get angbaksa_visitSummaryWhich => '어느 새의 요약을 볼까요?';
+
+  @override
+  String get angbaksa_birdDeleted => '지운 새예요';
+
+  @override
+  String angbaksa_recordsTitle(String name, int days) {
+    return '$name · 최근 $days일 기록';
+  }
+
+  @override
+  String get angbaksa_recordsNone => '답에 쓸 기록이 없었어요';
+
+  @override
+  String angbaksa_recordsWeight(String grams) {
+    return '체중 ${grams}g';
+  }
+
+  @override
+  String angbaksa_recordsMeals(int count) {
+    return '먹은 양 $count일';
+  }
+
+  @override
+  String angbaksa_recordsNotes(int count) {
+    return '기운·메모 $count일';
+  }
+
+  @override
+  String angbaksa_recordsPhotos(int count) {
+    return '사진 확인 $count번';
+  }
+
+  @override
+  String get angbaksa_recordsFew => '평소와 비교하려면 기록이 더 필요해요';
+
+  @override
+  String get angbaksa_recordsSame => '앞의 답과 같은 기록을 봤어요';
+
+  @override
+  String get angbaksa_fromRecords => '기록에서 보이는 것';
+
+  @override
+  String get angbaksa_care => '이렇게 돌봐 주세요';
+
+  @override
+  String get angbaksa_seeVet => '병원에 갈 때';
+
+  @override
+  String get angbaksa_more => '더보기';
+
+  @override
+  String get angbaksa_answerNote => '앵박사의 답은 기록과 일반적인 돌봄 정보예요. 진단이 아니에요';
+
+  @override
+  String get angbaksa_notAnswered => '답을 받지 못했어요. 이 질문은 횟수에 세지 않았어요';
+
+  @override
+  String get angbaksa_noResponse => '답을 아직 받지 못했어요. 잠시 뒤 대화를 다시 열어 확인해 주세요';
+
+  @override
+  String get angbaksa_loadFailed => '대화를 불러오지 못했어요';
+
+  @override
+  String get angbaksa_delete => '대화 지우기';
+
+  @override
+  String get angbaksa_deleteTitle => '이 대화를 지울까요?';
+
+  @override
+  String get angbaksa_deleteBody => '지운 대화는 되돌릴 수 없어요. 새의 기록은 그대로 남아요';
+
+  @override
+  String get angbaksa_deleteFailed => '대화를 지우지 못했어요. 다시 시도해 주세요';
+
+  @override
   String get angbaksa_switchFailed => '새를 바꾸지 못했어요. 다시 시도해 주세요';
 
   @override

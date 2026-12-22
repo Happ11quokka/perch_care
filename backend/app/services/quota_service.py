@@ -17,7 +17,7 @@ from datetime import date, datetime, timedelta, timezone
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import delete, func, select, text
+from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
@@ -74,9 +74,10 @@ async def next_reset_at(db: AsyncSession, user_id: UUID) -> datetime:
 
 
 async def _count(db: AsyncSession, log, user_id: UUID, month: date) -> int:
-    return await db.scalar(
-        select(func.count()).select_from(log).where(log.user_id == user_id, log.quota_month == month)
-    ) or 0
+    used = select(func.count()).select_from(log).where(log.user_id == user_id, log.quota_month == month)
+    if log is AiEncyclopediaLog:
+        used = used.where(~_abandoned_question())
+    return await db.scalar(used) or 0
 
 
 async def check_encyclopedia_quota(db: AsyncSession, user_id: UUID) -> dict:
@@ -120,10 +121,7 @@ async def check_and_reserve_encyclopedia(
           별도 세션에서 사용할 경우 호출자가 명시적으로 삭제해야 한다.
     """
     # 사용자별 advisory lock 획득 (트랜잭션 종료 시 자동 해제)
-    await db.execute(
-        text("SELECT pg_advisory_xact_lock(:ns, :key)"),
-        {"ns": _LOCK_NS_ENCYCLOPEDIA, "key": _user_lock_key(user_id)},
-    )
+    await lock_questions(db, user_id)
 
     # 세는 달과 적는 달이 같아야 자정을 지나는 요청도 한도를 넘지 않는다.
     month = await current_quota_month(db, user_id)
@@ -155,6 +153,63 @@ async def check_and_reserve_encyclopedia(
         "monthly_used": used + 1,
         "remaining": max(0, _get_encyclopedia_limit() - used - 1),
     }, reservation
+
+
+# ── 앵박사 대화: 답한 질문만 센다 ───────────────────────────────────────
+# 질문마다 자리를 하나 잡고, 답하면 세고, 답하지 못하면 돌려준다. 같은 질문을 다시 보내도 자리는 하나다.
+# 출시된 앱의 질문과 같은 월 한도를 쓴다.
+
+# 서버가 답하다 꺼지면 자리만 남는다. 이 시간이 지난 자리는 세지 않는다.
+_QUESTION_ABANDONED_AFTER = timedelta(minutes=5)
+
+
+def _abandoned_question():
+    log = AiEncyclopediaLog
+    return (log.question_id.is_not(None) & (log.response_length == 0)
+            & (log.created_at < _now() - _QUESTION_ABANDONED_AFTER))
+
+
+async def lock_questions(db: AsyncSession, user_id: UUID) -> None:
+    """이 사용자의 질문을 한 줄로 세운다. 트랜잭션이 끝나면 풀린다."""
+    await db.execute(
+        text("SELECT pg_advisory_xact_lock(:ns, :key)"),
+        {"ns": _LOCK_NS_ENCYCLOPEDIA, "key": _user_lock_key(user_id)},
+    )
+
+
+async def reserve_question(
+    db: AsyncSession, user_id: UUID, question_id: UUID, *, length: int, model: str,
+) -> bool:
+    """이 질문의 자리를 잡는다. 한도를 다 썼으면 False. [lock_questions] 뒤에 부르고 바로 commit한다."""
+    await db.execute(delete(AiEncyclopediaLog).where(
+        AiEncyclopediaLog.user_id == user_id, _abandoned_question()))
+    quota, log = await check_and_reserve_encyclopedia(db, user_id, None, length, model)
+    if log is not None:
+        log.question_id = question_id
+        log.created_at = _now()
+        await db.flush()
+    return quota["allowed"]
+
+
+async def questions_in_progress(db: AsyncSession, question_ids: list[UUID]) -> set[UUID]:
+    """자리를 잡고 아직 끝나지 않은 질문."""
+    return set(await db.scalars(select(AiEncyclopediaLog.question_id).where(
+        AiEncyclopediaLog.question_id.in_(question_ids), AiEncyclopediaLog.response_length == 0,
+        ~_abandoned_question())))
+
+
+async def release_question(db: AsyncSession, question_id: UUID) -> None:
+    """답하지 못했다. 이미 답한 질문의 횟수는 돌려주지 않는다."""
+    await db.execute(delete(AiEncyclopediaLog).where(
+        AiEncyclopediaLog.question_id == question_id, AiEncyclopediaLog.response_length == 0))
+
+
+async def complete_question(
+    db: AsyncSession, question_id: UUID, *, response_length: int, elapsed_ms: int, tokens: int | None,
+) -> None:
+    """답했다. 답을 저장하는 트랜잭션에서 부른다."""
+    await db.execute(update(AiEncyclopediaLog).where(AiEncyclopediaLog.question_id == question_id).values(
+        response_length=response_length, response_time_ms=elapsed_ms, tokens_used=tokens))
 
 
 async def check_vision_access(db: AsyncSession, user_id: UUID) -> dict:

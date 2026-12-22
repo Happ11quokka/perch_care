@@ -5464,6 +5464,156 @@ abstract class AppLocalizations {
   /// **'무엇이든 물어보세요'**
   String get angbaksa_inputHintNoBird;
 
+  /// No description provided for @angbaksa_talkingAbout.
+  ///
+  /// In ko, this message translates to:
+  /// **'{names}에 대해 이야기 중'**
+  String angbaksa_talkingAbout(String names);
+
+  /// No description provided for @angbaksa_followUpHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'추가 증상이나 질문을 입력해 주세요'**
+  String get angbaksa_followUpHint;
+
+  /// No description provided for @angbaksa_visitSummary.
+  ///
+  /// In ko, this message translates to:
+  /// **'병원에 보여줄 요약'**
+  String get angbaksa_visitSummary;
+
+  /// No description provided for @angbaksa_visitSummaryWhich.
+  ///
+  /// In ko, this message translates to:
+  /// **'어느 새의 요약을 볼까요?'**
+  String get angbaksa_visitSummaryWhich;
+
+  /// No description provided for @angbaksa_birdDeleted.
+  ///
+  /// In ko, this message translates to:
+  /// **'지운 새예요'**
+  String get angbaksa_birdDeleted;
+
+  /// No description provided for @angbaksa_recordsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} · 최근 {days}일 기록'**
+  String angbaksa_recordsTitle(String name, int days);
+
+  /// No description provided for @angbaksa_recordsNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'답에 쓸 기록이 없었어요'**
+  String get angbaksa_recordsNone;
+
+  /// No description provided for @angbaksa_recordsWeight.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중 {grams}g'**
+  String angbaksa_recordsWeight(String grams);
+
+  /// No description provided for @angbaksa_recordsMeals.
+  ///
+  /// In ko, this message translates to:
+  /// **'먹은 양 {count}일'**
+  String angbaksa_recordsMeals(int count);
+
+  /// No description provided for @angbaksa_recordsNotes.
+  ///
+  /// In ko, this message translates to:
+  /// **'기운·메모 {count}일'**
+  String angbaksa_recordsNotes(int count);
+
+  /// No description provided for @angbaksa_recordsPhotos.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 확인 {count}번'**
+  String angbaksa_recordsPhotos(int count);
+
+  /// No description provided for @angbaksa_recordsFew.
+  ///
+  /// In ko, this message translates to:
+  /// **'평소와 비교하려면 기록이 더 필요해요'**
+  String get angbaksa_recordsFew;
+
+  /// No description provided for @angbaksa_recordsSame.
+  ///
+  /// In ko, this message translates to:
+  /// **'앞의 답과 같은 기록을 봤어요'**
+  String get angbaksa_recordsSame;
+
+  /// No description provided for @angbaksa_fromRecords.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록에서 보이는 것'**
+  String get angbaksa_fromRecords;
+
+  /// No description provided for @angbaksa_care.
+  ///
+  /// In ko, this message translates to:
+  /// **'이렇게 돌봐 주세요'**
+  String get angbaksa_care;
+
+  /// No description provided for @angbaksa_seeVet.
+  ///
+  /// In ko, this message translates to:
+  /// **'병원에 갈 때'**
+  String get angbaksa_seeVet;
+
+  /// No description provided for @angbaksa_more.
+  ///
+  /// In ko, this message translates to:
+  /// **'더보기'**
+  String get angbaksa_more;
+
+  /// No description provided for @angbaksa_answerNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'앵박사의 답은 기록과 일반적인 돌봄 정보예요. 진단이 아니에요'**
+  String get angbaksa_answerNote;
+
+  /// No description provided for @angbaksa_notAnswered.
+  ///
+  /// In ko, this message translates to:
+  /// **'답을 받지 못했어요. 이 질문은 횟수에 세지 않았어요'**
+  String get angbaksa_notAnswered;
+
+  /// No description provided for @angbaksa_noResponse.
+  ///
+  /// In ko, this message translates to:
+  /// **'답을 아직 받지 못했어요. 잠시 뒤 대화를 다시 열어 확인해 주세요'**
+  String get angbaksa_noResponse;
+
+  /// No description provided for @angbaksa_loadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'대화를 불러오지 못했어요'**
+  String get angbaksa_loadFailed;
+
+  /// No description provided for @angbaksa_delete.
+  ///
+  /// In ko, this message translates to:
+  /// **'대화 지우기'**
+  String get angbaksa_delete;
+
+  /// No description provided for @angbaksa_deleteTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 대화를 지울까요?'**
+  String get angbaksa_deleteTitle;
+
+  /// No description provided for @angbaksa_deleteBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'지운 대화는 되돌릴 수 없어요. 새의 기록은 그대로 남아요'**
+  String get angbaksa_deleteBody;
+
+  /// No description provided for @angbaksa_deleteFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'대화를 지우지 못했어요. 다시 시도해 주세요'**
+  String get angbaksa_deleteFailed;
+
   /// No description provided for @angbaksa_switchFailed.
   ///
   /// In ko, this message translates to:

@@ -3080,6 +3080,98 @@ class AppLocalizationsEn extends AppLocalizations {
   String get angbaksa_inputHintNoBird => 'Ask anything';
 
   @override
+  String angbaksa_talkingAbout(String names) {
+    return 'Talking about $names';
+  }
+
+  @override
+  String get angbaksa_followUpHint => 'Add a symptom or ask a question';
+
+  @override
+  String get angbaksa_visitSummary => 'Summary for the vet';
+
+  @override
+  String get angbaksa_visitSummaryWhich => 'Which bird\'s summary?';
+
+  @override
+  String get angbaksa_birdDeleted => 'Deleted bird';
+
+  @override
+  String angbaksa_recordsTitle(String name, int days) {
+    return '$name · last $days days';
+  }
+
+  @override
+  String get angbaksa_recordsNone => 'No records to use';
+
+  @override
+  String angbaksa_recordsWeight(String grams) {
+    return 'Weight ${grams}g';
+  }
+
+  @override
+  String angbaksa_recordsMeals(int count) {
+    return 'Food ${count}d';
+  }
+
+  @override
+  String angbaksa_recordsNotes(int count) {
+    return 'Energy and memos ${count}d';
+  }
+
+  @override
+  String angbaksa_recordsPhotos(int count) {
+    return 'Photo checks $count';
+  }
+
+  @override
+  String get angbaksa_recordsFew => 'More records are needed to compare';
+
+  @override
+  String get angbaksa_recordsSame => 'Used the same records as before';
+
+  @override
+  String get angbaksa_fromRecords => 'What the records show';
+
+  @override
+  String get angbaksa_care => 'Care tips';
+
+  @override
+  String get angbaksa_seeVet => 'When to see a vet';
+
+  @override
+  String get angbaksa_more => 'Show more';
+
+  @override
+  String get angbaksa_answerNote =>
+      'Answers use your records and general care information. They are not a diagnosis';
+
+  @override
+  String get angbaksa_notAnswered =>
+      'No answer this time. This question was not counted';
+
+  @override
+  String get angbaksa_noResponse =>
+      'The answer has not arrived. Open this chat again in a moment';
+
+  @override
+  String get angbaksa_loadFailed => 'Could not load the chat';
+
+  @override
+  String get angbaksa_delete => 'Delete chat';
+
+  @override
+  String get angbaksa_deleteTitle => 'Delete this chat?';
+
+  @override
+  String get angbaksa_deleteBody =>
+      'This cannot be undone. Your bird\'s records stay';
+
+  @override
+  String get angbaksa_deleteFailed =>
+      'Could not delete the chat. Please try again';
+
+  @override
   String get angbaksa_switchFailed =>
       'Couldn\'t switch birds. Please try again';
 

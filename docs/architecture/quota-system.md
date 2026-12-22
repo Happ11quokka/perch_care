@@ -106,6 +106,14 @@ stateDiagram-v2
 - **Single source of truth** — 별도 quota 테이블 없이 사용량 로그를 카운터로 활용 → 분석 데이터와 항상 일치
 - **전원 동일 한도** — 프리미엄 tier 제거(2026-07) 후 모든 사용자에게 free 한도 적용(백과사전 30/비전 10). 앱은 앵박사 첫 화면에 남은 질문 수를 보여 주고, 다 쓰면 다시 쓸 수 있는 날을 알린다. 판단은 늘 서버가 한다
 
+## 앵박사 대화 (질문 단위)
+
+`POST /consultations/questions`는 위와 같은 월 한도, 같은 잠금을 쓰고 질문 ID로 센다(`ai_encyclopedia_logs.question_id`).
+
+- 예약하고 바로 COMMIT한 뒤 AI를 부른다. 답을 저장하는 트랜잭션에서 예약을 확정하고, 답하지 못하면 지운다.
+- 새 두 마리를 함께 물어도 질문 한 번이다. 같은 질문 ID를 다시 보내도 한 번이다.
+- 서버가 답하다 꺼져 남은 예약은 5분이 지나면 세지 않는다.
+
 ## 성분표 읽기 (하루 한도)
 
 사료 성분표 읽기는 사진 확인의 월 한도와 따로 `food_label_readings`로 센다.
@@ -119,6 +127,7 @@ stateDiagram-v2
 
 - `backend/app/services/food_label_service.py` — 성분표 읽기와 하루 한도
 - `backend/app/services/quota_service.py` — `check_and_reserve_encyclopedia()` / `check_and_reserve_vision()`
+- `backend/app/services/consultation_service.py` — 앵박사 대화
 - `backend/app/routers/ai.py` — `/ai/encyclopedia[/stream]`, `/ai/vision/analyze`
 - `backend/app/models/ai_encyclopedia_log.py`, `ai_vision_log.py` — 카운터 + 분석 source
 
