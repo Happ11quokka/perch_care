@@ -47,7 +47,7 @@ class NotificationKind(str, Enum):
 async def notify(
     db: AsyncSession,
     user_ids: Collection[UUID],
-    kind: NotificationKind,
+    kind: NotificationKind | None,
     texts: Mapping[str, Mapping[str, str]],
     *,
     type: str,
@@ -58,6 +58,7 @@ async def notify(
 ) -> set[UUID]:
     """이 종류를 켜 둔 사용자에게 알림을 저장하고, 저장된 사용자를 돌려준다. commit은 부른 쪽이 한다.
 
+    kind:  알림 설정의 종류. None이면 알림 설정에 없는 종류라 부른 쪽이 켜고 끔을 확인한다.
     texts: {"ko": {"title", "body"}, "en": ..., "zh": ...}
     type:  앱 안 알림의 종류(30자). 푸시의 data["type"]도 따로 주지 않으면 이 값이다.
     data:  누르면 열 화면에 필요한 값. 푸시와 앱 안 알림에 똑같이 담긴다.
@@ -67,18 +68,20 @@ async def notify(
     """
     try:
         async with db.begin_nested():
-            setting = getattr(NotificationSettings, kind.value)
+            wanted = [] if kind is None else [
+                func.coalesce(getattr(NotificationSettings, kind.value), DEFAULTS[kind.value])
+            ]
             recipients = (await db.execute(
                 select(User.id, language_of_user())
                 .outerjoin(NotificationSettings, NotificationSettings.user_id == User.id)
-                .where(User.id.in_(user_ids), func.coalesce(setting, DEFAULTS[kind.value]))
+                .where(User.id.in_(user_ids), *wanted)
             )).all()
             if not recipients:
                 return set()
 
             opens = {"type": type, **({"actor_id": str(actor_id)} if actor_id else {}), **(data or {})}
             push = {
-                "once_key": f"{kind.value}:{once}" if once else None,
+                "once_key": f"{kind.value if kind else type}:{once}" if once else None,
                 "texts": {language: dict(text) for language, text in texts.items()},
             }
             # 푸시를 누르면 앱이 같은 앱 안 알림을 읽음으로 바꿀 수 있게 id를 함께 보낸다.
@@ -100,7 +103,7 @@ async def notify(
                 await db.execute(insert(Notification), inbox)
             return saved
     except Exception:
-        logger.exception("Failed to save %s notification", kind.value)
+        logger.exception("Failed to save %s notification", type)
         return set()
 
 

@@ -3,6 +3,7 @@
 출시된 앱과 건강 점수는 weight_records만 본다. 측정을 바꾸는 함수는 모두
 `lock_weights` → 측정 변경 → `refresh_daily` 순서를 지킨다.
 """
+from collections.abc import Collection
 from uuid import UUID
 from datetime import date, datetime, time, timezone
 from sqlalchemy import select, delete, func, extract, text, update
@@ -126,6 +127,41 @@ async def add_measurement(db: AsyncSession, pet: Pet, data: WeightMeasurementCre
     if measurement is None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Measurement id already in use")
     return measurement
+
+
+async def exclude_measurements(db: AsyncSession, pet_id: UUID, measurement_ids: Collection[UUID]) -> None:
+    """측정을 목록과 대표값에서 뺀다. 지우지 않아서 쉼터가 같은 측정을 다시 보내도 되살아나지 않는다.
+
+    쉼터 측정을 빼는 길은 모두 이 함수를 지난다.
+    """
+    await lock_weights(db, pet_id)
+    days = await db.scalars(
+        update(WeightMeasurement)
+        .where(WeightMeasurement.id.in_(measurement_ids), WeightMeasurement.pet_id == pet_id,
+               WeightMeasurement.excluded_at.is_(None))
+        .values(excluded_at=datetime.now(timezone.utc))
+        .returning(WeightMeasurement.recorded_date)
+    )
+    for day in set(days):
+        await refresh_daily(db, pet_id, day)
+
+
+async def move_measurements(
+    db: AsyncSession, from_pet_id: UUID, to_pet_id: UUID, measurement_ids: Collection[UUID]
+) -> None:
+    """빼지 않은 측정을 다른 새로 옮기고 두 새의 대표값을 다시 고른다. 소유 확인은 부르는 쪽이 한다."""
+    for pet_id in sorted((from_pet_id, to_pet_id)):  # 늘 같은 순서로 잠가 서로 기다리지 않는다
+        await lock_weights(db, pet_id)
+    days = set(await db.scalars(
+        update(WeightMeasurement)
+        .where(WeightMeasurement.id.in_(measurement_ids), WeightMeasurement.pet_id == from_pet_id,
+               WeightMeasurement.excluded_at.is_(None))
+        .values(pet_id=to_pet_id)
+        .returning(WeightMeasurement.recorded_date)
+    ))
+    for day in days:
+        await refresh_daily(db, from_pet_id, day)
+        await refresh_daily(db, to_pet_id, day)
 
 
 async def list_measurements(

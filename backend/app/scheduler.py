@@ -33,6 +33,16 @@ async def record_reminder_job():
         logger.exception("Record reminder job failed")
 
 
+async def shelter_alert_job():
+    """1분마다 실행: 어느 새인지 물어볼 측정이나 배터리 부족이 있는 쉼터의 알림을 저장한다."""
+    from app.services.shelter_alert_service import queue_due_alerts
+
+    try:
+        await queue_due_alerts()
+    except Exception:
+        logger.exception("Shelter alert job failed")
+
+
 async def push_delivery_job():
     """5초마다 실행: 저장된 푸시를 보낸다."""
     from app.services.notify_service import deliver_pending
@@ -70,6 +80,13 @@ def start_scheduler():
         misfire_grace_time=30,
     )
     scheduler.add_job(
+        shelter_alert_job,
+        trigger=CronTrigger(second=30),
+        id="shelter_alert",
+        replace_existing=True,
+        misfire_grace_time=30,
+    )
+    scheduler.add_job(
         push_delivery_job,
         trigger=IntervalTrigger(seconds=5),
         id="push_delivery",
@@ -84,7 +101,7 @@ def start_scheduler():
         replace_existing=True,
     )
     scheduler.start()
-    logger.info("Scheduler started: image cleanup, record reminders, push delivery")
+    logger.info("Scheduler started: image cleanup, record reminders, shelter alerts, push delivery")
     if not push_service.is_configured():
         logger.warning("FIREBASE_CREDENTIALS_JSON not set — this process saves notifications but sends no push")
 

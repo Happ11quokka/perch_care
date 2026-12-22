@@ -9,6 +9,7 @@ import pytest
 from app.services import shelter_service
 
 SEOUL = timezone(timedelta(hours=9))
+BEFORE = "쉼터를 쓰기 전에 잰 값"
 
 
 class Device:
@@ -39,6 +40,13 @@ def claim(user, device, **changes):
     return r
 
 
+def weigh(user, pet, weight, *, days_ago=10):
+    """손으로 잰 체중. 쉼터가 어느 새인지 추정할 때 견줄 값이 된다."""
+    day = (datetime.now(SEOUL) - timedelta(days=days_ago)).date().isoformat()
+    r = user.post(f"/pets/{pet['id']}/weights/", json={"recorded_date": day, "weight": weight, "memo": BEFORE})
+    assert r.status_code == 201, r.text
+
+
 @pytest.fixture
 def switch(operator):
     def set_state(state: str):
@@ -63,7 +71,8 @@ def new_device(client, switch, operator):
 
 @pytest.fixture
 def device(user, pet, new_device):
-    """user가 등록했고 pet이 혼자 쓰는 쉼터."""
+    """user가 등록했고 pet이 혼자 쓰는 쉼터. pet은 열흘 전에 38.6g이었다."""
+    weigh(user, pet, 38.6)
     device = new_device(user)
     r = claim(user, device)
     assert r.status_code == 200, r.text
@@ -79,11 +88,12 @@ def owned_for(sql, device):
 
 
 def measurements(user, pet):
-    return user.get(f"/pets/{pet['id']}/weight-measurements/").json()
+    return [m for m in user.get(f"/pets/{pet['id']}/weight-measurements/").json() if m["memo"] != BEFORE]
 
 
 def daily(user, pet):
-    return {r["recorded_date"]: r["weight"] for r in user.get(f"/pets/{pet['id']}/weights/").json()}
+    return {r["recorded_date"]: r["weight"] for r in user.get(f"/pets/{pet['id']}/weights/").json()
+            if r["memo"] != BEFORE}
 
 
 # ── 스위치 ────────────────────────────────────────────────────────────
@@ -94,8 +104,9 @@ def test_everything_is_hidden_while_the_switch_is_off(user, pet, device, switch)
     assert [r.status_code for r in (
         user.get("/shelters/"), user.post("/shelters/claim-challenge"), user.post("/shelters/claim", json={}),
         user.post("/shelters/virtual-device"), user.put(f"{shelter}/birds", json={}), user.delete(shelter),
-        device.send(device.reading(38.6)),
-    )] == [404] * 7
+        user.get("/shelters/questions"), user.put("/shelters/readings/bird", json={}),
+        user.put(f"{shelter}/alerts", json={}), device.send(device.reading(38.6)),
+    )] == [404] * 10
     assert measurements(user, pet) == []
 
     switch("on")  # 꺼져 있는 동안 못 보낸 측정은 켜지면 들어온다
@@ -260,6 +271,7 @@ def test_bad_readings_do_not_block_the_rest(user, pet, device):
 def test_devices_cannot_collide_on_reading_ids(user, new_user, new_pet, pet, device, new_device):
     other = new_user()
     bird, second = new_pet(other), new_device(other)
+    weigh(other, bird, 68.0)
     shelter = claim(other, second).json()["shelter"]
     other.put(f"/shelters/{shelter['id']}/birds", json={"pet_ids": [bird["id"]]})
     assert device.send(device.reading(38.6, id="1")).json() == {"results": ["saved"]}
@@ -269,6 +281,7 @@ def test_devices_cannot_collide_on_reading_ids(user, new_user, new_pet, pet, dev
 
 def test_readings_wait_apart_when_the_bird_is_unknown(user, new_pet, pet, device, sql):
     second = new_pet(user)
+    weigh(user, second, 68.0)
     user.put(f"/shelters/{device.id}/birds", json={"pet_ids": [pet["id"], second["id"]]})
     reading = device.reading(52.4)
     assert device.send(reading).json() == {"results": ["waiting"]}
@@ -296,6 +309,7 @@ def test_released_device_is_cut_off_and_can_move_to_a_new_owner(user, new_user, 
 
     buyer = new_user()
     bird = new_pet(buyer)
+    weigh(buyer, bird, 68.0)
     assert claim(buyer, device).status_code == 200
     assert buyer.get("/shelters/").json()[0]["pet_ids"] == []
     buyer.put(f"/shelters/{device.id}/birds", json={"pet_ids": [bird["id"]]})
