@@ -28,6 +28,7 @@ import '../../view_models/pet/pet_list_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/perch/perch.dart';
 import '../food/nutrient_text.dart';
+import '../hospital/emergency_sheet.dart';
 import '../pet/registration/birth_answers.dart';
 import '../profile/bird_age_text.dart';
 import '../records/body_shape_panel.dart';
@@ -460,16 +461,26 @@ class _PhotoRow extends ConsumerWidget {
       title: l10n.birdProfile_photo,
       subtitle: photoCheckSummary(l10n, latest, ref.watch(todayProvider)),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PhotoCheckDetails(
             record: latest,
-            // 자리: 이 사진 결과를 대화에 붙인다(#26).
-            onAsk: () => openChat(context, birdIds: [petId]),
+            onAsk: () => openChatWithPhoto(
+              context,
+              birdId: petId,
+              record: latest,
+            ),
           ),
-          InlineAction(
-            label: l10n.birdProfile_photoAll,
-            onTap: () => openBirdPhotos(context, petId, checkId: latest.id),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: AppSpacing.lg,
+            children: [
+              InlineAction(
+                label: l10n.birdProfile_photoAll,
+                onTap: () => openBirdPhotos(context, petId, checkId: latest.id),
+              ),
+              const EmergencyButton(),
+            ],
           ),
         ],
       ),

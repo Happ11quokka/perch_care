@@ -157,6 +157,41 @@ void main() {
     expect(now().limit!.resetsAt.isAtSameMomentAs(DateTime.utc(2027)), isTrue);
   });
 
+  test('사진 결과와 날짜는 답을 받지 못한 질문에도 남는다', () async {
+    server.answer = (_, _) => throw const QuestionNotAnswered();
+    await open(['a'], startNew: true);
+    container.read(conversationViewModelProvider(target).notifier).ask(
+          '봐 주세요',
+          photo: const AttachedPhoto(checkId: 'p', target: 'droppings'),
+          aboutDate: DateTime(2026, 12, 9),
+        );
+    await pumpEventQueue();
+    expect((server.asked.single.photo, server.asked.single.day),
+        ('p', DateTime(2026, 12, 9)));
+    final question = now().messages.single;
+    expect(question.question, QuestionState.unanswered);
+    expect((question.photo?.checkId, question.aboutDate),
+        ('p', DateTime(2026, 12, 9)));
+  });
+
+  test('붙인 사진 결과가 없어졌으면 묻지 않은 것이고, 질문을 돌려준다', () async {
+    server.answer = (_, _) async => photoUnavailableJson;
+    await open(['a'], startNew: true);
+    container.read(conversationViewModelProvider(target).notifier).ask(
+          '봐 주세요',
+          photo: const AttachedPhoto(checkId: 'p'),
+        );
+    await pumpEventQueue();
+    expect(now().messages, isEmpty);
+    expect(now().waiting, isFalse);
+    expect(now().returned?.text, '봐 주세요');
+
+    answerAll();
+    await ask('봐 주세요');
+    expect(now().returned, isNull);
+    expect(now().messages, hasLength(2));
+  });
+
   // 요청이 끊긴 뒤의 일은 시간을 돌려 확인하려고 testWidgets를 쓴다.
 
   Future<ConversationState> cutOff(WidgetTester time) async {

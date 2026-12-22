@@ -1,8 +1,9 @@
 from uuid import UUID
 from datetime import datetime
-from sqlalchemy import select, delete
+from sqlalchemy import null, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException, status
+from app.models.ai_chat_message import AiChatMessage
 from app.models.ai_health_check import AiHealthCheck
 from app.schemas.health_check import HealthCheckCreate
 from app.services import image_cleanup_service
@@ -75,9 +76,10 @@ async def create_check(db: AsyncSession, pet_id: UUID, data: HealthCheckCreate) 
 
 
 async def delete_check(db: AsyncSession, pet_id: UUID, check_id: UUID, owner_id: UUID) -> None:
-    """결과와 사진 파일을 지운다."""
+    """결과와 사진 파일을 지운다. 앵박사 질문에 붙인 것도 함께 지운다."""
     check = await get_check_by_id(db, pet_id, check_id)
     await db.delete(check)
+    await db.execute(update(AiChatMessage).where(AiChatMessage.photo_check_id == check_id).values(metadata_=null()))
     await db.commit()
     if check.image_url:
         await image_cleanup_service.delete_photos(owner_id, [check.image_url])

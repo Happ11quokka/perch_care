@@ -107,8 +107,9 @@ class _AngbaksaHomeScreenState extends ConsumerState<AngbaksaHomeScreen> {
     if (birdId == null || !mounted) return;
     final result = await openPhotoCheck(context, petId: birdId);
     if (result == null || !result.askAngbaksa || !mounted) return;
-    // 자리: 사진 결과를 대화에 붙인다(#26).
-    unawaited(openChat(context, birdIds: [birdId]));
+    unawaited(
+      openChatWithPhoto(context, birdId: birdId, record: result.record),
+    );
   }
 
   void _onGreetingAction(Greeting greeting, GreetingAction action) {

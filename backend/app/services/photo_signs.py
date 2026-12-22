@@ -134,3 +134,28 @@ def describe(target: str, codes: list[str], language: str) -> dict:
         "overall_status": level,
         "recommendations": [_NEXT_STEP[level][language]],
     }
+
+
+def codes_of(result: dict) -> tuple[str, list[str]] | None:
+    """저장된 결과에서 AI가 고른 (부위, 코드). 여기 있는 문장으로 말할 수 없으면 None.
+
+    저장된 글은 읽지 않는다. AI가 썼거나 다른 언어일 수 있다.
+    """
+    target = result.get("target")
+    if target not in TARGETS:
+        return None
+    if result.get("wording") == "observed":
+        codes = [finding.get("code") for finding in result.get("findings") or [] if isinstance(finding, dict)]
+        codes = [code for code in codes if code]
+    else:
+        # 단정적인 의료 문구가 켜져 있을 때의 결과. 코드가 없으면 예전 AI의 결과다.
+        codes = result.get("signs")
+        if not isinstance(codes, list):
+            return None
+    if any(not isinstance(code, str) or code not in SIGNS[target] for code in codes):
+        return None  # 목록에서 빠진 점을 "눈에 띄는 점 없음"이라고 말하지 않는다
+    return target, codes
+
+
+def observations(target: str, codes: list[str], language: str) -> list[str]:
+    return [finding["observation"] for finding in describe(target, codes, language)["findings"]]

@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../models/app_feature.dart';
 import '../../models/consultation.dart';
 import '../../models/pet.dart';
 import '../../providers/today_provider.dart';
@@ -21,13 +22,17 @@ import '../../view_models/angbaksa/ai_quota_view_model.dart';
 import '../../view_models/angbaksa/bird_today_view_model.dart';
 import '../../view_models/angbaksa/consult_birds_view_model.dart';
 import '../../view_models/angbaksa/conversation_view_model.dart';
+import '../../view_models/feature_switch/feature_switch_view_model.dart';
 import '../../widgets/perch/perch.dart';
 import '../hospital/emergency_sheet.dart';
 import '../profile/bird_age_text.dart';
+import '../records/accuracy_gauge.dart';
 import 'answer_bubble.dart';
 import 'ask_bar.dart';
+import 'judgment_card.dart';
 import 'late_answer.dart';
 import 'pick_bird.dart';
+import 'question_attachments.dart';
 import 'question_limit_card.dart';
 import 'records_card.dart';
 
@@ -40,6 +45,8 @@ class ConversationScreen extends ConsumerStatefulWidget {
     this.conversationId,
     this.birdIds = const [],
     this.question,
+    this.photo,
+    this.day,
   });
 
   /// 있으면 이 대화를 연다(알림).
@@ -48,6 +55,10 @@ class ConversationScreen extends ConsumerStatefulWidget {
 
   /// 있으면 새 대화를 열자마자 묻는다.
   final String? question;
+
+  /// 있으면 새 대화의 첫 질문에 붙여 둔다. 보내는 것은 보호자가 한다.
+  final AttachedPhoto? photo;
+  final DateTime? day;
 
   @override
   ConsumerState<ConversationScreen> createState() => _ConversationScreenState();
@@ -59,11 +70,17 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   late final AppLifecycleListener _lifecycle;
   bool _visible = false;
 
+  /// 다음 질문에 붙일 것.
+  late AttachedPhoto? _photo = widget.photo;
+  late DateTime? _day = widget.day;
+
   late final _provider = conversationViewModelProvider(
     ConversationTarget(
       id: widget.conversationId,
       birdIds: widget.birdIds,
-      startNew: widget.question != null,
+      startNew: widget.question != null ||
+          widget.photo != null ||
+          widget.day != null,
     ),
   );
 
@@ -103,9 +120,25 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   }
 
   bool _ask(String question) {
-    final asked = ref.read(_provider.notifier).ask(question);
-    if (asked) unawaited(AnalyticsService.instance.logAiChatSent());
+    final asked = ref
+        .read(_provider.notifier)
+        .ask(question, photo: _photo, aboutDate: _day);
+    if (asked) {
+      unawaited(AnalyticsService.instance.logAiChatSent());
+      setState(() => _photo = _day = null);
+    }
     return asked;
+  }
+
+  /// 붙인 사진 결과가 없어져 보내지 못했다. 쓴 글을 돌려준다.
+  void _giveBack(ConsultationMessage question) {
+    if (_input.text.trim().isEmpty) _input.text = question.text;
+    setState(() => _day ??= question.aboutDate);
+    PerchToast.show(
+      context,
+      AppLocalizations.of(context).angbaksa_photoGone,
+      duration: AppDurations.snackBarDisplay,
+    );
   }
 
   /// 답이 켜져 있는 이 화면에 보일 때만 서버에 알린다. 아니면 도착 알림이 간다.
@@ -147,8 +180,18 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       title: AppLocalizations.of(context).angbaksa_photoWhich,
     );
     if (id == null || !mounted) return;
-    // 자리: 결과(`askAngbaksa`)를 이 대화에 붙인다(#26).
-    await openPhotoCheck(context, petId: id);
+    final record = (await openPhotoCheck(context, petId: id))?.record;
+    if (record == null || !mounted) return;
+    final photo = AttachedPhoto.of(record, birdId: id);
+    if (photo == null) {
+      PerchToast.show(
+        context,
+        AppLocalizations.of(context).angbaksa_photoCannotAttach,
+        duration: AppDurations.snackBarDisplay,
+      );
+    } else {
+      setState(() => _photo = photo);
+    }
   }
 
   Future<void> _delete() async {
@@ -186,7 +229,10 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       }
       _toLatest();
       _markSeen();
-      if ((before?.waiting ?? false) &&
+      final returned = after?.returned;
+      if (returned != null) {
+        if (returned != before?.returned) _giveBack(returned);
+      } else if ((before?.waiting ?? false) &&
           after?.messages.lastOrNull?.isQuestion == false) {
         unawaited(
           SemanticsService.sendAnnouncement(
@@ -278,7 +324,13 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                         onPressed: () => _openVisitSummary(myBirds),
                       ),
                     if (state != null)
-                      ..._messages(l10n, state, birds.length > 1)
+                      ..._messages(
+                        l10n,
+                        state,
+                        myBirds,
+                        twoBirds: birds.length > 1,
+                        canAsk: limit == null,
+                      )
                     else if (conversation.hasError)
                       _LoadFailed(
                         onRetry: conversation.error is ConversationNotFound
@@ -296,6 +348,19 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                 ),
               ),
             ),
+            if (limit == null && (_photo != null || _day != null))
+              PendingAttachments(
+                photo: _photo,
+                photoBird: birds.length < 2
+                    ? null
+                    : myBirds
+                        .where((bird) => bird.id == _photo?.birdId)
+                        .firstOrNull
+                        ?.name,
+                day: _day,
+                onRemovePhoto: () => setState(() => _photo = null),
+                onRemoveDay: () => setState(() => _day = null),
+              ),
             if (limit == null && state != null)
               AskBar(
                 controller: _input,
@@ -319,13 +384,25 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   List<Widget> _messages(
     AppLocalizations l10n,
     ConversationState state,
-    bool twoBirds,
-  ) {
+    List<({String id, String name})> myBirds, {
+    required bool twoBirds,
+    required bool canAsk,
+  }) {
+    final judging =
+        ref.watch(featureEnabledProvider(AppFeature.judgmentCard));
     final widgets = <Widget>[];
+    AttachedPhoto? photo;
     var shown = '';
     final messages = state.messages;
     for (final (i, message) in messages.indexed) {
       if (message.isQuestion) {
+        photo = message.photo;
+        if (photo != null) {
+          widgets.add(PhotoBubble(photo: photo, twoBirds: twoBirds));
+        }
+        if (message.aboutDate case final day?) {
+          widgets.add(_Note(l10n.angbaksa_aboutDay(attachedDay(l10n, day))));
+        }
         widgets.add(_QuestionBubble(text: message.text));
         final last = i == messages.length - 1;
         if (last && state.wait == AnswerWait.started) {
@@ -350,6 +427,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         }
         continue;
       }
+      var newRecords = false;
       if (message.records.isNotEmpty) {
         final fingerprint =
             message.records.map((bird) => bird.fingerprint).join();
@@ -358,7 +436,20 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               ? _Note(l10n.angbaksa_recordsSame)
               : _AttachedRecords(records: message.records),
         );
+        newRecords = fingerprint != shown;
         shown = fingerprint;
+      }
+      if (message.judgment case final judgment? when judging) {
+        widgets.add(
+          JudgmentCard(
+            judgment: judgment,
+            answer: message,
+            photo: photo,
+            twoBirds: twoBirds,
+            onVisitSummary:
+                myBirds.isEmpty ? null : () => _openVisitSummary(myBirds),
+          ),
+        );
       }
       widgets.add(
         AnswerBubble(
@@ -367,6 +458,25 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           twoBirds: twoBirds,
         ),
       );
+      // 한 마리의 기록을 살펴본 답에만 있다 (A3).
+      if (message.records case [final bird]
+          when newRecords &&
+              bird.accuracy != null &&
+              (message.answer?.fromRecords.isNotEmpty ?? false)) {
+        widgets.add(AccuracyGauge.of(bird.accuracy));
+      }
+      if (message.suggestPhoto &&
+          i == messages.length - 1 &&
+          canAsk &&
+          _photo == null &&
+          myBirds.isNotEmpty) {
+        widgets.add(
+          PerchButton.secondary(
+            label: l10n.angbaksa_photo,
+            onPressed: () => _checkPhoto(myBirds),
+          ),
+        );
+      }
     }
     if (messages.any((message) => !message.isQuestion)) {
       widgets.add(_Note(l10n.angbaksa_answerNote));

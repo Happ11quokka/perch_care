@@ -238,7 +238,13 @@ void main() {
           path: '/chat',
           name: chatRouteName,
           builder: (_, state) => Scaffold(
-            body: Text('대화 ${state.uri.queryParametersAll['bird']}'),
+            body: Text(
+              '대화 ${state.uri.queryParametersAll['bird']}'
+              '${switch ((state.extra! as ChatStart).photo) {
+                final photo? => ' 사진 ${photo.checkId}',
+                _ => '',
+              }}',
+            ),
           ),
         ),
       ],
@@ -363,8 +369,12 @@ void main() {
       expect(find.textContaining('· 배설물 · 살펴볼 점 있음'), findsOneWidget);
       expect(find.textContaining('묽어 보여요'), findsNothing);
 
+      expect(find.text('위급해요'), findsNothing);
       await tap(tester, '사진 확인');
       expect(find.textContaining('배설물이 묽어 보여요'), findsOneWidget);
+      await tap(tester, '위급해요');
+      expect(find.text('위급한 증상인가요?'), findsOneWidget);
+      await tap(tester, '닫기');
       expect(find.text('사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.'), findsOneWidget);
 
       await tap(tester, '지난 사진 결과 모두 보기');
@@ -377,6 +387,22 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('보관 기간이 지나 결과만 남았어요'), findsOneWidget);
       expect(find.textContaining('배설물이 묽어 보여요'), findsNWidgets(2));
+    });
+
+    testWidgets('이 새의 결과를 붙여 앵박사에게 묻는다. 예전 AI의 결과는 붙이지 않는다', (tester) async {
+      photos = [_check('new', 1), _check('old', 60, old: true)];
+      await open(tester);
+      await tap(tester, '사진 확인');
+      await tap(tester, '앵박사에게 묻기');
+      expect(find.text('대화 [b] 사진 new'), findsOneWidget);
+      expect(active(), '토리');
+
+      await tester.pumpWidget(const SizedBox());
+      await open(tester, '/photos?open=old');
+      await tap(tester, '앵박사에게 묻기');
+      expect(find.text('대화 [b]'), findsOneWidget);
+      expect(find.textContaining('붙일 수 없어요'), findsOneWidget);
+      await letToastGo(tester);
     });
 
     testWidgets('예전 AI의 결과는 날짜와 부위만 보인다', (tester) async {

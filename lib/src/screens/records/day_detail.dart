@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -11,8 +10,8 @@ import '../../models/health_state.dart';
 import '../../models/meal.dart';
 import '../../models/photo_check.dart';
 import '../../models/weight_record.dart';
-import '../../router/app_tab.dart';
 import '../../router/bird_navigation.dart';
+import '../../router/chat_navigation.dart';
 import '../../router/photo_check_navigation.dart';
 import '../../services/storage/health_check_storage_service.dart';
 import '../../theme/colors.dart';
@@ -162,7 +161,9 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
 
   AppLocalizations get _l10n => AppLocalizations.of(context);
 
-  void _askAngbaksa() => context.go(AppTab.angbaksa.path);
+  void _askAngbaksa() => unawaited(
+        openChat(context, birdIds: [_actions.pet.id], day: _detail.day),
+      );
 
   Widget _weightCard() {
     final l10n = _l10n;
@@ -394,7 +395,12 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
 
   Future<void> _addPhoto() async {
     final done = await openPhotoCheck(context, petId: _actions.pet.id);
-    if (mounted && (done?.askAngbaksa ?? false)) _askAngbaksa();
+    if (done == null || !done.askAngbaksa || !mounted) return;
+    await openChatWithPhoto(
+      context,
+      birdId: _actions.pet.id,
+      record: done.record,
+    );
   }
 
   Future<void> _writeNote() async {
@@ -965,7 +971,7 @@ class _PhotoRow extends StatelessWidget {
   }
 }
 
-/// 앵박사 탭으로 간다. 그날의 기록을 가지고 대화를 여는 것은 #23, #26이 잇는다.
+/// 그날에 대해 묻는 대화를 연다. 질문은 보호자가 쓴다.
 class _AskAngbaksa extends StatelessWidget {
   const _AskAngbaksa({required this.onTap});
 

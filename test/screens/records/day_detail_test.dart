@@ -28,6 +28,7 @@ import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/router/app_shell.dart';
 import 'package:perch_care/src/router/app_tab.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
+import 'package:perch_care/src/router/routes/chat_routes.dart';
 import 'package:perch_care/src/screens/records/day_detail.dart';
 import 'package:perch_care/src/screens/records/month_calendar.dart';
 import 'package:perch_care/src/screens/records/records_home_screen.dart';
@@ -329,6 +330,17 @@ void main() {
               ]),
           ],
         ),
+        GoRoute(
+          path: '/chat',
+          name: chatRouteName,
+          builder: (_, state) {
+            final start = state.extra! as ChatStart;
+            return Text(
+              '대화 ${state.uri.queryParametersAll['bird']} '
+              '${start.day?.toIso8601String().split('T').first} ${start.question}',
+            );
+          },
+        ),
       ],
     );
     addTearDown(router.dispose);
@@ -584,6 +596,16 @@ void main() {
     store.online = true;
     await tapText(tester, '다시 시도');
     expect(find.text('남긴 메모가 없어요'), findsOneWidget);
+
+    // 지난 날에 대해 묻는 대화를 연다. 질문은 보내지 않는다.
+    await tester.scrollUntilVisible(
+      find.text('앵박사에게 이날 물어보기'),
+      200,
+      scrollable: detailScroll,
+    );
+    await tapText(tester, '앵박사에게 이날 물어보기');
+    final day = past(10).toIso8601String().split('T').first;
+    expect(find.text('대화 [p1] $day null'), findsOneWidget);
   });
 
   group('그래프', () {

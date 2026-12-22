@@ -105,8 +105,11 @@ class BirdPhotosScreen extends ConsumerWidget {
                         child: PhotoCheckDetails(
                           record: record,
                           large: true,
-                          // 자리: 이 사진 결과를 대화에 붙인다(#26).
-                          onAsk: () => openChat(context, birdIds: [petId]),
+                          onAsk: () => openChatWithPhoto(
+                            context,
+                            birdId: petId,
+                            record: record,
+                          ),
                           onDelete: () => _delete(context, ref, record),
                         ),
                       ),

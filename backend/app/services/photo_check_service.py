@@ -95,12 +95,14 @@ async def check_photo(user_id: UUID, pet_id: UUID, data: bytes, target: str | No
                 target = target or seen
                 if target is None:
                     return PhotoCheckResponse(outcome="retake", reason="no_subject")
+            codes = await _observe(image_url, target)
+            if codes is None:
+                return PhotoCheckResponse(outcome="retake", reason="target_not_visible")
             if assertive:
-                result = await _analyze(user_id, pet_id, photo, target, language)
+                # 방문 요약과 대화에는 켜져 있어도 관찰 문장만 쓰므로 코드를 함께 남긴다.
+                result = await _analyze(user_id, pet_id, photo, target, language) | {"signs": codes}
             else:
-                result = await _observe(image_url, target, language)
-                if result is None:
-                    return PhotoCheckResponse(outcome="retake", reason="target_not_visible")
+                result = _mode(target) | photo_signs.describe(target, codes, language)
 
         result |= {"target": target, "language": language, "wording": wording}
         check = await _save(user_id, pet_id, log.id, photo, result, int((time.monotonic() - started) * 1000))
@@ -196,8 +198,8 @@ async def _judge(image_url: str) -> tuple[bool, str | None]:
     return sharp, None if target == "none" else target
 
 
-async def _observe(image_url: str, target: str, language: str) -> dict | None:
-    """감수 전 결과. AI는 코드만 고르고 글은 photo_signs에서 나온다. 그 부위가 안 보이면 None."""
+async def _observe(image_url: str, target: str) -> list[str] | None:
+    """보이는 점의 코드. 글은 photo_signs에서 나온다. 그 부위가 안 보이면 None."""
     signs = photo_signs.SIGNS[target]
     codes = "\n".join(f"- {code}: {sign.en}" for code, sign in signs.items())
     prompt = _OBSERVE_PROMPT.format(target=target.replace("_", " "), codes=codes)
@@ -209,7 +211,7 @@ async def _observe(image_url: str, target: str, language: str) -> dict | None:
         raise ValueError("unexpected signs")
     if not answer["visible"]:
         return None
-    return _mode(target) | photo_signs.describe(target, [c for c in answer["signs"] if isinstance(c, str)], language)
+    return [code for code in answer["signs"] if isinstance(code, str) and code in signs]
 
 
 async def _analyze(user_id: UUID, pet_id: UUID, photo: bytes, target: str, language: str) -> dict:

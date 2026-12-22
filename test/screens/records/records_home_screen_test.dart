@@ -30,6 +30,7 @@ import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/router/app_shell.dart';
 import 'package:perch_care/src/router/app_tab.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
+import 'package:perch_care/src/router/routes/chat_routes.dart';
 import 'package:perch_care/src/router/routes/bird_routes.dart';
 import 'package:perch_care/src/router/routes/food_routes.dart';
 import 'package:perch_care/src/screens/records/records_home_screen.dart';
@@ -444,8 +445,17 @@ void main() {
       routes: [
         tabRootRoute(AppTab.records, const RecordsHomeScreen(),
             routes: foodRoutes),
-        tabRootRoute(AppTab.angbaksa, const Text('앵박사 첫 화면'),
-              routes: const []),
+        GoRoute(
+          path: '/chat',
+          name: chatRouteName,
+          builder: (_, state) {
+            final start = state.extra! as ChatStart;
+            return Text(
+              '대화 ${state.uri.queryParametersAll['bird']} '
+              '${start.day?.toIso8601String().split('T').first} ${start.question}',
+            );
+          },
+        ),
       ],
     );
     addTearDown(router.dispose);
@@ -738,7 +748,7 @@ void main() {
       expect(find.text('메모 남기기'), findsOneWidget);
     });
 
-    testWidgets('기운이 없어요면 저장한 뒤 앵박사로 갈 수 있다', (tester) async {
+    testWidgets('기운이 없어요면 저장한 뒤 오늘에 대해 앵박사에게 물을 수 있다', (tester) async {
       records = [record(0, 38.9)];
       notes.days['p1'] = const DayProgress(skipped: {RecordStep.food});
       await openWithRouter(tester);
@@ -749,7 +759,9 @@ void main() {
       await tap(tester, link);
 
       expect(notes.saved.single.mood, Mood.sick);
-      expect(find.text('앵박사 첫 화면'), findsOneWidget);
+      // 대화만 열고 묻지는 않는다.
+      final today = DateTime.now().toIso8601String().split('T').first;
+      expect(find.text('대화 [p1] $today null'), findsOneWidget);
     });
   });
 
