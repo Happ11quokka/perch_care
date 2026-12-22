@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -357,7 +359,10 @@ class _Step extends ConsumerWidget {
             else if (birds != null && birds.isEmpty)
               PerchButton(
                 label: l10n.a11y_addBird,
-                onPressed: () => context.pushNamed(BirdRouteNames.register),
+                onPressed: () async {
+                  await context.pushNamed(BirdRouteNames.register);
+                  if (context.mounted) unawaited(viewModel.loadBirds());
+                },
               )
             else
               PerchButton(

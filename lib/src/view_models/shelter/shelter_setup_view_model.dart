@@ -258,6 +258,9 @@ class ShelterSetupViewModel extends AutoDisposeNotifier<ShelterSetupState> {
   // ── 새 고르기 (D7) ───────────────────────────────────────────────────
 
   Future<void> loadBirds() async {
+    // 뒤로 갔다 다시 오면 방금 고른 것을 지킨다.
+    final before =
+        state.birds == null ? _shelter!.petIds.toSet() : state.selectedPetIds;
     state = state.copyWith(step: ShelterSetupStep.birds, birds: () => null);
     final result = await _await(() async {
       final pets = await ref.read(petListViewModelProvider.future);
@@ -270,10 +273,7 @@ class ShelterSetupViewModel extends AutoDisposeNotifier<ShelterSetupState> {
     final birds = result.$1;
     final ids = {for (final bird in birds) bird.pet.id};
     // 다시 연결하는 쉼터면 쓰던 새를, 한 마리뿐이면 그 새를 미리 골라 둔다.
-    final chosen = {
-      ...state.selectedPetIds,
-      ..._shelter!.petIds,
-    }.intersection(ids);
+    final chosen = before.intersection(ids);
     state = state.copyWith(
       birds: () => birds,
       selectedPetIds: chosen.isEmpty && ids.length == 1 ? ids : chosen,

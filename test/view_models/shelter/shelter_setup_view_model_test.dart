@@ -297,6 +297,12 @@ void main() {
     await viewModel(c).loadBirds();
     expect(state(c).selectedPetIds, {'p2'});
 
+    viewModel(c).toggleBird('p2');
+    viewModel(c).toggleBird('p1');
+    viewModel(c).back();
+    await viewModel(c).loadBirds();
+    expect(state(c).selectedPetIds, {'p1'}, reason: '방금 고른 것을 지킨다');
+
     repo.petIds = const [];
     when(() => pets.getMyPets()).thenAnswer((_) async => [testPet('p1')]);
     c = open(_OtherLink());
