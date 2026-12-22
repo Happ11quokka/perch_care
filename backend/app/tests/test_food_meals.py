@@ -434,6 +434,31 @@ def test_eaten_amount_is_unknown_when_only_serving_is_recorded(foods, pet):
     assert eaten() == {date(2026, 12, 9): 8.0}
 
 
+def test_daily_totals_tell_unknown_zero_and_missing_days_apart(user, new_user, foods, sql):
+    foods.old_save([SERVED])                                  # 12/9 준 양만 적었다
+    foods.add("펠릿", 0, recorded_date="2026-12-08")          # 정말 0g 먹었다
+    foods.add("펠릿", 6, recorded_date="2025-01-02")
+    foods.add("이유식", 1.5, recorded_date="2025-01-02")
+    gone = foods.add("펠릿", 3, recorded_date="2026-12-07")
+    url = f"{foods.base}/food-records/daily-totals"
+    assert user.delete(f"{foods.base}/meals/{gone['id']}", params={
+        "recorded_date": "2026-12-07", "deleted_at": "2030-01-01T00:00:00Z"}).status_code == 204
+    # 출시된 앱에서 다 지운 날은 0인 줄만 남는다.
+    user.post(f"{foods.base}/food-records/", json={
+        "recorded_date": "2026-12-06", "total_grams": 0, "target_grams": 0, "count": 0, "entries_json": "[]"})
+    # 항목 없이 합계만 저장된 날
+    user.post(f"{foods.base}/food-records/", json={
+        "recorded_date": "2026-12-05", "total_grams": 7, "target_grams": 10})
+
+    assert user.get(url).json() == [
+        {"recorded_date": "2025-01-02", "eaten_grams": 7.5},
+        {"recorded_date": "2026-12-05", "eaten_grams": 7},
+        {"recorded_date": "2026-12-08", "eaten_grams": 0},
+        {"recorded_date": "2026-12-09", "eaten_grams": None},
+    ]
+    assert new_user().get(url).status_code in (403, 404)
+
+
 def test_ai_context_does_not_invent_a_zero_target(user, foods, pet, fakes):
     today = date.today().isoformat()
     foods.add("펠릿", 6, recorded_date=today)

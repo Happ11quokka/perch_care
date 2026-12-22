@@ -5133,9 +5133,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get hospital_nightConfirmed => 'Night bird care confirmed';
-
-  @override
   String get hospital_nightUnknown => 'Night bird care not confirmed';
 
   @override
@@ -5871,4 +5868,303 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccount_friendsTogether => 'Streaks together included';
+
+  @override
+  String get emergency_button => 'Emergency';
+
+  @override
+  String get emergency_title => 'Is this an emergency?';
+
+  @override
+  String get emergency_body =>
+      'If your bird seems to be in trouble, don\'t wait for an answer here. Call a bird clinic right away.';
+
+  @override
+  String get emergency_callBefore =>
+      'Even an open clinic may not see birds. Call before you go and ask if they can see your bird now.';
+
+  @override
+  String get hospital_emergency => 'Emergency';
+
+  @override
+  String hospital_emergencyCount(int count) {
+    return 'Confirmed night bird care only · $count';
+  }
+
+  @override
+  String get hospital_emergencyNoneTitle =>
+      'No clinic is confirmed to treat birds at night yet';
+
+  @override
+  String get hospital_emergencyNoneHereTitle =>
+      'No clinic here is confirmed to treat birds at night';
+
+  @override
+  String get hospital_emergencyNoneBody =>
+      'Call the clinics below first and ask if they can see your bird now. Even a clinic with \"24\" in its name is not confirmed to treat birds at night.';
+
+  @override
+  String get hospital_emergencyNoPhones =>
+      'We don\'t have any phone numbers yet either. See all clinics and look up their numbers on the map.';
+
+  @override
+  String hospital_emergencySeeConfirmed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'See all $count confirmed clinics',
+      one: 'See the 1 confirmed clinic',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hospital_callFirstTitle(int count) {
+    return 'Clinics to call first · $count';
+  }
+
+  @override
+  String get hospital_callFirstElsewhere =>
+      'We don\'t have phone numbers for clinics in this area. These are in other regions, nearest first.';
+
+  @override
+  String get hospital_showAll => 'See all clinics';
+
+  @override
+  String get hospital_hospitalOpenOnly =>
+      'Clinic is open · call to ask if they see birds';
+
+  @override
+  String hospital_nightConfirmedOn(String date) {
+    return 'Night bird care confirmed · $date';
+  }
+
+  @override
+  String hospital_nightOutdated(String date) {
+    return 'Night bird care was last confirmed $date and needs checking again';
+  }
+
+  @override
+  String hospital_listFrom(String time) {
+    return 'List from $time';
+  }
+
+  @override
+  String hospital_listRefreshing(String time) {
+    return 'List from $time · updating';
+  }
+
+  @override
+  String hospital_listOutdated(String time) {
+    return 'List from $time. We couldn\'t update it, so numbers or hours may have changed.';
+  }
+
+  @override
+  String hospital_outdated(String date) {
+    return 'Confirmed a while ago · call to check (confirmed $date)';
+  }
+
+  @override
+  String get hospital_outdatedBody =>
+      'Bird care, the phone number or hours may have changed since then. Call to check that they treat birds before you go.';
+
+  @override
+  String get hospital_hoursOutdated =>
+      'These hours were checked a while ago and may have changed';
+
+  @override
+  String get hospital_phoneOutdated =>
+      'This number was checked a while ago and may have changed';
+
+  @override
+  String get graph_periodLabel => 'Graph period';
+
+  @override
+  String get graph_week => 'Week';
+
+  @override
+  String get graph_month => 'Month';
+
+  @override
+  String get graph_all => 'All';
+
+  @override
+  String graph_dates(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String graph_datesSpoken(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String graph_recorded(int total, int days) {
+    return '$days of $total days recorded';
+  }
+
+  @override
+  String graph_weightTotal(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days of weight records for $name',
+      one: '1 day of weight records for $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String graph_weightSpoken(
+    String dates,
+    String recorded,
+    String first,
+    String last,
+    String low,
+    String high,
+  ) {
+    return 'Weight graph, $dates, $recorded. First $first g, last $last g, lowest $low g, highest $high g';
+  }
+
+  @override
+  String get graph_weightEmpty => 'No weight was recorded in this period';
+
+  @override
+  String graph_foodAverage(int days, String grams) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Daily average ${grams}g over the $days days with an eaten amount',
+      one: '${grams}g on the 1 day with an eaten amount',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String graph_foodUnknown(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days with an unknown eaten amount are left out',
+      one: '1 day with an unknown eaten amount is left out',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get graph_foodOnlyUnknown =>
+      'Only served amounts were recorded in this period, so the eaten amount is unknown';
+
+  @override
+  String get graph_foodEmpty => 'No food was recorded in this period';
+
+  @override
+  String get graph_foodLoading => 'Loading food records';
+
+  @override
+  String get graph_foodFailed => 'Couldn\'t load all food records';
+
+  @override
+  String graph_foodSpoken(
+    String dates,
+    String summary,
+    String low,
+    String high,
+  ) {
+    return 'Food graph, $dates. $summary. Lowest day $low g, highest day $high g';
+  }
+
+  @override
+  String graph_foodSpokenShort(String dates, String summary) {
+    return 'Food graph, $dates. $summary';
+  }
+
+  @override
+  String graph_needForTrend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more records',
+      one: '1 more record',
+    );
+    return '$_temp0 to see the weight trend';
+  }
+
+  @override
+  String graph_left(int count) {
+    return '$count left · several weigh-ins in a day count as one';
+  }
+
+  @override
+  String graph_reference(String range) {
+    return 'Adult reference weight $range';
+  }
+
+  @override
+  String graph_referenceTitle(String breed) {
+    return 'About the $breed reference weight';
+  }
+
+  @override
+  String get graph_thisBreed => 'breed';
+
+  @override
+  String graph_referenceBody(String range) {
+    return 'This is the weight range considered suitable for adults of the same breed ($range). It comes from Perch Care\'s breed weight table and has not been reviewed by a vet yet. The right weight can differ with sex and natural build, so please use it together with your vet\'s advice.';
+  }
+
+  @override
+  String get graph_referenceGrowing =>
+      'Growing birds are not compared with the adult reference weight';
+
+  @override
+  String get graph_referenceNone =>
+      'No reference weight is shown because the breed is unknown or not in our breed table';
+
+  @override
+  String get graph_referenceReview =>
+      'The reference weight for this breed is being checked, so it is not shown yet';
+
+  @override
+  String get graph_referenceAge =>
+      'Add a birthday or approximate age to see the reference weight for adult birds';
+
+  @override
+  String get accuracy_title => 'Analysis accuracy';
+
+  @override
+  String get accuracy_low => 'Low';
+
+  @override
+  String get accuracy_medium => 'Medium';
+
+  @override
+  String get accuracy_high => 'High';
+
+  @override
+  String get accuracy_veryHigh => 'Very high';
+
+  @override
+  String get accuracy_lowHint =>
+      'Record weight for a few more days to raise it';
+
+  @override
+  String get accuracy_mediumHint => 'Keep recording weight to raise it further';
+
+  @override
+  String get accuracy_highHint => 'Recent weight records are building up well';
+
+  @override
+  String get accuracy_veryHighHint => 'Based on plenty of weight records';
+
+  @override
+  String get accuracy_meaning =>
+      'How sufficient the records are, not how healthy your bird is';
+
+  @override
+  String get accuracy_waiting =>
+      'Shown once your latest records reach the server';
+
+  @override
+  String get graph_weekly => 'The line shows weekly averages of recorded days';
 }

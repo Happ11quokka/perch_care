@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../config/environment.dart';
+import '../../models/health_state.dart';
 import '../../models/meal.dart';
 import '../../models/photo_check.dart';
 import '../../models/weight_record.dart';
@@ -19,7 +20,9 @@ import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/health_check/bird_photo_checks_view_model.dart';
+import '../../view_models/health_state/health_state_view_model.dart';
 import '../../view_models/records/day_detail_view_model.dart';
+import '../../view_models/records/record_graph_view_model.dart';
 import '../../view_models/records/records_home_view_model.dart';
 import '../../view_models/shelter/shelter_readings_view_model.dart';
 import '../../widgets/app_loading.dart';
@@ -27,10 +30,13 @@ import '../../widgets/perch/perch.dart';
 import '../../widgets/photo_check_result_body.dart';
 import '../../widgets/pressable_scale.dart';
 import '../food/nutrient_text.dart';
+import 'accuracy_gauge.dart';
 import 'day_record_actions.dart';
 import 'month_calendar.dart';
 import 'mood_text.dart';
+import 'record_graph.dart';
 import 'weight_change_text.dart';
+import 'weight_reference.dart';
 import '../shelter/shelter_reading_flow.dart';
 
 /// 날짜 상세 (R2). 위에 그 주, 아래에 그날의 체중, 사료, 기운과 메모, 사진을 보여 준다.
@@ -61,6 +67,7 @@ class DayDetailView extends ConsumerStatefulWidget {
 }
 
 class _DayDetailViewState extends ConsumerState<DayDetailView> {
+  final _scroll = ScrollController();
   LocalHistoryEntry? _back;
   ModalRoute<Object?>? _route;
 
@@ -84,6 +91,7 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
 
   @override
   void dispose() {
+    _scroll.dispose();
     // 화면을 걷어 내는 동안에는 route를 바꿀 수 없다. 기록 탭이 통째로 사라졌으면
     // 지울 것도 없다.
     if ((_back, _route) case (final entry?, final route?)) {
@@ -110,7 +118,11 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
             today: _detail.today,
             selected: _detail.day,
             hasRecord: widget.hasRecord,
-            onSelect: widget.onSelectDay,
+            onSelect: (day) {
+              // 다른 날을 고르면 처음부터 보여 준다. 그래프에서 고르면 보던 자리에 둔다.
+              if (_scroll.hasClients) _scroll.jumpTo(0);
+              widget.onSelectDay(day);
+            },
           ),
         ),
         Expanded(
@@ -124,8 +136,7 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
                 _Header(detail: _detail, onClose: widget.onClose),
                 Expanded(
                   child: ListView(
-                    // 다른 날을 고르면 처음부터 보여 준다.
-                    key: ValueKey(_detail.day),
+                    controller: _scroll,
                     padding: const EdgeInsets.fromLTRB(
                       AppSpacing.lg,
                       AppSpacing.xs,
@@ -135,6 +146,7 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
                     children: [
                       _weightCard(),
                       const SizedBox(height: AppSpacing.md),
+                      ..._analysisCards(),
                       ..._otherCards(),
                       Center(child: _AskAngbaksa(onTap: _askAngbaksa)),
                     ],
@@ -168,6 +180,7 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
     );
     return _RecordCard(
       title: l10n.dayDetail_weight,
+      trailing: const GraphPeriodToggle(),
       children: [
         if (main == null)
           _Empty(l10n.calendar_noWeight)
@@ -202,7 +215,13 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
             isMain: identical(record, main),
             onMore: record.canChange ? () => _changeWeight(record) : null,
           ),
-        // 자리: 체중 그래프(#19). 디자인에서는 주/월/전체 토글과 함께 여기에 들어간다.
+        WeightGraph(
+          day: _detail.day,
+          petName: _actions.pet.name,
+          onSelectDay: widget.onSelectDay,
+        ),
+        if (_healthOfPet case final health?)
+          WeightReferenceRow(pet: _actions.pet, shape: health.bodyShape),
         _AddRow(
           label: l10n.dayDetail_addWeight,
           onTap: _detail.isToday
@@ -218,6 +237,37 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
     );
   }
 
+  HealthState? get _healthOfPet {
+    final health = ref.watch(healthStateViewModelProvider).valueOrNull;
+    return health?.petId == _actions.pet.id ? health : null;
+  }
+
+  /// 체중 그래프 아래의 기록 부족 안내와 분석 정확도.
+  List<Widget> _analysisCards() {
+    final health = _healthOfPet;
+    final note = ref.watch(
+      recordsHomeViewModelProvider.select((h) => h.valueOrNull?.progress.note),
+    );
+    final current =
+        (health?.includes(_detail.weights, todayMood: note?.mood) ?? false)
+            ? health
+            : null;
+    return [
+      for (final card in [
+        RecordsNeededNotice(
+          weighedDays: ref.watch(weighedDaysProvider),
+          health: current,
+        ),
+        // 정확도는 지금의 기록을 본 것이라 지난 날에는 보여 주지 않는다.
+        if (_detail.isToday) AccuracyGauge(health: current),
+      ])
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          child: card,
+        ),
+    ];
+  }
+
   List<Widget> _otherCards() {
     final l10n = _l10n;
     final record = _detail.record;
@@ -226,6 +276,7 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
     return [
       _RecordCard(
         title: l10n.dayDetail_food,
+        trailing: const GraphPeriodToggle(),
         children: [
           for (final meal in record.meals)
             _MealRow(
@@ -238,7 +289,12 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
               style: PerchText.caption.copyWith(color: AppColors.textSecondary),
             ),
           if (isKnown && record.meals.isEmpty) _Empty(l10n.dayDetail_noFood),
-          // 자리: 기간 사료 그래프(#19).
+          FoodGraph(
+            day: _detail.day,
+            onSelectDay: widget.onSelectDay,
+            // 이날도 못 받았으면 아래 메모 카드의 다시 시도가 함께 받는다.
+            onRetry: isKnown ? widget.onRetry : null,
+          ),
           _AddRow(
             label: l10n.dayDetail_addFood,
             onTap: () => _actions.addMeal(_meals),
@@ -561,10 +617,18 @@ class _Header extends StatelessWidget {
 
 /// 기록 종류 하나를 담는 카드.
 class _RecordCard extends StatelessWidget {
-  const _RecordCard({required this.title, required this.children, this.onMore});
+  const _RecordCard({
+    required this.title,
+    required this.children,
+    this.trailing,
+    this.onMore,
+  });
 
   final String title;
   final List<Widget> children;
+
+  /// 제목 오른쪽. 자리가 모자라면 다음 줄로 내려간다.
+  final Widget? trailing;
   final VoidCallback? onMore;
 
   @override
@@ -584,19 +648,20 @@ class _RecordCard extends StatelessWidget {
         children: [
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),
-            child: Row(
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      style: PerchText.label.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: PerchText.label.copyWith(
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ),
+                ?trailing,
                 if (onMore != null) _MoreButton(record: title, onTap: onMore!),
               ],
             ),

@@ -17,7 +17,7 @@ import '../../view_models/pet/pet_list_view_model.dart';
 import '../../view_models/visit_summary/visit_summary_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/perch/perch.dart';
-import 'visit_weight_chart.dart';
+import '../../widgets/record_chart.dart';
 
 /// 병원 방문 요약 (Figma R5). 오늘 기록이 없어도 열린다. `openVisitSummary`로 연다.
 class VisitSummaryScreen extends ConsumerStatefulWidget {
@@ -369,7 +369,16 @@ class _Summary extends StatelessWidget {
           ),
         ],
       ),
-      VisitWeightChart(days: days, start: summary.start, end: summary.end),
+      RecordChart(
+        days: {for (final d in days) d.date: d.weight},
+        start: summary.start,
+        end: summary.end,
+        selected: days.last.date,
+        unit: (weight) => '${weight.toStringAsFixed(1)}g',
+        drawLine: days.length >= 3,
+        // 공유 링크의 그래프와 같다. 잰 날은 점으로 보인다.
+        joinGaps: true,
+      ),
       Text(
         l10n.visitSummary_weightDays(days.length),
         textAlign: TextAlign.center,

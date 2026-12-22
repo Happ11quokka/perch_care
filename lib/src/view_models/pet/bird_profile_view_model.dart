@@ -9,6 +9,7 @@ import '../../providers/today_provider.dart';
 import '../../services/storage/local_image_storage_service.dart';
 import '../angbaksa/bird_today_view_model.dart';
 import '../health_state/health_state_view_model.dart';
+import '../records/records_calendar_view_model.dart';
 import '../records/records_home_view_model.dart';
 import '../shelter/shelter_readings_view_model.dart';
 import '../shelter/shelters_view_model.dart';
@@ -167,6 +168,8 @@ class BirdProfileViewModel extends AutoDisposeFamilyNotifier<void, String> {
         ref.read(weightSheetRequestProvider.notifier).state = null;
       }
       ref.invalidate(birdPhotoViewModelProvider(arg));
+      ref.invalidate(monthRecordsProvider);
+      ref.invalidate(foodTotalsProvider);
       ref.invalidate(sheltersViewModelProvider);
       ref.invalidate(shelterQuestionsProvider);
       ref.invalidate(shelterReadingsProvider);

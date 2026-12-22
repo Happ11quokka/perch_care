@@ -54,6 +54,12 @@ class Meal {
   /// 지금 값을 적은 순간. 출시된 앱이 적은 항목은 몰라서 null이다.
   final DateTime? updatedAt;
 
+  /// [day] 하루에 먹은 양(g). 준 양만 적어 먹은 양을 모르면 null이다.
+  static double? eaten(Iterable<Meal> day) {
+    final eaten = day.where((m) => !m.isServing);
+    return eaten.isEmpty ? null : eaten.fold<double>(0, (sum, m) => sum + m.grams);
+  }
+
   bool get canDelete => id != null;
 
   /// 준 양은 새 앱이 다루지 않아 지울 수만 있다.
@@ -126,6 +132,15 @@ class MealHistory {
 
   /// [day]의 기록이 있는지. 출시된 앱이 적은 것과 준 양만 적은 것도 센다.
   bool hasAny(DateTime day) => meals.any((m) => _dateOnly(m.date) == _dateOnly(day));
+
+  /// 기록이 있는 날과 그날 먹은 양. 값의 뜻은 [Meal.eaten]과 같다.
+  Map<DateTime, double?> get eatenByDay {
+    final days = <DateTime, List<Meal>>{};
+    for (final meal in meals) {
+      (days[_dateOnly(meal.date)] ??= []).add(meal);
+    }
+    return days.map((day, meals) => MapEntry(day, Meal.eaten(meals)));
+  }
 
   /// [day]의 기록. 시각 순이고 시각 모름은 맨 앞이다.
   List<Meal> on(DateTime day) =>

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:perch_care/src/models/body_shape.dart';
 import 'package:perch_care/src/models/daily_record.dart';
 import 'package:perch_care/src/models/day_progress.dart';
 import 'package:perch_care/src/models/day_record.dart';
@@ -33,6 +34,7 @@ import 'package:perch_care/src/screens/records/records_home_screen.dart';
 import 'package:perch_care/src/services/storage/health_check_storage_service.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
+import 'package:perch_care/src/widgets/record_chart.dart';
 
 import '../support/record_screen_harness.dart';
 
@@ -43,6 +45,7 @@ class _Store {
   final notes = <DateTime, DailyRecord>{};
   List<HealthCheckRecord> photos = [];
   bool online = true;
+  HealthState? health;
   int healthFetches = 0;
   final forgotten = <(DateTime, bool)>[];
   int _ids = 0;
@@ -176,6 +179,14 @@ class _Calendar extends Fake implements CalendarRepository {
           ),
     };
   }
+
+  @override
+  Future<Map<DateTime, double?>> fetchFoodTotals({
+    required String petId,
+  }) async =>
+      store.online
+          ? MealHistory(store.meals).eatenByDay
+          : throw Exception('offline');
 }
 
 class _Health extends Fake implements HealthStateRepository {
@@ -187,7 +198,7 @@ class _Health extends Fake implements HealthStateRepository {
   @override
   Future<HealthState?> fetch(String petId) async {
     store.healthFetches++;
-    return null;
+    return store.health;
   }
 }
 
@@ -268,9 +279,13 @@ void main() {
       ..meals = [meal('tm', today, 6)];
   });
 
-  Future<void> open(WidgetTester tester, {double textScale = 1}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    double textScale = 1,
+    double width = 390,
+  }) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = Size(width, 844);
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     addTearDown(tester.view.reset);
@@ -560,11 +575,182 @@ void main() {
     await pickPastOpen(tester, 10);
     expect(find.text('사료 기록이 없어요'), findsNothing);
     expect(find.text('남긴 메모가 없어요'), findsNothing);
-    expect(find.text('배설물 사진 확인'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('배설물 사진 확인'),
+      200,
+      scrollable: detailScroll,
+    );
     expect(find.text('사진 추가'), findsNothing);
     store.online = true;
     await tapText(tester, '다시 시도');
     expect(find.text('남긴 메모가 없어요'), findsOneWidget);
+  });
+
+  group('그래프', () {
+    DateTime ago(int days) =>
+        DateTime(today.year, today.month, today.day - days);
+
+    HealthState stable({
+      double? accuracy = 0.93,
+      BodyShape shape = const BodyShape(
+        step: BodyStep.justRight,
+        reference: (min: 30, idealMin: 35, idealMax: 42.5, max: 48),
+      ),
+      double last = 38.9,
+    }) =>
+        HealthState(
+          petId: 'p1',
+          message: HealthMessage.stable,
+          accuracy: accuracy,
+          lastWeight: last,
+          lastWeightDate: today,
+          bodyShape: shape,
+        );
+
+    void weigh(int days) => store.weights = [
+          for (var i = 0; i < days; i++) weight('w$i', ago(i), 38.9 + i),
+        ];
+
+    /// 낭독기가 읽는 [name] 그래프의 요약.
+    String spoken(WidgetTester tester, String name) => tester
+        .widget<Semantics>(find.byWidgetPredicate(
+          (w) => w is Semantics && (w.properties.label ?? '').startsWith(name),
+        ))
+        .properties
+        .label!;
+
+    testWidgets('기간을 바꾸면 체중과 사료가 함께 바뀌고 요약해 읽는다', (tester) async {
+      store
+        ..weights = [
+          weight('a', today, 38.9),
+          weight('b', ago(2), 40.1),
+          weight('c', ago(20), 41),
+          weight('d', ago(300), 44),
+        ]
+        ..meals = [
+          meal('a', today, 6),
+          meal('b', ago(2), 4),
+          meal('c', ago(300), 2),
+        ];
+      await openToday(tester);
+      expect(spoken(tester, '체중 그래프'), contains('7일 중 2일 기록'));
+      expect(
+        spoken(tester, '체중 그래프'),
+        contains('처음 40.1g, 마지막 38.9g, 가장 낮은 체중 38.9g, 가장 높은 체중 40.1g'),
+      );
+
+      await tap(tester, find.text('월').last);
+      expect(spoken(tester, '체중 그래프'), contains('30일 중 3일 기록'));
+      await tap(tester, find.text('전체').first);
+      expect(spoken(tester, '체중 그래프'), contains('301일 중 4일 기록'));
+      expect(find.textContaining('한 주마다'), findsWidgets);
+      await tester.scrollUntilVisible(
+        find.text('사료 추가'),
+        100,
+        scrollable: detailScroll,
+      );
+      expect(spoken(tester, '사료 그래프'), contains('3일의 하루 평균 4g'));
+      expect(find.text('사료 기록을 다 불러오지 못했어요'), findsNothing);
+    });
+
+    testWidgets('그래프에서 고른 날로 옮겨도 보던 자리에 있다', (tester) async {
+      weigh(5);
+      await openToday(tester);
+      final chart = find.byType(RecordChart);
+      await tester.ensureVisible(chart);
+      await tester.pumpAndSettle();
+      final top = tester.getTopLeft(chart).dy;
+      final box = tester.getRect(chart);
+      // 한 주의 넷째 날은 사흘 전이다.
+      await tester.tapAt(box.center);
+      await tester.pumpAndSettle();
+      expect(tester.widget<RecordChart>(chart).selected, ago(3));
+      expect(tester.getTopLeft(chart).dy, closeTo(top, 40));
+      expect(find.text('분석 정확도'), findsNothing);
+    });
+
+    testWidgets('정확도는 건강 상태의 값이고, 화면의 기록과 다르면 보여 주지 않는다', (tester) async {
+      weigh(7);
+      store.health = stable();
+      await openToday(tester);
+      await tester.scrollUntilVisible(
+        find.text('분석 정확도'),
+        100,
+        scrollable: detailScroll,
+      );
+      expect(find.text('높음'), findsOneWidget);
+      expect(find.textContaining('건강한 정도가 아니에요'), findsOneWidget);
+      expect(find.textContaining('번 더 기록하면'), findsNothing);
+    });
+
+    testWidgets('못 보낸 기록이 있으면 정확도를 기다린다', (tester) async {
+      weigh(7);
+      store.health = stable(last: 50);
+      await openToday(tester);
+      await tester.scrollUntilVisible(
+        find.text('분석 정확도'),
+        100,
+        scrollable: detailScroll,
+      );
+      expect(find.text('높음'), findsNothing);
+      expect(find.textContaining('서버에 전해지면'), findsOneWidget);
+    });
+
+    testWidgets('기록이 모자라면 몇 번 더 하면 되는지 알린다', (tester) async {
+      weigh(2);
+      await openToday(tester);
+      await tester.scrollUntilVisible(
+        find.text('2번 더 기록하면 체중 흐름을 볼 수 있어요'),
+        100,
+        scrollable: detailScroll,
+      );
+      expect(
+        tester.widget<RecordChart>(find.byType(RecordChart)).drawLine,
+        isFalse,
+      );
+    });
+
+    testWidgets('품종 참고 범위를 누르면 설명을 연다', (tester) async {
+      store.health = stable();
+      await openToday(tester);
+      await tapText(tester, '성체 참고 체중 35~42.5g');
+      expect(find.textContaining('참고 체중이란?'), findsOneWidget);
+      expect(find.textContaining('수의사 검토는 아직'), findsOneWidget);
+      await tapText(tester, '확인');
+      expect(find.textContaining('참고 체중이란?'), findsNothing);
+    });
+
+    for (final (reason, text) in [
+      (BodyShapeUnavailable.noReference, '품종을 모르거나'),
+      (BodyShapeUnavailable.referenceUnderReview, '확인하는 중'),
+      (BodyShapeUnavailable.growing, '자라는 새'),
+      (BodyShapeUnavailable.ageUnknown, '생일이나 대략 나이'),
+    ]) {
+      testWidgets('참고 범위가 없으면 까닭을 알린다: ${reason.key}', (tester) async {
+        store.health = stable(shape: BodyShape(unavailable: reason));
+        await openToday(tester);
+        expect(find.textContaining(text), findsOneWidget);
+        expect(find.textContaining('성체 참고 체중 '), findsNothing);
+      });
+    }
+
+    for (final period in ['주', '월', '전체']) {
+      testWidgets('320 너비에 글자가 두 배여도 $period 그래프가 넘치지 않는다', (tester) async {
+        weigh(900);
+        store
+          ..meals = [for (var i = 0; i < 900; i += 2) meal('$i', ago(i), 6)]
+          ..health = stable();
+        await open(tester, textScale: 2, width: 320);
+        await tapText(tester, '오늘 기록 보기·추가');
+        await tap(tester, find.text(period).last);
+        await tester.scrollUntilVisible(
+          find.text('앵박사에게 이날 물어보기'),
+          200,
+          scrollable: detailScroll,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 
   testWidgets('글자를 크게 해도 넘치지 않는다', (tester) async {

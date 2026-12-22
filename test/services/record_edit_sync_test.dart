@@ -77,6 +77,7 @@ class _FakeServer {
     if (path.contains('/daily-records')) {
       return _json(request.method == 'GET' ? [?note] : const {});
     }
+    if (path.endsWith('/daily-totals')) return _json(dailyTotals);
     for (final (name, rows) in [
       ('weight-measurements', weights),
       ('meals', meals),
@@ -100,7 +101,15 @@ class _FakeServer {
     Map<String, Map<String, dynamic>> rows,
     String pathId,
   ) {
-    if (request.method == 'GET') return _json(rows.values.toList());
+    if (request.method == 'GET') {
+      final range = request.url.queryParameters;
+      return _json([
+        for (final row in rows.values)
+          if (range['start'] == null ||
+              _isWithin(row['recorded_date'] as String, range))
+            row,
+      ]);
+    }
     final body = request.body.isEmpty
         ? const <String, dynamic>{}
         : jsonDecode(request.body) as Map<String, dynamic>;
@@ -133,6 +142,21 @@ class _FakeServer {
     return _json(rows[id]!);
   }
 
+  /// 끼니를 더한 하루 합계. 준 양만 적은 날은 null이다.
+  List<Map<String, dynamic>> get dailyTotals {
+    final days = <String, double?>{...servedOnly};
+    for (final meal in meals.values) {
+      final day = meal['recorded_date'] as String;
+      days[day] = (days[day] ?? 0) + (meal['grams'] as num);
+    }
+    return [
+      for (final MapEntry(key: day, value: grams) in days.entries)
+        {'recorded_date': day, 'eaten_grams': grams},
+    ];
+  }
+
+  Map<String, double?> servedOnly = {};
+
   Map<String, dynamic> streak = {
     'best': 5,
     'has_uncounted_history': false,
@@ -145,6 +169,10 @@ class _FakeServer {
     'recent_days': [SyncService.dateKey(_day)],
     'last_weighed': {_petId: SyncService.dateKey(_day)},
   };
+
+  static bool _isWithin(String day, Map<String, String> range) =>
+      day.compareTo(range['start']!) >= 0 &&
+      day.compareTo((range['end'] ?? '9999')) <= 0;
 
   static bool _isAfter(Object? a, Object? b) =>
       DateTime.parse(a! as String).isAfter(DateTime.parse(b! as String));
@@ -394,6 +422,45 @@ void main() {
       expect(server.meals[sent.id], containsPair('food_name', '씨앗'));
       final now = await meals.fetchRecent(petId: _petId);
       expect([for (final m in now) m.grams], [7, 3]);
+    });
+
+    test('전체 그래프의 하루 합계에도 못 보낸 추가, 수정, 삭제가 들어간다', () async {
+      final calendar = CalendarRepositoryImpl();
+      Future<Map<DateTime, double?>> totals() =>
+          calendar.fetchFoodTotals(petId: _petId);
+      final old = DateTime(_day.year - 1, 3, 2);
+      server.servedOnly = {SyncService.dateKey(old): null};
+      final kept = await meals.save(_meal(5, date: _past));
+      final gone = await meals.save(_meal(7));
+      await sync.processQueue();
+      expect(await totals(), {old: null, _past: 5, _day: 7});
+
+      // 두 달을 받아 둔 뒤 오프라인에서 바꾼다.
+      for (final day in {_past, _day}) {
+        await calendar.fetchMonth(
+          petId: _petId,
+          month: DateTime(day.year, day.month),
+        );
+      }
+      server.online = false;
+      await meals.edit(kept, foodId: null, foodName: '펠릿', grams: 6);
+      await meals.delete(gone);
+      await meals.save(_meal(1, date: _past));
+      expect(await totals(), {old: null, _past: 7});
+
+      server.online = true;
+      expect(await totals(), {old: null, _past: 7});
+      await sync.processQueue();
+      expect(await totals(), {old: null, _past: 7});
+    });
+
+    test('받은 적이 없으면 하루 합계를 줄 수 없다고 알린다', () async {
+      server.online = false;
+      await meals.save(_meal(5));
+      await expectLater(
+        CalendarRepositoryImpl().fetchFoodTotals(petId: _petId),
+        throwsException,
+      );
     });
 
     test('받아 둔 달의 지난 날은 오프라인에서도 바로 바뀐다', () async {

@@ -8620,12 +8620,6 @@ abstract class AppLocalizations {
   /// **'{date}에 병원에 확인했어요'**
   String hospital_confirmedOn(String date);
 
-  /// No description provided for @hospital_nightConfirmed.
-  ///
-  /// In ko, this message translates to:
-  /// **'야간 조류 진료 확인됨'**
-  String get hospital_nightConfirmed;
-
   /// No description provided for @hospital_nightUnknown.
   ///
   /// In ko, this message translates to:
@@ -9789,6 +9783,402 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'함께 연속 기록 포함'**
   String get deleteAccount_friendsTogether;
+
+  /// No description provided for @emergency_button.
+  ///
+  /// In ko, this message translates to:
+  /// **'위급해요'**
+  String get emergency_button;
+
+  /// No description provided for @emergency_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'위급한 증상인가요?'**
+  String get emergency_title;
+
+  /// No description provided for @emergency_body.
+  ///
+  /// In ko, this message translates to:
+  /// **'새가 위급해 보이면 앵박사의 답을 기다리지 말고 바로 조류 병원에 전화해 주세요.'**
+  String get emergency_body;
+
+  /// No description provided for @emergency_callBefore.
+  ///
+  /// In ko, this message translates to:
+  /// **'문을 연 병원이라도 새를 보지 않을 수 있어요. 가기 전에 전화해서 지금 새를 볼 수 있는지 꼭 물어보세요.'**
+  String get emergency_callBefore;
+
+  /// No description provided for @hospital_emergency.
+  ///
+  /// In ko, this message translates to:
+  /// **'응급 진료'**
+  String get hospital_emergency;
+
+  /// No description provided for @hospital_emergencyCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'야간 조류 진료가 확인된 곳만 · {count}곳'**
+  String hospital_emergencyCount(int count);
+
+  /// No description provided for @hospital_emergencyNoneTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'밤에 새를 진료한다고 확인된 병원이 아직 없어요'**
+  String get hospital_emergencyNoneTitle;
+
+  /// No description provided for @hospital_emergencyNoneHereTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'여기에는 밤에 새를 진료한다고 확인된 병원이 없어요'**
+  String get hospital_emergencyNoneHereTitle;
+
+  /// No description provided for @hospital_emergencyNoneBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'아래 병원에 먼저 전화해서 지금 새를 볼 수 있는지 물어보세요. 이름에 \'24시\'가 있어도 밤에 새를 보는지는 확인되지 않았어요.'**
+  String get hospital_emergencyNoneBody;
+
+  /// No description provided for @hospital_emergencyNoPhones.
+  ///
+  /// In ko, this message translates to:
+  /// **'전화번호를 아는 병원도 아직 없어요. 전체 목록에서 지도로 찾아 전화해 보세요.'**
+  String get hospital_emergencyNoPhones;
+
+  /// No description provided for @hospital_emergencySeeConfirmed.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인된 {count}곳 전국에서 보기'**
+  String hospital_emergencySeeConfirmed(int count);
+
+  /// No description provided for @hospital_callFirstTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'먼저 전화해 볼 병원 · {count}곳'**
+  String hospital_callFirstTitle(int count);
+
+  /// No description provided for @hospital_callFirstElsewhere.
+  ///
+  /// In ko, this message translates to:
+  /// **'찾는 곳에는 전화번호를 아는 병원이 없어요. 다른 지역의 병원을 가까운 순으로 보여 드려요.'**
+  String get hospital_callFirstElsewhere;
+
+  /// No description provided for @hospital_showAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'전체 병원 목록 보기'**
+  String get hospital_showAll;
+
+  /// No description provided for @hospital_hospitalOpenOnly.
+  ///
+  /// In ko, this message translates to:
+  /// **'병원은 진료 시간이에요 · 새를 보는지는 전화로 확인'**
+  String get hospital_hospitalOpenOnly;
+
+  /// No description provided for @hospital_nightConfirmedOn.
+  ///
+  /// In ko, this message translates to:
+  /// **'야간 조류 진료 확인됨 · {date}'**
+  String hospital_nightConfirmedOn(String date);
+
+  /// No description provided for @hospital_nightOutdated.
+  ///
+  /// In ko, this message translates to:
+  /// **'야간 조류 진료는 {date}에 확인해서 다시 확인이 필요해요'**
+  String hospital_nightOutdated(String date);
+
+  /// No description provided for @hospital_listFrom.
+  ///
+  /// In ko, this message translates to:
+  /// **'{time}에 받은 목록'**
+  String hospital_listFrom(String time);
+
+  /// No description provided for @hospital_listRefreshing.
+  ///
+  /// In ko, this message translates to:
+  /// **'{time}에 받은 목록 · 새로 받는 중'**
+  String hospital_listRefreshing(String time);
+
+  /// No description provided for @hospital_listOutdated.
+  ///
+  /// In ko, this message translates to:
+  /// **'{time}에 받은 목록이에요. 새로 받지 못해서 전화번호나 시간이 바뀌었을 수 있어요.'**
+  String hospital_listOutdated(String time);
+
+  /// No description provided for @hospital_outdated.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인한 지 오래됐어요 · 전화로 확인하세요 ({date} 확인)'**
+  String hospital_outdated(String date);
+
+  /// No description provided for @hospital_outdatedBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 진료, 전화번호, 진료 시간이 그사이 바뀌었을 수 있어요. 새를 진료하는지 전화로 확인한 뒤 방문해 주세요.'**
+  String get hospital_outdatedBody;
+
+  /// No description provided for @hospital_hoursOutdated.
+  ///
+  /// In ko, this message translates to:
+  /// **'전에 확인한 시간이라 바뀌었을 수 있어요'**
+  String get hospital_hoursOutdated;
+
+  /// No description provided for @hospital_phoneOutdated.
+  ///
+  /// In ko, this message translates to:
+  /// **'전에 확인한 번호라 바뀌었을 수 있어요'**
+  String get hospital_phoneOutdated;
+
+  /// No description provided for @graph_periodLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'그래프 기간'**
+  String get graph_periodLabel;
+
+  /// No description provided for @graph_week.
+  ///
+  /// In ko, this message translates to:
+  /// **'주'**
+  String get graph_week;
+
+  /// No description provided for @graph_month.
+  ///
+  /// In ko, this message translates to:
+  /// **'월'**
+  String get graph_month;
+
+  /// No description provided for @graph_all.
+  ///
+  /// In ko, this message translates to:
+  /// **'전체'**
+  String get graph_all;
+
+  /// No description provided for @graph_dates.
+  ///
+  /// In ko, this message translates to:
+  /// **'{start}~{end}'**
+  String graph_dates(String start, String end);
+
+  /// No description provided for @graph_datesSpoken.
+  ///
+  /// In ko, this message translates to:
+  /// **'{start}부터 {end}까지'**
+  String graph_datesSpoken(String start, String end);
+
+  /// No description provided for @graph_recorded.
+  ///
+  /// In ko, this message translates to:
+  /// **'{total}일 중 {days}일 기록'**
+  String graph_recorded(int total, int days);
+
+  /// No description provided for @graph_weightTotal.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}의 체중 총 {count}일 기록 중'**
+  String graph_weightTotal(String name, int count);
+
+  /// No description provided for @graph_weightSpoken.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중 그래프, {dates}, {recorded}. 처음 {first}g, 마지막 {last}g, 가장 낮은 체중 {low}g, 가장 높은 체중 {high}g'**
+  String graph_weightSpoken(
+    String dates,
+    String recorded,
+    String first,
+    String last,
+    String low,
+    String high,
+  );
+
+  /// No description provided for @graph_weightEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기간에는 잰 체중이 없어요'**
+  String get graph_weightEmpty;
+
+  /// No description provided for @graph_foodAverage.
+  ///
+  /// In ko, this message translates to:
+  /// **'먹은 양을 적은 {days}일의 하루 평균 {grams}g'**
+  String graph_foodAverage(int days, String grams);
+
+  /// No description provided for @graph_foodUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'먹은 양을 모르는 {days}일은 평균에서 뺐어요'**
+  String graph_foodUnknown(int days);
+
+  /// No description provided for @graph_foodOnlyUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기간에는 준 양만 적혀 있어 먹은 양을 알 수 없어요'**
+  String get graph_foodOnlyUnknown;
+
+  /// No description provided for @graph_foodEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기간에는 사료 기록이 없어요'**
+  String get graph_foodEmpty;
+
+  /// No description provided for @graph_foodLoading.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료 기록을 불러오는 중이에요'**
+  String get graph_foodLoading;
+
+  /// No description provided for @graph_foodFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료 기록을 다 불러오지 못했어요'**
+  String get graph_foodFailed;
+
+  /// No description provided for @graph_foodSpoken.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료 그래프, {dates}. {summary}. 가장 적은 날 {low}g, 가장 많은 날 {high}g'**
+  String graph_foodSpoken(
+    String dates,
+    String summary,
+    String low,
+    String high,
+  );
+
+  /// No description provided for @graph_foodSpokenShort.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료 그래프, {dates}. {summary}'**
+  String graph_foodSpokenShort(String dates, String summary);
+
+  /// No description provided for @graph_needForTrend.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}번 더 기록하면 체중 흐름을 볼 수 있어요'**
+  String graph_needForTrend(int count);
+
+  /// No description provided for @graph_left.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}번 남음 · 하루에 여러 번 재도 1번이에요'**
+  String graph_left(int count);
+
+  /// No description provided for @graph_reference.
+  ///
+  /// In ko, this message translates to:
+  /// **'성체 참고 체중 {range}'**
+  String graph_reference(String range);
+
+  /// No description provided for @graph_referenceTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{breed} 참고 체중이란?'**
+  String graph_referenceTitle(String breed);
+
+  /// No description provided for @graph_thisBreed.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 품종'**
+  String get graph_thisBreed;
+
+  /// No description provided for @graph_referenceBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'같은 품종 성체에서 알맞다고 보는 체중 범위({range})예요. Perch Care의 품종 체중표에 있는 값이고, 수의사 검토는 아직 받지 않았어요. 성별이나 타고난 몸집에 따라 알맞은 체중이 다를 수 있으니 수의사 상담과 함께 참고해 주세요.'**
+  String graph_referenceBody(String range);
+
+  /// No description provided for @graph_referenceGrowing.
+  ///
+  /// In ko, this message translates to:
+  /// **'자라는 새는 성체의 참고 체중과 비교하지 않아요'**
+  String get graph_referenceGrowing;
+
+  /// No description provided for @graph_referenceNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'품종을 모르거나 체중표에 없어서 참고 체중을 보여 드리지 않아요'**
+  String get graph_referenceNone;
+
+  /// No description provided for @graph_referenceReview.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 품종의 참고 체중은 확인하는 중이라 아직 보여 드리지 않아요'**
+  String get graph_referenceReview;
+
+  /// No description provided for @graph_referenceAge.
+  ///
+  /// In ko, this message translates to:
+  /// **'생일이나 대략 나이를 등록하면 성체인 새의 참고 체중을 보여 드려요'**
+  String get graph_referenceAge;
+
+  /// No description provided for @accuracy_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'분석 정확도'**
+  String get accuracy_title;
+
+  /// No description provided for @accuracy_low.
+  ///
+  /// In ko, this message translates to:
+  /// **'낮음'**
+  String get accuracy_low;
+
+  /// No description provided for @accuracy_medium.
+  ///
+  /// In ko, this message translates to:
+  /// **'보통'**
+  String get accuracy_medium;
+
+  /// No description provided for @accuracy_high.
+  ///
+  /// In ko, this message translates to:
+  /// **'높음'**
+  String get accuracy_high;
+
+  /// No description provided for @accuracy_veryHigh.
+  ///
+  /// In ko, this message translates to:
+  /// **'매우 높음'**
+  String get accuracy_veryHigh;
+
+  /// No description provided for @accuracy_lowHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'며칠 더 체중을 기록하면 올라가요'**
+  String get accuracy_lowHint;
+
+  /// No description provided for @accuracy_mediumHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중을 이어서 기록하면 더 올라가요'**
+  String get accuracy_mediumHint;
+
+  /// No description provided for @accuracy_highHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 체중 기록이 잘 쌓여 있어요'**
+  String get accuracy_highHint;
+
+  /// No description provided for @accuracy_veryHighHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'충분한 체중 기록으로 보고 있어요'**
+  String get accuracy_veryHighHint;
+
+  /// No description provided for @accuracy_meaning.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록이 얼마나 충분한지예요. 건강한 정도가 아니에요'**
+  String get accuracy_meaning;
+
+  /// No description provided for @accuracy_waiting.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 기록이 서버에 전해지면 계산해서 보여 드려요'**
+  String get accuracy_waiting;
+
+  /// No description provided for @graph_weekly.
+  ///
+  /// In ko, this message translates to:
+  /// **'선은 한 주마다 기록한 날의 평균이에요'**
+  String get graph_weekly;
 }
 
 class _AppLocalizationsDelegate
