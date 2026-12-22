@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:perch_care/src/models/day_record.dart';
 import 'package:perch_care/src/models/meal.dart';
@@ -50,6 +51,7 @@ void main() {
   late DateTime now;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     weights = _MockWeightRepository();
     calendar = _MockCalendarRepository();
     meals = _MockMealRepository();

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -78,6 +80,8 @@ class PerchTextField extends StatelessWidget {
       controller: controller,
       focusNode: focusNode,
       autofocus: autofocus,
+      // 칸의 색은 글이 있는 줄까지만 칠해진다. 세 줄이면 디자인의 높이 112가 된다.
+      minLines: _multiline ? min(3, maxLines ?? 3) : null,
       maxLines: maxLines,
       inputFormatters: [
         if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
@@ -103,10 +107,17 @@ class PerchTextField extends StatelessWidget {
         filled: true,
         fillColor: onSheet ? AppColors.surfaceSunken : AppColors.surfaceCard,
         constraints: BoxConstraints(minHeight: _multiline ? 112 : 48),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: _multiline ? AppSpacing.lg : AppSpacing.md,
-        ),
+        contentPadding: _multiline
+            ? const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.xxl,
+              )
+            : const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.md,
+              ),
         prefixIcon: leading == null
             ? null
             : Padding(

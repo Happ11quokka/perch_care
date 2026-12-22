@@ -90,6 +90,15 @@ class ApiClient {
     return _handleResponse(response);
   }
 
+  /// PATCH 요청
+  Future<dynamic> patch(String path, {Map<String, dynamic>? body}) async {
+    final uri = Uri.parse('$_baseUrl$path');
+    final response = await _makeRequest(
+      () => _httpClient.patch(uri, headers: _authHeaders, body: body != null ? jsonEncode(body) : null),
+    );
+    return _handleResponse(response);
+  }
+
   /// DELETE 요청
   Future<void> delete(String path, {Map<String, dynamic>? body}) async {
     final uri = Uri.parse('$_baseUrl$path');

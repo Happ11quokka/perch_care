@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:perch_care/src/models/daily_record.dart';
 import 'package:perch_care/src/repositories/daily_record_repository.dart';
@@ -16,11 +17,13 @@ DailyRecord _record({String petId = 'p1'}) => DailyRecord(
     );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late MockDailyRecordService service;
   late DailyRecordRepository repo;
 
   setUpAll(() => registerFallbackValue(_DailyRecordFake()));
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     service = MockDailyRecordService();
     repo = DailyRecordRepositoryImpl(service: service);
   });

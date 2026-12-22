@@ -1,4 +1,7 @@
-"""건강 상태 API. 앞의 12개는 docs/research/health-score-model의 사례와 같은 기록을 API로 넣는다."""
+"""건강 상태 API. 앞부분은 docs/research/health-score-model의 사례와 같은 기록을 API로 넣는다.
+
+체형 단계는 test_body_shape.py.
+"""
 from datetime import date, datetime, timedelta, timezone
 from uuid import uuid4
 
@@ -23,9 +26,11 @@ class Bird:
     """한 새의 기록을 저장하고 상태를 읽는다. ago는 며칠 전인지다."""
 
     def __init__(self, api, new_pet, stage="adult", breed=True, **fields):
-        if breed:
+        if breed is True:
             breeds = api.get("/breed-standards/").json()
-            fields["breed_id"] = next(b["id"] for b in breeds if b["weight_min_g"] == 70)  # 왕관앵무 70/80/110/125
+            breed = next(b["id"] for b in breeds if b["weight_min_g"] == 70)  # 왕관앵무 70/80/110/125
+        if breed:
+            fields["breed_id"] = breed
         self.api = api
         self.base = f"/pets/{new_pet(api, growth_stage=stage, **fields)['id']}"
 
@@ -59,11 +64,11 @@ def bird(user, new_pet):
     return lambda **fields: Bird(user, new_pet, **fields)
 
 
-# ── 기준 구현의 12개 사례 ───────────────────────────────────────────────
+# ── 기준 구현의 사례 ───────────────────────────────────────────────
 
 def test_one_record_is_stable_with_low_accuracy(bird):
     s = bird().weigh(95).state()
-    assert s["status"] == "stable" and s["accuracy"] < 0.05 and s["body_step"] == 3
+    assert s["status"] == "stable" and s["accuracy"] < 0.05
 
 
 def test_no_record(bird):
@@ -124,16 +129,7 @@ def test_growing_bird_is_not_flagged_but_losing_one_is(bird):
 def test_rapid_growth_only_tracks(bird):
     s = bird(stage="rapid_growth").weigh(*[30 + 3 * t for t in range(10)]).state()
     assert s["status"] == s["message"] == "tracking"
-    assert s["probabilities"] is None and s["change_7d"] is None and s["body_step"] is None
-
-
-def test_body_steps(bird):
-    assert [bird().weigh(*[w] * 10).state()["body_step"] for w in (66, 75, 95, 117, 135)] == [1, 2, 3, 4, 5]
-
-
-def test_steadily_overweight_bird_is_stable_but_step_5(bird):
-    s = bird().weigh(*[135] * 20).state()
-    assert s["status"] == "stable" and s["body_step"] == 5
+    assert s["probabilities"] is None and s["change_7d"] is None
 
 
 # ── 언제나 지키는 것 ────────────────────────────────────────────────────
@@ -149,6 +145,30 @@ def test_ten_percent_drop_is_always_reported(bird):
         s = bird(stage=stage).weigh(*[100] * 7, 90).state()
         assert s["status"] == "changed" and s["big_weight_drop"], stage
     assert not bird().weigh(*[100] * 7, 97).state()["big_weight_drop"]
+
+
+# ── 크게 줄어든 뒤 (자세한 경우는 docs/research/health-score-model/test_drops.py) ──────
+
+def test_bird_that_stays_light_is_not_called_stable(bird):
+    """며칠 지나 최근 체중이 모두 낮아져도, 줄기 전의 평소와 비교한다."""
+    b = bird().weigh(*[95] * 14, last_ago=6).weigh(75, last_ago=5)
+    assert b.state()["message"] == "reweigh"
+    b.weigh(75, last_ago=4)
+    for ago in (4, 3, 2, 1, 0):
+        s = b.weigh(75, last_ago=ago).state()
+        assert s["message"] == "changed" and s["big_weight_drop"] and not s["reweigh"], ago
+
+
+def test_drop_ends_when_the_weight_comes_back(bird):
+    b = bird().weigh(*[95] * 14, 75, 75, 95, last_ago=1)
+    assert b.state()["message"] == "reweigh"  # 돌아온 값이 아직 하나다
+    assert not b.weigh(95).state()["big_weight_drop"]
+
+
+def test_eating_more_than_usual_is_not_worse(bird):
+    usual, more = (bird().weigh(*FLAT).eat(*[5] * 14, grams, grams, grams).state() for grams in (5, 25))
+    assert more["food_change"] > 3.9 and more["status"] == "stable"
+    assert more["probabilities"] == usual["probabilities"]
 
 
 # ── 없는 기록은 나쁜 기록이 아니다 ─────────────────────────────────────────
@@ -191,11 +211,6 @@ def test_few_records_ask_for_more_instead_of_saying_stable(bird):
 
 
 # ── 새 정보 ────────────────────────────────────────────────────────────
-
-def test_body_step_needs_known_adult_and_breed(bird):
-    for b in (bird(stage=None), bird(stage="post_growth"), bird(breed=False)):
-        assert b.weigh(*FLAT).state()["body_step"] is None
-
 
 def test_unknown_stage_still_gets_a_state(bird):
     s = bird(stage=None).weigh(*FLAT, 86, 85, 85).state()
