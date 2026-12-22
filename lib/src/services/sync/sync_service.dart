@@ -147,11 +147,14 @@ class SyncService with WidgetsBindingObserver {
     );
   }
 
-  /// 특정 type+petId의 모든 pending 항목 반환
-  List<SyncItem> getPendingItems(String type, String petId) {
+  /// 특정 type+petId의 모든 pending 항목 반환. petId를 빼면 모든 새의 것이다.
+  List<SyncItem> getPendingItems(String type, [String? petId]) {
     return _queue
         .where(
-          (item) => item.type == type && item.petId == petId && _isMine(item),
+          (item) =>
+              item.type == type &&
+              (petId == null || item.petId == petId) &&
+              _isMine(item),
         )
         .toList();
   }

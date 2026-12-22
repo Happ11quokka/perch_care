@@ -3290,4 +3290,60 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get photo_disclaimer =>
       'This is based on one photo only. It is not a diagnosis.';
+
+  @override
+  String streak_days(int count) {
+    return 'Day $count';
+  }
+
+  @override
+  String get streak_gained => '+1';
+
+  @override
+  String streak_birdsToday(int total, int done) {
+    return '$done of $total birds recorded today';
+  }
+
+  @override
+  String get streak_start => 'Record today to start a streak';
+
+  @override
+  String streak_best(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return 'Best streak: $_temp0';
+  }
+
+  @override
+  String get streak_milestoneWeek => '7 days in a row! That’s a full week';
+
+  @override
+  String get streak_milestoneMonth => '30 days in a row! That’s a full month';
+
+  @override
+  String streak_milestone(int count) {
+    return '$count days in a row!';
+  }
+
+  @override
+  String get streak_rule =>
+      'A day counts when you record a weight on that same day. Filling in a past date later keeps the record but doesn’t add to your streak.';
+
+  @override
+  String get streak_startedAfterUpdate =>
+      'Records from before the update aren’t counted because we can’t tell when they were entered. The records themselves are still here.';
+
+  @override
+  String streak_dayCounted(String day) {
+    return '$day, recorded';
+  }
+
+  @override
+  String streak_dayNotCounted(String day) {
+    return '$day, not counted';
+  }
 }

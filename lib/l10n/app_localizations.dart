@@ -5883,6 +5883,78 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.'**
   String get photo_disclaimer;
+
+  /// No description provided for @streak_days.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}일째'**
+  String streak_days(int count);
+
+  /// No description provided for @streak_gained.
+  ///
+  /// In ko, this message translates to:
+  /// **'+1'**
+  String get streak_gained;
+
+  /// No description provided for @streak_birdsToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 {total}마리 중 {done}마리 기록'**
+  String streak_birdsToday(int total, int done);
+
+  /// No description provided for @streak_start.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 기록하면 연속 기록이 시작돼요'**
+  String get streak_start;
+
+  /// No description provided for @streak_best.
+  ///
+  /// In ko, this message translates to:
+  /// **'최고 기록 {count}일'**
+  String streak_best(int count);
+
+  /// No description provided for @streak_milestoneWeek.
+  ///
+  /// In ko, this message translates to:
+  /// **'7일 연속 기록했어요! 일주일이 쌓였어요'**
+  String get streak_milestoneWeek;
+
+  /// No description provided for @streak_milestoneMonth.
+  ///
+  /// In ko, this message translates to:
+  /// **'30일 연속 기록했어요! 한 달이 쌓였어요'**
+  String get streak_milestoneMonth;
+
+  /// No description provided for @streak_milestone.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}일 연속 기록했어요!'**
+  String streak_milestone(int count);
+
+  /// No description provided for @streak_rule.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중을 잰 그날 바로 기록해야 이어져요. 지난 날짜를 나중에 채우면 기록은 남지만 연속 기록에는 들어가지 않아요.'**
+  String get streak_rule;
+
+  /// No description provided for @streak_startedAfterUpdate.
+  ///
+  /// In ko, this message translates to:
+  /// **'업데이트하기 전 기록은 언제 입력했는지 알 수 없어 세지 않았어요. 기록은 그대로 남아 있어요.'**
+  String get streak_startedAfterUpdate;
+
+  /// No description provided for @streak_dayCounted.
+  ///
+  /// In ko, this message translates to:
+  /// **'{day} 기록함'**
+  String streak_dayCounted(String day);
+
+  /// No description provided for @streak_dayNotCounted.
+  ///
+  /// In ko, this message translates to:
+  /// **'{day} 연속 기록 없음'**
+  String streak_dayNotCounted(String day);
 }
 
 class _AppLocalizationsDelegate

@@ -25,6 +25,7 @@ import '../../view_models/health_state/health_state_view_model.dart';
 import '../../view_models/home/home_view_model.dart';
 import '../../view_models/records/records_calendar_view_model.dart';
 import '../../view_models/records/records_home_view_model.dart';
+import '../../view_models/streak/streak_view_model.dart';
 import '../../view_models/weight/weight_add_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/empty_state_widget.dart';
@@ -32,6 +33,8 @@ import '../../widgets/perch/perch.dart';
 import '../notification/notification_bell.dart';
 import 'food_sheet.dart';
 import 'records_calendar.dart';
+import 'streak_badge.dart';
+import 'streak_sheet.dart';
 import 'weight_sheet.dart';
 
 enum _Section { record, calendar }
@@ -76,6 +79,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   }
 
   Future<void> _reload() async {
+    unawaited(ref.read(streakViewModelProvider.notifier).refresh());
     if (mounted) setState(() {});
     final reads = [
       ref.read(recordsHomeViewModelProvider.notifier).refresh(),
@@ -88,6 +92,31 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   }
 
   Future<void> _recordWeight(RecordsHomeState state) async {
+    await _enterWeight(state);
+    await _celebrateStreak();
+  }
+
+  /// 연속 7·30·100일이 된 날, 이어지는 시트가 모두 닫힌 뒤 연속 기록 시트를 한 번 연다.
+  Future<void> _celebrateStreak() async {
+    bool due() =>
+        ref.read(streakViewModelProvider).valueOrNull?.shouldCelebrate ?? false;
+    if (!mounted || !due()) return;
+    await Future<void>.delayed(AppDurations.celebrationDelay);
+    // 그사이 다른 화면이나 시트를 열었으면 방해하지 않고 다음 기록 뒤로 미룬다.
+    if (!mounted || !due() || !_isInFront(context)) return;
+    ref.read(streakViewModelProvider.notifier).celebrated();
+    await showStreakSheet(context);
+  }
+
+  /// 이 화면 위에 덮인 화면이나 시트가 없는지. 시트는 바깥 Navigator에 열린다.
+  static bool _isInFront(BuildContext context) {
+    if (!TickerMode.valuesOf(context).enabled) return false;
+    final route = ModalRoute.of(context);
+    if (route == null) return true;
+    return route.isCurrent && _isInFront(Navigator.of(context).context);
+  }
+
+  Future<void> _enterWeight(RecordsHomeState state) async {
     final l10n = AppLocalizations.of(context);
     final pet = state.pet!;
     final today = DateTime.now();
@@ -351,7 +380,12 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: AppSpacing.lg,
                     children: [
-                      // 자리: 연속 기록 배지(#14)
+                      if (ref.watch(streakViewModelProvider).valueOrNull
+                          case final streak?)
+                        StreakBadge(
+                          streak: streak,
+                          showGain: _celebratedPetId == state.pet!.id,
+                        ),
                       Expanded(
                         // 자리: 체형 단계 그림(#16). 지금은 디자인 H1의 그림이다.
                         child: _BirdStage(

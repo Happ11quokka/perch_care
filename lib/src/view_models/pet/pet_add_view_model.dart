@@ -10,6 +10,7 @@ import '../../repositories/pet_repository.dart';
 import '../../services/analytics/analytics_service.dart';
 import '../../services/breed/breed_service.dart';
 import '../../services/storage/local_image_storage_service.dart';
+import '../streak/streak_view_model.dart';
 import 'pet_list_view_model.dart';
 import 'active_pet_view_model.dart';
 
@@ -188,6 +189,7 @@ class PetAddViewModel extends AsyncNotifier<void> {
               recordedMinute: now.minute,
             ),
           );
+      await ref.read(streakViewModelProvider.notifier).weightSaved();
     } catch (e) {
       debugPrint('[PetAddViewModel] Initial weight record failed: $e');
     }

@@ -17,6 +17,7 @@ import '../repositories/pet_repository.dart';
 import '../repositories/registered_food_repository.dart';
 import '../repositories/report_share_repository.dart';
 import '../repositories/schedule_repository.dart';
+import '../repositories/streak_repository.dart';
 import '../repositories/water_repository.dart';
 import '../repositories/weight_repository.dart';
 
@@ -55,6 +56,10 @@ final registeredFoodRepositoryProvider = Provider<RegisteredFoodRepository>(
 
 final mealRepositoryProvider = Provider<MealRepository>(
   (ref) => MealRepositoryImpl(),
+);
+
+final streakRepositoryProvider = Provider<StreakRepository>(
+  (ref) => StreakRepositoryImpl(),
 );
 
 final waterRepositoryProvider = Provider<WaterRepository>(

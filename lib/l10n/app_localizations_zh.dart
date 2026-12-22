@@ -3129,4 +3129,52 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get photo_disclaimer => '这是仅根据一张照片写的内容，不是诊断。';
+
+  @override
+  String streak_days(int count) {
+    return '第$count天';
+  }
+
+  @override
+  String get streak_gained => '+1';
+
+  @override
+  String streak_birdsToday(int total, int done) {
+    return '今天$total只中已记录$done只';
+  }
+
+  @override
+  String get streak_start => '今天记录，就能开始连续记录';
+
+  @override
+  String streak_best(int count) {
+    return '最高纪录 $count天';
+  }
+
+  @override
+  String get streak_milestoneWeek => '已连续记录7天！坚持了一整周';
+
+  @override
+  String get streak_milestoneMonth => '已连续记录30天！坚持了一个月';
+
+  @override
+  String streak_milestone(int count) {
+    return '已连续记录$count天！';
+  }
+
+  @override
+  String get streak_rule => '称重当天就记录，才会算入连续记录。之后补填过去的日期，记录会保留，但不会算入连续记录。';
+
+  @override
+  String get streak_startedAfterUpdate => '更新前的记录无法确认是何时输入的，因此没有计入。这些记录仍然保留。';
+
+  @override
+  String streak_dayCounted(String day) {
+    return '$day 已记录';
+  }
+
+  @override
+  String streak_dayNotCounted(String day) {
+    return '$day 未计入';
+  }
 }
