@@ -1,5 +1,5 @@
 import re
-from pydantic import BaseModel, EmailStr, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 def _validate_password_strength(password: str) -> str:
@@ -37,6 +37,15 @@ class TokenResponse(BaseModel):
     has_pets: bool = False
 
 
+class EmailStatusRequest(BaseModel):
+    email: str = Field(min_length=1, max_length=255)
+
+
+class EmailStatusResponse(BaseModel):
+    # 가입 여부만 알려 준다. 어떤 방법으로 가입했는지는 로그인 전에 알리지 않는다.
+    registered: bool
+
+
 class RefreshRequest(BaseModel):
     refresh_token: str
 
@@ -49,10 +58,14 @@ class OAuthRequest(BaseModel):
     email: str | None = None
     user_identifier: str | None = None  # Apple userIdentifier
     full_name: str | None = None  # Apple fullName (첫 로그인 시에만 제공됨)
+    # 같은 이메일의 기존 계정에 자동으로 연결할지. 이 항목을 보내지 않는 출시된 앱(2.1.1 이하)은
+    # 자동 연결에 의존하므로 기본값을 바꾸지 않는다. 새 앱은 false를 보낸다.
+    auto_link: bool = True
 
 
 class OAuthLoginResponse(BaseModel):
-    status: str  # "authenticated" or "signup_required"
+    # "authenticated", "signup_required", 또는 auto_link=false일 때만 "account_exists"
+    status: str
     access_token: str | None = None
     refresh_token: str | None = None
     token_type: str | None = None
@@ -60,6 +73,8 @@ class OAuthLoginResponse(BaseModel):
     provider_id: str | None = None
     provider_email: str | None = None
     has_pets: bool = False
+    # "account_exists"일 때 그 계정에 로그인할 수 있는 방법: email, google, apple, kakao
+    login_methods: list[str] | None = None
 
 
 class ResetPasswordRequest(BaseModel):
