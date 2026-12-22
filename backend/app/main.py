@@ -11,7 +11,7 @@ import os
 
 from sqlalchemy import text
 from app.config import get_settings
-from app.routers import auth, users, pets, weights, daily_records, food_records, water_records, health_checks, schedules, notifications, bhi, ai, breed_standards, chat, reports, demo, premium_compat, feature_switches
+from app.routers import auth, users, pets, weights, daily_records, food_records, water_records, health_checks, schedules, notifications, bhi, ai, breed_standards, chat, reports, demo, premium_compat, feature_switches, hospitals
 
 settings = get_settings()
 
@@ -105,6 +105,8 @@ app.include_router(demo.router, prefix=settings.api_v1_prefix)
 app.include_router(premium_compat.router, prefix=settings.api_v1_prefix)
 app.include_router(feature_switches.router, prefix=settings.api_v1_prefix)
 app.include_router(feature_switches.admin_router, prefix=settings.api_v1_prefix)
+app.include_router(hospitals.router, prefix=settings.api_v1_prefix)
+app.include_router(hospitals.admin_router, prefix=settings.api_v1_prefix)
 
 # Rate limiting
 app.state.limiter = limiter
