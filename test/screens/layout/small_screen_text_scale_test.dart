@@ -28,6 +28,7 @@ import 'package:perch_care/src/models/bhi_result.dart';
 import 'package:perch_care/src/models/first_use.dart';
 import 'package:perch_care/src/models/notification_settings.dart';
 import 'package:perch_care/src/models/pet.dart';
+import 'package:perch_care/src/models/visit_summary.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/providers/service_providers.dart';
 import 'package:perch_care/src/repositories/auth_repository.dart';
@@ -37,6 +38,7 @@ import 'package:perch_care/src/repositories/health_check_repository.dart';
 import 'package:perch_care/src/repositories/notification_repository.dart';
 import 'package:perch_care/src/repositories/notification_settings_repository.dart';
 import 'package:perch_care/src/repositories/pet_repository.dart';
+import 'package:perch_care/src/repositories/report_share_repository.dart';
 import 'package:perch_care/src/repositories/water_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/router/app_router.dart';
@@ -75,6 +77,8 @@ class _HealthMock extends Mock implements HealthCheckRepository {}
 class _NotificationSettingsMock extends Mock
     implements NotificationSettingsRepository {}
 
+class _ReportShareMock extends Mock implements ReportShareRepository {}
+
 class _NotificationMock extends Mock implements NotificationRepository {}
 
 final _pet = Pet(
@@ -84,6 +88,35 @@ final _pet = Pet(
   species: 'bird',
   createdAt: DateTime(2026),
   updatedAt: DateTime(2026),
+);
+
+final _visitSummary = VisitSummary(
+  birdName: 'Bird layout-pet',
+  birdFacts: const ['Green-cheeked Conure', 'Born 2024-10-18 (2 years old)', 'Male'],
+  start: DateTime(2026, 11, 10),
+  end: DateTime(2026, 12, 9),
+  weights: [
+    for (final (day, weight, count) in const [
+      (0, 1040.4, 1),
+      (12, 1040.1, 1),
+      (29, 1038.6, 3),
+    ])
+      VisitWeightDay(
+        date: DateTime(2026, 11, 10 + day),
+        weight: weight,
+        measurementCount: count,
+      ),
+  ],
+  photoChecks: [
+    VisitPhotoCheck(
+      date: DateTime(2026, 12, 9),
+      target: 'Droppings',
+      lines: const ['There are bits that look like food in the droppings'],
+    ),
+  ],
+  memos: [
+    VisitMemo(date: DateTime(2026, 12, 8), mood: 'Lively', memo: 'w' * 60),
+  ],
 );
 
 final _bhi = BhiResult(
@@ -138,6 +171,12 @@ List<Override> _overrides(FirstUseStep? firstUseStep) {
   final chat = _ChatMock();
   final health = _HealthMock();
   final notifications = _NotificationMock();
+  final reports = _ReportShareMock();
+  when(() => reports.fetchVetSummary(
+        petId: any(named: 'petId'),
+        until: any(named: 'until'),
+      )).thenAnswer((_) async => _visitSummary);
+  when(() => reports.unsentCount(any())).thenReturn(2);
   final notificationSettings = _NotificationSettingsMock();
   when(() => notificationSettings.fetch()).thenAnswer(
     (_) async => NotificationSettings(
@@ -195,6 +234,7 @@ List<Override> _overrides(FirstUseStep? firstUseStep) {
     weightRepositoryProvider.overrideWithValue(weight),
     chatRepositoryProvider.overrideWithValue(chat),
     healthCheckRepositoryProvider.overrideWithValue(health),
+    reportShareRepositoryProvider.overrideWithValue(reports),
     notificationRepositoryProvider.overrideWithValue(notifications),
     notificationSettingsRepositoryProvider
         .overrideWithValue(notificationSettings),

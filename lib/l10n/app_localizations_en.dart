@@ -2261,22 +2261,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get report_vetSummary => 'Vet Visit Summary';
 
   @override
-  String get report_vetSummaryTitle => 'Vet Visit Summary';
-
-  @override
-  String get report_vetSummaryDesc =>
-      'Generate a shareable link summarizing\nyour bird\'s health data from the last 30 days.';
-
-  @override
-  String get report_vetFeatureWeight => 'Weight trends';
-
-  @override
-  String get report_vetFeatureChecks => 'AI health check summary';
-
-  @override
-  String get report_vetFeatureNotes => 'Behavior notes & daily records';
-
-  @override
   String get report_vetShareButton => 'Share Summary Link';
 
   @override
@@ -3886,4 +3870,90 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteAccount_failed =>
       'Couldn\'t delete your account. Check your connection and try again';
+
+  @override
+  String visitSummary_period(String date) {
+    return 'Last 30 days · as of $date';
+  }
+
+  @override
+  String get visitSummary_weightTitle => 'Weight over 30 days';
+
+  @override
+  String visitSummary_weightRange(String low, String high) {
+    return 'Lowest $low g · highest $high g';
+  }
+
+  @override
+  String visitSummary_weightChange(String date, String diff) {
+    return '$diff g since $date';
+  }
+
+  @override
+  String visitSummary_weightDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Recorded on $count days',
+      one: 'Recorded on 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get visitSummary_dailyRule =>
+      'On days with several weights, this is the last one you measured. The link shows every value.';
+
+  @override
+  String get visitSummary_weightNone =>
+      'No weight recorded in the last 30 days';
+
+  @override
+  String get visitSummary_photosTitle => 'What the photos show';
+
+  @override
+  String get visitSummary_photosNote =>
+      'Photos are not part of the link. Show them in the app at the visit.';
+
+  @override
+  String get visitSummary_photosNone => 'No photos checked in the last 30 days';
+
+  @override
+  String get visitSummary_memosTitle => 'Recent notes';
+
+  @override
+  String visitSummary_memosCount(int count) {
+    return '$count total';
+  }
+
+  @override
+  String get visitSummary_memosNone => 'No notes in the last 30 days';
+
+  @override
+  String visitSummary_mood(String mood) {
+    return 'Energy: $mood';
+  }
+
+  @override
+  String visitSummary_unsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weights have not been sent yet.',
+      one: '1 weight has not been sent yet.',
+    );
+    return '$_temp0 The link will include everything once you are online.';
+  }
+
+  @override
+  String get visitSummary_loadFailed => 'Couldn\'t load the visit summary';
+
+  @override
+  String get visitSummary_shareNotice =>
+      'Anyone with the link can see your bird\'s name, species, age and sex, daily weights, photo results and notes for 7 days. Notes appear exactly as written, and nothing about you is added. A link cannot be taken back once sent.';
+
+  @override
+  String visitSummary_shareText(String name) {
+    return '$name · vet visit summary (open for 7 days)';
+  }
 }

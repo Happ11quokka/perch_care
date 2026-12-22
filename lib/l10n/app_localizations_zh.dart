@@ -2145,21 +2145,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get report_vetSummary => '就诊摘要';
 
   @override
-  String get report_vetSummaryTitle => '就诊摘要';
-
-  @override
-  String get report_vetSummaryDesc => '生成最近30天健康数据摘要的\n分享链接，方便与兽医共享。';
-
-  @override
-  String get report_vetFeatureWeight => '体重变化趋势';
-
-  @override
-  String get report_vetFeatureChecks => 'AI健康检查结果摘要';
-
-  @override
-  String get report_vetFeatureNotes => '行为记录与日常观察';
-
-  @override
   String get report_vetShareButton => '分享摘要链接';
 
   @override
@@ -3638,4 +3623,75 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get deleteAccount_failed => '注销失败。请检查网络后重试';
+
+  @override
+  String visitSummary_period(String date) {
+    return '最近30天 · 截至$date';
+  }
+
+  @override
+  String get visitSummary_weightTitle => '最近30天体重';
+
+  @override
+  String visitSummary_weightRange(String low, String high) {
+    return '最低 ${low}g · 最高 ${high}g';
+  }
+
+  @override
+  String visitSummary_weightChange(String date, String diff) {
+    return '与$date相比 ${diff}g';
+  }
+
+  @override
+  String visitSummary_weightDays(int count) {
+    return '共记录了$count天';
+  }
+
+  @override
+  String get visitSummary_dailyRule => '一天测量多次时，显示你最后一次手动测量的数值。链接中会显示所有测量值。';
+
+  @override
+  String get visitSummary_weightNone => '最近30天没有体重记录';
+
+  @override
+  String get visitSummary_photosTitle => '照片中可见的情况';
+
+  @override
+  String get visitSummary_photosNote => '链接中不包含照片。就诊时请在应用中出示。';
+
+  @override
+  String get visitSummary_photosNone => '最近30天没有确认过照片';
+
+  @override
+  String get visitSummary_memosTitle => '最近备注';
+
+  @override
+  String visitSummary_memosCount(int count) {
+    return '共$count条';
+  }
+
+  @override
+  String get visitSummary_memosNone => '最近30天没有备注';
+
+  @override
+  String visitSummary_mood(String mood) {
+    return '精神：$mood';
+  }
+
+  @override
+  String visitSummary_unsent(int count) {
+    return '还有$count条体重记录未发送。连接网络后会显示在链接中。';
+  }
+
+  @override
+  String get visitSummary_loadFailed => '无法加载就诊摘要';
+
+  @override
+  String get visitSummary_shareNotice =>
+      '收到链接的任何人在7天内都可以看到鸟的名字、品种、年龄和性别、每日体重、照片确认结果和备注。备注会原样显示，不包含你的个人信息。链接发送后无法撤回。';
+
+  @override
+  String visitSummary_shareText(String name) {
+    return '$name 就诊摘要 · 7天内可打开';
+  }
 }
