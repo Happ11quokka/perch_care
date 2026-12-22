@@ -12,7 +12,9 @@ enum PerchIconData {
   checkSmall('check_small', 12),
   plus('plus', 16),
   clock('clock', 12),
+  back('back', 24),
   feather('feather', 24),
+  birdThumb('bird_thumb', 28),
   profile('profile', 24),
   angbaksaFace('angbaksa_face', 16.2857);
 

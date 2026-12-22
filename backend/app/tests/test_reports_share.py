@@ -15,11 +15,8 @@ app/tests/ 의 기존 라우터 계층 테스트 패턴(test_premium_compat.py)�
   서비스 HTTPException 404 매핑/예상치 못한 예외 500 매핑 등 에러 분기.
 
 커버하지 않은 것:
-- share/health, share/vet-summary 엔드포인트는 pet 소유권을 자체적으로 검증하지
-  않는다(실제 소유권 검증은 view_report가 호출하는 report_service 내부에서
-  DB 조회로 수행됨) — 이 서비스 내부 DB 조회 로직 자체는 실제 Postgres 없이는
-  검증할 수 없으므로 이 테스트 파일의 범위 밖이다(DB fixture 인프라는 별도
-  스코프로 명시적으로 제외됨).
+- pet 소유권 검증(`verify_pet_ownership`)은 여기서 대체하고, 실제 Postgres를 쓰는
+  test_pet_access.py에서 확인한다.
 - rate limiter(10/minute) 자체의 카운팅/윈도우 동작은 slowapi 라이브러리 내부
   구현이므로 별도로 검증하지 않는다. 다만 테스트마다 서로 다른 sub 클레임을
   가진 Authorization 토큰을 사용해 rate-limit 키(`user:{sub}`)를 분리함으로써
@@ -43,8 +40,9 @@ from fastapi.testclient import TestClient
 
 from app.config import get_settings
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, verify_pet_ownership
 from app.main import app
+from app.models.pet import Pet
 from app.models.user import User
 from app.routers import reports
 
@@ -67,6 +65,10 @@ def _override_get_current_user():
     return User(id=uuid.uuid4(), email="tester@example.com")
 
 
+def _override_verify_pet_ownership(pet_id: uuid.UUID):
+    return Pet(id=pet_id)
+
+
 async def _override_get_db():
     yield None  # 서비스 함수를 monkeypatch로 대체하므로 실제 세션은 쓰이지 않음
 
@@ -78,6 +80,7 @@ def _client(raise_server_exceptions: bool = True) -> TestClient:
 
 def _apply_auth_override():
     app.dependency_overrides[get_current_user] = _override_get_current_user
+    app.dependency_overrides[verify_pet_ownership] = _override_verify_pet_ownership
 
 
 def _apply_db_override():
@@ -86,6 +89,7 @@ def _apply_db_override():
 
 def _clear_overrides():
     app.dependency_overrides.pop(get_current_user, None)
+    app.dependency_overrides.pop(verify_pet_ownership, None)
     app.dependency_overrides.pop(get_db, None)
 
 

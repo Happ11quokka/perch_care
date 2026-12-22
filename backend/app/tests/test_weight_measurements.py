@@ -227,11 +227,11 @@ def test_row_written_by_old_server_during_deploy_becomes_unknown_time(weights, p
 
 
 def test_existing_records_move_without_invented_times(weights, pet, sql):
-    """020 이전 DB에 있던 기록이 시각 모름 측정이 되고 대표값은 그대로다."""
+    """022 이전 DB에 있던 기록이 시각 모름 측정이 되고 대표값은 그대로다."""
     weights.old_save(92.5, 9, 30, memo="아침")
     weights.old_save(90.0, day="2026-12-01")
     migrate = "from alembic.config import main; main()"
-    for step in (["downgrade", "019"], ["upgrade", "020"]):
+    for step in (["downgrade", "020"], ["upgrade", "022"]):
         done = subprocess.run([sys.executable, "-I", "-c", migrate, *step], cwd=BACKEND, capture_output=True, text=True)
         assert done.returncode == 0, done.stderr
 

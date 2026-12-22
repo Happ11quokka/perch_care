@@ -8,8 +8,7 @@ class RoutePaths {
   static const String login = '/login';
   static const String signup = '/signup';
   static const String emailLogin = '/email-login';
-  static const String forgotPasswordMethod = '/forgot-password/method';
-  static const String forgotPasswordCode = '/forgot-password/code';
+  static const String emailPassword = '/email-login/password';
   static const String forgotPasswordReset = '/forgot-password/reset';
   static const String termsDetailPublic = '/terms/detail';
 

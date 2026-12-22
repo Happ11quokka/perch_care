@@ -74,6 +74,130 @@ class AppLocalizationsEn extends AppLocalizations {
   String get btn_start => 'Get Started';
 
   @override
+  String get intro_skip => 'Skip';
+
+  @override
+  String get intro_next => 'Next';
+
+  @override
+  String get intro_weightTitle => 'Just log weight once a day';
+
+  @override
+  String get intro_weightBody => 'See small changes as a trend';
+
+  @override
+  String get intro_askTitle => 'Something looks off? Just ask';
+
+  @override
+  String get intro_askBody => 'Get answers based on your records and photos';
+
+  @override
+  String get intro_friendTitle => 'It\'s easier to keep going with friends';
+
+  @override
+  String get intro_friendBody => 'Cheer on each other\'s streaks';
+
+  @override
+  String get intro_sampleStreak => 'Day 7';
+
+  @override
+  String get intro_sampleToday => '· 1 of 2 birds logged today';
+
+  @override
+  String get intro_sampleFriend => 'Minji';
+
+  @override
+  String get intro_sampleTogether => '5 days together';
+
+  @override
+  String get intro_sampleFriendStreak => '21 days';
+
+  @override
+  String intro_page(int page, int total) {
+    return 'Intro page $page of $total';
+  }
+
+  @override
+  String get login_headline => 'Start your bird\'s\nhealth record today';
+
+  @override
+  String get login_continueEmail => 'Continue with email';
+
+  @override
+  String get email_continue => 'Continue';
+
+  @override
+  String get email_welcomeBack => 'Welcome back';
+
+  @override
+  String get email_forgotPassword => 'I forgot my password';
+
+  @override
+  String get email_createPassword => 'Create a password';
+
+  @override
+  String get email_passwordAgain => 'Enter it again';
+
+  @override
+  String get email_passwordRule =>
+      'At least 8 characters with letters and numbers';
+
+  @override
+  String get reset_title => 'Reset your password';
+
+  @override
+  String reset_codeSent(String email) {
+    return 'We sent a 6-digit code to $email';
+  }
+
+  @override
+  String get reset_codeLabel => '6-digit code';
+
+  @override
+  String get reset_codeRequired => 'Enter all 6 digits';
+
+  @override
+  String get reset_submit => 'Change password';
+
+  @override
+  String get reset_resend => 'Resend code';
+
+  @override
+  String get reset_tooMany =>
+      'Too many attempts. Wait a moment, then request a new code';
+
+  @override
+  String get account_existsGoogle => 'This email is registered with Google';
+
+  @override
+  String get account_existsApple => 'This email is registered with Apple';
+
+  @override
+  String get account_existsEmail => 'This email is registered with a password';
+
+  @override
+  String get account_exists => 'There\'s already an account with this email';
+
+  @override
+  String get account_existsBody => 'Sign in to the same account?';
+
+  @override
+  String get account_noMethodBody =>
+      'You can\'t use your original sign-in method on this device. Create a password to sign in with your email.';
+
+  @override
+  String get account_continueGoogle => 'Continue with Google';
+
+  @override
+  String get account_continueApple => 'Continue with Apple';
+
+  @override
+  String get account_createPassword => 'Create a password';
+
+  @override
+  String get account_otherMethods => 'See other options';
+
+  @override
   String get login_title => 'Login';
 
   @override
@@ -199,7 +323,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please enter a new password.\nYou cannot use a previously used password.';
 
   @override
-  String get input_newPassword => 'New Password';
+  String get input_newPassword => 'New password';
 
   @override
   String get input_confirmPassword => 'Confirm Password';
@@ -645,7 +769,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_sendCode => 'Error sending code.';
 
   @override
-  String get error_invalidCode => 'Invalid code. Please try again.';
+  String get error_invalidCode => 'The code is wrong or has expired';
 
   @override
   String get error_passwordChange => 'Error changing password.';
@@ -677,10 +801,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get snackbar_codeResent => 'Code has been resent.';
+  String get snackbar_codeResent => 'We sent the code again';
 
   @override
-  String get snackbar_passwordChanged => 'Password changed successfully.';
+  String get snackbar_passwordChanged => 'Password changed';
 
   @override
   String get snackbar_saved => 'Saved.';
@@ -1188,7 +1312,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Failed to save weight record. Please try again.';
 
   @override
-  String get error_loginInvalidCredentials => 'Incorrect email or password.';
+  String get error_loginInvalidCredentials =>
+      'Incorrect email or password. If you signed up with Apple or Google, sign in that way.';
 
   @override
   String get error_loginUserNotFound => 'No account found with this email.';

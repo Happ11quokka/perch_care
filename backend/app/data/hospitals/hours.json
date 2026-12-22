@@ -1,0 +1,66 @@
+{
+  "seoul-01": {
+    "source_text": "연중무휴 24시간",
+    "open_24h": true,
+    "hours": {
+      "mon": {"open": "00:00", "close": "24:00"},
+      "tue": {"open": "00:00", "close": "24:00"},
+      "wed": {"open": "00:00", "close": "24:00"},
+      "thu": {"open": "00:00", "close": "24:00"},
+      "fri": {"open": "00:00", "close": "24:00"},
+      "sat": {"open": "00:00", "close": "24:00"},
+      "sun": {"open": "00:00", "close": "24:00"},
+      "holiday": {"open": "00:00", "close": "24:00"},
+      "major_holiday": {"open": "00:00", "close": "24:00"}
+    }
+  },
+  "seoul-03": {
+    "source_text": "월~금 09:00-18:00 예약제 / 토·일·공휴일 휴진",
+    "hours": {
+      "mon": {"open": "09:00", "close": "18:00"},
+      "tue": {"open": "09:00", "close": "18:00"},
+      "wed": {"open": "09:00", "close": "18:00"},
+      "thu": {"open": "09:00", "close": "18:00"},
+      "fri": {"open": "09:00", "close": "18:00"},
+      "sat": {"closed": true},
+      "sun": {"closed": true},
+      "holiday": {"closed": true}
+    }
+  },
+  "seoul-12": {
+    "source_text": "월~금 09:00-19:00 / 토·일·공휴일 09:00-18:00 / 명절 휴무",
+    "hours": {
+      "mon": {"open": "09:00", "close": "19:00"},
+      "tue": {"open": "09:00", "close": "19:00"},
+      "wed": {"open": "09:00", "close": "19:00"},
+      "thu": {"open": "09:00", "close": "19:00"},
+      "fri": {"open": "09:00", "close": "19:00"},
+      "sat": {"open": "09:00", "close": "18:00"},
+      "sun": {"open": "09:00", "close": "18:00"},
+      "holiday": {"open": "09:00", "close": "18:00"},
+      "major_holiday": {"closed": true}
+    }
+  },
+  "gyeonggi-26": {
+    "source_text": "병원 24시간 / 특수동물 09:00-22:00",
+    "open_24h": true,
+    "hours": {
+      "mon": {"open": "00:00", "close": "24:00"},
+      "tue": {"open": "00:00", "close": "24:00"},
+      "wed": {"open": "00:00", "close": "24:00"},
+      "thu": {"open": "00:00", "close": "24:00"},
+      "fri": {"open": "00:00", "close": "24:00"},
+      "sat": {"open": "00:00", "close": "24:00"},
+      "sun": {"open": "00:00", "close": "24:00"}
+    },
+    "bird_hours": {
+      "mon": {"open": "09:00", "close": "22:00"},
+      "tue": {"open": "09:00", "close": "22:00"},
+      "wed": {"open": "09:00", "close": "22:00"},
+      "thu": {"open": "09:00", "close": "22:00"},
+      "fri": {"open": "09:00", "close": "22:00"},
+      "sat": {"open": "09:00", "close": "22:00"},
+      "sun": {"open": "09:00", "close": "22:00"}
+    }
+  }
+}

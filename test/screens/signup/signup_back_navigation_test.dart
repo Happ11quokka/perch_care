@@ -37,7 +37,7 @@ GoRouter _router({required String initialLocation}) => GoRouter(
         ),
         GoRoute(
           path: RoutePaths.signup,
-          builder: (_, __) => const SignupScreen(),
+          builder: (_, __) => const SignupScreen(email: 'new@example.com'),
         ),
       ],
     );
@@ -52,7 +52,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(router.canPop(), isFalse, reason: '직접 진입이므로 스택에 pop할 페이지가 없다');
 
-    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.tap(find.byTooltip('뒤로 가기'));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
@@ -71,7 +71,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(router.canPop(), isTrue);
 
-    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.tap(find.byTooltip('뒤로 가기'));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);

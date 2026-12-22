@@ -74,10 +74,132 @@ class AppLocalizationsKo extends AppLocalizations {
   String get btn_start => '시작하기';
 
   @override
+  String get intro_skip => '건너뛰기';
+
+  @override
+  String get intro_next => '다음';
+
+  @override
+  String get intro_weightTitle => '하루 한 번, 체중만 기록하세요';
+
+  @override
+  String get intro_weightBody => '작은 변화도 흐름으로 보여 드려요';
+
+  @override
+  String get intro_askTitle => '이상해 보이면 바로 물어보세요';
+
+  @override
+  String get intro_askBody => '기록과 사진을 함께 보며 답해 드려요';
+
+  @override
+  String get intro_friendTitle => '친구와 함께하면 더 꾸준해요';
+
+  @override
+  String get intro_friendBody => '서로의 연속 기록을 응원해요';
+
+  @override
+  String get intro_sampleStreak => '7일째';
+
+  @override
+  String get intro_sampleToday => '· 오늘 2마리 중 1마리 기록';
+
+  @override
+  String get intro_sampleFriend => '민지';
+
+  @override
+  String get intro_sampleTogether => '함께 5일';
+
+  @override
+  String get intro_sampleFriendStreak => '21일';
+
+  @override
+  String intro_page(int page, int total) {
+    return '소개 $total장 중 $page장';
+  }
+
+  @override
+  String get login_headline => '우리 새 건강 기록,\n오늘부터 시작해요';
+
+  @override
+  String get login_continueEmail => '이메일로 계속하기';
+
+  @override
+  String get email_continue => '계속하기';
+
+  @override
+  String get email_welcomeBack => '다시 오셨네요';
+
+  @override
+  String get email_forgotPassword => '비밀번호를 잊었어요';
+
+  @override
+  String get email_createPassword => '비밀번호를 만들어 주세요';
+
+  @override
+  String get email_passwordAgain => '한 번 더';
+
+  @override
+  String get email_passwordRule => '8자 이상, 영문과 숫자를 섞어 주세요';
+
+  @override
+  String get reset_title => '비밀번호 다시 만들기';
+
+  @override
+  String reset_codeSent(String email) {
+    return '$email 주소로 6자리 코드를 보냈어요';
+  }
+
+  @override
+  String get reset_codeLabel => '6자리 코드';
+
+  @override
+  String get reset_codeRequired => '6자리 코드를 모두 입력해 주세요';
+
+  @override
+  String get reset_submit => '바꾸기';
+
+  @override
+  String get reset_resend => '코드 다시 받기';
+
+  @override
+  String get reset_tooMany => '시도가 너무 많아요. 잠시 뒤 코드를 다시 받아 주세요';
+
+  @override
+  String get account_existsGoogle => '이 이메일은 Google로 가입돼 있어요';
+
+  @override
+  String get account_existsApple => '이 이메일은 Apple로 가입돼 있어요';
+
+  @override
+  String get account_existsEmail => '이 이메일은 비밀번호로 가입돼 있어요';
+
+  @override
+  String get account_exists => '이 이메일로 가입한 계정이 있어요';
+
+  @override
+  String get account_existsBody => '같은 계정으로 이어서 로그인할까요?';
+
+  @override
+  String get account_noMethodBody =>
+      '이 기기에서는 가입한 방식으로 로그인할 수 없어요. 비밀번호를 만들면 이메일로 로그인할 수 있어요.';
+
+  @override
+  String get account_continueGoogle => 'Google 계정으로 계속하기';
+
+  @override
+  String get account_continueApple => 'Apple로 계속하기';
+
+  @override
+  String get account_createPassword => '비밀번호 만들기';
+
+  @override
+  String get account_otherMethods => '다른 방법 보기';
+
+  @override
   String get login_title => '로그인';
 
   @override
-  String get login_google => 'Google로 로그인';
+  String get login_google => 'Google 계정으로 로그인';
 
   @override
   String get login_apple => 'Apple로 로그인';
@@ -198,7 +320,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '새로운 비밀번호를 입력해 주세요,\n이전에 사용하신 비밀번호는 사용 하실 수 없습니다.';
 
   @override
-  String get input_newPassword => '새로운 비밀번호';
+  String get input_newPassword => '새 비밀번호';
 
   @override
   String get input_confirmPassword => '비밀번호 재입력';
@@ -633,7 +755,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get error_sendCode => '코드 전송 중 오류가 발생했습니다.';
 
   @override
-  String get error_invalidCode => '코드가 올바르지 않습니다. 다시 확인해 주세요.';
+  String get error_invalidCode => '코드가 맞지 않거나 시간이 지났어요';
 
   @override
   String get error_passwordChange => '비밀번호 변경 중 오류가 발생했습니다.';
@@ -664,10 +786,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get snackbar_codeResent => '코드가 다시 전송되었습니다.';
+  String get snackbar_codeResent => '코드를 다시 보냈어요';
 
   @override
-  String get snackbar_passwordChanged => '비밀번호가 성공적으로 변경되었습니다.';
+  String get snackbar_passwordChanged => '비밀번호를 바꿨어요';
 
   @override
   String get snackbar_saved => '저장되었습니다.';
@@ -1163,7 +1285,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get error_saveWeightFailed => '체중 기록 저장에 실패했습니다. 다시 시도해 주세요.';
 
   @override
-  String get error_loginInvalidCredentials => '이메일 또는 비밀번호가 올바르지 않습니다.';
+  String get error_loginInvalidCredentials =>
+      '이메일 또는 비밀번호가 맞지 않아요. Apple이나 Google로 가입했다면 그 방법으로 로그인해 주세요.';
 
   @override
   String get error_loginUserNotFound => '등록되지 않은 이메일입니다.';

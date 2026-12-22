@@ -4,6 +4,7 @@ from app.database import get_db
 from app.limiter import limiter
 from app.schemas.auth import (
     SignUpRequest, LoginRequest, TokenResponse, RefreshRequest,
+    EmailStatusRequest, EmailStatusResponse,
     OAuthRequest, OAuthLoginResponse,
     ResetPasswordRequest, VerifyResetCodeRequest, UpdatePasswordRequest,
 )
@@ -23,6 +24,13 @@ async def signup(request: Request, body: SignUpRequest, db: AsyncSession = Depen
 @limiter.limit("10/minute")
 async def login(request: Request, body: LoginRequest, db: AsyncSession = Depends(get_db)):
     return await auth_service.login(db, body.email, body.password)
+
+
+@router.post("/email-status", response_model=EmailStatusResponse)
+@limiter.limit("10/minute")
+async def email_status(request: Request, body: EmailStatusRequest, db: AsyncSession = Depends(get_db)):
+    """새 앱이 이메일을 먼저 받아 로그인과 가입 중 어디로 보낼지 정한다."""
+    return {"registered": await auth_service.is_email_registered(db, body.email)}
 
 
 @router.post("/refresh", response_model=TokenResponse)
@@ -47,6 +55,7 @@ async def oauth_login(provider: str, request: Request, body: OAuthRequest, db: A
         email=identity["email"],
         # Apple은 첫 로그인 때만 앱을 통해 이름을 준다. 표시용이라 본문 값을 써도 된다.
         nickname=body.full_name or identity["name"],
+        auto_link=body.auto_link,
     )
 
 

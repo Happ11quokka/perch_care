@@ -43,6 +43,62 @@ class AuthViewModel extends AsyncNotifier<void> {
     }
   }
 
+  /// 이메일 첫 화면 — 가입한 이메일이면 true(로그인으로), 아니면 false(가입으로).
+  Future<bool> isEmailRegistered(String email) =>
+      _run(() => _repo.isEmailRegistered(email.trim()));
+
+  /// 이메일 가입. 가입하면 바로 로그인된 상태다.
+  ///
+  /// 주소는 소문자로 저장한다. 나중에 대소문자를 다르게 적거나 소셜 로그인을 해도
+  /// 같은 계정으로 알아보게 하기 위해서다.
+  Future<LoginOutcome> signUpWithEmail({
+    required String email,
+    required String password,
+    bool marketingAgreed = false,
+  }) {
+    return _run(() async {
+      await _repo.signUpWithEmail(
+        email: email.trim().toLowerCase(),
+        password: password,
+        marketingAgreed: marketingAgreed,
+      );
+      final outcome = LoginAuthenticated(false);
+      _onLoginOutcome(outcome);
+      return outcome;
+    });
+  }
+
+  /// 비밀번호 재설정 코드를 메일로 보낸다.
+  Future<void> sendResetCode(String email) =>
+      _run(() => _repo.resetPassword(email.trim()));
+
+  /// 코드를 확인하고 새 비밀번호로 바꾼다. 로그인되지는 않는다.
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) {
+    return _run(
+      () => _repo.updatePassword(
+        identifier: email.trim(),
+        code: code,
+        newPassword: newPassword,
+      ),
+    );
+  }
+
+  Future<T> _run<T>(Future<T> Function() action) async {
+    state = const AsyncLoading<void>();
+    try {
+      final result = await action();
+      state = const AsyncData(null);
+      return result;
+    } catch (e, st) {
+      state = AsyncError<void>(e, st);
+      rethrow;
+    }
+  }
+
   /// Google 로그인. 사용자가 취소하면 `null`을 반환한다 — 이는 에러가 아니라 정상 흐름이다.
   Future<LoginOutcome?> loginWithGoogle() async {
     state = const AsyncLoading<void>();
@@ -88,7 +144,7 @@ class AuthViewModel extends AsyncNotifier<void> {
   /// 로그인 결과가 '인증 성공'일 때만 세션 provider를 갱신한다.
   ///
   /// - `LoginAuthenticated`: 토큰이 저장된 새 세션 → 이전 세션(또는 비로그인) 값을 버린다.
-  /// - `LoginSignupRequired` / `null`(취소): 세션이 바뀌지 않았으므로 아무것도 하지 않는다.
+  /// - `LoginSignupRequired` / `LoginAccountExists` / `null`(취소): 세션이 바뀌지 않았으므로 아무것도 하지 않는다.
   ///
   /// 결과가 확정된 뒤·호출자에게 반환하기 전에 호출해야, 호출자가 라우팅 직후
   /// watch하는 provider가 새 세션 기준으로 로드된다.

@@ -24,8 +24,7 @@ class RouteNames {
   static const String bhiDetail = 'bhi-detail';
   static const String foodRecord = 'food-record';
   static const String emailLogin = 'email-login';
-  static const String forgotPasswordMethod = 'forgot-password-method';
-  static const String forgotPasswordCode = 'forgot-password-code';
+  static const String emailPassword = 'email-password';
   static const String forgotPasswordReset = 'forgot-password-reset';
   static const String profileSetup = 'profile-setup';
   static const String profileSetupComplete = 'profile-setup-complete';

@@ -4,9 +4,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException, status
 from app.models.notification import Notification
 from app.schemas.notification import NotificationCreate
+from app.services import pet_service
 
 
 async def create_notification(db: AsyncSession, user_id: UUID, data: NotificationCreate) -> Notification:
+    if data.pet_id is not None:
+        await pet_service.get_pet_by_id(db, data.pet_id, user_id)  # 소유권 확인
     notification = Notification(user_id=user_id, **data.model_dump())
     db.add(notification)
     await db.flush()

@@ -73,6 +73,127 @@ class AppLocalizationsZh extends AppLocalizations {
   String get btn_start => '开始使用';
 
   @override
+  String get intro_skip => '跳过';
+
+  @override
+  String get intro_next => '下一步';
+
+  @override
+  String get intro_weightTitle => '每天只需记录一次体重';
+
+  @override
+  String get intro_weightBody => '细小的变化也会以趋势呈现';
+
+  @override
+  String get intro_askTitle => '觉得不对劲？马上问问';
+
+  @override
+  String get intro_askBody => '结合记录和照片为您解答';
+
+  @override
+  String get intro_friendTitle => '和朋友一起更容易坚持';
+
+  @override
+  String get intro_friendBody => '为彼此的连续记录加油';
+
+  @override
+  String get intro_sampleStreak => '第7天';
+
+  @override
+  String get intro_sampleToday => '· 今天已记录 1/2 只';
+
+  @override
+  String get intro_sampleFriend => '小敏';
+
+  @override
+  String get intro_sampleTogether => '一起5天';
+
+  @override
+  String get intro_sampleFriendStreak => '21天';
+
+  @override
+  String intro_page(int page, int total) {
+    return '介绍第 $page 页，共 $total 页';
+  }
+
+  @override
+  String get login_headline => '从今天开始\n记录爱鸟的健康';
+
+  @override
+  String get login_continueEmail => '使用邮箱继续';
+
+  @override
+  String get email_continue => '继续';
+
+  @override
+  String get email_welcomeBack => '欢迎回来';
+
+  @override
+  String get email_forgotPassword => '忘记密码';
+
+  @override
+  String get email_createPassword => '请设置密码';
+
+  @override
+  String get email_passwordAgain => '再次输入';
+
+  @override
+  String get email_passwordRule => '至少8位，包含字母和数字';
+
+  @override
+  String get reset_title => '重设密码';
+
+  @override
+  String reset_codeSent(String email) {
+    return '已将6位验证码发送至 $email';
+  }
+
+  @override
+  String get reset_codeLabel => '6位验证码';
+
+  @override
+  String get reset_codeRequired => '请输入完整的6位验证码';
+
+  @override
+  String get reset_submit => '修改';
+
+  @override
+  String get reset_resend => '重新获取验证码';
+
+  @override
+  String get reset_tooMany => '尝试次数过多，请稍后重新获取验证码';
+
+  @override
+  String get account_existsGoogle => '此邮箱已通过 Google 注册';
+
+  @override
+  String get account_existsApple => '此邮箱已通过 Apple 注册';
+
+  @override
+  String get account_existsEmail => '此邮箱已通过密码注册';
+
+  @override
+  String get account_exists => '此邮箱已有账号';
+
+  @override
+  String get account_existsBody => '要继续登录同一个账号吗？';
+
+  @override
+  String get account_noMethodBody => '此设备无法使用原来的登录方式。设置密码后即可用邮箱登录。';
+
+  @override
+  String get account_continueGoogle => '使用 Google 继续';
+
+  @override
+  String get account_continueApple => '使用 Apple 继续';
+
+  @override
+  String get account_createPassword => '设置密码';
+
+  @override
+  String get account_otherMethods => '查看其他方式';
+
+  @override
   String get login_title => '登录';
 
   @override
@@ -627,7 +748,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get error_sendCode => '发送验证码时发生错误。';
 
   @override
-  String get error_invalidCode => '验证码不正确，请重新确认。';
+  String get error_invalidCode => '验证码不正确或已过期';
 
   @override
   String get error_passwordChange => '修改密码时发生错误。';
@@ -658,10 +779,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get snackbar_codeResent => '验证码已重新发送。';
+  String get snackbar_codeResent => '验证码已重新发送';
 
   @override
-  String get snackbar_passwordChanged => '密码修改成功。';
+  String get snackbar_passwordChanged => '密码已修改';
 
   @override
   String get snackbar_saved => '已保存。';
@@ -1152,7 +1273,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get error_saveWeightFailed => '保存体重记录失败，请重试。';
 
   @override
-  String get error_loginInvalidCredentials => '邮箱或密码不正确。';
+  String get error_loginInvalidCredentials =>
+      '邮箱或密码不正确。如果您是通过 Apple 或 Google 注册的，请使用该方式登录。';
 
   @override
   String get error_loginUserNotFound => '未找到该邮箱注册的账号。';

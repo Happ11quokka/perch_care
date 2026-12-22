@@ -8,6 +8,7 @@ import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/repositories/auth_repository.dart';
 import 'package:perch_care/src/repositories/notification_repository.dart';
 import 'package:perch_care/src/repositories/pet_repository.dart';
+import 'package:perch_care/src/services/api/api_client.dart';
 import 'package:perch_care/src/view_models/auth/auth_view_model.dart';
 import 'package:perch_care/src/view_models/notification/notification_view_model.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
@@ -186,7 +187,90 @@ void main() {
     });
   });
 
+  group('AuthViewModel 이메일 흐름', () {
+    test('가입 여부를 알려 주고, 실패하면 AsyncError + rethrow', () async {
+      when(() => repo.isEmailRegistered('a@b.com'))
+          .thenAnswer((_) async => true);
+      when(() => repo.isEmailRegistered('new@b.com'))
+          .thenAnswer((_) async => false);
+      when(() => repo.isEmailRegistered('x@b.com'))
+          .thenThrow(Exception('429'));
+
+      final container = _container(repo);
+      await container.read(authViewModelProvider.future);
+      final vm = container.read(authViewModelProvider.notifier);
+
+      expect(await vm.isEmailRegistered(' a@b.com '), isTrue);
+      expect(await vm.isEmailRegistered('new@b.com'), isFalse);
+      await expectLater(vm.isEmailRegistered('x@b.com'), throwsException);
+      expect(container.read(authViewModelProvider).hasError, isTrue);
+    });
+
+    test('가입 주소는 소문자로 저장하고, 가입 뒤 세션 provider를 다시 읽는다', () async {
+      final f = _SessionFixture();
+      when(() => f.authRepo.signUpWithEmail(
+            email: 'me@example.com',
+            password: 'password1',
+            marketingAgreed: true,
+          )).thenAnswer((_) async => f.signedIn = true);
+      final vm = await f.primeBeforeLogin();
+
+      final outcome = await vm.signUpWithEmail(
+        email: ' Me@Example.com',
+        password: 'password1',
+        marketingAgreed: true,
+      );
+
+      expect((outcome as LoginAuthenticated).hasPets, isFalse);
+      await f.expectSessionReloaded();
+    });
+
+    test('코드가 틀리면 비밀번호를 바꾸지 않고 오류를 전달한다', () async {
+      when(() => repo.resetPassword('a@b.com')).thenAnswer((_) async {});
+      when(() => repo.updatePassword(
+            identifier: 'a@b.com',
+            code: '000000',
+            newPassword: 'changed22',
+          )).thenThrow(ApiException(statusCode: 400, message: 'invalid'));
+      when(() => repo.updatePassword(
+            identifier: 'a@b.com',
+            code: '123456',
+            newPassword: 'changed22',
+          )).thenAnswer((_) async {});
+
+      final container = _container(repo);
+      await container.read(authViewModelProvider.future);
+      final vm = container.read(authViewModelProvider.notifier);
+
+      await vm.sendResetCode('a@b.com');
+      await expectLater(
+        vm.resetPassword(
+            email: 'a@b.com', code: '000000', newPassword: 'changed22'),
+        throwsA(isA<ApiException>()),
+      );
+      await vm.resetPassword(
+          email: 'a@b.com', code: '123456', newPassword: 'changed22');
+      expect(container.read(authViewModelProvider).hasError, isFalse);
+    });
+  });
+
   group('AuthViewModel.loginWithGoogle', () {
+    test('같은 이메일의 계정이 이미 있으면 방법을 전달하고 세션은 그대로 둔다', () async {
+      final f = _SessionFixture();
+      when(() => f.authRepo.loginWithGoogle()).thenAnswer(
+        (_) async => LoginAccountExists(
+          email: 'a@b.com',
+          methods: [LoginMethod.apple],
+        ),
+      );
+      final vm = await f.primeBeforeLogin();
+
+      final outcome = await vm.loginWithGoogle();
+
+      expect((outcome as LoginAccountExists).methods, [LoginMethod.apple]);
+      await f.expectSessionUntouched();
+    });
+
     test('사용자가 취소하면 null을 반환하고 에러 상태로 만들지 않는다', () async {
       when(() => repo.loginWithGoogle()).thenAnswer((_) async => null);
 
