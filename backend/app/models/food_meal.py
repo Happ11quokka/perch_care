@@ -28,3 +28,9 @@ class FoodMeal(Base):
     grams: Mapped[float] = mapped_column(Float, nullable=False)
     memo: Mapped[str | None] = mapped_column(String(500), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+    # 지금 값을 앱에서 적은 순간. 이보다 앞서 고치거나 지운 것이 늦게 오면 받지 않는다.
+    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    @property
+    def updated_at(self) -> datetime:
+        return self.edited_at or self.created_at

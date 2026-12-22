@@ -36,3 +36,13 @@ class WeightMeasurement(Base):
     entered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     utc_offset_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+    # 새 앱에서 마지막으로 고친 순간. 고친 적이 없으면 null이다.
+    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    @property
+    def updated_at(self) -> datetime:
+        """지금 값을 적은 순간. 이보다 앞서 고치거나 지운 것이 늦게 오면 받지 않는다."""
+        if self.edited_at is not None:
+            return self.edited_at
+        # 저장한 때는 도착한 때라, 오프라인 기록은 입력한 순간을 본다. 앞서가는 기기 시계는 믿지 않는다.
+        return min(self.entered_at or self.created_at, self.created_at)

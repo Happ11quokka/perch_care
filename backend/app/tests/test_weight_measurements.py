@@ -3,7 +3,7 @@ import asyncio
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
 import pytest
@@ -20,6 +20,10 @@ def measurement(weight, time=None, **fields):
             "entered_at": f"{DAY}T21:00:00+09:00", "utc_offset_minutes": 540, **fields}
 
 
+def ago(**time):
+    return (datetime.now(timezone.utc) - timedelta(**time)).isoformat()
+
+
 class Weights:
     """한 새의 체중을 새 앱(add, all)과 출시된 앱(old_*)이 보는 대로 다룬다."""
 
@@ -30,6 +34,16 @@ class Weights:
         r = self.api.post(f"{self.base}/weight-measurements/", json=measurement(weight, time, **fields))
         assert r.status_code == 201, r.text
         return r.json()
+
+    def edit(self, id, weight, time=None, status=200, **fields):
+        r = self.api.patch(f"{self.base}/weight-measurements/{id}", json={
+            "weight": weight, "measured_time": time, "edited_at": ago(), **fields})
+        assert r.status_code == status, r.text
+        return r.json()
+
+    def remove(self, id, status=204, deleted_at=None):
+        r = self.api.delete(f"{self.base}/weight-measurements/{id}", params={"deleted_at": deleted_at or ago()})
+        assert r.status_code == status, r.text
 
     def all(self, **params):
         r = self.api.get(f"{self.base}/weight-measurements/", params=params)
@@ -243,3 +257,106 @@ def test_existing_records_move_without_invented_times(weights, pet, sql):
     weights.add(91.0, "07:00:00")
     assert weights.daily() == 91.0
     assert len(weights.all(start=DAY)) == 2
+
+
+# ── 수정과 삭제 ───────────────────────────────────────────────────────
+
+def test_editing_moves_the_daily_value_but_not_when_it_was_entered(weights, sql):
+    first = weights.add(38.6, "07:42:00")
+    last = weights.add(38.9, "20:12:00", memo="저녁")
+    entered = "SELECT entered_at, utc_offset_minutes FROM weight_measurements WHERE id = CAST(:id AS uuid)"
+    before = sql(entered, id=last["id"])
+
+    edited = weights.edit(last["id"], 39.4, "20:30:00")
+    assert (edited["weight"], edited["measured_time"], edited["memo"]) == (39.4, "20:30:00", "저녁")
+    assert weights.daily() == 39.4
+    assert sql(entered, id=last["id"]) == before
+    # 시각을 고쳐 다른 측정이 그날의 마지막이 된다.
+    weights.edit(last["id"], 39.4, "06:00:00")
+    assert weights.daily() == 38.6
+    assert [m[1] for m in weights.all()] == ["06:00:00", "07:42:00"] and first["weight"] == 38.6
+
+
+def test_deleting_the_daily_value_picks_the_next(weights, sql, pet):
+    add_shelter(sql, pet, 40.2, "05:00:00")
+    kept, last = weights.add(38.6, "07:42:00"), weights.add(38.9, "20:12:00")
+    weights.remove(last["id"])
+    assert weights.daily() == 38.6
+    weights.remove(kept["id"])
+    assert weights.daily() == 40.2
+    weights.remove(kept["id"])  # 응답을 못 받아 다시 보낸다.
+    shelter = weights.api.get(f"{weights.base}/weight-measurements/").json()[0]
+    assert shelter["source"] == "shelter"
+    weights.edit(shelter["id"], 30, status=409)
+    weights.remove(shelter["id"])
+    assert weights.daily() is None and weights.all() == []
+    # 쉼터 측정은 지우지 않고 뺀다.
+    assert sql("SELECT count(*) FROM weight_measurements WHERE pet_id = CAST(:pet AS uuid)", pet=pet["id"])[0]["count"] == 1
+
+
+def test_late_save_or_edit_does_not_bring_back_a_deleted_measurement(weights):
+    sent = weights.add(38.9, "20:00:00")
+    weights.remove(sent["id"])
+    never_arrived = str(uuid4())
+    weights.remove(never_arrived)
+    for id in (sent["id"], never_arrived):
+        r = weights.api.post(f"{weights.base}/weight-measurements/", json=measurement(38.9, "20:00:00", id=id))
+        assert r.status_code == 410
+        weights.edit(id, 40, status=410)
+    assert weights.all() == [] and weights.daily() is None
+    weights.edit(str(uuid4()), 40, status=404)
+
+
+def test_the_latest_edit_wins_whatever_the_arrival_order(weights):
+    m = weights.add(38.9, "20:00:00")
+    weights.edit(m["id"], 39.5, "20:00:00", edited_at=ago(minutes=1))
+    assert weights.edit(m["id"], 37.0, "20:00:00", edited_at=ago(minutes=9))["weight"] == 39.5
+    weights.remove(m["id"], deleted_at=ago(minutes=5))
+    assert weights.daily() == 39.5
+    # 앞서가는 시계가 다음 수정을 막지 않는다.
+    weights.edit(m["id"], 39.7, "20:00:00", edited_at=(datetime.now(timezone.utc) + timedelta(days=2)).isoformat())
+    assert weights.edit(m["id"], 39.9, "20:00:00")["weight"] == 39.9
+
+
+def test_offline_edit_of_an_unsent_measurement_arrives_as_one_save(weights):
+    offline = {"entered_at": ago(hours=3)}
+    m = weights.add(38.9, "20:00:00", **offline)
+    # 저장은 도착했지만 응답을 못 받은 앱이, 그사이 고친 값으로 다시 보낸다.
+    assert weights.add(39.4, "20:10:00", id=m["id"], edited_at=ago(hours=2), **offline)["weight"] == 39.4
+    assert weights.all() == [(DAY, "20:10:00", 39.4)] and weights.daily() == 39.4
+    weights.add(38.9, "20:00:00", id=m["id"], **offline)
+    assert weights.daily() == 39.4
+    fresh = weights.add(41, edited_at=ago(hours=1), **offline)
+    assert datetime.fromisoformat(fresh["updated_at"]) < datetime.now(timezone.utc) - timedelta(minutes=59)
+
+
+def test_released_app_reads_edits_and_its_saves_still_win_for_their_time(weights):
+    weights.old_save(38.0, 9, 0)
+    old_one = weights.api.get(f"{weights.base}/weight-measurements/").json()[0]
+    weights.edit(old_one["id"], 38.5, "09:00:00")
+    assert weights.daily() == 38.5
+    weights.old_save(38.2, 9, 0)
+    assert weights.all() == [(DAY, "09:00:00", 38.2)]
+    # 출시된 앱이 그날을 지우면 늦은 수정이 되살리지 않는다.
+    assert weights.api.delete(f"{weights.base}/weights/by-date/{DAY}").status_code == 204
+    weights.edit(old_one["id"], 40, status=410)
+
+
+def test_other_users_measurements_cannot_be_changed(weights, new_user, new_pet):
+    m = weights.add(38.9, "20:00:00")
+    stranger = new_user()
+    theirs = Weights(stranger, new_pet(stranger))
+    theirs.edit(m["id"], 1, status=404)
+    theirs.remove(m["id"])
+    Weights(stranger, {"id": weights.base.split("/")[-1]}).remove(m["id"], status=404)
+    assert weights.daily() == 38.9
+    weights.edit(m["id"], 39.0, "20:00:00")  # 남이 적은 삭제 표시에 막히지 않는다.
+    assert weights.daily() == 39.0
+
+
+def test_edit_and_delete_from_two_devices_at_once_agree(weights):
+    ids = [weights.add(38 + i / 10, f"{8 + i:02}:00:00")["id"] for i in range(6)]
+    with ThreadPoolExecutor(6) as pool:
+        list(pool.map(lambda i: weights.remove(ids[i]) if i % 2 else weights.edit(ids[i], 50 + i, f"{8 + i:02}:00:00"),
+                      range(6)))
+    assert [m[2] for m in weights.all()] == [50.0, 52.0, 54.0] and weights.daily() == 54.0
