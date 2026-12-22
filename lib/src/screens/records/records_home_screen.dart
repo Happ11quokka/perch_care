@@ -455,10 +455,20 @@ class _HealthLine extends StatelessWidget {
       child: Row(
         spacing: AppSpacing.sm,
         children: [
-          PerchIcon(
-            PerchIconData.angbaksaFace,
-            size: 20,
-            color: attention ? AppColors.brandPrimary : AppColors.textTertiary,
+          Container(
+            width: 20,
+            height: 20,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: attention ? null : AppColors.textTertiary,
+              gradient: attention ? AppColors.brandGradient : null,
+            ),
+            child: const PerchIcon(
+              PerchIconData.angbaksaFace,
+              size: 14,
+              color: AppColors.onBrandPrimary,
+            ),
           ),
           Expanded(
             child: Semantics(
