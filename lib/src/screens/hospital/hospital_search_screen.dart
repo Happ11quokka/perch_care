@@ -206,6 +206,8 @@ class _Results extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final viewModel = ref.read(hospitalSearchViewModelProvider.notifier);
     final results = state.results;
+    final noneNearby = state.nearby && results.every((r) => r.meters == null);
+    final hidden = state.hiddenUnlocatedCount;
     final caption = PerchText.caption.copyWith(color: AppColors.textSecondary);
 
     final locationCard = _locationCard(l10n, viewModel);
@@ -217,7 +219,7 @@ class _Results extends ConsumerWidget {
               ? l10n.hospital_listEmpty
               : l10n.hospital_regionEmpty,
         ),
-      if (results.isEmpty && state.nearby)
+      if (noneNearby)
         _Notice(
           title: l10n.hospital_nearbyEmptyTitle,
           body: l10n.hospital_nearbyEmptyBody,
@@ -226,9 +228,7 @@ class _Results extends ConsumerWidget {
     final after = [
       if (state.nearby)
         _Notice(
-          body: state.unlocatedCount > 0
-              ? l10n.hospital_unlocated(state.unlocatedCount)
-              : null,
+          body: hidden > 0 ? l10n.hospital_unlocated(hidden) : null,
           child: HospitalRegionChips(
             state: state,
             onSelected: viewModel.selectRegion,
@@ -264,10 +264,26 @@ class _Results extends ConsumerWidget {
           final i = index - before.length;
           if (i >= results.length) return after[i - results.length];
           final hospital = results[i].hospital;
-          return HospitalCard(
+          final card = HospitalCard(
             hospital,
             key: ValueKey(hospital.id),
             distance: l10n.hospitalDistance(state, hospital),
+          );
+          final startsUnlocated = state.nearby &&
+              results[i].meters == null &&
+              (i == 0 || results[i - 1].meters != null);
+          if (!startsUnlocated) return card;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.md,
+            children: [
+              Text(
+                l10n.hospital_nearRegions,
+                style:
+                    PerchText.label.copyWith(color: AppColors.textSecondary),
+              ),
+              card,
+            ],
           );
         },
       ),

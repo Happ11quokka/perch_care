@@ -6532,10 +6532,16 @@ abstract class AppLocalizations {
   /// **'위치가 확인된 병원 가운데 가까운 곳이 없어요.'**
   String get hospital_nearbyEmptyBody;
 
+  /// No description provided for @hospital_nearRegions.
+  ///
+  /// In ko, this message translates to:
+  /// **'가까운 지역이지만 정확한 위치를 몰라요'**
+  String get hospital_nearRegions;
+
   /// No description provided for @hospital_unlocated.
   ///
   /// In ko, this message translates to:
-  /// **'정확한 위치를 몰라 거리를 알 수 없는 병원이 {count}곳 더 있어요. 지역을 골라 확인해 보세요.'**
+  /// **'정확한 위치를 모르는 병원이 다른 지역에 {count}곳 더 있어요. 지역을 골라 확인해 보세요.'**
   String hospital_unlocated(int count);
 
   /// No description provided for @hospital_regionEmpty.

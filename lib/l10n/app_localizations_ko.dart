@@ -3578,8 +3578,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hospital_nearbyEmptyBody => '위치가 확인된 병원 가운데 가까운 곳이 없어요.';
 
   @override
+  String get hospital_nearRegions => '가까운 지역이지만 정확한 위치를 몰라요';
+
+  @override
   String hospital_unlocated(int count) {
-    return '정확한 위치를 몰라 거리를 알 수 없는 병원이 $count곳 더 있어요. 지역을 골라 확인해 보세요.';
+    return '정확한 위치를 모르는 병원이 다른 지역에 $count곳 더 있어요. 지역을 골라 확인해 보세요.';
   }
 
   @override

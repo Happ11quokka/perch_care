@@ -44,8 +44,7 @@ enum HospitalRegion {
 
   const HospitalRegion(this.center);
 
-  /// 지역의 대략 가운데. 지역을 가까운 순으로 늘어놓는 데만 쓴다. 병원 거리에는 쓰지
-  /// 않는다.
+  /// 지역의 대략 가운데. 가까운 지역을 고르는 데만 쓴다. 병원 거리에는 쓰지 않는다.
   final GeoPoint center;
 }
 

@@ -3736,14 +3736,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'None of the clinics with a known location are close to you.';
 
   @override
+  String get hospital_nearRegions =>
+      'In a nearby region, exact location unknown';
+
+  @override
   String hospital_unlocated(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more clinics have',
-      one: '1 more clinic has',
+      other: '$count more clinics',
+      one: '1 more clinic',
     );
-    return '$_temp0 no exact location yet, so we can\'t tell the distance. Check by region.';
+    return '$_temp0 in other regions have no exact location yet. Check by region.';
   }
 
   @override

@@ -3524,8 +3524,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hospital_nearbyEmptyBody => '已知位置的医院中，没有离您近的。';
 
   @override
+  String get hospital_nearRegions => '位于附近地区，但确切位置未知';
+
+  @override
   String hospital_unlocated(int count) {
-    return '还有 $count 家医院位置尚未确认，无法得知距离。请按地区查看。';
+    return '其他地区还有 $count 家医院位置尚未确认。请按地区查看。';
   }
 
   @override

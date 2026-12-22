@@ -47,21 +47,31 @@ class HospitalSearchState {
   final LocationProblem? locationProblem;
 
   /// 지금 조건에 맞는 병원. 목록과 지도가 함께 쓴다. 거리를 알면 가까운 순이고, 거리를
-  /// 모르는 병원은 뒤에 이름순으로 온다.
+  /// 모르는 병원은 뒤에 온다. 내 주변에서는 가까운 지역의 병원만 뒤에 붙인다.
   List<HospitalResult> get results {
+    final nearRegions = nearby ? _nearRegions : const <HospitalRegion>[];
     final located = <HospitalResult>[];
     final others = <HospitalResult>[];
     for (final hospital in directory.hospitals) {
       if (!nearby && region != null && hospital.region != region) continue;
       final result = (hospital: hospital, meters: metersTo(hospital));
       if (result.meters == null) {
-        if (!nearby) others.add(result);
+        if (!nearby || nearRegions.contains(hospital.region)) {
+          others.add(result);
+        }
       } else if (!nearby || result.meters! <= nearbyMeters) {
         located.add(result);
       }
     }
     located.sort((a, b) => a.meters!.compareTo(b.meters!));
-    return [...located, ...others];
+    return [
+      ...located,
+      if (nearby)
+        for (final region in nearRegions)
+          ...others.where((r) => r.hospital.region == region)
+      else
+        ...others,
+    ];
   }
 
   double? metersTo(Hospital hospital) {
@@ -69,9 +79,18 @@ class HospitalSearchState {
     return from == null || to == null ? null : from.point.metersTo(to);
   }
 
-  /// 좌표를 몰라 "내 주변"에 나올 수 없는 병원 수.
-  int get unlocatedCount =>
-      directory.hospitals.where((h) => h.location == null).length;
+  /// 가장 가까운 지역과 그 둘레. 가까운 순.
+  List<HospitalRegion> get _nearRegions => [
+        for (final (index, (:region, count: _)) in regions.indexed)
+          if (index == 0 ||
+              position!.point.metersTo(region.center) <= nearbyMeters)
+            region,
+      ];
+
+  /// 좌표를 모르고 [results]에도 없는 병원 수.
+  int get hiddenUnlocatedCount =>
+      directory.hospitals.where((h) => h.location == null).length -
+      results.where((r) => r.hospital.location == null).length;
 
   /// 병원이 있는 지역과 병원 수. 위치를 알면 가까운 지역부터다.
   List<({HospitalRegion region, int count})> get regions {

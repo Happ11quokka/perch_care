@@ -107,15 +107,17 @@ void main() {
       when(() => location.isAllowed()).thenAnswer((_) async => true);
       await open();
       expect(state().nearby, isTrue);
-      expect(names(), ['라 서울 가까운 곳', '다 서울 먼 곳']);
+      expect(names().first, '라 서울 가까운 곳');
     });
 
-    test('내 주변은 가까운 순이고, 거리를 모르는 병원은 수로 알린다', () async {
+    test('내 주변은 가까운 순이고, 좌표를 모르면 가까운 지역만 뒤에 붙인다', () async {
       await open();
       await viewModel().showNearby();
-      expect(names(), ['라 서울 가까운 곳', '다 서울 먼 곳']); // 부산은 50km 밖
+      // 부산은 50km 밖이다.
+      expect(names(), ['라 서울 가까운 곳', '다 서울 먼 곳', '나 서울 좌표 없음']);
+      expect(state().results.last.meters, isNull);
       expect(state().results.first.meters, closeTo(3080, 50));
-      expect(state().unlocatedCount, 3);
+      expect(state().hiddenUnlocatedCount, 2);
       expect(state().regions.first.region, HospitalRegion.seoul);
     });
 
@@ -126,12 +128,9 @@ void main() {
       await open();
       await viewModel().showNearby();
       expect(state().nearby, isTrue);
-      expect(state().results, isEmpty);
-      // 좌표는 없지만 대구에 병원이 있으니 그 지역을 먼저 권한다.
-      expect(
-        state().regions.first,
-        (region: HospitalRegion.daegu, count: 1),
-      );
+      // 대구 병원은 좌표를 모르니 거리 없이 보여 준다.
+      expect(names(), ['마 대구 좌표 없음']);
+      expect(state().results.single.meters, isNull);
     });
 
     for (final problem in LocationProblem.values) {
