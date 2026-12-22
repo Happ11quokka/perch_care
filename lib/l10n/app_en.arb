@@ -8,15 +8,8 @@
   "common_delete": "Delete",
   "common_edit": "Edit",
   "common_view": "View",
-  "common_noData": "No data available",
   "common_saveSuccess": "Saved successfully.",
   "common_collapse": "Collapse",
-  "common_showAll": "Show all ({count})",
-  "@common_showAll": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
 
   "btn_start": "Get Started",
 
@@ -93,51 +86,6 @@
 
   "input_newPassword": "New password",
 
-  "weight_title": "Weight",
-  "weight_wciHealthStatus": "WCI Health Status",
-  "weight_inputWeight": "Enter Weight",
-  "weight_inputHint": "e.g., 58.3",
-  "weight_formula": "Formula",
-  "weight_formulaText": "WCI(%) = (Current - Baseline) / Baseline x 100",
-  "weight_calculation": "Calculation",
-  "weight_noData": "No data available.",
-  "weight_level0Title": "Level 0",
-  "weight_level0Desc": "Please enter weight",
-  "weight_level1Title": "Level 1 | Light",
-  "weight_level1Desc": "Very light. Check food intake and condition.",
-  "weight_level2Title": "Level 2 | Slightly Light",
-  "weight_level2Desc": "Slim. Maintain current habits and observe.",
-  "weight_level3Title": "Level 3 | Ideal",
-  "weight_level3Desc": "Best weight balance range. Keep it up!",
-  "weight_level4Title": "Level 4 | Slightly Heavy",
-  "weight_level4Desc": "Looks a bit heavy. Check meal balance.",
-  "weight_level5Title": "Level 5 | Heavy",
-  "weight_level5Desc": "Significant weight gain. Diet and activity adjustment needed.",
-  "weight_breedRange": "Breed Weight Range",
-  "weight_breedRangeIdeal": "Ideal: {min}g - {max}g",
-  "@weight_breedRangeIdeal": {
-    "placeholders": {
-      "min": {"type": "double"},
-      "max": {"type": "double"}
-    }
-  },
-
-  "weightDetail_title": "Records",
-  "weightDetail_headerLine1": "Keep recording consistently",
-  "weightDetail_headerLine2": "{petName}'s weight changes at a glance!",
-  "weightDetail_subLine1": "Record now and manage your pet's health",
-  "weightDetail_subLine2": "conveniently.",
-  "weightDetail_toggleWeek": "W",
-  "weightDetail_toggleMonth": "M",
-  "weightDetail_recordSummary": "{petName}'s weight recorded for {days} days",
-  "weightDetail_yearMonth": "{month} {year}",
-  "weightDetail_monthChartLabel": "M{month}",
-  "schedule_dateDisplay": "{month}/{day} ({weekday})",
-  "weightDetail_noPet": "No active pet. Please add a pet first.",
-  "weightDetail_noWeightRecord": "No weight records this month",
-  "weightDetail_monthWeightRecord": "{month} Weight Records",
-  "weightDetail_today": "Today",
-
   "profile_title": "Profile",
   "pet_delete": "Delete Pet",
   "pet_deleteConfirmTitle": "Delete Pet",
@@ -184,8 +132,6 @@
 
   "profile_languageSelect": "Select Language",
 
-  "bhi_stageNumber": "Stage {stage}",
-
   "food_title": "Food",
   "food_routine": "Feeding Routine",
 
@@ -193,29 +139,7 @@
 
   "chatbot_preparingAnswer": "Preparing an answer...",
 
-  "weight_bodyWeight": "Body Weight*",
-  "weight_addStickerHint": "Tap here to add a sticker.",
-  "weight_inputLabel": "Enter Weight (g)",
-  "weight_recordSuccess": "Today's weight has been recorded!",
-  "weight_bcs1": "Bones are easily felt and appears very thin from the side.\nPlease provide more nutrition.",
-  "weight_bcs2": "Ribs are easily felt with a thin silhouette.\nWeight is on the low side, consider increasing food.",
-  "weight_bcs3": "Ribs aren't visible but can be felt with slight touch.\nA tucked waist is visible from the side.",
-  "weight_bcs4": "Ribs can be felt but with a slight fat layer.\nSide profile looks rounder, weight has increased slightly.",
-  "weight_bcs5": "Ribs are hard to feel and side profile appears round.\nReduce food and increase activity.",
-
-  "validation_enterWeight": "Please enter weight.",
-  "validation_enterValidNumber": "Please enter a valid number.",
-  "validation_weightGreaterThanZero": "Weight must be greater than 0.",
   "error_noPetFound": "No active pet found.",
-
-  "datetime_lunar": "Lunar {month}/{day}",
-  "datetime_weekdayFull_sun": "Sunday",
-  "datetime_weekdayFull_mon": "Monday",
-  "datetime_weekdayFull_tue": "Tuesday",
-  "datetime_weekdayFull_wed": "Wednesday",
-  "datetime_weekdayFull_thu": "Thursday",
-  "datetime_weekdayFull_fri": "Friday",
-  "datetime_weekdayFull_sat": "Saturday",
 
   "notification_title": "Notifications",
   "notification_markAllRead": "Mark All Read",
@@ -235,11 +159,6 @@
   "notification_minutesAgo": "{minutes}m ago",
   "notification_hoursAgo": "{hours}h ago",
 
-  "schedule_reminderMinutes": "{minutes} min before",
-
-  "btn_save": "Save",
-  "btn_saveRecord": "Save Record",
-
   "error_network": "Please check your network connection.",
   "error_server": "A temporary server issue occurred. Please try again later.",
   "error_authRequired": "Login is required.",
@@ -257,16 +176,6 @@
   "error_socialAccountConflict": "This social account is already linked to another account.",
   "snackbar_savedOffline": "Saved offline. Will sync when connected.",
 
-  "coach_recordToggle_title": "Period Toggle",
-  "coach_recordToggle_body": "Tap Weekly/Monthly to view weight changes by period.",
-  "coach_recordChart_title": "Weight Chart",
-  "coach_recordChart_body": "See your weight trends at a glance in the chart.",
-  "coach_recordCalendar_title": "Calendar",
-  "coach_recordCalendar_body": "Select a date to view records for that day.",
-  "coach_recordAddBtn_title": "Add Record",
-  "coach_recordAddBtn_body": "Tap this button to add a daily record.",
-  "coach_recordDailyRecord_title": "Daily Record",
-  "coach_recordDailyRecord_body": "Record daily status and notes.\nHelps identify health patterns over time.",
   "coach_next": "Next",
   "coach_gotIt": "Got it!",
   "coach_skip": "Skip",
@@ -277,15 +186,6 @@
   "coach_foodAdd_body": "Tap here to add a new food record with name, amount, and time.",
   "coach_foodSave_title": "Save Changes",
   "coach_foodSave_body": "Don't forget to save! Your records sync automatically when online.",
-
-  "coach_weightGauge_title": "Weight Condition Index",
-  "coach_weightGauge_body": "This gauge shows if your bird's weight is within the healthy range for their breed.",
-  "coach_weightInput_title": "Enter Weight",
-  "coach_weightInput_body": "Enter weight in grams. Tip: Weigh in the morning for consistency!",
-  "coach_weightTime_title": "Record Time",
-  "coach_weightTime_body": "Select when the weight was measured. You can record multiple entries per day.",
-  "coach_weightSave_title": "Save Record",
-  "coach_weightSave_body": "Tap to save. Your data helps track growth and detect health changes early.",
 
   "coach_hcHistory_title": "View History",
   "coach_hcHistory_body": "Access all your past health checks here. Track patterns over time.",
@@ -313,15 +213,6 @@
   "coach_petDetailSave_title": "Save Profile",
   "coach_petDetailSave_body": "Don't forget to save your changes! They sync across all your devices.",
 
-  "weight_selectTime": "Measurement Time",
-  "weight_timeNotRecorded": "Time not recorded",
-  "weight_dailyAverage": "Daily Avg",
-  "weight_multipleRecords": "{count} measurements",
-  "@weight_multipleRecords": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
   "weight_amPeriod": "AM",
   "weight_pmPeriod": "PM",
 
@@ -490,48 +381,11 @@
   "report_vetSummary": "Vet Visit Summary",
   "report_vetShareButton": "Share Summary Link",
 
-  "dailyRecord_title": "Daily Record",
-  "dailyRecord_mood": "Mood",
-  "dailyRecord_activity": "Activity",
-  "dailyRecord_notes": "Notes",
-  "dailyRecord_notesHint": "Record anything notable about your bird today",
-  "dailyRecord_moodGreat": "Great",
-  "dailyRecord_moodGood": "Good",
-  "dailyRecord_moodNormal": "Normal",
-  "dailyRecord_moodBad": "Bad",
-  "dailyRecord_moodSick": "Sick",
-  "dailyRecord_saved": "Daily record saved",
-  "dailyRecord_deleted": "Daily record deleted",
-  "dailyRecord_saveError": "Failed to save daily record",
-  "dailyRecord_deleteError": "Failed to delete daily record",
-  "weightDetail_dateDailyRecord": "Daily Record for {month}/{day}",
-  "@weightDetail_dateDailyRecord": {
-    "placeholders": {
-      "month": {"type": "int"},
-      "day": {"type": "int"}
-    }
-  },
-  "weightDetail_noDailyRecordOnDate": "No daily records for this date",
-  "weightDetail_addDailyRecordHint": "Tap the button below to add a record",
-  "btn_addDailyRecord": "Add Daily Record",
-
   "timePicker_title": "Select Time",
   "timePicker_confirm": "Confirm",
 
   "datetime_am": "AM",
   "datetime_pm": "PM",
-  "datetime_yearMonth": "{month}/{year}",
-  "@datetime_yearMonth": {
-    "placeholders": {
-      "year": {"type": "int"},
-      "month": {"type": "int"}
-    }
-  },
-
-  "schedule_noPetInfo": "Pet information is not available.",
-  "schedule_noTitle": "Untitled",
-  "schedule_endTimeAfterStart": "End time must be after start time.",
-  "schedule_titleHint": "Title",
 
   "bottomNav_angbaksa": "Dr. Parrot",
   "bottomNav_records": "Records",
@@ -547,13 +401,10 @@
   "a11y_previousMonth": "Previous month",
   "a11y_nextMonth": "Next month",
   "a11y_selectDate": "Select date",
-  "a11y_selectColor": "Select color",
   "a11y_sendMessage": "Send message",
   "a11y_editFoodRecord": "Edit food record",
   "a11y_deleteFoodRecord": "Delete food record",
-  "a11y_editDailyRecord": "Edit daily record",
   "a11y_editPetProfilePhoto": "Edit pet profile photo",
-  "a11y_toggleInputSheet": "Expand or collapse input sheet",
   "a11y_removeSelectedImage": "Remove selected image",
   "a11y_addBird": "Add a bird",
   "a11y_recordedToday": "Recorded today",

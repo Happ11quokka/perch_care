@@ -30,18 +30,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_view => '보기';
 
   @override
-  String get common_noData => '데이터가 없습니다';
-
-  @override
   String get common_saveSuccess => '저장되었습니다.';
 
   @override
   String get common_collapse => '접기';
-
-  @override
-  String common_showAll(int count) {
-    return '전체 보기 ($count건)';
-  }
 
   @override
   String get btn_start => '시작하기';
@@ -220,131 +212,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get input_newPassword => '새 비밀번호';
 
   @override
-  String get weight_title => '체중';
-
-  @override
-  String get weight_wciHealthStatus => 'WCI 건강 상태';
-
-  @override
-  String get weight_inputWeight => '체중 입력';
-
-  @override
-  String get weight_inputHint => '예: 58.3';
-
-  @override
-  String get weight_formula => '계산 공식';
-
-  @override
-  String get weight_formulaText => 'WCI(%) = (현재 체중 - 기준 체중) ÷ 기준 체중 × 100';
-
-  @override
-  String get weight_calculation => '계산 과정';
-
-  @override
-  String get weight_noData => '데이터가 없습니다.';
-
-  @override
-  String get weight_level0Title => 'Level 0';
-
-  @override
-  String get weight_level0Desc => '몸무게를 입력해 주세요';
-
-  @override
-  String get weight_level1Title => 'Level 1 | 가벼운 상태';
-
-  @override
-  String get weight_level1Desc => '몸이 많이 가벼워요. 식사량과 컨디션을 점검해 주세요.';
-
-  @override
-  String get weight_level2Title => 'Level 2 | 약간 가벼운 상태';
-
-  @override
-  String get weight_level2Desc => '슬림한 편이에요. 현재 습관을 유지하며 관찰하세요.';
-
-  @override
-  String get weight_level3Title => 'Level 3 | 이상적인 상태';
-
-  @override
-  String get weight_level3Desc => '체중 균형이 가장 좋은 범위에 있어요. 현재 상태를 유지하는 것이 좋아요.';
-
-  @override
-  String get weight_level4Title => 'Level 4 | 약간 무거운 상태';
-
-  @override
-  String get weight_level4Desc => '몸이 조금 묵직해 보여요. 식사 균형을 점검해 보세요.';
-
-  @override
-  String get weight_level5Title => 'Level 5 | 무거운 상태';
-
-  @override
-  String get weight_level5Desc => '체중이 많이 늘었어요. 식단과 활동 조절이 필요해요.';
-
-  @override
-  String get weight_breedRange => '품종별 체중 범위';
-
-  @override
-  String weight_breedRangeIdeal(double min, double max) {
-    return '이상적: ${min}g - ${max}g';
-  }
-
-  @override
-  String get weightDetail_title => '기록';
-
-  @override
-  String get weightDetail_headerLine1 => '꾸준히 기록을 남기며';
-
-  @override
-  String weightDetail_headerLine2(String petName) {
-    return '$petName 체중 변화를 한 눈에!';
-  }
-
-  @override
-  String get weightDetail_subLine1 => '지금 바로 기록하고 우리 아이 건강 상태를';
-
-  @override
-  String get weightDetail_subLine2 => '편하게 관리해 보세요.';
-
-  @override
-  String get weightDetail_toggleWeek => '주';
-
-  @override
-  String get weightDetail_toggleMonth => '월';
-
-  @override
-  String weightDetail_recordSummary(String petName, int days) {
-    return '$petName의 몸무게 총 $days일 기록 중';
-  }
-
-  @override
-  String weightDetail_yearMonth(int year, int month) {
-    return '$year년 $month월';
-  }
-
-  @override
-  String weightDetail_monthChartLabel(int month) {
-    return '$month월';
-  }
-
-  @override
-  String schedule_dateDisplay(int month, int day, String weekday) {
-    return '$month월 $day일 ($weekday)';
-  }
-
-  @override
-  String get weightDetail_noPet => '활성화된 펫이 없습니다. 펫을 먼저 추가해주세요.';
-
-  @override
-  String get weightDetail_noWeightRecord => '이번 달 체중 기록이 없습니다';
-
-  @override
-  String weightDetail_monthWeightRecord(int month) {
-    return '$month월 체중 기록';
-  }
-
-  @override
-  String get weightDetail_today => '오늘';
-
-  @override
   String get profile_title => '프로필';
 
   @override
@@ -465,11 +332,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_languageSelect => '언어 선택';
 
   @override
-  String bhi_stageNumber(int stage) {
-    return '$stage단계';
-  }
-
-  @override
   String get food_title => '사료';
 
   @override
@@ -482,73 +344,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chatbot_preparingAnswer => '답변을 준비하고 있어요...';
 
   @override
-  String get weight_bodyWeight => '몸무게*';
-
-  @override
-  String get weight_addStickerHint => '여기를 눌러 스티커를 추가해 보세요.';
-
-  @override
-  String get weight_inputLabel => '체중 입력 (g)';
-
-  @override
-  String get weight_recordSuccess => '오늘의 체중이 기록되었습니다!';
-
-  @override
-  String get weight_bcs1 => '뼈가 쉽게 만져지고 옆에서 봐도 매우 마른 모습이에요.\n조금 더 영양을 챙겨 주세요.';
-
-  @override
-  String get weight_bcs2 =>
-      '갈비뼈가 잘 느껴지고 얇은 실루엣입니다.\n체중이 낮아진 편이라 조금 더 먹이를 늘려 주세요.';
-
-  @override
-  String get weight_bcs3 =>
-      '갈비뼈가 보이진 않지만 살짝 만지면 쉽게 느껴져요.\n옆에서 봤을 때 배가 쑥 들어간 부분이 보여요.';
-
-  @override
-  String get weight_bcs4 =>
-      '갈비뼈가 만져지지만 살짝 지방층이 느껴져요.\n옆모습이 둥글게 보이고 체중이 살짝 늘었어요.';
-
-  @override
-  String get weight_bcs5 =>
-      '갈비뼈가 잘 만져지지 않고 옆모습이 동그랗게 보입니다.\n먹이량을 줄이고 활동량을 늘려 주세요.';
-
-  @override
-  String get validation_enterWeight => '체중을 입력해주세요.';
-
-  @override
-  String get validation_enterValidNumber => '올바른 숫자를 입력해주세요.';
-
-  @override
-  String get validation_weightGreaterThanZero => '체중은 0보다 커야 합니다.';
-
-  @override
   String get error_noPetFound => '활성 펫을 찾을 수 없습니다.';
-
-  @override
-  String datetime_lunar(int month, int day) {
-    return '음력 $month월 $day일';
-  }
-
-  @override
-  String get datetime_weekdayFull_sun => '일요일';
-
-  @override
-  String get datetime_weekdayFull_mon => '월요일';
-
-  @override
-  String get datetime_weekdayFull_tue => '화요일';
-
-  @override
-  String get datetime_weekdayFull_wed => '수요일';
-
-  @override
-  String get datetime_weekdayFull_thu => '목요일';
-
-  @override
-  String get datetime_weekdayFull_fri => '금요일';
-
-  @override
-  String get datetime_weekdayFull_sat => '토요일';
 
   @override
   String get notification_title => '알림';
@@ -608,17 +404,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String schedule_reminderMinutes(int minutes) {
-    return '$minutes분 전';
-  }
-
-  @override
-  String get btn_save => '저장';
-
-  @override
-  String get btn_saveRecord => '저장하기';
-
-  @override
   String get error_network => '네트워크 연결을 확인해 주세요.';
 
   @override
@@ -668,37 +453,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get snackbar_savedOffline => '오프라인으로 저장되었습니다. 연결 시 자동 동기화됩니다.';
 
   @override
-  String get coach_recordToggle_title => '기간 전환';
-
-  @override
-  String get coach_recordToggle_body => '주간/월간 버튼을 눌러 기간별 체중 변화를 확인하세요.';
-
-  @override
-  String get coach_recordChart_title => '체중 차트';
-
-  @override
-  String get coach_recordChart_body => '차트에서 체중 추이를 한눈에 확인할 수 있어요.';
-
-  @override
-  String get coach_recordCalendar_title => '캘린더';
-
-  @override
-  String get coach_recordCalendar_body => '날짜를 선택하면 해당 날의 기록을 볼 수 있어요.';
-
-  @override
-  String get coach_recordAddBtn_title => '기록 추가';
-
-  @override
-  String get coach_recordAddBtn_body => '이 버튼을 눌러 일일 기록을 남기세요.';
-
-  @override
-  String get coach_recordDailyRecord_title => '일일 기록';
-
-  @override
-  String get coach_recordDailyRecord_body =>
-      '매일의 상태와 특이사항을 기록하세요.\n건강 패턴 파악에 도움이 돼요.';
-
-  @override
   String get coach_next => '다음';
 
   @override
@@ -724,32 +478,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get coach_foodSave_body => '저장을 잊지 마세요! 온라인 시 자동으로 동기화됩니다.';
-
-  @override
-  String get coach_weightGauge_title => '체중 컨디션 지수';
-
-  @override
-  String get coach_weightGauge_body => '품종별 건강 체중 범위를 확인할 수 있어요.';
-
-  @override
-  String get coach_weightInput_title => '체중 입력';
-
-  @override
-  String get coach_weightInput_body =>
-      '그램 단위로 입력하세요. 아침에 측정하면 일관성 있게 기록할 수 있어요!';
-
-  @override
-  String get coach_weightTime_title => '측정 시간';
-
-  @override
-  String get coach_weightTime_body => '체중을 측정한 시간을 선택하세요. 하루에 여러 번 기록할 수 있어요.';
-
-  @override
-  String get coach_weightSave_title => '기록 저장';
-
-  @override
-  String get coach_weightSave_body =>
-      '탭해서 저장하세요. 데이터가 성장 추이와 건강 변화를 감지하는 데 도움이 돼요.';
 
   @override
   String get coach_hcHistory_title => '기록 보기';
@@ -824,20 +552,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get coach_petDetailSave_body => '변경사항을 저장하세요! 모든 기기에서 동기화됩니다.';
-
-  @override
-  String get weight_selectTime => '측정 시간';
-
-  @override
-  String get weight_timeNotRecorded => '시간 미기록';
-
-  @override
-  String get weight_dailyAverage => '일평균';
-
-  @override
-  String weight_multipleRecords(int count) {
-    return '$count회 측정';
-  }
 
   @override
   String get weight_amPeriod => '오전';
@@ -1236,62 +950,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get report_vetShareButton => '요약 링크 공유하기';
 
   @override
-  String get dailyRecord_title => '일일 기록';
-
-  @override
-  String get dailyRecord_mood => '기분';
-
-  @override
-  String get dailyRecord_activity => '활동량';
-
-  @override
-  String get dailyRecord_notes => '메모';
-
-  @override
-  String get dailyRecord_notesHint => '오늘 반려조의 특이사항을 기록하세요';
-
-  @override
-  String get dailyRecord_moodGreat => '최고';
-
-  @override
-  String get dailyRecord_moodGood => '좋음';
-
-  @override
-  String get dailyRecord_moodNormal => '보통';
-
-  @override
-  String get dailyRecord_moodBad => '나쁨';
-
-  @override
-  String get dailyRecord_moodSick => '아픔';
-
-  @override
-  String get dailyRecord_saved => '일일 기록이 저장되었습니다';
-
-  @override
-  String get dailyRecord_deleted => '일일 기록이 삭제되었습니다';
-
-  @override
-  String get dailyRecord_saveError => '일일 기록 저장 중 오류가 발생했습니다';
-
-  @override
-  String get dailyRecord_deleteError => '일일 기록 삭제 중 오류가 발생했습니다';
-
-  @override
-  String weightDetail_dateDailyRecord(int month, int day) {
-    return '$month월 $day일 일일 기록';
-  }
-
-  @override
-  String get weightDetail_noDailyRecordOnDate => '이 날에 등록된 일일 기록이 없습니다';
-
-  @override
-  String get weightDetail_addDailyRecordHint => '아래 버튼을 눌러 기록을 추가해보세요';
-
-  @override
-  String get btn_addDailyRecord => '일일 기록 추가';
-
-  @override
   String get timePicker_title => '시간을 선택해주세요';
 
   @override
@@ -1302,23 +960,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get datetime_pm => '오후';
-
-  @override
-  String datetime_yearMonth(int year, int month) {
-    return '$year년 $month월';
-  }
-
-  @override
-  String get schedule_noPetInfo => '펫 정보가 없습니다.';
-
-  @override
-  String get schedule_noTitle => '제목 없음';
-
-  @override
-  String get schedule_endTimeAfterStart => '종료 시간은 시작 시간 이후여야 합니다.';
-
-  @override
-  String get schedule_titleHint => '제목';
 
   @override
   String get bottomNav_angbaksa => '앵박사';
@@ -1355,9 +996,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get a11y_selectDate => '날짜 선택';
 
   @override
-  String get a11y_selectColor => '색상 선택';
-
-  @override
   String get a11y_sendMessage => '메시지 보내기';
 
   @override
@@ -1367,13 +1005,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get a11y_deleteFoodRecord => '사료 기록 삭제';
 
   @override
-  String get a11y_editDailyRecord => '일일 기록 수정';
-
-  @override
   String get a11y_editPetProfilePhoto => '펫 프로필 사진 수정';
-
-  @override
-  String get a11y_toggleInputSheet => '입력 시트 펼치기/접기';
 
   @override
   String get a11y_removeSelectedImage => '선택한 이미지 제거';

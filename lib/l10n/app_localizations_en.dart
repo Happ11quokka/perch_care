@@ -30,18 +30,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_view => 'View';
 
   @override
-  String get common_noData => 'No data available';
-
-  @override
   String get common_saveSuccess => 'Saved successfully.';
 
   @override
   String get common_collapse => 'Collapse';
-
-  @override
-  String common_showAll(int count) {
-    return 'Show all ($count)';
-  }
 
   @override
   String get btn_start => 'Get Started';
@@ -222,135 +214,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get input_newPassword => 'New password';
 
   @override
-  String get weight_title => 'Weight';
-
-  @override
-  String get weight_wciHealthStatus => 'WCI Health Status';
-
-  @override
-  String get weight_inputWeight => 'Enter Weight';
-
-  @override
-  String get weight_inputHint => 'e.g., 58.3';
-
-  @override
-  String get weight_formula => 'Formula';
-
-  @override
-  String get weight_formulaText =>
-      'WCI(%) = (Current - Baseline) / Baseline x 100';
-
-  @override
-  String get weight_calculation => 'Calculation';
-
-  @override
-  String get weight_noData => 'No data available.';
-
-  @override
-  String get weight_level0Title => 'Level 0';
-
-  @override
-  String get weight_level0Desc => 'Please enter weight';
-
-  @override
-  String get weight_level1Title => 'Level 1 | Light';
-
-  @override
-  String get weight_level1Desc =>
-      'Very light. Check food intake and condition.';
-
-  @override
-  String get weight_level2Title => 'Level 2 | Slightly Light';
-
-  @override
-  String get weight_level2Desc => 'Slim. Maintain current habits and observe.';
-
-  @override
-  String get weight_level3Title => 'Level 3 | Ideal';
-
-  @override
-  String get weight_level3Desc => 'Best weight balance range. Keep it up!';
-
-  @override
-  String get weight_level4Title => 'Level 4 | Slightly Heavy';
-
-  @override
-  String get weight_level4Desc => 'Looks a bit heavy. Check meal balance.';
-
-  @override
-  String get weight_level5Title => 'Level 5 | Heavy';
-
-  @override
-  String get weight_level5Desc =>
-      'Significant weight gain. Diet and activity adjustment needed.';
-
-  @override
-  String get weight_breedRange => 'Breed Weight Range';
-
-  @override
-  String weight_breedRangeIdeal(double min, double max) {
-    return 'Ideal: ${min}g - ${max}g';
-  }
-
-  @override
-  String get weightDetail_title => 'Records';
-
-  @override
-  String get weightDetail_headerLine1 => 'Keep recording consistently';
-
-  @override
-  String weightDetail_headerLine2(String petName) {
-    return '$petName\'s weight changes at a glance!';
-  }
-
-  @override
-  String get weightDetail_subLine1 =>
-      'Record now and manage your pet\'s health';
-
-  @override
-  String get weightDetail_subLine2 => 'conveniently.';
-
-  @override
-  String get weightDetail_toggleWeek => 'W';
-
-  @override
-  String get weightDetail_toggleMonth => 'M';
-
-  @override
-  String weightDetail_recordSummary(String petName, int days) {
-    return '$petName\'s weight recorded for $days days';
-  }
-
-  @override
-  String weightDetail_yearMonth(int year, int month) {
-    return '$month $year';
-  }
-
-  @override
-  String weightDetail_monthChartLabel(int month) {
-    return 'M$month';
-  }
-
-  @override
-  String schedule_dateDisplay(int month, int day, String weekday) {
-    return '$month/$day ($weekday)';
-  }
-
-  @override
-  String get weightDetail_noPet => 'No active pet. Please add a pet first.';
-
-  @override
-  String get weightDetail_noWeightRecord => 'No weight records this month';
-
-  @override
-  String weightDetail_monthWeightRecord(int month) {
-    return '$month Weight Records';
-  }
-
-  @override
-  String get weightDetail_today => 'Today';
-
-  @override
   String get profile_title => 'Profile';
 
   @override
@@ -471,11 +334,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_languageSelect => 'Select Language';
 
   @override
-  String bhi_stageNumber(int stage) {
-    return 'Stage $stage';
-  }
-
-  @override
   String get food_title => 'Food';
 
   @override
@@ -488,75 +346,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatbot_preparingAnswer => 'Preparing an answer...';
 
   @override
-  String get weight_bodyWeight => 'Body Weight*';
-
-  @override
-  String get weight_addStickerHint => 'Tap here to add a sticker.';
-
-  @override
-  String get weight_inputLabel => 'Enter Weight (g)';
-
-  @override
-  String get weight_recordSuccess => 'Today\'s weight has been recorded!';
-
-  @override
-  String get weight_bcs1 =>
-      'Bones are easily felt and appears very thin from the side.\nPlease provide more nutrition.';
-
-  @override
-  String get weight_bcs2 =>
-      'Ribs are easily felt with a thin silhouette.\nWeight is on the low side, consider increasing food.';
-
-  @override
-  String get weight_bcs3 =>
-      'Ribs aren\'t visible but can be felt with slight touch.\nA tucked waist is visible from the side.';
-
-  @override
-  String get weight_bcs4 =>
-      'Ribs can be felt but with a slight fat layer.\nSide profile looks rounder, weight has increased slightly.';
-
-  @override
-  String get weight_bcs5 =>
-      'Ribs are hard to feel and side profile appears round.\nReduce food and increase activity.';
-
-  @override
-  String get validation_enterWeight => 'Please enter weight.';
-
-  @override
-  String get validation_enterValidNumber => 'Please enter a valid number.';
-
-  @override
-  String get validation_weightGreaterThanZero =>
-      'Weight must be greater than 0.';
-
-  @override
   String get error_noPetFound => 'No active pet found.';
-
-  @override
-  String datetime_lunar(int month, int day) {
-    return 'Lunar $month/$day';
-  }
-
-  @override
-  String get datetime_weekdayFull_sun => 'Sunday';
-
-  @override
-  String get datetime_weekdayFull_mon => 'Monday';
-
-  @override
-  String get datetime_weekdayFull_tue => 'Tuesday';
-
-  @override
-  String get datetime_weekdayFull_wed => 'Wednesday';
-
-  @override
-  String get datetime_weekdayFull_thu => 'Thursday';
-
-  @override
-  String get datetime_weekdayFull_fri => 'Friday';
-
-  @override
-  String get datetime_weekdayFull_sat => 'Saturday';
 
   @override
   String get notification_title => 'Notifications';
@@ -617,17 +407,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String schedule_reminderMinutes(int minutes) {
-    return '$minutes min before';
-  }
-
-  @override
-  String get btn_save => 'Save';
-
-  @override
-  String get btn_saveRecord => 'Save Record';
-
-  @override
   String get error_network => 'Please check your network connection.';
 
   @override
@@ -686,41 +465,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Saved offline. Will sync when connected.';
 
   @override
-  String get coach_recordToggle_title => 'Period Toggle';
-
-  @override
-  String get coach_recordToggle_body =>
-      'Tap Weekly/Monthly to view weight changes by period.';
-
-  @override
-  String get coach_recordChart_title => 'Weight Chart';
-
-  @override
-  String get coach_recordChart_body =>
-      'See your weight trends at a glance in the chart.';
-
-  @override
-  String get coach_recordCalendar_title => 'Calendar';
-
-  @override
-  String get coach_recordCalendar_body =>
-      'Select a date to view records for that day.';
-
-  @override
-  String get coach_recordAddBtn_title => 'Add Record';
-
-  @override
-  String get coach_recordAddBtn_body =>
-      'Tap this button to add a daily record.';
-
-  @override
-  String get coach_recordDailyRecord_title => 'Daily Record';
-
-  @override
-  String get coach_recordDailyRecord_body =>
-      'Record daily status and notes.\nHelps identify health patterns over time.';
-
-  @override
   String get coach_next => 'Next';
 
   @override
@@ -749,34 +493,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coach_foodSave_body =>
       'Don\'t forget to save! Your records sync automatically when online.';
-
-  @override
-  String get coach_weightGauge_title => 'Weight Condition Index';
-
-  @override
-  String get coach_weightGauge_body =>
-      'This gauge shows if your bird\'s weight is within the healthy range for their breed.';
-
-  @override
-  String get coach_weightInput_title => 'Enter Weight';
-
-  @override
-  String get coach_weightInput_body =>
-      'Enter weight in grams. Tip: Weigh in the morning for consistency!';
-
-  @override
-  String get coach_weightTime_title => 'Record Time';
-
-  @override
-  String get coach_weightTime_body =>
-      'Select when the weight was measured. You can record multiple entries per day.';
-
-  @override
-  String get coach_weightSave_title => 'Save Record';
-
-  @override
-  String get coach_weightSave_body =>
-      'Tap to save. Your data helps track growth and detect health changes early.';
 
   @override
   String get coach_hcHistory_title => 'View History';
@@ -854,20 +570,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coach_petDetailSave_body =>
       'Don\'t forget to save your changes! They sync across all your devices.';
-
-  @override
-  String get weight_selectTime => 'Measurement Time';
-
-  @override
-  String get weight_timeNotRecorded => 'Time not recorded';
-
-  @override
-  String get weight_dailyAverage => 'Daily Avg';
-
-  @override
-  String weight_multipleRecords(int count) {
-    return '$count measurements';
-  }
 
   @override
   String get weight_amPeriod => 'AM';
@@ -1274,65 +976,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get report_vetShareButton => 'Share Summary Link';
 
   @override
-  String get dailyRecord_title => 'Daily Record';
-
-  @override
-  String get dailyRecord_mood => 'Mood';
-
-  @override
-  String get dailyRecord_activity => 'Activity';
-
-  @override
-  String get dailyRecord_notes => 'Notes';
-
-  @override
-  String get dailyRecord_notesHint =>
-      'Record anything notable about your bird today';
-
-  @override
-  String get dailyRecord_moodGreat => 'Great';
-
-  @override
-  String get dailyRecord_moodGood => 'Good';
-
-  @override
-  String get dailyRecord_moodNormal => 'Normal';
-
-  @override
-  String get dailyRecord_moodBad => 'Bad';
-
-  @override
-  String get dailyRecord_moodSick => 'Sick';
-
-  @override
-  String get dailyRecord_saved => 'Daily record saved';
-
-  @override
-  String get dailyRecord_deleted => 'Daily record deleted';
-
-  @override
-  String get dailyRecord_saveError => 'Failed to save daily record';
-
-  @override
-  String get dailyRecord_deleteError => 'Failed to delete daily record';
-
-  @override
-  String weightDetail_dateDailyRecord(int month, int day) {
-    return 'Daily Record for $month/$day';
-  }
-
-  @override
-  String get weightDetail_noDailyRecordOnDate =>
-      'No daily records for this date';
-
-  @override
-  String get weightDetail_addDailyRecordHint =>
-      'Tap the button below to add a record';
-
-  @override
-  String get btn_addDailyRecord => 'Add Daily Record';
-
-  @override
   String get timePicker_title => 'Select Time';
 
   @override
@@ -1343,23 +986,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get datetime_pm => 'PM';
-
-  @override
-  String datetime_yearMonth(int year, int month) {
-    return '$month/$year';
-  }
-
-  @override
-  String get schedule_noPetInfo => 'Pet information is not available.';
-
-  @override
-  String get schedule_noTitle => 'Untitled';
-
-  @override
-  String get schedule_endTimeAfterStart => 'End time must be after start time.';
-
-  @override
-  String get schedule_titleHint => 'Title';
 
   @override
   String get bottomNav_angbaksa => 'Dr. Parrot';
@@ -1397,9 +1023,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get a11y_selectDate => 'Select date';
 
   @override
-  String get a11y_selectColor => 'Select color';
-
-  @override
   String get a11y_sendMessage => 'Send message';
 
   @override
@@ -1409,13 +1032,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get a11y_deleteFoodRecord => 'Delete food record';
 
   @override
-  String get a11y_editDailyRecord => 'Edit daily record';
-
-  @override
   String get a11y_editPetProfilePhoto => 'Edit pet profile photo';
-
-  @override
-  String get a11y_toggleInputSheet => 'Expand or collapse input sheet';
 
   @override
   String get a11y_removeSelectedImage => 'Remove selected image';

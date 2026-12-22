@@ -8,15 +8,8 @@
   "common_delete": "삭제",
   "common_edit": "수정",
   "common_view": "보기",
-  "common_noData": "데이터가 없습니다",
   "common_saveSuccess": "저장되었습니다.",
   "common_collapse": "접기",
-  "common_showAll": "전체 보기 ({count}건)",
-  "@common_showAll": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
 
   "btn_start": "시작하기",
 
@@ -93,85 +86,6 @@
 
   "input_newPassword": "새 비밀번호",
 
-  "weight_title": "체중",
-  "weight_wciHealthStatus": "WCI 건강 상태",
-  "weight_inputWeight": "체중 입력",
-  "weight_inputHint": "예: 58.3",
-  "weight_formula": "계산 공식",
-  "weight_formulaText": "WCI(%) = (현재 체중 - 기준 체중) ÷ 기준 체중 × 100",
-  "weight_calculation": "계산 과정",
-  "weight_noData": "데이터가 없습니다.",
-  "weight_level0Title": "Level 0",
-  "weight_level0Desc": "몸무게를 입력해 주세요",
-  "weight_level1Title": "Level 1 | 가벼운 상태",
-  "weight_level1Desc": "몸이 많이 가벼워요. 식사량과 컨디션을 점검해 주세요.",
-  "weight_level2Title": "Level 2 | 약간 가벼운 상태",
-  "weight_level2Desc": "슬림한 편이에요. 현재 습관을 유지하며 관찰하세요.",
-  "weight_level3Title": "Level 3 | 이상적인 상태",
-  "weight_level3Desc": "체중 균형이 가장 좋은 범위에 있어요. 현재 상태를 유지하는 것이 좋아요.",
-  "weight_level4Title": "Level 4 | 약간 무거운 상태",
-  "weight_level4Desc": "몸이 조금 묵직해 보여요. 식사 균형을 점검해 보세요.",
-  "weight_level5Title": "Level 5 | 무거운 상태",
-  "weight_level5Desc": "체중이 많이 늘었어요. 식단과 활동 조절이 필요해요.",
-  "weight_breedRange": "품종별 체중 범위",
-  "weight_breedRangeIdeal": "이상적: {min}g - {max}g",
-  "@weight_breedRangeIdeal": {
-    "placeholders": {
-      "min": {"type": "double"},
-      "max": {"type": "double"}
-    }
-  },
-
-  "weightDetail_title": "기록",
-  "weightDetail_headerLine1": "꾸준히 기록을 남기며",
-  "weightDetail_headerLine2": "{petName} 체중 변화를 한 눈에!",
-  "@weightDetail_headerLine2": {
-    "placeholders": {
-      "petName": {"type": "String"}
-    }
-  },
-  "weightDetail_subLine1": "지금 바로 기록하고 우리 아이 건강 상태를",
-  "weightDetail_subLine2": "편하게 관리해 보세요.",
-  "weightDetail_toggleWeek": "주",
-  "weightDetail_toggleMonth": "월",
-  "weightDetail_recordSummary": "{petName}의 몸무게 총 {days}일 기록 중",
-  "@weightDetail_recordSummary": {
-    "placeholders": {
-      "petName": {"type": "String"},
-      "days": {"type": "int"}
-    }
-  },
-  "weightDetail_yearMonth": "{year}년 {month}월",
-  "@weightDetail_yearMonth": {
-    "placeholders": {
-      "year": {"type": "int"},
-      "month": {"type": "int"}
-    }
-  },
-  "weightDetail_monthChartLabel": "{month}월",
-  "@weightDetail_monthChartLabel": {
-    "placeholders": {
-      "month": {"type": "int"}
-    }
-  },
-  "schedule_dateDisplay": "{month}월 {day}일 ({weekday})",
-  "@schedule_dateDisplay": {
-    "placeholders": {
-      "month": {"type": "int"},
-      "day": {"type": "int"},
-      "weekday": {"type": "String"}
-    }
-  },
-  "weightDetail_noPet": "활성화된 펫이 없습니다. 펫을 먼저 추가해주세요.",
-  "weightDetail_noWeightRecord": "이번 달 체중 기록이 없습니다",
-  "weightDetail_monthWeightRecord": "{month}월 체중 기록",
-  "@weightDetail_monthWeightRecord": {
-    "placeholders": {
-      "month": {"type": "int"}
-    }
-  },
-  "weightDetail_today": "오늘",
-
   "profile_title": "프로필",
   "pet_delete": "반려동물 삭제",
   "pet_deleteConfirmTitle": "반려동물 삭제",
@@ -226,13 +140,6 @@
 
   "profile_languageSelect": "언어 선택",
 
-  "bhi_stageNumber": "{stage}단계",
-  "@bhi_stageNumber": {
-    "placeholders": {
-      "stage": {"type": "int"}
-    }
-  },
-
   "food_title": "사료",
   "food_routine": "사료 섭취 루틴",
 
@@ -240,35 +147,7 @@
 
   "chatbot_preparingAnswer": "답변을 준비하고 있어요...",
 
-  "weight_bodyWeight": "몸무게*",
-  "weight_addStickerHint": "여기를 눌러 스티커를 추가해 보세요.",
-  "weight_inputLabel": "체중 입력 (g)",
-  "weight_recordSuccess": "오늘의 체중이 기록되었습니다!",
-  "weight_bcs1": "뼈가 쉽게 만져지고 옆에서 봐도 매우 마른 모습이에요.\n조금 더 영양을 챙겨 주세요.",
-  "weight_bcs2": "갈비뼈가 잘 느껴지고 얇은 실루엣입니다.\n체중이 낮아진 편이라 조금 더 먹이를 늘려 주세요.",
-  "weight_bcs3": "갈비뼈가 보이진 않지만 살짝 만지면 쉽게 느껴져요.\n옆에서 봤을 때 배가 쑥 들어간 부분이 보여요.",
-  "weight_bcs4": "갈비뼈가 만져지지만 살짝 지방층이 느껴져요.\n옆모습이 둥글게 보이고 체중이 살짝 늘었어요.",
-  "weight_bcs5": "갈비뼈가 잘 만져지지 않고 옆모습이 동그랗게 보입니다.\n먹이량을 줄이고 활동량을 늘려 주세요.",
-
-  "validation_enterWeight": "체중을 입력해주세요.",
-  "validation_enterValidNumber": "올바른 숫자를 입력해주세요.",
-  "validation_weightGreaterThanZero": "체중은 0보다 커야 합니다.",
   "error_noPetFound": "활성 펫을 찾을 수 없습니다.",
-
-  "datetime_lunar": "음력 {month}월 {day}일",
-  "@datetime_lunar": {
-    "placeholders": {
-      "month": {"type": "int"},
-      "day": {"type": "int"}
-    }
-  },
-  "datetime_weekdayFull_sun": "일요일",
-  "datetime_weekdayFull_mon": "월요일",
-  "datetime_weekdayFull_tue": "화요일",
-  "datetime_weekdayFull_wed": "수요일",
-  "datetime_weekdayFull_thu": "목요일",
-  "datetime_weekdayFull_fri": "금요일",
-  "datetime_weekdayFull_sat": "토요일",
 
   "notification_title": "알림",
   "notification_markAllRead": "모두 읽음",
@@ -299,16 +178,6 @@
     }
   },
 
-  "schedule_reminderMinutes": "{minutes}분 전",
-  "@schedule_reminderMinutes": {
-    "placeholders": {
-      "minutes": {"type": "int"}
-    }
-  },
-
-  "btn_save": "저장",
-  "btn_saveRecord": "저장하기",
-
   "error_network": "네트워크 연결을 확인해 주세요.",
   "error_server": "서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.",
   "error_authRequired": "로그인이 필요합니다.",
@@ -326,16 +195,6 @@
   "error_socialAccountConflict": "이미 다른 계정에 연동된 소셜 계정입니다.",
   "snackbar_savedOffline": "오프라인으로 저장되었습니다. 연결 시 자동 동기화됩니다.",
 
-  "coach_recordToggle_title": "기간 전환",
-  "coach_recordToggle_body": "주간/월간 버튼을 눌러 기간별 체중 변화를 확인하세요.",
-  "coach_recordChart_title": "체중 차트",
-  "coach_recordChart_body": "차트에서 체중 추이를 한눈에 확인할 수 있어요.",
-  "coach_recordCalendar_title": "캘린더",
-  "coach_recordCalendar_body": "날짜를 선택하면 해당 날의 기록을 볼 수 있어요.",
-  "coach_recordAddBtn_title": "기록 추가",
-  "coach_recordAddBtn_body": "이 버튼을 눌러 일일 기록을 남기세요.",
-  "coach_recordDailyRecord_title": "일일 기록",
-  "coach_recordDailyRecord_body": "매일의 상태와 특이사항을 기록하세요.\n건강 패턴 파악에 도움이 돼요.",
   "coach_next": "다음",
   "coach_gotIt": "알겠어요!",
   "coach_skip": "건너뛰기",
@@ -346,15 +205,6 @@
   "coach_foodAdd_body": "여기를 탭해서 사료 이름, 양, 시간을 기록하세요.",
   "coach_foodSave_title": "변경사항 저장",
   "coach_foodSave_body": "저장을 잊지 마세요! 온라인 시 자동으로 동기화됩니다.",
-
-  "coach_weightGauge_title": "체중 컨디션 지수",
-  "coach_weightGauge_body": "품종별 건강 체중 범위를 확인할 수 있어요.",
-  "coach_weightInput_title": "체중 입력",
-  "coach_weightInput_body": "그램 단위로 입력하세요. 아침에 측정하면 일관성 있게 기록할 수 있어요!",
-  "coach_weightTime_title": "측정 시간",
-  "coach_weightTime_body": "체중을 측정한 시간을 선택하세요. 하루에 여러 번 기록할 수 있어요.",
-  "coach_weightSave_title": "기록 저장",
-  "coach_weightSave_body": "탭해서 저장하세요. 데이터가 성장 추이와 건강 변화를 감지하는 데 도움이 돼요.",
 
   "coach_hcHistory_title": "기록 보기",
   "coach_hcHistory_body": "과거 건강 체크 기록을 확인하세요. 시간에 따른 패턴을 추적할 수 있어요.",
@@ -382,15 +232,6 @@
   "coach_petDetailSave_title": "프로필 저장",
   "coach_petDetailSave_body": "변경사항을 저장하세요! 모든 기기에서 동기화됩니다.",
 
-  "weight_selectTime": "측정 시간",
-  "weight_timeNotRecorded": "시간 미기록",
-  "weight_dailyAverage": "일평균",
-  "weight_multipleRecords": "{count}회 측정",
-  "@weight_multipleRecords": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
   "weight_amPeriod": "오전",
   "weight_pmPeriod": "오후",
 
@@ -559,48 +400,11 @@
   "report_vetSummary": "병원 방문 요약",
   "report_vetShareButton": "요약 링크 공유하기",
 
-  "dailyRecord_title": "일일 기록",
-  "dailyRecord_mood": "기분",
-  "dailyRecord_activity": "활동량",
-  "dailyRecord_notes": "메모",
-  "dailyRecord_notesHint": "오늘 반려조의 특이사항을 기록하세요",
-  "dailyRecord_moodGreat": "최고",
-  "dailyRecord_moodGood": "좋음",
-  "dailyRecord_moodNormal": "보통",
-  "dailyRecord_moodBad": "나쁨",
-  "dailyRecord_moodSick": "아픔",
-  "dailyRecord_saved": "일일 기록이 저장되었습니다",
-  "dailyRecord_deleted": "일일 기록이 삭제되었습니다",
-  "dailyRecord_saveError": "일일 기록 저장 중 오류가 발생했습니다",
-  "dailyRecord_deleteError": "일일 기록 삭제 중 오류가 발생했습니다",
-  "weightDetail_dateDailyRecord": "{month}월 {day}일 일일 기록",
-  "@weightDetail_dateDailyRecord": {
-    "placeholders": {
-      "month": {"type": "int"},
-      "day": {"type": "int"}
-    }
-  },
-  "weightDetail_noDailyRecordOnDate": "이 날에 등록된 일일 기록이 없습니다",
-  "weightDetail_addDailyRecordHint": "아래 버튼을 눌러 기록을 추가해보세요",
-  "btn_addDailyRecord": "일일 기록 추가",
-
   "timePicker_title": "시간을 선택해주세요",
   "timePicker_confirm": "선택 완료",
 
   "datetime_am": "오전",
   "datetime_pm": "오후",
-  "datetime_yearMonth": "{year}년 {month}월",
-  "@datetime_yearMonth": {
-    "placeholders": {
-      "year": {"type": "int"},
-      "month": {"type": "int"}
-    }
-  },
-
-  "schedule_noPetInfo": "펫 정보가 없습니다.",
-  "schedule_noTitle": "제목 없음",
-  "schedule_endTimeAfterStart": "종료 시간은 시작 시간 이후여야 합니다.",
-  "schedule_titleHint": "제목",
 
   "bottomNav_angbaksa": "앵박사",
   "bottomNav_records": "기록",
@@ -616,13 +420,10 @@
   "a11y_previousMonth": "이전 달",
   "a11y_nextMonth": "다음 달",
   "a11y_selectDate": "날짜 선택",
-  "a11y_selectColor": "색상 선택",
   "a11y_sendMessage": "메시지 보내기",
   "a11y_editFoodRecord": "사료 기록 수정",
   "a11y_deleteFoodRecord": "사료 기록 삭제",
-  "a11y_editDailyRecord": "일일 기록 수정",
   "a11y_editPetProfilePhoto": "펫 프로필 사진 수정",
-  "a11y_toggleInputSheet": "입력 시트 펼치기/접기",
   "a11y_removeSelectedImage": "선택한 이미지 제거",
   "a11y_addBird": "새 추가",
   "a11y_recordedToday": "오늘 기록함",

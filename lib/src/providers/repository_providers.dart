@@ -23,7 +23,6 @@ import '../repositories/pet_repository.dart';
 import '../repositories/record_export_repository.dart';
 import '../repositories/registered_food_repository.dart';
 import '../repositories/report_share_repository.dart';
-import '../repositories/schedule_repository.dart';
 import '../repositories/shelter_repository.dart';
 import '../repositories/streak_repository.dart';
 import '../repositories/weight_repository.dart';
@@ -71,10 +70,6 @@ final streakRepositoryProvider = Provider<StreakRepository>(
 
 final recordExportRepositoryProvider = Provider<RecordExportRepository>(
   (ref) => RecordExportRepositoryImpl(),
-);
-
-final scheduleRepositoryProvider = Provider<ScheduleRepository>(
-  (ref) => ScheduleRepositoryImpl(),
 );
 
 final dailyRecordRepositoryProvider = Provider<DailyRecordRepository>(

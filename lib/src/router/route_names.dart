@@ -13,10 +13,6 @@ class RouteNames {
   static const String records = 'records';
   static const String profile = 'profile';
   // 탭 안의 화면
-  static const String weightDetail = 'weight-detail';
-  static const String weightRecord = 'weight-record';
-  static const String weightAddToday = 'weight-add-today';
-  static const String weightAdd = 'weight-add';
   static const String petProfileDetail = 'pet-profile-detail';
   static const String notification = 'notification';
   static const String foodRecord = 'food-record';

@@ -8,14 +8,12 @@ import 'food_routes.dart';
 import 'graph_routes.dart';
 import 'health_check_routes.dart';
 import 'notification_routes.dart';
-import 'weight_routes.dart';
 
 /// 기록 탭.
 final GoRoute recordsTabRoute = tabRootRoute(
   AppTab.records,
   const ReminderPromptHost(child: RecordsHomeScreen()),
   routes: [
-    ...weightRoutes,
     ...foodRoutes,
     ...graphRoutes,
     ...healthCheckRoutes,

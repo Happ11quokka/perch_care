@@ -30,18 +30,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_view => '查看';
 
   @override
-  String get common_noData => '暂无数据';
-
-  @override
   String get common_saveSuccess => '已保存成功。';
 
   @override
   String get common_collapse => '收起';
-
-  @override
-  String common_showAll(int count) {
-    return '查看全部 ($count)';
-  }
 
   @override
   String get btn_start => '开始使用';
@@ -219,131 +211,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get input_newPassword => '新密码';
 
   @override
-  String get weight_title => '体重';
-
-  @override
-  String get weight_wciHealthStatus => 'WCI 健康状态';
-
-  @override
-  String get weight_inputWeight => '输入体重';
-
-  @override
-  String get weight_inputHint => '例如: 58.3';
-
-  @override
-  String get weight_formula => '计算公式';
-
-  @override
-  String get weight_formulaText => 'WCI(%) = (当前体重 - 基准体重) ÷ 基准体重 × 100';
-
-  @override
-  String get weight_calculation => '计算过程';
-
-  @override
-  String get weight_noData => '暂无数据。';
-
-  @override
-  String get weight_level0Title => 'Level 0';
-
-  @override
-  String get weight_level0Desc => '请输入体重';
-
-  @override
-  String get weight_level1Title => 'Level 1 | 偏轻';
-
-  @override
-  String get weight_level1Desc => '身体很轻。请检查食量和身体状况。';
-
-  @override
-  String get weight_level2Title => 'Level 2 | 略轻';
-
-  @override
-  String get weight_level2Desc => '体型偏瘦。保持现有习惯并观察。';
-
-  @override
-  String get weight_level3Title => 'Level 3 | 理想状态';
-
-  @override
-  String get weight_level3Desc => '体重处于最佳范围。建议保持当前状态。';
-
-  @override
-  String get weight_level4Title => 'Level 4 | 略重';
-
-  @override
-  String get weight_level4Desc => '身体看起来有些沉重。请检查饮食平衡。';
-
-  @override
-  String get weight_level5Title => 'Level 5 | 偏重';
-
-  @override
-  String get weight_level5Desc => '体重增加较多。需要调整饮食和活动。';
-
-  @override
-  String get weight_breedRange => '品种体重范围';
-
-  @override
-  String weight_breedRangeIdeal(double min, double max) {
-    return '理想：$min克 - $max克';
-  }
-
-  @override
-  String get weightDetail_title => '记录';
-
-  @override
-  String get weightDetail_headerLine1 => '坚持记录';
-
-  @override
-  String weightDetail_headerLine2(String petName) {
-    return '一眼查看$petName的体重变化！';
-  }
-
-  @override
-  String get weightDetail_subLine1 => '立即记录，';
-
-  @override
-  String get weightDetail_subLine2 => '轻松管理宝贝的健康状态。';
-
-  @override
-  String get weightDetail_toggleWeek => '周';
-
-  @override
-  String get weightDetail_toggleMonth => '月';
-
-  @override
-  String weightDetail_recordSummary(String petName, int days) {
-    return '$petName共记录$days天体重';
-  }
-
-  @override
-  String weightDetail_yearMonth(int year, int month) {
-    return '$year年$month月';
-  }
-
-  @override
-  String weightDetail_monthChartLabel(int month) {
-    return '$month月';
-  }
-
-  @override
-  String schedule_dateDisplay(int month, int day, String weekday) {
-    return '$month月$day日（$weekday）';
-  }
-
-  @override
-  String get weightDetail_noPet => '暂无活跃的宠物。请先添加宠物。';
-
-  @override
-  String get weightDetail_noWeightRecord => '本月暂无体重记录';
-
-  @override
-  String weightDetail_monthWeightRecord(int month) {
-    return '$month月体重记录';
-  }
-
-  @override
-  String get weightDetail_today => '今天';
-
-  @override
   String get profile_title => '个人中心';
 
   @override
@@ -463,11 +330,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_languageSelect => '选择语言';
 
   @override
-  String bhi_stageNumber(int stage) {
-    return '第$stage阶段';
-  }
-
-  @override
   String get food_title => '食物';
 
   @override
@@ -480,69 +342,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatbot_preparingAnswer => '正在准备回答...';
 
   @override
-  String get weight_bodyWeight => '体重*';
-
-  @override
-  String get weight_addStickerHint => '点击这里添加贴纸。';
-
-  @override
-  String get weight_inputLabel => '输入体重 (g)';
-
-  @override
-  String get weight_recordSuccess => '今日体重已记录！';
-
-  @override
-  String get weight_bcs1 => '骨骼容易触摸到，侧面看非常瘦。\n请增加营养。';
-
-  @override
-  String get weight_bcs2 => '肋骨容易触摸到，体型较瘦。\n体重偏低，建议增加食量。';
-
-  @override
-  String get weight_bcs3 => '肋骨不可见但轻触可感觉到。\n侧面看腹部略显凹陷。';
-
-  @override
-  String get weight_bcs4 => '可以摸到肋骨但有轻微脂肪层。\n侧面看起来较圆润，体重略有增加。';
-
-  @override
-  String get weight_bcs5 => '肋骨难以触摸，侧面看起来圆润。\n请减少食量并增加活动量。';
-
-  @override
-  String get validation_enterWeight => '请输入体重。';
-
-  @override
-  String get validation_enterValidNumber => '请输入正确的数字。';
-
-  @override
-  String get validation_weightGreaterThanZero => '体重必须大于0。';
-
-  @override
   String get error_noPetFound => '未找到活跃的宠物。';
-
-  @override
-  String datetime_lunar(int month, int day) {
-    return '农历$month月$day日';
-  }
-
-  @override
-  String get datetime_weekdayFull_sun => '星期日';
-
-  @override
-  String get datetime_weekdayFull_mon => '星期一';
-
-  @override
-  String get datetime_weekdayFull_tue => '星期二';
-
-  @override
-  String get datetime_weekdayFull_wed => '星期三';
-
-  @override
-  String get datetime_weekdayFull_thu => '星期四';
-
-  @override
-  String get datetime_weekdayFull_fri => '星期五';
-
-  @override
-  String get datetime_weekdayFull_sat => '星期六';
 
   @override
   String get notification_title => '通知';
@@ -602,17 +402,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String schedule_reminderMinutes(int minutes) {
-    return '$minutes分钟前';
-  }
-
-  @override
-  String get btn_save => '保存';
-
-  @override
-  String get btn_saveRecord => '保存记录';
-
-  @override
   String get error_network => '请检查网络连接。';
 
   @override
@@ -662,36 +451,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get snackbar_savedOffline => '已离线保存，联网后自动同步。';
 
   @override
-  String get coach_recordToggle_title => '周期切换';
-
-  @override
-  String get coach_recordToggle_body => '点击周/月按钮查看不同时期的体重变化。';
-
-  @override
-  String get coach_recordChart_title => '体重图表';
-
-  @override
-  String get coach_recordChart_body => '在图表中一目了然地查看体重趋势。';
-
-  @override
-  String get coach_recordCalendar_title => '日历';
-
-  @override
-  String get coach_recordCalendar_body => '选择日期查看当天的记录。';
-
-  @override
-  String get coach_recordAddBtn_title => '添加记录';
-
-  @override
-  String get coach_recordAddBtn_body => '点击此按钮添加每日记录。';
-
-  @override
-  String get coach_recordDailyRecord_title => '每日记录';
-
-  @override
-  String get coach_recordDailyRecord_body => '记录每天的状态和特殊情况。\n有助于发现健康规律。';
-
-  @override
   String get coach_next => '下一步';
 
   @override
@@ -717,30 +476,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get coach_foodSave_body => '别忘了保存！在线时会自动同步。';
-
-  @override
-  String get coach_weightGauge_title => '体重状况指数';
-
-  @override
-  String get coach_weightGauge_body => '该仪表显示您的鸟的体重是否在健康范围内。';
-
-  @override
-  String get coach_weightInput_title => '输入体重';
-
-  @override
-  String get coach_weightInput_body => '以克为单位输入。提示：早上称重更一致！';
-
-  @override
-  String get coach_weightTime_title => '记录时间';
-
-  @override
-  String get coach_weightTime_body => '选择称重的时间。每天可以记录多次。';
-
-  @override
-  String get coach_weightSave_title => '保存记录';
-
-  @override
-  String get coach_weightSave_body => '点击保存。数据有助于追踪成长和早期发现健康变化。';
 
   @override
   String get coach_hcHistory_title => '查看历史';
@@ -807,20 +542,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get coach_petDetailSave_body => '别忘了保存更改！所有设备都会同步。';
-
-  @override
-  String get weight_selectTime => '测量时间';
-
-  @override
-  String get weight_timeNotRecorded => '未记录时间';
-
-  @override
-  String get weight_dailyAverage => '日均';
-
-  @override
-  String weight_multipleRecords(int count) {
-    return '$count次测量';
-  }
 
   @override
   String get weight_amPeriod => '上午';
@@ -1218,62 +939,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get report_vetShareButton => '分享摘要链接';
 
   @override
-  String get dailyRecord_title => '每日记录';
-
-  @override
-  String get dailyRecord_mood => '心情';
-
-  @override
-  String get dailyRecord_activity => '活动量';
-
-  @override
-  String get dailyRecord_notes => '备注';
-
-  @override
-  String get dailyRecord_notesHint => '记录今天爱鸟的特殊情况';
-
-  @override
-  String get dailyRecord_moodGreat => '非常好';
-
-  @override
-  String get dailyRecord_moodGood => '好';
-
-  @override
-  String get dailyRecord_moodNormal => '一般';
-
-  @override
-  String get dailyRecord_moodBad => '差';
-
-  @override
-  String get dailyRecord_moodSick => '生病';
-
-  @override
-  String get dailyRecord_saved => '每日记录已保存';
-
-  @override
-  String get dailyRecord_deleted => '每日记录已删除';
-
-  @override
-  String get dailyRecord_saveError => '保存每日记录时出错';
-
-  @override
-  String get dailyRecord_deleteError => '删除每日记录时出错';
-
-  @override
-  String weightDetail_dateDailyRecord(int month, int day) {
-    return '$month月$day日每日记录';
-  }
-
-  @override
-  String get weightDetail_noDailyRecordOnDate => '此日暂无每日记录';
-
-  @override
-  String get weightDetail_addDailyRecordHint => '点击下方按钮添加记录';
-
-  @override
-  String get btn_addDailyRecord => '添加每日记录';
-
-  @override
   String get timePicker_title => '请选择时间';
 
   @override
@@ -1284,23 +949,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get datetime_pm => '下午';
-
-  @override
-  String datetime_yearMonth(int year, int month) {
-    return '$year年$month月';
-  }
-
-  @override
-  String get schedule_noPetInfo => '没有宠物信息。';
-
-  @override
-  String get schedule_noTitle => '无标题';
-
-  @override
-  String get schedule_endTimeAfterStart => '结束时间必须在开始时间之后。';
-
-  @override
-  String get schedule_titleHint => '标题';
 
   @override
   String get bottomNav_angbaksa => '鹦鹉博士';
@@ -1336,9 +984,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get a11y_selectDate => '选择日期';
 
   @override
-  String get a11y_selectColor => '选择颜色';
-
-  @override
   String get a11y_sendMessage => '发送消息';
 
   @override
@@ -1348,13 +993,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get a11y_deleteFoodRecord => '删除饲料记录';
 
   @override
-  String get a11y_editDailyRecord => '编辑每日记录';
-
-  @override
   String get a11y_editPetProfilePhoto => '编辑宠物资料照片';
-
-  @override
-  String get a11y_toggleInputSheet => '展开或收起输入面板';
 
   @override
   String get a11y_removeSelectedImage => '移除所选图片';

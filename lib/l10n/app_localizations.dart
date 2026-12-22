@@ -142,12 +142,6 @@ abstract class AppLocalizations {
   /// **'보기'**
   String get common_view;
 
-  /// No description provided for @common_noData.
-  ///
-  /// In ko, this message translates to:
-  /// **'데이터가 없습니다'**
-  String get common_noData;
-
   /// No description provided for @common_saveSuccess.
   ///
   /// In ko, this message translates to:
@@ -159,12 +153,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'접기'**
   String get common_collapse;
-
-  /// No description provided for @common_showAll.
-  ///
-  /// In ko, this message translates to:
-  /// **'전체 보기 ({count}건)'**
-  String common_showAll(int count);
 
   /// No description provided for @btn_start.
   ///
@@ -508,228 +496,6 @@ abstract class AppLocalizations {
   /// **'새 비밀번호'**
   String get input_newPassword;
 
-  /// No description provided for @weight_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중'**
-  String get weight_title;
-
-  /// No description provided for @weight_wciHealthStatus.
-  ///
-  /// In ko, this message translates to:
-  /// **'WCI 건강 상태'**
-  String get weight_wciHealthStatus;
-
-  /// No description provided for @weight_inputWeight.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중 입력'**
-  String get weight_inputWeight;
-
-  /// No description provided for @weight_inputHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'예: 58.3'**
-  String get weight_inputHint;
-
-  /// No description provided for @weight_formula.
-  ///
-  /// In ko, this message translates to:
-  /// **'계산 공식'**
-  String get weight_formula;
-
-  /// No description provided for @weight_formulaText.
-  ///
-  /// In ko, this message translates to:
-  /// **'WCI(%) = (현재 체중 - 기준 체중) ÷ 기준 체중 × 100'**
-  String get weight_formulaText;
-
-  /// No description provided for @weight_calculation.
-  ///
-  /// In ko, this message translates to:
-  /// **'계산 과정'**
-  String get weight_calculation;
-
-  /// No description provided for @weight_noData.
-  ///
-  /// In ko, this message translates to:
-  /// **'데이터가 없습니다.'**
-  String get weight_noData;
-
-  /// No description provided for @weight_level0Title.
-  ///
-  /// In ko, this message translates to:
-  /// **'Level 0'**
-  String get weight_level0Title;
-
-  /// No description provided for @weight_level0Desc.
-  ///
-  /// In ko, this message translates to:
-  /// **'몸무게를 입력해 주세요'**
-  String get weight_level0Desc;
-
-  /// No description provided for @weight_level1Title.
-  ///
-  /// In ko, this message translates to:
-  /// **'Level 1 | 가벼운 상태'**
-  String get weight_level1Title;
-
-  /// No description provided for @weight_level1Desc.
-  ///
-  /// In ko, this message translates to:
-  /// **'몸이 많이 가벼워요. 식사량과 컨디션을 점검해 주세요.'**
-  String get weight_level1Desc;
-
-  /// No description provided for @weight_level2Title.
-  ///
-  /// In ko, this message translates to:
-  /// **'Level 2 | 약간 가벼운 상태'**
-  String get weight_level2Title;
-
-  /// No description provided for @weight_level2Desc.
-  ///
-  /// In ko, this message translates to:
-  /// **'슬림한 편이에요. 현재 습관을 유지하며 관찰하세요.'**
-  String get weight_level2Desc;
-
-  /// No description provided for @weight_level3Title.
-  ///
-  /// In ko, this message translates to:
-  /// **'Level 3 | 이상적인 상태'**
-  String get weight_level3Title;
-
-  /// No description provided for @weight_level3Desc.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중 균형이 가장 좋은 범위에 있어요. 현재 상태를 유지하는 것이 좋아요.'**
-  String get weight_level3Desc;
-
-  /// No description provided for @weight_level4Title.
-  ///
-  /// In ko, this message translates to:
-  /// **'Level 4 | 약간 무거운 상태'**
-  String get weight_level4Title;
-
-  /// No description provided for @weight_level4Desc.
-  ///
-  /// In ko, this message translates to:
-  /// **'몸이 조금 묵직해 보여요. 식사 균형을 점검해 보세요.'**
-  String get weight_level4Desc;
-
-  /// No description provided for @weight_level5Title.
-  ///
-  /// In ko, this message translates to:
-  /// **'Level 5 | 무거운 상태'**
-  String get weight_level5Title;
-
-  /// No description provided for @weight_level5Desc.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중이 많이 늘었어요. 식단과 활동 조절이 필요해요.'**
-  String get weight_level5Desc;
-
-  /// No description provided for @weight_breedRange.
-  ///
-  /// In ko, this message translates to:
-  /// **'품종별 체중 범위'**
-  String get weight_breedRange;
-
-  /// No description provided for @weight_breedRangeIdeal.
-  ///
-  /// In ko, this message translates to:
-  /// **'이상적: {min}g - {max}g'**
-  String weight_breedRangeIdeal(double min, double max);
-
-  /// No description provided for @weightDetail_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'기록'**
-  String get weightDetail_title;
-
-  /// No description provided for @weightDetail_headerLine1.
-  ///
-  /// In ko, this message translates to:
-  /// **'꾸준히 기록을 남기며'**
-  String get weightDetail_headerLine1;
-
-  /// No description provided for @weightDetail_headerLine2.
-  ///
-  /// In ko, this message translates to:
-  /// **'{petName} 체중 변화를 한 눈에!'**
-  String weightDetail_headerLine2(String petName);
-
-  /// No description provided for @weightDetail_subLine1.
-  ///
-  /// In ko, this message translates to:
-  /// **'지금 바로 기록하고 우리 아이 건강 상태를'**
-  String get weightDetail_subLine1;
-
-  /// No description provided for @weightDetail_subLine2.
-  ///
-  /// In ko, this message translates to:
-  /// **'편하게 관리해 보세요.'**
-  String get weightDetail_subLine2;
-
-  /// No description provided for @weightDetail_toggleWeek.
-  ///
-  /// In ko, this message translates to:
-  /// **'주'**
-  String get weightDetail_toggleWeek;
-
-  /// No description provided for @weightDetail_toggleMonth.
-  ///
-  /// In ko, this message translates to:
-  /// **'월'**
-  String get weightDetail_toggleMonth;
-
-  /// No description provided for @weightDetail_recordSummary.
-  ///
-  /// In ko, this message translates to:
-  /// **'{petName}의 몸무게 총 {days}일 기록 중'**
-  String weightDetail_recordSummary(String petName, int days);
-
-  /// No description provided for @weightDetail_yearMonth.
-  ///
-  /// In ko, this message translates to:
-  /// **'{year}년 {month}월'**
-  String weightDetail_yearMonth(int year, int month);
-
-  /// No description provided for @weightDetail_monthChartLabel.
-  ///
-  /// In ko, this message translates to:
-  /// **'{month}월'**
-  String weightDetail_monthChartLabel(int month);
-
-  /// No description provided for @schedule_dateDisplay.
-  ///
-  /// In ko, this message translates to:
-  /// **'{month}월 {day}일 ({weekday})'**
-  String schedule_dateDisplay(int month, int day, String weekday);
-
-  /// No description provided for @weightDetail_noPet.
-  ///
-  /// In ko, this message translates to:
-  /// **'활성화된 펫이 없습니다. 펫을 먼저 추가해주세요.'**
-  String get weightDetail_noPet;
-
-  /// No description provided for @weightDetail_noWeightRecord.
-  ///
-  /// In ko, this message translates to:
-  /// **'이번 달 체중 기록이 없습니다'**
-  String get weightDetail_noWeightRecord;
-
-  /// No description provided for @weightDetail_monthWeightRecord.
-  ///
-  /// In ko, this message translates to:
-  /// **'{month}월 체중 기록'**
-  String weightDetail_monthWeightRecord(int month);
-
-  /// No description provided for @weightDetail_today.
-  ///
-  /// In ko, this message translates to:
-  /// **'오늘'**
-  String get weightDetail_today;
-
   /// No description provided for @profile_title.
   ///
   /// In ko, this message translates to:
@@ -964,12 +730,6 @@ abstract class AppLocalizations {
   /// **'언어 선택'**
   String get profile_languageSelect;
 
-  /// No description provided for @bhi_stageNumber.
-  ///
-  /// In ko, this message translates to:
-  /// **'{stage}단계'**
-  String bhi_stageNumber(int stage);
-
   /// No description provided for @food_title.
   ///
   /// In ko, this message translates to:
@@ -994,131 +754,11 @@ abstract class AppLocalizations {
   /// **'답변을 준비하고 있어요...'**
   String get chatbot_preparingAnswer;
 
-  /// No description provided for @weight_bodyWeight.
-  ///
-  /// In ko, this message translates to:
-  /// **'몸무게*'**
-  String get weight_bodyWeight;
-
-  /// No description provided for @weight_addStickerHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'여기를 눌러 스티커를 추가해 보세요.'**
-  String get weight_addStickerHint;
-
-  /// No description provided for @weight_inputLabel.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중 입력 (g)'**
-  String get weight_inputLabel;
-
-  /// No description provided for @weight_recordSuccess.
-  ///
-  /// In ko, this message translates to:
-  /// **'오늘의 체중이 기록되었습니다!'**
-  String get weight_recordSuccess;
-
-  /// No description provided for @weight_bcs1.
-  ///
-  /// In ko, this message translates to:
-  /// **'뼈가 쉽게 만져지고 옆에서 봐도 매우 마른 모습이에요.\n조금 더 영양을 챙겨 주세요.'**
-  String get weight_bcs1;
-
-  /// No description provided for @weight_bcs2.
-  ///
-  /// In ko, this message translates to:
-  /// **'갈비뼈가 잘 느껴지고 얇은 실루엣입니다.\n체중이 낮아진 편이라 조금 더 먹이를 늘려 주세요.'**
-  String get weight_bcs2;
-
-  /// No description provided for @weight_bcs3.
-  ///
-  /// In ko, this message translates to:
-  /// **'갈비뼈가 보이진 않지만 살짝 만지면 쉽게 느껴져요.\n옆에서 봤을 때 배가 쑥 들어간 부분이 보여요.'**
-  String get weight_bcs3;
-
-  /// No description provided for @weight_bcs4.
-  ///
-  /// In ko, this message translates to:
-  /// **'갈비뼈가 만져지지만 살짝 지방층이 느껴져요.\n옆모습이 둥글게 보이고 체중이 살짝 늘었어요.'**
-  String get weight_bcs4;
-
-  /// No description provided for @weight_bcs5.
-  ///
-  /// In ko, this message translates to:
-  /// **'갈비뼈가 잘 만져지지 않고 옆모습이 동그랗게 보입니다.\n먹이량을 줄이고 활동량을 늘려 주세요.'**
-  String get weight_bcs5;
-
-  /// No description provided for @validation_enterWeight.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중을 입력해주세요.'**
-  String get validation_enterWeight;
-
-  /// No description provided for @validation_enterValidNumber.
-  ///
-  /// In ko, this message translates to:
-  /// **'올바른 숫자를 입력해주세요.'**
-  String get validation_enterValidNumber;
-
-  /// No description provided for @validation_weightGreaterThanZero.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중은 0보다 커야 합니다.'**
-  String get validation_weightGreaterThanZero;
-
   /// No description provided for @error_noPetFound.
   ///
   /// In ko, this message translates to:
   /// **'활성 펫을 찾을 수 없습니다.'**
   String get error_noPetFound;
-
-  /// No description provided for @datetime_lunar.
-  ///
-  /// In ko, this message translates to:
-  /// **'음력 {month}월 {day}일'**
-  String datetime_lunar(int month, int day);
-
-  /// No description provided for @datetime_weekdayFull_sun.
-  ///
-  /// In ko, this message translates to:
-  /// **'일요일'**
-  String get datetime_weekdayFull_sun;
-
-  /// No description provided for @datetime_weekdayFull_mon.
-  ///
-  /// In ko, this message translates to:
-  /// **'월요일'**
-  String get datetime_weekdayFull_mon;
-
-  /// No description provided for @datetime_weekdayFull_tue.
-  ///
-  /// In ko, this message translates to:
-  /// **'화요일'**
-  String get datetime_weekdayFull_tue;
-
-  /// No description provided for @datetime_weekdayFull_wed.
-  ///
-  /// In ko, this message translates to:
-  /// **'수요일'**
-  String get datetime_weekdayFull_wed;
-
-  /// No description provided for @datetime_weekdayFull_thu.
-  ///
-  /// In ko, this message translates to:
-  /// **'목요일'**
-  String get datetime_weekdayFull_thu;
-
-  /// No description provided for @datetime_weekdayFull_fri.
-  ///
-  /// In ko, this message translates to:
-  /// **'금요일'**
-  String get datetime_weekdayFull_fri;
-
-  /// No description provided for @datetime_weekdayFull_sat.
-  ///
-  /// In ko, this message translates to:
-  /// **'토요일'**
-  String get datetime_weekdayFull_sat;
 
   /// No description provided for @notification_title.
   ///
@@ -1222,24 +862,6 @@ abstract class AppLocalizations {
   /// **'{hours}시간 전'**
   String notification_hoursAgo(int hours);
 
-  /// No description provided for @schedule_reminderMinutes.
-  ///
-  /// In ko, this message translates to:
-  /// **'{minutes}분 전'**
-  String schedule_reminderMinutes(int minutes);
-
-  /// No description provided for @btn_save.
-  ///
-  /// In ko, this message translates to:
-  /// **'저장'**
-  String get btn_save;
-
-  /// No description provided for @btn_saveRecord.
-  ///
-  /// In ko, this message translates to:
-  /// **'저장하기'**
-  String get btn_saveRecord;
-
   /// No description provided for @error_network.
   ///
   /// In ko, this message translates to:
@@ -1336,66 +958,6 @@ abstract class AppLocalizations {
   /// **'오프라인으로 저장되었습니다. 연결 시 자동 동기화됩니다.'**
   String get snackbar_savedOffline;
 
-  /// No description provided for @coach_recordToggle_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'기간 전환'**
-  String get coach_recordToggle_title;
-
-  /// No description provided for @coach_recordToggle_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'주간/월간 버튼을 눌러 기간별 체중 변화를 확인하세요.'**
-  String get coach_recordToggle_body;
-
-  /// No description provided for @coach_recordChart_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중 차트'**
-  String get coach_recordChart_title;
-
-  /// No description provided for @coach_recordChart_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'차트에서 체중 추이를 한눈에 확인할 수 있어요.'**
-  String get coach_recordChart_body;
-
-  /// No description provided for @coach_recordCalendar_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'캘린더'**
-  String get coach_recordCalendar_title;
-
-  /// No description provided for @coach_recordCalendar_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'날짜를 선택하면 해당 날의 기록을 볼 수 있어요.'**
-  String get coach_recordCalendar_body;
-
-  /// No description provided for @coach_recordAddBtn_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'기록 추가'**
-  String get coach_recordAddBtn_title;
-
-  /// No description provided for @coach_recordAddBtn_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'이 버튼을 눌러 일일 기록을 남기세요.'**
-  String get coach_recordAddBtn_body;
-
-  /// No description provided for @coach_recordDailyRecord_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'일일 기록'**
-  String get coach_recordDailyRecord_title;
-
-  /// No description provided for @coach_recordDailyRecord_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'매일의 상태와 특이사항을 기록하세요.\n건강 패턴 파악에 도움이 돼요.'**
-  String get coach_recordDailyRecord_body;
-
   /// No description provided for @coach_next.
   ///
   /// In ko, this message translates to:
@@ -1449,54 +1011,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'저장을 잊지 마세요! 온라인 시 자동으로 동기화됩니다.'**
   String get coach_foodSave_body;
-
-  /// No description provided for @coach_weightGauge_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중 컨디션 지수'**
-  String get coach_weightGauge_title;
-
-  /// No description provided for @coach_weightGauge_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'품종별 건강 체중 범위를 확인할 수 있어요.'**
-  String get coach_weightGauge_body;
-
-  /// No description provided for @coach_weightInput_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중 입력'**
-  String get coach_weightInput_title;
-
-  /// No description provided for @coach_weightInput_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'그램 단위로 입력하세요. 아침에 측정하면 일관성 있게 기록할 수 있어요!'**
-  String get coach_weightInput_body;
-
-  /// No description provided for @coach_weightTime_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'측정 시간'**
-  String get coach_weightTime_title;
-
-  /// No description provided for @coach_weightTime_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중을 측정한 시간을 선택하세요. 하루에 여러 번 기록할 수 있어요.'**
-  String get coach_weightTime_body;
-
-  /// No description provided for @coach_weightSave_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'기록 저장'**
-  String get coach_weightSave_title;
-
-  /// No description provided for @coach_weightSave_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'탭해서 저장하세요. 데이터가 성장 추이와 건강 변화를 감지하는 데 도움이 돼요.'**
-  String get coach_weightSave_body;
 
   /// No description provided for @coach_hcHistory_title.
   ///
@@ -1629,30 +1143,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'변경사항을 저장하세요! 모든 기기에서 동기화됩니다.'**
   String get coach_petDetailSave_body;
-
-  /// No description provided for @weight_selectTime.
-  ///
-  /// In ko, this message translates to:
-  /// **'측정 시간'**
-  String get weight_selectTime;
-
-  /// No description provided for @weight_timeNotRecorded.
-  ///
-  /// In ko, this message translates to:
-  /// **'시간 미기록'**
-  String get weight_timeNotRecorded;
-
-  /// No description provided for @weight_dailyAverage.
-  ///
-  /// In ko, this message translates to:
-  /// **'일평균'**
-  String get weight_dailyAverage;
-
-  /// No description provided for @weight_multipleRecords.
-  ///
-  /// In ko, this message translates to:
-  /// **'{count}회 측정'**
-  String weight_multipleRecords(int count);
 
   /// No description provided for @weight_amPeriod.
   ///
@@ -2428,114 +1918,6 @@ abstract class AppLocalizations {
   /// **'요약 링크 공유하기'**
   String get report_vetShareButton;
 
-  /// No description provided for @dailyRecord_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'일일 기록'**
-  String get dailyRecord_title;
-
-  /// No description provided for @dailyRecord_mood.
-  ///
-  /// In ko, this message translates to:
-  /// **'기분'**
-  String get dailyRecord_mood;
-
-  /// No description provided for @dailyRecord_activity.
-  ///
-  /// In ko, this message translates to:
-  /// **'활동량'**
-  String get dailyRecord_activity;
-
-  /// No description provided for @dailyRecord_notes.
-  ///
-  /// In ko, this message translates to:
-  /// **'메모'**
-  String get dailyRecord_notes;
-
-  /// No description provided for @dailyRecord_notesHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'오늘 반려조의 특이사항을 기록하세요'**
-  String get dailyRecord_notesHint;
-
-  /// No description provided for @dailyRecord_moodGreat.
-  ///
-  /// In ko, this message translates to:
-  /// **'최고'**
-  String get dailyRecord_moodGreat;
-
-  /// No description provided for @dailyRecord_moodGood.
-  ///
-  /// In ko, this message translates to:
-  /// **'좋음'**
-  String get dailyRecord_moodGood;
-
-  /// No description provided for @dailyRecord_moodNormal.
-  ///
-  /// In ko, this message translates to:
-  /// **'보통'**
-  String get dailyRecord_moodNormal;
-
-  /// No description provided for @dailyRecord_moodBad.
-  ///
-  /// In ko, this message translates to:
-  /// **'나쁨'**
-  String get dailyRecord_moodBad;
-
-  /// No description provided for @dailyRecord_moodSick.
-  ///
-  /// In ko, this message translates to:
-  /// **'아픔'**
-  String get dailyRecord_moodSick;
-
-  /// No description provided for @dailyRecord_saved.
-  ///
-  /// In ko, this message translates to:
-  /// **'일일 기록이 저장되었습니다'**
-  String get dailyRecord_saved;
-
-  /// No description provided for @dailyRecord_deleted.
-  ///
-  /// In ko, this message translates to:
-  /// **'일일 기록이 삭제되었습니다'**
-  String get dailyRecord_deleted;
-
-  /// No description provided for @dailyRecord_saveError.
-  ///
-  /// In ko, this message translates to:
-  /// **'일일 기록 저장 중 오류가 발생했습니다'**
-  String get dailyRecord_saveError;
-
-  /// No description provided for @dailyRecord_deleteError.
-  ///
-  /// In ko, this message translates to:
-  /// **'일일 기록 삭제 중 오류가 발생했습니다'**
-  String get dailyRecord_deleteError;
-
-  /// No description provided for @weightDetail_dateDailyRecord.
-  ///
-  /// In ko, this message translates to:
-  /// **'{month}월 {day}일 일일 기록'**
-  String weightDetail_dateDailyRecord(int month, int day);
-
-  /// No description provided for @weightDetail_noDailyRecordOnDate.
-  ///
-  /// In ko, this message translates to:
-  /// **'이 날에 등록된 일일 기록이 없습니다'**
-  String get weightDetail_noDailyRecordOnDate;
-
-  /// No description provided for @weightDetail_addDailyRecordHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'아래 버튼을 눌러 기록을 추가해보세요'**
-  String get weightDetail_addDailyRecordHint;
-
-  /// No description provided for @btn_addDailyRecord.
-  ///
-  /// In ko, this message translates to:
-  /// **'일일 기록 추가'**
-  String get btn_addDailyRecord;
-
   /// No description provided for @timePicker_title.
   ///
   /// In ko, this message translates to:
@@ -2559,36 +1941,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'오후'**
   String get datetime_pm;
-
-  /// No description provided for @datetime_yearMonth.
-  ///
-  /// In ko, this message translates to:
-  /// **'{year}년 {month}월'**
-  String datetime_yearMonth(int year, int month);
-
-  /// No description provided for @schedule_noPetInfo.
-  ///
-  /// In ko, this message translates to:
-  /// **'펫 정보가 없습니다.'**
-  String get schedule_noPetInfo;
-
-  /// No description provided for @schedule_noTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'제목 없음'**
-  String get schedule_noTitle;
-
-  /// No description provided for @schedule_endTimeAfterStart.
-  ///
-  /// In ko, this message translates to:
-  /// **'종료 시간은 시작 시간 이후여야 합니다.'**
-  String get schedule_endTimeAfterStart;
-
-  /// No description provided for @schedule_titleHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'제목'**
-  String get schedule_titleHint;
 
   /// No description provided for @bottomNav_angbaksa.
   ///
@@ -2656,12 +2008,6 @@ abstract class AppLocalizations {
   /// **'날짜 선택'**
   String get a11y_selectDate;
 
-  /// No description provided for @a11y_selectColor.
-  ///
-  /// In ko, this message translates to:
-  /// **'색상 선택'**
-  String get a11y_selectColor;
-
   /// No description provided for @a11y_sendMessage.
   ///
   /// In ko, this message translates to:
@@ -2680,23 +2026,11 @@ abstract class AppLocalizations {
   /// **'사료 기록 삭제'**
   String get a11y_deleteFoodRecord;
 
-  /// No description provided for @a11y_editDailyRecord.
-  ///
-  /// In ko, this message translates to:
-  /// **'일일 기록 수정'**
-  String get a11y_editDailyRecord;
-
   /// No description provided for @a11y_editPetProfilePhoto.
   ///
   /// In ko, this message translates to:
   /// **'펫 프로필 사진 수정'**
   String get a11y_editPetProfilePhoto;
-
-  /// No description provided for @a11y_toggleInputSheet.
-  ///
-  /// In ko, this message translates to:
-  /// **'입력 시트 펼치기/접기'**
-  String get a11y_toggleInputSheet;
 
   /// No description provided for @a11y_removeSelectedImage.
   ///

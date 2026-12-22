@@ -7,10 +7,8 @@ class CoachMarkService {
   static const String _prefix = 'coach_mark_seen_';
 
   // 화면별 키 상수
-  static const String screenRecords = 'records';
   static const String screenChatbot = 'chatbot';
   static const String screenFoodRecord = 'food_record';
-  static const String screenWeightRecord = 'weight_record';
   static const String screenHealthCheckMain = 'health_check_main';
   static const String screenHealthCheckHistory = 'health_check_history';
   static const String screenHealthCheckResult = 'health_check_result';

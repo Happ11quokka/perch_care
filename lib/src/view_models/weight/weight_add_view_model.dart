@@ -7,7 +7,6 @@ import '../../services/analytics/analytics_service.dart';
 import '../angbaksa/bird_today_view_model.dart';
 import '../records/records_home_view_model.dart';
 import '../streak/streak_view_model.dart';
-import 'weight_detail_view_model.dart';
 
 /// 체중 추가 입력 ViewModel.
 ///
@@ -31,7 +30,6 @@ class WeightAddViewModel extends AsyncNotifier<void> {
         // Firebase 미초기화(예: 테스트) 환경에서는 무시
       }
       ref.invalidate(recordsHomeViewModelProvider);
-      ref.invalidate(weightDetailViewModelProvider);
       ref.invalidate(birdTodayViewModelProvider);
       await ref.read(streakViewModelProvider.notifier).weightSaved();
       state = const AsyncData(null);

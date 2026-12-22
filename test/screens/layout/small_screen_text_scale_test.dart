@@ -454,7 +454,6 @@ final _routes = <String, _Route>{
   for (final step in ['terms', 'nickname', 'bird'])
     'first-use-$step': (path: firstUsePath, extra: null),
   'first-use-shelter': (path: firstUseShelterPath, extra: _pet),
-  'weight-record': (path: RoutePaths.weightRecord, extra: null),
 };
 
 /// flutter_test 기본 Ahem 폰트는 모든 글리프가 1em 정사각형이라 실제보다 훨씬

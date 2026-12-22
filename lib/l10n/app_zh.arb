@@ -8,15 +8,8 @@
   "common_delete": "删除",
   "common_edit": "编辑",
   "common_view": "查看",
-  "common_noData": "暂无数据",
   "common_saveSuccess": "已保存成功。",
   "common_collapse": "收起",
-  "common_showAll": "查看全部 ({count})",
-  "@common_showAll": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
 
   "btn_start": "开始使用",
 
@@ -93,85 +86,6 @@
 
   "input_newPassword": "新密码",
 
-  "weight_title": "体重",
-  "weight_wciHealthStatus": "WCI 健康状态",
-  "weight_inputWeight": "输入体重",
-  "weight_inputHint": "例如: 58.3",
-  "weight_formula": "计算公式",
-  "weight_formulaText": "WCI(%) = (当前体重 - 基准体重) ÷ 基准体重 × 100",
-  "weight_calculation": "计算过程",
-  "weight_noData": "暂无数据。",
-  "weight_level0Title": "Level 0",
-  "weight_level0Desc": "请输入体重",
-  "weight_level1Title": "Level 1 | 偏轻",
-  "weight_level1Desc": "身体很轻。请检查食量和身体状况。",
-  "weight_level2Title": "Level 2 | 略轻",
-  "weight_level2Desc": "体型偏瘦。保持现有习惯并观察。",
-  "weight_level3Title": "Level 3 | 理想状态",
-  "weight_level3Desc": "体重处于最佳范围。建议保持当前状态。",
-  "weight_level4Title": "Level 4 | 略重",
-  "weight_level4Desc": "身体看起来有些沉重。请检查饮食平衡。",
-  "weight_level5Title": "Level 5 | 偏重",
-  "weight_level5Desc": "体重增加较多。需要调整饮食和活动。",
-  "weight_breedRange": "品种体重范围",
-  "weight_breedRangeIdeal": "理想：{min}克 - {max}克",
-  "@weight_breedRangeIdeal": {
-    "placeholders": {
-      "min": {"type": "double"},
-      "max": {"type": "double"}
-    }
-  },
-
-  "weightDetail_title": "记录",
-  "weightDetail_headerLine1": "坚持记录",
-  "weightDetail_headerLine2": "一眼查看{petName}的体重变化！",
-  "@weightDetail_headerLine2": {
-    "placeholders": {
-      "petName": {"type": "String"}
-    }
-  },
-  "weightDetail_subLine1": "立即记录，",
-  "weightDetail_subLine2": "轻松管理宝贝的健康状态。",
-  "weightDetail_toggleWeek": "周",
-  "weightDetail_toggleMonth": "月",
-  "weightDetail_recordSummary": "{petName}共记录{days}天体重",
-  "@weightDetail_recordSummary": {
-    "placeholders": {
-      "petName": {"type": "String"},
-      "days": {"type": "int"}
-    }
-  },
-  "weightDetail_yearMonth": "{year}年{month}月",
-  "@weightDetail_yearMonth": {
-    "placeholders": {
-      "year": {"type": "int"},
-      "month": {"type": "int"}
-    }
-  },
-  "weightDetail_monthChartLabel": "{month}月",
-  "@weightDetail_monthChartLabel": {
-    "placeholders": {
-      "month": {"type": "int"}
-    }
-  },
-  "schedule_dateDisplay": "{month}月{day}日（{weekday}）",
-  "@schedule_dateDisplay": {
-    "placeholders": {
-      "month": {"type": "int"},
-      "day": {"type": "int"},
-      "weekday": {"type": "String"}
-    }
-  },
-  "weightDetail_noPet": "暂无活跃的宠物。请先添加宠物。",
-  "weightDetail_noWeightRecord": "本月暂无体重记录",
-  "weightDetail_monthWeightRecord": "{month}月体重记录",
-  "@weightDetail_monthWeightRecord": {
-    "placeholders": {
-      "month": {"type": "int"}
-    }
-  },
-  "weightDetail_today": "今天",
-
   "profile_title": "个人中心",
   "pet_delete": "删除宠物",
   "pet_deleteConfirmTitle": "删除宠物",
@@ -226,8 +140,6 @@
 
   "profile_languageSelect": "选择语言",
 
-  "bhi_stageNumber": "第{stage}阶段",
-
   "food_title": "食物",
   "food_routine": "喂食习惯",
 
@@ -235,35 +147,7 @@
 
   "chatbot_preparingAnswer": "正在准备回答...",
 
-  "weight_bodyWeight": "体重*",
-  "weight_addStickerHint": "点击这里添加贴纸。",
-  "weight_inputLabel": "输入体重 (g)",
-  "weight_recordSuccess": "今日体重已记录！",
-  "weight_bcs1": "骨骼容易触摸到，侧面看非常瘦。\n请增加营养。",
-  "weight_bcs2": "肋骨容易触摸到，体型较瘦。\n体重偏低，建议增加食量。",
-  "weight_bcs3": "肋骨不可见但轻触可感觉到。\n侧面看腹部略显凹陷。",
-  "weight_bcs4": "可以摸到肋骨但有轻微脂肪层。\n侧面看起来较圆润，体重略有增加。",
-  "weight_bcs5": "肋骨难以触摸，侧面看起来圆润。\n请减少食量并增加活动量。",
-
-  "validation_enterWeight": "请输入体重。",
-  "validation_enterValidNumber": "请输入正确的数字。",
-  "validation_weightGreaterThanZero": "体重必须大于0。",
   "error_noPetFound": "未找到活跃的宠物。",
-
-  "datetime_lunar": "农历{month}月{day}日",
-  "@datetime_lunar": {
-    "placeholders": {
-      "month": {"type": "int"},
-      "day": {"type": "int"}
-    }
-  },
-  "datetime_weekdayFull_sun": "星期日",
-  "datetime_weekdayFull_mon": "星期一",
-  "datetime_weekdayFull_tue": "星期二",
-  "datetime_weekdayFull_wed": "星期三",
-  "datetime_weekdayFull_thu": "星期四",
-  "datetime_weekdayFull_fri": "星期五",
-  "datetime_weekdayFull_sat": "星期六",
 
   "notification_title": "通知",
   "notification_markAllRead": "全部已读",
@@ -293,16 +177,6 @@
     }
   },
 
-  "schedule_reminderMinutes": "{minutes}分钟前",
-  "@schedule_reminderMinutes": {
-    "placeholders": {
-      "minutes": {"type": "int"}
-    }
-  },
-
-  "btn_save": "保存",
-  "btn_saveRecord": "保存记录",
-
   "error_network": "请检查网络连接。",
   "error_server": "服务器出现临时问题，请稍后重试。",
   "error_authRequired": "需要登录。",
@@ -320,16 +194,6 @@
   "error_socialAccountConflict": "该社交账号已绑定其他账号。",
   "snackbar_savedOffline": "已离线保存，联网后自动同步。",
 
-  "coach_recordToggle_title": "周期切换",
-  "coach_recordToggle_body": "点击周/月按钮查看不同时期的体重变化。",
-  "coach_recordChart_title": "体重图表",
-  "coach_recordChart_body": "在图表中一目了然地查看体重趋势。",
-  "coach_recordCalendar_title": "日历",
-  "coach_recordCalendar_body": "选择日期查看当天的记录。",
-  "coach_recordAddBtn_title": "添加记录",
-  "coach_recordAddBtn_body": "点击此按钮添加每日记录。",
-  "coach_recordDailyRecord_title": "每日记录",
-  "coach_recordDailyRecord_body": "记录每天的状态和特殊情况。\n有助于发现健康规律。",
   "coach_next": "下一步",
   "coach_gotIt": "知道了！",
   "coach_skip": "跳过",
@@ -340,15 +204,6 @@
   "coach_foodAdd_body": "点击这里添加食物名称、数量和时间。",
   "coach_foodSave_title": "保存更改",
   "coach_foodSave_body": "别忘了保存！在线时会自动同步。",
-
-  "coach_weightGauge_title": "体重状况指数",
-  "coach_weightGauge_body": "该仪表显示您的鸟的体重是否在健康范围内。",
-  "coach_weightInput_title": "输入体重",
-  "coach_weightInput_body": "以克为单位输入。提示：早上称重更一致！",
-  "coach_weightTime_title": "记录时间",
-  "coach_weightTime_body": "选择称重的时间。每天可以记录多次。",
-  "coach_weightSave_title": "保存记录",
-  "coach_weightSave_body": "点击保存。数据有助于追踪成长和早期发现健康变化。",
 
   "coach_hcHistory_title": "查看历史",
   "coach_hcHistory_body": "在这里查看所有过去的健康检查。追踪随时间变化的模式。",
@@ -376,15 +231,6 @@
   "coach_petDetailSave_title": "保存资料",
   "coach_petDetailSave_body": "别忘了保存更改！所有设备都会同步。",
 
-  "weight_selectTime": "测量时间",
-  "weight_timeNotRecorded": "未记录时间",
-  "weight_dailyAverage": "日均",
-  "weight_multipleRecords": "{count}次测量",
-  "@weight_multipleRecords": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
   "weight_amPeriod": "上午",
   "weight_pmPeriod": "下午",
 
@@ -553,48 +399,11 @@
   "report_vetSummary": "就诊摘要",
   "report_vetShareButton": "分享摘要链接",
 
-  "dailyRecord_title": "每日记录",
-  "dailyRecord_mood": "心情",
-  "dailyRecord_activity": "活动量",
-  "dailyRecord_notes": "备注",
-  "dailyRecord_notesHint": "记录今天爱鸟的特殊情况",
-  "dailyRecord_moodGreat": "非常好",
-  "dailyRecord_moodGood": "好",
-  "dailyRecord_moodNormal": "一般",
-  "dailyRecord_moodBad": "差",
-  "dailyRecord_moodSick": "生病",
-  "dailyRecord_saved": "每日记录已保存",
-  "dailyRecord_deleted": "每日记录已删除",
-  "dailyRecord_saveError": "保存每日记录时出错",
-  "dailyRecord_deleteError": "删除每日记录时出错",
-  "weightDetail_dateDailyRecord": "{month}月{day}日每日记录",
-  "@weightDetail_dateDailyRecord": {
-    "placeholders": {
-      "month": {"type": "int"},
-      "day": {"type": "int"}
-    }
-  },
-  "weightDetail_noDailyRecordOnDate": "此日暂无每日记录",
-  "weightDetail_addDailyRecordHint": "点击下方按钮添加记录",
-  "btn_addDailyRecord": "添加每日记录",
-
   "timePicker_title": "请选择时间",
   "timePicker_confirm": "确认选择",
 
   "datetime_am": "上午",
   "datetime_pm": "下午",
-  "datetime_yearMonth": "{year}年{month}月",
-  "@datetime_yearMonth": {
-    "placeholders": {
-      "year": {"type": "int"},
-      "month": {"type": "int"}
-    }
-  },
-
-  "schedule_noPetInfo": "没有宠物信息。",
-  "schedule_noTitle": "无标题",
-  "schedule_endTimeAfterStart": "结束时间必须在开始时间之后。",
-  "schedule_titleHint": "标题",
 
   "bottomNav_angbaksa": "鹦鹉博士",
   "bottomNav_records": "记录",
@@ -610,13 +419,10 @@
   "a11y_previousMonth": "上个月",
   "a11y_nextMonth": "下个月",
   "a11y_selectDate": "选择日期",
-  "a11y_selectColor": "选择颜色",
   "a11y_sendMessage": "发送消息",
   "a11y_editFoodRecord": "编辑饲料记录",
   "a11y_deleteFoodRecord": "删除饲料记录",
-  "a11y_editDailyRecord": "编辑每日记录",
   "a11y_editPetProfilePhoto": "编辑宠物资料照片",
-  "a11y_toggleInputSheet": "展开或收起输入面板",
   "a11y_removeSelectedImage": "移除所选图片",
   "a11y_addBird": "添加鹦鹉",
   "a11y_recordedToday": "今天已记录",

@@ -13,14 +13,13 @@ import '../services/sync/sync_service.dart';
 
 /// 하루 기록(기운, 메모) Repository.
 ///
-/// 새 앱은 [saveNote]로 바꿀 항목만 저장한다. 읽는 값에는 아직 보내지 않은 것도 들어 있다.
+/// [saveNote]로 바꿀 항목만 저장한다. 읽는 값에는 아직 보내지 않은 것도 들어 있다.
 abstract class DailyRecordRepository {
   /// 기기에 있는 [day]의 기운·메모와 건너뛴 단계 (네트워크 미사용).
   Future<DayProgress> fetchLocal(String petId, DateTime day);
 
   /// 서버의 하루 기록. 오늘 것이면 [fetchLocal]이 읽는 값도 바꾼다.
   Future<DailyRecord?> getByDate(String petId, DateTime date);
-  Future<List<DailyRecord>> getByMonth(String petId, int year, int month);
 
   /// 기운과 메모 중 [note]에 담긴 것만 저장한다. 그날의 나머지 항목은 그대로다.
   /// 기기에 남으면 돌아오고, 서버 전송은 기다리지 않는다. 지우는 것도 이것으로 한다.
@@ -28,10 +27,6 @@ abstract class DailyRecordRepository {
 
   /// 이 새는 [day]에 [step]을 건너뛴다.
   Future<void> skipStep(String petId, DateTime day, RecordStep step);
-
-  /// 옛 화면의 저장. 하루 기록 전체를 바꾸고, 실패하면 예외가 난다.
-  Future<DailyRecord> save(DailyRecord record);
-  Future<void> deleteByDate(String petId, DateTime date);
 }
 
 class DailyRecordRepositoryImpl implements DailyRecordRepository {
@@ -72,25 +67,6 @@ class DailyRecordRepositoryImpl implements DailyRecordRepository {
   }
 
   @override
-  Future<List<DailyRecord>> getByMonth(
-    String petId,
-    int year,
-    int month,
-  ) async {
-    final unsent = _unsent(petId)
-        .where((n) => n.date.year == year && n.date.month == month)
-        .toList();
-    final records = {
-      for (final r in await _service.getRecordsByMonth(petId, year, month))
-        r.recordedDate: r,
-    };
-    for (final note in unsent) {
-      records[note.date] = DailyRecord.adding(note, to: records[note.date]);
-    }
-    return records.values.toList();
-  }
-
-  @override
   Future<void> saveNote(DailyNote written) async {
     final seen = (await _storage.load(written.petId, written.date)).note ??
         MonthCache.instance.of(written.petId, written.date)?.notes[written.date];
@@ -128,21 +104,6 @@ class DailyRecordRepositoryImpl implements DailyRecordRepository {
         (day) => DayProgress(note: day.note, skipped: {...day.skipped, step}),
       );
 
-  @override
-  Future<DailyRecord> save(DailyRecord record) async {
-    final saved = await _service.saveDailyRecord(record);
-    await _forgetUnsent(record.petId, record.recordedDate);
-    await _keepNote(record.petId, record.recordedDate, saved);
-    return saved;
-  }
-
-  @override
-  Future<void> deleteByDate(String petId, DateTime date) async {
-    await _service.deleteDailyRecordByDate(petId, date);
-    await _forgetUnsent(petId, date);
-    await _keepNote(petId, date, null);
-  }
-
   List<DailyNote> _unsent(String petId, [DateTime? date]) => [
         for (final item in _items(petId))
           if (date == null || item.date == SyncService.dateKey(date))
@@ -155,19 +116,6 @@ class DailyRecordRepositoryImpl implements DailyRecordRepository {
 
   List<SyncItem> _items(String petId) =>
       _sync.getPendingItems(SyncService.dailyNoteType, petId);
-
-  /// 그날 전체를 바꾸거나 지웠으니, 그 전에 적어 둔 것이 뒤늦게 가지 않게 한다.
-  Future<void> _forgetUnsent(String petId, DateTime date) async {
-    final day = SyncService.dateKey(date);
-    for (final item in _items(petId).where((i) => i.date == day)) {
-      await _sync.markMutationSynced(
-        type: item.type,
-        petId: petId,
-        date: day,
-        entityId: item.entityId,
-      );
-    }
-  }
 
   Future<void> _keepNote(String petId, DateTime day, DailyRecord? note) =>
       _storage.update(

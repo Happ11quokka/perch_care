@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/models/pet_birth.dart';
@@ -6,7 +5,6 @@ import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/models/food_record.dart';
 import 'package:perch_care/src/models/water_intake_record.dart';
 import 'package:perch_care/src/models/daily_record.dart';
-import 'package:perch_care/src/models/schedule_record.dart';
 import 'package:perch_care/src/models/breed_standard.dart';
 
 void main() {
@@ -748,153 +746,6 @@ void main() {
 
       expect(a, equals(b));
       expect(a, isNot(equals(c)));
-    });
-  });
-
-  // ---------------------------------------------------------------------------
-  // ScheduleRecord
-  // ---------------------------------------------------------------------------
-  group('ScheduleRecord', () {
-    Map<String, dynamic> fullJson() => {
-          'id': 'sr-001',
-          'pet_id': 'pet-001',
-          'start_time': '2024-05-10T09:00:00.000',
-          'end_time': '2024-05-10T10:00:00.000',
-          'title': '병원 방문',
-          'description': '정기 건강 검진',
-          'color': '#FF9A42',
-          'reminder_minutes': 30,
-        };
-
-    test('fromJson 전체 필드 정상 파싱', () {
-      final record = ScheduleRecord.fromJson(fullJson());
-
-      expect(record.id, 'sr-001');
-      expect(record.petId, 'pet-001');
-      expect(record.startTime, DateTime(2024, 5, 10, 9, 0, 0));
-      expect(record.endTime, DateTime(2024, 5, 10, 10, 0, 0));
-      expect(record.title, '병원 방문');
-      expect(record.description, '정기 건강 검진');
-      expect(record.color, const Color(0xFFFF9A42));
-      expect(record.reminderMinutes, 30);
-    });
-
-    test('fromJson description / reminderMinutes null 처리', () {
-      final json = {
-        'id': 'sr-002',
-        'pet_id': 'pet-001',
-        'start_time': '2024-05-10T09:00:00.000',
-        'end_time': '2024-05-10T10:00:00.000',
-        'title': '산책',
-        'color': '#6BCB77',
-      };
-
-      final record = ScheduleRecord.fromJson(json);
-
-      expect(record.description, isNull);
-      expect(record.reminderMinutes, isNull);
-    });
-
-    test('fromJson color 키 없을 때 브랜드 색상(#FF9A42) 기본값 사용', () {
-      final json = {
-        'id': 'sr-003',
-        'pet_id': 'pet-001',
-        'start_time': '2024-05-10T09:00:00.000',
-        'end_time': '2024-05-10T10:00:00.000',
-        'title': '식사',
-      };
-
-      final record = ScheduleRecord.fromJson(json);
-
-      expect(record.color, const Color(0xFFFF9A42));
-    });
-
-    test('colorHex 정상 변환', () {
-      final record = ScheduleRecord.fromJson(fullJson());
-      expect(record.colorHex, '#FF9A42');
-    });
-
-    test('colorFromHex # 포함/미포함 모두 동일 Color 반환', () {
-      final withHash = ScheduleRecord.colorFromHex('#FF9A42');
-      final withoutHash = ScheduleRecord.colorFromHex('FF9A42');
-
-      expect(withHash, const Color(0xFFFF9A42));
-      expect(withoutHash, const Color(0xFFFF9A42));
-    });
-
-    test('toJson → fromJson 왕복 변환', () {
-      final original = ScheduleRecord.fromJson(fullJson());
-      final restored = ScheduleRecord.fromJson(original.toJson());
-
-      expect(restored.id, original.id);
-      expect(restored.petId, original.petId);
-      expect(restored.startTime, original.startTime);
-      expect(restored.endTime, original.endTime);
-      expect(restored.title, original.title);
-      expect(restored.description, original.description);
-      expect(restored.color, original.color);
-      expect(restored.reminderMinutes, original.reminderMinutes);
-    });
-
-    test('toInsertJson id / pet_id 미포함', () {
-      final record = ScheduleRecord.fromJson(fullJson());
-      final insert = record.toInsertJson();
-
-      expect(insert.containsKey('id'), isFalse);
-      expect(insert.containsKey('pet_id'), isFalse);
-      expect(insert['start_time'], isNotNull);
-      expect(insert['end_time'], isNotNull);
-      expect(insert['title'], '병원 방문');
-      expect(insert['description'], '정기 건강 검진');
-      expect(insert['color'], '#FF9A42');
-      expect(insert['reminder_minutes'], 30);
-    });
-
-    test('copyWith 특정 필드만 변경', () {
-      final original = ScheduleRecord.fromJson(fullJson());
-      final modified = original.copyWith(
-        title: '목욕',
-        reminderMinutes: 15,
-        color: const Color(0xFF4D96FF),
-      );
-
-      expect(modified.title, '목욕');
-      expect(modified.reminderMinutes, 15);
-      expect(modified.color, const Color(0xFF4D96FF));
-      expect(modified.id, original.id);
-      expect(modified.petId, original.petId);
-      expect(modified.startTime, original.startTime);
-    });
-
-    test('id 미전달 시 자동 생성 (타임스탬프 기반)', () {
-      final record = ScheduleRecord(
-        petId: 'pet-001',
-        startTime: DateTime(2024, 5, 10, 9),
-        endTime: DateTime(2024, 5, 10, 10),
-        title: '자동 ID 테스트',
-        color: const Color(0xFFFF9A42),
-      );
-
-      expect(record.id, isNotEmpty);
-      expect(int.tryParse(record.id), isNotNull); // 숫자 문자열
-    });
-
-    test('formatStartTime 오전 9:00', () {
-      final record = ScheduleRecord.fromJson(fullJson());
-      expect(record.formatStartTime(am: '오전', pm: '오후'), '오전 09:00');
-    });
-
-    test('formatEndTime 오전 10:00', () {
-      final record = ScheduleRecord.fromJson(fullJson());
-      expect(record.formatEndTime(am: '오전', pm: '오후'), '오전 10:00');
-    });
-
-    test('formatStartTime 오후 2:30 (hour=14)', () {
-      final record = ScheduleRecord.fromJson({
-        ...fullJson(),
-        'start_time': '2024-05-10T14:30:00.000',
-      });
-      expect(record.formatStartTime(am: '오전', pm: '오후'), '오후 02:30');
     });
   });
 
