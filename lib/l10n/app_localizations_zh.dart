@@ -1205,10 +1205,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notification_markAllRead => '全部已读';
 
   @override
-  String get notification_empty => '暂无通知';
+  String get notification_empty => '还没有通知';
 
   @override
-  String get notification_deleteError => '删除时发生错误。';
+  String get notification_deleteError => '无法删除通知';
+
+  @override
+  String get notification_emptyHint => '有新消息时会显示在这里';
+
+  @override
+  String get notification_loadFailed => '无法加载通知';
+
+  @override
+  String get notification_markReadFailed => '无法标记为已读';
+
+  @override
+  String get notification_actionFailed => '操作未成功，请重试';
+
+  @override
+  String get notification_today => '今天';
+
+  @override
+  String get notification_yesterday => '昨天';
+
+  @override
+  String get notification_earlier => '更早';
+
+  @override
+  String notification_yesterdayAt(String time) {
+    return '昨天 $time';
+  }
+
+  @override
+  String get notification_unread => '未读';
+
+  @override
+  String get notification_openUnread => '通知，有未读通知';
 
   @override
   String get notification_justNow => '刚刚';
@@ -1221,11 +1253,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String notification_hoursAgo(int hours) {
     return '$hours小时前';
-  }
-
-  @override
-  String notification_daysAgo(int days) {
-    return '$days天前';
   }
 
   @override

@@ -32,6 +32,12 @@ class PushNotificationService {
 
   bool _isInitialized = false;
 
+  final _openedNotificationIds = ValueNotifier<Set<String>>(const {});
+
+  /// 앱을 켠 뒤 푸시로 연 앱 안 알림의 id. 알림함이 읽음으로 바꾼다.
+  ValueListenable<Set<String>> get openedNotificationIds =>
+      _openedNotificationIds;
+
   /// 초기화: 권한 요청 + 토큰 등록 + 리스너 설정
   Future<void> initialize() async {
     if (_isInitialized) return;
@@ -76,10 +82,18 @@ class PushNotificationService {
     void Function(Map<String, dynamic> data) onOpened,
   ) async {
     if (!FirebaseInit.isAvailable) return;
-    FirebaseMessaging.onMessageOpenedApp.listen((m) => onOpened(m.data));
+    void open(RemoteMessage message) {
+      final id = message.data['notification_id'];
+      if (id is String) {
+        _openedNotificationIds.value = {..._openedNotificationIds.value, id};
+      }
+      onOpened(message.data);
+    }
+
+    FirebaseMessaging.onMessageOpenedApp.listen(open);
     try {
       final launchMessage = await _messaging.getInitialMessage();
-      if (launchMessage != null) onOpened(launchMessage.data);
+      if (launchMessage != null) open(launchMessage);
     } catch (e) {
       if (kDebugMode) debugPrint('[Push] Failed to read launch notification: $e');
     }

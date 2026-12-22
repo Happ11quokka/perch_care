@@ -11,7 +11,6 @@ AppNotification _notification({String id = 'n1', bool isRead = false}) =>
     AppNotification(
       id: id,
       userId: 'u1',
-      type: NotificationType.reminder,
       title: 'title',
       message: 'message',
       timestamp: DateTime(2026, 4, 18, 9),

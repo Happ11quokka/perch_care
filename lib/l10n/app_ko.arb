@@ -627,8 +627,19 @@
 
   "notification_title": "알림",
   "notification_markAllRead": "모두 읽음",
-  "notification_empty": "알림이 없습니다",
-  "notification_deleteError": "삭제 중 오류가 발생했습니다.",
+  "notification_empty": "아직 알림이 없어요",
+  "notification_deleteError": "알림을 지우지 못했어요",
+  "notification_emptyHint": "새 소식이 오면 여기에서 볼 수 있어요",
+  "notification_loadFailed": "알림을 불러오지 못했어요",
+  "notification_markReadFailed": "읽음으로 바꾸지 못했어요",
+  "notification_actionFailed": "처리하지 못했어요. 다시 시도해 주세요",
+  "notification_today": "오늘",
+  "notification_yesterday": "어제",
+  "notification_earlier": "이전",
+  "notification_yesterdayAt": "어제 {time}",
+  "@notification_yesterdayAt": {"placeholders": {"time": {"type": "String"}}},
+  "notification_unread": "읽지 않음",
+  "notification_openUnread": "알림, 읽지 않은 알림 있음",
   "notification_justNow": "방금 전",
   "notification_minutesAgo": "{minutes}분 전",
   "@notification_minutesAgo": {
@@ -640,12 +651,6 @@
   "@notification_hoursAgo": {
     "placeholders": {
       "hours": {"type": "int"}
-    }
-  },
-  "notification_daysAgo": "{days}일 전",
-  "@notification_daysAgo": {
-    "placeholders": {
-      "days": {"type": "int"}
     }
   },
 

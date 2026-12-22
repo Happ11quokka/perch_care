@@ -24,6 +24,7 @@ import '../../view_models/weight/weight_add_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../widgets/perch/perch.dart';
+import '../notification/notification_bell.dart';
 import 'weight_sheet.dart';
 
 /// 기록 탭 첫 화면 (H1).
@@ -187,19 +188,24 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
         children: [
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 56),
-            // 자리: 기록/캘린더 분할 버튼(#18)이 제목을 대신하고, 오른쪽에 알림
-            // 버튼 44(#29)이 온다.
-            child: Center(
-              heightFactor: 1,
-              child: Semantics(
-                header: true,
-                child: Text(
-                  l10n.records_title,
-                  style: PerchText.titleS.copyWith(
-                    color: AppColors.textPrimary,
+            // 자리: 기록/캘린더 분할 버튼(#18)이 제목을 대신한다.
+            child: Row(
+              children: [
+                const SizedBox(width: NotificationBell.size),
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.records_title,
+                      textAlign: TextAlign.center,
+                      style: PerchText.titleS.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                const NotificationBell(),
+              ],
             ),
           ),
           if (pet != null)

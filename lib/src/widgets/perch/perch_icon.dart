@@ -12,6 +12,7 @@ enum PerchIconData {
   checkSmall('check_small', 12),
   plus('plus', 16),
   clock('clock', 12),
+  bell('bell', 22),
   back('back', 24),
   close('close', 20),
   chevronRight('chevron_right', 16),

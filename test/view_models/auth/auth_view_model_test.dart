@@ -33,7 +33,6 @@ Pet _pet(String id) => Pet(
 AppNotification _notif(String id) => AppNotification(
       id: id,
       userId: 'u1',
-      type: NotificationType.system,
       title: 'title-$id',
       message: 'message-$id',
       timestamp: DateTime(2026, 1, 1),
@@ -52,6 +51,8 @@ class _SessionFixture {
         .thenAnswer((_) async => signedIn ? pet : null);
     when(() => petRepo.getMyPets(forceRefresh: any(named: 'forceRefresh')))
         .thenAnswer((_) async => signedIn ? [pet] : const <Pet>[]);
+    when(() => notifRepo.currentUserId).thenReturn(ValueNotifier('u1'));
+    when(() => notifRepo.openedFromPush).thenReturn(ValueNotifier(const {}));
     when(() => notifRepo.subscribe())
         .thenAnswer((_) => const Stream<List<AppNotification>>.empty());
     when(() => notifRepo.fetch()).thenAnswer(

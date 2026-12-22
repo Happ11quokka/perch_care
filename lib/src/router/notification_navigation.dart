@@ -1,35 +1,47 @@
 import 'package:go_router/go_router.dart';
 
+import '../services/api/token_service.dart';
 import 'app_tab.dart';
 import 'route_paths.dart';
+import 'routes/auth_routes.dart';
 import 'routes/health_routes.dart';
 
-/// 푸시 알림의 `data`로 열 위치를 정한다. `data['type']`은 서버가 정한 값이다.
+/// 알림의 `data`로 열 위치를 정한다. 푸시와 알림함이 함께 쓴다.
 ///
-/// 모르는 종류면 null이고, 앱은 보던 화면(꺼져 있었으면 시작 탭)을 연다.
+/// 새 종류는 여기에 한 줄을 더한다. 필요한 값이 `data`에 없으면 null을 돌려준다.
+/// 알림을 만든 뒤 대상이 지워졌을 수 있으므로, 여는 화면은 대상이 없을 때를 다룬다.
+///
+/// 모르는 종류면 null이고, 앱은 보던 화면(꺼져 있었으면 시작 탭)에 머문다.
 String? notificationLocation(Map<String, dynamic> data) =>
     switch (data['type']) {
-      'daily_reminder' => AppTab.records.path,
-      'weekly_insight' => healthSummaryPath,
+      // 'reminder'와 'insight'는 data가 저장되기 전 알림의 종류다.
+      'daily_reminder' || 'reminder' => AppTab.records.path,
+      'weekly_insight' || 'insight' => healthSummaryPath,
       _ => null,
     };
 
-/// 알림을 눌렀을 때 화면을 연다.
+/// 푸시나 알림함의 알림을 눌렀을 때 화면을 연다.
 class NotificationNavigation {
   NotificationNavigation._();
 
   static String? _pendingLocation;
 
-  /// 스플래시가 끝나기 전이면 위치만 기억하고, 스플래시가 [takePendingLocation]으로
-  /// 가져가 연다.
+  /// 스플래시가 끝나기 전이거나 로그인 전이면 위치만 기억한다. 스플래시나 로그인이
+  /// 끝날 때 [takePendingLocation]으로 가져가 연다.
   static void open(GoRouter router, Map<String, dynamic> data) {
     final location = notificationLocation(data);
     if (location == null) return;
 
     final current = router.routerDelegate.currentConfiguration;
-    if (current.isEmpty || current.uri.path == RoutePaths.splash) {
-      _pendingLocation = location;
-    } else {
+    final starting = current.isEmpty || current.uri.path == RoutePaths.splash;
+    if (!starting && TokenService.instance.isLoggedIn) {
+      router.go(location);
+      return;
+    }
+    _pendingLocation = location;
+    // 쓰던 중에 로그인이 풀렸으면 라우터가 로그인 화면으로 보낸다. 이미 로그인·가입
+    // 화면이면 입력하던 것을 잃지 않게 그대로 둔다.
+    if (!starting && !publicPaths.contains(current.uri.path)) {
       router.go(location);
     }
   }
