@@ -3293,6 +3293,101 @@ class AppLocalizationsEn extends AppLocalizations {
   String get foodForm_saveFailed => 'Couldn\'t add the food. Please try again';
 
   @override
+  String get foodForm_boundMin => 'min';
+
+  @override
+  String get foodForm_boundMax => 'max';
+
+  @override
+  String get foodForm_boundNone => 'none';
+
+  @override
+  String get foodForm_changeBound => 'Change min or max';
+
+  @override
+  String get foodLabel_heading =>
+      'Take a photo of the label\non the back of the bag';
+
+  @override
+  String get foodLabel_exampleTitle => 'Guaranteed Analysis';
+
+  @override
+  String get foodLabel_exampleNote =>
+      'The table titled \"Guaranteed Analysis\"';
+
+  @override
+  String get foodLabel_aiNote => 'AI reads it and saves the nutrition per 1 g';
+
+  @override
+  String foodLabel_remaining(int limit, int count) {
+    return '$count of $limit left today';
+  }
+
+  @override
+  String get foodLabel_take => 'Take a photo of the label';
+
+  @override
+  String get foodLabel_frameGuide => 'Fill the photo with the text';
+
+  @override
+  String get foodLabel_badge => 'Fit the label inside the frame';
+
+  @override
+  String get foodLabel_runningTitle => 'Reading the label';
+
+  @override
+  String get foodLabel_runningHeading => 'Reading the label';
+
+  @override
+  String get foodLabel_runningBody => 'Sorting out the nutrients';
+
+  @override
+  String get foodLabel_confirmTitle => 'Check the label';
+
+  @override
+  String get foodLabel_readValues => 'Values read from the label';
+
+  @override
+  String get foodLabel_someMissing =>
+      'Nutrients that were unreadable or not printed are left blank';
+
+  @override
+  String get foodLabel_notRead => 'Not read';
+
+  @override
+  String get foodLabel_canEdit => 'Tap a value to correct it';
+
+  @override
+  String get foodLabel_compare =>
+      'AI read these values. Please compare them with the bag';
+
+  @override
+  String get foodLabel_unreadableTitle => 'The label text is hard to see';
+
+  @override
+  String get foodLabel_unreadableBody =>
+      'Take it in a bright place and fill the photo with the text';
+
+  @override
+  String foodLabel_limitTitle(int count) {
+    return 'You have used all $count\nlabel readings today';
+  }
+
+  @override
+  String get foodLabel_failuresTitle => 'No more label readings today';
+
+  @override
+  String get foodLabel_failuresBody =>
+      'Too many photos could not be read. You can try again tomorrow.\nUntil then, you can enter the values manually';
+
+  @override
+  String get foodLabel_limitBody =>
+      'You can take another photo tomorrow.\nUntil then, you can enter the values manually';
+
+  @override
+  String get foodLabel_errorTitle => 'Could not read the label';
+
+  @override
   String get error_saveFoodFailed =>
       'Couldn\'t save the food record. Please try again';
 

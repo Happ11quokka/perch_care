@@ -106,8 +106,18 @@ stateDiagram-v2
 - **Single source of truth** — 별도 quota 테이블 없이 사용량 로그를 카운터로 활용 → 분석 데이터와 항상 일치
 - **전원 동일 한도** — 프리미엄 tier 제거(2026-07) 후 모든 사용자에게 free 한도 적용(백과사전 30/비전 10). 앱은 앵박사 첫 화면에 남은 질문 수를 보여 주고, 다 쓰면 다시 쓸 수 있는 날을 알린다. 판단은 늘 서버가 한다
 
+## 성분표 읽기 (하루 한도)
+
+사료 성분표 읽기는 사진 확인의 월 한도와 따로 `food_label_readings`로 센다.
+
+- 사용자 시간대의 하루 3회(`FOOD_LABEL_DAILY_LIMIT`). 시간대를 모르면 UTC. 시간대를 바꿔도 하루치는 한 번이다.
+- 읽기 시작하면 바로 센다(동시 요청이 한도를 넘지 못한다). 실패하거나 시간을 넘기면 돌려준다.
+- 실패도 비용이 들어 하루 10번(`FOOD_LABEL_DAILY_FAILURE_LIMIT`)에서 막는다. 직접 입력은 언제나 된다.
+- `GET /food-label-readings/`가 남은 횟수와 막힌 이유를 준다. 지난 날의 줄은 다음 읽기 때 지운다.
+
 ## 핵심 파일
 
+- `backend/app/services/food_label_service.py` — 성분표 읽기와 하루 한도
 - `backend/app/services/quota_service.py` — `check_and_reserve_encyclopedia()` / `check_and_reserve_vision()`
 - `backend/app/routers/ai.py` — `/ai/encyclopedia[/stream]`, `/ai/vision/analyze`
 - `backend/app/models/ai_encyclopedia_log.py`, `ai_vision_log.py` — 카운터 + 분석 source

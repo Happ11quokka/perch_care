@@ -3159,6 +3159,96 @@ class AppLocalizationsKo extends AppLocalizations {
   String get foodForm_saveFailed => '사료를 등록하지 못했어요. 다시 시도해 주세요';
 
   @override
+  String get foodForm_boundMin => '이상';
+
+  @override
+  String get foodForm_boundMax => '이하';
+
+  @override
+  String get foodForm_boundNone => '없음';
+
+  @override
+  String get foodForm_changeBound => '이상·이하 바꾸기';
+
+  @override
+  String get foodLabel_heading => '사료 봉지 뒷면의\n성분표를 찍어 주세요';
+
+  @override
+  String get foodLabel_exampleTitle => '등록성분량 · Guaranteed Analysis';
+
+  @override
+  String get foodLabel_exampleNote =>
+      '\'등록성분량\' 또는 \'Guaranteed Analysis\'라고 적힌 표';
+
+  @override
+  String get foodLabel_aiNote => 'AI가 읽어서 1g당 영양으로 저장해요';
+
+  @override
+  String foodLabel_remaining(int limit, int count) {
+    return '오늘 $limit번 중 $count번 남았어요';
+  }
+
+  @override
+  String get foodLabel_take => '성분표 찍기';
+
+  @override
+  String get foodLabel_frameGuide => '글자가 화면을 가득 채우게 담아 주세요';
+
+  @override
+  String get foodLabel_badge => '성분표가 네모 안에 들어오게 찍어 주세요';
+
+  @override
+  String get foodLabel_runningTitle => '성분표 읽는 중';
+
+  @override
+  String get foodLabel_runningHeading => '성분표를 읽고 있어요';
+
+  @override
+  String get foodLabel_runningBody => '영양 성분을 정리하고 있어요';
+
+  @override
+  String get foodLabel_confirmTitle => '성분표 확인';
+
+  @override
+  String get foodLabel_readValues => '성분표에서 읽은 값';
+
+  @override
+  String get foodLabel_someMissing => '읽지 못했거나 적혀 있지 않은 성분은 비워 두었어요';
+
+  @override
+  String get foodLabel_notRead => '못 읽었어요';
+
+  @override
+  String get foodLabel_canEdit => '잘못 읽은 값은 눌러서 고칠 수 있어요';
+
+  @override
+  String get foodLabel_compare => 'AI가 읽은 값이에요. 봉지 표기와 한 번 비교해 주세요';
+
+  @override
+  String get foodLabel_unreadableTitle => '성분표 글자가 잘 안 보여요';
+
+  @override
+  String get foodLabel_unreadableBody => '밝은 곳에서 글자가 화면을 가득 채우게 찍어 주세요';
+
+  @override
+  String foodLabel_limitTitle(int count) {
+    return '오늘 성분표 읽기 $count번을\n다 썼어요';
+  }
+
+  @override
+  String get foodLabel_failuresTitle => '오늘은 성분표를\n더 읽을 수 없어요';
+
+  @override
+  String get foodLabel_failuresBody =>
+      '읽지 못한 사진이 많았어요. 내일 다시 찍을 수 있어요.\n그동안은 직접 입력할 수 있어요';
+
+  @override
+  String get foodLabel_limitBody => '내일 다시 찍을 수 있어요.\n그동안은 직접 입력할 수 있어요';
+
+  @override
+  String get foodLabel_errorTitle => '성분표를 읽지 못했어요';
+
+  @override
   String get error_saveFoodFailed => '사료 기록을 저장하지 못했어요. 다시 시도해 주세요';
 
   @override

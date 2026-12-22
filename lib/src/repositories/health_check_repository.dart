@@ -1,10 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:flutter/services.dart' show PlatformException;
-import 'package:image_picker/image_picker.dart';
-
 import '../models/photo_check.dart';
 import '../services/health_check/health_check_service.dart';
+import '../services/photo/photo_picker.dart';
 import '../services/storage/health_check_storage_service.dart';
 import '../services/storage/local_image_storage_service.dart';
 
@@ -66,35 +64,20 @@ class HealthCheckRepositoryImpl implements HealthCheckRepository {
     HealthCheckService? service,
     HealthCheckStorageService? storage,
     LocalImageStorageService? imageStorage,
-    ImagePicker? picker,
-  })  : _picker = picker ?? ImagePicker(),
+    PhotoPicker? picker,
+  })  : _picker = picker ?? PhotoPicker(),
         _service = service ?? HealthCheckService.instance,
         _storage = storage ?? HealthCheckStorageService.instance,
         _imageStorage = imageStorage ?? LocalImageStorageService.instance;
 
-  final ImagePicker _picker;
+  final PhotoPicker _picker;
   final HealthCheckService _service;
   final HealthCheckStorageService _storage;
   final LocalImageStorageService _imageStorage;
 
   @override
-  Future<Uint8List?> pickPhoto({required bool fromCamera}) async {
-    try {
-      // 크기를 줄이면 HEIC도 JPEG로 바뀌어 온다. 촬영 위치도 요청하지 않는다.
-      final photo = await _picker.pickImage(
-        source: fromCamera ? ImageSource.camera : ImageSource.gallery,
-        maxWidth: 1920,
-        maxHeight: 1920,
-        imageQuality: 85,
-        requestFullMetadata: false,
-      );
-      return await photo?.readAsBytes();
-    } on PlatformException catch (e) {
-      // camera_access_denied, camera_access_restricted, photo_access_denied …
-      if (e.code.contains('_access_')) throw const PhotoAccessDeniedException();
-      rethrow;
-    }
-  }
+  Future<Uint8List?> pickPhoto({required bool fromCamera}) =>
+      _picker.pick(fromCamera: fromCamera);
 
   @override
   Future<PhotoCheckOutcome> checkPhoto({

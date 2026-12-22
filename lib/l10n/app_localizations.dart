@@ -5818,6 +5818,174 @@ abstract class AppLocalizations {
   /// **'사료를 등록하지 못했어요. 다시 시도해 주세요'**
   String get foodForm_saveFailed;
 
+  /// No description provided for @foodForm_boundMin.
+  ///
+  /// In ko, this message translates to:
+  /// **'이상'**
+  String get foodForm_boundMin;
+
+  /// No description provided for @foodForm_boundMax.
+  ///
+  /// In ko, this message translates to:
+  /// **'이하'**
+  String get foodForm_boundMax;
+
+  /// No description provided for @foodForm_boundNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'없음'**
+  String get foodForm_boundNone;
+
+  /// No description provided for @foodForm_changeBound.
+  ///
+  /// In ko, this message translates to:
+  /// **'이상·이하 바꾸기'**
+  String get foodForm_changeBound;
+
+  /// No description provided for @foodLabel_heading.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료 봉지 뒷면의\n성분표를 찍어 주세요'**
+  String get foodLabel_heading;
+
+  /// No description provided for @foodLabel_exampleTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'등록성분량 · Guaranteed Analysis'**
+  String get foodLabel_exampleTitle;
+
+  /// No description provided for @foodLabel_exampleNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'\'등록성분량\' 또는 \'Guaranteed Analysis\'라고 적힌 표'**
+  String get foodLabel_exampleNote;
+
+  /// No description provided for @foodLabel_aiNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI가 읽어서 1g당 영양으로 저장해요'**
+  String get foodLabel_aiNote;
+
+  /// No description provided for @foodLabel_remaining.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 {limit}번 중 {count}번 남았어요'**
+  String foodLabel_remaining(int limit, int count);
+
+  /// No description provided for @foodLabel_take.
+  ///
+  /// In ko, this message translates to:
+  /// **'성분표 찍기'**
+  String get foodLabel_take;
+
+  /// No description provided for @foodLabel_frameGuide.
+  ///
+  /// In ko, this message translates to:
+  /// **'글자가 화면을 가득 채우게 담아 주세요'**
+  String get foodLabel_frameGuide;
+
+  /// No description provided for @foodLabel_badge.
+  ///
+  /// In ko, this message translates to:
+  /// **'성분표가 네모 안에 들어오게 찍어 주세요'**
+  String get foodLabel_badge;
+
+  /// No description provided for @foodLabel_runningTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'성분표 읽는 중'**
+  String get foodLabel_runningTitle;
+
+  /// No description provided for @foodLabel_runningHeading.
+  ///
+  /// In ko, this message translates to:
+  /// **'성분표를 읽고 있어요'**
+  String get foodLabel_runningHeading;
+
+  /// No description provided for @foodLabel_runningBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'영양 성분을 정리하고 있어요'**
+  String get foodLabel_runningBody;
+
+  /// No description provided for @foodLabel_confirmTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'성분표 확인'**
+  String get foodLabel_confirmTitle;
+
+  /// No description provided for @foodLabel_readValues.
+  ///
+  /// In ko, this message translates to:
+  /// **'성분표에서 읽은 값'**
+  String get foodLabel_readValues;
+
+  /// No description provided for @foodLabel_someMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'읽지 못했거나 적혀 있지 않은 성분은 비워 두었어요'**
+  String get foodLabel_someMissing;
+
+  /// No description provided for @foodLabel_notRead.
+  ///
+  /// In ko, this message translates to:
+  /// **'못 읽었어요'**
+  String get foodLabel_notRead;
+
+  /// No description provided for @foodLabel_canEdit.
+  ///
+  /// In ko, this message translates to:
+  /// **'잘못 읽은 값은 눌러서 고칠 수 있어요'**
+  String get foodLabel_canEdit;
+
+  /// No description provided for @foodLabel_compare.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI가 읽은 값이에요. 봉지 표기와 한 번 비교해 주세요'**
+  String get foodLabel_compare;
+
+  /// No description provided for @foodLabel_unreadableTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'성분표 글자가 잘 안 보여요'**
+  String get foodLabel_unreadableTitle;
+
+  /// No description provided for @foodLabel_unreadableBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'밝은 곳에서 글자가 화면을 가득 채우게 찍어 주세요'**
+  String get foodLabel_unreadableBody;
+
+  /// No description provided for @foodLabel_limitTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 성분표 읽기 {count}번을\n다 썼어요'**
+  String foodLabel_limitTitle(int count);
+
+  /// No description provided for @foodLabel_failuresTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘은 성분표를\n더 읽을 수 없어요'**
+  String get foodLabel_failuresTitle;
+
+  /// No description provided for @foodLabel_failuresBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'읽지 못한 사진이 많았어요. 내일 다시 찍을 수 있어요.\n그동안은 직접 입력할 수 있어요'**
+  String get foodLabel_failuresBody;
+
+  /// No description provided for @foodLabel_limitBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'내일 다시 찍을 수 있어요.\n그동안은 직접 입력할 수 있어요'**
+  String get foodLabel_limitBody;
+
+  /// No description provided for @foodLabel_errorTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'성분표를 읽지 못했어요'**
+  String get foodLabel_errorTitle;
+
   /// No description provided for @error_saveFoodFailed.
   ///
   /// In ko, this message translates to:

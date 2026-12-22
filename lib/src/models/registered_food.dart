@@ -43,6 +43,13 @@ class NutrientAmount {
       };
 }
 
+/// 서버의 `nutrients`. 모르는 성분은 키가 없다.
+Map<Nutrient, NutrientAmount> nutrientsFromJson(Map<String, dynamic> json) => {
+      for (final nutrient in Nutrient.values)
+        if (json[nutrient.name] case final Map<String, dynamic> amount)
+          nutrient: NutrientAmount.fromJson(amount),
+    };
+
 /// 등록하려는 사료. 모르는 성분은 [nutrients]에 넣지 않는다.
 typedef FoodDraft = ({
   String name,
@@ -59,19 +66,14 @@ class RegisteredFood {
     this.nutrients = const {},
   });
 
-  factory RegisteredFood.fromJson(Map<String, dynamic> json) {
-    final nutrients = json['nutrients'] as Map<String, dynamic>? ?? const {};
-    return RegisteredFood(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      kind: FoodKind.values.byName(json['kind'] as String),
-      nutrients: {
-        for (final nutrient in Nutrient.values)
-          if (nutrients[nutrient.name] case final Map<String, dynamic> amount)
-            nutrient: NutrientAmount.fromJson(amount),
-      },
-    );
-  }
+  factory RegisteredFood.fromJson(Map<String, dynamic> json) => RegisteredFood(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        kind: FoodKind.values.byName(json['kind'] as String),
+        nutrients: nutrientsFromJson(
+          json['nutrients'] as Map<String, dynamic>? ?? const {},
+        ),
+      );
 
   final String id;
   final String name;

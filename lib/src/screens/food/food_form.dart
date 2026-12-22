@@ -20,6 +20,8 @@ class FoodForm extends StatefulWidget {
     this.initial,
     required this.nutrientsTitle,
     this.nutrientsNote,
+    this.emptyHint,
+    this.notes = const [],
     required this.onSave,
   });
 
@@ -28,6 +30,12 @@ class FoodForm extends StatefulWidget {
   /// 성분 카드의 제목과 표 아래 안내.
   final String nutrientsTitle;
   final String? nutrientsNote;
+
+  /// 빈 성분 칸에 보일 글. 없으면 흔한 표기를 예로 보여 준다.
+  final String? emptyHint;
+
+  /// 저장 버튼 위의 안내.
+  final List<String> notes;
 
   final Future<void> Function(FoodDraft draft) onSave;
 
@@ -43,6 +51,15 @@ class _FoodFormState extends State<FoodForm> {
   late FoodKind _kind = widget.initial?.kind ?? FoodKind.pellet;
   late final Map<Nutrient, NutrientAmount> _nutrients = {
     ...?widget.initial?.nutrients,
+  };
+
+  /// 칸마다 이상인지 이하인지. 읽어 온 값은 그 표기를, 나머지는 보통 적는 쪽을 쓴다.
+  late final Map<Nutrient, NutrientBound?> _bounds = {
+    for (final nutrient in Nutrient.values)
+      nutrient: switch (_nutrients[nutrient]) {
+        final read? => read.bound,
+        null => nutrient.usualBound,
+      },
   };
 
   bool _nameMissing = false;
@@ -62,14 +79,21 @@ class _FoodFormState extends State<FoodForm> {
       if (value == null) {
         _nutrients.remove(nutrient);
       } else {
-        // 읽어 온 값이면 그 표기의 방향을 지킨다.
-        final read = widget.initial?.nutrients[nutrient];
-        _nutrients[nutrient] = NutrientAmount(
-          value,
-          read == null ? nutrient.usualBound : read.bound,
-        );
+        _nutrients[nutrient] = NutrientAmount(value, _bounds[nutrient]);
       }
     });
+  }
+
+  /// 이상 → 이하 → 표시 없음 순서로 바꾼다.
+  void _changeBound(Nutrient nutrient) {
+    setState(() {
+      _bounds[nutrient] = switch (_bounds[nutrient]) {
+        NutrientBound.min => NutrientBound.max,
+        NutrientBound.max => null,
+        null => NutrientBound.min,
+      };
+    });
+    _setNutrient(nutrient, _nutrients[nutrient]?.value);
   }
 
   Future<void> _save() async {
@@ -147,6 +171,19 @@ class _FoodFormState extends State<FoodForm> {
               ),
             ),
             _buildNutrients(l10n),
+            if (widget.notes.isNotEmpty)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpacing.xs,
+                children: [
+                  for (final note in widget.notes)
+                    Text(
+                      note,
+                      style: PerchText.caption
+                          .copyWith(color: AppColors.textSecondary),
+                    ),
+                ],
+              ),
             PerchButton(
               label: l10n.common_save,
               onPressed: _saving ? null : _save,
@@ -207,8 +244,11 @@ class _FoodFormState extends State<FoodForm> {
             label: _LabelValueField(
               nutrient: nutrient,
               amount: amount,
+              bound: _bounds[nutrient],
               wrong: wrong,
+              emptyHint: widget.emptyHint,
               onChanged: (value) => _setNutrient(nutrient, value),
+              onChangeBound: () => _changeBound(nutrient),
             ),
             perGram: Text(
               amount == null || wrong
@@ -256,19 +296,25 @@ class _FoodFormState extends State<FoodForm> {
   }
 }
 
-/// 봉지에 적힌 값 하나. 쓰는 동안은 숫자만, 끝나면 `18% 이상`처럼 보인다.
+/// 봉지에 적힌 값 하나. 쓰는 동안은 숫자와 이상·이하 버튼, 끝나면 `18% 이상`처럼 보인다.
 class _LabelValueField extends StatefulWidget {
   const _LabelValueField({
     required this.nutrient,
     required this.amount,
+    required this.bound,
     required this.wrong,
+    required this.emptyHint,
     required this.onChanged,
+    required this.onChangeBound,
   });
 
   final Nutrient nutrient;
   final NutrientAmount? amount;
+  final NutrientBound? bound;
   final bool wrong;
+  final String? emptyHint;
   final ValueChanged<double?> onChanged;
+  final VoidCallback onChangeBound;
 
   @override
   State<_LabelValueField> createState() => _LabelValueFieldState();
@@ -293,7 +339,7 @@ class _LabelValueFieldState extends State<_LabelValueField> {
   @override
   void initState() {
     super.initState();
-    _focus.addListener(_showForFocus);
+    _focus.addListener(_onFocusChange);
   }
 
   @override
@@ -314,6 +360,11 @@ class _LabelValueFieldState extends State<_LabelValueField> {
     _text.dispose();
     _focus.dispose();
     super.dispose();
+  }
+
+  void _onFocusChange() {
+    _showForFocus();
+    setState(() {}); // 이상·이하 버튼은 쓰는 동안만 보인다.
   }
 
   void _showForFocus() {
@@ -358,20 +409,56 @@ class _LabelValueFieldState extends State<_LabelValueField> {
             horizontal: 10,
             vertical: AppSpacing.sm,
           ),
-          hintText: l10n.foodForm_example(
-            l10n.nutrientLabel(
-              widget.nutrient,
-              NutrientAmount(
-                _examples[widget.nutrient]!,
-                widget.nutrient.usualBound,
+          hintText: widget.emptyHint ??
+              l10n.foodForm_example(
+                l10n.nutrientLabel(
+                  widget.nutrient,
+                  NutrientAmount(
+                    _examples[widget.nutrient]!,
+                    widget.nutrient.usualBound,
+                  ),
+                ),
               ),
-            ),
-          ),
           hintStyle: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
           hintMaxLines: 1,
+          suffixIconConstraints:
+              const BoxConstraints(minWidth: 44, minHeight: 44),
+          suffixIcon: _focus.hasFocus ? _buildBound(l10n) : null,
           enabledBorder: resting,
           focusedBorder: border(
             widget.wrong ? AppColors.statusDanger : AppColors.textPrimary,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBound(AppLocalizations l10n) {
+    final text = switch (widget.bound) {
+      NutrientBound.min => l10n.foodForm_boundMin,
+      NutrientBound.max => l10n.foodForm_boundMax,
+      null => l10n.foodForm_boundNone,
+    };
+    return Semantics(
+      button: true,
+      label: l10n.foodForm_changeBound,
+      value: text,
+      excludeSemantics: true,
+      onTap: widget.onChangeBound,
+      child: InkWell(
+        // 누르는 동안 칸이 초점을 잃으면 버튼이 사라진다.
+        canRequestFocus: false,
+        borderRadius: AppRadius.radiusSm,
+        onTap: widget.onChangeBound,
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Text(
+            text,
+            style: PerchText.label.copyWith(
+              color: AppColors.textPrimary,
+              decoration: TextDecoration.underline,
+            ),
           ),
         ),
       ),
