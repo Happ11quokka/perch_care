@@ -5050,12 +5050,6 @@ abstract class AppLocalizations {
   /// **'새를 등록하면 기록을 시작할 수 있어요'**
   String get records_noBird;
 
-  /// No description provided for @records_openPhotoCheck.
-  ///
-  /// In ko, this message translates to:
-  /// **'사진 확인'**
-  String get records_openPhotoCheck;
-
   /// No description provided for @health_stable.
   ///
   /// In ko, this message translates to:
@@ -5253,6 +5247,72 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'사진으로 확인하기'**
   String get angbaksa_photo;
+
+  /// No description provided for @angbaksa_detach.
+  ///
+  /// In ko, this message translates to:
+  /// **'붙인 것 빼기'**
+  String get angbaksa_detach;
+
+  /// No description provided for @angbaksa_aboutDay.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} 기록에 대해'**
+  String angbaksa_aboutDay(String date);
+
+  /// No description provided for @angbaksa_photoDeleted.
+  ///
+  /// In ko, this message translates to:
+  /// **'지운 사진 결과예요'**
+  String get angbaksa_photoDeleted;
+
+  /// No description provided for @angbaksa_photoCannotAttach.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 결과는 대화에 붙일 수 없어요. 궁금한 점을 글로 물어보세요'**
+  String get angbaksa_photoCannotAttach;
+
+  /// No description provided for @angbaksa_photoGone.
+  ///
+  /// In ko, this message translates to:
+  /// **'붙인 사진 결과가 없어 질문을 보내지 않았어요. 사진 없이 다시 보낼 수 있어요'**
+  String get angbaksa_photoGone;
+
+  /// No description provided for @angbaksa_recordsDay.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} 기록도 봤어요'**
+  String angbaksa_recordsDay(String date);
+
+  /// No description provided for @angbaksa_recordsDayNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date}에는 기록이 없었어요'**
+  String angbaksa_recordsDayNone(String date);
+
+  /// No description provided for @angbaksa_judgmentOwner.
+  ///
+  /// In ko, this message translates to:
+  /// **'알려 주신 것: {lines}'**
+  String angbaksa_judgmentOwner(String lines);
+
+  /// No description provided for @angbaksa_judgmentPhoto.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진에서 본 것: {lines}'**
+  String angbaksa_judgmentPhoto(String lines);
+
+  /// No description provided for @angbaksa_judgmentRecords.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록에서 본 것: {lines}'**
+  String angbaksa_judgmentRecords(String lines);
+
+  /// No description provided for @angbaksa_nearbyHospital.
+  ///
+  /// In ko, this message translates to:
+  /// **'가까운 조류 병원'**
+  String get angbaksa_nearbyHospital;
 
   /// No description provided for @angbaksa_photoWhich.
   ///

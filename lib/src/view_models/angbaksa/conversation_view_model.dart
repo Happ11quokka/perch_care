@@ -35,6 +35,7 @@ class ConversationState {
     this.messages = const [],
     this.waiting = false,
     this.limit,
+    this.returned,
   });
 
   /// 서버에 있는 대화. 아직 답을 받은 적이 없으면 null이다.
@@ -46,6 +47,9 @@ class ConversationState {
 
   /// 마지막 질문이 한도에 걸렸다.
   final QuestionLimitReached? limit;
+
+  /// 붙인 사진 결과가 없어져 보내지 않고 돌려준 질문. [messages]에는 없다.
+  final ConsultationMessage? returned;
 }
 
 /// 앵박사 대화 하나.
@@ -78,7 +82,7 @@ class ConversationViewModel extends AutoDisposeFamilyAsyncNotifier<
   }
 
   /// 묻는다. 앞 질문의 답을 기다리는 중이면 묻지 않고 false.
-  bool ask(String text) {
+  bool ask(String text, {AttachedPhoto? photo, DateTime? aboutDate}) {
     final question = text.trim();
     final before = state.valueOrNull;
     if (question.isEmpty || before == null || before.waiting) return false;
@@ -89,6 +93,8 @@ class ConversationViewModel extends AutoDisposeFamilyAsyncNotifier<
           id: const Uuid().v4(),
           text: question,
           question: QuestionState.answering,
+          photo: photo,
+          aboutDate: aboutDate,
         ),
       ),
     );
@@ -104,6 +110,7 @@ class ConversationViewModel extends AutoDisposeFamilyAsyncNotifier<
       ConversationSummary? conversation,
       bool waiting = false,
       QuestionLimitReached? limit,
+      ConsultationMessage? returned,
     }) {
       if (_closed) return; // 화면을 닫았다. 답은 서버에 저장된다.
       state = AsyncData(
@@ -112,6 +119,7 @@ class ConversationViewModel extends AutoDisposeFamilyAsyncNotifier<
           messages: [...before.messages, ...added],
           waiting: waiting,
           limit: limit,
+          returned: returned,
         ),
       );
     }
@@ -123,6 +131,8 @@ class ConversationViewModel extends AutoDisposeFamilyAsyncNotifier<
             conversationId: _conversationId,
             birdIds: arg.birdIds,
             text: question.text,
+            photoCheckId: question.photo?.checkId,
+            aboutDate: question.aboutDate,
           );
       switch (result) {
         case QuestionAnswered():
@@ -135,6 +145,8 @@ class ConversationViewModel extends AutoDisposeFamilyAsyncNotifier<
             [question.withState(QuestionState.unanswered)],
             limit: result,
           );
+        case QuestionPhotoUnavailable():
+          show(const [], returned: question);
       }
       if (!_closed) {
         unawaited(ref.read(aiQuotaViewModelProvider.notifier).refresh());

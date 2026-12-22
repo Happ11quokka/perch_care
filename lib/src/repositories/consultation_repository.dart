@@ -11,11 +11,14 @@ class QuestionNotAnswered implements Exception {
 abstract class ConsultationRepository {
   /// 묻고 답을 기다린다. 두 id는 앱이 만든다. 같은 [questionId]를 다시 보내면 질문이 하나로 남고
   /// 횟수도 한 번이다. [conversationId]가 아직 없는 대화면 [birdIds]를 연결해 새로 만든다.
+  /// [photoCheckId]는 그 새들 중 하나의 사진 확인 결과, [aboutDate]는 어느 날의 기록을 묻는지다.
   Future<AskResult> ask({
     required String questionId,
     required String conversationId,
     required List<String> birdIds,
     required String text,
+    String? photoCheckId,
+    DateTime? aboutDate,
   });
 
   /// 최근 순.
@@ -34,6 +37,8 @@ class ConsultationRepositoryImpl implements ConsultationRepository {
     required String conversationId,
     required List<String> birdIds,
     required String text,
+    String? photoCheckId,
+    DateTime? aboutDate,
   }) async {
     try {
       final response = await _api.postAI(
@@ -43,6 +48,8 @@ class ConsultationRepositoryImpl implements ConsultationRepository {
           'conversation_id': conversationId,
           'bird_ids': birdIds,
           'text': text,
+          'photo_check_id': ?photoCheckId,
+          'about_date': ?aboutDate?.toIso8601String().split('T').first,
         },
       );
       return AskResult.fromJson(response as Map<String, dynamic>);

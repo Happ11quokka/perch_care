@@ -9,8 +9,15 @@ class FakeConsultations implements ConsultationRepository {
   final stored = <Map<String, dynamic>>[];
 
   /// 받은 질문.
-  final asked =
-      <({String id, String conversation, List<String> birds, String text})>[];
+  final asked = <
+      ({
+        String id,
+        String conversation,
+        List<String> birds,
+        String text,
+        String? photo,
+        DateTime? day,
+      })>[];
 
   /// 답을 주는 방법. 던지면 실패다.
   Future<Map<String, dynamic>> Function(String id, String text)? answer;
@@ -22,9 +29,18 @@ class FakeConsultations implements ConsultationRepository {
     required String conversationId,
     required List<String> birdIds,
     required String text,
+    String? photoCheckId,
+    DateTime? aboutDate,
   }) async {
     asked.add(
-      (id: questionId, conversation: conversationId, birds: birdIds, text: text),
+      (
+        id: questionId,
+        conversation: conversationId,
+        birds: birdIds,
+        text: text,
+        photo: photoCheckId,
+        day: aboutDate,
+      ),
     );
     return AskResult.fromJson(await answer!(questionId, text));
   }
@@ -68,6 +84,8 @@ Map<String, dynamic> questionJson(
   String id,
   String text, {
   String state = 'answered',
+  Map<String, dynamic>? photo,
+  String? aboutDate,
 }) =>
     {
       'id': id,
@@ -75,6 +93,8 @@ Map<String, dynamic> questionJson(
       'content': text,
       'created_at': '2026-12-09T01:00:00Z',
       'state': state,
+      'photo': photo,
+      'about_date': aboutDate,
       'answer': null,
       'records': null,
     };
@@ -84,6 +104,9 @@ Map<String, dynamic> answerJson(
   String text = '글로 된 답',
   Map<String, dynamic>? answer,
   List<Map<String, dynamic>>? records,
+  Map<String, dynamic>? basis,
+  bool suggestPhoto = false,
+  Map<String, dynamic>? judgment,
 }) =>
     {
       'id': id,
@@ -93,7 +116,37 @@ Map<String, dynamic> answerJson(
       'state': null,
       'answer': answer,
       'records': records,
+      'basis': basis,
+      'suggest_photo': suggestPhoto,
+      'judgment': judgment,
     };
+
+Map<String, dynamic> photoJson(
+  String checkId, {
+  String birdId = 'a',
+  String birdName = '콩이',
+  List<String> lines = const ['변이 노란색으로 보여요'],
+}) =>
+    {
+      'check_id': checkId,
+      'deleted': false,
+      'bird_id': birdId,
+      'bird_name': birdName,
+      'date': '2026-12-09',
+      'target': 'droppings',
+      'signs': ['feces_yellow'],
+      'lines': lines,
+      'image_url': null,
+    };
+
+const photoUnavailableJson = <String, dynamic>{
+  'outcome': 'photo_unavailable',
+  'conversation': null,
+  'question': null,
+  'answer': null,
+  'monthly_limit': null,
+  'resets_at': null,
+};
 
 Map<String, dynamic> answeredJson(
   Map<String, dynamic> conversation,

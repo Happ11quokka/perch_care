@@ -464,8 +464,11 @@ class _PhotoRow extends ConsumerWidget {
         children: [
           PhotoCheckDetails(
             record: latest,
-            // 자리: 이 사진 결과를 대화에 붙인다(#26).
-            onAsk: () => openChat(context, birdIds: [petId]),
+            onAsk: () => openChatWithPhoto(
+              context,
+              birdId: petId,
+              record: latest,
+            ),
           ),
           InlineAction(
             label: l10n.birdProfile_photoAll,

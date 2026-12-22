@@ -10,6 +10,8 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:perch_care/l10n/app_localizations.dart';
+import 'package:perch_care/src/models/app_feature.dart';
+import 'package:perch_care/src/models/consultation.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/models/weight_history.dart';
 import 'package:perch_care/src/models/weight_record.dart';
@@ -17,12 +19,17 @@ import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/repositories/ai_quota_repository.dart';
 import 'package:perch_care/src/repositories/consultation_repository.dart';
 import 'package:perch_care/src/router/chat_navigation.dart';
+import 'package:perch_care/src/router/photo_check_navigation.dart';
 import 'package:perch_care/src/router/route_names.dart';
 import 'package:perch_care/src/router/routes/chat_routes.dart';
+import 'package:perch_care/src/router/routes/health_check_routes.dart';
+import 'package:perch_care/src/router/routes/hospital_routes.dart';
 import 'package:perch_care/src/screens/angbaksa/conversation_screen.dart';
 import 'package:perch_care/src/screens/angbaksa/records_card.dart';
+import 'package:perch_care/src/services/storage/health_check_storage_service.dart';
 import 'package:perch_care/src/view_models/angbaksa/bird_today_view_model.dart';
 import 'package:perch_care/src/view_models/angbaksa/consult_birds_view_model.dart';
+import 'package:perch_care/src/view_models/feature_switch/feature_switch_view_model.dart';
 import 'package:perch_care/src/widgets/perch/perch.dart';
 
 import '../support/fake_consultations.dart';
@@ -65,16 +72,37 @@ Pet _bird(String id, String name, String breed) => Pet(
 void main() {
   late FakeConsultations server;
   late List<String?> visits;
+  late List<Uri> hospitals;
+
+  /// 사진 확인이 돌려주는 결과.
+  late HealthCheckRecord checked;
 
   setUp(() {
     server = FakeConsultations();
     visits = [];
+    hospitals = [];
+    checked = HealthCheckRecord(
+      id: 'p',
+      mode: 'photo',
+      status: 'caution',
+      checkedAt: DateTime(2026, 12, 9),
+      result: const {
+        'wording': 'observed',
+        'target': 'droppings',
+        'findings': [
+          {'code': 'feces_yellow', 'observation': '변이 노란색으로 보여요'},
+        ],
+      },
+    );
   });
 
   Future<void> open(
     WidgetTester tester, {
     List<String> birds = const ['a', 'b'],
     String? question = '둘 다 재채기를 해요',
+    AttachedPhoto? photo,
+    DateTime? day,
+    bool judging = false,
   }) async {
     tester.view
       ..devicePixelRatio = 1
@@ -89,6 +117,8 @@ void main() {
           aiQuotaRepositoryProvider.overrideWithValue(quota),
           consultBirdsViewModelProvider.overrideWith(_Birds.new),
           birdTodayViewModelProvider.overrideWith(_Today.new),
+          featureEnabledProvider(AppFeature.judgmentCard)
+              .overrideWithValue(judging),
         ],
         child: MaterialApp.router(
           locale: const Locale('ko'),
@@ -105,7 +135,13 @@ void main() {
                 path: '/',
                 builder: (context, _) => TextButton(
                   onPressed: () => unawaited(
-                    openChat(context, birdIds: birds, question: question),
+                    openChat(
+                      context,
+                      birdIds: birds,
+                      question: question,
+                      photo: photo,
+                      day: day,
+                    ),
                   ),
                   child: const Text('열기'),
                 ),
@@ -113,10 +149,32 @@ void main() {
               GoRoute(
                 path: '/chat',
                 name: chatRouteName,
-                builder: (_, state) => ConversationScreen(
-                  birdIds: state.uri.queryParametersAll['bird'] ?? const [],
-                  question: state.extra as String?,
+                builder: (_, state) {
+                  final start = state.extra! as ChatStart;
+                  return ConversationScreen(
+                    birdIds: state.uri.queryParametersAll['bird'] ?? const [],
+                    question: start.question,
+                    photo: start.photo,
+                    day: start.day,
+                  );
+                },
+              ),
+              GoRoute(
+                path: '/photo',
+                name: photoCheckRouteName,
+                builder: (context, state) => TextButton(
+                  onPressed: () =>
+                      context.pop(PhotoCheckReturn(record: checked)),
+                  child: Text('${state.uri.queryParameters['petId']} 찍기'),
                 ),
+              ),
+              GoRoute(
+                path: '/hospital',
+                name: hospitalSearchRouteName,
+                builder: (_, state) {
+                  hospitals.add(state.uri);
+                  return const Text('병원 찾기');
+                },
               ),
               GoRoute(
                 path: '/visit',
@@ -229,6 +287,127 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('이번 달 질문 30번을 다 썼어요'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
+  });
+
+  Future<void> send(WidgetTester tester, String text) async {
+    await tester.enterText(find.byType(TextField), text);
+    await tester.tap(find.bySemanticsLabel('메시지 보내기'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('상담 중 사진을 찍어 그 새의 결과를 붙이고, 직접 보낸다', (tester) async {
+    server.answer = (id, text) async => answeredJson(
+          conversationJson('c', {'a': '콩이', 'b': '보리'}),
+          questionJson(
+            id,
+            text,
+            photo: server.asked.last.photo == null
+                ? null
+                : photoJson('p', birdId: 'b', birdName: '보리'),
+          ),
+          answerJson('답 $id', suggestPhoto: server.asked.last.photo == null),
+        );
+    await open(tester, question: '변 색이 이상해요');
+
+    await tester.tap(find.widgetWithText(PerchButton, '사진으로 확인하기'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(PerchButton, '보리'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('b 찍기'));
+    await tester.pumpAndSettle();
+
+    // 붙이기만 했다. 묻는 것은 보호자가 한다.
+    expect(find.text('보리 · 배설물 사진 확인'), findsOneWidget);
+    expect(find.widgetWithText(PerchButton, '사진으로 확인하기'), findsNothing);
+    expect(server.asked, hasLength(1));
+
+    await send(tester, '이거예요');
+    expect((server.asked.last.photo, server.asked.last.text), ('p', '이거예요'));
+    expect(server.asked.last.conversation, server.asked.first.conversation);
+    expect(find.text('보리 · 배설물 사진 확인'), findsNothing);
+    expect(find.text('보리 · 배설물로 분석했어요'), findsOneWidget);
+    expect(find.text('변이 노란색으로 보여요'), findsOneWidget);
+  });
+
+  const attached = AttachedPhoto(checkId: 'p', birdId: 'a', target: 'droppings');
+
+  testWidgets('붙인 결과와 날짜로 새 대화를 열고, 보내기 전에 뺄 수 있다', (tester) async {
+    server
+      ..answer = answerTwo
+      ..stored.add(
+        conversationJson('옛 대화', {'a': '콩이'}, messages: [questionJson('q', '옛 질문')]),
+      );
+    await open(
+      tester,
+      birds: ['a'],
+      question: null,
+      photo: attached,
+      day: DateTime(2025, 12, 1),
+    );
+    expect(find.text('옛 질문'), findsNothing);
+    expect(find.text('배설물 사진 확인'), findsOneWidget);
+    expect(find.text('2025년 12월 1일 기록에 대해'), findsOneWidget);
+    expect(server.asked, isEmpty);
+
+    await tester.tap(find.byTooltip('붙인 것 빼기').first);
+    await tester.pumpAndSettle();
+    await send(tester, '왜 그랬을까요?');
+    expect((server.asked.single.photo, server.asked.single.day),
+        (null, DateTime(2025, 12, 1)));
+  });
+
+  testWidgets('붙인 결과가 없어졌으면 쓴 글을 돌려주고 사진 없이 물을 수 있다', (tester) async {
+    server.answer = (_, _) async => photoUnavailableJson;
+    await open(tester, birds: ['a'], question: null, photo: attached);
+    await send(tester, '봐 주세요');
+    expect(find.text('봐 주세요'), findsOneWidget); // 입력 칸
+    expect(find.text('배설물 사진 확인'), findsNothing);
+    expect(find.textContaining('질문을 보내지 않았어요'), findsOneWidget);
+
+    server.answer = answerTwo;
+    await tester.tap(find.bySemanticsLabel('메시지 보내기'));
+    await tester.pumpAndSettle();
+    expect((server.asked.last.photo, server.asked.last.text), (null, '봐 주세요'));
+    await tester.pumpAndSettle(const Duration(seconds: 4));
+  });
+
+  group('판단 카드', () {
+    Future<void> openJudged(WidgetTester tester, {required bool judging}) {
+      server.answer = (id, text) async => answeredJson(
+            conversationJson('c', {'a': '콩이'}),
+            questionJson(id, text, photo: photoJson('p')),
+            answerJson(
+              '답 $id',
+              basis: {
+                'owner_said': ['오늘 덜 먹어요'],
+                'from_records': [
+                  {'bird_id': 'a', 'name': '콩이', 'lines': ['3일 동안 1.4g 줄었어요']},
+                ],
+              },
+              judgment: {'level': 'now', 'step': 3, 'steps': 3, 'title': '지금 병원'},
+            ),
+          );
+      return open(tester, birds: ['a'], judging: judging);
+    }
+
+    testWidgets('켜져 있으면 단계와 나눠 적은 근거를 보이고 응급 병원으로 잇는다', (tester) async {
+      await openJudged(tester, judging: true);
+      expect(find.text('지금 병원'), findsOneWidget);
+      expect(find.text('알려 주신 것: 오늘 덜 먹어요'), findsOneWidget);
+      expect(find.text('사진에서 본 것: 변이 노란색으로 보여요'), findsOneWidget);
+      expect(find.text('기록에서 본 것: 3일 동안 1.4g 줄었어요'), findsOneWidget);
+      await tester.tap(find.text('가까운 조류 병원'));
+      await tester.pumpAndSettle();
+      expect(hospitals.last.queryParameters, {'emergency': 'true'});
+    });
+
+    testWidgets('꺼져 있으면 서버가 보내도 답과 안내 문구만 보인다', (tester) async {
+      await openJudged(tester, judging: false);
+      expect(find.text('글로 된 답'), findsOneWidget);
+      expect(find.text('앵박사의 답은 기록과 일반적인 돌봄 정보예요. 진단이 아니에요'), findsOneWidget);
+      expect(find.text('지금 병원'), findsNothing);
+      expect(find.textContaining('알려 주신 것'), findsNothing);
+    });
   });
 
   testWidgets('대화에서 병원에 보여줄 요약을 연다', (tester) async {

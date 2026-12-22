@@ -2775,9 +2775,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get records_noBird => 'Add a bird to start recording';
 
   @override
-  String get records_openPhotoCheck => 'Photo check';
-
-  @override
   String get health_stable => 'Similar to usual';
 
   @override
@@ -2920,6 +2917,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get angbaksa_photo => 'Check with a photo';
+
+  @override
+  String get angbaksa_detach => 'Remove attachment';
+
+  @override
+  String angbaksa_aboutDay(String date) {
+    return 'About $date';
+  }
+
+  @override
+  String get angbaksa_photoDeleted => 'This photo result was deleted';
+
+  @override
+  String get angbaksa_photoCannotAttach =>
+      'This result can\'t be attached. Describe what you want to know instead';
+
+  @override
+  String get angbaksa_photoGone =>
+      'The attached photo result is gone, so your question wasn\'t sent. You can send it without the photo';
+
+  @override
+  String angbaksa_recordsDay(String date) {
+    return 'Also looked at $date';
+  }
+
+  @override
+  String angbaksa_recordsDayNone(String date) {
+    return 'No records on $date';
+  }
+
+  @override
+  String angbaksa_judgmentOwner(String lines) {
+    return 'What you told us: $lines';
+  }
+
+  @override
+  String angbaksa_judgmentPhoto(String lines) {
+    return 'Seen in the photo: $lines';
+  }
+
+  @override
+  String angbaksa_judgmentRecords(String lines) {
+    return 'Seen in the records: $lines';
+  }
+
+  @override
+  String get angbaksa_nearbyHospital => 'Bird vets nearby';
 
   @override
   String get angbaksa_photoWhich => 'Which bird is in the photo?';
