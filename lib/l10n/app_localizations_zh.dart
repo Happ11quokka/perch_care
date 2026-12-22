@@ -3376,4 +3376,266 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reminderPrompt_denied => '时间已保存。如需接收提醒，请在手机设置中开启通知';
+
+  @override
+  String profile_streak(int current, int best) {
+    return '连续 $current 天 · 最长 $best 天';
+  }
+
+  @override
+  String get profile_birds => '我的鸟';
+
+  @override
+  String get profile_addBird => '添加鸟';
+
+  @override
+  String get profile_birdsLoadFailed => '无法加载鸟的信息';
+
+  @override
+  String get profile_accountLoadFailed => '无法加载账号信息';
+
+  @override
+  String get profile_noNickname => '请设置名字';
+
+  @override
+  String birdAge_days(int days) {
+    return '出生 $days 天';
+  }
+
+  @override
+  String get birdAge_underMonth => '不满 1 个月';
+
+  @override
+  String birdAge_months(int months) {
+    return '$months 个月';
+  }
+
+  @override
+  String birdAge_years(int years) {
+    return '$years 岁';
+  }
+
+  @override
+  String birdAge_yearsUpTo(int years) {
+    return '$years 岁以下';
+  }
+
+  @override
+  String birdAge_yearsBetween(int from, int to) {
+    return '$from~$to 岁';
+  }
+
+  @override
+  String birdAge_yearsOrMore(int years) {
+    return '$years 岁以上';
+  }
+
+  @override
+  String get profileEdit_title => '编辑资料';
+
+  @override
+  String get profileEdit_photo => '照片';
+
+  @override
+  String get profileEdit_changePhoto => '更换照片';
+
+  @override
+  String get profileEdit_photoNote => '照片只保存在这部手机上';
+
+  @override
+  String get profileEdit_photoFailed => '无法保存照片';
+
+  @override
+  String get profileEdit_name => '名字';
+
+  @override
+  String get profileEdit_saved => '已保存';
+
+  @override
+  String get settings_title => '设置';
+
+  @override
+  String get settings_groupAccount => '账号';
+
+  @override
+  String get settings_groupNotifications => '通知';
+
+  @override
+  String get settings_groupApp => '应用';
+
+  @override
+  String get settings_groupHelp => '帮助';
+
+  @override
+  String get settings_groupLegal => '条款';
+
+  @override
+  String get settings_language => '语言';
+
+  @override
+  String get settings_languageDevice => '跟随系统语言';
+
+  @override
+  String get settings_contact => '联系我们';
+
+  @override
+  String settings_contactCopied(String email) {
+    return '无法打开邮件应用，已复制地址\n$email';
+  }
+
+  @override
+  String get settings_version => '版本';
+
+  @override
+  String get logout_title => '要退出登录吗？';
+
+  @override
+  String get logout_message => '重新登录后，记录会原样恢复。';
+
+  @override
+  String logout_unsent(int count) {
+    return '还有 $count 条记录没有发送。它们会留在这部手机上，等您重新登录此账号时发送。如果在那之前删除应用，这些记录会丢失。';
+  }
+
+  @override
+  String get logout_noWayBack =>
+      '如果现在退出，将无法在此应用中再次登录这个账号。请先在“关联账号”中关联 Apple 或 Google。';
+
+  @override
+  String get linkedAccounts_title => '关联账号';
+
+  @override
+  String get linkedAccounts_email => '邮箱';
+
+  @override
+  String get linkedAccounts_linked => '已关联';
+
+  @override
+  String get linkedAccounts_link => '关联';
+
+  @override
+  String get linkedAccounts_unlink => '解除关联';
+
+  @override
+  String get linkedAccounts_lastMethod => '只剩一种登录方式时无法解除关联';
+
+  @override
+  String get linkedAccounts_none => '目前没有可以再次登录此应用的方式。请关联 Apple 或 Google。';
+
+  @override
+  String linkedAccounts_linkDone(String provider) {
+    return '已关联 $provider 账号';
+  }
+
+  @override
+  String linkedAccounts_unlinkTitle(String provider) {
+    return '要解除 $provider 关联吗？';
+  }
+
+  @override
+  String linkedAccounts_unlinkMessage(String provider) {
+    return '将无法再用这个 $provider 账号登录。记录会保留。';
+  }
+
+  @override
+  String linkedAccounts_unlinkDone(String provider) {
+    return '已解除 $provider 关联';
+  }
+
+  @override
+  String linkedAccounts_otherUser(String provider) {
+    return '这个 $provider 账号已被其他用户关联';
+  }
+
+  @override
+  String get faq_weightQ => '在哪里记录体重？';
+
+  @override
+  String get faq_weightA => '在“记录”标签页点击记录体重的按钮即可输入。可以在顶部切换鸟。';
+
+  @override
+  String get faq_photoLimitQ => '每个月可以使用几次照片检查？';
+
+  @override
+  String get faq_photoLimitA => '每月最多可使用 10 次照片检查，次数在每月 1 日重置。';
+
+  @override
+  String get faq_answerQ => '鹦鹉博士的回答有多准确？';
+
+  @override
+  String get faq_answerA => '鹦鹉博士的回答仅供参考，不能代替诊断。如果担心鸟的健康，请务必咨询兽医。';
+
+  @override
+  String get faq_deleteBirdQ => '删除鸟后，记录会怎样？';
+
+  @override
+  String get faq_deleteBirdA => '该鸟的体重、饲料和照片记录会一并删除，且无法恢复。';
+
+  @override
+  String get faq_deleteAccountQ => '注销账号后，记录会怎样？';
+
+  @override
+  String get faq_deleteAccountA =>
+      '您的信息和鸟的所有记录会从服务器和这部手机上删除，且无法恢复。可以在“设置”最下方进行注销。';
+
+  @override
+  String get deleteAccount_heading => '注销后会删除的内容';
+
+  @override
+  String deleteAccount_records(int birds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      birds,
+      locale: localeName,
+      other: '$birds 只鸟和所有记录',
+      zero: '所有记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAccount_recordsDetail => '体重 · 饲料 · 备注 · 照片';
+
+  @override
+  String get deleteAccount_chats => '与鹦鹉博士的对话';
+
+  @override
+  String get deleteAccount_chatsDetail => '所有已保存的咨询';
+
+  @override
+  String get deleteAccount_streak => '连续记录';
+
+  @override
+  String deleteAccount_streakDetail(int best) {
+    return '最长 $best 天';
+  }
+
+  @override
+  String get deleteAccount_account => '我的信息和设置';
+
+  @override
+  String get deleteAccount_accountDetail => '登录 · 同意 · 通知';
+
+  @override
+  String get deleteAccount_shelter => '休息屋连接';
+
+  @override
+  String deleteAccount_shelterDetail(int count) {
+    return '$count 台';
+  }
+
+  @override
+  String get deleteAccount_note =>
+      '服务器和这部手机上的内容都会删除。尚未发送的记录也会一并消失，分享给医院的链接也将无法打开。';
+
+  @override
+  String get deleteAccount_confirm => '我已了解所有内容都会删除且无法恢复';
+
+  @override
+  String get deleteAccount_action => '注销账号';
+
+  @override
+  String get deleteAccount_done => '账号已注销';
+
+  @override
+  String get deleteAccount_failed => '注销失败。请检查网络后重试';
 }

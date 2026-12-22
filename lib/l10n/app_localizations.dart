@@ -6333,6 +6333,444 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'시간을 저장했어요. 알림을 받으려면 휴대폰 설정에서 알림을 켜 주세요'**
   String get reminderPrompt_denied;
+
+  /// No description provided for @profile_streak.
+  ///
+  /// In ko, this message translates to:
+  /// **'연속 {current}일 · 최고 {best}일'**
+  String profile_streak(int current, int best);
+
+  /// No description provided for @profile_birds.
+  ///
+  /// In ko, this message translates to:
+  /// **'나의 새'**
+  String get profile_birds;
+
+  /// No description provided for @profile_addBird.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 추가'**
+  String get profile_addBird;
+
+  /// No description provided for @profile_birdsLoadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'새를 불러오지 못했어요'**
+  String get profile_birdsLoadFailed;
+
+  /// No description provided for @profile_accountLoadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 정보를 불러오지 못했어요'**
+  String get profile_accountLoadFailed;
+
+  /// No description provided for @profile_noNickname.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름을 정해 주세요'**
+  String get profile_noNickname;
+
+  /// No description provided for @birdAge_days.
+  ///
+  /// In ko, this message translates to:
+  /// **'생후 {days}일'**
+  String birdAge_days(int days);
+
+  /// No description provided for @birdAge_underMonth.
+  ///
+  /// In ko, this message translates to:
+  /// **'1개월 미만'**
+  String get birdAge_underMonth;
+
+  /// No description provided for @birdAge_months.
+  ///
+  /// In ko, this message translates to:
+  /// **'{months}개월'**
+  String birdAge_months(int months);
+
+  /// No description provided for @birdAge_years.
+  ///
+  /// In ko, this message translates to:
+  /// **'{years}살'**
+  String birdAge_years(int years);
+
+  /// No description provided for @birdAge_yearsUpTo.
+  ///
+  /// In ko, this message translates to:
+  /// **'{years}살 이하'**
+  String birdAge_yearsUpTo(int years);
+
+  /// No description provided for @birdAge_yearsBetween.
+  ///
+  /// In ko, this message translates to:
+  /// **'{from}~{to}살'**
+  String birdAge_yearsBetween(int from, int to);
+
+  /// No description provided for @birdAge_yearsOrMore.
+  ///
+  /// In ko, this message translates to:
+  /// **'{years}살 이상'**
+  String birdAge_yearsOrMore(int years);
+
+  /// No description provided for @profileEdit_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'프로필 수정'**
+  String get profileEdit_title;
+
+  /// No description provided for @profileEdit_photo.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진'**
+  String get profileEdit_photo;
+
+  /// No description provided for @profileEdit_changePhoto.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 바꾸기'**
+  String get profileEdit_changePhoto;
+
+  /// No description provided for @profileEdit_photoNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진은 이 휴대폰에만 저장돼요'**
+  String get profileEdit_photoNote;
+
+  /// No description provided for @profileEdit_photoFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 저장하지 못했어요'**
+  String get profileEdit_photoFailed;
+
+  /// No description provided for @profileEdit_name.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름'**
+  String get profileEdit_name;
+
+  /// No description provided for @profileEdit_saved.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장했어요'**
+  String get profileEdit_saved;
+
+  /// No description provided for @settings_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'설정'**
+  String get settings_title;
+
+  /// No description provided for @settings_groupAccount.
+  ///
+  /// In ko, this message translates to:
+  /// **'계정'**
+  String get settings_groupAccount;
+
+  /// No description provided for @settings_groupNotifications.
+  ///
+  /// In ko, this message translates to:
+  /// **'알림'**
+  String get settings_groupNotifications;
+
+  /// No description provided for @settings_groupApp.
+  ///
+  /// In ko, this message translates to:
+  /// **'앱'**
+  String get settings_groupApp;
+
+  /// No description provided for @settings_groupHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'도움'**
+  String get settings_groupHelp;
+
+  /// No description provided for @settings_groupLegal.
+  ///
+  /// In ko, this message translates to:
+  /// **'약관'**
+  String get settings_groupLegal;
+
+  /// No description provided for @settings_language.
+  ///
+  /// In ko, this message translates to:
+  /// **'언어'**
+  String get settings_language;
+
+  /// No description provided for @settings_languageDevice.
+  ///
+  /// In ko, this message translates to:
+  /// **'기기 설정 따르기'**
+  String get settings_languageDevice;
+
+  /// No description provided for @settings_contact.
+  ///
+  /// In ko, this message translates to:
+  /// **'문의하기'**
+  String get settings_contact;
+
+  /// No description provided for @settings_contactCopied.
+  ///
+  /// In ko, this message translates to:
+  /// **'메일 앱을 열 수 없어 주소를 복사했어요\n{email}'**
+  String settings_contactCopied(String email);
+
+  /// No description provided for @settings_version.
+  ///
+  /// In ko, this message translates to:
+  /// **'버전'**
+  String get settings_version;
+
+  /// No description provided for @logout_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'로그아웃할까요?'**
+  String get logout_title;
+
+  /// No description provided for @logout_message.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 로그인하면 기록을 그대로 불러와요.'**
+  String get logout_message;
+
+  /// No description provided for @logout_unsent.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 보내지 못한 기록이 {count}개 있어요. 이 휴대폰에 두었다가 이 계정으로 다시 로그인하면 보내요. 그 전에 앱을 지우면 사라져요.'**
+  String logout_unsent(int count);
+
+  /// No description provided for @logout_noWayBack.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 로그아웃하면 이 앱에서 다시 로그인할 방법이 없어요. 먼저 ‘연결된 계정’에서 Apple이나 Google을 연결해 주세요.'**
+  String get logout_noWayBack;
+
+  /// No description provided for @linkedAccounts_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'연결된 계정'**
+  String get linkedAccounts_title;
+
+  /// No description provided for @linkedAccounts_email.
+  ///
+  /// In ko, this message translates to:
+  /// **'이메일'**
+  String get linkedAccounts_email;
+
+  /// No description provided for @linkedAccounts_linked.
+  ///
+  /// In ko, this message translates to:
+  /// **'연결됨'**
+  String get linkedAccounts_linked;
+
+  /// No description provided for @linkedAccounts_link.
+  ///
+  /// In ko, this message translates to:
+  /// **'연결'**
+  String get linkedAccounts_link;
+
+  /// No description provided for @linkedAccounts_unlink.
+  ///
+  /// In ko, this message translates to:
+  /// **'연결 끊기'**
+  String get linkedAccounts_unlink;
+
+  /// No description provided for @linkedAccounts_lastMethod.
+  ///
+  /// In ko, this message translates to:
+  /// **'로그인 방법이 하나뿐이면 연결을 끊을 수 없어요'**
+  String get linkedAccounts_lastMethod;
+
+  /// No description provided for @linkedAccounts_none.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금은 이 앱에서 다시 로그인할 방법이 없어요. Apple이나 Google을 연결해 두세요.'**
+  String get linkedAccounts_none;
+
+  /// No description provided for @linkedAccounts_linkDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'{provider} 계정을 연결했어요'**
+  String linkedAccounts_linkDone(String provider);
+
+  /// No description provided for @linkedAccounts_unlinkTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{provider} 연결을 끊을까요?'**
+  String linkedAccounts_unlinkTitle(String provider);
+
+  /// No description provided for @linkedAccounts_unlinkMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 {provider} 계정으로는 더 로그인할 수 없어요. 기록은 그대로 남아요.'**
+  String linkedAccounts_unlinkMessage(String provider);
+
+  /// No description provided for @linkedAccounts_unlinkDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'{provider} 연결을 끊었어요'**
+  String linkedAccounts_unlinkDone(String provider);
+
+  /// No description provided for @linkedAccounts_otherUser.
+  ///
+  /// In ko, this message translates to:
+  /// **'다른 사용자가 이미 연결한 {provider} 계정이에요'**
+  String linkedAccounts_otherUser(String provider);
+
+  /// No description provided for @faq_weightQ.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중은 어디서 기록해요?'**
+  String get faq_weightQ;
+
+  /// No description provided for @faq_weightA.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 탭의 ‘체중 기록하기’ 버튼을 누르면 바로 입력할 수 있어요. 상단에서 기록할 새를 바꿀 수 있어요.'**
+  String get faq_weightA;
+
+  /// No description provided for @faq_photoLimitQ.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 확인은 한 달에 몇 번 쓸 수 있어요?'**
+  String get faq_photoLimitQ;
+
+  /// No description provided for @faq_photoLimitA.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 확인은 월 10번까지 쓸 수 있어요. 매달 1일에 횟수가 다시 채워져요.'**
+  String get faq_photoLimitA;
+
+  /// No description provided for @faq_answerQ.
+  ///
+  /// In ko, this message translates to:
+  /// **'앵박사의 답은 얼마나 정확해요?'**
+  String get faq_answerQ;
+
+  /// No description provided for @faq_answerA.
+  ///
+  /// In ko, this message translates to:
+  /// **'앵박사의 답은 참고용이고 진단을 대신하지 않아요. 새의 건강이 걱정되면 꼭 수의사와 상담해 주세요.'**
+  String get faq_answerA;
+
+  /// No description provided for @faq_deleteBirdQ.
+  ///
+  /// In ko, this message translates to:
+  /// **'새를 삭제하면 기록은 어떻게 돼요?'**
+  String get faq_deleteBirdQ;
+
+  /// No description provided for @faq_deleteBirdA.
+  ///
+  /// In ko, this message translates to:
+  /// **'해당 새의 체중·사료·사진 기록이 모두 함께 삭제되며, 삭제 후에는 되돌릴 수 없어요.'**
+  String get faq_deleteBirdA;
+
+  /// No description provided for @faq_deleteAccountQ.
+  ///
+  /// In ko, this message translates to:
+  /// **'탈퇴하면 기록은 어떻게 돼요?'**
+  String get faq_deleteAccountQ;
+
+  /// No description provided for @faq_deleteAccountA.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 정보와 새의 모든 기록이 서버와 이 휴대폰에서 지워지고 되돌릴 수 없어요. 설정 맨 아래 ‘회원 탈퇴’에서 할 수 있어요.'**
+  String get faq_deleteAccountA;
+
+  /// No description provided for @deleteAccount_heading.
+  ///
+  /// In ko, this message translates to:
+  /// **'탈퇴하면 지워지는 것'**
+  String get deleteAccount_heading;
+
+  /// No description provided for @deleteAccount_records.
+  ///
+  /// In ko, this message translates to:
+  /// **'{birds, plural, =0{모든 기록} other{새 {birds}마리와 모든 기록}}'**
+  String deleteAccount_records(int birds);
+
+  /// No description provided for @deleteAccount_recordsDetail.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중 · 사료 · 메모 · 사진'**
+  String get deleteAccount_recordsDetail;
+
+  /// No description provided for @deleteAccount_chats.
+  ///
+  /// In ko, this message translates to:
+  /// **'앵박사 대화 기록'**
+  String get deleteAccount_chats;
+
+  /// No description provided for @deleteAccount_chatsDetail.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장된 상담 전체'**
+  String get deleteAccount_chatsDetail;
+
+  /// No description provided for @deleteAccount_streak.
+  ///
+  /// In ko, this message translates to:
+  /// **'연속 기록'**
+  String get deleteAccount_streak;
+
+  /// No description provided for @deleteAccount_streakDetail.
+  ///
+  /// In ko, this message translates to:
+  /// **'최고 {best}일'**
+  String deleteAccount_streakDetail(int best);
+
+  /// No description provided for @deleteAccount_account.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 정보와 설정'**
+  String get deleteAccount_account;
+
+  /// No description provided for @deleteAccount_accountDetail.
+  ///
+  /// In ko, this message translates to:
+  /// **'로그인 · 동의 · 알림'**
+  String get deleteAccount_accountDetail;
+
+  /// No description provided for @deleteAccount_shelter.
+  ///
+  /// In ko, this message translates to:
+  /// **'쉼터 연결'**
+  String get deleteAccount_shelter;
+
+  /// No description provided for @deleteAccount_shelterDetail.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}대'**
+  String deleteAccount_shelterDetail(int count);
+
+  /// No description provided for @deleteAccount_note.
+  ///
+  /// In ko, this message translates to:
+  /// **'서버와 이 휴대폰에서 모두 지워져요. 아직 보내지 못한 기록도 함께 사라지고, 병원에 공유한 링크도 더는 열리지 않아요.'**
+  String get deleteAccount_note;
+
+  /// No description provided for @deleteAccount_confirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'모두 지워지고 되돌릴 수 없다는 걸 확인했어요'**
+  String get deleteAccount_confirm;
+
+  /// No description provided for @deleteAccount_action.
+  ///
+  /// In ko, this message translates to:
+  /// **'탈퇴하기'**
+  String get deleteAccount_action;
+
+  /// No description provided for @deleteAccount_done.
+  ///
+  /// In ko, this message translates to:
+  /// **'탈퇴했어요'**
+  String get deleteAccount_done;
+
+  /// No description provided for @deleteAccount_failed.
+  ///
+  /// In ko, this message translates to:
+  /// **'탈퇴하지 못했어요. 연결을 확인하고 다시 시도해 주세요'**
+  String get deleteAccount_failed;
 }
 
 class _AppLocalizationsDelegate

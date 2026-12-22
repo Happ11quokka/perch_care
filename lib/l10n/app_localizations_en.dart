@@ -3569,4 +3569,321 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reminderPrompt_denied =>
       'Your time is saved. To get reminders, turn on notifications in your phone\'s settings';
+
+  @override
+  String profile_streak(int current, int best) {
+    return '$current-day streak · best $best';
+  }
+
+  @override
+  String get profile_birds => 'My birds';
+
+  @override
+  String get profile_addBird => 'Add a bird';
+
+  @override
+  String get profile_birdsLoadFailed => 'Couldn\'t load your birds';
+
+  @override
+  String get profile_accountLoadFailed => 'Couldn\'t load your account';
+
+  @override
+  String get profile_noNickname => 'Add your name';
+
+  @override
+  String birdAge_days(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days old',
+      one: '1 day old',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get birdAge_underMonth => 'Under 1 month';
+
+  @override
+  String birdAge_months(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String birdAge_years(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String birdAge_yearsUpTo(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years',
+      one: '1 year',
+    );
+    return 'Up to $_temp0';
+  }
+
+  @override
+  String birdAge_yearsBetween(int from, int to) {
+    return '$from–$to years';
+  }
+
+  @override
+  String birdAge_yearsOrMore(int years) {
+    return '$years+ years';
+  }
+
+  @override
+  String get profileEdit_title => 'Edit profile';
+
+  @override
+  String get profileEdit_photo => 'Photo';
+
+  @override
+  String get profileEdit_changePhoto => 'Change photo';
+
+  @override
+  String get profileEdit_photoNote => 'The photo stays on this phone only';
+
+  @override
+  String get profileEdit_photoFailed => 'Couldn\'t save the photo';
+
+  @override
+  String get profileEdit_name => 'Name';
+
+  @override
+  String get profileEdit_saved => 'Saved';
+
+  @override
+  String get settings_title => 'Settings';
+
+  @override
+  String get settings_groupAccount => 'Account';
+
+  @override
+  String get settings_groupNotifications => 'Notifications';
+
+  @override
+  String get settings_groupApp => 'App';
+
+  @override
+  String get settings_groupHelp => 'Help';
+
+  @override
+  String get settings_groupLegal => 'Legal';
+
+  @override
+  String get settings_language => 'Language';
+
+  @override
+  String get settings_languageDevice => 'Use device language';
+
+  @override
+  String get settings_contact => 'Contact us';
+
+  @override
+  String settings_contactCopied(String email) {
+    return 'Couldn\'t open a mail app, so the address was copied\n$email';
+  }
+
+  @override
+  String get settings_version => 'Version';
+
+  @override
+  String get logout_title => 'Log out?';
+
+  @override
+  String get logout_message =>
+      'Your records will be back when you log in again.';
+
+  @override
+  String logout_unsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count records haven\'t been sent yet. They stay on this phone and are sent when you log in to this account again. If you delete the app before that, they will be lost.',
+      one:
+          '1 record hasn\'t been sent yet. It stays on this phone and is sent when you log in to this account again. If you delete the app before that, it will be lost.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get logout_noWayBack =>
+      'If you log out now, there is no way to log in to this account again in this app. Link Apple or Google in ‘Linked accounts’ first.';
+
+  @override
+  String get linkedAccounts_title => 'Linked accounts';
+
+  @override
+  String get linkedAccounts_email => 'Email';
+
+  @override
+  String get linkedAccounts_linked => 'Linked';
+
+  @override
+  String get linkedAccounts_link => 'Link';
+
+  @override
+  String get linkedAccounts_unlink => 'Unlink';
+
+  @override
+  String get linkedAccounts_lastMethod =>
+      'You can\'t unlink your only way to log in';
+
+  @override
+  String get linkedAccounts_none =>
+      'You currently have no way to log in to this app again. Please link Apple or Google.';
+
+  @override
+  String linkedAccounts_linkDone(String provider) {
+    return '$provider account linked';
+  }
+
+  @override
+  String linkedAccounts_unlinkTitle(String provider) {
+    return 'Unlink $provider?';
+  }
+
+  @override
+  String linkedAccounts_unlinkMessage(String provider) {
+    return 'You won\'t be able to log in with this $provider account anymore. Your records stay.';
+  }
+
+  @override
+  String linkedAccounts_unlinkDone(String provider) {
+    return '$provider unlinked';
+  }
+
+  @override
+  String linkedAccounts_otherUser(String provider) {
+    return 'This $provider account is already linked to another user';
+  }
+
+  @override
+  String get faq_weightQ => 'Where do I record weight?';
+
+  @override
+  String get faq_weightA =>
+      'Tap the weight button in the Records tab to enter it right away. You can switch birds at the top.';
+
+  @override
+  String get faq_photoLimitQ => 'How many photo checks can I use a month?';
+
+  @override
+  String get faq_photoLimitA =>
+      'You can use up to 10 photo checks a month. The count resets on the 1st of each month.';
+
+  @override
+  String get faq_answerQ => 'How accurate are Dr. Parrot\'s answers?';
+
+  @override
+  String get faq_answerA =>
+      'Dr. Parrot\'s answers are for reference and don\'t replace a diagnosis. If you\'re worried about your bird\'s health, please see a vet.';
+
+  @override
+  String get faq_deleteBirdQ => 'What happens to records when I delete a bird?';
+
+  @override
+  String get faq_deleteBirdA =>
+      'All of that bird\'s weight, food and photo records are deleted with it, and this can\'t be undone.';
+
+  @override
+  String get faq_deleteAccountQ =>
+      'What happens to my records when I delete my account?';
+
+  @override
+  String get faq_deleteAccountA =>
+      'Your information and all your birds\' records are deleted from the server and this phone, and this can\'t be undone. You can do it at the bottom of Settings.';
+
+  @override
+  String get deleteAccount_heading => 'What will be deleted';
+
+  @override
+  String deleteAccount_records(int birds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      birds,
+      locale: localeName,
+      other: '$birds birds and all records',
+      one: '1 bird and all records',
+      zero: 'All records',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAccount_recordsDetail => 'Weight · food · notes · photos';
+
+  @override
+  String get deleteAccount_chats => 'Chats with Dr. Parrot';
+
+  @override
+  String get deleteAccount_chatsDetail => 'All saved chats';
+
+  @override
+  String get deleteAccount_streak => 'Streak';
+
+  @override
+  String deleteAccount_streakDetail(int best) {
+    String _temp0 = intl.Intl.pluralLogic(
+      best,
+      locale: localeName,
+      other: '$best days',
+      one: '1 day',
+    );
+    return 'Best $_temp0';
+  }
+
+  @override
+  String get deleteAccount_account => 'My information and settings';
+
+  @override
+  String get deleteAccount_accountDetail => 'Login · consents · notifications';
+
+  @override
+  String get deleteAccount_shelter => 'Shelter connection';
+
+  @override
+  String deleteAccount_shelterDetail(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count devices',
+      one: '1 device',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAccount_note =>
+      'Everything is deleted from the server and this phone. Records that haven\'t been sent yet are lost too, and links you shared with a vet stop working.';
+
+  @override
+  String get deleteAccount_confirm =>
+      'I understand everything is deleted and can\'t be restored';
+
+  @override
+  String get deleteAccount_action => 'Delete account';
+
+  @override
+  String get deleteAccount_done => 'Your account was deleted';
+
+  @override
+  String get deleteAccount_failed =>
+      'Couldn\'t delete your account. Check your connection and try again';
 }

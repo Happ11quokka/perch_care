@@ -17,9 +17,6 @@ class RoutePaths {
   static const String records = '/records';
   static const String profile = '/profile';
 
-  // 앵박사 탭 하위 경로
-  static const String profileSetup = '/angbaksa/profile/setup';
-
   // 기록 탭 하위 경로
   static const String notification = '/records/notification';
   static const String foodRecord = '/records/food/record';

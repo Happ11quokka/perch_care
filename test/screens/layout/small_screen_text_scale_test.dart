@@ -22,6 +22,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:perch_care/l10n/app_localizations.dart';
+import 'package:perch_care/src/models/account.dart';
 import 'package:perch_care/src/models/ai_health_check.dart';
 import 'package:perch_care/src/models/bhi_result.dart';
 import 'package:perch_care/src/models/first_use.dart';
@@ -150,9 +151,21 @@ List<Override> _overrides(FirstUseStep? firstUseStep) {
         ownerType: any(named: 'ownerType'),
         ownerId: any(named: 'ownerId'),
       )).thenAnswer((_) async => null);
-  when(() => auth.getProfile())
-      .thenAnswer((_) async => {'nickname': 'Layout user'});
-  when(() => auth.getSocialAccounts()).thenAnswer((_) async => []);
+  const account = Account(
+    id: 'layout-user',
+    nickname: 'Layout user',
+    email: 'layout-user@example.com',
+    hasPassword: true,
+    linked: [
+      LinkedAccount(
+        id: 'layout-google',
+        provider: SocialProvider.google,
+        email: 'layout-user@example.com',
+      ),
+    ],
+  );
+  when(() => auth.fetchAccount()).thenAnswer((_) async => account);
+  when(() => auth.localAccount()).thenAnswer((_) async => account);
   when(() => pets.getActivePetFromLocalCache()).thenAnswer((_) async => null);
   when(() => pets.getLocalPets()).thenAnswer((_) async => []);
   when(() => food.loadEntriesByDate(
@@ -200,7 +213,6 @@ Map<String, Object> _coachMarksSeen() => {
         'chatbot',
         'health_check_main',
         'bhi_detail',
-        'profile',
         'pet_profile_detail',
       ])
         'coach_mark_seen_$screen': true,
@@ -258,6 +270,17 @@ final _routes = <String, _Route>{
   'bhi-detail': (path: RoutePaths.bhiDetail, extra: _bhi),
   'vet-summary': (path: RoutePaths.vetSummary, extra: null),
   'profile': (path: RoutePaths.profile, extra: null),
+  'settings': (path: '${RoutePaths.profile}/settings', extra: null),
+  'linked-accounts': (
+    path: '${RoutePaths.profile}/settings/accounts',
+    extra: null,
+  ),
+  'delete-account': (
+    path: '${RoutePaths.profile}/settings/delete-account',
+    extra: null,
+  ),
+  'profile-edit': (path: '${RoutePaths.profile}/edit', extra: null),
+  'faq': (path: '${RoutePaths.profile}/faq', extra: null),
   'notification-settings': (
     path: '${RoutePaths.profile}/settings/notifications',
     extra: null,

@@ -3428,4 +3428,270 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get reminderPrompt_denied => '시간을 저장했어요. 알림을 받으려면 휴대폰 설정에서 알림을 켜 주세요';
+
+  @override
+  String profile_streak(int current, int best) {
+    return '연속 $current일 · 최고 $best일';
+  }
+
+  @override
+  String get profile_birds => '나의 새';
+
+  @override
+  String get profile_addBird => '새 추가';
+
+  @override
+  String get profile_birdsLoadFailed => '새를 불러오지 못했어요';
+
+  @override
+  String get profile_accountLoadFailed => '내 정보를 불러오지 못했어요';
+
+  @override
+  String get profile_noNickname => '이름을 정해 주세요';
+
+  @override
+  String birdAge_days(int days) {
+    return '생후 $days일';
+  }
+
+  @override
+  String get birdAge_underMonth => '1개월 미만';
+
+  @override
+  String birdAge_months(int months) {
+    return '$months개월';
+  }
+
+  @override
+  String birdAge_years(int years) {
+    return '$years살';
+  }
+
+  @override
+  String birdAge_yearsUpTo(int years) {
+    return '$years살 이하';
+  }
+
+  @override
+  String birdAge_yearsBetween(int from, int to) {
+    return '$from~$to살';
+  }
+
+  @override
+  String birdAge_yearsOrMore(int years) {
+    return '$years살 이상';
+  }
+
+  @override
+  String get profileEdit_title => '프로필 수정';
+
+  @override
+  String get profileEdit_photo => '사진';
+
+  @override
+  String get profileEdit_changePhoto => '사진 바꾸기';
+
+  @override
+  String get profileEdit_photoNote => '사진은 이 휴대폰에만 저장돼요';
+
+  @override
+  String get profileEdit_photoFailed => '사진을 저장하지 못했어요';
+
+  @override
+  String get profileEdit_name => '이름';
+
+  @override
+  String get profileEdit_saved => '저장했어요';
+
+  @override
+  String get settings_title => '설정';
+
+  @override
+  String get settings_groupAccount => '계정';
+
+  @override
+  String get settings_groupNotifications => '알림';
+
+  @override
+  String get settings_groupApp => '앱';
+
+  @override
+  String get settings_groupHelp => '도움';
+
+  @override
+  String get settings_groupLegal => '약관';
+
+  @override
+  String get settings_language => '언어';
+
+  @override
+  String get settings_languageDevice => '기기 설정 따르기';
+
+  @override
+  String get settings_contact => '문의하기';
+
+  @override
+  String settings_contactCopied(String email) {
+    return '메일 앱을 열 수 없어 주소를 복사했어요\n$email';
+  }
+
+  @override
+  String get settings_version => '버전';
+
+  @override
+  String get logout_title => '로그아웃할까요?';
+
+  @override
+  String get logout_message => '다시 로그인하면 기록을 그대로 불러와요.';
+
+  @override
+  String logout_unsent(int count) {
+    return '아직 보내지 못한 기록이 $count개 있어요. 이 휴대폰에 두었다가 이 계정으로 다시 로그인하면 보내요. 그 전에 앱을 지우면 사라져요.';
+  }
+
+  @override
+  String get logout_noWayBack =>
+      '지금 로그아웃하면 이 앱에서 다시 로그인할 방법이 없어요. 먼저 ‘연결된 계정’에서 Apple이나 Google을 연결해 주세요.';
+
+  @override
+  String get linkedAccounts_title => '연결된 계정';
+
+  @override
+  String get linkedAccounts_email => '이메일';
+
+  @override
+  String get linkedAccounts_linked => '연결됨';
+
+  @override
+  String get linkedAccounts_link => '연결';
+
+  @override
+  String get linkedAccounts_unlink => '연결 끊기';
+
+  @override
+  String get linkedAccounts_lastMethod => '로그인 방법이 하나뿐이면 연결을 끊을 수 없어요';
+
+  @override
+  String get linkedAccounts_none =>
+      '지금은 이 앱에서 다시 로그인할 방법이 없어요. Apple이나 Google을 연결해 두세요.';
+
+  @override
+  String linkedAccounts_linkDone(String provider) {
+    return '$provider 계정을 연결했어요';
+  }
+
+  @override
+  String linkedAccounts_unlinkTitle(String provider) {
+    return '$provider 연결을 끊을까요?';
+  }
+
+  @override
+  String linkedAccounts_unlinkMessage(String provider) {
+    return '이 $provider 계정으로는 더 로그인할 수 없어요. 기록은 그대로 남아요.';
+  }
+
+  @override
+  String linkedAccounts_unlinkDone(String provider) {
+    return '$provider 연결을 끊었어요';
+  }
+
+  @override
+  String linkedAccounts_otherUser(String provider) {
+    return '다른 사용자가 이미 연결한 $provider 계정이에요';
+  }
+
+  @override
+  String get faq_weightQ => '체중은 어디서 기록해요?';
+
+  @override
+  String get faq_weightA =>
+      '기록 탭의 ‘체중 기록하기’ 버튼을 누르면 바로 입력할 수 있어요. 상단에서 기록할 새를 바꿀 수 있어요.';
+
+  @override
+  String get faq_photoLimitQ => '사진 확인은 한 달에 몇 번 쓸 수 있어요?';
+
+  @override
+  String get faq_photoLimitA => '사진 확인은 월 10번까지 쓸 수 있어요. 매달 1일에 횟수가 다시 채워져요.';
+
+  @override
+  String get faq_answerQ => '앵박사의 답은 얼마나 정확해요?';
+
+  @override
+  String get faq_answerA =>
+      '앵박사의 답은 참고용이고 진단을 대신하지 않아요. 새의 건강이 걱정되면 꼭 수의사와 상담해 주세요.';
+
+  @override
+  String get faq_deleteBirdQ => '새를 삭제하면 기록은 어떻게 돼요?';
+
+  @override
+  String get faq_deleteBirdA =>
+      '해당 새의 체중·사료·사진 기록이 모두 함께 삭제되며, 삭제 후에는 되돌릴 수 없어요.';
+
+  @override
+  String get faq_deleteAccountQ => '탈퇴하면 기록은 어떻게 돼요?';
+
+  @override
+  String get faq_deleteAccountA =>
+      '내 정보와 새의 모든 기록이 서버와 이 휴대폰에서 지워지고 되돌릴 수 없어요. 설정 맨 아래 ‘회원 탈퇴’에서 할 수 있어요.';
+
+  @override
+  String get deleteAccount_heading => '탈퇴하면 지워지는 것';
+
+  @override
+  String deleteAccount_records(int birds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      birds,
+      locale: localeName,
+      other: '새 $birds마리와 모든 기록',
+      zero: '모든 기록',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAccount_recordsDetail => '체중 · 사료 · 메모 · 사진';
+
+  @override
+  String get deleteAccount_chats => '앵박사 대화 기록';
+
+  @override
+  String get deleteAccount_chatsDetail => '저장된 상담 전체';
+
+  @override
+  String get deleteAccount_streak => '연속 기록';
+
+  @override
+  String deleteAccount_streakDetail(int best) {
+    return '최고 $best일';
+  }
+
+  @override
+  String get deleteAccount_account => '내 정보와 설정';
+
+  @override
+  String get deleteAccount_accountDetail => '로그인 · 동의 · 알림';
+
+  @override
+  String get deleteAccount_shelter => '쉼터 연결';
+
+  @override
+  String deleteAccount_shelterDetail(int count) {
+    return '$count대';
+  }
+
+  @override
+  String get deleteAccount_note =>
+      '서버와 이 휴대폰에서 모두 지워져요. 아직 보내지 못한 기록도 함께 사라지고, 병원에 공유한 링크도 더는 열리지 않아요.';
+
+  @override
+  String get deleteAccount_confirm => '모두 지워지고 되돌릴 수 없다는 걸 확인했어요';
+
+  @override
+  String get deleteAccount_action => '탈퇴하기';
+
+  @override
+  String get deleteAccount_done => '탈퇴했어요';
+
+  @override
+  String get deleteAccount_failed => '탈퇴하지 못했어요. 연결을 확인하고 다시 시도해 주세요';
 }

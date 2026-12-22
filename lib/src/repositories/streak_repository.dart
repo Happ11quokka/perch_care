@@ -28,10 +28,6 @@ class StreakRepositoryImpl implements StreakRepository {
 
   static String _key(String userId) => 'streak_$userId';
 
-  /// 탈퇴한 사용자의 값을 기기에서 지운다.
-  static Future<void> forget(String userId) async =>
-      (await SharedPreferences.getInstance()).remove(_key(userId));
-
   @override
   late final Listenable changes = Listenable.merge([
     _tokens.currentUserId,
