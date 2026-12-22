@@ -6,6 +6,7 @@ import '../../models/pet_birth.dart';
 import '../../providers/repository_providers.dart';
 import '../../providers/service_providers.dart';
 import '../../providers/today_provider.dart';
+import '../../services/analytics/analytics_service.dart';
 import '../../services/storage/local_image_storage_service.dart';
 import '../angbaksa/bird_today_view_model.dart';
 import '../health_state/health_state_view_model.dart';
@@ -164,6 +165,7 @@ class BirdProfileViewModel extends AutoDisposeFamilyNotifier<void, String> {
     final link = ref.keepAlive();
     try {
       await ref.read(activePetViewModelProvider.notifier).deletePet(arg);
+      AnalyticsService.instance.logPetDeleted();
       if (ref.read(recordsRequestProvider)?.petId == arg) {
         ref.read(recordsRequestProvider.notifier).state = null;
       }

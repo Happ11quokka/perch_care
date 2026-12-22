@@ -125,7 +125,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     // 시간대와 언어를 서버에 알린다. 서버가 알림 시각, 날짜, 알림 언어를 정할 때 쓴다.
     ref.read(userLocaleSyncProvider);
 
-    // 6. Riverpod provider 사전 로드 — HomeScreen 즉시 렌더.
+    // 6. Riverpod provider 사전 로드 — 첫 화면을 바로 그린다.
     // 활성 펫/펫 목록은 서로 독립 요청이므로 병렬 조회 (순차 대비 왕복 1단계 절감).
     // `.future`로 build()의 첫 fetch(서버 → 로컬 캐시 폴백)를 그대로 기다린다.
     // 이전의 `.notifier.refresh()`는 provider 생성 시 build()가 이미 시작한 요청 위에

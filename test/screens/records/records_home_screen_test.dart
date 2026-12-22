@@ -257,8 +257,6 @@ void main() {
         .thenAnswer(recordsOf);
     when(() => repo.fetchAll(petId: any(named: 'petId')))
         .thenAnswer(recordsOf);
-    when(() => repo.getRecordsByDateRange(any(), any(), any()))
-        .thenAnswer((_) async => []);
     labels = _Labels();
     when(() => repo.saveRecord(any())).thenAnswer((i) async {
       final record = i.positionalArguments.single as WeightRecord;

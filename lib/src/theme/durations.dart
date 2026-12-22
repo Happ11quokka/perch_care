@@ -13,9 +13,6 @@ class AppDurations {
   static const Duration press = Duration(milliseconds: 100);
   static const Duration feedback = Duration(milliseconds: 150);
 
-  // Snack Bar
-  static const Duration snackBarEnter = Duration(milliseconds: 350);
-  static const Duration snackBarExit = Duration(milliseconds: 250);
   static const Duration snackBarDisplay = Duration(seconds: 3);
 
   // 개편 부품 (Figma 프로토타입 값)
@@ -24,10 +21,6 @@ class AppDurations {
   static const Duration rewardDelay = Duration(milliseconds: 350);
   static const Duration celebrationDelay = Duration(seconds: 2);
 
-  // Coach Mark
-  static const Duration coachMarkDelay = Duration(milliseconds: 800);
-  static const Duration coachMarkTransition = Duration(milliseconds: 300);
-
   // Chart & Data
   static const Duration chartAnimation = Duration(milliseconds: 240);
 
@@ -35,10 +28,6 @@ class AppDurations {
   static const Duration pageFade = Duration(milliseconds: 450);
   static const Duration pageFadeExit = Duration(milliseconds: 300); // enter의 ~66%
   static const Duration branchCrossfade = Duration(milliseconds: 200);
-
-  // Data viz (게이지/링 채움, 카운트업)
-  static const Duration dataReveal = Duration(milliseconds: 600);
-  static const Duration gauge = Duration(milliseconds: 500);
 
   // Feature Animations
   static const Duration splash = Duration(milliseconds: 1200);

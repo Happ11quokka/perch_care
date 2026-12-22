@@ -808,18 +808,6 @@ abstract class AppLocalizations {
   /// **'이미 다른 계정에 연동된 소셜 계정입니다.'**
   String get error_socialAccountConflict;
 
-  /// No description provided for @weight_amPeriod.
-  ///
-  /// In ko, this message translates to:
-  /// **'오전'**
-  String get weight_amPeriod;
-
-  /// No description provided for @weight_pmPeriod.
-  ///
-  /// In ko, this message translates to:
-  /// **'오후'**
-  String get weight_pmPeriod;
-
   /// No description provided for @faq_title.
   ///
   /// In ko, this message translates to:
@@ -849,18 +837,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'요약 링크 공유하기'**
   String get report_vetShareButton;
-
-  /// No description provided for @timePicker_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'시간을 선택해주세요'**
-  String get timePicker_title;
-
-  /// No description provided for @timePicker_confirm.
-  ///
-  /// In ko, this message translates to:
-  /// **'선택 완료'**
-  String get timePicker_confirm;
 
   /// No description provided for @bottomNav_angbaksa.
   ///

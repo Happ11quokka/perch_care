@@ -12,9 +12,8 @@ import '../services/pet/pet_local_cache_service.dart';
 abstract class PetRepository {
   Future<List<Pet>> getMyPets({bool forceRefresh = false});
   Future<Pet?> getActivePet({bool forceRefresh = false});
-  Future<Pet?> getPetById(String petId);
 
-  /// 생일은 새 앱이면 [birth]로, 기존 화면이면 [birthDate]로 준다.
+  /// 생일은 [birth]로 준다.
   Future<Pet> createPet({
     required String name,
     required String species,
@@ -29,7 +28,7 @@ abstract class PetRepository {
     String? profileImageUrl,
   });
 
-  /// 준 값만 바꾼다. 생일은 새 앱이면 [birth]로 준다.
+  /// 준 값만 바꾼다. 생일은 [birth]로 준다.
   Future<Pet> updatePet({
     required String petId,
     String? name,
@@ -80,9 +79,6 @@ class PetRepositoryImpl implements PetRepository {
   @override
   Future<Pet?> getActivePet({bool forceRefresh = false}) =>
       _service.getActivePet(forceRefresh: forceRefresh);
-
-  @override
-  Future<Pet?> getPetById(String petId) => _service.getPetById(petId);
 
   @override
   Future<Pet> createPet({

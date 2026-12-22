@@ -157,9 +157,6 @@
   "error_tooManyRequests": "请求过多，请稍后重试。",
   "error_socialAccountConflict": "该社交账号已绑定其他账号。",
 
-  "weight_amPeriod": "上午",
-  "weight_pmPeriod": "下午",
-
   "faq_title": "常见问题",
 
   "hc_retry": "重试",
@@ -167,9 +164,6 @@
   "report_shareFailed": "创建分享链接失败。",
   "report_vetSummary": "就诊摘要",
   "report_vetShareButton": "分享摘要链接",
-
-  "timePicker_title": "请选择时间",
-  "timePicker_confirm": "确认选择",
 
   "bottomNav_angbaksa": "鹦鹉博士",
   "bottomNav_records": "记录",

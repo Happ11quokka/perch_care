@@ -147,9 +147,6 @@
   "error_tooManyRequests": "Too many requests. Please try again later.",
   "error_socialAccountConflict": "This social account is already linked to another account.",
 
-  "weight_amPeriod": "AM",
-  "weight_pmPeriod": "PM",
-
   "faq_title": "FAQ",
 
   "hc_retry": "Retry",
@@ -157,9 +154,6 @@
   "report_shareFailed": "Failed to create share link.",
   "report_vetSummary": "Vet Visit Summary",
   "report_vetShareButton": "Share Summary Link",
-
-  "timePicker_title": "Select Time",
-  "timePicker_confirm": "Confirm",
 
   "bottomNav_angbaksa": "Dr. Parrot",
   "bottomNav_records": "Records",

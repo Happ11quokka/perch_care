@@ -89,7 +89,7 @@ Future<void> pumpFrames(WidgetTester tester, [int frames = 6]) async {
   }
 }
 
-/// AppSnackBar 자동 dismiss 타이머(3s)를 소진 — 테스트 종료 시 pending timer 방지.
+/// 안내 막대가 사라질 때까지 기다린다 — 테스트 종료 시 pending timer 방지.
 Future<void> drainSnackBars(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 4));
   await tester.pump(const Duration(seconds: 1));

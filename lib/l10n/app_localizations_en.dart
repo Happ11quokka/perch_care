@@ -386,12 +386,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This social account is already linked to another account.';
 
   @override
-  String get weight_amPeriod => 'AM';
-
-  @override
-  String get weight_pmPeriod => 'PM';
-
-  @override
   String get faq_title => 'FAQ';
 
   @override
@@ -405,12 +399,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get report_vetShareButton => 'Share Summary Link';
-
-  @override
-  String get timePicker_title => 'Select Time';
-
-  @override
-  String get timePicker_confirm => 'Confirm';
 
   @override
   String get bottomNav_angbaksa => 'Dr. Parrot';

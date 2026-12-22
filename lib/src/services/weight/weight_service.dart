@@ -48,40 +48,6 @@ class WeightService {
     return List.unmodifiable(allRecords);
   }
 
-  /// 특정 날짜의 모든 기록 리스트 반환 (다중 기록 지원)
-  List<WeightRecord> getRecordsByDate(DateTime date, {String? petId}) {
-    final normalizedDate = _normalizeDate(date);
-    final List<WeightRecord> result = [];
-
-    final Iterable<List<WeightRecord>> sources;
-    if (petId != null) {
-      final records = _recordsByPet[petId];
-      if (records == null) return result;
-      sources = [records];
-    } else {
-      sources = _recordsByPet.values;
-    }
-
-    for (final records in sources) {
-      result.addAll(
-        records.where(
-          (record) => _normalizeDate(record.date) == normalizedDate,
-        ),
-      );
-    }
-
-    result.sort(_compareRecords);
-    return result;
-  }
-
-  /// 해당 날짜의 일평균 체중 반환
-  double? getDailyAverageWeight(DateTime date, {String? petId}) {
-    final records = getRecordsByDate(date, petId: petId);
-    if (records.isEmpty) return null;
-    final sum = records.fold(0.0, (total, r) => total + r.weight);
-    return sum / records.length;
-  }
-
   static final _changes = LocalChanges<WeightRecord>(
     idOf: (record) => record.id,
     toJson: (record) => record.toJson(),
@@ -165,22 +131,6 @@ class WeightService {
     return getWeightRecords();
   }
 
-  /// 로컬 캐시에서 특정 날짜의 체중 기록 조회 (서버 미사용)
-  /// 다중 기록 중 첫 번째 반환 (하위 호환성)
-  Future<WeightRecord?> fetchLocalRecordByDate(
-    DateTime date, {
-    String? petId,
-  }) async {
-    await _ensureInitialized();
-    return getRecordByDate(date, petId: petId);
-  }
-
-  /// 캐시에서 특정 날짜의 기록 반환 (첫 번째, 하위 호환성)
-  WeightRecord? getRecordByDate(DateTime date, {String? petId}) {
-    final records = getRecordsByDate(date, petId: petId);
-    return records.isNotEmpty ? records.first : null;
-  }
-
   /// 큐에 쌓인 저장, 수정, 삭제를 서버에 보낸다. 다시 보내도 결과가 같다.
   Future<void> send(SyncItem item) {
     final list = '/pets/${item.petId}/weight-measurements/';
@@ -239,36 +189,6 @@ class WeightService {
     await _persistToStorageImmediate();
   }
 
-  /// 특정 날짜의 체중 기록 삭제
-  /// 서버 삭제 실패 시 로컬 캐시는 그대로 유지 (데이터 유실 방지)
-  /// 404(이미 삭제됨)는 idempotent 성공으로 처리해 로컬도 정리
-  Future<void> deleteWeightRecord(DateTime date, String petId) async {
-    await _ensureInitialized();
-    final normalizedDate = _normalizeDate(date);
-    final dateStr = _formatDate(normalizedDate);
-
-    try {
-      await _api.delete('/pets/$petId/weights/by-date/$dateStr');
-    } on ApiException catch (e) {
-      if (e.statusCode != 404) {
-        rethrow; // 404 외 에러 → 로컬 캐시 보존 + 예외 전파
-      }
-      if (kDebugMode) {
-        debugPrint('[WeightService] delete 404 → treating as already deleted');
-      }
-    }
-
-    // 서버 삭제 성공 or 404(이미 없음) → 로컬 캐시에서도 제거
-    final records = _recordsByPet[petId];
-    records?.removeWhere(
-      (record) => _normalizeDate(record.date) == normalizedDate,
-    );
-    if (records != null && records.isEmpty) {
-      _recordsByPet.remove(petId);
-    }
-    _schedulePersist();
-  }
-
   /// 지운 새의 기록을 기기에서 모두 지운다.
   Future<void> forgetPet(String petId) async {
     await _ensureInitialized();
@@ -285,62 +205,6 @@ class WeightService {
   void clearAllRecords() {
     _recordsByPet.clear();
     _schedulePersist();
-  }
-
-  /// 특정 기간의 체중 기록 조회
-  Future<List<WeightRecord>> getRecordsByDateRange(
-    String petId,
-    DateTime start,
-    DateTime end,
-  ) async {
-    final response = await _api.get(
-      '/pets/$petId/weights/range',
-      queryParams: {'start': _formatDate(start), 'end': _formatDate(end)},
-    );
-
-    return (response as List)
-        .map((json) => WeightRecord.fromJson(json))
-        .toList();
-  }
-
-  /// 월별 체중 평균 조회
-  Future<List<Map<String, dynamic>>> getMonthlyAverages(
-    String petId, {
-    int? year,
-  }) async {
-    final params = <String, String>{};
-    if (year != null) params['year'] = year.toString();
-
-    final response = await _api.get(
-      '/pets/$petId/weights/monthly-averages',
-      queryParams: params.isNotEmpty ? params : null,
-    );
-
-    return List<Map<String, dynamic>>.from(response as List);
-  }
-
-  /// 주간 체중 데이터 조회
-  Future<List<Map<String, dynamic>>> getWeeklyData(
-    String petId,
-    int year,
-    int month,
-    int week,
-  ) async {
-    final response = await _api.get(
-      '/pets/$petId/weights/weekly-data',
-      queryParams: {
-        'year': year.toString(),
-        'month': month.toString(),
-        'week': week.toString(),
-      },
-    );
-
-    return List<Map<String, dynamic>>.from(response as List);
-  }
-
-  /// 날짜 포맷 (YYYY-MM-DD)
-  String _formatDate(DateTime date) {
-    return date.toIso8601String().split('T').first;
   }
 
   /// 레코드 정렬 비교: 날짜 → 시간 순

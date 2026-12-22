@@ -375,12 +375,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get error_socialAccountConflict => '이미 다른 계정에 연동된 소셜 계정입니다.';
 
   @override
-  String get weight_amPeriod => '오전';
-
-  @override
-  String get weight_pmPeriod => '오후';
-
-  @override
   String get faq_title => '자주 묻는 질문';
 
   @override
@@ -394,12 +388,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get report_vetShareButton => '요약 링크 공유하기';
-
-  @override
-  String get timePicker_title => '시간을 선택해주세요';
-
-  @override
-  String get timePicker_confirm => '선택 완료';
 
   @override
   String get bottomNav_angbaksa => '앵박사';

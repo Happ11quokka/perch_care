@@ -158,9 +158,6 @@
   "error_tooManyRequests": "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
   "error_socialAccountConflict": "이미 다른 계정에 연동된 소셜 계정입니다.",
 
-  "weight_amPeriod": "오전",
-  "weight_pmPeriod": "오후",
-
   "faq_title": "자주 묻는 질문",
 
   "hc_retry": "다시 시도",
@@ -168,9 +165,6 @@
   "report_shareFailed": "공유 링크 생성에 실패했습니다.",
   "report_vetSummary": "병원 방문 요약",
   "report_vetShareButton": "요약 링크 공유하기",
-
-  "timePicker_title": "시간을 선택해주세요",
-  "timePicker_confirm": "선택 완료",
 
   "bottomNav_angbaksa": "앵박사",
   "bottomNav_records": "기록",

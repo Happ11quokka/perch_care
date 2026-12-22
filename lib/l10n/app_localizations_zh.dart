@@ -374,12 +374,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get error_socialAccountConflict => '该社交账号已绑定其他账号。';
 
   @override
-  String get weight_amPeriod => '上午';
-
-  @override
-  String get weight_pmPeriod => '下午';
-
-  @override
   String get faq_title => '常见问题';
 
   @override
@@ -393,12 +387,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get report_vetShareButton => '分享摘要链接';
-
-  @override
-  String get timePicker_title => '请选择时间';
-
-  @override
-  String get timePicker_confirm => '确认选择';
 
   @override
   String get bottomNav_angbaksa => '鹦鹉博士';

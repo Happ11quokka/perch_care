@@ -187,17 +187,6 @@ class SyncService with WidgetsBindingObserver {
   /// 지금 로그인한 사용자의 기록 중 아직 서버에 없는 것의 수.
   int get pendingCount => _queue.where(_isMine).length;
 
-  /// 특정 type+petId+date 조합에 대해 pending 항목이 있는지 확인
-  bool hasPending(String type, String petId, String date) {
-    return _queue.any(
-      (item) =>
-          item.type == type &&
-          item.petId == petId &&
-          item.date == date &&
-          _isMine(item),
-    );
-  }
-
   /// 특정 type+petId의 모든 pending 항목 반환. petId를 빼면 모든 새의 것이다.
   List<SyncItem> getPendingItems(String type, [String? petId]) {
     return _queue
@@ -215,35 +204,6 @@ class SyncService with WidgetsBindingObserver {
       getPendingItems(type, petId)
           .where((i) => i.entityId == entityId && !i.isEdit && !i.isDelete)
           .firstOrNull;
-
-  /// 직접 서버 저장이 성공한 항목은 큐에서 제거해 stale payload 재전송을 막는다.
-  Future<void> markMutationSynced({
-    required String type,
-    required String petId,
-    required String date,
-    String entityId = defaultEntityId,
-  }) async {
-    final before = _queue.length;
-    _queue.removeWhere(
-      (item) =>
-          item.type == type &&
-          item.petId == petId &&
-          item.date == date &&
-          item.entityId == entityId,
-    );
-    if (_queue.length == before) return;
-    await _persist();
-    if (kDebugMode) {
-      debugPrint(
-        '[SyncService] Cleared pending: $type $date (entity: $entityId)',
-      );
-    }
-  }
-
-  /// 서버 저장 성공 후 호출: 큐에 남은 항목이 있으면 백그라운드 드레인
-  Future<void> drainAfterSuccess() async {
-    if (_queue.isNotEmpty) await processQueue();
-  }
 
   /// 큐에 아이템 추가
   Future<void> enqueue(SyncItem item) async {

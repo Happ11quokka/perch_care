@@ -30,16 +30,6 @@ class BreedService {
     return breeds;
   }
 
-  /// 전체 품종 목록 조회 (캐시-우선). 실패하면 가진 것이라도 돌려준다.
-  Future<List<BreedStandard>> fetchBreedStandards({bool forceRefresh = false}) async {
-    try {
-      return await loadBreeds(forceRefresh: forceRefresh);
-    } catch (e) {
-      debugPrint('[BreedService] fetchBreedStandards() failed: $e');
-      return _cachedBreeds ?? [];
-    }
-  }
-
   /// ID로 품종 조회
   Future<BreedStandard?> fetchBreedById(String breedId) async {
     // 캐시에서 먼저 검색
@@ -58,10 +48,5 @@ class BreedService {
       debugPrint('[BreedService] fetchBreedById($breedId) failed: $e');
       return null;
     }
-  }
-
-  /// 캐시 무효화
-  void invalidateCache() {
-    _cachedBreeds = null;
   }
 }

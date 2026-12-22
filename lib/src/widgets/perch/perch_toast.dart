@@ -10,8 +10,6 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 
 /// 화면 아래에 잠깐 뜨는 안내 막대. 한 번에 하나만 보인다.
-///
-/// 개편 화면에서 쓴다. 기존 화면은 `AppSnackBar`를 그대로 쓴다.
 class PerchToast {
   PerchToast._();
 
