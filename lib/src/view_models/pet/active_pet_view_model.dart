@@ -8,13 +8,14 @@ import '../../models/pet.dart';
 import '../../providers/repository_providers.dart';
 import '../../repositories/pet_repository.dart';
 import '../base/async_view_model.dart';
+import '../base/user_scoped.dart';
 import 'pet_list_view_model.dart';
 
 /// 활성 펫(Active Pet) ViewModel — 앱 전역 SSOT.
 ///
 /// - View: 홈/프로필/기록 등 거의 모든 화면이 `ref.watch(activePetViewModelProvider)`로 구독
 /// - 건강 상태 등 파생 상태는 이 provider를 watch 하여 자동 재계산
-class ActivePetViewModel extends AsyncViewModel<Pet?> {
+class ActivePetViewModel extends AsyncViewModel<Pet?> with UserScoped<Pet?> {
   PetRepository get _repo => ref.read(petRepositoryProvider);
 
   /// switchPet 재진입 가드 — 연타 시 PUT/GET 체인이 중첩되어
@@ -99,12 +100,6 @@ class ActivePetViewModel extends AsyncViewModel<Pet?> {
     return null;
   }
 
-  /// 로그아웃 시 상태 초기화 — caller(`AuthViewModel.logout`)가
-  /// provider를 invalidate하므로 여기서는 상태만 초기화.
-  void clear() {
-    state = const AsyncData(null);
-  }
-
   /// 새 삭제. 서버가 지우지 못했으면 예외를 던지고 아무것도 바꾸지 않는다.
   ///
   /// 다른 새를 보고 있었으면 그 새 그대로다. 보던 새를 지웠으면 서버가 활성으로 바꾼
@@ -123,7 +118,7 @@ class ActivePetViewModel extends AsyncViewModel<Pet?> {
     final active = state.valueOrNull;
     if (active != null && active.id != petId) return;
     if (remaining.isEmpty) {
-      clear();
+      state = const AsyncData(null);
       return;
     }
     final next =

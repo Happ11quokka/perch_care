@@ -47,7 +47,7 @@ Future<MemoSheetResult?> showMemoSheet(
   bool canSkip = true,
 }) =>
     showPerchBottomSheet<MemoSheetResult>(
-      context,
+      context, keep: true,
       builder: (_) => _MemoSheet(
         title: title,
         mood: mood,

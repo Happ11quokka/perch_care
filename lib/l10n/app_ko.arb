@@ -149,6 +149,7 @@
   "error_notFound": "요청한 정보를 찾을 수 없어요.",
   "error_savePetFailed": "새 정보를 저장하지 못했어요. 다시 시도해 주세요.",
   "error_saveWeightFailed": "체중 기록을 저장하지 못했어요. 다시 시도해 주세요.",
+  "login_sessionExpired": "다시 로그인해 주세요.",
   "error_loginInvalidCredentials": "이메일 또는 비밀번호가 맞지 않아요. Apple이나 Google로 가입했다면 그 방법으로 로그인해 주세요.",
   "error_loginUserNotFound": "등록되지 않은 이메일이에요.",
   "error_signupEmailExists": "이미 가입된 이메일이에요. 로그인해 주세요.",

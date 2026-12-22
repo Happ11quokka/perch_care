@@ -150,13 +150,16 @@ class ApiClient {
       return http.Response.fromStream(streamedResponse);
     }
 
+    final user = _tokenService.userId;
     var response = await sendRequest();
+    _dropIfUserChanged(user);
 
     // 401이면 토큰 갱신 후 재시도
     if (response.statusCode == 401 && _tokenService.refreshToken != null) {
       final refreshed = await _refreshToken();
       if (refreshed) {
         response = await sendRequest();
+        _dropIfUserChanged(user);
       }
     }
 
@@ -176,17 +179,28 @@ class ApiClient {
   /// 토큰 갱신이 포함된 요청 래퍼
   Future<http.Response> _makeRequest(Future<http.Response> Function() request, {Duration? timeout}) async {
     final effectiveTimeout = timeout ?? _requestTimeout;
+    final user = _tokenService.userId;
     var response = await request().timeout(effectiveTimeout);
+    _dropIfUserChanged(user);
 
     // 401이면 토큰 갱신 시도
     if (response.statusCode == 401 && _tokenService.refreshToken != null) {
       final refreshed = await _refreshToken();
       if (refreshed) {
         response = await request().timeout(effectiveTimeout);
+        _dropIfUserChanged(user);
       }
     }
 
     return response;
+  }
+
+  /// 기다리는 동안 [user]가 로그아웃했거나 다른 사람이 로그인했으면 앞 사람의 답을 버린다.
+  /// 다음 사람의 화면이나 저장소에 들어가지 않는다.
+  void _dropIfUserChanged(String? user) {
+    if (user != null && _tokenService.userId != user) {
+      throw ApiException(statusCode: 401, message: 'Signed-in user changed');
+    }
   }
 
   /// 외부에서 토큰 갱신이 필요할 때 (예: SSE 스트리밍)
@@ -266,7 +280,7 @@ class ApiClient {
         debugPrint('[ApiClient] Refresh token rejected: ${response.statusCode}');
       }
       try {
-        await _tokenService.clearTokens();
+        await _tokenService.expire();
       } catch (_) {/* ignore cleanup errors */}
       return false;
     }

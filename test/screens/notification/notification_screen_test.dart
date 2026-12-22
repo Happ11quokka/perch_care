@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:perch_care/src/models/friend.dart';
 import 'package:perch_care/src/models/notification.dart';
@@ -84,6 +85,7 @@ void main() {
     repo = _FakeRepository();
     friends = FakeFriends();
     FlutterSecureStorage.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({});
     await TokenService.instance.init();
     await TokenService.instance
         .saveTokens(accessToken: _token(), refreshToken: 'r');
@@ -244,6 +246,18 @@ void main() {
     NotificationNavigation.open(router, {'type': 'weekly_insight'});
     await tester.pumpAndSettle();
     expect(location(), RoutePaths.emailLogin);
+  });
+
+  testWidgets('로그인이 풀린 동안 누른 앞 사람의 알림은 다음 사람에게 열리지 않는다', (tester) async {
+    await open(tester);
+    await TokenService.instance.expire();
+    NotificationNavigation.open(router, {'type': 'weekly_insight'});
+    await TokenService.instance.saveTokens(
+      accessToken:
+          'x.${base64Url.encode(utf8.encode(jsonEncode({'sub': 'u2'})))}.x',
+      refreshToken: 'r',
+    );
+    expect(NotificationNavigation.takePendingLocation(), isNull);
   });
 
   testWidgets('앱이 꺼져 있을 때 누른 푸시는 스플래시가 끝난 뒤 연다', (tester) async {

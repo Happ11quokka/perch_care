@@ -7,6 +7,7 @@ import '../../models/streak.dart';
 import '../../providers/repository_providers.dart';
 import '../../providers/today_provider.dart';
 import '../../repositories/streak_repository.dart';
+import '../base/user_scoped.dart';
 
 /// 화면에 보여 줄 연속 기록.
 class StreakState {
@@ -49,7 +50,8 @@ class StreakState {
 /// 연속 기록. 기기가 아는 값을 바로 보여 주고 서버가 센 값으로 맞춘다.
 ///
 /// 이 기기에서 한 번도 받은 적이 없으면 null이다. 몇 일째인지 모르니 숫자를 지어내지 않는다.
-class StreakViewModel extends AsyncNotifier<StreakState?> {
+class StreakViewModel extends AsyncNotifier<StreakState?>
+    with UserScoped<StreakState?> {
   StreakRepository get _repo => ref.read(streakRepositoryProvider);
   int _requestId = 0;
 

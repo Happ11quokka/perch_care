@@ -22,6 +22,7 @@ import '../repositories/pet_repository.dart';
 import '../repositories/record_export_repository.dart';
 import '../repositories/registered_food_repository.dart';
 import '../repositories/report_share_repository.dart';
+import '../repositories/session_repository.dart';
 import '../repositories/shelter_repository.dart';
 import '../repositories/streak_repository.dart';
 import '../repositories/weight_repository.dart';
@@ -41,6 +42,10 @@ final breedRepositoryProvider = Provider<BreedRepository>(
 
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepositoryImpl(),
+);
+
+final sessionRepositoryProvider = Provider<SessionRepository>(
+  (ref) => SessionRepositoryImpl(),
 );
 
 final weightRepositoryProvider = Provider<WeightRepository>(

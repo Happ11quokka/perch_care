@@ -349,6 +349,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get error_saveWeightFailed => '保存体重记录失败，请重试。';
 
   @override
+  String get login_sessionExpired => '请重新登录。';
+
+  @override
   String get error_loginInvalidCredentials =>
       '邮箱或密码不正确。如果您是通过 Apple 或 Google 注册的，请使用该方式登录。';
 

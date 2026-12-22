@@ -356,6 +356,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Failed to save weight record. Please try again.';
 
   @override
+  String get login_sessionExpired => 'Please sign in again.';
+
+  @override
   String get error_loginInvalidCredentials =>
       'Incorrect email or password. If you signed up with Apple or Google, sign in that way.';
 

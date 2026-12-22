@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/notification.dart';
 import '../../providers/repository_providers.dart';
 import '../../repositories/notification_repository.dart';
+import '../base/user_scoped.dart';
 
 /// 알림함과 종 아이콘의 안 읽음 점이 함께 쓰는 ViewModel.
 ///
@@ -18,7 +19,8 @@ import '../../repositories/notification_repository.dart';
 /// yield하지 않는다(빈 리스트를 흘리지 않음). 방어적으로 스트림 에러가 오더라도
 /// `AsyncError.copyWithPrevious`로 마지막 목록을 유지한다 — 화면은
 /// `valueOrNull`로 목록을 그리므로 일시적 네트워크 에러에 목록이 비워지지 않는다.
-class NotificationViewModel extends AsyncNotifier<List<AppNotification>> {
+class NotificationViewModel extends AsyncNotifier<List<AppNotification>>
+    with UserScoped<List<AppNotification>> {
   NotificationRepository get _repo => ref.read(notificationRepositoryProvider);
 
   /// 여기서 읽거나 지운 알림. 그 전에 출발한 조회가 늦게 도착해도 되돌아가지 않는다.
@@ -31,10 +33,10 @@ class NotificationViewModel extends AsyncNotifier<List<AppNotification>> {
     _read.clear();
     _deleted.clear();
 
-    final user = repo.currentUserId..addListener(ref.invalidateSelf);
+    final user = repo.currentUserId..addListener(forget);
     final opened = repo.openedFromPush..addListener(refresh);
     ref.onDispose(() {
-      user.removeListener(ref.invalidateSelf);
+      user.removeListener(forget);
       opened.removeListener(refresh);
     });
     if (user.value == null) return const [];

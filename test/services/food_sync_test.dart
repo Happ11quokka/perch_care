@@ -236,6 +236,33 @@ void main() {
         [meal.id]);
   });
 
+  test('로그인이 풀린 동안 등록한 것도 그 사람의 계정으로만 간다', () async {
+    await TokenService.instance.expire();
+    final food = await foods.register(_pellet);
+    await meals.save(_meal(food, 6));
+    expect(sync.pendingCount, greaterThan(0));
+
+    await _login('user-b');
+    await sync.processQueue();
+    expect(sync.pendingCount, 0);
+    expect(await foods.fetchLocal(), isEmpty);
+    expect(server.foods, isEmpty);
+
+    await _logout();
+    await _login('user-a');
+    await sync.processQueue();
+    expect(server.foods[food.id]!['user'], 'user-a');
+    expect(server.meals, hasLength(1));
+  });
+
+  test('누구의 것인지 모르는 사료는 보내지 않는다', () async {
+    await _logout();
+    await foods.register(_pellet);
+    await _login('user-b');
+    await sync.processQueue();
+    expect(server.foods, isEmpty);
+  });
+
   test('다른 계정에서는 보이지도 보내지지도 않는다', () async {
     server.online = false;
     final food = await foods.register(_pellet);

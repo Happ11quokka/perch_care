@@ -9,6 +9,7 @@ import '../../providers/service_providers.dart';
 import '../../repositories/auth_repository.dart';
 import '../../services/api/api_client.dart';
 import '../../services/storage/local_image_storage_service.dart';
+import '../base/user_scoped.dart';
 
 /// 연결하려는 소셜 계정이 이미 다른 사용자에게 연결되어 있다.
 class LinkedToAnotherUser implements Exception {}
@@ -19,7 +20,8 @@ class LastLoginMethod implements Exception {}
 /// 로그인한 사용자의 이름과 로그인 방법. 로그인하지 않았으면 null이다.
 ///
 /// 휴대폰에 남은 값을 바로 보여 주고 서버의 값으로 맞춘다. 둘 다 없으면 오류다.
-class AccountViewModel extends AsyncNotifier<Account?> {
+class AccountViewModel extends AsyncNotifier<Account?>
+    with UserScoped<Account?> {
   AuthRepository get _repo => ref.read(authRepositoryProvider);
   int _requestId = 0;
 

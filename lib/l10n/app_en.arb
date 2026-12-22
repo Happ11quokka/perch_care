@@ -138,6 +138,7 @@
   "error_notFound": "The requested information could not be found.",
   "error_savePetFailed": "Failed to save your bird's info. Please try again.",
   "error_saveWeightFailed": "Failed to save weight record. Please try again.",
+  "login_sessionExpired": "Please sign in again.",
   "error_loginInvalidCredentials": "Incorrect email or password. If you signed up with Apple or Google, sign in that way.",
   "error_loginUserNotFound": "No account found with this email.",
   "error_signupEmailExists": "This email is already registered. Please log in.",

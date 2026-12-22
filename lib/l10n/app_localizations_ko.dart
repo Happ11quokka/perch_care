@@ -350,6 +350,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get error_saveWeightFailed => '체중 기록을 저장하지 못했어요. 다시 시도해 주세요.';
 
   @override
+  String get login_sessionExpired => '다시 로그인해 주세요.';
+
+  @override
   String get error_loginInvalidCredentials =>
       '이메일 또는 비밀번호가 맞지 않아요. Apple이나 Google로 가입했다면 그 방법으로 로그인해 주세요.';
 

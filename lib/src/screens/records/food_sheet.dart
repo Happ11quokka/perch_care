@@ -51,7 +51,7 @@ Future<FoodSheetResult?> showFoodSheet(
   bool canSkip = true,
 }) {
   return showPerchBottomSheet<FoodSheetResult>(
-    context,
+    context, keep: true,
     builder: (_) => _FoodSheet(
       title: title,
       history: history,

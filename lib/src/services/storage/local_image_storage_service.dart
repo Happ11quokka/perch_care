@@ -87,7 +87,7 @@ class LocalImageStorageService {
         'owner_id': ownerId,
         'image_bytes': imageBytes,
         'created_at': DateTime.now().toIso8601String(),
-        'user_id': TokenService.instance.userId,
+        'user_id': TokenService.instance.ownerId,
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );

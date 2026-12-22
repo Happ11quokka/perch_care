@@ -30,6 +30,9 @@ const publicPaths = {
   RoutePaths.termsDetailPublic,
 };
 
+/// 로그인하지 않았어도 열 수 있는 위치인지.
+bool isPublicPath(String path) => publicPaths.contains(path);
+
 /// 이메일을 `extra`로 받는 화면. 앱이 다시 시작돼 값이 없으면 이메일부터 받는다.
 Widget _withEmail(GoRouterState state, Widget Function(String email) build) {
   final email = state.extra;

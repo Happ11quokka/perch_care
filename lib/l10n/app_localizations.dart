@@ -760,6 +760,12 @@ abstract class AppLocalizations {
   /// **'체중 기록을 저장하지 못했어요. 다시 시도해 주세요.'**
   String get error_saveWeightFailed;
 
+  /// No description provided for @login_sessionExpired.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 로그인해 주세요.'**
+  String get login_sessionExpired;
+
   /// No description provided for @error_loginInvalidCredentials.
   ///
   /// In ko, this message translates to:

@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/health_state.dart';
 import '../../providers/repository_providers.dart';
+import '../base/user_scoped.dart';
 import '../pet/active_pet_view_model.dart';
 
 /// 보고 있는 새의 건강 상태. 새가 없거나 아직 받지 못했으면 null이다.
 ///
 /// 못 받아도 오류를 내지 않는다. 화면은 체중만 보여 주면 된다.
-class HealthStateViewModel extends AsyncNotifier<HealthState?> {
+class HealthStateViewModel extends AsyncNotifier<HealthState?>
+    with UserScoped<HealthState?> {
   int _requestId = 0;
 
   @override

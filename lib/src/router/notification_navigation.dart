@@ -52,6 +52,7 @@ class NotificationNavigation {
   NotificationNavigation._();
 
   static String? _pendingLocation;
+  static String? _pendingFor;
 
   /// 스플래시가 끝나기 전이거나 로그인 전이면 위치만 기억한다. 스플래시나 로그인이
   /// 끝날 때 [takePendingLocation]으로 가져가 연다.
@@ -66,16 +67,21 @@ class NotificationNavigation {
       return;
     }
     _pendingLocation = location;
+    _pendingFor = TokenService.instance.ownerId;
     // 쓰던 중에 로그인이 풀렸으면 라우터가 로그인 화면으로 보낸다. 이미 로그인·가입
     // 화면이면 입력하던 것을 잃지 않게 그대로 둔다.
-    if (!starting && !publicPaths.contains(current.uri.path)) {
+    if (!starting && !isPublicPath(current.uri.path)) {
       router.go(location);
     }
   }
 
+  /// 앞 사람의 알림이면 열지 않는다.
   static String? takePendingLocation() {
     final location = _pendingLocation;
+    final theirs =
+        _pendingFor != null && _pendingFor != TokenService.instance.userId;
     _pendingLocation = null;
-    return location;
+    _pendingFor = null;
+    return theirs ? null : location;
   }
 }

@@ -71,8 +71,10 @@ class SyncService with WidgetsBindingObserver {
 
   /// 지금 로그인한 사용자의 항목인지. 표시가 없는 것은 이 기능이 생기기 전에 쌓인
   /// 항목이라, 이 사용자의 새가 아니라고 확인되기 전까지는 이 사용자의 것으로 본다.
+  ///
+  /// 로그인이 풀렸으면 마지막으로 로그인했던 사용자다. 다시 로그인할 때까지 보내지는 않는다.
   bool _isMine(SyncItem item) {
-    final user = TokenService.instance.userId;
+    final user = TokenService.instance.ownerId;
     return item.userId == null
         ? !item.notOwnedBy.contains(user)
         : item.userId == user;
@@ -217,7 +219,7 @@ class SyncService with WidgetsBindingObserver {
 
   /// 큐에 아이템 추가
   Future<void> enqueue(SyncItem item) async {
-    item.userId ??= TokenService.instance.userId;
+    item.userId ??= TokenService.instance.ownerId;
     // 같은 type+petId+date+entityId 조합이 있으면 그 자리에서 최신 것으로 교체
     // 체중은 같은 날 여러 건이 있으므로 entityId(측정 ID)로 구분
     final at = _queue.indexWhere(item._isSameRecordAs);
@@ -499,6 +501,8 @@ class SyncService with WidgetsBindingObserver {
 
   Future<_Sent> _send(SyncItem item, String user) async {
     if (item.type == registeredFoodType) {
+      // 새에 딸리지 않아 누구 것인지 확인할 길이 없다.
+      if (item.userId == null) return _Sent.later;
       final foods = RegisteredFoodService.instance;
       if (item.isDelete) {
         await foods.delete(item.entityId);

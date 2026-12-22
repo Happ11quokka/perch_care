@@ -28,7 +28,7 @@ Future<WeightInput?> showWeightSheet(
   bool editing = false,
 }) {
   return showPerchBottomSheet<WeightInput>(
-    context,
+    context, keep: true,
     builder: (_) => _WeightSheet(
       title: title,
       start: start,
