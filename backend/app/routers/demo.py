@@ -16,12 +16,12 @@ from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Reque
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from slowapi import Limiter
-from slowapi.util import get_remote_address
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
 from app.database import async_session_factory, get_db
+from app.limiter import client_ip
 from app.models.demo_usage_log import DemoUsageLog
 from app.services import ai_service
 from app.services.demo_bhi_service import calculate_demo_bhi
@@ -43,15 +43,12 @@ async def verify_demo_key(
 
 def _demo_rate_limit_key(request: Request) -> str:
     """X-Demo-Client-IP 헤더(프록시가 전달) 우선, 없으면 원격 주소 (Vercel 단일 IP 문제 회피)."""
-    client_ip = request.headers.get("X-Demo-Client-IP")
-    if client_ip:
-        return f"demo:{client_ip}"
-    return f"demo:{get_remote_address(request)}"
+    return f"demo:{_get_client_ip(request)}"
 
 
 def _get_client_ip(request: Request) -> str:
     """쿼터 집계용 클라이언트 IP. 프록시 헤더 우선."""
-    return request.headers.get("X-Demo-Client-IP") or get_remote_address(request)
+    return request.headers.get("X-Demo-Client-IP") or client_ip(request)
 
 
 limiter = Limiter(key_func=_demo_rate_limit_key)
