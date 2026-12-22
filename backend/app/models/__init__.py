@@ -2,6 +2,7 @@ from app.models.base import Base
 from app.models.user import User
 from app.models.pet import Pet
 from app.models.weight_record import WeightRecord
+from app.models.weight_measurement import WeightMeasurement
 from app.models.daily_record import DailyRecord
 from app.models.food_record import FoodRecord
 from app.models.water_record import WaterRecord
@@ -23,4 +24,4 @@ from app.models.feature_switch import FeatureSwitch, FeatureTester
 # KnowledgeChunk uses separate VectorBase — NOT registered in main Base.metadata
 # Import it directly where needed: from app.models.knowledge_chunk import KnowledgeChunk
 
-__all__ = ["Base", "User", "Pet", "WeightRecord", "DailyRecord", "FoodRecord", "WaterRecord", "AiHealthCheck", "Schedule", "Notification", "SocialAccount", "AiEncyclopediaLog", "DeviceToken", "AiVisionLog", "AiChatSession", "AiChatMessage", "PetInsight", "BreedStandard", "PasswordResetCode", "DemoUsageLog", "FeatureSwitch", "FeatureTester"]
+__all__ = ["Base", "User", "Pet", "WeightRecord", "WeightMeasurement", "DailyRecord", "FoodRecord", "WaterRecord", "AiHealthCheck", "Schedule", "Notification", "SocialAccount", "AiEncyclopediaLog", "DeviceToken", "AiVisionLog", "AiChatSession", "AiChatMessage", "PetInsight", "BreedStandard", "PasswordResetCode", "DemoUsageLog", "FeatureSwitch", "FeatureTester"]
