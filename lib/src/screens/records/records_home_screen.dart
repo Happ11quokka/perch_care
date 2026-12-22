@@ -68,8 +68,8 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   }
 
   Future<void> _reload() async {
-    if (mounted) setState(() {});
     unawaited(ref.read(streakViewModelProvider.notifier).refresh());
+    if (mounted) setState(() {});
     await ref.read(recordsHomeViewModelProvider.notifier).refresh();
   }
 
