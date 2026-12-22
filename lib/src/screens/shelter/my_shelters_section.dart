@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../models/app_feature.dart';
-import '../../providers/pet_providers.dart';
 import '../../router/routes/shelter_routes.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
@@ -29,10 +28,6 @@ class MySheltersSection extends ConsumerWidget {
     // 못 읽었으면 "연결하기"를 보이지 않는다. 이미 있는 기기를 없다고 하지 않으려는 것이다.
     final shelters = ref.watch(sheltersViewModelProvider).valueOrNull;
     if (shelters == null) return const SizedBox.shrink();
-    final names = {
-      for (final pet in ref.watch(petListViewModelProvider).valueOrNull ?? [])
-        pet.id: pet.name,
-    };
 
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xxl),
@@ -59,7 +54,15 @@ class MySheltersSection extends ConsumerWidget {
               title: l10n.shelter_nameWithCode(shelter.code),
               subtitle: shelter.petIds.isEmpty
                   ? l10n.shelter_setupUnfinished
-                  : [for (final id in shelter.petIds) ?names[id]].join(' · '),
+                  : [
+                      if (!shelter.connected)
+                        l10n.shelter_disconnected
+                      else ...[
+                        l10n.shelter_connected,
+                        if (shelter.batteryPercent case final percent?)
+                          l10n.shelter_battery(percent),
+                      ],
+                    ].join(' · '),
               onTap: () => shelter.petIds.isEmpty
                   ? context.pushNamed(ShelterRouteNames.connect)
                   : context.pushNamed(

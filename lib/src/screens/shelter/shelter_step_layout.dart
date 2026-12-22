@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../theme/colors.dart';
+import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../widgets/perch/perch.dart';
@@ -186,18 +187,133 @@ class ShelterStepNote extends StatelessWidget {
 
 /// 구분선으로 나눈 카드 줄.
 class ShelterRows extends StatelessWidget {
-  const ShelterRows({super.key, required this.children});
+  const ShelterRows({super.key, required this.children, this.sunken = false});
 
   final List<Widget> children;
 
+  /// 흰 시트 위에서는 들어간 면으로 구분한다.
+  final bool sunken;
+
   @override
-  Widget build(BuildContext context) => PerchCard(
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(
+      horizontal: AppSpacing.lg,
+      vertical: AppSpacing.sm,
+    ),
+    decoration: BoxDecoration(
+      color: sunken ? AppColors.surfaceSunken : AppColors.surfaceCard,
+      borderRadius: AppRadius.radiusLg,
+    ),
     child: Column(
       children: [
         for (final (i, child) in children.indexed) ...[
           if (i > 0) const Divider(height: 1, color: AppColors.surfaceDivider),
           child,
         ],
+      ],
+    ),
+  );
+}
+
+/// 누르는 줄: 제목, 설명, 오른쪽 값. [checked]가 있으면 화살표 대신 체크 표시다.
+class ShelterRow extends StatelessWidget {
+  const ShelterRow({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.value,
+    this.checked,
+    this.muted = false,
+    this.danger = false,
+    required this.onTap,
+  });
+
+  final String title;
+  final String? subtitle;
+  final String? value;
+  final bool? checked;
+  final bool muted;
+  final bool danger;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      button: checked == null,
+      checked: checked,
+      enabled: onTap != null,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Row(
+            spacing: AppSpacing.sm,
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: PerchText.body.copyWith(
+                        color: danger
+                            ? AppColors.statusDangerText
+                            : muted
+                            ? AppColors.textSecondary
+                            : AppColors.textPrimary,
+                      ),
+                    ),
+                    if (subtitle case final subtitle?)
+                      ShelterStepNote(subtitle),
+                  ],
+                ),
+              ),
+              if (value case final value?)
+                Expanded(child: ShelterStepNote(value, align: TextAlign.end)),
+              if (checked case final checked?)
+                PerchCheckCircle(selected: checked)
+              else if (!danger)
+                const PerchIcon(PerchIconData.chevronRight),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// 쉼터 관리 화면의 머리: 뒤로 가기와 제목.
+class ShelterHeader extends StatelessWidget {
+  const ShelterHeader({super.key, required this.title, required this.onBack});
+
+  final String title;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    child: Row(
+      children: [
+        SizedBox.square(
+          dimension: 44,
+          child: IconButton(
+            tooltip: AppLocalizations.of(context).a11y_goBack,
+            onPressed: onBack,
+            icon: const PerchIcon(PerchIconData.back, size: 20),
+          ),
+        ),
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              style: PerchText.titleS.copyWith(color: AppColors.textPrimary),
+            ),
+          ),
+        ),
+        const SizedBox(width: 44),
       ],
     ),
   );

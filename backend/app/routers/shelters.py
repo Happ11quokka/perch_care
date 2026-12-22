@@ -9,10 +9,11 @@ from app.database import get_db
 from app.dependencies import get_current_user_id, security, verify_admin_api_key
 from app.limiter import limiter
 from app.schemas.shelter import (
-    ClaimChallengeResponse, DeviceReport, DeviceReportResponse, ShelterBirdsUpdate, ShelterBlockUpdate,
-    ShelterClaim, ShelterClaimResponse, ShelterResponse, VirtualDeviceResponse,
+    ClaimChallengeResponse, DeviceReport, DeviceReportResponse, ReadingBirdResponse, ReadingBirdUpdate,
+    ReadingResponse, ReadingRestore, ShelterAlertsUpdate, ShelterBirdsUpdate, ShelterBlockUpdate, ShelterClaim,
+    ShelterClaimResponse, ShelterQuestion, ShelterResponse, VirtualDeviceResponse,
 )
-from app.services import shelter_service as service
+from app.services import shelter_reading_service, shelter_service as service
 from app.services.feature_switch_service import Feature, require_feature
 
 router = APIRouter(prefix="/shelters", tags=["shelters"], dependencies=[Depends(require_feature(Feature.SHELTER))])
@@ -49,6 +50,47 @@ async def claim_shelter(
 async def create_virtual_device(user_id: UUID = Depends(get_current_user_id), db: AsyncSession = Depends(get_db)):
     shelter = await service.create_virtual_device(db, user_id)
     return {"serial": shelter.serial, "key": shelter.device_key.hex()}
+
+
+@router.get("/questions", response_model=list[ShelterQuestion])
+async def list_questions(user_id: UUID = Depends(get_current_user_id), db: AsyncSession = Depends(get_db)):
+    """어느 새인지 물어볼 측정. 가장 최근에 잰 묶음이 먼저다."""
+    return await shelter_reading_service.list_questions(db, user_id)
+
+
+@router.get("/readings", response_model=list[ReadingResponse])
+async def list_readings(user_id: UUID = Depends(get_current_user_id), db: AsyncSession = Depends(get_db)):
+    """최근 30일의 측정. 뺀 측정은 언제 쟀든 함께 온다."""
+    return await shelter_reading_service.list_readings(db, user_id)
+
+
+@router.put("/readings/restore", status_code=status.HTTP_204_NO_CONTENT)
+async def restore_readings(
+    request: ReadingRestore, user_id: UUID = Depends(get_current_user_id), db: AsyncSession = Depends(get_db),
+):
+    await shelter_reading_service.restore(db, user_id, request.reading_ids)
+
+
+@router.put("/readings/bird", response_model=ReadingBirdResponse)
+async def set_reading_bird(
+    request: ReadingBirdUpdate, user_id: UUID = Depends(get_current_user_id), db: AsyncSession = Depends(get_db),
+):
+    applied, skipped = await shelter_reading_service.set_bird(
+        db, user_id, request.reading_ids, request.from_pet_id, request.to_pet_id)
+    return {"applied": applied, "skipped": skipped}
+
+
+@router.put("/{shelter_id}/alerts", response_model=ShelterResponse)
+async def set_shelter_alerts(
+    shelter_id: UUID,
+    request: ShelterAlertsUpdate,
+    user_id: UUID = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    shelter = await service.get_owned(db, user_id, shelter_id)
+    shelter.alerts_enabled = request.enabled
+    [described] = await service.describe(db, [shelter])
+    return described
 
 
 @router.put("/{shelter_id}/birds", response_model=ShelterResponse)

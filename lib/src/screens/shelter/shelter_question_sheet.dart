@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../models/pet.dart';
+import '../../models/shelter_reading.dart';
+import '../../theme/colors.dart';
+import '../../theme/spacing.dart';
+import '../../theme/typography.dart';
+import '../../widgets/perch/perch.dart';
+import 'shelter_reading_flow.dart';
+import 'shelter_step_layout.dart';
+
+/// [petId]가 null이면 어느 새도 아니다.
+typedef ShelterAnswer = ({List<String> readingIds, String? petId});
+
+/// 쉼터에 오른 새가 누구였는지 고른다 (Figma H22).
+///
+/// 비슷한 무게가 여러 번이면 한 번에 답하고, 섞였으면 골라서 나누어 답한다.
+class ShelterQuestionSheet extends StatefulWidget {
+  const ShelterQuestionSheet({
+    super.key,
+    required this.question,
+    required this.pets,
+  });
+
+  final ShelterQuestion question;
+  final List<Pet> pets;
+
+  @override
+  State<ShelterQuestionSheet> createState() => _ShelterQuestionSheetState();
+}
+
+class _ShelterQuestionSheetState extends State<ShelterQuestionSheet> {
+  late final Set<String> _selected = {
+    for (final reading in widget.question.readings) reading.id,
+  };
+
+  void _toggle(String id) => setState(() {
+    if (!_selected.remove(id)) _selected.add(id);
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final question = widget.question;
+    VoidCallback? answer(String? petId) => _selected.isEmpty
+        ? null
+        : () => Navigator.of(
+            context,
+          ).pop((readingIds: _selected.toList(), petId: petId));
+
+    return PerchBottomSheet(
+      title: l10n.shelter_askTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            shelterQuestionText(context, question),
+            style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
+          ),
+          if (question.readings.length > 1) ...[
+            const SizedBox(height: AppSpacing.sm),
+            ShelterStepNote(l10n.shelter_askPick),
+            for (final reading in question.readings)
+              ShelterRow(
+                title: shelterGrams(reading.weight),
+                subtitle: shelterTime(context, reading.hour, reading.minute),
+                checked: _selected.contains(reading.id),
+                onTap: () => _toggle(reading.id),
+              ),
+          ],
+          const SizedBox(height: AppSpacing.md),
+          for (final bird in question.birds)
+            if (widget.pets.where((pet) => pet.id == bird.petId).firstOrNull
+                case final pet?) ...[
+              ShelterRow(
+                title: pet.name,
+                subtitle: [
+                  ?pet.breed,
+                  switch (bird.recentWeight) {
+                    final weight? => l10n.shelter_usualWeight(
+                      weight.toStringAsFixed(1),
+                    ),
+                    null => l10n.shelter_noRecentWeight,
+                  },
+                ].join(' · '),
+                onTap: answer(pet.id),
+              ),
+              const Divider(height: 1, color: AppColors.surfaceDivider),
+            ],
+          ShelterRow(
+            title: l10n.shelter_askNone,
+            subtitle: l10n.shelter_askNoneBody,
+            muted: true,
+            onTap: answer(null),
+          ),
+        ],
+      ),
+    );
+  }
+}
