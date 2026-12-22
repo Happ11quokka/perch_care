@@ -2280,4 +2280,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get a11y_removeSelectedImage => '移除所选图片';
+
+  @override
+  String get a11y_addBird => '添加鹦鹉';
+
+  @override
+  String get a11y_recordedToday => '今天已记录';
 }

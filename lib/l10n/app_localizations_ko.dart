@@ -2326,4 +2326,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get a11y_removeSelectedImage => '선택한 이미지 제거';
+
+  @override
+  String get a11y_addBird => '새 추가';
+
+  @override
+  String get a11y_recordedToday => '오늘 기록함';
 }

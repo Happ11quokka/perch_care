@@ -145,4 +145,50 @@ class AppColors {
 
   // Gray Extended
   static const Color gray100Alt = Color(0xFFF6F6F6);
+
+  // ── 개편 디자인 토큰 (Figma "00 토큰") ────────────────────────────────
+  // 이름은 Figma 변수를 따른다 (color/surface/page → surfacePage).
+  // 이미 같은 뜻의 토큰이 있는 것은 그대로 쓴다:
+  //   color/brand/primary → brandPrimary, color/brand/on-primary → onBrandPrimary,
+  //   color/brand/text → brandTextOnLight, color/text/secondary → textSecondary
+
+  /// 카드와 시트. 테두리·그림자 없이 [surfacePage] 바탕과 명도로 구분한다.
+  static const Color surfaceCard = surface; // #FFFFFF
+
+  /// 화면 바탕.
+  static const Color surfacePage = Color(0xFFF8F7F5);
+
+  /// 들어간 면 — 비선택 칩, 보조 버튼, 시트 위 입력란.
+  static const Color surfaceSunken = Color(0xFFF2F1EE);
+  static const Color surfaceDivider = Color(0xFFECEAE6);
+  static const Color lineDefault = Color(0xFFE6E4E0);
+
+  static const Color textPrimary = nearBlack; // #1A1A1A
+
+  /// "안정" 상태 점과 장식용. 흰 배경 대비 2.68:1이라 읽어야 하는 글에는
+  /// [textSecondary]를 쓴다.
+  static const Color textTertiary = gray500; // #9E9E9E
+  static const Color textDisabled = lightGray; // #BDBDBD
+
+  /// 상태색은 점·글자·테두리에만 쓰고 면을 칠하지 않는다.
+  static const Color statusCaution = Color(0xFF8F6D0B);
+  static const Color statusDanger = danger; // #E53935
+
+  /// 위험을 뜻하는 **글자**(지우기, 오류 문구).
+  static const Color statusDangerText = dangerDeep; // #C62828
+
+  /// 시트·확인 창 뒤 어둠막 — textPrimary 28%.
+  static const Color scrim = Color(0x471A1A1A);
+
+  /// 주 버튼과 선택된 날짜.
+  static const LinearGradient brandGradient = LinearGradient(
+    colors: [brandPrimary, brandDark],
+  );
+
+  /// [brandGradient]의 세로 방향 (지도 핀).
+  static const LinearGradient brandGradientVertical = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [brandPrimary, brandDark],
+  );
 }

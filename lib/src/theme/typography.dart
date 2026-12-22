@@ -120,3 +120,128 @@ class AppTypography {
     letterSpacing: 1.5,
   );
 }
+
+/// 개편 디자인의 글자 스타일 (Figma `PERCH/…`).
+///
+/// 같은 이름의 [AppTypography] 스타일과 줄 높이·자간이 달라 따로 둔다.
+/// Figma는 Noto Sans KR로 그려졌지만 토큰 표가 정한 원래 서체는 Pretendard이고,
+/// Noto의 Medium은 Pretendard SemiBold(w600)에 해당한다.
+/// 색은 넣지 않는다 — 기본 글자색(`#1A1A1A`)이거나 쓰는 곳에서 정한다.
+class PerchText {
+  PerchText._();
+
+  /// 체중처럼 크게 보여 주는 숫자.
+  static const TextStyle displayNum = TextStyle(
+    fontFamily: AppTypography.fontFamily,
+    fontSize: 40,
+    fontWeight: FontWeight.w700,
+    height: 1.4,
+    letterSpacing: -0.4,
+  );
+
+  static const TextStyle titleL = TextStyle(
+    fontFamily: AppTypography.fontFamily,
+    fontSize: 24,
+    fontWeight: FontWeight.w700,
+    height: 1.4,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle titleM = TextStyle(
+    fontFamily: AppTypography.fontFamily,
+    fontSize: 20,
+    fontWeight: FontWeight.w700,
+    height: 1.4,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle titleS = TextStyle(
+    fontFamily: AppTypography.fontFamily,
+    fontSize: 18,
+    fontWeight: FontWeight.w600,
+    height: 1.4,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle body = TextStyle(
+    fontFamily: AppTypography.fontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w400,
+    height: 1.5,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle bodyS = TextStyle(
+    fontFamily: AppTypography.fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 1.5,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle caption = TextStyle(
+    fontFamily: AppTypography.fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    height: 1.5,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle label = TextStyle(
+    fontFamily: AppTypography.fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    height: 1.4,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle button = TextStyle(
+    fontFamily: AppTypography.fontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    height: 1.4,
+    letterSpacing: 0,
+  );
+
+  /// 그래프 위 값.
+  static const TextStyle chartValue = TextStyle(
+    fontFamily: AppTypography.fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    height: 1.4,
+    letterSpacing: 0,
+  );
+
+  /// 사료량 휠의 가운데 숫자.
+  static const TextStyle pickerNumLg = TextStyle(
+    fontFamily: AppTypography.fontFamily,
+    fontSize: 34,
+    fontWeight: FontWeight.w600,
+    height: 42 / 34,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle pickerNumMd = TextStyle(
+    fontFamily: AppTypography.fontFamily,
+    fontSize: 22,
+    fontWeight: FontWeight.w400,
+    height: 28 / 22,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle pickerNumSm = TextStyle(
+    fontFamily: AppTypography.fontFamily,
+    fontSize: 18,
+    fontWeight: FontWeight.w400,
+    height: 24 / 18,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle pickerUnit = TextStyle(
+    fontFamily: AppTypography.fontFamily,
+    fontSize: 20,
+    fontWeight: FontWeight.w400,
+    height: 28 / 20,
+    letterSpacing: 0,
+  );
+}

@@ -32,6 +32,12 @@ class AppRadius {
     topLeft: Radius.circular(lg),
     topRight: Radius.circular(lg),
   );
+
+  /// 개편 바텀 시트 — radius/xxl. 기존 시트는 [bottomSheet]를 쓴다.
+  static const BorderRadius sheet = BorderRadius.vertical(
+    top: Radius.circular(xxl),
+  );
+
   static const BorderRadius chip = radiusFull;
   static const BorderRadius textField = radiusSm;
 }

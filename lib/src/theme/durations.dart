@@ -18,6 +18,10 @@ class AppDurations {
   static const Duration snackBarExit = Duration(milliseconds: 250);
   static const Duration snackBarDisplay = Duration(seconds: 3);
 
+  // 개편 부품 (Figma 프로토타입 값)
+  static const Duration sheet = Duration(milliseconds: 250);
+  static const Duration toastDisplay = Duration(milliseconds: 1500);
+
   // Coach Mark
   static const Duration coachMarkDelay = Duration(milliseconds: 800);
   static const Duration coachMarkTransition = Duration(milliseconds: 300);

@@ -2398,4 +2398,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get a11y_removeSelectedImage => 'Remove selected image';
+
+  @override
+  String get a11y_addBird => 'Add a bird';
+
+  @override
+  String get a11y_recordedToday => 'Recorded today';
 }

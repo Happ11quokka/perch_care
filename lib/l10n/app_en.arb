@@ -904,5 +904,7 @@
   "a11y_selectLanguage": "Select language",
   "a11y_editProfile": "Edit profile",
   "a11y_editPetProfile": "Edit pet profile",
-  "a11y_removeSelectedImage": "Remove selected image"
+  "a11y_removeSelectedImage": "Remove selected image",
+  "a11y_addBird": "Add a bird",
+  "a11y_recordedToday": "Recorded today"
 }
