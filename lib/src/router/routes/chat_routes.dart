@@ -2,10 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../screens/angbaksa/conversation_screen.dart';
+import '../../screens/angbaksa/past_conversations_screen.dart';
 import '../route_helpers.dart';
 
 /// 앵박사 대화. 여는 쪽은 `openChat`을 쓴다 (`chat_navigation.dart`).
 const String chatRouteName = 'angbaksa-chat';
+const String pastChatsRouteName = 'angbaksa-past-chats';
 
 /// 앵박사 대화와 지난 대화.
 final List<RouteBase> chatRoutes = [
@@ -15,12 +17,20 @@ final List<RouteBase> chatRoutes = [
     parentNavigatorKey: rootNavigatorKey,
     builder: (context, state) {
       final birdIds = state.uri.queryParametersAll['bird'] ?? const [];
+      final id = state.uri.queryParameters['id'];
       return ConversationScreen(
-        key: ValueKey(birdIds.join('+')),
+        key: ValueKey(id ?? birdIds.join('+')),
         birdIds: birdIds,
+        conversationId: id,
         question: state.extra as String?,
+        startNew: state.uri.queryParameters.containsKey('new'),
       );
     },
   ),
-  // 자리: 지난 대화(#24)
+  GoRoute(
+    path: 'chats',
+    name: pastChatsRouteName,
+    parentNavigatorKey: rootNavigatorKey,
+    builder: (_, _) => const PastConversationsScreen(),
+  ),
 ];

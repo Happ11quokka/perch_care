@@ -1,11 +1,20 @@
 import '../models/consultation.dart';
 import '../services/api/api_client.dart';
+import '../services/chat/phone_conversations.dart';
 
 /// 서버가 답하지 못했고 횟수를 쓰지 않았다. 다른 오류(시간 초과, 연결 끊김)는 그대로 던지고,
 /// 그때는 서버가 아직 답하고 있을 수 있다.
 class QuestionNotAnswered implements Exception {
   const QuestionNotAnswered();
 }
+
+/// 이미 지운 대화다.
+class ConversationNotFound implements Exception {
+  const ConversationNotFound();
+}
+
+/// 한 번에 받을 수 있는 대화의 수.
+const int maxConversationPage = 200;
 
 /// 앵박사 대화. 서버에만 저장한다.
 abstract class ConsultationRepository {
@@ -18,10 +27,20 @@ abstract class ConsultationRepository {
     required String text,
   });
 
-  /// 최근 순.
-  Future<List<ConversationSummary>> fetchAll();
-  Future<Conversation> fetch(String id);
+  /// 최근 순 [limit]개. [after]를 주면 그 대화보다 오래된 것이다.
+  Future<List<ConversationSummary>> fetchPage({
+    ConversationSummary? after,
+    int limit = 30,
+  });
+
+  /// 최근 메시지. [before]를 주면 그 메시지보다 앞의 것이다. 지운 대화면 [ConversationNotFound].
+  Future<Conversation> fetch(String id, {String? before});
+
+  /// 서버에서 지운다. 이미 지운 대화면 그대로 끝난다.
   Future<void> delete(String id);
+
+  /// 출시된 앱이 휴대폰에만 남긴 대화를 서버로 옮긴다. 못 옮긴 것은 다음에 다시 한다.
+  Future<void> bringFromPhone(List<String> birdIds);
 }
 
 class ConsultationRepositoryImpl implements ConsultationRepository {
@@ -54,8 +73,20 @@ class ConsultationRepositoryImpl implements ConsultationRepository {
   }
 
   @override
-  Future<List<ConversationSummary>> fetchAll() async {
-    final response = await _api.get('/consultations') as List;
+  Future<List<ConversationSummary>> fetchPage({
+    ConversationSummary? after,
+    int limit = 30,
+  }) async {
+    final response = await _api.get(
+      '/consultations',
+      queryParams: {
+        'limit': '$limit',
+        if (after != null) ...{
+          'before': after.lastMessageAt.toUtc().toIso8601String(),
+          'before_id': after.id,
+        },
+      },
+    ) as List;
     return [
       for (final json in response)
         ConversationSummary.fromJson(json as Map<String, dynamic>),
@@ -63,10 +94,29 @@ class ConsultationRepositoryImpl implements ConsultationRepository {
   }
 
   @override
-  Future<Conversation> fetch(String id) async => Conversation.fromJson(
-        await _api.get('/consultations/$id') as Map<String, dynamic>,
+  Future<Conversation> fetch(String id, {String? before}) async {
+    try {
+      final response = await _api.get(
+        '/consultations/$id',
+        queryParams: before == null ? null : {'before': before},
       );
+      return Conversation.fromJson(response as Map<String, dynamic>);
+    } on ApiException catch (e) {
+      if (e.statusCode == 404) throw const ConversationNotFound();
+      rethrow;
+    }
+  }
 
   @override
-  Future<void> delete(String id) => _api.delete('/chat/sessions/$id');
+  Future<void> delete(String id) async {
+    try {
+      await _api.delete('/chat/sessions/$id');
+    } on ApiException catch (e) {
+      if (e.statusCode != 404) rethrow;
+    }
+  }
+
+  @override
+  Future<void> bringFromPhone(List<String> birdIds) =>
+      PhoneConversations.instance.bring(birdIds);
 }

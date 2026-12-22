@@ -101,6 +101,19 @@ final _pet = Pet(
 const _longLine = 'Weigh at the same time every morning before the first meal';
 
 final _consultations = FakeConsultations()
+  ..messagePage = 4
+  ..stored.add(
+    conversationJson(
+      'layout-old',
+      {'layout-pet': 'Bird layout-pet', null: 'Deleted bird'},
+      title: 'w' * 50,
+      messages: [
+        for (var i = 0; i < 6; i++) questionJson('old$i', _longLine),
+      ],
+      at: '2025-12-09T01:00:00Z',
+      canContinue: false,
+    ),
+  )
   ..stored.add(
     conversationJson(
       'layout-chat',
@@ -414,6 +427,8 @@ final _routes = <String, _Route>{
   'angbaksa': (path: RoutePaths.angbaksa, extra: null),
   'angbaksa-limit': (path: RoutePaths.angbaksa, extra: null),
   'angbaksa-chat': (path: '${RoutePaths.angbaksa}/chat?bird=layout-pet', extra: null),
+  'angbaksa-chat-old': (path: '${RoutePaths.angbaksa}/chat?id=layout-old', extra: null),
+  'angbaksa-past-chats': (path: '${RoutePaths.angbaksa}/chats', extra: null),
   'records': (path: RoutePaths.records, extra: null),
   'health-summary': (path: healthSummaryPath, extra: null),
   'bhi-detail': (path: RoutePaths.bhiDetail, extra: _bhi),

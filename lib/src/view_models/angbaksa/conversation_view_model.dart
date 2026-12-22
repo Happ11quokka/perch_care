@@ -9,30 +9,37 @@ import '../../providers/repository_providers.dart';
 import '../../repositories/consultation_repository.dart';
 import 'ai_quota_view_model.dart';
 
-/// 여는 대화. [startNew]면 새 대화, 아니면 그 새들과 마지막으로 나눈 대화다.
+/// 여는 대화. [conversationId]가 있으면 그 대화, [startNew]면 새 대화, 아니면 그 새들과 마지막으로
+/// 나눈 대화다.
 @immutable
 class ConversationTarget {
-  const ConversationTarget({required this.birdIds, this.startNew = false});
+  const ConversationTarget({
+    this.birdIds = const [],
+    this.startNew = false,
+    this.conversationId,
+  });
 
   final List<String> birdIds;
   final bool startNew;
-
-  // 자리: 지난 대화 목록에서 고른 대화의 ID(#24).
+  final String? conversationId;
 
   @override
   bool operator ==(Object other) =>
       other is ConversationTarget &&
       other.startNew == startNew &&
+      other.conversationId == conversationId &&
       listEquals(other.birdIds, birdIds);
 
   @override
-  int get hashCode => Object.hash(startNew, Object.hashAll(birdIds));
+  int get hashCode =>
+      Object.hash(startNew, conversationId, Object.hashAll(birdIds));
 }
 
 class ConversationState {
   const ConversationState({
     this.conversation,
     this.messages = const [],
+    this.hasEarlier = false,
     this.waiting = false,
     this.limit,
   });
@@ -41,11 +48,17 @@ class ConversationState {
   final ConversationSummary? conversation;
   final List<ConsultationMessage> messages;
 
+  /// 더 앞의 메시지가 있다.
+  final bool hasEarlier;
+
   /// 마지막 질문의 답을 기다리는 중.
   final bool waiting;
 
   /// 마지막 질문이 한도에 걸렸다.
   final QuestionLimitReached? limit;
+
+  /// 출시된 앱에서 나눈 대화는 읽기만 한다.
+  bool get canContinue => conversation?.canContinue ?? true;
 }
 
 /// 앵박사 대화 하나.
@@ -65,23 +78,57 @@ class ConversationViewModel extends AutoDisposeFamilyAsyncNotifier<
     if (target.startNew) return const ConversationState();
 
     final repository = ref.read(consultationRepositoryProvider);
-    final latest = (await repository.fetchAll())
-        .where((conversation) => conversation.isAbout(target.birdIds))
-        .firstOrNull;
-    if (latest == null) return const ConversationState();
-    final conversation = await repository.fetch(latest.id);
-    _conversationId = latest.id;
+    final id = target.conversationId ??
+        (await repository.fetchPage())
+            .where((c) => c.canContinue && c.isAbout(target.birdIds))
+            .firstOrNull
+            ?.id;
+    if (id == null) return const ConversationState();
+    final conversation = await repository.fetch(id);
+    _conversationId = id;
     return ConversationState(
       conversation: conversation.summary,
       messages: conversation.messages,
+      hasEarlier: conversation.hasEarlier,
     );
+  }
+
+  /// 앞의 메시지를 더 불러온다. 불러오지 못하면 false.
+  Future<bool> loadEarlier() async {
+    final before = state.valueOrNull;
+    if (before == null || !before.hasEarlier) return true;
+    try {
+      final earlier = await ref
+          .read(consultationRepositoryProvider)
+          .fetch(_conversationId, before: before.messages.first.id);
+      if (_closed) return true;
+      final now = state.requireValue; // 그사이 답이 왔을 수 있다.
+      state = AsyncData(
+        ConversationState(
+          conversation: now.conversation,
+          messages: [...earlier.messages, ...now.messages],
+          hasEarlier: earlier.hasEarlier,
+          waiting: now.waiting,
+          limit: now.limit,
+        ),
+      );
+      return true;
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Conversation] ${e.runtimeType}');
+      return false;
+    }
   }
 
   /// 묻는다. 앞 질문의 답을 기다리는 중이면 묻지 않고 false.
   bool ask(String text) {
     final question = text.trim();
     final before = state.valueOrNull;
-    if (question.isEmpty || before == null || before.waiting) return false;
+    if (question.isEmpty ||
+        before == null ||
+        before.waiting ||
+        !before.canContinue) {
+      return false;
+    }
     unawaited(
       _send(
         before,
@@ -106,10 +153,16 @@ class ConversationViewModel extends AutoDisposeFamilyAsyncNotifier<
       QuestionLimitReached? limit,
     }) {
       if (_closed) return; // 화면을 닫았다. 답은 서버에 저장된다.
+      // 기다리는 동안 앞의 메시지를 더 불러왔을 수 있다.
+      final shown = state.requireValue;
       state = AsyncData(
         ConversationState(
           conversation: conversation ?? before.conversation,
-          messages: [...before.messages, ...added],
+          messages: [
+            ...shown.messages.where((message) => message.id != question.id),
+            ...added,
+          ],
+          hasEarlier: shown.hasEarlier,
           waiting: waiting,
           limit: limit,
         ),
@@ -121,7 +174,8 @@ class ConversationViewModel extends AutoDisposeFamilyAsyncNotifier<
       final result = await ref.read(consultationRepositoryProvider).ask(
             questionId: question.id,
             conversationId: _conversationId,
-            birdIds: arg.birdIds,
+            // 그사이 다른 기기에서 대화를 지웠으면 이 새들로 다시 만든다.
+            birdIds: before.conversation?.birdIds ?? arg.birdIds,
             text: question.text,
           );
       switch (result) {
