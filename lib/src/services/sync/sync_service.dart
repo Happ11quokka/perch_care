@@ -117,6 +117,7 @@ class SyncService with WidgetsBindingObserver {
         })
         .whereType<SyncItem>()
         .toList();
+    await _restoreFromReleasedApp(prefs);
 
     if (!_listening) {
       _listening = true;
@@ -129,6 +130,48 @@ class SyncService with WidgetsBindingObserver {
         '[SyncService] Loaded ${_queue.length} pending items '
         '(dead-letter: ${_deadLetter.length})',
       );
+    }
+  }
+
+  /// 출시된 앱은 연결이 안 된 것까지 세어 스무 번이면 보관함으로 옮기고 다시 보내지
+  /// 않았다. 그런 기록을 큐로 되돌린다. 이 앱이 옮긴 것에는 사용자가 적혀 있다.
+  Future<void> _restoreFromReleasedApp(SharedPreferences prefs) async {
+    final unsent = _deadLetter
+        .where(
+          (item) =>
+              item.userId == null &&
+              const {'food', 'water', 'weight'}.contains(item.type) &&
+              !_queue.any(item._isSameRecordAs) &&
+              _isLatestOnPhone(prefs, item),
+        )
+        .toList();
+    if (unsent.isEmpty) return;
+    for (final item in unsent) {
+      item
+        ..retryCount = 0
+        ..totalRetryCount = 0;
+    }
+    _deadLetter.removeWhere(unsent.contains);
+    _queue.insertAll(0, unsent);
+    await _persist();
+    await _persistDeadLetter();
+  }
+
+  /// 사료와 물은 하루치를 통째로 바꾸므로, 그 뒤에 다시 적은 날이면 옛 값으로 덮지 않는다.
+  bool _isLatestOnPhone(SharedPreferences prefs, SyncItem item) {
+    final date = DateTime.tryParse(item.date);
+    if (item.type == 'weight' || date == null) return true;
+    final kept = prefs.getString(
+      '${item.type}_${item.petId}_${date.year}-${date.month}-${date.day}',
+    );
+    if (kept == null) return true;
+    if (item.type == 'food') return kept == item.payload['entriesJson'];
+    try {
+      final water = jsonDecode(kept) as Map<String, dynamic>;
+      return water['totalMl'] == item.payload['totalMl'] &&
+          water['count'] == item.payload['count'];
+    } catch (_) {
+      return true;
     }
   }
 
@@ -208,13 +251,7 @@ class SyncService with WidgetsBindingObserver {
     item.userId ??= TokenService.instance.userId;
     // 같은 type+petId+date+entityId 조합이 있으면 그 자리에서 최신 것으로 교체
     // 체중은 같은 날 여러 건이 있으므로 entityId(측정 ID)로 구분
-    final at = _queue.indexWhere(
-      (existing) =>
-          existing.type == item.type &&
-          existing.petId == item.petId &&
-          existing.date == item.date &&
-          existing.entityId == item.entityId,
-    );
+    final at = _queue.indexWhere(item._isSameRecordAs);
     at < 0 ? _queue.add(item) : _queue[at] = item;
     await _persist();
     _scheduleRetry();
@@ -328,6 +365,7 @@ class SyncService with WidgetsBindingObserver {
       const {401, 408, 429, 502, 503, 504}.contains(status);
 
   Future<void> _moveToDeadLetter(SyncItem item) async {
+    item.userId ??= TokenService.instance.userId;
     _queue.remove(item);
     _deadLetter.add(item);
     await _persistDeadLetter();
@@ -623,6 +661,12 @@ class SyncItem {
   }) : entityId = entityId ?? SyncService.defaultEntityId,
        createdAt = createdAt ?? DateTime.now(),
        notOwnedBy = notOwnedBy ?? {};
+
+  bool _isSameRecordAs(SyncItem other) =>
+      type == other.type &&
+      petId == other.petId &&
+      date == other.date &&
+      entityId == other.entityId;
 
   bool get isDelete => payload[SyncService.deletedKey] == true;
   bool get isEdit => payload[SyncService.editedKey] == true;
