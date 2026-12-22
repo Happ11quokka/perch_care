@@ -101,7 +101,10 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
     ];
     // 빌드 중에 불릴 수 있어 빌드가 끝난 뒤 무효화한다.
     await Future<void>.value();
-    if (mounted) ref.invalidate(monthRecordsProvider);
+    if (mounted) {
+      ref.invalidate(monthRecordsProvider);
+      ref.invalidate(foodTotalsProvider);
+    }
     await Future.wait(reads);
   }
 

@@ -152,6 +152,7 @@ class DayEditViewModel extends AsyncNotifier<void> {
       await change();
       ref.invalidate(recordsHomeViewModelProvider);
       ref.invalidate(monthRecordsProvider);
+      ref.invalidate(foodTotalsProvider);
       ref.invalidate(weightDetailViewModelProvider);
       ref.invalidate(birdTodayViewModelProvider);
       unawaited(

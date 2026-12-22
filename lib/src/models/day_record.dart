@@ -16,11 +16,7 @@ class DayRecord {
     final memo = note?.notes?.trim();
     final record = DayRecord(
       meals: meals,
-      foodGrams: meals.isEmpty
-          ? null
-          : meals
-              .where((m) => !m.isServing)
-              .fold<double>(0, (sum, m) => sum + m.grams),
+      foodGrams: meals.isEmpty ? null : Meal.eaten(meals) ?? 0,
       mood: Mood.fromValue(note?.mood),
       activityLevel: note?.activityLevel,
       memo: memo == null || memo.isEmpty ? null : memo,

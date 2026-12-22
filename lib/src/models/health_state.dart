@@ -35,6 +35,7 @@ class HealthState {
     required this.petId,
     required this.message,
     this.recordsNeeded = 0,
+    this.accuracy,
     this.lastWeight,
     this.lastWeightDate,
     this.bodyShape = const BodyShape(),
@@ -50,6 +51,7 @@ class HealthState {
         (m) => m.key == json['message'],
       ),
       recordsNeeded: json['records_needed'] as int,
+      accuracy: (json['accuracy'] as num?)?.toDouble(),
       lastWeight: (json['last_weight'] as num?)?.toDouble(),
       lastWeightDate: date == null ? null : DateTime.parse(date),
       bodyShape: BodyShape.fromJson(json['body_shape'] as Map<String, dynamic>),
@@ -78,6 +80,10 @@ class HealthState {
 
   /// 평소와 비교하려면 더 필요한 체중 기록 수.
   final int recordsNeeded;
+
+  /// 체중 기록이 분석에 얼마나 충분한지 (0~1). 건강한 정도가 아니다. 급성장기이거나
+  /// 체중이 없으면 null이다.
+  final double? accuracy;
 
   /// 서버가 계산에 쓴 마지막 체중.
   final double? lastWeight;
