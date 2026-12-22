@@ -6,7 +6,7 @@ import 'route_paths.dart';
 import 'routes/auth_routes.dart';
 import 'routes/chat_routes.dart';
 import 'routes/friend_routes.dart';
-import 'routes/health_routes.dart';
+import 'routes/graph_routes.dart';
 import 'routes/shelter_routes.dart';
 
 /// 알림의 `data`로 열 위치를 정한다. 푸시와 알림함이 함께 쓴다.
@@ -19,7 +19,12 @@ String? notificationLocation(Map<String, dynamic> data) =>
     switch (data['type']) {
       // 'reminder'와 'insight'는 data가 저장되기 전 알림의 종류다.
       'daily_reminder' || 'reminder' => AppTab.records.path,
-      'weekly_insight' || 'insight' => healthSummaryPath,
+      'weekly_insight' || 'insight' => birdGraphPath(
+          switch (data['pet_id']) {
+            final String id when id.isNotEmpty => id,
+            _ => null,
+          },
+        ),
       // 받은 요청은 프로필의 친구 묶음에 있다.
       'friend_request' => AppTab.profile.path,
       'friend_accepted' ||

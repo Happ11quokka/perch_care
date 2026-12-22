@@ -17,7 +17,7 @@ import 'package:perch_care/src/router/notification_navigation.dart';
 import 'package:perch_care/src/router/route_names.dart';
 import 'package:perch_care/src/router/route_paths.dart';
 import 'package:perch_care/src/router/routes/friend_routes.dart';
-import 'package:perch_care/src/router/routes/health_routes.dart';
+import 'package:perch_care/src/router/routes/graph_routes.dart';
 import 'package:perch_care/src/screens/login/auth_page.dart';
 import 'package:perch_care/src/screens/notification/notification_actions.dart';
 import 'package:perch_care/src/screens/notification/notification_bell.dart';
@@ -112,7 +112,7 @@ void main() {
               : null,
       routes: [
         page('/records', const NotificationBell(), name: RouteNames.records),
-        page(healthSummaryPath, const Text('건강 요약')),
+        page('/records/graph', const Text('그래프')),
         page(AppTab.start.path, const Text('시작 탭')),
         page(AppTab.profile.path, const Text('프로필 탭')),
         page(friendPath('mina'), const Text('친구 상세')),
@@ -179,11 +179,11 @@ void main() {
   testWidgets('푸시로 누르든 알림함에서 누르든 같은 화면이 열린다', (tester) async {
     for (final (inboxData, pushData, expected) in [
       ({'type': 'reminder'}, {'type': 'daily_reminder'}, '/records'),
-      ({'type': 'insight'}, {'type': 'weekly_insight'}, healthSummaryPath),
+      ({'type': 'insight'}, {'type': 'weekly_insight'}, birdGraphPath()),
       (
-        {'type': 'weekly_insight'},
-        {'type': 'weekly_insight', 'notification_id': '1'},
-        healthSummaryPath,
+        {'type': 'weekly_insight', 'pet_id': 'p1'},
+        {'type': 'weekly_insight', 'pet_id': 'p1', 'notification_id': '1'},
+        '/records/graph',
       ),
       (
         {'type': 'friend_accepted', 'actor_id': 'mina'},
@@ -234,7 +234,7 @@ void main() {
           .saveTokens(accessToken: _token(), refreshToken: 'r');
       await tester.tap(find.text('로그인'));
       await tester.pumpAndSettle();
-      expect(location(), healthSummaryPath);
+      expect(location(), birdGraphPath());
       expect(NotificationNavigation.takePendingLocation(), isNull);
       await TokenService.instance.clearTokens();
     }
@@ -251,7 +251,7 @@ void main() {
     NotificationNavigation.open(router, {'type': 'weekly_insight'});
     await tester.pumpAndSettle();
     expect(location(), RoutePaths.splash);
-    expect(NotificationNavigation.takePendingLocation(), healthSummaryPath);
+    expect(NotificationNavigation.takePendingLocation(), birdGraphPath());
   });
 
   testWidgets('버튼이 있는 알림은 결과로 바뀌고, 실패하면 다시 누를 수 있다', (tester) async {

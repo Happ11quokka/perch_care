@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../models/day_progress.dart';
 import '../../models/health_state.dart';
+import '../../models/meal.dart';
 import '../../models/weight_history.dart';
 import '../../models/weight_record.dart';
 import '../../providers/repository_providers.dart';
@@ -15,6 +17,7 @@ class BirdToday {
     required this.weights,
     this.health,
     this.checkedServer = false,
+    this.shelterWeighedFoodLeft = false,
   });
 
   final WeightHistory weights;
@@ -25,6 +28,9 @@ class BirdToday {
   /// 서버 기록까지 확인했는지. false면 다른 기기에서 잰 체중이 아직 빠져 있을 수 있다.
   /// 서버에 닿지 못해도 더 기다리지 않도록 true가 된다.
   final bool checkedServer;
+
+  /// 오늘 체중을 쉼터가 쟀고, 오늘 사료를 적지도 건너뛰지도 않았는지.
+  final bool shelterWeighedFoodLeft;
 }
 
 /// 새 하나의 최근 기록. 활성 새가 아니어도 읽는다.
@@ -58,14 +64,19 @@ class BirdTodayViewModel
   Future<void> refresh() async {
     final request = ++_latest;
     final (records, health) = await (_records(), _health()).wait;
-    final today = await ref
-        .read(dailyRecordRepositoryProvider)
-        .fetchLocal(arg, ref.read(todayProvider));
+    final day = ref.read(todayProvider);
+    final today =
+        await ref.read(dailyRecordRepositoryProvider).fetchLocal(arg, day);
     if (request != _latest) return; // 늦게 온 앞 요청의 답은 버린다.
     final before = state.valueOrNull;
     final weights = records == null
         ? before?.weights ?? const WeightHistory()
         : WeightHistory(records);
+    // 쉼터가 잰 날에만 묻는다. 다른 날의 말에는 사료가 쓰이지 않는다.
+    final foodLeft = weights.on(day)?.source == 'shelter' &&
+        !today.skipped.contains(RecordStep.food) &&
+        !(await _meals()).hasAny(day);
+    if (request != _latest) return;
     final latest = health ?? before?.health;
     state = AsyncData(
       BirdToday(
@@ -75,6 +86,7 @@ class BirdTodayViewModel
             ? latest
             : null,
         checkedServer: true,
+        shelterWeighedFoodLeft: foodLeft,
       ),
     );
   }
@@ -85,6 +97,17 @@ class BirdTodayViewModel
     } catch (e) {
       if (kDebugMode) debugPrint('[BirdToday] weights failed: $e');
       return null;
+    }
+  }
+
+  /// 서버에 닿지 못하면 기기에 있는 것.
+  Future<MealHistory> _meals() async {
+    final meals = ref.read(mealRepositoryProvider);
+    try {
+      return MealHistory(await meals.fetchRecent(petId: arg));
+    } catch (e) {
+      if (kDebugMode) debugPrint('[BirdToday] meals failed: $e');
+      return MealHistory(await meals.fetchLocal(petId: arg));
     }
   }
 

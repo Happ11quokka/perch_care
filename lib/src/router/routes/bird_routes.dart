@@ -71,7 +71,7 @@ final List<RouteBase> birdRoutes = [
 /// 기록 탭으로 가고, 기록 탭이 이 새를 불러오면 체중 시트를 연다.
 void openFirstWeight(BuildContext context, Pet bird) {
   ProviderScope.containerOf(context, listen: false)
-      .read(weightSheetRequestProvider.notifier)
-      .state = bird.id;
+      .read(recordsRequestProvider.notifier)
+      .state = (petId: bird.id, task: RecordsTask.weigh);
   context.goNamed(RouteNames.records);
 }

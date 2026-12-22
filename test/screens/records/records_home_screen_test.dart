@@ -33,10 +33,13 @@ import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/routes/chat_routes.dart';
 import 'package:perch_care/src/router/routes/bird_routes.dart';
 import 'package:perch_care/src/router/routes/food_routes.dart';
+import 'package:perch_care/src/router/routes/graph_routes.dart';
+import 'package:perch_care/src/screens/records/record_graph.dart';
 import 'package:perch_care/src/screens/records/records_home_screen.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 import 'package:perch_care/src/view_models/pet/bird_registration_view_model.dart';
 import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
+import 'package:perch_care/src/view_models/records/records_home_view_model.dart';
 import 'package:perch_care/src/widgets/bird_art.dart';
 
 import '../../support/fake_friends.dart';
@@ -857,45 +860,111 @@ void main() {
     expect(find.textContaining('평소와 비슷해요'), findsNothing);
   });
 
+  /// 탭 셋이 있는 앱을 기록 탭에서 연다.
+  Future<(ProviderContainer, GoRouter)> openTabs(
+    WidgetTester tester, [
+    List<Override> more = const [],
+  ]) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    final container = ProviderContainer(overrides: [...overrides(), ...more]);
+    addTearDown(container.dispose);
+
+    StatefulShellBranch tab(AppTab tab, Widget screen,
+            [List<RouteBase> routes = const []]) =>
+        StatefulShellBranch(
+            routes: [tabRootRoute(tab, screen, routes: routes)]);
+    final router = GoRouter(
+      navigatorKey: rootNavigatorKey,
+      initialLocation: AppTab.records.path,
+      routes: [
+        StatefulShellRoute(
+          builder: (_, _, shell) => AppShell(navigationShell: shell),
+          navigatorContainerBuilder: (_, shell, children) =>
+              AnimatedBranchContainer(
+            currentIndex: shell.currentIndex,
+            children: children,
+          ),
+          branches: [
+            tab(AppTab.angbaksa, const SizedBox()),
+            tab(AppTab.records, const RecordsHomeScreen(), graphRoutes),
+            tab(AppTab.profile, const Text('프로필 첫 화면'), birdRoutes),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      recordTestRouterApp(container: container, routerConfig: router),
+    );
+    await pumpFrames(tester);
+    return (container, router);
+  }
+
+  group('주간 요약 알림의 그래프', () {
+    testWidgets('알림이 말한 새의 그래프를 펼치고, 다시 눌러도 열린다', (tester) async {
+      birds = ['p1', 'p2'];
+      records = [record(1, 38.6), record(0, 38.7).copyWith(petId: 'p2')];
+      final (container, router) = await openTabs(tester);
+      for (var i = 0; i < 2; i++) {
+        router.go(AppTab.angbaksa.path);
+        await tester.pumpAndSettle();
+        router.go(birdGraphPath('p2'));
+        await tester.pumpAndSettle();
+        expect(container.read(activePetViewModelProvider).value!.id, 'p2');
+        expect(find.byType(WeightGraph), findsOneWidget);
+        await tester.tap(find.text('기록').first);
+        await tester.pumpAndSettle();
+        expect(find.byType(WeightGraph), findsNothing);
+      }
+    });
+
+    testWidgets('오늘 체중이 없으면 재자고 하고, 재면 이어서 펼친다', (tester) async {
+      records = [record(1, 38.6)];
+      final (container, router) = await openTabs(tester);
+      // 지운 새의 알림이면 보고 있는 새의 그래프다.
+      router.go(birdGraphPath('gone'));
+      await tester.pumpAndSettle();
+      expect(container.read(activePetViewModelProvider).value!.id, 'p1');
+      expect(find.byType(WeightGraph), findsNothing);
+      await tap(tester, '체중 재기');
+      await save(tester);
+      expect(find.byType(WeightGraph), findsOneWidget);
+    });
+
+    testWidgets('잠긴 캘린더를 떠나면 나중에 저절로 펼치지 않는다', (tester) async {
+      records = [record(1, 38.6)];
+      final (_, router) = await openTabs(tester);
+      router.go(birdGraphPath());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('기록').first);
+      await tester.pumpAndSettle();
+      await tap(tester, '체중 기록하기');
+      await save(tester);
+      expect(find.byType(WeightGraph), findsNothing);
+      expect(find.text('사료 기록하기'), findsOneWidget);
+    });
+  });
+
+  testWidgets('남은 기록을 이어서 하자고 하면 다음 단계의 시트를 연다', (tester) async {
+    records = [record(0, 38.6)];
+    final (container, router) = await openTabs(tester);
+    router.go(AppTab.angbaksa.path);
+    await tester.pumpAndSettle();
+    container.read(recordsRequestProvider.notifier).state =
+        (petId: 'p1', task: RecordsTask.nextStep);
+    router.go(AppTab.records.path);
+    await tester.pumpAndSettle();
+    expect(find.text('Bird p1 사료'), findsOneWidget);
+    expect(container.read(recordsRequestProvider), isNull);
+  });
+
   group('새 등록을 마친 뒤', () {
     Future<void> openRegistered(WidgetTester tester) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(390, 844);
-      addTearDown(tester.view.reset);
-      final container = ProviderContainer(overrides: [
-      ...overrides(),
+      final (_, router) = await openTabs(tester, [
         birdRegistrationViewModelProvider.overrideWith(_RegisteredBird.new),
-    ]);
-      addTearDown(container.dispose);
-
-      StatefulShellBranch tab(AppTab tab, Widget screen,
-              [List<RouteBase> routes = const []]) =>
-          StatefulShellBranch(
-              routes: [tabRootRoute(tab, screen, routes: routes)]);
-      final router = GoRouter(
-        navigatorKey: rootNavigatorKey,
-        initialLocation: AppTab.records.path,
-        routes: [
-          StatefulShellRoute(
-            builder: (_, _, shell) => AppShell(navigationShell: shell),
-            navigatorContainerBuilder: (_, shell, children) =>
-                AnimatedBranchContainer(
-              currentIndex: shell.currentIndex,
-              children: children,
-            ),
-            branches: [
-              tab(AppTab.angbaksa, const SizedBox()),
-              tab(AppTab.records, const RecordsHomeScreen()),
-              tab(AppTab.profile, const Text('프로필 첫 화면'), birdRoutes),
-            ],
-          ),
-        ],
-      );
-      addTearDown(router.dispose);
-      await tester.pumpWidget(
-        recordTestRouterApp(container: container, routerConfig: router),
-      );
-      await pumpFrames(tester);
+      ]);
       // 기록 탭을 이미 본 상태에서 프로필 탭의 새 추가로 들어간다.
       router.go('${AppTab.profile.path}/bird/new');
       await tester.pumpAndSettle();

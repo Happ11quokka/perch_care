@@ -5404,6 +5404,18 @@ abstract class AppLocalizations {
   /// **'{names} 오늘 체중을 모두 쟀어요.'**
   String angbaksa_bothWeighed(String names);
 
+  /// No description provided for @angbaksa_shelterWeighed.
+  ///
+  /// In ko, this message translates to:
+  /// **'{time}에 Lopi 쉼터가 {name} 체중을 {weight}g으로 쟀어요. 사료도 기록할까요?'**
+  String angbaksa_shelterWeighed(String time, String name, String weight);
+
+  /// No description provided for @angbaksa_continueRecord.
+  ///
+  /// In ko, this message translates to:
+  /// **'이어서 기록하기'**
+  String get angbaksa_continueRecord;
+
   /// No description provided for @angbaksa_goRecord.
   ///
   /// In ko, this message translates to:

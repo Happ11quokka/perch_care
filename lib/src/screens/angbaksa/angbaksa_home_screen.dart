@@ -30,7 +30,7 @@ import 'question_limit_card.dart';
 
 /// 앵박사 탭 첫 화면 (A0, 한도에 도달하면 A7).
 ///
-/// 대화는 `openChat`으로 연다. 비워 둔 자리는 `자리:` 주석으로 표시했다.
+/// 대화는 `openChat`으로 연다.
 class AngbaksaHomeScreen extends ConsumerStatefulWidget {
   const AngbaksaHomeScreen({super.key});
 
@@ -117,7 +117,9 @@ class _AngbaksaHomeScreenState extends ConsumerState<AngbaksaHomeScreen> {
       case GreetingAction.register:
         context.pushNamed(BirdRouteNames.register);
       case GreetingAction.recordWeight:
-        unawaited(_openRecords(greeting.birds.first, weigh: true));
+        unawaited(_openRecords(greeting.birds.first, RecordsTask.weigh));
+      case GreetingAction.continueRecord:
+        unawaited(_openRecords(greeting.birds.first, RecordsTask.nextStep));
       case GreetingAction.viewRecords:
         unawaited(_openRecords(greeting.birds.first));
       case GreetingAction.ask:
@@ -133,20 +135,19 @@ class _AngbaksaHomeScreenState extends ConsumerState<AngbaksaHomeScreen> {
   }
 
   /// 기록 탭은 활성 새를 보여 주므로 [bird]로 바꾸고 연다.
-  Future<void> _openRecords(Pet? bird, {bool weigh = false}) async {
+  Future<void> _openRecords(Pet? bird, [RecordsTask? task]) async {
     final message = AppLocalizations.of(context).angbaksa_switchFailed;
     final container = ProviderScope.containerOf(context, listen: false);
-    final request = container.read(weightSheetRequestProvider.notifier);
+    final request = container.read(recordsRequestProvider.notifier);
     final switching = bird == null
         ? null
         : container
             .read(activePetViewModelProvider.notifier)
             .switchPet(bird.id);
-    if (bird != null && weigh) {
-      openFirstWeight(context, bird);
-    } else {
-      context.goNamed(RouteNames.records);
+    if (bird != null && task != null) {
+      request.state = (petId: bird.id, task: task);
     }
+    context.goNamed(RouteNames.records);
     if (bird == null) return;
 
     await switching;
@@ -154,7 +155,7 @@ class _AngbaksaHomeScreenState extends ConsumerState<AngbaksaHomeScreen> {
       return;
     }
     // 못 바꿨다. 나중에 이 새를 고를 때 시트가 갑자기 열리지 않게 거둔다.
-    if (request.state == bird.id) request.state = null;
+    if (request.state?.petId == bird.id) request.state = null;
     if (mounted) {
       PerchToast.show(
         context,
@@ -207,7 +208,6 @@ class _AngbaksaHomeScreenState extends ConsumerState<AngbaksaHomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: AppSpacing.xl,
                   children: [
-                    // 자리: 쉼터가 잰 날의 카드 A0b(#42)
                     GreetingCard(
                       greeting: greeting,
                       onAction: greeting == null || action == null

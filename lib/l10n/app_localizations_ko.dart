@@ -2930,6 +2930,14 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String angbaksa_shelterWeighed(String time, String name, String weight) {
+    return '$time에 Lopi 쉼터가 $name 체중을 ${weight}g으로 쟀어요. 사료도 기록할까요?';
+  }
+
+  @override
+  String get angbaksa_continueRecord => '이어서 기록하기';
+
+  @override
   String get angbaksa_goRecord => '기록하러 가기';
 
   @override

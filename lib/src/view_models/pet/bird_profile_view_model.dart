@@ -164,8 +164,8 @@ class BirdProfileViewModel extends AutoDisposeFamilyNotifier<void, String> {
     final link = ref.keepAlive();
     try {
       await ref.read(activePetViewModelProvider.notifier).deletePet(arg);
-      if (ref.read(weightSheetRequestProvider) == arg) {
-        ref.read(weightSheetRequestProvider.notifier).state = null;
+      if (ref.read(recordsRequestProvider)?.petId == arg) {
+        ref.read(recordsRequestProvider.notifier).state = null;
       }
       ref.invalidate(birdPhotoViewModelProvider(arg));
       ref.invalidate(monthRecordsProvider);

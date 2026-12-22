@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../view_models/pet/active_pet_view_model.dart';
+import '../view_models/pet/pet_list_view_model.dart';
+import '../view_models/records/records_home_view_model.dart';
 import 'route_names.dart';
 import 'routes/bird_routes.dart';
 
@@ -38,4 +40,18 @@ void openBirdRecords(BuildContext context, String petId) {
     return;
   }
   context.goNamed(RouteNames.records);
+}
+
+/// 기록 탭이 열리면 새의 그래프를 펼치게 한다. [petId]가 없거나 지운 새면 보고 있는 새다.
+void requestBirdGraph(ProviderContainer container, String? petId) {
+  final pets = container.read(petListViewModelProvider).valueOrNull ?? const [];
+  if (petId != null && pets.any((pet) => pet.id == petId)) {
+    unawaited(
+      container.read(activePetViewModelProvider.notifier).switchPet(petId),
+    );
+  }
+  final shown = container.read(activePetViewModelProvider).valueOrNull?.id;
+  if (shown == null) return;
+  container.read(recordsRequestProvider.notifier).state =
+      (petId: shown, task: RecordsTask.graph);
 }

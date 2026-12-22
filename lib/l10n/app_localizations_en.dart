@@ -3050,6 +3050,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String angbaksa_shelterWeighed(String time, String name, String weight) {
+    return 'Lopi Shelter weighed $name at $time: $weight g. Shall we record food too?';
+  }
+
+  @override
+  String get angbaksa_continueRecord => 'Continue recording';
+
+  @override
   String get angbaksa_goRecord => 'Go to record';
 
   @override

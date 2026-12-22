@@ -170,8 +170,22 @@ class RecordsHomeViewModel extends AsyncNotifier<RecordsHomeState> {
   }
 }
 
-/// 기록 탭이 열리면 바로 체중 시트를 보여 줄 새의 ID. 시트를 열면 비운다.
-final weightSheetRequestProvider = StateProvider<String?>((ref) => null);
+/// 다른 화면이 기록 탭에 부탁하는 일.
+enum RecordsTask {
+  /// 체중 시트를 연다.
+  weigh,
+
+  /// 오늘 남은 첫 단계의 시트를 연다.
+  nextStep,
+
+  /// 오늘의 날짜 상세를 펼친다. 체중과 사료 그래프가 거기에 있다.
+  graph,
+}
+
+/// 기록 탭이 [petId]를 보여 주면 바로 할 일. 하고 나면 비운다.
+typedef RecordsRequest = ({String petId, RecordsTask task});
+
+final recordsRequestProvider = StateProvider<RecordsRequest?>((ref) => null);
 
 final recordsHomeViewModelProvider =
     AsyncNotifierProvider<RecordsHomeViewModel, RecordsHomeState>(

@@ -2882,6 +2882,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String angbaksa_shelterWeighed(String time, String name, String weight) {
+    return 'Lopi 休息屋在$time称了$name的体重：$weight g。要继续记录食物吗？';
+  }
+
+  @override
+  String get angbaksa_continueRecord => '继续记录';
+
+  @override
   String get angbaksa_goRecord => '去记录';
 
   @override

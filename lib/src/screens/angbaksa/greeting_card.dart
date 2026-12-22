@@ -7,6 +7,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/angbaksa/greeting.dart';
 import '../../widgets/perch/perch.dart';
+import '../shelter/shelter_reading_flow.dart';
 
 /// 함께 부르는 이름: `콩이 · 보리`.
 String birdNames(List<Pet> birds) => birds.map((b) => b.name).join(' · ');
@@ -54,7 +55,7 @@ class GreetingCard extends StatelessWidget {
                   spacing: AppSpacing.xs,
                   children: [
                     Text(
-                      _message(l10n, greeting),
+                      _message(context, greeting),
                       style: PerchText.bodyS
                           .copyWith(color: AppColors.textPrimary),
                     ),
@@ -93,7 +94,8 @@ class GreetingCard extends StatelessWidget {
       g.topic.isComparison &&
       (g.weighedToday || g.topic != GreetingTopic.usual);
 
-  static String _message(AppLocalizations l10n, Greeting g) {
+  static String _message(BuildContext context, Greeting g) {
+    final l10n = AppLocalizations.of(context);
     final name = birdNames(g.birds);
     if (!g.weighedToday) {
       return switch (g.topic) {
@@ -127,6 +129,15 @@ class GreetingCard extends StatelessWidget {
       GreetingTopic.weightGain =>
         l10n.angbaksa_weightDiffers(name),
       GreetingTopic.otherChange => l10n.angbaksa_recordsDiffer(name),
+      GreetingTopic.shelterWeighed => l10n.angbaksa_shelterWeighed(
+          shelterTime(
+            context,
+            g.shelterRecord!.recordedHour!,
+            g.shelterRecord!.recordedMinute!,
+          ),
+          name,
+          weight!,
+        ),
       // 두 마리면 체중을 하나로 말할 수 없다.
       _ => weight == null
           ? l10n.angbaksa_bothWeighed(name)
@@ -150,6 +161,7 @@ class GreetingCard extends StatelessWidget {
         GreetingAction.register => l10n.a11y_addBird,
         GreetingAction.recordWeight =>
           g.weighedToday ? l10n.angbaksa_weighAgain : l10n.angbaksa_goRecord,
+        GreetingAction.continueRecord => l10n.angbaksa_continueRecord,
         GreetingAction.viewRecords => l10n.angbaksa_viewRecords,
         GreetingAction.ask => l10n.angbaksa_lookTogether,
       };
