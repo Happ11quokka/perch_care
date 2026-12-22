@@ -21,6 +21,7 @@ import '../../theme/typography.dart';
 import '../../view_models/health_check/health_check_history_view_model.dart';
 import '../../view_models/records/day_detail_view_model.dart';
 import '../../view_models/records/records_home_view_model.dart';
+import '../../view_models/shelter/shelter_readings_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/perch/perch.dart';
 import '../../widgets/photo_check_result_body.dart';
@@ -30,6 +31,7 @@ import 'day_record_actions.dart';
 import 'month_calendar.dart';
 import 'mood_text.dart';
 import 'weight_change_text.dart';
+import '../shelter/shelter_reading_flow.dart';
 
 /// 날짜 상세 (R2). 위에 그 주, 아래에 그날의 체중, 사료, 기운과 메모, 사진을 보여 준다.
 ///
@@ -154,6 +156,10 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
     final l10n = _l10n;
     final main = _detail.representative;
     final all = _detail.measurements;
+    // 다른 새로 옮길 수 있는지 미리 알아 둔다.
+    if (all.any((record) => record.isShelter)) {
+      ref.watch(shelterReadingsProvider);
+    }
     final change = weightChangeText(
       l10n,
       _detail.weights,
@@ -341,9 +347,17 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
 
   Future<void> _changeWeight(WeightRecord record) async {
     if (record.isShelter) {
-      // 자리: 다른 새의 측정으로 옮기기(#43).
-      if (await _choose(delete: _l10n.dayDetail_exclude) != null) {
-        await _actions.deleteWeight(record);
+      final flow = ShelterReadingFlow(_actions.context, _actions.ref);
+      final change = await _choose(
+        delete: _l10n.dayDetail_exclude,
+        canMove: _isMovable(record) && flow.canMoveFrom(record.petId),
+      );
+      switch (change) {
+        case _Change.delete:
+          await _actions.deleteWeight(record);
+        case _Change.move:
+          await flow.move(record.id!, from: record.petId);
+        case _Change.edit || null:
       }
       return;
     }
@@ -352,7 +366,7 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
         await _actions.editWeight(record);
       case _Change.delete:
         await _actions.deleteWeight(record);
-      case null:
+      case _Change.move || null:
     }
   }
 
@@ -362,7 +376,7 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
         await _actions.editMeal(meal, _meals);
       case _Change.delete:
         await _actions.deleteMeal(meal);
-      case null:
+      case _Change.move || null:
     }
   }
 
@@ -372,12 +386,24 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
         await _writeNote();
       case _Change.delete:
         await _actions.deleteNote();
-      case null:
+      case _Change.move || null:
     }
   }
 
+  /// 지금 연결된 내 쉼터가 잰 값만 옮길 수 있다. 연결을 끊은 쉼터의 값은 이 새의 기록이다.
+  bool _isMovable(WeightRecord record) =>
+      ref
+          .read(shelterReadingsProvider)
+          .valueOrNull
+          ?.any((reading) => reading.id == record.id) ??
+      false;
+
   /// 수정, 삭제를 고르는 시트 (S4). 닫으면 null.
-  Future<_Change?> _choose({bool canEdit = false, String? delete}) {
+  Future<_Change?> _choose({
+    bool canEdit = false,
+    bool canMove = false,
+    String? delete,
+  }) {
     final l10n = _l10n;
     return showPerchBottomSheet<_Change>(
       context,
@@ -396,6 +422,11 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
               destructive: true,
               onPressed: () => Navigator.of(context).pop(_Change.delete),
             ),
+            if (canMove)
+              PerchButton.secondary(
+                label: l10n.shelter_move,
+                onPressed: () => Navigator.of(context).pop(_Change.move),
+              ),
             PerchButton.text(
               label: l10n.common_cancel,
               onPressed: () => Navigator.of(context).pop(),
@@ -407,7 +438,7 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
   }
 }
 
-enum _Change { edit, delete }
+enum _Change { edit, delete, move }
 
 /// 고른 날이 있는 한 주. 미래 날짜는 누를 수 없다.
 class WeekStrip extends StatelessWidget {

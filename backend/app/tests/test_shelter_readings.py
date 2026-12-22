@@ -430,6 +430,7 @@ def test_questions_are_told_at_most_once_a_day(user, pet, second, device, alerts
     send(device, 52.4)
     [at] = sql("SELECT to_char(measured_time, 'FMHH12:MI') AS t FROM shelter_readings")
     [title] = alerts(seoul(12))
+    assert user.get("/notifications/").json()[0]["data"]["shelter_id"] == device.id
     assert title.endswith(f"{at['t']} 측정 · 누구였나요?")
     send(device, 52.4, 900.0, 53.0)
     assert alerts(seoul(18)) == []

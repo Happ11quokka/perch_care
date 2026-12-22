@@ -1,5 +1,7 @@
 import '../models/shelter.dart';
+import '../models/shelter_reading.dart';
 import '../services/api/api_client.dart';
+import '../services/bhi/bhi_service.dart';
 import '../services/shelter/shelter_link.dart';
 import '../utils/device_timezone.dart';
 
@@ -20,6 +22,31 @@ abstract class ShelterRepository {
 
   /// 이 쉼터를 쓰는 새를 통째로 바꾼다.
   Future<Shelter> setBirds(String shelterId, List<String> petIds);
+
+  /// 누구인지 물을 때와 배터리가 부족할 때의 알림을 켜고 끈다.
+  Future<Shelter> setAlerts(String shelterId, bool enabled);
+
+  /// 연결을 끊는다. 지난 체중 기록은 남는다.
+  Future<void> unlink(String shelterId);
+
+  /// 어느 새인지 물어볼 측정. 최근 것이 먼저다.
+  Future<List<ShelterQuestion>> getQuestions();
+
+  /// 최근 30일의 측정과 뺀 측정 모두. 최근 것이 먼저다.
+  Future<List<ShelterReading>> getReadings();
+
+  /// 측정을 [from]에서 [to]로 바꾼다. [from]이 null이면 아직 모르던 값이고, [to]가
+  /// null이면 어느 새의 기록에도 넣지 않는다.
+  ///
+  /// 그사이 다른 기기에서 바꾼 측정이 있으면 그것은 그대로 두고 false를 돌려준다.
+  Future<bool> setReadingBird(
+    List<String> readingIds, {
+    required String? from,
+    required String? to,
+  });
+
+  /// 뺀 측정을 다시 넣는다. 어느 새도 아니라고 했던 측정은 다시 물어보게 된다.
+  Future<void> restoreReading(String readingId);
 }
 
 class ShelterRepositoryImpl implements ShelterRepository {
@@ -67,4 +94,54 @@ class ShelterRepositoryImpl implements ShelterRepository {
         await _api.put('/shelters/$shelterId/birds', body: {'pet_ids': petIds})
             as Map<String, dynamic>,
       );
+
+  @override
+  Future<Shelter> setAlerts(String shelterId, bool enabled) async =>
+      Shelter.fromJson(
+        await _api.put('/shelters/$shelterId/alerts', body: {'enabled': enabled})
+            as Map<String, dynamic>,
+      );
+
+  @override
+  Future<void> unlink(String shelterId) => _api.delete('/shelters/$shelterId');
+
+  @override
+  Future<List<ShelterQuestion>> getQuestions() async => [
+    for (final json in await _api.get('/shelters/questions') as List)
+      ShelterQuestion.fromJson(json as Map<String, dynamic>),
+  ];
+
+  @override
+  Future<List<ShelterReading>> getReadings() async => [
+    for (final json in await _api.get('/shelters/readings') as List)
+      ShelterReading.fromJson(json as Map<String, dynamic>),
+  ];
+
+  @override
+  Future<bool> setReadingBird(
+    List<String> readingIds, {
+    required String? from,
+    required String? to,
+  }) async {
+    final body = {
+      'reading_ids': readingIds,
+      'from_pet_id': from,
+      'to_pet_id': to,
+    };
+    final result = await _api.put('/shelters/readings/bird', body: body);
+    // 옛 건강 점수가 메모리에 남아 있다.
+    BhiService.instance.invalidateCache();
+    return ((result as Map<String, dynamic>)['skipped'] as List).isEmpty;
+  }
+
+  @override
+  Future<void> restoreReading(String readingId) async {
+    await _api.put(
+      '/shelters/readings/restore',
+      body: {
+        'reading_ids': [readingId],
+      },
+    );
+    BhiService.instance.invalidateCache();
+  }
 }

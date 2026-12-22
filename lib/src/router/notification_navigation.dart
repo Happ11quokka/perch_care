@@ -5,6 +5,7 @@ import 'app_tab.dart';
 import 'route_paths.dart';
 import 'routes/auth_routes.dart';
 import 'routes/health_routes.dart';
+import 'routes/shelter_routes.dart';
 
 /// 알림의 `data`로 열 위치를 정한다. 푸시와 알림함이 함께 쓴다.
 ///
@@ -17,6 +18,15 @@ String? notificationLocation(Map<String, dynamic> data) =>
       // 'reminder'와 'insight'는 data가 저장되기 전 알림의 종류다.
       'daily_reminder' || 'reminder' => AppTab.records.path,
       'weekly_insight' || 'insight' => healthSummaryPath,
+      // 꺼진 기능이면 라우터가 시작 탭으로 돌려보낸다.
+      'shelter_question' => _shelter(data, shelterReadingsPath),
+      'shelter_battery' => _shelter(data, shelterDevicePath),
+      _ => null,
+    };
+
+String? _shelter(Map<String, dynamic> data, String Function(String) path) =>
+    switch (data['shelter_id']) {
+      final String id when id.isNotEmpty => path(id),
       _ => null,
     };
 
