@@ -166,25 +166,6 @@
   "coach_gotIt": "Got it!",
   "coach_skip": "Skip",
 
-  "coach_hcHistory_title": "View History",
-  "coach_hcHistory_body": "Access all your past health checks here. Track patterns over time.",
-  "coach_hcModes_title": "Choose Check Type",
-  "coach_hcModes_body": "Select Full Body for overall health, Part-Specific for targeted areas, or Droppings/Food for diet analysis.",
-
-  "coach_hcHistoryVet_title": "Vet Summary",
-  "coach_hcHistoryVet_body": "Get a comprehensive report formatted for veterinarians.",
-  "coach_hcHistoryShare_title": "Share Report",
-  "coach_hcHistoryShare_body": "Share your bird's health report via email or messaging apps.",
-  "coach_hcHistorySwipe_title": "Swipe to Delete",
-  "coach_hcHistorySwipe_body": "Swipe left on any history card to delete it. Be careful, this cannot be undone!",
-
-  "coach_hcResultConfidence_title": "Confidence Score",
-  "coach_hcResultConfidence_body": "This shows AI confidence in the analysis. Higher is better, but always consult a vet for concerns.",
-  "coach_hcResultFindings_title": "Analysis Findings",
-  "coach_hcResultFindings_body": "Detailed observations from the AI health check. Tap each card for more info.",
-  "coach_hcResultRecheck_title": "Recheck Anytime",
-  "coach_hcResultRecheck_body": "Not satisfied? You can take another photo and recheck immediately.",
-
   "coach_petDetailImage_title": "Add Pet Photo",
   "coach_petDetailImage_body": "Tap to upload a photo of your bird. It helps identify them at a glance!",
   "coach_petDetailInfo_title": "Basic Info",
@@ -197,137 +178,9 @@
 
   "faq_title": "FAQ",
 
-  "hc_title": "AI Health Check",
-  "hc_selectTarget": "Please select an analysis target",
-  "hc_analyze": "Analyze",
-
-  "hc_modeFullBody": "Full Body",
-  "hc_modeFullBodyDesc": "Analyze appearance by photographing the full body",
-  "hc_modePartSpecific": "Part-Specific",
-  "hc_modePartSpecificDesc": "Analyze specific parts such as eyes, beak, feathers, feet",
-  "hc_modeDroppings": "Droppings Analysis",
-  "hc_modeDroppingsDesc": "Check health status through droppings photos",
-  "hc_modeFood": "Food Safety",
-  "hc_modeFoodDesc": "Check if food is safe to feed through photos",
-
-  "hc_partEye": "Eye",
-  "hc_partBeak": "Beak",
-  "hc_partFeather": "Feather",
-  "hc_partFoot": "Foot",
-
-  "hc_imageSizeExceeded": "Image size exceeds 10MB",
-  "hc_imagePickError": "Error while selecting image: {error}",
-  "@hc_imagePickError": {
-    "placeholders": {
-      "error": {"type": "String"}
-    }
-  },
-  "hc_takePhoto": "Take Photo",
-  "hc_selectFromAlbum": "Select from Album",
-  "hc_photoHint": "Take a photo or\nselect from album",
-
-  "hc_analysisError": "An error occurred during analysis.\nPlease try again.",
-  "hc_cancelAnalysis": "Cancel Analysis",
-  "hc_cancelAnalysisConfirm": "Cancel the analysis?",
-  "hc_continueAnalysis": "Continue",
-  "hc_analyzing": "Analyzing...",
-  "hc_aiAnalyzing": "AI is analyzing the image",
-  "hc_analysisErrorTitle": "An error occurred during analysis",
   "hc_retry": "Retry",
-  "hc_goBack": "Go Back",
-
-  "hc_resultTitle": "Analysis Results",
-  "hc_analysisItems": "Analysis Items",
-  "hc_recommendations": "Recommendations",
-  "hc_overallStatus": "Overall Status",
-  "hc_confidence": "Confidence",
-  "hc_vetVisitRecommended": "Veterinary visit recommended",
-  "hc_possibleCauses": "Possible Causes",
-  "hc_possibleCausesPrefix": "Possible causes: ",
-  "hc_nutritionBalance": "Nutrition Balance",
-  "hc_goHome": "Go Home",
-  "hc_recheckButton": "Check Again",
-  "hc_colorTexture": "Color: {color}, Texture: {texture}",
-  "@hc_colorTexture": {
-    "placeholders": {
-      "color": {"type": "String"},
-      "texture": {"type": "String"}
-    }
-  },
-
-  "hc_severityNormal": "Normal",
-  "hc_severityCaution": "Caution",
-  "hc_severityWarning": "Warning",
-  "hc_severityCritical": "Critical",
-  "hc_severityUnknown": "Check Required",
-
-  "hc_areaFeather": "Feather Condition",
-  "hc_areaPosture": "Posture/Balance",
-  "hc_areaEye": "Eye Condition",
-  "hc_areaBeak": "Beak Condition",
-  "hc_areaFoot": "Feet/Claws",
-  "hc_areaBodyShape": "Body Shape",
-  "hc_areaFeces": "Feces",
-  "hc_areaUrates": "Urates",
-  "hc_areaUrine": "Urine",
-  "hc_areaInjuryDetected": "Injury Detected",
-
-  "hc_aspectPlantarSurface": "Plantar Surface",
-  "hc_aspectNailLength": "Nail Length",
-  "hc_aspectSwelling": "Swelling",
-  "hc_aspectSkinTexture": "Skin Texture",
-  "hc_aspectGripStrength": "Grip Strength",
-  "hc_aspectToeAlignment": "Toe Alignment",
-  "hc_aspectBurns": "Burns",
-  "hc_aspectLacerations": "Lacerations",
-  "hc_aspectFractures": "Fractures",
-  "hc_aspectBiteWounds": "Bite Wounds",
-  "hc_aspectBandInjuries": "Band Injuries",
-
-  "hc_aspectDischarge": "Discharge",
-  "hc_aspectPupilResponse": "Pupil Response",
-  "hc_aspectCornealClarity": "Corneal Clarity",
-  "hc_aspectPeriorbitalArea": "Periorbital Area",
-  "hc_aspectSymmetry": "Symmetry",
-  "hc_aspectCornealScratches": "Corneal Scratches",
-  "hc_aspectForeignBody": "Foreign Body",
-
-  "hc_aspectColor": "Color",
-  "hc_aspectTexture": "Texture",
-  "hc_aspectOvergrowth": "Overgrowth",
-  "hc_aspectCracks": "Cracks",
-  "hc_aspectPeeling": "Peeling",
-  "hc_aspectCereCondition": "Cere Condition",
-  "hc_aspectAlignment": "Alignment",
-
-  "hc_aspectDensity": "Density",
-  "hc_aspectLuster": "Luster",
-  "hc_aspectDiscoloration": "Discoloration",
-  "hc_aspectDamagePatterns": "Damage Patterns",
-  "hc_aspectPluckingSigns": "Plucking Signs",
-  "hc_aspectPinFeathers": "Pin Feathers",
-  "hc_aspectStressBars": "Stress Bars",
-  "hc_aspectMoltingStatus": "Molting Status",
-
-  "hc_firstAidTitle": "Emergency First Aid",
-  "hc_notesHint": "Describe any injuries or incidents (optional)",
-  "hc_notesHintFullBody": "Describe overall health condition or any concerns (optional)",
-  "hc_notesHintDroppings": "Describe color, shape, frequency of droppings, etc. (optional)",
-  "hc_notesHintFood": "Describe food type, amount eaten, appetite changes, etc. (optional)",
-
-  "hc_historyTitle": "Health Check History",
-  "hc_historyEmpty": "No health check records yet",
-  "hc_historyEmptyDesc": "Check your bird's health with AI Health Check",
-  "hc_savedSuccessfully": "Results saved",
-  "hc_deleteConfirm": "Delete this record?",
-  "hc_deleteSuccess": "Record deleted",
-  "hc_dateToday": "Today",
-  "hc_dateYesterday": "Yesterday",
-  "hc_dateLast7Days": "Last 7 days",
-  "hc_dateEarlier": "Earlier",
 
   "report_shareFailed": "Failed to create share link.",
-  "report_shareHealth": "Share Health Report",
   "report_vetSummary": "Vet Visit Summary",
   "report_vetShareButton": "Share Summary Link",
 
@@ -338,18 +191,12 @@
   "bottomNav_records": "Records",
   "bottomNav_profile": "Profile",
 
-  "hc_analysisTimeout": "The analysis is taking too long. Please check your connection and try again.",
-
-  "quota_limitReachedTitle": "Limit Reached",
-  "quota_limitReachedMessage": "You've reached this month's usage limit. It resets next month.",
-
   "a11y_goBack": "Go back",
   "a11y_close": "Close",
   "a11y_previousMonth": "Previous month",
   "a11y_nextMonth": "Next month",
   "a11y_sendMessage": "Send message",
   "a11y_editPetProfilePhoto": "Edit pet profile photo",
-  "a11y_removeSelectedImage": "Remove selected image",
   "a11y_addBird": "Add a bird",
   "a11y_recordedToday": "Recorded today",
 

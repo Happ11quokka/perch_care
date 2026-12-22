@@ -176,25 +176,6 @@
   "coach_gotIt": "知道了！",
   "coach_skip": "跳过",
 
-  "coach_hcHistory_title": "查看历史",
-  "coach_hcHistory_body": "在这里查看所有过去的健康检查。追踪随时间变化的模式。",
-  "coach_hcModes_title": "选择检查类型",
-  "coach_hcModes_body": "选择全身检查、部位检查、排泄物分析或食物分析。",
-
-  "coach_hcHistoryVet_title": "兽医报告",
-  "coach_hcHistoryVet_body": "获取为兽医准备的综合报告。",
-  "coach_hcHistoryShare_title": "分享报告",
-  "coach_hcHistoryShare_body": "通过邮件或消息应用分享您的鸟的健康报告。",
-  "coach_hcHistorySwipe_title": "滑动删除",
-  "coach_hcHistorySwipe_body": "向左滑动任何历史卡片即可删除。请注意，此操作不可撤销！",
-
-  "coach_hcResultConfidence_title": "置信度分数",
-  "coach_hcResultConfidence_body": "显示AI分析的置信度。越高越好，但有疑虑时请咨询兽医。",
-  "coach_hcResultFindings_title": "分析结果",
-  "coach_hcResultFindings_body": "AI健康检查的详细观察。点击卡片查看更多信息。",
-  "coach_hcResultRecheck_title": "随时复查",
-  "coach_hcResultRecheck_body": "不满意？可以拍另一张照片立即重新检查。",
-
   "coach_petDetailImage_title": "添加宠物照片",
   "coach_petDetailImage_body": "点击上传您的鸟的照片。有助于一目了然地识别！",
   "coach_petDetailInfo_title": "基本信息",
@@ -207,137 +188,9 @@
 
   "faq_title": "常见问题",
 
-  "hc_title": "AI健康检查",
-  "hc_selectTarget": "请选择分析对象",
-  "hc_analyze": "开始分析",
-
-  "hc_modeFullBody": "全身外观",
-  "hc_modeFullBodyDesc": "拍摄全身照片分析外观",
-  "hc_modePartSpecific": "部位检查",
-  "hc_modePartSpecificDesc": "分析眼睛、喙、羽毛、脚等特定部位",
-  "hc_modeDroppings": "粪便分析",
-  "hc_modeDroppingsDesc": "通过粪便照片检查健康状况",
-  "hc_modeFood": "食物安全",
-  "hc_modeFoodDesc": "通过食物照片检查喂食安全性",
-
-  "hc_partEye": "眼睛",
-  "hc_partBeak": "喙",
-  "hc_partFeather": "羽毛",
-  "hc_partFoot": "脚",
-
-  "hc_imageSizeExceeded": "图片大小超过10MB",
-  "hc_imagePickError": "选择图片时出错：{error}",
-  "@hc_imagePickError": {
-    "placeholders": {
-      "error": {"type": "String"}
-    }
-  },
-  "hc_takePhoto": "拍照",
-  "hc_selectFromAlbum": "从相册选择",
-  "hc_photoHint": "请拍照或\n从相册选择",
-
-  "hc_analysisError": "分析过程中出错。\n请重试。",
-  "hc_cancelAnalysis": "取消分析",
-  "hc_cancelAnalysisConfirm": "确定取消分析吗？",
-  "hc_continueAnalysis": "继续分析",
-  "hc_analyzing": "分析中...",
-  "hc_aiAnalyzing": "AI正在分析图片",
-  "hc_analysisErrorTitle": "分析过程中出错",
   "hc_retry": "重试",
-  "hc_goBack": "返回",
-
-  "hc_resultTitle": "分析结果",
-  "hc_analysisItems": "分析项目",
-  "hc_recommendations": "建议",
-  "hc_overallStatus": "综合状态",
-  "hc_confidence": "置信度",
-  "hc_vetVisitRecommended": "建议就医",
-  "hc_possibleCauses": "可能原因",
-  "hc_possibleCausesPrefix": "可能原因：",
-  "hc_nutritionBalance": "营养均衡",
-  "hc_goHome": "返回首页",
-  "hc_recheckButton": "重新检查",
-  "hc_colorTexture": "颜色：{color}，质地：{texture}",
-  "@hc_colorTexture": {
-    "placeholders": {
-      "color": {"type": "String"},
-      "texture": {"type": "String"}
-    }
-  },
-
-  "hc_severityNormal": "正常",
-  "hc_severityCaution": "注意",
-  "hc_severityWarning": "警告",
-  "hc_severityCritical": "危险",
-  "hc_severityUnknown": "需确认",
-
-  "hc_areaFeather": "羽毛状态",
-  "hc_areaPosture": "姿势/平衡",
-  "hc_areaEye": "眼睛状态",
-  "hc_areaBeak": "喙状态",
-  "hc_areaFoot": "脚/爪",
-  "hc_areaBodyShape": "体型",
-  "hc_areaFeces": "粪便",
-  "hc_areaUrates": "尿酸盐",
-  "hc_areaUrine": "尿液",
-  "hc_areaInjuryDetected": "检测到外伤",
-
-  "hc_aspectPlantarSurface": "脚掌状态",
-  "hc_aspectNailLength": "指甲长度",
-  "hc_aspectSwelling": "肿胀",
-  "hc_aspectSkinTexture": "皮肤质地",
-  "hc_aspectGripStrength": "抓握力",
-  "hc_aspectToeAlignment": "脚趾排列",
-  "hc_aspectBurns": "烧伤",
-  "hc_aspectLacerations": "撕裂伤",
-  "hc_aspectFractures": "骨折",
-  "hc_aspectBiteWounds": "咬伤",
-  "hc_aspectBandInjuries": "脚环损伤",
-
-  "hc_aspectDischarge": "分泌物",
-  "hc_aspectPupilResponse": "瞳孔反应",
-  "hc_aspectCornealClarity": "角膜透明度",
-  "hc_aspectPeriorbitalArea": "眼周区域",
-  "hc_aspectSymmetry": "对称性",
-  "hc_aspectCornealScratches": "角膜损伤",
-  "hc_aspectForeignBody": "异物",
-
-  "hc_aspectColor": "颜色",
-  "hc_aspectTexture": "质地",
-  "hc_aspectOvergrowth": "过度生长",
-  "hc_aspectCracks": "裂纹",
-  "hc_aspectPeeling": "脱皮",
-  "hc_aspectCereCondition": "蜡膜状态",
-  "hc_aspectAlignment": "排列状态",
-
-  "hc_aspectDensity": "密度",
-  "hc_aspectLuster": "光泽",
-  "hc_aspectDiscoloration": "变色",
-  "hc_aspectDamagePatterns": "损伤模式",
-  "hc_aspectPluckingSigns": "拔羽迹象",
-  "hc_aspectPinFeathers": "针羽",
-  "hc_aspectStressBars": "应激纹",
-  "hc_aspectMoltingStatus": "换羽状态",
-
-  "hc_firstAidTitle": "应急处理",
-  "hc_notesHint": "描述伤情或事故（选填）",
-  "hc_notesHintFullBody": "描述整体健康状况或异常情况（选填）",
-  "hc_notesHintDroppings": "描述粪便颜色、形状、频率等异常情况（选填）",
-  "hc_notesHintFood": "描述食物种类、进食量、食欲变化等（选填）",
-
-  "hc_historyTitle": "健康检查记录",
-  "hc_historyEmpty": "还没有健康检查记录",
-  "hc_historyEmptyDesc": "通过AI健康检查确认鹦鹉的健康状态",
-  "hc_savedSuccessfully": "结果已保存",
-  "hc_deleteConfirm": "要删除此记录吗？",
-  "hc_deleteSuccess": "记录已删除",
-  "hc_dateToday": "今天",
-  "hc_dateYesterday": "昨天",
-  "hc_dateLast7Days": "最近7天",
-  "hc_dateEarlier": "更早",
 
   "report_shareFailed": "创建分享链接失败。",
-  "report_shareHealth": "分享健康报告",
   "report_vetSummary": "就诊摘要",
   "report_vetShareButton": "分享摘要链接",
 
@@ -348,18 +201,12 @@
   "bottomNav_records": "记录",
   "bottomNav_profile": "我的",
 
-  "hc_analysisTimeout": "分析耗时过长。请检查网络后重试。",
-
-  "quota_limitReachedTitle": "已达使用上限",
-  "quota_limitReachedMessage": "本月使用次数已达上限，下月将重置。",
-
   "a11y_goBack": "返回",
   "a11y_close": "关闭",
   "a11y_previousMonth": "上个月",
   "a11y_nextMonth": "下个月",
   "a11y_sendMessage": "发送消息",
   "a11y_editPetProfilePhoto": "编辑宠物资料照片",
-  "a11y_removeSelectedImage": "移除所选图片",
   "a11y_addBird": "添加鹦鹉",
   "a11y_recordedToday": "今天已记录",
 

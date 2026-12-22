@@ -52,69 +52,6 @@ void main() {
     );
   });
 
-  group('analyze', () {
-    test('delegates to service.analyzeImage', () async {
-      final bytes = Uint8List.fromList([1, 2, 3]);
-      when(() => service.analyzeImage(
-            petId: any(named: 'petId'),
-            mode: any(named: 'mode'),
-            part: any(named: 'part'),
-            notes: any(named: 'notes'),
-            language: any(named: 'language'),
-            imageBytes: any(named: 'imageBytes'),
-            fileName: any(named: 'fileName'),
-          )).thenAnswer((_) async => {'overall_status': 'normal'});
-
-      final result = await repo.analyze(
-        petId: 'pet-1',
-        mode: 'full_body',
-        part: 'wing',
-        notes: 'note',
-        language: 'ko',
-        imageBytes: bytes,
-        fileName: 'a.jpg',
-      );
-
-      expect(result, {'overall_status': 'normal'});
-      verify(() => service.analyzeImage(
-            petId: 'pet-1',
-            mode: 'full_body',
-            part: 'wing',
-            notes: 'note',
-            language: 'ko',
-            imageBytes: bytes,
-            fileName: 'a.jpg',
-          )).called(1);
-    });
-  });
-
-  group('analyzeFood', () {
-    test('delegates to service.analyzeFood', () async {
-      final bytes = Uint8List.fromList([4, 5, 6]);
-      when(() => service.analyzeFood(
-            notes: any(named: 'notes'),
-            language: any(named: 'language'),
-            imageBytes: any(named: 'imageBytes'),
-            fileName: any(named: 'fileName'),
-          )).thenAnswer((_) async => {'overall_diet_assessment': 'good'});
-
-      final result = await repo.analyzeFood(
-        notes: 'n',
-        language: 'en',
-        imageBytes: bytes,
-        fileName: 'food.jpg',
-      );
-
-      expect(result, {'overall_diet_assessment': 'good'});
-      verify(() => service.analyzeFood(
-            notes: 'n',
-            language: 'en',
-            imageBytes: bytes,
-            fileName: 'food.jpg',
-          )).called(1);
-    });
-  });
-
   group('loadHistory', () {
     test('server success returns server records and refreshes cache',
         () async {
@@ -235,40 +172,4 @@ void main() {
     });
   });
 
-  group('saveLocalMirror', () {
-    test('with imageBytes: saves record and image', () async {
-      final record = _record(id: 'rec-3');
-      final bytes = Uint8List.fromList([7, 8, 9]);
-      when(() => storage.saveRecord(any())).thenAnswer((_) async {});
-      when(() => imageStorage.saveImage(
-            ownerType: any(named: 'ownerType'),
-            ownerId: any(named: 'ownerId'),
-            imageBytes: any(named: 'imageBytes'),
-          )).thenAnswer((_) async {});
-
-      await repo.saveLocalMirror(record, bytes);
-
-      verify(() => storage.saveRecord(record)).called(1);
-      verify(() => imageStorage.saveImage(
-            ownerType: ImageOwnerType.healthCheck,
-            ownerId: 'rec-3',
-            imageBytes: bytes,
-          )).called(1);
-    });
-
-    test('without imageBytes: saves record only, does not save image',
-        () async {
-      final record = _record(id: 'rec-4');
-      when(() => storage.saveRecord(any())).thenAnswer((_) async {});
-
-      await repo.saveLocalMirror(record, null);
-
-      verify(() => storage.saveRecord(record)).called(1);
-      verifyNever(() => imageStorage.saveImage(
-            ownerType: any(named: 'ownerType'),
-            ownerId: any(named: 'ownerId'),
-            imageBytes: any(named: 'imageBytes'),
-          ));
-    });
-  });
 }

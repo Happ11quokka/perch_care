@@ -177,25 +177,6 @@
   "coach_gotIt": "알겠어요!",
   "coach_skip": "건너뛰기",
 
-  "coach_hcHistory_title": "기록 보기",
-  "coach_hcHistory_body": "과거 건강 체크 기록을 확인하세요. 시간에 따른 패턴을 추적할 수 있어요.",
-  "coach_hcModes_title": "체크 유형 선택",
-  "coach_hcModes_body": "전체 건강은 Full Body, 특정 부위는 Part-Specific, 배설물/사료는 해당 모드를 선택하세요.",
-
-  "coach_hcHistoryVet_title": "수의사 리포트",
-  "coach_hcHistoryVet_body": "수의사용 종합 리포트를 받아보세요.",
-  "coach_hcHistoryShare_title": "리포트 공유",
-  "coach_hcHistoryShare_body": "이메일이나 메시징 앱으로 건강 리포트를 공유하세요.",
-  "coach_hcHistorySwipe_title": "스와이프 삭제",
-  "coach_hcHistorySwipe_body": "기록 카드를 왼쪽으로 밀어 삭제하세요. 삭제는 되돌릴 수 없으니 주의하세요!",
-
-  "coach_hcResultConfidence_title": "신뢰도 점수",
-  "coach_hcResultConfidence_body": "AI 분석의 신뢰도를 나타냅니다. 높을수록 좋지만, 우려 사항은 항상 수의사와 상담하세요.",
-  "coach_hcResultFindings_title": "분석 결과",
-  "coach_hcResultFindings_body": "AI 건강 체크의 세부 관찰 내용입니다. 카드를 탭해 자세히 보세요.",
-  "coach_hcResultRecheck_title": "재검사 가능",
-  "coach_hcResultRecheck_body": "만족스럽지 않으세요? 다른 사진을 찍어 즉시 재검사할 수 있어요.",
-
   "coach_petDetailImage_title": "펫 사진 추가",
   "coach_petDetailImage_body": "탭해서 반려조의 사진을 업로드하세요. 한눈에 식별하는 데 도움이 돼요!",
   "coach_petDetailInfo_title": "기본 정보",
@@ -208,137 +189,9 @@
 
   "faq_title": "자주 묻는 질문",
 
-  "hc_title": "AI 건강체크",
-  "hc_selectTarget": "분석 대상을 선택해주세요",
-  "hc_analyze": "분석하기",
-
-  "hc_modeFullBody": "전체 외형",
-  "hc_modeFullBodyDesc": "전체 모습을 촬영하여 외형을 분석합니다",
-  "hc_modePartSpecific": "부위별 검사",
-  "hc_modePartSpecificDesc": "눈, 부리, 깃털, 발 등 특정 부위를 분석합니다",
-  "hc_modeDroppings": "배변 분석",
-  "hc_modeDroppingsDesc": "배변 사진으로 건강 상태를 확인합니다",
-  "hc_modeFood": "먹이 안전성",
-  "hc_modeFoodDesc": "먹이 사진으로 급여 가능 여부를 확인합니다",
-
-  "hc_partEye": "눈",
-  "hc_partBeak": "부리",
-  "hc_partFeather": "깃털",
-  "hc_partFoot": "발",
-
-  "hc_imageSizeExceeded": "이미지 크기가 10MB를 초과합니다",
-  "hc_imagePickError": "이미지 선택 중 오류가 발생했습니다: {error}",
-  "@hc_imagePickError": {
-    "placeholders": {
-      "error": {"type": "String"}
-    }
-  },
-  "hc_takePhoto": "촬영하기",
-  "hc_selectFromAlbum": "앨범에서 선택",
-  "hc_photoHint": "사진을 촬영하거나\n앨범에서 선택해주세요",
-
-  "hc_analysisError": "분석 중 오류가 발생했습니다.\n다시 시도해주세요.",
-  "hc_cancelAnalysis": "분석 취소",
-  "hc_cancelAnalysisConfirm": "분석을 취소하시겠습니까?",
-  "hc_continueAnalysis": "계속 분석",
-  "hc_analyzing": "분석 중입니다...",
-  "hc_aiAnalyzing": "AI가 이미지를 분석하고 있어요",
-  "hc_analysisErrorTitle": "분석 중 오류가 발생했습니다",
   "hc_retry": "다시 시도",
-  "hc_goBack": "돌아가기",
-
-  "hc_resultTitle": "분석 결과",
-  "hc_analysisItems": "분석 항목",
-  "hc_recommendations": "권장 사항",
-  "hc_overallStatus": "종합 상태",
-  "hc_confidence": "신뢰도",
-  "hc_vetVisitRecommended": "수의사 방문을 권장합니다",
-  "hc_possibleCauses": "가능한 원인",
-  "hc_possibleCausesPrefix": "가능 원인: ",
-  "hc_nutritionBalance": "영양 균형",
-  "hc_goHome": "홈으로",
-  "hc_recheckButton": "다시 체크하기",
-  "hc_colorTexture": "색상: {color}, 질감: {texture}",
-  "@hc_colorTexture": {
-    "placeholders": {
-      "color": {"type": "String"},
-      "texture": {"type": "String"}
-    }
-  },
-
-  "hc_severityNormal": "정상",
-  "hc_severityCaution": "주의",
-  "hc_severityWarning": "경고",
-  "hc_severityCritical": "위험",
-  "hc_severityUnknown": "확인 필요",
-
-  "hc_areaFeather": "깃털 상태",
-  "hc_areaPosture": "자세/균형",
-  "hc_areaEye": "눈 상태",
-  "hc_areaBeak": "부리 상태",
-  "hc_areaFoot": "발/발톱",
-  "hc_areaBodyShape": "체형",
-  "hc_areaFeces": "변",
-  "hc_areaUrates": "요산",
-  "hc_areaUrine": "소변",
-  "hc_areaInjuryDetected": "부상 감지",
-
-  "hc_aspectPlantarSurface": "발바닥 상태",
-  "hc_aspectNailLength": "발톱 길이",
-  "hc_aspectSwelling": "부종",
-  "hc_aspectSkinTexture": "피부 질감",
-  "hc_aspectGripStrength": "쥐는 힘",
-  "hc_aspectToeAlignment": "발가락 정렬",
-  "hc_aspectBurns": "화상",
-  "hc_aspectLacerations": "열상",
-  "hc_aspectFractures": "골절",
-  "hc_aspectBiteWounds": "교상",
-  "hc_aspectBandInjuries": "밴드 손상",
-
-  "hc_aspectDischarge": "분비물",
-  "hc_aspectPupilResponse": "동공 반응",
-  "hc_aspectCornealClarity": "각막 투명도",
-  "hc_aspectPeriorbitalArea": "눈 주변부",
-  "hc_aspectSymmetry": "대칭성",
-  "hc_aspectCornealScratches": "각막 손상",
-  "hc_aspectForeignBody": "이물질",
-
-  "hc_aspectColor": "색상",
-  "hc_aspectTexture": "질감",
-  "hc_aspectOvergrowth": "과성장",
-  "hc_aspectCracks": "갈라짐",
-  "hc_aspectPeeling": "벗겨짐",
-  "hc_aspectCereCondition": "코비늘 상태",
-  "hc_aspectAlignment": "정렬 상태",
-
-  "hc_aspectDensity": "밀도",
-  "hc_aspectLuster": "윤기",
-  "hc_aspectDiscoloration": "변색",
-  "hc_aspectDamagePatterns": "손상 패턴",
-  "hc_aspectPluckingSigns": "깃털 뽑기 흔적",
-  "hc_aspectPinFeathers": "솜깃털",
-  "hc_aspectStressBars": "스트레스 바",
-  "hc_aspectMoltingStatus": "환우 상태",
-
-  "hc_firstAidTitle": "응급 처치",
-  "hc_notesHint": "부상이나 사고 상황을 설명해 주세요 (선택사항)",
-  "hc_notesHintFullBody": "전반적인 건강 상태나 특이사항을 설명해 주세요 (선택사항)",
-  "hc_notesHintDroppings": "배변의 색상, 형태, 빈도 등 특이사항을 설명해 주세요 (선택사항)",
-  "hc_notesHintFood": "먹이 종류, 섭취량, 식욕 변화 등을 설명해 주세요 (선택사항)",
-
-  "hc_historyTitle": "건강체크 기록",
-  "hc_historyEmpty": "아직 건강체크 기록이 없어요",
-  "hc_historyEmptyDesc": "AI 건강체크를 통해 앵무새의 건강을 확인해보세요",
-  "hc_savedSuccessfully": "결과가 저장되었습니다",
-  "hc_deleteConfirm": "이 기록을 삭제하시겠습니까?",
-  "hc_deleteSuccess": "기록이 삭제되었습니다",
-  "hc_dateToday": "오늘",
-  "hc_dateYesterday": "어제",
-  "hc_dateLast7Days": "최근 7일",
-  "hc_dateEarlier": "이전",
 
   "report_shareFailed": "공유 링크 생성에 실패했습니다.",
-  "report_shareHealth": "건강 리포트 공유",
   "report_vetSummary": "병원 방문 요약",
   "report_vetShareButton": "요약 링크 공유하기",
 
@@ -349,18 +202,12 @@
   "bottomNav_records": "기록",
   "bottomNav_profile": "프로필",
 
-  "hc_analysisTimeout": "분석 시간이 너무 오래 걸려요. 네트워크를 확인하고 다시 시도해주세요.",
-
-  "quota_limitReachedTitle": "사용 한도 도달",
-  "quota_limitReachedMessage": "이번 달 사용 한도에 도달했어요. 다음 달에 다시 이용할 수 있어요.",
-
   "a11y_goBack": "뒤로 가기",
   "a11y_close": "닫기",
   "a11y_previousMonth": "이전 달",
   "a11y_nextMonth": "다음 달",
   "a11y_sendMessage": "메시지 보내기",
   "a11y_editPetProfilePhoto": "펫 프로필 사진 수정",
-  "a11y_removeSelectedImage": "선택한 이미지 제거",
   "a11y_addBird": "새 추가",
   "a11y_recordedToday": "오늘 기록함",
 

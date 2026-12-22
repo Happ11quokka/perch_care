@@ -23,7 +23,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:perch_care/l10n/app_localizations.dart';
 import 'package:perch_care/src/models/account.dart';
-import 'package:perch_care/src/models/ai_health_check.dart';
 import 'package:perch_care/src/models/ai_quota.dart';
 import 'package:perch_care/src/models/first_use.dart';
 import 'package:perch_care/src/models/hospital.dart';
@@ -326,7 +325,6 @@ List<Override> _overrides(
 
 Map<String, Object> _coachMarksSeen() => {
       for (final screen in [
-        'health_check_main',
         'pet_profile_detail',
       ])
         'coach_mark_seen_$screen': true,
@@ -420,10 +418,6 @@ final _routes = <String, _Route>{
   'bird-edit': (
     path: '${RoutePaths.profile}/bird/layout-pet/edit',
     extra: null,
-  ),
-  'health-check-capture': (
-    path: RoutePaths.healthCheckCapture,
-    extra: {'mode': VisionMode.partSpecific},
   ),
   'intro': (path: RoutePaths.onboarding, extra: null),
   'login': (path: RoutePaths.login, extra: null),
