@@ -6,6 +6,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../theme/colors.dart';
 import '../../router/route_names.dart';
+import '../../router/routes/bird_routes.dart';
 import '../../services/auth/auth_service.dart' show LinkedSocialAccount;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/pet.dart';
@@ -1386,7 +1387,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       label: l10n.profile_addNewPet,
       child: GestureDetector(
       key: _addPetButtonKey,
-      onTap: () => context.pushNamed(RouteNames.petAdd),
+      onTap: () => context.pushNamed(BirdRouteNames.register),
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 32),
         child: DashedBorder(

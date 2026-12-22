@@ -2496,4 +2496,121 @@ class AppLocalizationsZh extends AppLocalizations {
   String reminderSheet_saved(String time) {
     return '我们会在每天 $time 提醒您';
   }
+
+  @override
+  String get birdRegister_add => '添加鸟儿';
+
+  @override
+  String get birdRegister_first => '登记第一只鸟';
+
+  @override
+  String birdRegister_progress(int step) {
+    return '第 $step 步，共 4 步';
+  }
+
+  @override
+  String get birdRegister_nameTitle => '告诉我们鸟儿的名字';
+
+  @override
+  String get birdRegister_nameLabel => '名字';
+
+  @override
+  String birdRegister_speciesTitle(String name) {
+    return '$name是什么鹦鹉？';
+  }
+
+  @override
+  String get birdRegister_speciesSearch => '按品种搜索';
+
+  @override
+  String get birdRegister_speciesUnknown => '不太清楚';
+
+  @override
+  String birdRegister_speciesCustom(String name) {
+    return '使用“$name”';
+  }
+
+  @override
+  String birdRegister_speciesExhibition(String name) {
+    return '$name（展示型）';
+  }
+
+  @override
+  String get birdRegister_speciesLoadError => '无法加载品种列表';
+
+  @override
+  String birdRegister_birthTitle(String name) {
+    return '$name是什么时候出生的？';
+  }
+
+  @override
+  String get birdRegister_birthLabel => '生日';
+
+  @override
+  String get birdRegister_birthHint => '请选择出生月份';
+
+  @override
+  String get birdRegister_birthHelp => '不知道具体日期也没关系';
+
+  @override
+  String get birdRegister_birthUnsure => '不清楚具体时间';
+
+  @override
+  String get birdRegister_birthEnter => '直接输入生日';
+
+  @override
+  String get birdRegister_dayUnknown => '不清楚';
+
+  @override
+  String get birdRegister_adoptionLabel => '成为家人的日子（选填）';
+
+  @override
+  String get birdRegister_adoptionTitle => '成为家人的日子';
+
+  @override
+  String get birdRegister_adoptionNone => '未选择';
+
+  @override
+  String birdRegister_adoptionConflict(String date) {
+    return '成为家人的日子（$date）早于出生时间，请修改其中一项。';
+  }
+
+  @override
+  String get birdRegister_roughTitle => '大概多大了？';
+
+  @override
+  String get birdRegister_roughUnderOne => '不到1岁';
+
+  @override
+  String get birdRegister_roughOneToThree => '1~3岁';
+
+  @override
+  String get birdRegister_roughThreeOrMore => '3岁以上';
+
+  @override
+  String birdRegister_genderTitle(String name) {
+    return '知道$name的性别吗？';
+  }
+
+  @override
+  String get birdRegister_next => '下一步';
+
+  @override
+  String get birdRegister_skip => '跳过';
+
+  @override
+  String birdRegister_doneTitle(String name) {
+    return '$name已登记';
+  }
+
+  @override
+  String birdRegister_doneMessage(String name) {
+    return '记录第一次体重后，就能看到$name的样子';
+  }
+
+  @override
+  String get birdRegister_firstWeight => '记录第一次体重';
+
+  @override
+  String get birdRegister_later => '以后再说';
 }

@@ -237,6 +237,7 @@ final _routes = <String, _Route>{
     extra: null,
   ),
   'pet-add': (path: RoutePaths.petAdd, extra: null),
+  'bird-register': (path: '${RoutePaths.profile}/bird/new', extra: null),
   'health-check-capture': (
     path: RoutePaths.healthCheckCapture,
     extra: {'mode': VisionMode.partSpecific},

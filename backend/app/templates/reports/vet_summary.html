@@ -66,7 +66,7 @@
       <h3>{{ L.patient_info }}</h3>
       <div class="info-row"><span class="label">{{ L.name }}</span><span class="value">{{ pet.name }}</span></div>
       <div class="info-row"><span class="label">{{ L.species_breed }}</span><span class="value">{{ pet.species }}{% if pet.breed %} / {{ pet.breed }}{% endif %}</span></div>
-      {% if pet.birth_date %}<div class="info-row"><span class="label">{{ L.birth_date }}</span><span class="value">{{ pet.birth_date }}</span></div>{% endif %}
+      {% if pet.birth_date %}<div class="info-row"><span class="label">{{ L.birth_date }}</span><span class="value">{{ pet.birth_date.strftime('%Y-%m') if pet.birth_precision == 'month' else pet.birth_date }}</span></div>{% endif %}
       {% if pet.gender %}<div class="info-row"><span class="label">{{ L.gender }}</span><span class="value">{{ pet.gender }}</span></div>{% endif %}
       {% if weights %}<div class="info-row"><span class="label">{{ L.latest_weight }}</span><span class="value">{{ "%.1f"|format(weights[-1].weight) }}g ({{ weights[-1].recorded_date }})</span></div>{% endif %}
     </div>

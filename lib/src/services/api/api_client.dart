@@ -41,7 +41,8 @@ class ApiClient {
     };
   }
 
-  String get _acceptLanguage {
+  /// 서버에 보내는 앱 언어.
+  String get acceptLanguage {
     final appLang = languageCodeResolver?.call();
     if (appLang != null) return appLang;
     final locale = ui.PlatformDispatcher.instance.locale;
@@ -54,7 +55,7 @@ class ApiClient {
     return {
       'Content-Type': 'application/json',
       'Authorization': 'Bearer $token',
-      'Accept-Language': _acceptLanguage,
+      'Accept-Language': acceptLanguage,
     };
   }
 

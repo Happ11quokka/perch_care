@@ -41,6 +41,7 @@ dependencies:
   url_launcher: ^6.3.1
   flutter_timezone: ^5.1.1
   app_settings: ^7.0.0 # 8부터 CocoaPods를 지원하지 않는다
+  intl: ^0.20.2
 
 dev_dependencies:
   flutter_test:
@@ -70,6 +71,7 @@ flutter:
     - assets/images/home_vector/
     - assets/images/profile/
     - assets/images/icons/
+    - assets/images/bird/
     # OFL은 폰트 배포 시 라이선스 동봉을 요구한다 — 앱 번들에 함께 넣는다.
     - assets/fonts/LICENSE-Pretendard.txt
 

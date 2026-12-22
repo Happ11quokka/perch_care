@@ -4,6 +4,23 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.breed_standard import BreedStandard
 from app.schemas.breed_standard import BreedStandardListItem, WeightRangeInfo
 
+# 새 등록에서 검색 전에 보여 주는 종 (디자인 N2의 순서).
+_POPULAR = ("Lovebird", "Cockatiel", "Monk Parakeet", "Budgerigar", "Green-cheeked Conure", "Sun Conure")
+
+# 표의 이름과 다르게 흔히 부르는 이름.
+_COMMON_NAMES = {
+    "Lovebird": ("러브버드", "爱情鸟"),
+    "Cockatiel": ("코카티엘", "鸡尾鹦鹉"),
+    "Monk Parakeet": ("퀘이커", "Quaker Parrot"),
+    "Budgerigar": ("잉꼬", "버저리가", "Budgie", "Parakeet"),
+    "Green-cheeked Conure": ("그린칙 코뉴어", "小太阳"),
+    "Sun Conure": ("썬코뉴어", "선코뉴어", "金太阳"),
+    "Indian Ringneck": ("링넥", "Ring-necked Parakeet"),
+    "African Grey": ("회색앵무", "灰鹦鹉"),
+    "Eclectus": ("이클렉투스", "뉴기니아"),
+    "Lineolated Parakeet": ("Linnie",),
+}
+
 
 async def get_all_breeds(db: AsyncSession, locale: str = 'en') -> list[BreedStandardListItem]:
     """Get all active breeds with localized display names."""
@@ -13,19 +30,7 @@ async def get_all_breeds(db: AsyncSession, locale: str = 'en') -> list[BreedStan
         .order_by(BreedStandard.species_category, BreedStandard.breed_name_en)
     )
     breeds = result.scalars().all()
-    return [
-        BreedStandardListItem(
-            id=b.id,
-            display_name=_get_localized_name(b, locale),
-            species_category=b.species_category,
-            breed_variant=b.breed_variant,
-            weight_min_g=b.weight_min_g,
-            weight_ideal_min_g=b.weight_ideal_min_g,
-            weight_ideal_max_g=b.weight_ideal_max_g,
-            weight_max_g=b.weight_max_g,
-        )
-        for b in breeds
-    ]
+    return [_to_list_item(b, locale) for b in breeds]
 
 
 async def get_breed_by_id(db: AsyncSession, breed_id: UUID) -> BreedStandard | None:
@@ -38,6 +43,10 @@ async def get_breed_by_id_localized(db: AsyncSession, breed_id: UUID, locale: st
     breed = await get_breed_by_id(db, breed_id)
     if breed is None:
         return None
+    return _to_list_item(breed, locale)
+
+
+def _to_list_item(breed: BreedStandard, locale: str) -> BreedStandardListItem:
     return BreedStandardListItem(
         id=breed.id,
         display_name=_get_localized_name(breed, locale),
@@ -47,7 +56,17 @@ async def get_breed_by_id_localized(db: AsyncSession, breed_id: UUID, locale: st
         weight_ideal_min_g=breed.weight_ideal_min_g,
         weight_ideal_max_g=breed.weight_ideal_max_g,
         weight_max_g=breed.weight_max_g,
+        search_names=[breed.breed_name_ko, breed.breed_name_en, breed.breed_name_zh,
+                      *_COMMON_NAMES.get(breed.breed_name_en, ())],
+        popular_rank=_popular_rank(breed),
     )
+
+
+def _popular_rank(breed: BreedStandard) -> int | None:
+    # 사랑앵무는 일반형만 바로 보여 준다. 전시형은 검색하면 나온다.
+    if breed.breed_name_en not in _POPULAR or breed.breed_variant == "exhibition":
+        return None
+    return _POPULAR.index(breed.breed_name_en) + 1
 
 
 def _get_localized_name(breed: BreedStandard, locale: str) -> str:

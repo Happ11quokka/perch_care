@@ -1,12 +1,39 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../models/pet.dart';
+import '../../screens/pet/registration/bird_registration_screen.dart';
 import '../../screens/profile/pet_profile_detail_screen.dart';
+import '../app_tab.dart';
+import '../navigation_extensions.dart';
+import '../route_helpers.dart';
 import '../route_names.dart';
 
-/// 새 프로필.
+abstract final class BirdRouteNames {
+  static const String register = 'bird-register';
+}
+
+/// 새 프로필과 새 추가.
 final List<RouteBase> birdRoutes = [
   GoRoute(
     path: 'pet/detail',
     name: RouteNames.petProfileDetail,
     builder: (context, state) => const PetProfileDetailScreen(),
   ),
+  GoRoute(
+    path: 'bird/new',
+    name: BirdRouteNames.register,
+    parentNavigatorKey: rootNavigatorKey,
+    builder: (context, state) => BirdRegistrationScreen(
+      onClose: () => context.popOrGo(AppTab.profile.path),
+      onRecordFirstWeight: (pet) => openFirstWeight(context, pet),
+      onLater: (_) => context.goNamed(RouteNames.records),
+    ),
+  ),
 ];
+
+/// 방금 등록한 [bird]의 첫 체중을 기록하러 간다. [bird]는 이미 활성 새다.
+///
+/// 새 체중 시트(#10)가 합쳐지면 여기만 바꾼다. 지금 화면은 활성 새에 저장한다.
+void openFirstWeight(BuildContext context, Pet bird) =>
+    context.goNamed(RouteNames.weightAddToday);

@@ -6,7 +6,7 @@ import '../../screens/profile_setup/profile_setup_complete_screen.dart';
 import '../../screens/profile_setup/profile_setup_screen.dart';
 import '../route_names.dart';
 
-/// 가입 직후 설정과 새 추가.
+/// 가입 직후 설정. 새 추가는 bird_routes에 있다.
 ///
 /// 끝나면 시작 탭으로 `go`하므로 시작 탭 아래에 둔다. 다른 탭 아래에 두면
 /// 그 탭에 끝난 설정 화면이 남는다.

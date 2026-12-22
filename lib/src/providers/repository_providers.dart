@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../repositories/auth_repository.dart';
+import '../repositories/breed_repository.dart';
 import '../repositories/chat_repository.dart';
 import '../repositories/daily_record_repository.dart';
 import '../repositories/feature_switch_repository.dart';
@@ -22,6 +23,10 @@ import '../repositories/weight_repository.dart';
 
 final petRepositoryProvider = Provider<PetRepository>(
   (ref) => PetRepositoryImpl(),
+);
+
+final breedRepositoryProvider = Provider<BreedRepository>(
+  (ref) => BreedRepositoryImpl(),
 );
 
 final authRepositoryProvider = Provider<AuthRepository>(

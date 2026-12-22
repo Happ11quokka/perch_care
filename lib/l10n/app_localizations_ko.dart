@@ -2541,4 +2541,121 @@ class AppLocalizationsKo extends AppLocalizations {
   String reminderSheet_saved(String time) {
     return '매일 $time에 알려 드릴게요';
   }
+
+  @override
+  String get birdRegister_add => '새 추가';
+
+  @override
+  String get birdRegister_first => '첫 새 등록';
+
+  @override
+  String birdRegister_progress(int step) {
+    return '4단계 중 $step단계';
+  }
+
+  @override
+  String get birdRegister_nameTitle => '새 이름을 알려 주세요';
+
+  @override
+  String get birdRegister_nameLabel => '이름';
+
+  @override
+  String birdRegister_speciesTitle(String name) {
+    return '$name 어떤 앵무새예요?';
+  }
+
+  @override
+  String get birdRegister_speciesSearch => '종 이름으로 검색';
+
+  @override
+  String get birdRegister_speciesUnknown => '잘 모르겠어요';
+
+  @override
+  String birdRegister_speciesCustom(String name) {
+    return '‘$name’ 그대로 쓰기';
+  }
+
+  @override
+  String birdRegister_speciesExhibition(String name) {
+    return '$name (전시형)';
+  }
+
+  @override
+  String get birdRegister_speciesLoadError => '종 목록을 불러오지 못했어요';
+
+  @override
+  String birdRegister_birthTitle(String name) {
+    return '$name 언제 태어났어요?';
+  }
+
+  @override
+  String get birdRegister_birthLabel => '생일';
+
+  @override
+  String get birdRegister_birthHint => '태어난 달을 골라 주세요';
+
+  @override
+  String get birdRegister_birthHelp => '날짜는 몰라도 돼요';
+
+  @override
+  String get birdRegister_birthUnsure => '정확히 몰라요';
+
+  @override
+  String get birdRegister_birthEnter => '생일 직접 입력하기';
+
+  @override
+  String get birdRegister_dayUnknown => '모름';
+
+  @override
+  String get birdRegister_adoptionLabel => '가족이 된 날 (선택)';
+
+  @override
+  String get birdRegister_adoptionTitle => '가족이 된 날';
+
+  @override
+  String get birdRegister_adoptionNone => '선택 안 함';
+
+  @override
+  String birdRegister_adoptionConflict(String date) {
+    return '가족이 된 날($date)이 태어난 때보다 빨라요. 둘 중 하나를 고쳐 주세요.';
+  }
+
+  @override
+  String get birdRegister_roughTitle => '어느 정도 자랐나요?';
+
+  @override
+  String get birdRegister_roughUnderOne => '1살 미만';
+
+  @override
+  String get birdRegister_roughOneToThree => '1~3살';
+
+  @override
+  String get birdRegister_roughThreeOrMore => '3살 이상';
+
+  @override
+  String birdRegister_genderTitle(String name) {
+    return '$name의 성별을 알고 있나요?';
+  }
+
+  @override
+  String get birdRegister_next => '다음';
+
+  @override
+  String get birdRegister_skip => '건너뛰기';
+
+  @override
+  String birdRegister_doneTitle(String name) {
+    return '$name 등록했어요';
+  }
+
+  @override
+  String birdRegister_doneMessage(String name) {
+    return '첫 체중을 기록하면 $name 모습이 나타나요';
+  }
+
+  @override
+  String get birdRegister_firstWeight => '첫 체중 기록하기';
+
+  @override
+  String get birdRegister_later => '나중에';
 }
