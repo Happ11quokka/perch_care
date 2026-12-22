@@ -287,9 +287,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get snackbar_passwordChanged => 'Password changed';
 
   @override
-  String get snackbar_saved => 'Saved.';
-
-  @override
   String get snackbar_deleted => 'Deleted.';
 
   @override
@@ -305,39 +302,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validation_passwordMismatch => 'Passwords do not match.';
 
   @override
-  String get datetime_weekday_mon => 'Mon';
-
-  @override
-  String get datetime_weekday_tue => 'Tue';
-
-  @override
-  String get datetime_weekday_wed => 'Wed';
-
-  @override
-  String get datetime_weekday_thu => 'Thu';
-
-  @override
-  String get datetime_weekday_fri => 'Fri';
-
-  @override
-  String get datetime_weekday_sat => 'Sat';
-
-  @override
-  String get datetime_weekday_sun => 'Sun';
-
-  @override
-  String datetime_dateFormat(int year, int month, int day, String weekday) {
-    return '$weekday, $month/$day/$year';
-  }
-
-  @override
   String get profile_languageSelect => 'Select Language';
-
-  @override
-  String get food_title => 'Food';
-
-  @override
-  String get food_routine => 'Feeding Routine';
 
   @override
   String get pet_defaultName => 'Bird';
@@ -461,10 +426,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This social account is already linked to another account.';
 
   @override
-  String get snackbar_savedOffline =>
-      'Saved offline. Will sync when connected.';
-
-  @override
   String get coach_next => 'Next';
 
   @override
@@ -472,27 +433,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coach_skip => 'Skip';
-
-  @override
-  String get coach_foodToggle_title => 'Diet Type';
-
-  @override
-  String get coach_foodToggle_body =>
-      'Switch between Serving and Eating to track both provided and consumed food.';
-
-  @override
-  String get coach_foodAdd_title => 'Add Food Entry';
-
-  @override
-  String get coach_foodAdd_body =>
-      'Tap here to add a new food record with name, amount, and time.';
-
-  @override
-  String get coach_foodSave_title => 'Save Changes';
-
-  @override
-  String get coach_foodSave_body =>
-      'Don\'t forget to save! Your records sync automatically when online.';
 
   @override
   String get coach_hcHistory_title => 'View History';
@@ -576,65 +516,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weight_pmPeriod => 'PM';
-
-  @override
-  String get diet_serving => 'Served';
-
-  @override
-  String get diet_eating => 'Eaten';
-
-  @override
-  String get diet_addServing => 'Add Serving Record';
-
-  @override
-  String get diet_addEating => 'Add Eating Record';
-
-  @override
-  String get diet_addRecord => 'Add Record';
-
-  @override
-  String get diet_editRecord => 'Edit Record';
-
-  @override
-  String get diet_recentFoods => 'Recent foods';
-
-  @override
-  String get diet_totalServed => 'Total Served';
-
-  @override
-  String get diet_totalEaten => 'Total Eaten';
-
-  @override
-  String get diet_eatingRate => 'Eating Rate';
-
-  @override
-  String diet_eatingRateValue(int rate) {
-    return '$rate%';
-  }
-
-  @override
-  String get diet_selectTime => 'Serving/Eating Time';
-
-  @override
-  String get diet_selectType => 'Record Type';
-
-  @override
-  String get diet_foodName => 'Food Name';
-
-  @override
-  String get diet_amount => 'Amount (g)';
-
-  @override
-  String get diet_memo => 'Memo (optional)';
-
-  @override
-  String get diet_noServingExists =>
-      'No serving records found. Please add a serving record first.';
-
-  @override
-  String diet_eatingExceedsServing(String remaining) {
-    return 'Eating amount cannot exceed served amount. (Remaining: ${remaining}g)';
-  }
 
   @override
   String get faq_title => 'FAQ';
@@ -982,12 +863,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timePicker_confirm => 'Confirm';
 
   @override
-  String get datetime_am => 'AM';
-
-  @override
-  String get datetime_pm => 'PM';
-
-  @override
   String get bottomNav_angbaksa => 'Dr. Parrot';
 
   @override
@@ -1020,16 +895,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get a11y_nextMonth => 'Next month';
 
   @override
-  String get a11y_selectDate => 'Select date';
-
-  @override
   String get a11y_sendMessage => 'Send message';
-
-  @override
-  String get a11y_editFoodRecord => 'Edit food record';
-
-  @override
-  String get a11y_deleteFoodRecord => 'Delete food record';
 
   @override
   String get a11y_editPetProfilePhoto => 'Edit pet profile photo';

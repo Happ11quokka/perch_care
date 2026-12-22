@@ -640,12 +640,6 @@ abstract class AppLocalizations {
   /// **'비밀번호를 바꿨어요'**
   String get snackbar_passwordChanged;
 
-  /// No description provided for @snackbar_saved.
-  ///
-  /// In ko, this message translates to:
-  /// **'저장되었습니다.'**
-  String get snackbar_saved;
-
   /// No description provided for @snackbar_deleted.
   ///
   /// In ko, this message translates to:
@@ -676,71 +670,11 @@ abstract class AppLocalizations {
   /// **'비밀번호가 일치하지 않습니다.'**
   String get validation_passwordMismatch;
 
-  /// No description provided for @datetime_weekday_mon.
-  ///
-  /// In ko, this message translates to:
-  /// **'월'**
-  String get datetime_weekday_mon;
-
-  /// No description provided for @datetime_weekday_tue.
-  ///
-  /// In ko, this message translates to:
-  /// **'화'**
-  String get datetime_weekday_tue;
-
-  /// No description provided for @datetime_weekday_wed.
-  ///
-  /// In ko, this message translates to:
-  /// **'수'**
-  String get datetime_weekday_wed;
-
-  /// No description provided for @datetime_weekday_thu.
-  ///
-  /// In ko, this message translates to:
-  /// **'목'**
-  String get datetime_weekday_thu;
-
-  /// No description provided for @datetime_weekday_fri.
-  ///
-  /// In ko, this message translates to:
-  /// **'금'**
-  String get datetime_weekday_fri;
-
-  /// No description provided for @datetime_weekday_sat.
-  ///
-  /// In ko, this message translates to:
-  /// **'토'**
-  String get datetime_weekday_sat;
-
-  /// No description provided for @datetime_weekday_sun.
-  ///
-  /// In ko, this message translates to:
-  /// **'일'**
-  String get datetime_weekday_sun;
-
-  /// No description provided for @datetime_dateFormat.
-  ///
-  /// In ko, this message translates to:
-  /// **'{year}년 {month}월 {day}일 ({weekday})'**
-  String datetime_dateFormat(int year, int month, int day, String weekday);
-
   /// No description provided for @profile_languageSelect.
   ///
   /// In ko, this message translates to:
   /// **'언어 선택'**
   String get profile_languageSelect;
-
-  /// No description provided for @food_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'사료'**
-  String get food_title;
-
-  /// No description provided for @food_routine.
-  ///
-  /// In ko, this message translates to:
-  /// **'사료 섭취 루틴'**
-  String get food_routine;
 
   /// No description provided for @pet_defaultName.
   ///
@@ -952,12 +886,6 @@ abstract class AppLocalizations {
   /// **'이미 다른 계정에 연동된 소셜 계정입니다.'**
   String get error_socialAccountConflict;
 
-  /// No description provided for @snackbar_savedOffline.
-  ///
-  /// In ko, this message translates to:
-  /// **'오프라인으로 저장되었습니다. 연결 시 자동 동기화됩니다.'**
-  String get snackbar_savedOffline;
-
   /// No description provided for @coach_next.
   ///
   /// In ko, this message translates to:
@@ -975,42 +903,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'건너뛰기'**
   String get coach_skip;
-
-  /// No description provided for @coach_foodToggle_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'식단 유형'**
-  String get coach_foodToggle_title;
-
-  /// No description provided for @coach_foodToggle_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'배식과 취식을 전환해서 제공량과 섭취량을 모두 기록하세요.'**
-  String get coach_foodToggle_body;
-
-  /// No description provided for @coach_foodAdd_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'사료 추가'**
-  String get coach_foodAdd_title;
-
-  /// No description provided for @coach_foodAdd_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'여기를 탭해서 사료 이름, 양, 시간을 기록하세요.'**
-  String get coach_foodAdd_body;
-
-  /// No description provided for @coach_foodSave_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'변경사항 저장'**
-  String get coach_foodSave_title;
-
-  /// No description provided for @coach_foodSave_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'저장을 잊지 마세요! 온라인 시 자동으로 동기화됩니다.'**
-  String get coach_foodSave_body;
 
   /// No description provided for @coach_hcHistory_title.
   ///
@@ -1155,114 +1047,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'오후'**
   String get weight_pmPeriod;
-
-  /// No description provided for @diet_serving.
-  ///
-  /// In ko, this message translates to:
-  /// **'배식'**
-  String get diet_serving;
-
-  /// No description provided for @diet_eating.
-  ///
-  /// In ko, this message translates to:
-  /// **'취식'**
-  String get diet_eating;
-
-  /// No description provided for @diet_addServing.
-  ///
-  /// In ko, this message translates to:
-  /// **'배식 기록 추가'**
-  String get diet_addServing;
-
-  /// No description provided for @diet_addEating.
-  ///
-  /// In ko, this message translates to:
-  /// **'취식 기록 추가'**
-  String get diet_addEating;
-
-  /// No description provided for @diet_addRecord.
-  ///
-  /// In ko, this message translates to:
-  /// **'기록 추가'**
-  String get diet_addRecord;
-
-  /// No description provided for @diet_editRecord.
-  ///
-  /// In ko, this message translates to:
-  /// **'기록 수정'**
-  String get diet_editRecord;
-
-  /// No description provided for @diet_recentFoods.
-  ///
-  /// In ko, this message translates to:
-  /// **'최근 음식'**
-  String get diet_recentFoods;
-
-  /// No description provided for @diet_totalServed.
-  ///
-  /// In ko, this message translates to:
-  /// **'총 배식량'**
-  String get diet_totalServed;
-
-  /// No description provided for @diet_totalEaten.
-  ///
-  /// In ko, this message translates to:
-  /// **'총 취식량'**
-  String get diet_totalEaten;
-
-  /// No description provided for @diet_eatingRate.
-  ///
-  /// In ko, this message translates to:
-  /// **'취식률'**
-  String get diet_eatingRate;
-
-  /// No description provided for @diet_eatingRateValue.
-  ///
-  /// In ko, this message translates to:
-  /// **'{rate}%'**
-  String diet_eatingRateValue(int rate);
-
-  /// No description provided for @diet_selectTime.
-  ///
-  /// In ko, this message translates to:
-  /// **'급여/섭취 시간'**
-  String get diet_selectTime;
-
-  /// No description provided for @diet_selectType.
-  ///
-  /// In ko, this message translates to:
-  /// **'기록 유형'**
-  String get diet_selectType;
-
-  /// No description provided for @diet_foodName.
-  ///
-  /// In ko, this message translates to:
-  /// **'음식 이름'**
-  String get diet_foodName;
-
-  /// No description provided for @diet_amount.
-  ///
-  /// In ko, this message translates to:
-  /// **'양(g)'**
-  String get diet_amount;
-
-  /// No description provided for @diet_memo.
-  ///
-  /// In ko, this message translates to:
-  /// **'메모 (선택)'**
-  String get diet_memo;
-
-  /// No description provided for @diet_noServingExists.
-  ///
-  /// In ko, this message translates to:
-  /// **'배식 기록이 없습니다. 취식 기록을 추가하려면 먼저 배식을 등록해 주세요.'**
-  String get diet_noServingExists;
-
-  /// No description provided for @diet_eatingExceedsServing.
-  ///
-  /// In ko, this message translates to:
-  /// **'취식량이 배식량을 초과할 수 없습니다. (남은 배식량: {remaining}g)'**
-  String diet_eatingExceedsServing(String remaining);
 
   /// No description provided for @faq_title.
   ///
@@ -1930,18 +1714,6 @@ abstract class AppLocalizations {
   /// **'선택 완료'**
   String get timePicker_confirm;
 
-  /// No description provided for @datetime_am.
-  ///
-  /// In ko, this message translates to:
-  /// **'오전'**
-  String get datetime_am;
-
-  /// No description provided for @datetime_pm.
-  ///
-  /// In ko, this message translates to:
-  /// **'오후'**
-  String get datetime_pm;
-
   /// No description provided for @bottomNav_angbaksa.
   ///
   /// In ko, this message translates to:
@@ -2002,29 +1774,11 @@ abstract class AppLocalizations {
   /// **'다음 달'**
   String get a11y_nextMonth;
 
-  /// No description provided for @a11y_selectDate.
-  ///
-  /// In ko, this message translates to:
-  /// **'날짜 선택'**
-  String get a11y_selectDate;
-
   /// No description provided for @a11y_sendMessage.
   ///
   /// In ko, this message translates to:
   /// **'메시지 보내기'**
   String get a11y_sendMessage;
-
-  /// No description provided for @a11y_editFoodRecord.
-  ///
-  /// In ko, this message translates to:
-  /// **'사료 기록 수정'**
-  String get a11y_editFoodRecord;
-
-  /// No description provided for @a11y_deleteFoodRecord.
-  ///
-  /// In ko, this message translates to:
-  /// **'사료 기록 삭제'**
-  String get a11y_deleteFoodRecord;
 
   /// No description provided for @a11y_editPetProfilePhoto.
   ///

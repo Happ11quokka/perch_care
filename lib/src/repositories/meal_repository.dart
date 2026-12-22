@@ -8,7 +8,7 @@ import '../services/records/month_cache.dart';
 import '../services/sync/local_changes.dart';
 import '../services/sync/sync_service.dart';
 
-/// 새 앱의 사료 기록. 옛 화면의 하루치 기록은 `FoodRepository`가 맡는다.
+/// 사료 기록. 끼니 하나가 기록 하나다.
 abstract class MealRepository {
   /// 기기에 있는 최근 기록 (네트워크 미사용).
   Future<List<Meal>> fetchLocal({required String petId});

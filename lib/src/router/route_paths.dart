@@ -19,7 +19,6 @@ class RoutePaths {
 
   // 기록 탭 하위 경로
   static const String notification = '/records/notification';
-  static const String foodRecord = '/records/food/record';
   static const String healthCheck = '/records/health-check';
   static const String healthCheckCapture = '/records/health-check/capture';
   static const String healthCheckAnalyzing = '/records/health-check/analyzing';

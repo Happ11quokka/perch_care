@@ -113,7 +113,6 @@
 
   "snackbar_codeResent": "코드를 다시 보냈어요",
   "snackbar_passwordChanged": "비밀번호를 바꿨어요",
-  "snackbar_saved": "저장되었습니다.",
   "snackbar_deleted": "삭제되었습니다.",
 
   "validation_enterEmail": "이메일을 입력해 주세요.",
@@ -121,27 +120,7 @@
   "validation_enterPassword": "비밀번호를 입력해 주세요.",
   "validation_passwordMismatch": "비밀번호가 일치하지 않습니다.",
 
-  "datetime_weekday_mon": "월",
-  "datetime_weekday_tue": "화",
-  "datetime_weekday_wed": "수",
-  "datetime_weekday_thu": "목",
-  "datetime_weekday_fri": "금",
-  "datetime_weekday_sat": "토",
-  "datetime_weekday_sun": "일",
-  "datetime_dateFormat": "{year}년 {month}월 {day}일 ({weekday})",
-  "@datetime_dateFormat": {
-    "placeholders": {
-      "year": {"type": "int"},
-      "month": {"type": "int"},
-      "day": {"type": "int"},
-      "weekday": {"type": "String"}
-    }
-  },
-
   "profile_languageSelect": "언어 선택",
-
-  "food_title": "사료",
-  "food_routine": "사료 섭취 루틴",
 
   "pet_defaultName": "새",
 
@@ -193,18 +172,10 @@
   "error_forgotPasswordUserNotFound": "해당 이메일로 가입된 계정이 없습니다.",
   "error_tooManyRequests": "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
   "error_socialAccountConflict": "이미 다른 계정에 연동된 소셜 계정입니다.",
-  "snackbar_savedOffline": "오프라인으로 저장되었습니다. 연결 시 자동 동기화됩니다.",
 
   "coach_next": "다음",
   "coach_gotIt": "알겠어요!",
   "coach_skip": "건너뛰기",
-
-  "coach_foodToggle_title": "식단 유형",
-  "coach_foodToggle_body": "배식과 취식을 전환해서 제공량과 섭취량을 모두 기록하세요.",
-  "coach_foodAdd_title": "사료 추가",
-  "coach_foodAdd_body": "여기를 탭해서 사료 이름, 양, 시간을 기록하세요.",
-  "coach_foodSave_title": "변경사항 저장",
-  "coach_foodSave_body": "저장을 잊지 마세요! 온라인 시 자동으로 동기화됩니다.",
 
   "coach_hcHistory_title": "기록 보기",
   "coach_hcHistory_body": "과거 건강 체크 기록을 확인하세요. 시간에 따른 패턴을 추적할 수 있어요.",
@@ -234,35 +205,6 @@
 
   "weight_amPeriod": "오전",
   "weight_pmPeriod": "오후",
-
-  "diet_serving": "배식",
-  "diet_eating": "취식",
-  "diet_addServing": "배식 기록 추가",
-  "diet_addEating": "취식 기록 추가",
-  "diet_addRecord": "기록 추가",
-  "diet_editRecord": "기록 수정",
-  "diet_recentFoods": "최근 음식",
-  "diet_totalServed": "총 배식량",
-  "diet_totalEaten": "총 취식량",
-  "diet_eatingRate": "취식률",
-  "diet_eatingRateValue": "{rate}%",
-  "@diet_eatingRateValue": {
-    "placeholders": {
-      "rate": {"type": "int"}
-    }
-  },
-  "diet_selectTime": "급여/섭취 시간",
-  "diet_selectType": "기록 유형",
-  "diet_foodName": "음식 이름",
-  "diet_amount": "양(g)",
-  "diet_memo": "메모 (선택)",
-  "diet_noServingExists": "배식 기록이 없습니다. 취식 기록을 추가하려면 먼저 배식을 등록해 주세요.",
-  "diet_eatingExceedsServing": "취식량이 배식량을 초과할 수 없습니다. (남은 배식량: {remaining}g)",
-  "@diet_eatingExceedsServing": {
-    "placeholders": {
-      "remaining": {"type": "String"}
-    }
-  },
 
   "faq_title": "자주 묻는 질문",
 
@@ -403,9 +345,6 @@
   "timePicker_title": "시간을 선택해주세요",
   "timePicker_confirm": "선택 완료",
 
-  "datetime_am": "오전",
-  "datetime_pm": "오후",
-
   "bottomNav_angbaksa": "앵박사",
   "bottomNav_records": "기록",
   "bottomNav_profile": "프로필",
@@ -419,10 +358,7 @@
   "a11y_close": "닫기",
   "a11y_previousMonth": "이전 달",
   "a11y_nextMonth": "다음 달",
-  "a11y_selectDate": "날짜 선택",
   "a11y_sendMessage": "메시지 보내기",
-  "a11y_editFoodRecord": "사료 기록 수정",
-  "a11y_deleteFoodRecord": "사료 기록 삭제",
   "a11y_editPetProfilePhoto": "펫 프로필 사진 수정",
   "a11y_removeSelectedImage": "선택한 이미지 제거",
   "a11y_addBird": "새 추가",

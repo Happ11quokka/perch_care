@@ -285,9 +285,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get snackbar_passwordChanged => '비밀번호를 바꿨어요';
 
   @override
-  String get snackbar_saved => '저장되었습니다.';
-
-  @override
   String get snackbar_deleted => '삭제되었습니다.';
 
   @override
@@ -303,39 +300,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get validation_passwordMismatch => '비밀번호가 일치하지 않습니다.';
 
   @override
-  String get datetime_weekday_mon => '월';
-
-  @override
-  String get datetime_weekday_tue => '화';
-
-  @override
-  String get datetime_weekday_wed => '수';
-
-  @override
-  String get datetime_weekday_thu => '목';
-
-  @override
-  String get datetime_weekday_fri => '금';
-
-  @override
-  String get datetime_weekday_sat => '토';
-
-  @override
-  String get datetime_weekday_sun => '일';
-
-  @override
-  String datetime_dateFormat(int year, int month, int day, String weekday) {
-    return '$year년 $month월 $day일 ($weekday)';
-  }
-
-  @override
   String get profile_languageSelect => '언어 선택';
-
-  @override
-  String get food_title => '사료';
-
-  @override
-  String get food_routine => '사료 섭취 루틴';
 
   @override
   String get pet_defaultName => '새';
@@ -450,9 +415,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get error_socialAccountConflict => '이미 다른 계정에 연동된 소셜 계정입니다.';
 
   @override
-  String get snackbar_savedOffline => '오프라인으로 저장되었습니다. 연결 시 자동 동기화됩니다.';
-
-  @override
   String get coach_next => '다음';
 
   @override
@@ -460,24 +422,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get coach_skip => '건너뛰기';
-
-  @override
-  String get coach_foodToggle_title => '식단 유형';
-
-  @override
-  String get coach_foodToggle_body => '배식과 취식을 전환해서 제공량과 섭취량을 모두 기록하세요.';
-
-  @override
-  String get coach_foodAdd_title => '사료 추가';
-
-  @override
-  String get coach_foodAdd_body => '여기를 탭해서 사료 이름, 양, 시간을 기록하세요.';
-
-  @override
-  String get coach_foodSave_title => '변경사항 저장';
-
-  @override
-  String get coach_foodSave_body => '저장을 잊지 마세요! 온라인 시 자동으로 동기화됩니다.';
 
   @override
   String get coach_hcHistory_title => '기록 보기';
@@ -558,65 +502,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get weight_pmPeriod => '오후';
-
-  @override
-  String get diet_serving => '배식';
-
-  @override
-  String get diet_eating => '취식';
-
-  @override
-  String get diet_addServing => '배식 기록 추가';
-
-  @override
-  String get diet_addEating => '취식 기록 추가';
-
-  @override
-  String get diet_addRecord => '기록 추가';
-
-  @override
-  String get diet_editRecord => '기록 수정';
-
-  @override
-  String get diet_recentFoods => '최근 음식';
-
-  @override
-  String get diet_totalServed => '총 배식량';
-
-  @override
-  String get diet_totalEaten => '총 취식량';
-
-  @override
-  String get diet_eatingRate => '취식률';
-
-  @override
-  String diet_eatingRateValue(int rate) {
-    return '$rate%';
-  }
-
-  @override
-  String get diet_selectTime => '급여/섭취 시간';
-
-  @override
-  String get diet_selectType => '기록 유형';
-
-  @override
-  String get diet_foodName => '음식 이름';
-
-  @override
-  String get diet_amount => '양(g)';
-
-  @override
-  String get diet_memo => '메모 (선택)';
-
-  @override
-  String get diet_noServingExists =>
-      '배식 기록이 없습니다. 취식 기록을 추가하려면 먼저 배식을 등록해 주세요.';
-
-  @override
-  String diet_eatingExceedsServing(String remaining) {
-    return '취식량이 배식량을 초과할 수 없습니다. (남은 배식량: ${remaining}g)';
-  }
 
   @override
   String get faq_title => '자주 묻는 질문';
@@ -956,12 +841,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get timePicker_confirm => '선택 완료';
 
   @override
-  String get datetime_am => '오전';
-
-  @override
-  String get datetime_pm => '오후';
-
-  @override
   String get bottomNav_angbaksa => '앵박사';
 
   @override
@@ -993,16 +872,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get a11y_nextMonth => '다음 달';
 
   @override
-  String get a11y_selectDate => '날짜 선택';
-
-  @override
   String get a11y_sendMessage => '메시지 보내기';
-
-  @override
-  String get a11y_editFoodRecord => '사료 기록 수정';
-
-  @override
-  String get a11y_deleteFoodRecord => '사료 기록 삭제';
 
   @override
   String get a11y_editPetProfilePhoto => '펫 프로필 사진 수정';

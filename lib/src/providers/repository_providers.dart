@@ -10,7 +10,6 @@ import '../repositories/external_app_repository.dart';
 import '../repositories/feature_switch_repository.dart';
 import '../repositories/first_use_repository.dart';
 import '../repositories/food_label_repository.dart';
-import '../repositories/food_repository.dart';
 import '../repositories/friend_repository.dart';
 import '../repositories/health_check_repository.dart';
 import '../repositories/health_state_repository.dart';
@@ -46,10 +45,6 @@ final authRepositoryProvider = Provider<AuthRepository>(
 
 final weightRepositoryProvider = Provider<WeightRepository>(
   (ref) => WeightRepositoryImpl(),
-);
-
-final foodRepositoryProvider = Provider<FoodRepository>(
-  (ref) => FoodRepositoryImpl(),
 );
 
 final foodLabelRepositoryProvider = Provider<FoodLabelRepository>(

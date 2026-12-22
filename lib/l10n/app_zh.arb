@@ -113,7 +113,6 @@
 
   "snackbar_codeResent": "验证码已重新发送",
   "snackbar_passwordChanged": "密码已修改",
-  "snackbar_saved": "已保存。",
   "snackbar_deleted": "已删除。",
 
   "validation_enterEmail": "请输入邮箱。",
@@ -121,27 +120,7 @@
   "validation_enterPassword": "请输入密码。",
   "validation_passwordMismatch": "密码不一致。",
 
-  "datetime_weekday_mon": "一",
-  "datetime_weekday_tue": "二",
-  "datetime_weekday_wed": "三",
-  "datetime_weekday_thu": "四",
-  "datetime_weekday_fri": "五",
-  "datetime_weekday_sat": "六",
-  "datetime_weekday_sun": "日",
-  "datetime_dateFormat": "{year}年{month}月{day}日（周{weekday}）",
-  "@datetime_dateFormat": {
-    "placeholders": {
-      "year": {"type": "int"},
-      "month": {"type": "int"},
-      "day": {"type": "int"},
-      "weekday": {"type": "String"}
-    }
-  },
-
   "profile_languageSelect": "选择语言",
-
-  "food_title": "食物",
-  "food_routine": "喂食习惯",
 
   "pet_defaultName": "鸟",
 
@@ -192,18 +171,10 @@
   "error_forgotPasswordUserNotFound": "未找到该邮箱注册的账号。",
   "error_tooManyRequests": "请求过多，请稍后重试。",
   "error_socialAccountConflict": "该社交账号已绑定其他账号。",
-  "snackbar_savedOffline": "已离线保存，联网后自动同步。",
 
   "coach_next": "下一步",
   "coach_gotIt": "知道了！",
   "coach_skip": "跳过",
-
-  "coach_foodToggle_title": "饮食类型",
-  "coach_foodToggle_body": "切换配餐和进食，同时记录提供量和摄入量。",
-  "coach_foodAdd_title": "添加食物",
-  "coach_foodAdd_body": "点击这里添加食物名称、数量和时间。",
-  "coach_foodSave_title": "保存更改",
-  "coach_foodSave_body": "别忘了保存！在线时会自动同步。",
 
   "coach_hcHistory_title": "查看历史",
   "coach_hcHistory_body": "在这里查看所有过去的健康检查。追踪随时间变化的模式。",
@@ -233,35 +204,6 @@
 
   "weight_amPeriod": "上午",
   "weight_pmPeriod": "下午",
-
-  "diet_serving": "投喂",
-  "diet_eating": "进食",
-  "diet_addServing": "添加投喂记录",
-  "diet_addEating": "添加进食记录",
-  "diet_addRecord": "添加记录",
-  "diet_editRecord": "编辑记录",
-  "diet_recentFoods": "最近食物",
-  "diet_totalServed": "总投喂量",
-  "diet_totalEaten": "总进食量",
-  "diet_eatingRate": "进食率",
-  "diet_eatingRateValue": "{rate}%",
-  "@diet_eatingRateValue": {
-    "placeholders": {
-      "rate": {"type": "int"}
-    }
-  },
-  "diet_selectTime": "投喂/进食时间",
-  "diet_selectType": "记录类型",
-  "diet_foodName": "食物名称",
-  "diet_amount": "量(g)",
-  "diet_memo": "备注（选填）",
-  "diet_noServingExists": "没有投喂记录。请先添加投喂记录。",
-  "diet_eatingExceedsServing": "进食量不能超过投喂量。(剩余投喂量：{remaining}g)",
-  "@diet_eatingExceedsServing": {
-    "placeholders": {
-      "remaining": {"type": "String"}
-    }
-  },
 
   "faq_title": "常见问题",
 
@@ -402,9 +344,6 @@
   "timePicker_title": "请选择时间",
   "timePicker_confirm": "确认选择",
 
-  "datetime_am": "上午",
-  "datetime_pm": "下午",
-
   "bottomNav_angbaksa": "鹦鹉博士",
   "bottomNav_records": "记录",
   "bottomNav_profile": "我的",
@@ -418,10 +357,7 @@
   "a11y_close": "关闭",
   "a11y_previousMonth": "上个月",
   "a11y_nextMonth": "下个月",
-  "a11y_selectDate": "选择日期",
   "a11y_sendMessage": "发送消息",
-  "a11y_editFoodRecord": "编辑饲料记录",
-  "a11y_deleteFoodRecord": "删除饲料记录",
   "a11y_editPetProfilePhoto": "编辑宠物资料照片",
   "a11y_removeSelectedImage": "移除所选图片",
   "a11y_addBird": "添加鹦鹉",

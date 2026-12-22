@@ -113,7 +113,6 @@
 
   "snackbar_codeResent": "We sent the code again",
   "snackbar_passwordChanged": "Password changed",
-  "snackbar_saved": "Saved.",
   "snackbar_deleted": "Deleted.",
 
   "validation_enterEmail": "Please enter your email.",
@@ -121,19 +120,7 @@
   "validation_enterPassword": "Please enter your password.",
   "validation_passwordMismatch": "Passwords do not match.",
 
-  "datetime_weekday_mon": "Mon",
-  "datetime_weekday_tue": "Tue",
-  "datetime_weekday_wed": "Wed",
-  "datetime_weekday_thu": "Thu",
-  "datetime_weekday_fri": "Fri",
-  "datetime_weekday_sat": "Sat",
-  "datetime_weekday_sun": "Sun",
-  "datetime_dateFormat": "{weekday}, {month}/{day}/{year}",
-
   "profile_languageSelect": "Select Language",
-
-  "food_title": "Food",
-  "food_routine": "Feeding Routine",
 
   "pet_defaultName": "Bird",
 
@@ -174,18 +161,10 @@
   "error_forgotPasswordUserNotFound": "No account found with this email.",
   "error_tooManyRequests": "Too many requests. Please try again later.",
   "error_socialAccountConflict": "This social account is already linked to another account.",
-  "snackbar_savedOffline": "Saved offline. Will sync when connected.",
 
   "coach_next": "Next",
   "coach_gotIt": "Got it!",
   "coach_skip": "Skip",
-
-  "coach_foodToggle_title": "Diet Type",
-  "coach_foodToggle_body": "Switch between Serving and Eating to track both provided and consumed food.",
-  "coach_foodAdd_title": "Add Food Entry",
-  "coach_foodAdd_body": "Tap here to add a new food record with name, amount, and time.",
-  "coach_foodSave_title": "Save Changes",
-  "coach_foodSave_body": "Don't forget to save! Your records sync automatically when online.",
 
   "coach_hcHistory_title": "View History",
   "coach_hcHistory_body": "Access all your past health checks here. Track patterns over time.",
@@ -215,35 +194,6 @@
 
   "weight_amPeriod": "AM",
   "weight_pmPeriod": "PM",
-
-  "diet_serving": "Served",
-  "diet_eating": "Eaten",
-  "diet_addServing": "Add Serving Record",
-  "diet_addEating": "Add Eating Record",
-  "diet_addRecord": "Add Record",
-  "diet_editRecord": "Edit Record",
-  "diet_recentFoods": "Recent foods",
-  "diet_totalServed": "Total Served",
-  "diet_totalEaten": "Total Eaten",
-  "diet_eatingRate": "Eating Rate",
-  "diet_eatingRateValue": "{rate}%",
-  "@diet_eatingRateValue": {
-    "placeholders": {
-      "rate": {"type": "int"}
-    }
-  },
-  "diet_selectTime": "Serving/Eating Time",
-  "diet_selectType": "Record Type",
-  "diet_foodName": "Food Name",
-  "diet_amount": "Amount (g)",
-  "diet_memo": "Memo (optional)",
-  "diet_noServingExists": "No serving records found. Please add a serving record first.",
-  "diet_eatingExceedsServing": "Eating amount cannot exceed served amount. (Remaining: {remaining}g)",
-  "@diet_eatingExceedsServing": {
-    "placeholders": {
-      "remaining": {"type": "String"}
-    }
-  },
 
   "faq_title": "FAQ",
 
@@ -384,9 +334,6 @@
   "timePicker_title": "Select Time",
   "timePicker_confirm": "Confirm",
 
-  "datetime_am": "AM",
-  "datetime_pm": "PM",
-
   "bottomNav_angbaksa": "Dr. Parrot",
   "bottomNav_records": "Records",
   "bottomNav_profile": "Profile",
@@ -400,10 +347,7 @@
   "a11y_close": "Close",
   "a11y_previousMonth": "Previous month",
   "a11y_nextMonth": "Next month",
-  "a11y_selectDate": "Select date",
   "a11y_sendMessage": "Send message",
-  "a11y_editFoodRecord": "Edit food record",
-  "a11y_deleteFoodRecord": "Delete food record",
   "a11y_editPetProfilePhoto": "Edit pet profile photo",
   "a11y_removeSelectedImage": "Remove selected image",
   "a11y_addBird": "Add a bird",

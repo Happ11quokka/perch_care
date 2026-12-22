@@ -283,9 +283,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get snackbar_passwordChanged => '密码已修改';
 
   @override
-  String get snackbar_saved => '已保存。';
-
-  @override
   String get snackbar_deleted => '已删除。';
 
   @override
@@ -301,39 +298,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get validation_passwordMismatch => '密码不一致。';
 
   @override
-  String get datetime_weekday_mon => '一';
-
-  @override
-  String get datetime_weekday_tue => '二';
-
-  @override
-  String get datetime_weekday_wed => '三';
-
-  @override
-  String get datetime_weekday_thu => '四';
-
-  @override
-  String get datetime_weekday_fri => '五';
-
-  @override
-  String get datetime_weekday_sat => '六';
-
-  @override
-  String get datetime_weekday_sun => '日';
-
-  @override
-  String datetime_dateFormat(int year, int month, int day, String weekday) {
-    return '$year年$month月$day日（周$weekday）';
-  }
-
-  @override
   String get profile_languageSelect => '选择语言';
-
-  @override
-  String get food_title => '食物';
-
-  @override
-  String get food_routine => '喂食习惯';
 
   @override
   String get pet_defaultName => '鸟';
@@ -448,9 +413,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get error_socialAccountConflict => '该社交账号已绑定其他账号。';
 
   @override
-  String get snackbar_savedOffline => '已离线保存，联网后自动同步。';
-
-  @override
   String get coach_next => '下一步';
 
   @override
@@ -458,24 +420,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get coach_skip => '跳过';
-
-  @override
-  String get coach_foodToggle_title => '饮食类型';
-
-  @override
-  String get coach_foodToggle_body => '切换配餐和进食，同时记录提供量和摄入量。';
-
-  @override
-  String get coach_foodAdd_title => '添加食物';
-
-  @override
-  String get coach_foodAdd_body => '点击这里添加食物名称、数量和时间。';
-
-  @override
-  String get coach_foodSave_title => '保存更改';
-
-  @override
-  String get coach_foodSave_body => '别忘了保存！在线时会自动同步。';
 
   @override
   String get coach_hcHistory_title => '查看历史';
@@ -548,64 +492,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get weight_pmPeriod => '下午';
-
-  @override
-  String get diet_serving => '投喂';
-
-  @override
-  String get diet_eating => '进食';
-
-  @override
-  String get diet_addServing => '添加投喂记录';
-
-  @override
-  String get diet_addEating => '添加进食记录';
-
-  @override
-  String get diet_addRecord => '添加记录';
-
-  @override
-  String get diet_editRecord => '编辑记录';
-
-  @override
-  String get diet_recentFoods => '最近食物';
-
-  @override
-  String get diet_totalServed => '总投喂量';
-
-  @override
-  String get diet_totalEaten => '总进食量';
-
-  @override
-  String get diet_eatingRate => '进食率';
-
-  @override
-  String diet_eatingRateValue(int rate) {
-    return '$rate%';
-  }
-
-  @override
-  String get diet_selectTime => '投喂/进食时间';
-
-  @override
-  String get diet_selectType => '记录类型';
-
-  @override
-  String get diet_foodName => '食物名称';
-
-  @override
-  String get diet_amount => '量(g)';
-
-  @override
-  String get diet_memo => '备注（选填）';
-
-  @override
-  String get diet_noServingExists => '没有投喂记录。请先添加投喂记录。';
-
-  @override
-  String diet_eatingExceedsServing(String remaining) {
-    return '进食量不能超过投喂量。(剩余投喂量：${remaining}g)';
-  }
 
   @override
   String get faq_title => '常见问题';
@@ -945,12 +831,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get timePicker_confirm => '确认选择';
 
   @override
-  String get datetime_am => '上午';
-
-  @override
-  String get datetime_pm => '下午';
-
-  @override
   String get bottomNav_angbaksa => '鹦鹉博士';
 
   @override
@@ -981,16 +861,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get a11y_nextMonth => '下个月';
 
   @override
-  String get a11y_selectDate => '选择日期';
-
-  @override
   String get a11y_sendMessage => '发送消息';
-
-  @override
-  String get a11y_editFoodRecord => '编辑饲料记录';
-
-  @override
-  String get a11y_deleteFoodRecord => '删除饲料记录';
 
   @override
   String get a11y_editPetProfilePhoto => '编辑宠物资料照片';

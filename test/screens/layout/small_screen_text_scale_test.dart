@@ -34,7 +34,6 @@ import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/providers/service_providers.dart';
 import 'package:perch_care/src/repositories/ai_quota_repository.dart';
 import 'package:perch_care/src/repositories/auth_repository.dart';
-import 'package:perch_care/src/repositories/food_repository.dart';
 import 'package:perch_care/src/repositories/health_check_repository.dart';
 import 'package:perch_care/src/repositories/hospital_repository.dart';
 import 'package:perch_care/src/repositories/location_repository.dart';
@@ -64,8 +63,6 @@ class _ImageMock extends Mock implements LocalImageStorageService {}
 class _AuthMock extends Mock implements AuthRepository {}
 
 class _PetMock extends Mock implements PetRepository {}
-
-class _FoodMock extends Mock implements FoodRepository {}
 
 class _WeightMock extends Mock implements WeightRepository {}
 
@@ -251,7 +248,6 @@ List<Override> _overrides(
   final images = _ImageMock();
   final auth = _AuthMock();
   final pets = _PetMock();
-  final food = _FoodMock();
   final weight = _WeightMock();
   final health = _HealthMock();
   final notifications = _NotificationMock();
@@ -299,10 +295,6 @@ List<Override> _overrides(
   when(() => auth.localAccount()).thenAnswer((_) async => account);
   when(() => pets.getActivePetFromLocalCache()).thenAnswer((_) async => null);
   when(() => pets.getLocalPets()).thenAnswer((_) async => []);
-  when(() => food.loadEntriesByDate(
-        petId: any(named: 'petId'),
-        date: any(named: 'date'),
-      )).thenAnswer((_) async => []);
   when(() => weight.fetchLocal(petId: any(named: 'petId')))
       .thenAnswer((_) async => []);
   when(() => weight.fetchAll(petId: any(named: 'petId')))
@@ -315,7 +307,6 @@ List<Override> _overrides(
     localImageStorageServiceProvider.overrideWithValue(images),
     authRepositoryProvider.overrideWithValue(auth),
     petRepositoryProvider.overrideWithValue(pets),
-    foodRepositoryProvider.overrideWithValue(food),
     weightRepositoryProvider.overrideWithValue(weight),
     consultationRepositoryProvider.overrideWithValue(_consultations),
     aiQuotaRepositoryProvider.overrideWithValue(_QuotaFixture(questionsLeft)),

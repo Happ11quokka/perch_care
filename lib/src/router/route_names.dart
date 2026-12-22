@@ -15,7 +15,6 @@ class RouteNames {
   // 탭 안의 화면
   static const String petProfileDetail = 'pet-profile-detail';
   static const String notification = 'notification';
-  static const String foodRecord = 'food-record';
   static const String emailLogin = 'email-login';
   static const String emailPassword = 'email-password';
   static const String forgotPasswordReset = 'forgot-password-reset';
