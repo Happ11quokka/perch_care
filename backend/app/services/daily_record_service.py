@@ -65,8 +65,8 @@ async def upsert_record(db: AsyncSession, pet_id: UUID, data: DailyRecordCreate)
     return result.scalar_one()
 
 
-async def delete_record(db: AsyncSession, record_id: UUID) -> None:
-    result = await db.execute(select(DailyRecord).where(DailyRecord.id == record_id))
+async def delete_record(db: AsyncSession, pet_id: UUID, record_id: UUID) -> None:
+    result = await db.execute(select(DailyRecord).where(DailyRecord.id == record_id, DailyRecord.pet_id == pet_id))
     record = result.scalar_one_or_none()
     if not record:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Daily record not found")

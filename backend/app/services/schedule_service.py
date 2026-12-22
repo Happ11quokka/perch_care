@@ -53,8 +53,8 @@ async def create_schedule(db: AsyncSession, pet_id: UUID, data: ScheduleCreate) 
     return schedule
 
 
-async def update_schedule(db: AsyncSession, schedule_id: UUID, data: ScheduleUpdate) -> Schedule:
-    result = await db.execute(select(Schedule).where(Schedule.id == schedule_id))
+async def update_schedule(db: AsyncSession, pet_id: UUID, schedule_id: UUID, data: ScheduleUpdate) -> Schedule:
+    result = await db.execute(select(Schedule).where(Schedule.id == schedule_id, Schedule.pet_id == pet_id))
     schedule = result.scalar_one_or_none()
     if not schedule:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Schedule not found")
@@ -66,8 +66,8 @@ async def update_schedule(db: AsyncSession, schedule_id: UUID, data: ScheduleUpd
     return schedule
 
 
-async def delete_schedule(db: AsyncSession, schedule_id: UUID) -> None:
-    result = await db.execute(select(Schedule).where(Schedule.id == schedule_id))
+async def delete_schedule(db: AsyncSession, pet_id: UUID, schedule_id: UUID) -> None:
+    result = await db.execute(select(Schedule).where(Schedule.id == schedule_id, Schedule.pet_id == pet_id))
     schedule = result.scalar_one_or_none()
     if not schedule:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Schedule not found")
