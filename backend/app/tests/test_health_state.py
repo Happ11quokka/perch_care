@@ -151,6 +151,30 @@ def test_ten_percent_drop_is_always_reported(bird):
     assert not bird().weigh(*[100] * 7, 97).state()["big_weight_drop"]
 
 
+# ── 크게 줄어든 뒤 (자세한 경우는 docs/research/health-score-model/test_drops.py) ──────
+
+def test_bird_that_stays_light_is_not_called_stable(bird):
+    """며칠 지나 최근 체중이 모두 낮아져도, 줄기 전의 평소와 비교한다."""
+    b = bird().weigh(*[95] * 14, last_ago=6).weigh(75, last_ago=5)
+    assert b.state()["message"] == "reweigh"
+    b.weigh(75, last_ago=4)
+    for ago in (4, 3, 2, 1, 0):
+        s = b.weigh(75, last_ago=ago).state()
+        assert s["message"] == "changed" and s["big_weight_drop"] and not s["reweigh"], ago
+
+
+def test_drop_ends_when_the_weight_comes_back(bird):
+    b = bird().weigh(*[95] * 14, 75, 75, 95, last_ago=1)
+    assert b.state()["message"] == "reweigh"  # 돌아온 값이 아직 하나다
+    assert not b.weigh(95).state()["big_weight_drop"]
+
+
+def test_eating_more_than_usual_is_not_worse(bird):
+    usual, more = (bird().weigh(*FLAT).eat(*[5] * 14, grams, grams, grams).state() for grams in (5, 25))
+    assert more["food_change"] > 3.9 and more["status"] == "stable"
+    assert more["probabilities"] == usual["probabilities"]
+
+
 # ── 없는 기록은 나쁜 기록이 아니다 ─────────────────────────────────────────
 
 def test_days_without_eaten_amount_are_not_zero_grams(bird):

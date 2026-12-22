@@ -11,6 +11,8 @@ HEALTHY = (("변동 2%", .02, {}), ("변동 3%", .03, {}), ("변동 2%+튀는 �
            ("변동 2%+오타 1번", .02, {"typo": True}))
 CHANGE = (("7일간 -10%", -.10, 7), ("30일간 -10%", -.10, 30), ("7일간 -15%", -.15, 7), ("7일간 -5%", -.05, 7))
 
+HELD = tuple((f"{l} -{d}%", -d / 100, days) for l, days in (("하룻밤", 1), ("7일간", 7)) for d in (10, 15, 20, 25, 30))
+
 
 def series(rng, freq, total, days, noise, typo=False, heavy=False):
     lvl, out = math.log(rng.uniform(85, 105)), []
@@ -69,12 +71,31 @@ def job(a):
     return fire / max(ev, 1), conf / N, rew / N, len(delay) / N, delay[len(delay) // 2] if delay else None
 
 
+def held(a):
+    """줄어든 체중이 유지되는 30일: (처음 알린 뒤 한 번이라도 안정이라고 한 새, 처음 알린 뒤에 다시 재기를 또 권한 새, 알린 새)."""
+    freq, total, days, seed = a
+    flip = rew = noticed = 0
+    for i in range(N):
+        rng = random.Random(seed * 100003 + i)
+        s = series(rng, freq, total, days, rng.choice((.01, .02, .03)))
+        said = [(t, model(s[:k + 1], t)) for k, (t, _) in enumerate(s) if t > START]
+        alerts = [j for j, (_, f) in enumerate(said) if f]
+        if alerts:
+            noticed += 1
+            flip += any(not f for _, f in said[alerts[0]:])
+            rew += any(f == "reweigh" for _, f in said[alerts[0] + 1:])
+    return flip / max(noticed, 1), rew / max(noticed, 1), noticed / N
+
+
 if __name__ == "__main__":
     t0 = time.time()
     H = [(l, f, r, (fr, 0, 0, n, kw, r, 1)) for l, n, kw in HEALTHY for f, fr in FREQ.items() for r in ("simple", "model")]
     C = [(l, f, r, (fr, tot, d, .02, {}, r, 2)) for l, tot, d in CHANGE for f, fr in FREQ.items() for r in ("simple", "model")]
-    with Pool(max(1, (os.cpu_count() or 2) // 2)) as pool:
+    K = [(l, f, (fr, tot, d, 3)) for l, tot, d in HELD for f, fr in FREQ.items()]
+    with Pool(max(1, (os.cpu_count() or 2) - 2)) as pool:
+        kept = pool.map_async(held, [x[2] for x in K], chunksize=1)
         res = pool.map(job, [x[3] for x in H + C], chunksize=1)
+        kept = kept.get()
     print("## 건강한 새 (약 8주): 배점식 = 헛알림 받은 새 / 모델 = '변화 있음' 받은 새, '다시 재기' 받은 새, 기록당 알림")
     for (l, f, *_), s, m in zip(H[::2], res[0:len(H):2], res[1:len(H):2]):
         print(f"{l:18}{f:8} 배점식 {s[1]:4.0%}   모델 {m[1]:4.0%}, {m[2]:4.0%}, {m[0]:5.1%}")
@@ -82,4 +103,7 @@ if __name__ == "__main__":
     R = res[len(H):]
     for (l, f, *_), s, m in zip(C[::2], R[::2], R[1::2]):
         print(f"{l:14}{f:8} 배점식 {s[3]:4.0%} / {s[4]}일   모델 {m[3]:4.0%} / {m[4]}일")
+    print("\n## 줄어든 체중이 유지되는 30일 (변동 1~3%): 알린 뒤 안정이라고 한 새 / 다시 재기를 또 권한 새 / 알린 새")
+    for (l, f, _), (flip, rew, noticed) in zip(K, kept):
+        print(f"{l:12}{f:8} {flip:4.0%} / {rew:4.0%} / {noticed:4.0%}")
     print(f"\n{time.time() - t0:.0f}초, 조건마다 {N}마리")
