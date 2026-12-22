@@ -194,3 +194,11 @@ def test_failed_question_is_returned_to_the_month_it_was_taken_from(user, ai, at
     assert remaining(user) == 2
     at(12, 31, 14, 59)
     assert remaining(user) == 2
+
+
+def test_a_photo_left_unfinished_by_a_stopped_server_is_not_counted(user, pet, ai, sql):
+    check_photo(user, pet)
+    sql("UPDATE ai_vision_logs SET overall_status = NULL, in_flight = 1, created_at = now() - interval '9 minutes'")
+    assert quota(user)["vision"]["remaining"] == 1
+    sql("UPDATE ai_vision_logs SET created_at = now() - interval '11 minutes'")
+    assert quota(user)["vision"]["remaining"] == 2

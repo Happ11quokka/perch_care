@@ -94,7 +94,13 @@ async def edit_record(db: AsyncSession, pet_id: UUID, recorded_date: date, data:
     stmt = insert(DailyRecord).values(
         pet_id=pet_id, recorded_date=recorded_date, updated_at=edited_at, **values,
         **{f"{name}_edited_at": edited_at for name in values})
-    changes = {}
+    # 고치면 updated_at이 오르므로, 고친 순간을 모르는 다른 항목에는 그 전의 값을 적어 둔다.
+    changes = {
+        f"{name}_edited_at": func.coalesce(
+            getattr(DailyRecord, f"{name}_edited_at"),
+            case((getattr(DailyRecord, name).is_not(None), DailyRecord.updated_at)))
+        for name in ("mood", "notes") if name not in values
+    }
     for name in values:
         current, stamp = getattr(DailyRecord, name), getattr(DailyRecord, f"{name}_edited_at")
         is_latest = func.coalesce(stamp, case((current.is_not(None), DailyRecord.updated_at)), edited_at) <= edited_at

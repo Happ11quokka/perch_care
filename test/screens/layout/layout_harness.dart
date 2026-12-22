@@ -111,7 +111,10 @@ class _PhotoChecks extends Fake implements HealthCheckRepository {
   final LayoutWorld world;
 
   @override
-  Future<Uint8List?> pickPhoto({required bool fromCamera}) async =>
+  Future<Uint8List?> recoverPhoto(String petId) async => null;
+
+  @override
+  Future<Uint8List?> pickPhoto(String petId, {required bool fromCamera}) async =>
       base64Decode(_onePixel);
 
   @override
@@ -560,6 +563,7 @@ List<Override> _overrides(LayoutWorld world) {
   when(() => auth.fetchAccount()).thenAnswer((_) async => account);
   when(() => auth.localAccount()).thenAnswer((_) async => account);
   when(() => pets.createPet(
+        id: any(named: 'id'),
         name: any(named: 'name'),
         species: any(named: 'species'),
         breed: any(named: 'breed'),

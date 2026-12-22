@@ -988,6 +988,16 @@ def test_conversations_made_before_the_update_keep_the_name(user, pet, two, new_
     assert listed == {old: (["코코"], False), wrong: ([], False), new: (["콩이", "보리"], True)}
 
 
+def test_a_conversation_made_by_the_previous_server_shows_its_bird(user, pet, new_user, new_pet, sql):
+    """배포가 겹치는 동안 이전 서버는 새를 pet_id에만 적는다."""
+    ids = [user.post("/chat/sessions", json={"first_message": "안녕", "pet_id": pet["id"]}).json()["id"] for _ in "12"]
+    theirs = new_pet(new_user(), name="남의새")
+    sql("UPDATE ai_chat_sessions SET pet_id = :pet WHERE id = :id", pet=theirs["id"], id=ids[1])
+    sql("DELETE FROM ai_chat_session_birds")
+    listed = {c["id"]: [b["name"] for b in c["birds"]] for c in user.get("/consultations").json()}
+    assert listed == {ids[0]: ["코코"], ids[1]: []}
+
+
 def test_the_conversation_stays_after_a_bird_is_deleted(user, two, fakes):
     kong, bori = two
     started = ask(user, *two)["conversation"]

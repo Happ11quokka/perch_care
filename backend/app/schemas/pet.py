@@ -45,6 +45,7 @@ PetName = Annotated[str, StringConstraints(max_length=100)]
 
 
 class PetCreate(_BirthInput):
+    id: UUID | None = None  # 새 앱이 만든다. 다시 보내도 한 마리로 남는다
     name: PetName
     species: str
     breed: str | None = None

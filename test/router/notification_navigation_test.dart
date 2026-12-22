@@ -1,0 +1,67 @@
+// 알림을 눌렀을 때 열려 있던 시트와 친구 상세.
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:perch_care/src/router/notification_navigation.dart';
+import 'package:perch_care/src/services/api/token_service.dart';
+import 'package:perch_care/src/widgets/perch/perch.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  setUp(() async {
+    FlutterSecureStorage.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({});
+    await TokenService.instance.init();
+    await TokenService.instance.saveTokens(accessToken: 'a', refreshToken: 'r');
+  });
+  tearDown(() => TokenService.instance.clearTokens());
+
+  Future<GoRouter> open(WidgetTester tester, {required bool keep}) async {
+    final router = GoRouter(
+      initialLocation: '/records',
+      routes: [
+        ShellRoute(
+          builder: (_, _, child) => child,
+          routes: [
+            GoRoute(
+              path: '/records',
+              builder: (context, _) => Scaffold(
+                body: TextButton(
+                  onPressed: () => showPerchBottomSheet<void>(
+                    context,
+                    keep: keep,
+                    builder: (_) => const PerchBottomSheet(child: Text('시트')),
+                  ),
+                  child: const Text('열기'),
+                ),
+              ),
+            ),
+            GoRoute(path: '/profile', builder: (_, _) => const Text('프로필')),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.tap(find.text('열기'));
+    await tester.pumpAndSettle();
+    expect(find.text('시트'), findsOneWidget);
+    return router;
+  }
+
+  testWidgets('시트가 열려 있으면 닫고 알림의 화면을 연다', (tester) async {
+    final router = await open(tester, keep: false);
+    NotificationNavigation.open(router, {'type': 'friend_request'});
+    await tester.pumpAndSettle();
+    expect(find.text('시트'), findsNothing);
+    expect(find.text('프로필'), findsOneWidget);
+  });
+
+  testWidgets('적던 시트는 사용자가 닫을 때까지 남는다', (tester) async {
+    final router = await open(tester, keep: true);
+    NotificationNavigation.open(router, {'type': 'friend_request'});
+    await tester.pumpAndSettle();
+    expect(find.text('시트'), findsOneWidget);
+  });
+}

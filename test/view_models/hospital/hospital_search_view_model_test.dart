@@ -160,6 +160,19 @@ void main() {
       });
     }
 
+    test('지역을 골랐다가 다시 내 주변을 누르면 찾던 위치로 보여 준다', () async {
+      final slow = Completer<DevicePosition>();
+      when(() => location.current()).thenAnswer((_) => slow.future);
+      await open();
+      final searching = viewModel().showNearby();
+      viewModel().selectRegion(HospitalRegion.busan);
+      await viewModel().showNearby();
+      slow.complete(_cityHall);
+      await searching;
+      expect((state().nearby, state().locating), (true, false));
+      verify(() => location.current()).called(1);
+    });
+
     test('늦게 온 위치가 그사이 고른 지역을 바꾸지 않는다', () async {
       final slow = Completer<DevicePosition>();
       when(() => location.current()).thenAnswer((_) => slow.future);

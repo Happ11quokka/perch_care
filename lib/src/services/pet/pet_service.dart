@@ -160,6 +160,7 @@ class PetService {
 
   /// 반려동물 생성
   Future<Pet> createPet({
+    required String id,
     required String name,
     required String species,
     String? breed,
@@ -173,6 +174,7 @@ class PetService {
     String? profileImageUrl,
   }) async {
     final body = <String, dynamic>{
+      'id': id,
       'name': name,
       'species': species,
       if (breed != null) 'breed': breed,

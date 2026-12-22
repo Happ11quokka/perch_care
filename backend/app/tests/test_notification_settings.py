@@ -124,6 +124,29 @@ def _zone(name):
     return ZoneInfo(name)
 
 
+def test_a_day_whose_notes_were_all_cleared_is_not_a_recorded_day(user, pet, remind_at):
+    add_device(user, "phone")
+    configure(user, timezone="Asia/Seoul")
+    day = f"/pets/{pet['id']}/daily-records/by-date/{DAY.isoformat()}"
+    now = datetime.now(timezone.utc).isoformat()
+    assert user.patch(day, json={"mood": "good", "notes": "잘 놀았어요", "edited_at": now}).status_code == 200
+    assert remind_at(utc(11)) == []
+    now = datetime.now(timezone.utc).isoformat()
+    assert user.patch(day, json={"mood": None, "notes": None, "edited_at": now}).status_code == 200
+    assert remind_at(utc(11)) == ["phone"]
+
+
+@pytest.mark.parametrize("zone, hour", [("Asia/Seoul", 11), (None, 8)])
+def test_reminders_start_the_day_after_a_first_bird_registered_later_than_that_time(
+        user, pet, remind_at, sql, zone, hour):
+    add_device(user, "phone")
+    if zone:
+        configure(user, timezone=zone)
+    sql("UPDATE pets SET created_at = :at", at=utc(hour, 5))
+    assert remind_at(utc(hour, 10)) == []
+    assert remind_at(utc(hour, 0, DAY + timedelta(days=1))) == ["phone"]
+
+
 def test_reminder_missed_during_a_restart_comes_late_even_past_midnight(user, pet, remind_at):
     add_device(user, "phone")
     configure(user, timezone="UTC", reminder_time="23:55")

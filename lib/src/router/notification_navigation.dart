@@ -1,6 +1,8 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../services/api/token_service.dart';
+import '../widgets/perch/perch_bottom_sheet.dart' show openKeptSheets;
 import 'app_tab.dart';
 import 'route_paths.dart';
 import 'routes/auth_routes.dart';
@@ -63,6 +65,11 @@ class NotificationNavigation {
     final current = router.routerDelegate.currentConfiguration;
     final starting = current.isEmpty || current.uri.path == RoutePaths.splash;
     if (!starting && TokenService.instance.isLoggedIn) {
+      // 시트와 창은 탭 위에 남아 새 화면을 덮는다. 적던 시트는 사용자가 닫을 때까지 둔다.
+      if (openKeptSheets.value == 0) {
+        router.routerDelegate.navigatorKey.currentState
+            ?.popUntil((route) => route is! PopupRoute);
+      }
       router.go(location);
       return;
     }

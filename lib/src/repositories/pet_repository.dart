@@ -21,8 +21,9 @@ abstract class PetRepository {
   Future<List<Pet>> getMyPets({bool forceRefresh = false});
   Future<Pet?> getActivePet({bool forceRefresh = false});
 
-  /// 생일은 [birth]로 준다.
+  /// 생일은 [birth]로 준다. 같은 [id]로 다시 부르면 서버에는 한 마리만 있고 마지막 값이 남는다.
   Future<Pet> createPet({
+    required String id,
     required String name,
     required String species,
     String? breed,
@@ -92,6 +93,7 @@ class PetRepositoryImpl implements PetRepository {
 
   @override
   Future<Pet> createPet({
+    required String id,
     required String name,
     required String species,
     String? breed,
@@ -105,6 +107,7 @@ class PetRepositoryImpl implements PetRepository {
     String? profileImageUrl,
   }) {
     return _service.createPet(
+      id: id,
       name: name,
       species: species,
       breed: breed,

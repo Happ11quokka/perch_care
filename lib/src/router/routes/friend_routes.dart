@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../screens/friends/friend_detail_screen.dart';
@@ -26,7 +27,10 @@ final List<RouteBase> friendRoutes = [
     path: 'friends/:friendId',
     name: FriendRouteNames.detail,
     parentNavigatorKey: rootNavigatorKey,
-    builder: (context, state) =>
-        FriendDetailScreen(friendId: state.pathParameters['friendId']!),
+    // 상세에서 다른 친구의 알림을 열면 그 친구로 새로 연다.
+    builder: (context, state) => FriendDetailScreen(
+      key: ValueKey(state.pathParameters['friendId']),
+      friendId: state.pathParameters['friendId']!,
+    ),
   ),
 ];

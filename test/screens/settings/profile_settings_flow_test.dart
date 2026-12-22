@@ -26,6 +26,7 @@ import 'package:perch_care/src/router/route_paths.dart';
 import 'package:perch_care/src/router/routes/friend_routes.dart';
 import 'package:perch_care/src/router/routes/hospital_routes.dart';
 import 'package:perch_care/src/router/routes/settings_routes.dart';
+import 'package:perch_care/src/screens/friends/friend_detail_screen.dart';
 import 'package:perch_care/src/screens/profile/profile_screen.dart';
 import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
 
@@ -301,6 +302,18 @@ void main() {
 
       await open(tester, '/friends/gone');
       expect(find.text('친구 목록에 없는 사람이에요'), findsOneWidget);
+    });
+
+    testWidgets('친구 상세에서 새 친구의 알림을 열면 목록을 새로 받는다', (tester) async {
+      friends.now = const Friends(friends: [mina]);
+      await open(tester, '/friends/mina');
+      friends.now = const Friends(
+          friends: [mina, Friend(id: 'juno', name: '준호', streak: 1)]);
+      GoRouter.of(tester.element(find.byType(FriendDetailScreen)))
+          .go('${RoutePaths.profile}/friends/juno');
+      await tester.pumpAndSettle();
+      expect(find.text('준호'), findsWidgets);
+      expect(find.text('친구 목록에 없는 사람이에요'), findsNothing);
     });
 
     testWidgets('받은 요청을 수락하면 친구 목록에 보인다', (tester) async {

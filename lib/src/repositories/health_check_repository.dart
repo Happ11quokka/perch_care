@@ -16,7 +16,10 @@ import 'photo_refusal.dart';
 abstract class HealthCheckRepository {
   /// 카메라나 앨범에서 사진 한 장을 받는다. 취소하면 null, 권한이 없으면
   /// [PhotoAccessDeniedException].
-  Future<Uint8List?> pickPhoto({required bool fromCamera});
+  Future<Uint8List?> pickPhoto(String petId, {required bool fromCamera});
+
+  /// 카메라를 쓰는 동안 앱이 꺼져 돌려받지 못한 이 새의 사진. 없으면 null.
+  Future<Uint8List?> recoverPhoto(String petId);
 
   /// 사진 확인. [target]을 빼면 서버가 부위를 정한다. 부위를 바꿀 때는 **같은 바이트**를
   /// 다시 보낸다. 그래야 서버가 같은 사진으로 알아보고 횟수를 더 쓰지 않는다.
@@ -53,8 +56,14 @@ class HealthCheckRepositoryImpl implements HealthCheckRepository {
   final LocalImageStorageService _imageStorage;
 
   @override
-  Future<Uint8List?> pickPhoto({required bool fromCamera}) =>
-      _picker.pick(fromCamera: fromCamera);
+  Future<Uint8List?> pickPhoto(String petId, {required bool fromCamera}) =>
+      _picker.pick(fromCamera: fromCamera, purpose: _purpose(petId));
+
+  @override
+  Future<Uint8List?> recoverPhoto(String petId) =>
+      _picker.recover(purpose: _purpose(petId));
+
+  static String _purpose(String petId) => 'check $petId';
 
   @override
   Future<PhotoCheckOutcome> checkPhoto({

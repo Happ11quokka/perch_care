@@ -116,6 +116,8 @@ async def release(db: AsyncSession, shelter: Shelter) -> None:
     shelter.claim_id = None
     shelter.claimed_at = None
     shelter.token_hash = None
+    # 다음 주인에게 이전 주인 때의 배터리를 알리지 않게 한다.
+    shelter.battery_percent = shelter.firmware = None
     await db.execute(delete(ShelterBird).where(ShelterBird.shelter_id == shelter.id))
     await db.flush()
 

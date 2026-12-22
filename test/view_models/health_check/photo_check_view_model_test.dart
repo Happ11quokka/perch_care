@@ -17,12 +17,16 @@ typedef _Sent = ({Uint8List photo, PhotoTarget? target, String language});
 /// 사진과 서버의 답을 정해 두고, 보낸 요청을 모은다.
 class _FakeRepository extends Fake implements HealthCheckRepository {
   Object? photo = Uint8List.fromList([1, 2, 3]);
+  Uint8List? lost;
   final replies = <Object>[];
   final sent = <_Sent>[];
   final picked = <bool>[];
 
   @override
-  Future<Uint8List?> pickPhoto({required bool fromCamera}) async {
+  Future<Uint8List?> recoverPhoto(String petId) async => lost;
+
+  @override
+  Future<Uint8List?> pickPhoto(String petId, {required bool fromCamera}) async {
     picked.add(fromCamera);
     if (photo is Exception) throw photo! as Exception;
     return photo as Uint8List?;
@@ -68,6 +72,19 @@ void main() {
     addTearDown(container.dispose);
     container.listen(photoCheckViewModelProvider('p1'), (_, __) {});
     vm = container.read(photoCheckViewModelProvider('p1').notifier);
+  });
+
+  test('카메라를 쓰는 동안 앱이 꺼졌으면 찍은 사진으로 이어 간다', () async {
+    await vm.resume(language: 'ko');
+    expect(container.read(photoCheckViewModelProvider('p1')),
+        isA<PhotoCheckReady>());
+
+    repo.lost = Uint8List.fromList([9]);
+    repo.replies.add(_checked(PhotoTarget.droppings));
+    await vm.resume(language: 'ko');
+    expect(repo.sent.single.photo, [9]);
+    expect(container.read(photoCheckViewModelProvider('p1')),
+        isA<PhotoCheckDone>());
   });
 
   PhotoCheckState state() => container.read(photoCheckViewModelProvider('p1'));

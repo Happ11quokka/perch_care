@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../models/breed_standard.dart';
 import '../../models/pet.dart';
@@ -158,8 +159,14 @@ class BirdRegistrationState {
 /// 나가는지는 화면을 여는 쪽이 정한다.
 class BirdRegistrationViewModel
     extends AutoDisposeNotifier<BirdRegistrationState> {
+  /// 등록할 새의 ID. 답을 못 받아 다시 보내도 서버에 한 마리만 생긴다.
+  late String _id;
+
   @override
-  BirdRegistrationState build() => const BirdRegistrationState();
+  BirdRegistrationState build() {
+    _id = const Uuid().v4();
+    return const BirdRegistrationState();
+  }
 
   void setName(String name) => state = state.copyWith(name: name);
 
@@ -227,6 +234,7 @@ class BirdRegistrationViewModel
     state = state.copyWith(saving: true);
     try {
       final pet = await repo.createPet(
+        id: _id,
         name: state.trimmedName,
         species: species,
         breed: breed,
