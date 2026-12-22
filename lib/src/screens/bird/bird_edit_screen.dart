@@ -159,8 +159,8 @@ class _FormState extends ConsumerState<_Form> {
 
   Future<void> _pickAdoption() async {
     final picked = await pickAdoptionDate(context, _info.adoptionDate);
-    if (picked != null)
-      _change(_info.copyWith(adoptionDate: () => picked.date));
+    if (picked == null) return;
+    _change(_info.copyWith(adoptionDate: () => picked.date));
   }
 
   Future<void> _pickPhoto() async {

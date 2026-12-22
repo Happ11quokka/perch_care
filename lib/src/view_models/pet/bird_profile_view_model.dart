@@ -125,11 +125,19 @@ class BirdProfileViewModel extends AutoDisposeFamilyNotifier<void, String> {
           : after.species.fields;
       final adopted = after.adoptionDate;
       final adoptionChanged = adopted != before.adoptionDate;
+      final name = after.name.trim();
+      if (name == before.name &&
+          species == null &&
+          after.birth == before.birth &&
+          !adoptionChanged &&
+          after.gender == before.gender) {
+        return; // 사진만 바꿨다. 사진은 서버에 보내지 않는다.
+      }
       await ref
           .read(petRepositoryProvider)
           .updatePet(
             petId: arg,
-            name: after.name.trim() == before.name ? null : after.name.trim(),
+            name: name == before.name ? null : name,
             species: species?.species,
             breed: species?.breed,
             breedId: species?.breedId,
