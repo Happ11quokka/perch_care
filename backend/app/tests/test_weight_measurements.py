@@ -231,7 +231,7 @@ def test_existing_records_move_without_invented_times(weights, pet, sql):
     weights.old_save(92.5, 9, 30, memo="아침")
     weights.old_save(90.0, day="2026-12-01")
     migrate = "from alembic.config import main; main()"
-    for step in (["downgrade", "022"], ["upgrade", "023"]):
+    for step in (["downgrade", "022"], ["upgrade", "head"]):
         done = subprocess.run([sys.executable, "-I", "-c", migrate, *step], cwd=BACKEND, capture_output=True, text=True)
         assert done.returncode == 0, done.stderr
 

@@ -249,6 +249,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signup_title => 'Sign Up';
 
   @override
+  String get signup_confirmEmail => 'Confirm your email';
+
+  @override
   String get signup_button => 'Sign Up';
 
   @override

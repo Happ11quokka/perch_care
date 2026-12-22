@@ -556,6 +556,12 @@ abstract class AppLocalizations {
   /// **'가입하기'**
   String get signup_title;
 
+  /// No description provided for @signup_confirmEmail.
+  ///
+  /// In ko, this message translates to:
+  /// **'이메일을 확인해 주세요'**
+  String get signup_confirmEmail;
+
   /// No description provided for @signup_button.
   ///
   /// In ko, this message translates to:

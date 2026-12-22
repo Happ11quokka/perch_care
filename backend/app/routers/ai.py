@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import get_settings
 from app.database import get_db, async_session_factory
 from app.dependencies import get_current_user
+from app.limiter import client_ip
 from app.models.user import User
 from app.models.ai_encyclopedia_log import AiEncyclopediaLog
 from app.schemas.ai import AiEncyclopediaRequest, AiEncyclopediaResponse
@@ -35,8 +36,7 @@ def _get_user_rate_limit_key(request: Request) -> str:
         payload = decode_token(auth_header[7:])
         if payload and payload.get("sub"):
             return f"user:{payload['sub']}"
-    from slowapi.util import get_remote_address
-    return f"ip:{get_remote_address(request)}"
+    return f"ip:{client_ip(request)}"
 
 
 limiter = Limiter(key_func=_get_user_rate_limit_key)

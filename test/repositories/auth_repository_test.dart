@@ -68,6 +68,7 @@ void main() {
       when(() => service.signUpWithEmail(
             email: any(named: 'email'),
             password: any(named: 'password'),
+            code: any(named: 'code'),
             nickname: any(named: 'nickname'),
             marketingAgreed: any(named: 'marketingAgreed'),
           )).thenAnswer((_) async {});
@@ -75,6 +76,7 @@ void main() {
       await repo.signUpWithEmail(
         email: 'a@b.com',
         password: 'pw',
+        code: '123456',
         nickname: 'nick',
         marketingAgreed: true,
       );
@@ -82,6 +84,7 @@ void main() {
       verify(() => service.signUpWithEmail(
             email: 'a@b.com',
             password: 'pw',
+            code: '123456',
             nickname: 'nick',
             marketingAgreed: true,
           )).called(1);
