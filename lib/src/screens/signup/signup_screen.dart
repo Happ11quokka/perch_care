@@ -3,17 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../router/route_names.dart';
 import '../../router/routes/auth_routes.dart';
 import '../../utils/credential_rules.dart';
 import '../../utils/error_handler.dart';
 import '../../view_models/auth/auth_view_model.dart';
 import '../../widgets/perch/perch.dart';
-import '../../widgets/terms_agreement_section.dart';
+import '../first_use/terms_consent.dart';
 import '../login/auth_page.dart';
 import 'signup_code_screen.dart';
 
-/// 처음 쓰는 이메일의 가입 (Figma E3). 이메일로 코드를 보내고 [SignupCodeScreen]으로 넘어간다.
+/// 처음 쓰는 이메일의 가입 (Figma E3). 약관에 동의하면(O4) 이메일로 코드를 보내고
+/// [SignupCodeScreen]으로 넘어간다.
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key, required this.email});
 
@@ -30,9 +30,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   String? _passwordError;
   String? _confirmError;
 
-  bool _requiredTermsAgreed = false;
-  bool _marketingAgreed = false;
-
   @override
   void dispose() {
     _password.dispose();
@@ -41,11 +38,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     super.dispose();
   }
 
-  bool get _canSubmit =>
-      _requiredTermsAgreed && !ref.read(authViewModelProvider).isLoading;
-
-  Future<void> _sendCode() async {
-    if (!_canSubmit) return;
+  Future<void> _submit() async {
+    if (ref.read(authViewModelProvider).isLoading) return;
     final l10n = AppLocalizations.of(context);
     final password = _password.text;
     setState(() {
@@ -58,6 +52,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     if (_passwordError != null || _confirmError != null) return;
 
     FocusScope.of(context).unfocus();
+    final consent = await showTermsConsentSheet(context);
+    if (consent == null || !mounted) return;
     try {
       await ref
           .read(authViewModelProvider.notifier)
@@ -68,7 +64,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         extra: SignupDraft(
           email: widget.email,
           password: password,
-          marketingAgreed: _marketingAgreed,
+          consent: consent,
         ),
       );
     } catch (e) {
@@ -88,14 +84,14 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    ref.watch(authViewModelProvider);
+    final busy = ref.watch(authViewModelProvider).isLoading;
     return AuthPage(
       title: l10n.email_createPassword,
       subtitle: widget.email,
       actions: [
         PerchButton(
           label: l10n.signup_title,
-          onPressed: _canSubmit ? _sendCode : null,
+          onPressed: busy ? null : _submit,
         ),
       ],
       children: [
@@ -119,16 +115,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.newPassword],
             onChanged: _clearErrors,
-            onSubmitted: (_) => _sendCode(),
+            onSubmitted: (_) => _submit(),
           ),
-        ),
-        // 약관 시트(O4, #33)가 생기면 그쪽으로 옮긴다. 그때까지 동의 없이 가입되지 않게 둔다.
-        TermsAgreementSection(
-          termsRouteName: RouteNames.termsDetailPublic,
-          onChanged: (allRequiredAgreed, marketingAgreed) => setState(() {
-            _requiredTermsAgreed = allRequiredAgreed;
-            _marketingAgreed = marketingAgreed;
-          }),
         ),
       ],
     );

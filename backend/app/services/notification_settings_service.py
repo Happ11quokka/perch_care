@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.device_token import DeviceToken
 from app.models.notification_settings import DEFAULT_REMINDER_TIME, NotificationSettings
+from app.models.terms_agreement import TermsAgreement
 from app.models.user import User
 from app.schemas.notification_settings import NotificationSettingsResponse, NotificationSettingsUpdate
 
@@ -64,6 +65,9 @@ async def update_settings(
     for name in ("timezone", "language"):
         if name in changes:
             setattr(user, name, changes.pop(name))
+    version = changes.pop("marketing_version", None)
+    if version and "marketing" in changes:
+        db.add(TermsAgreement(user_id=user.id, kind="marketing", version=version, agreed=changes["marketing"]))
     if changes:
         now = datetime.now(timezone.utc)
         if "record_reminder" in changes or "reminder_time" in changes:

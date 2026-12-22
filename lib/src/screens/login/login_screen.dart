@@ -56,8 +56,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     switch (outcome) {
       case null: // 사용자가 취소했거나 위에서 오류를 보여 줬다
         return;
-      case LoginAuthenticated(:final hasPets):
-        goAfterLogin(context, hasPets);
+      case LoginAuthenticated():
+        goAfterLogin(context, outcome);
       case LoginAccountExists():
         await _continueWithExisting(outcome);
       case LoginSignupRequired():

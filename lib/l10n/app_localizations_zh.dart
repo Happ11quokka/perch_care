@@ -47,21 +47,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get common_updated => '修改成功。';
-
-  @override
-  String get common_registered => '注册成功。';
-
-  @override
   String get common_collapse => '收起';
 
   @override
   String common_showAll(int count) {
     return '查看全部 ($count)';
   }
-
-  @override
-  String get pet_loadError => '加载宠物信息失败。';
 
   @override
   String get onboarding_title => '很高兴认识你！';
@@ -263,13 +254,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get terms_agreeAll => '全部同意';
 
   @override
-  String get terms_requiredTerms => '[必选] 同意服务条款';
+  String get terms_requiredTerms => '[必选] 服务条款';
 
   @override
-  String get terms_requiredPrivacy => '[必选] 同意隐私政策';
+  String get terms_requiredPrivacy => '[必选] 隐私政策';
 
   @override
-  String get terms_optionalMarketing => '[可选] 同意接收营销信息';
+  String get terms_optionalMarketing => '[可选] 资讯与优惠通知';
 
   @override
   String get terms_termsOfService => '服务条款';
@@ -507,18 +498,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get breed_selectTitle => '选择品种';
-
-  @override
-  String get breed_searchHint => '搜索品种...';
-
-  @override
-  String get breed_noBreeds => '暂无品种数据';
-
-  @override
-  String get breed_notFound => '未找到品种';
-
-  @override
   String get weightDetail_title => '记录';
 
   @override
@@ -709,9 +688,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pet_species_hint => '品种';
 
   @override
-  String get pet_growthStage_hint => '请选择成长阶段';
-
-  @override
   String get pet_genderMale => '雄性';
 
   @override
@@ -719,21 +695,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pet_genderUnknown => '未知';
-
-  @override
-  String get pet_growthRapid => '快速成长期';
-
-  @override
-  String get pet_growthPost => '后续成长期';
-
-  @override
-  String get pet_growthAdult => '成年期';
-
-  @override
-  String get dialog_selectGender => '选择性别';
-
-  @override
-  String get dialog_selectGrowthStage => '选择成长阶段';
 
   @override
   String get error_googleLogin => 'Google登录时发生错误。';
@@ -2184,21 +2145,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get report_vetSummary => '就诊摘要';
 
   @override
-  String get report_vetSummaryTitle => '就诊摘要';
-
-  @override
-  String get report_vetSummaryDesc => '生成最近30天健康数据摘要的\n分享链接，方便与兽医共享。';
-
-  @override
-  String get report_vetFeatureWeight => '体重变化趋势';
-
-  @override
-  String get report_vetFeatureChecks => 'AI健康检查结果摘要';
-
-  @override
-  String get report_vetFeatureNotes => '行为记录与日常观察';
-
-  @override
   String get report_vetShareButton => '分享摘要链接';
 
   @override
@@ -2301,15 +2247,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profileSetup_saveError => '保存个人资料时发生错误。';
-
-  @override
-  String get profileSetup_doneTitle => '设置完成';
-
-  @override
-  String get profileSetup_doneMessage => '设置已完成！';
-
-  @override
-  String get profileSetup_startRecording => '开始记录！';
 
   @override
   String get timePicker_title => '请选择时间';
@@ -2423,9 +2360,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get a11y_wciHealthStatus => 'WCI 健康状态';
-
-  @override
-  String get a11y_editPetPhoto => '编辑宠物照片';
 
   @override
   String get a11y_selectLanguage => '选择语言';
@@ -3485,4 +3419,105 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shelter_notRegistered => '此设备的连接已断开，请重新连接';
+
+  @override
+  String get terms_consentTitle => '请同意以下条款以继续使用';
+
+  @override
+  String get terms_agreeAndContinue => '同意并继续';
+
+  @override
+  String get nickname_title => '请设置一个\n好友能看到的名字';
+
+  @override
+  String get nickname_note => '以后可以修改';
+
+  @override
+  String get shelterAsk_title => '您有 Lopi 小窝吗？';
+
+  @override
+  String get shelterAsk_body => '挂在笼子里，鸟儿每次进去\n都会自动记录体重';
+
+  @override
+  String get shelterAsk_yes => '有，现在连接';
+
+  @override
+  String get shelterAsk_later => '以后再说';
+
+  @override
+  String get reminderPrompt_title => '明天也提醒您记录吗？';
+
+  @override
+  String get reminderPrompt_denied => '时间已保存。如需接收提醒，请在手机设置中开启通知';
+
+  @override
+  String visitSummary_period(String date) {
+    return '最近30天 · 截至$date';
+  }
+
+  @override
+  String get visitSummary_weightTitle => '最近30天体重';
+
+  @override
+  String visitSummary_weightRange(String low, String high) {
+    return '最低 ${low}g · 最高 ${high}g';
+  }
+
+  @override
+  String visitSummary_weightChange(String date, String diff) {
+    return '与$date相比 ${diff}g';
+  }
+
+  @override
+  String visitSummary_weightDays(int count) {
+    return '共记录了$count天';
+  }
+
+  @override
+  String get visitSummary_dailyRule => '一天测量多次时，显示你最后一次手动测量的数值。链接中会显示所有测量值。';
+
+  @override
+  String get visitSummary_weightNone => '最近30天没有体重记录';
+
+  @override
+  String get visitSummary_photosTitle => '照片中可见的情况';
+
+  @override
+  String get visitSummary_photosNote => '链接中不包含照片。就诊时请在应用中出示。';
+
+  @override
+  String get visitSummary_photosNone => '最近30天没有确认过照片';
+
+  @override
+  String get visitSummary_memosTitle => '最近备注';
+
+  @override
+  String visitSummary_memosCount(int count) {
+    return '共$count条';
+  }
+
+  @override
+  String get visitSummary_memosNone => '最近30天没有备注';
+
+  @override
+  String visitSummary_mood(String mood) {
+    return '精神：$mood';
+  }
+
+  @override
+  String visitSummary_unsent(int count) {
+    return '还有$count条体重记录未发送。连接网络后会显示在链接中。';
+  }
+
+  @override
+  String get visitSummary_loadFailed => '无法加载就诊摘要';
+
+  @override
+  String get visitSummary_shareNotice =>
+      '收到链接的任何人在7天内都可以看到鸟的名字、品种、年龄和性别、每日体重、照片确认结果和备注。备注会原样显示，不包含你的个人信息。链接发送后无法撤回。';
+
+  @override
+  String visitSummary_shareText(String name) {
+    return '$name 就诊摘要 · 7天内可打开';
+  }
 }

@@ -3,6 +3,8 @@ from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints, field_validator
 
+from app.schemas.first_use import Agreements
+
 
 def _validate_password_strength(password: str) -> str:
     if len(password) < 8:
@@ -45,6 +47,8 @@ class SignupCodeRequest(BaseModel):
 class VerifiedSignUpRequest(SignUpRequest):
     email: NewEmail
     code: str
+    # 약관 화면의 답. 보내지 않으면 가입한 뒤에 묻는다.
+    agreements: Agreements | None = None
 
 
 class LoginRequest(BaseModel):
@@ -59,6 +63,8 @@ class TokenResponse(BaseModel):
     # 클라이언트가 로그인 직후 별도 /pets/ 호출 없이 라우팅 분기에 사용.
     # 신규 가입(signup) 시 항상 false. 로그인 시 펫 보유 여부 반영.
     has_pets: bool = False
+    # 새 앱: 첫 사용 흐름에서 다음에 할 단계 (FirstUseResponse.next_step). 토큰을 갱신할 때는 늘 null이다.
+    next_step: str | None = None
 
 
 class EmailStatusRequest(BaseModel):
@@ -97,6 +103,7 @@ class OAuthLoginResponse(BaseModel):
     provider_id: str | None = None
     provider_email: str | None = None
     has_pets: bool = False
+    next_step: str | None = None  # TokenResponse와 같다
     # "account_exists"일 때 그 계정에 로그인할 수 있는 방법: email, google, apple, kakao
     login_methods: list[str] | None = None
 

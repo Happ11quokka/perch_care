@@ -21,14 +21,6 @@ app/tests/ 의 기존 라우터 계층 테스트 패턴(test_premium_compat.py)�
   구현이므로 별도로 검증하지 않는다. 다만 테스트마다 서로 다른 sub 클레임을
   가진 Authorization 토큰을 사용해 rate-limit 키(`user:{sub}`)를 분리함으로써
   테스트 간 카운터 간섭(우발적 429)을 방지한다.
-
-수정된 버그: GET /reports/view/{token}의 모든 에러 분기는 `_ERROR_HTML.format(
-title=..., message=...)`를 호출하는데, `_ERROR_HTML` 템플릿 안의 인라인 CSS가
-이스케이프되지 않은 중괄호(`body{font-family:...}` 등)를 포함하고 있어
-`str.format()`이 이를 치환 필드로 오인해 `KeyError: 'font-family'`를 던졌다.
-`_ERROR_HTML`의 CSS 중괄호를 `{{`/`}}`로 이스케이프해 수정했다 — 이제 각 에러
-분기는 의도된 상태 코드(410/400/404/500)와 정상 HTML 본문을 반환한다. 아래
-테스트는 이 수정된(의도된) 동작을 검증한다.
 """
 
 import uuid
@@ -287,7 +279,7 @@ def test_view_report_vet_summary_renders_html(monkeypatch):
 # GET /reports/view/{token} — error branches
 #
 # Each branch below returns its intended status code (410/400/404/500) with
-# a proper HTML error body via `_ERROR_HTML.format(title=..., message=...)`.
+# a plain page (templates/reports/message.html).
 # `raise_server_exceptions=False` is used so TestClient behaves like a real
 # deployment (any genuinely unhandled exception would surface as a 500
 # response) instead of re-raising the exception into the test process.
@@ -315,7 +307,7 @@ def test_view_report_expired_token_returns_410():
         _clear_overrides()
 
     assert response.status_code == 410
-    assert "Link Expired" in response.text
+    assert "링크가 만료되었어요" in response.text
     assert response.headers["content-type"].startswith("text/html")
 
 
@@ -328,7 +320,7 @@ def test_view_report_invalid_token_returns_400():
         _clear_overrides()
 
     assert response.status_code == 400
-    assert "Invalid Link" in response.text
+    assert "This link does not work" in response.text
 
 
 def test_view_report_wrong_signature_returns_400():
@@ -350,7 +342,7 @@ def test_view_report_wrong_signature_returns_400():
         _clear_overrides()
 
     assert response.status_code == 400
-    assert "Invalid Link" in response.text
+    assert "This link does not work" in response.text
 
 
 def test_view_report_unknown_report_type_returns_400():
@@ -372,7 +364,7 @@ def test_view_report_unknown_report_type_returns_400():
         _clear_overrides()
 
     assert response.status_code == 400
-    assert "Unknown Report" in response.text
+    assert "열 수 없는 링크예요" in response.text
 
 
 def test_view_report_service_not_found_returns_404(monkeypatch):
@@ -400,7 +392,7 @@ def test_view_report_service_not_found_returns_404(monkeypatch):
         _clear_overrides()
 
     assert response.status_code == 404
-    assert "Not Found" in response.text
+    assert "기록을 찾을 수 없어요" in response.text
 
 
 def test_view_report_service_unexpected_error_returns_500(monkeypatch):
@@ -425,10 +417,5 @@ def test_view_report_service_unexpected_error_returns_500(monkeypatch):
     finally:
         _clear_overrides()
 
-    # The RuntimeError is caught and logged (see logger.exception in
-    # reports.py); the client must get the intended _ERROR_HTML 500 page, not a
-    # crash from `_ERROR_HTML.format()` itself. Assert the page-unique message
-    # body (Starlette's generic 500 "Internal Server Error" would NOT contain
-    # it), so reverting the CSS-brace escaping in _ERROR_HTML fails this test.
     assert response.status_code == 500
-    assert "An error occurred while generating the report." in response.text
+    assert "지금은 열 수 없어요" in response.text

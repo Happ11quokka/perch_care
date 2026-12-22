@@ -24,8 +24,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:perch_care/l10n/app_localizations.dart';
 import 'package:perch_care/src/models/ai_health_check.dart';
 import 'package:perch_care/src/models/bhi_result.dart';
+import 'package:perch_care/src/models/first_use.dart';
 import 'package:perch_care/src/models/notification_settings.dart';
 import 'package:perch_care/src/models/pet.dart';
+import 'package:perch_care/src/models/visit_summary.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/providers/service_providers.dart';
 import 'package:perch_care/src/repositories/auth_repository.dart';
@@ -35,18 +37,21 @@ import 'package:perch_care/src/repositories/health_check_repository.dart';
 import 'package:perch_care/src/repositories/notification_repository.dart';
 import 'package:perch_care/src/repositories/notification_settings_repository.dart';
 import 'package:perch_care/src/repositories/pet_repository.dart';
+import 'package:perch_care/src/repositories/report_share_repository.dart';
 import 'package:perch_care/src/repositories/water_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/router/app_router.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/route_paths.dart';
 import 'package:perch_care/src/router/routes/auth_routes.dart';
+import 'package:perch_care/src/router/routes/first_use_routes.dart';
 import 'package:perch_care/src/router/routes/health_routes.dart';
 import 'package:perch_care/src/screens/signup/signup_code_screen.dart';
 import 'package:perch_care/src/services/api/token_service.dart';
 import 'package:perch_care/src/services/firebase/firebase_init.dart';
 import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
 import 'package:perch_care/src/theme/app_theme.dart';
+import 'package:perch_care/src/view_models/first_use/first_use_view_model.dart';
 import 'package:perch_care/src/view_models/home/home_state.dart';
 import 'package:perch_care/src/view_models/home/home_view_model.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
@@ -71,6 +76,8 @@ class _HealthMock extends Mock implements HealthCheckRepository {}
 class _NotificationSettingsMock extends Mock
     implements NotificationSettingsRepository {}
 
+class _ReportShareMock extends Mock implements ReportShareRepository {}
+
 class _NotificationMock extends Mock implements NotificationRepository {}
 
 final _pet = Pet(
@@ -80,6 +87,35 @@ final _pet = Pet(
   species: 'bird',
   createdAt: DateTime(2026),
   updatedAt: DateTime(2026),
+);
+
+final _visitSummary = VisitSummary(
+  birdName: 'Bird layout-pet',
+  birdFacts: const ['Green-cheeked Conure', 'Born 2024-10-18 (2 years old)', 'Male'],
+  start: DateTime(2026, 11, 10),
+  end: DateTime(2026, 12, 9),
+  weights: [
+    for (final (day, weight, count) in const [
+      (0, 1040.4, 1),
+      (12, 1040.1, 1),
+      (29, 1038.6, 3),
+    ])
+      VisitWeightDay(
+        date: DateTime(2026, 11, 10 + day),
+        weight: weight,
+        measurementCount: count,
+      ),
+  ],
+  photoChecks: [
+    VisitPhotoCheck(
+      date: DateTime(2026, 12, 9),
+      target: 'Droppings',
+      lines: const ['There are bits that look like food in the droppings'],
+    ),
+  ],
+  memos: [
+    VisitMemo(date: DateTime(2026, 12, 8), mood: 'Lively', memo: 'w' * 60),
+  ],
 );
 
 final _bhi = BhiResult(
@@ -112,7 +148,19 @@ class _HomeFixture extends HomeViewModel {
   Future<void> processOfflineQueue() async {}
 }
 
-List<Override> _overrides() {
+class _FirstUseFixture extends FirstUseViewModel {
+  _FirstUseFixture(this.step);
+
+  final FirstUseStep? step;
+
+  @override
+  FirstUseStep? build() => step;
+
+  @override
+  Future<String?> suggestedNickname() async => 'Layout user';
+}
+
+List<Override> _overrides(FirstUseStep? firstUseStep) {
   final images = _ImageMock();
   final auth = _AuthMock();
   final pets = _PetMock();
@@ -122,6 +170,12 @@ List<Override> _overrides() {
   final chat = _ChatMock();
   final health = _HealthMock();
   final notifications = _NotificationMock();
+  final reports = _ReportShareMock();
+  when(() => reports.fetchVetSummary(
+        petId: any(named: 'petId'),
+        until: any(named: 'until'),
+      )).thenAnswer((_) async => _visitSummary);
+  when(() => reports.unsentCount(any())).thenReturn(2);
   final notificationSettings = _NotificationSettingsMock();
   when(() => notificationSettings.fetch()).thenAnswer(
     (_) async => NotificationSettings(
@@ -167,12 +221,15 @@ List<Override> _overrides() {
     weightRepositoryProvider.overrideWithValue(weight),
     chatRepositoryProvider.overrideWithValue(chat),
     healthCheckRepositoryProvider.overrideWithValue(health),
+    reportShareRepositoryProvider.overrideWithValue(reports),
     notificationRepositoryProvider.overrideWithValue(notifications),
     notificationSettingsRepositoryProvider
         .overrideWithValue(notificationSettings),
     activePetViewModelProvider.overrideWith(_ActiveFixture.new),
     petListViewModelProvider.overrideWith(_ListFixture.new),
     homeViewModelProvider.overrideWith(_HomeFixture.new),
+    firstUseViewModelProvider
+        .overrideWith(() => _FirstUseFixture(firstUseStep)),
   ];
 }
 
@@ -189,9 +246,14 @@ Map<String, Object> _coachMarksSeen() => {
         'coach_mark_seen_$screen': true,
     };
 
-Widget _app(GoRouter router, {required String language, required double scale}) {
+Widget _app(
+  GoRouter router, {
+  required String language,
+  required double scale,
+  FirstUseStep? firstUseStep,
+}) {
   return ProviderScope(
-    overrides: _overrides(),
+    overrides: _overrides(firstUseStep),
     child: MaterialApp.router(
       routerConfig: router,
       theme: AppTheme.light,
@@ -240,7 +302,6 @@ final _routes = <String, _Route>{
     path: '${RoutePaths.profile}/settings/notifications',
     extra: null,
   ),
-  'pet-add': (path: RoutePaths.petAdd, extra: null),
   'bird-register': (path: '${RoutePaths.profile}/bird/new', extra: null),
   'health-check-capture': (
     path: RoutePaths.healthCheckCapture,
@@ -253,12 +314,19 @@ final _routes = <String, _Route>{
   'signup': (path: RoutePaths.signup, extra: 'bird@example.com'),
   'signup-code': (
     path: signupCodePath,
-    extra: const SignupDraft(email: 'bird@example.com', password: 'password1'),
+    extra: const SignupDraft(
+      email: 'bird@example.com',
+      password: 'password1',
+      consent: TermsConsent(marketing: false),
+    ),
   ),
   'password-reset': (
     path: RoutePaths.forgotPasswordReset,
     extra: 'bird@example.com',
   ),
+  for (final step in ['terms', 'nickname', 'bird'])
+    'first-use-$step': (path: firstUsePath, extra: null),
+  'first-use-shelter': (path: firstUseShelterPath, extra: _pet),
   'weight-record': (path: RoutePaths.weightRecord, extra: null),
 };
 
@@ -388,6 +456,8 @@ void main() {
               router,
               language: scenario.language,
               scale: scenario.scale,
+              firstUseStep: FirstUseStep.values
+                  .asNameMap()[entry.key.replaceFirst('first-use-', '')],
             ));
             await _frames(tester);
             await tester.pumpWidget(const SizedBox.shrink());

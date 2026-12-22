@@ -9,6 +9,9 @@ enum TermsType {
 class TermsContent {
   TermsContent._();
 
+  /// 지금 보여 주는 세 글의 시행일. 동의와 함께 서버에 남긴다. 글을 고치면 함께 바꾼다.
+  static const String version = '2026-03-07';
+
   static String getContent(TermsType type, {String locale = 'ko'}) {
     switch (type) {
       case TermsType.termsOfService:

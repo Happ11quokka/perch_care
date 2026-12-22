@@ -34,7 +34,7 @@ class FoodLabelScreen extends ConsumerWidget {
 
     Future<void> typeIn() async {
       final food = await context.pushNamed<RegisteredFood>(foodManualRoute);
-      if (food != null && context.mounted) context.pop(food);
+      if (food != null && context.mounted) closeWithFood(context, food);
     }
 
     final view = switch (step) {

@@ -9,7 +9,7 @@ import '../../screens/health_check/health_check_history_screen.dart';
 import '../../screens/health_check/health_check_main_screen.dart';
 import '../../screens/health_check/health_check_result_screen.dart';
 import '../../screens/health_check/photo_check_screen.dart';
-import '../../screens/health_check/vet_summary_screen.dart';
+import '../../screens/visit_summary/visit_summary_screen.dart';
 import '../route_helpers.dart';
 import '../route_names.dart';
 import '../route_paths.dart';
@@ -29,6 +29,14 @@ final List<RouteBase> healthCheckRoutes = [
             : null,
     builder: (context, state) =>
         PhotoCheckScreen(petId: state.uri.queryParameters['petId']!),
+  ),
+  // 여는 쪽은 `openVisitSummary`를 쓴다 (`visit_summary_navigation.dart`).
+  GoRoute(
+    path: 'vet-summary',
+    name: RouteNames.vetSummary,
+    parentNavigatorKey: rootNavigatorKey,
+    builder: (context, state) =>
+        VisitSummaryScreen(petId: state.uri.queryParameters['petId']),
   ),
   GoRoute(
     path: 'health-check',
@@ -107,11 +115,6 @@ final List<RouteBase> healthCheckRoutes = [
         path: 'history',
         name: RouteNames.healthCheckHistory,
         builder: (context, state) => const HealthCheckHistoryScreen(),
-      ),
-      GoRoute(
-        path: 'vet-summary',
-        name: RouteNames.vetSummary,
-        builder: (context, state) => const VetSummaryScreen(),
       ),
     ],
   ),

@@ -47,21 +47,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get common_updated => 'Updated successfully.';
-
-  @override
-  String get common_registered => 'Registered successfully.';
-
-  @override
   String get common_collapse => 'Collapse';
 
   @override
   String common_showAll(int count) {
     return 'Show all ($count)';
   }
-
-  @override
-  String get pet_loadError => 'Failed to load pet information.';
 
   @override
   String get onboarding_title => 'Nice to meet you!';
@@ -274,7 +265,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get terms_requiredPrivacy => '[Required] Privacy Policy';
 
   @override
-  String get terms_optionalMarketing => '[Optional] Marketing Communications';
+  String get terms_optionalMarketing => '[Optional] News and offers';
 
   @override
   String get terms_termsOfService => 'Terms of Service';
@@ -523,18 +514,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get breed_selectTitle => 'Select Breed';
-
-  @override
-  String get breed_searchHint => 'Search breeds...';
-
-  @override
-  String get breed_noBreeds => 'No breeds available';
-
-  @override
-  String get breed_notFound => 'No breeds found';
-
-  @override
   String get weightDetail_title => 'Records';
 
   @override
@@ -730,9 +709,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pet_species_hint => 'Species';
 
   @override
-  String get pet_growthStage_hint => 'Select growth stage';
-
-  @override
   String get pet_genderMale => 'Male';
 
   @override
@@ -740,21 +716,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pet_genderUnknown => 'Unknown';
-
-  @override
-  String get pet_growthRapid => 'Rapid Growth';
-
-  @override
-  String get pet_growthPost => 'Post Growth';
-
-  @override
-  String get pet_growthAdult => 'Adult';
-
-  @override
-  String get dialog_selectGender => 'Select Gender';
-
-  @override
-  String get dialog_selectGrowthStage => 'Select Growth Stage';
 
   @override
   String get error_googleLogin => 'Error during Google login.';
@@ -2300,22 +2261,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get report_vetSummary => 'Vet Visit Summary';
 
   @override
-  String get report_vetSummaryTitle => 'Vet Visit Summary';
-
-  @override
-  String get report_vetSummaryDesc =>
-      'Generate a shareable link summarizing\nyour bird\'s health data from the last 30 days.';
-
-  @override
-  String get report_vetFeatureWeight => 'Weight trends';
-
-  @override
-  String get report_vetFeatureChecks => 'AI health check summary';
-
-  @override
-  String get report_vetFeatureNotes => 'Behavior notes & daily records';
-
-  @override
   String get report_vetShareButton => 'Share Summary Link';
 
   @override
@@ -2421,15 +2366,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileSetup_saveError => 'Error saving profile.';
-
-  @override
-  String get profileSetup_doneTitle => 'Setup Complete';
-
-  @override
-  String get profileSetup_doneMessage => 'Setup is complete!';
-
-  @override
-  String get profileSetup_startRecording => 'Start Recording!';
 
   @override
   String get timePicker_title => 'Select Time';
@@ -2545,9 +2481,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get a11y_wciHealthStatus => 'WCI health status';
-
-  @override
-  String get a11y_editPetPhoto => 'Edit pet photo';
 
   @override
   String get a11y_selectLanguage => 'Select language';
@@ -3683,4 +3616,122 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shelter_notRegistered =>
       'This device is no longer connected. Connect it again';
+
+  @override
+  String get terms_consentTitle => 'Please agree to continue';
+
+  @override
+  String get terms_agreeAndContinue => 'Agree and continue';
+
+  @override
+  String get nickname_title => 'What name should\nfriends see?';
+
+  @override
+  String get nickname_note => 'You can change it later';
+
+  @override
+  String get shelterAsk_title => 'Do you have a Lopi shelter?';
+
+  @override
+  String get shelterAsk_body =>
+      'Hang it in the cage and it records\nyour bird\'s weight on every visit';
+
+  @override
+  String get shelterAsk_yes => 'Yes, connect it now';
+
+  @override
+  String get shelterAsk_later => 'Not now';
+
+  @override
+  String get reminderPrompt_title => 'Want a reminder for tomorrow?';
+
+  @override
+  String get reminderPrompt_denied =>
+      'Your time is saved. To get reminders, turn on notifications in your phone\'s settings';
+
+  @override
+  String visitSummary_period(String date) {
+    return 'Last 30 days · as of $date';
+  }
+
+  @override
+  String get visitSummary_weightTitle => 'Weight over 30 days';
+
+  @override
+  String visitSummary_weightRange(String low, String high) {
+    return 'Lowest $low g · highest $high g';
+  }
+
+  @override
+  String visitSummary_weightChange(String date, String diff) {
+    return '$diff g since $date';
+  }
+
+  @override
+  String visitSummary_weightDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Recorded on $count days',
+      one: 'Recorded on 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get visitSummary_dailyRule =>
+      'On days with several weights, this is the last one you measured. The link shows every value.';
+
+  @override
+  String get visitSummary_weightNone =>
+      'No weight recorded in the last 30 days';
+
+  @override
+  String get visitSummary_photosTitle => 'What the photos show';
+
+  @override
+  String get visitSummary_photosNote =>
+      'Photos are not part of the link. Show them in the app at the visit.';
+
+  @override
+  String get visitSummary_photosNone => 'No photos checked in the last 30 days';
+
+  @override
+  String get visitSummary_memosTitle => 'Recent notes';
+
+  @override
+  String visitSummary_memosCount(int count) {
+    return '$count total';
+  }
+
+  @override
+  String get visitSummary_memosNone => 'No notes in the last 30 days';
+
+  @override
+  String visitSummary_mood(String mood) {
+    return 'Energy: $mood';
+  }
+
+  @override
+  String visitSummary_unsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weights have not been sent yet.',
+      one: '1 weight has not been sent yet.',
+    );
+    return '$_temp0 The link will include everything once you are online.';
+  }
+
+  @override
+  String get visitSummary_loadFailed => 'Couldn\'t load the visit summary';
+
+  @override
+  String get visitSummary_shareNotice =>
+      'Anyone with the link can see your bird\'s name, species, age and sex, daily weights, photo results and notes for 7 days. Notes appear exactly as written, and nothing about you is added. A link cannot be taken back once sent.';
+
+  @override
+  String visitSummary_shareText(String name) {
+    return '$name · vet visit summary (open for 7 days)';
+  }
 }

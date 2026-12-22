@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:perch_care/src/models/notification.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
+import 'package:perch_care/src/repositories/auth_repository.dart';
 import 'package:perch_care/src/repositories/notification_repository.dart';
 import 'package:perch_care/src/router/app_tab.dart';
 import 'package:perch_care/src/router/notification_navigation.dart';
@@ -113,7 +114,7 @@ void main() {
           RoutePaths.login,
           Builder(
             builder: (context) => TextButton(
-              onPressed: () => goAfterLogin(context, true),
+              onPressed: () => goAfterLogin(context, LoginAuthenticated(null)),
               child: const Text('로그인'),
             ),
           ),

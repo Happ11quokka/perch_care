@@ -72,6 +72,15 @@ class FoodRegisterPage extends StatelessWidget {
   }
 }
 
+/// 등록한 사료를 앞 화면에 돌려준다. 앞 화면이 없으면 기록 탭으로 간다.
+void closeWithFood(BuildContext context, RegisteredFood food) {
+  if (context.canPop()) {
+    context.pop(food);
+  } else {
+    context.go(AppTab.records.path);
+  }
+}
+
 /// 사료를 등록하고, 그 사료를 돌려주며 화면을 닫는다. 실패하면 알리고 그대로 둔다.
 Future<void> registerFoodAndClose(
   BuildContext context,
@@ -85,11 +94,7 @@ Future<void> registerFoodAndClose(
         .register(draft);
     if (!context.mounted) return;
     PerchToast.show(context, l10n.foodForm_saved);
-    if (context.canPop()) {
-      context.pop(food);
-    } else {
-      context.go(AppTab.records.path);
-    }
+    closeWithFood(context, food);
   } catch (_) {
     if (!context.mounted) return;
     PerchToast.show(

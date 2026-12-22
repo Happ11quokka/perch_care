@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../repositories/auth_repository.dart';
 import '../../router/route_names.dart';
 import '../../services/api/api_client.dart';
 import '../../utils/error_handler.dart';
@@ -45,10 +44,7 @@ class _EmailPasswordScreenState extends ConsumerState<EmailPasswordScreen> {
           .read(authViewModelProvider.notifier)
           .signInWithEmail(email: widget.email, password: _password.text);
       if (!mounted) return;
-      goAfterLogin(
-        context,
-        outcome is LoginAuthenticated ? outcome.hasPets : null,
-      );
+      goAfterLogin(context, outcome);
     } catch (e) {
       if (!mounted) return;
       final message =

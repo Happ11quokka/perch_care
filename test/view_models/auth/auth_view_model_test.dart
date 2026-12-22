@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:perch_care/src/models/first_use.dart';
 import 'package:perch_care/src/models/notification.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
@@ -11,6 +12,7 @@ import 'package:perch_care/src/repositories/notification_repository.dart';
 import 'package:perch_care/src/repositories/pet_repository.dart';
 import 'package:perch_care/src/services/api/api_client.dart';
 import 'package:perch_care/src/view_models/auth/auth_view_model.dart';
+import 'package:perch_care/src/view_models/first_use/first_use_view_model.dart';
 import 'package:perch_care/src/view_models/notification/notification_view_model.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
@@ -138,6 +140,7 @@ ProviderContainer _container(AuthRepository repo) {
 }
 
 void main() {
+  const consent = TermsConsent(marketing: true);
   late MockAuthRepository repo;
 
   setUp(() {
@@ -146,7 +149,7 @@ void main() {
 
   group('AuthViewModel.signInWithEmail', () {
     test('Repository에 위임하고 결과(LoginOutcome)를 그대로 반환한다', () async {
-      final outcome = LoginAuthenticated(true);
+      final outcome = LoginAuthenticated(null);
       when(() => repo.signInWithEmail(
             email: any(named: 'email'),
             password: any(named: 'password'),
@@ -214,18 +217,25 @@ void main() {
             email: 'me@example.com',
             password: 'password1',
             code: '123456',
-            marketingAgreed: true,
-          )).thenAnswer((_) async => f.signedIn = true);
+            consent: consent,
+          )).thenAnswer((_) async {
+        f.signedIn = true;
+        return LoginAuthenticated(FirstUseStep.nickname);
+      });
       final vm = await f.primeBeforeLogin();
 
       final outcome = await vm.signUpWithEmail(
         email: ' Me@Example.com',
         password: 'password1',
         code: '123456',
-        marketingAgreed: true,
+        consent: consent,
       );
 
-      expect((outcome as LoginAuthenticated).hasPets, isFalse);
+      expect(outcome.firstUseStep, FirstUseStep.nickname);
+      expect(
+        f.container.read(firstUseViewModelProvider),
+        FirstUseStep.nickname,
+      );
       await f.expectSessionReloaded();
     });
 
@@ -237,6 +247,7 @@ void main() {
             email: 'me@example.com',
             password: 'password1',
             code: '000000',
+            consent: consent,
           )).thenThrow(ApiException(statusCode: 400, message: 'invalid'));
       final vm = await f.primeBeforeLogin();
 
@@ -246,6 +257,7 @@ void main() {
           email: 'Me@Example.com',
           password: 'password1',
           code: '000000',
+          consent: consent,
         ),
         throwsA(isA<ApiException>()),
       );
@@ -319,7 +331,7 @@ void main() {
     });
 
     test('성공하면 LoginOutcome을 그대로 반환한다', () async {
-      final outcome = LoginAuthenticated(false);
+      final outcome = LoginAuthenticated(FirstUseStep.terms);
       when(() => repo.loginWithGoogle()).thenAnswer((_) async => outcome);
 
       final container = _container(repo);
@@ -330,6 +342,12 @@ void main() {
 
       expect(result, same(outcome));
       expect(container.read(authViewModelProvider).hasError, isFalse);
+      expect(container.read(firstUseViewModelProvider), FirstUseStep.terms);
+
+      // 로그아웃하면 다음 사용자에게 남지 않는다.
+      when(() => repo.signOut()).thenAnswer((_) async {});
+      await vm.logout();
+      expect(container.read(firstUseViewModelProvider), isNull);
     });
 
     test('Repository에서 예외가 나면 AsyncError + rethrow', () async {
@@ -389,7 +407,7 @@ void main() {
             password: any(named: 'password'),
           )).thenAnswer((_) async {
         f.signedIn = true;
-        return LoginAuthenticated(true);
+        return LoginAuthenticated(null);
       });
       final vm = await f.primeBeforeLogin();
 
@@ -404,7 +422,7 @@ void main() {
       final f = _SessionFixture();
       when(() => f.authRepo.loginWithGoogle()).thenAnswer((_) async {
         f.signedIn = true;
-        return LoginAuthenticated(true);
+        return LoginAuthenticated(null);
       });
       final vm = await f.primeBeforeLogin();
 
@@ -417,7 +435,7 @@ void main() {
       final f = _SessionFixture();
       when(() => f.authRepo.loginWithApple()).thenAnswer((_) async {
         f.signedIn = true;
-        return LoginAuthenticated(true);
+        return LoginAuthenticated(null);
       });
       final vm = await f.primeBeforeLogin();
 
@@ -436,7 +454,7 @@ void main() {
             password: any(named: 'password'),
           )).thenAnswer((_) async {
         f.signedIn = true;
-        return LoginAuthenticated(true);
+        return LoginAuthenticated(null);
       });
       final vm = await f.primeBeforeLogin();
 
