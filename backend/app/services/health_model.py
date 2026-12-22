@@ -19,6 +19,14 @@ class Params:
     # ── 어떤 기록을 볼지 ──
     history_days: int = 90          # 체중을 보는 기간
     usual_days: int = 7             # 급감을 볼 때 비교하는 "평소" 기간
+    # 크게 줄어든 뒤 (_open_drop)
+    baseline_days: int = 30         # 줄기 전의 평소를 정하는 기간
+    baseline_min: int = 3           # 그 안에 이보다 적게 쟀으면 마지막 이만큼으로 정한다
+    recovered_within: float = 0.05  # 줄기 전 평소의 이만큼 안으로 와야 돌아온 것으로 본다
+    settle_days: int = 30           # 돌아오지 않아도 이만큼 유지되면 새 평소로 본다. 모델이 보는 가장 긴
+                                    # 변화(windows)와 같아서, 그 뒤에는 최근 변화가 아니다
+    settle_gap: int = 7             # 재지 않은 동안은 알 수 없다. 두 측정 사이를 이 날수까지만 센다
+    # 먹이와 기운
     food_recent_days: int = 3       # 최근 먹이
     food_base_days: int = 14        # 그 앞의 평소 먹이
     food_base_min: int = 4          # 평소 먹이 기록이 이보다 적으면 먹이는 빼고 본다
@@ -62,7 +70,7 @@ class Result:
     weight_now: float | None = None
     body_step: int | None = None
     body_probs: list[float] = field(default_factory=list)
-    big_drop: bool = False          # hard_drop 이상 줄었는지
+    big_drop: bool = False          # hard_drop 이상 줄었고 아직 돌아오지 않았는지
 
 
 def _npdf(x, var):
@@ -150,7 +158,9 @@ def _posterior(obs, today, p, stage, resolution, food_x, mood):
         extra = math.log(prior)
         if food_x is not None:
             mu, fsd = p.food_bad if bad else p.food_ok
-            extra += _log_npdf(food_x - mu, fsd * fsd)
+            # 평소보다 많이 먹은 것은 평소만큼 먹은 것으로 본다. 나빠진 증거가 아니고, 그렇다고
+            # 줄어든 체중을 괜찮아 보이게 할 만큼 좋은 증거도 아니다.
+            extra += _log_npdf(min(food_x, 0.0) - mu, fsd * fsd)
         if mood is not None:
             extra += math.log((p.mood_bad if bad else p.mood_ok)[MOODS.index(mood)])
         for sd_bio, p_sd in p.sd_bio:
@@ -170,6 +180,70 @@ def _p(post, kind):
     return sum(x[2] for x in post if x[0] == kind)
 
 
+def _sudden_drop(raw, p: Params, stage):
+    """마지막 값이 최근 며칠의 평소보다 hard_drop 이상 낮은지."""
+    last, weight = raw[-1]
+    past = [w for t, w in raw[:-1] if last - p.usual_days <= t < last]
+    if stage == "adult" or len(past) < 2:
+        usual = _median(past) if past else None
+    else:                           # 자라는 새는 최근 고점과 비교. 오타 하나는 건너뛴다
+        usual = sorted(past)[-2]
+    return usual is not None and weight <= (1 - p.hard_drop) * usual
+
+
+def _usual_before(past, day, p: Params, stage):
+    """day 전의 평소 체중. 기록이 둘은 있어야 하고, 잘못 친 높은 값 하나에는 끌려가지 않는다."""
+    recent = sum(t >= day - p.baseline_days for t, _ in past)
+    grams = [w for _, w in past[-max(recent, p.baseline_min):]]
+    if len(grams) < 2:
+        return None
+    if len(grams) == 2:
+        return min(grams)
+    if stage != "adult":            # 자라는 새는 최근 고점과 비교한다. 세 번씩 묶은 가운데 값의 최고
+        grams = grams[-7:]
+        return max(_median(grams[i:i + 3]) for i in range(len(grams) - 2))
+    return _median(grams)
+
+
+def _open_drop(raw, p: Params, stage):
+    """크게 줄어든 뒤 아직 돌아오지 않았는지: None, "low"(줄어든 채), "returning"(한 번 돌아온 값).
+
+    평소를 최근 며칠로만 정하면 줄어든 체중이 며칠 만에 평소가 된다. 그래서 줄기 전의 평소를
+    기억해 두고, 돌아오거나 새 체중이 오래 유지될 때만 끝낸다.
+    """
+    usual = None                    # 줄기 전의 평소. None이면 줄어든 상태가 아니다
+    since = steady = last = 0       # 줄어든 체중이 시작된 날, 유지된 날수, 앞서 잰 날
+    lows = highs = 0                # 낮은 값과 돌아온 값의 수
+    baseline, held = [], []         # 평소를 정할 기록, 줄어든 뒤의 기록
+    for t, w in raw:
+        if usual is None:
+            before = _usual_before(baseline, t, p, stage)
+            baseline.append((t, w))
+            if before is not None and w <= (1 - p.hard_drop) * before:
+                usual, since, last, steady = before, t, t, 0
+                lows, highs, held = 1, 0, [w]
+            continue
+        if lows == 1 and w > (usual + held[0]) / 2:
+            usual = None                # 낮은 값 하나 뒤에 평소에 더 가까운 값: 낮은 값이 틀렸다
+            baseline.append((t, w))
+            continue
+        steady += min(t - last, p.settle_gap)
+        last = t
+        if w >= (1 - p.recovered_within) * usual:
+            highs += 1
+        else:
+            lows, highs = lows + 1, 0
+            if w <= (1 - p.hard_drop) * _median(held):
+                since, steady, held = t, 0, []  # 더 줄었다. 유지된 기간을 다시 센다
+        baseline.append((t, w))
+        held.append(w)
+        if highs == 2:                  # 이어서 두 번 돌아왔다
+            usual = None
+        elif steady >= p.settle_days:
+            usual, baseline = None, [x for x in baseline if x[0] >= since]
+    return None if usual is None else "returning" if highs else "low"
+
+
 def evaluate(weights, today, *, food=(), mood=None, stage="adult",
              breed=None, resolution=1.0, params=Params()) -> Result:
     """weights: [(일, g)], food: [(일, g)], breed: (최소, 적정최소, 적정최대, 최대)."""
@@ -179,16 +253,15 @@ def evaluate(weights, today, *, food=(), mood=None, stage="adult",
         return Result("tracking", None)
     obs = [(t, math.log(w)) for t, w in raw]
 
-    past = [w for t, w in raw[:-1] if raw[-1][0] - p.usual_days <= t < raw[-1][0]]
-    if stage == "adult" or len(past) < 2:
-        usual = _median(past) if past else None
-    else:                           # 자라는 새는 최근 고점과 비교. 오타 하나는 건너뛴다
-        usual = sorted(past)[-2]
-    hard = usual is not None and raw[-1][1] <= (1 - p.hard_drop) * usual
+    drop = _open_drop(raw, p, stage)
+    hard = drop is not None or _sudden_drop(raw, p, stage)
+    # 앞선 날에도 줄어 있었으면 마지막 측정은 그것을 확인한 것이라 다시 재라고 하지 않는다.
+    confirmed = drop == "low" and _open_drop(raw[:-1], p, stage) is not None
 
     if stage == "rapid_growth":     # 급성장기는 기준 자료가 없어 추이만 보여준다
         return Result("changed" if hard else "tracking", None, hard_rule=hard,
-                      reweigh=hard, weight_now=raw[-1][1], big_drop=hard)
+                      reweigh=hard and not confirmed,
+                      weight_now=raw[-1][1], big_drop=hard)
 
     food_x = food_signal(food, today, p)
     post = _posterior(obs, today, p, stage, resolution, food_x, mood)
@@ -217,9 +290,11 @@ def evaluate(weights, today, *, food=(), mood=None, stage="adult",
     sick = mood == "sick"           # 보호자가 "기운 없어요"라고 하면 안정이라 하지 않는다
     changed = p_change >= p.threshold or hard or sick
     reweigh = False
-    if changed and not sick and len(obs) > 1:    # 마지막 한 번 때문에 바뀐 판정이면 다시 재도록 권한다
-        before = _posterior(obs[:-1], today, p, stage, resolution, food_x, mood)
-        reweigh = 1 - _p(before, "stable") < p.threshold
+    if changed and not sick and len(obs) > 1:
+        reweigh = drop == "returning"
+        if not (reweigh or confirmed):
+            before = _posterior(obs[:-1], today, p, stage, resolution, food_x, mood)
+            reweigh = 1 - _p(before, "stable") < p.threshold
 
     step, probs = None, []
     if breed and stage == "adult":
