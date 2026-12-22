@@ -92,9 +92,6 @@
   "terms_marketing": "营销信息接收同意",
 
   "input_newPassword": "新密码",
-  "password_strength_weak": "弱",
-  "password_strength_medium": "中等",
-  "password_strength_strong": "强",
 
   "home_monthlyUnit": "月度",
   "home_weeklyUnit": "周度",
@@ -329,25 +326,7 @@
   "wciIndex_calculationMethod": "计算方法",
   "wciIndex_levelCriteria": "WCI 5级标准",
 
-  "chatbot_title": "鹦鹉博士",
-  "chatbot_clearHistory": "清除聊天记录",
-  "chatbot_clearHistoryConfirm": "所有聊天记录将被删除。是否继续？",
-  "chatbot_historyCleared": "聊天记录已清除。",
-  "chatbot_welcomeTitle": "你好！我是鹦鹉博士！",
-  "chatbot_welcomeDescription": "如果您对鹦鹉有任何疑问，\n请随时问我！",
   "chatbot_preparingAnswer": "正在准备回答...",
-  "chatbot_aiError": "AI响应失败，请稍后重试。",
-  "chatbot_inputHint": "请输入您的问题",
-  "chatbot_suggestion1": "初期维生素摄入量",
-  "chatbot_suggestion2": "换羽期护理方法",
-  "chatbot_suggestion3": "健康检查频率",
-  "chatbot_suggestion4": "体重记录技巧",
-  "chatbot_aiCallFailed": "AI调用失败：{error}",
-  "@chatbot_aiCallFailed": {
-    "placeholders": {
-      "error": {"type": "String"}
-    }
-  },
 
   "water_title": "饮水",
   "water_inputTitle": "饮水量输入",
@@ -487,10 +466,6 @@
   "coach_recordAddBtn_body": "点击此按钮添加每日记录。",
   "coach_recordDailyRecord_title": "每日记录",
   "coach_recordDailyRecord_body": "记录每天的状态和特殊情况。\n有助于发现健康规律。",
-  "coach_chatSuggestion_title": "推荐问题",
-  "coach_chatSuggestion_body": "点击主题即可向AI提问。",
-  "coach_chatInput_title": "输入问题",
-  "coach_chatInput_body": "直接输入问题向AI医生提问。",
   "coach_next": "下一步",
   "coach_gotIt": "知道了！",
   "coach_skip": "跳过",
@@ -708,29 +683,6 @@
   "hc_notesHintFullBody": "描述整体健康状况或异常情况（选填）",
   "hc_notesHintDroppings": "描述粪便颜色、形状、频率等异常情况（选填）",
   "hc_notesHintFood": "描述食物种类、进食量、食欲变化等（选填）",
-
-  "ai_petInfoPrefix": "名字",
-  "ai_breedPrefix": "品种",
-  "ai_agePrefix": "年龄",
-  "ai_birthdayPrefix": "生日",
-  "ai_genderMale": "雄性",
-  "ai_genderFemale": "雌性",
-  "ai_genderUnknown": "性别不详",
-  "ai_petContextInstruction": "请参考用户从多个档案中选择的鹦鹉信息。",
-  "ai_petContextAdvice": "请尽量根据上述鹦鹉条件（特别是品种）提供定制建议。",
-  "ai_ageYears": "{years}岁",
-  "@ai_ageYears": {
-    "placeholders": {
-      "years": {"type": "int"}
-    }
-  },
-  "ai_ageMonths": "{months}个月",
-  "@ai_ageMonths": {
-    "placeholders": {
-      "months": {"type": "int"}
-    }
-  },
-  "ai_ageLessThanMonth": "不到1个月",
 
   "hc_historyTitle": "健康检查记录",
   "hc_historyEmpty": "还没有健康检查记录",

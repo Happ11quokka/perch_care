@@ -222,15 +222,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get input_newPassword => 'New password';
 
   @override
-  String get password_strength_weak => 'Weak';
-
-  @override
-  String get password_strength_medium => 'Medium';
-
-  @override
-  String get password_strength_strong => 'Strong';
-
-  @override
   String get home_monthlyUnit => 'Monthly';
 
   @override
@@ -682,50 +673,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wciIndex_levelCriteria => 'WCI 5-Level Criteria';
 
   @override
-  String get chatbot_title => 'Chatbot';
-
-  @override
-  String get chatbot_clearHistory => 'Clear Chat History';
-
-  @override
-  String get chatbot_clearHistoryConfirm =>
-      'All chat history will be deleted. Continue?';
-
-  @override
-  String get chatbot_historyCleared => 'Chat history has been cleared.';
-
-  @override
-  String get chatbot_welcomeTitle => 'Hello! I\'m Dr. Parrot!';
-
-  @override
-  String get chatbot_welcomeDescription =>
-      'If you have any questions about parrots,\nfeel free to ask!';
-
-  @override
   String get chatbot_preparingAnswer => 'Preparing an answer...';
-
-  @override
-  String get chatbot_aiError => 'AI response failed. Please try again later.';
-
-  @override
-  String get chatbot_inputHint => 'Enter your question';
-
-  @override
-  String get chatbot_suggestion1 => 'Initial vitamin intake';
-
-  @override
-  String get chatbot_suggestion2 => 'Molting care tips';
-
-  @override
-  String get chatbot_suggestion3 => 'Health checkup frequency';
-
-  @override
-  String get chatbot_suggestion4 => 'Weight recording tips';
-
-  @override
-  String chatbot_aiCallFailed(String error) {
-    return 'AI call failed: $error';
-  }
 
   @override
   String get water_title => 'Water';
@@ -1053,20 +1001,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coach_recordDailyRecord_body =>
       'Record daily status and notes.\nHelps identify health patterns over time.';
-
-  @override
-  String get coach_chatSuggestion_title => 'Suggestions';
-
-  @override
-  String get coach_chatSuggestion_body =>
-      'Tap a topic to instantly ask the AI.';
-
-  @override
-  String get coach_chatInput_title => 'Ask a Question';
-
-  @override
-  String get coach_chatInput_body =>
-      'Type your own question to ask the AI doctor.';
 
   @override
   String get coach_next => 'Next';
@@ -1608,48 +1542,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hc_notesHintFood =>
       'Describe food type, amount eaten, appetite changes, etc. (optional)';
-
-  @override
-  String get ai_petInfoPrefix => 'Name';
-
-  @override
-  String get ai_breedPrefix => 'Breed';
-
-  @override
-  String get ai_agePrefix => 'Age';
-
-  @override
-  String get ai_birthdayPrefix => 'Birthday';
-
-  @override
-  String get ai_genderMale => 'Male';
-
-  @override
-  String get ai_genderFemale => 'Female';
-
-  @override
-  String get ai_genderUnknown => 'Gender unknown';
-
-  @override
-  String get ai_petContextInstruction =>
-      'Refer to the parrot information selected from multiple profiles.';
-
-  @override
-  String get ai_petContextAdvice =>
-      'Provide customized advice based on the above parrot conditions, especially breed.';
-
-  @override
-  String ai_ageYears(int years) {
-    return '$years years old';
-  }
-
-  @override
-  String ai_ageMonths(int months) {
-    return '$months months';
-  }
-
-  @override
-  String get ai_ageLessThanMonth => 'Less than 1 month';
 
   @override
   String get hc_historyTitle => 'Health Check History';

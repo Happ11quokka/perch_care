@@ -92,9 +92,6 @@
   "terms_marketing": "Marketing Communications",
 
   "input_newPassword": "New password",
-  "password_strength_weak": "Weak",
-  "password_strength_medium": "Medium",
-  "password_strength_strong": "Strong",
 
   "home_monthlyUnit": "Monthly",
   "home_weeklyUnit": "Weekly",
@@ -262,20 +259,7 @@
   "wciIndex_calculationMethod": "Calculation Method",
   "wciIndex_levelCriteria": "WCI 5-Level Criteria",
 
-  "chatbot_title": "Chatbot",
-  "chatbot_clearHistory": "Clear Chat History",
-  "chatbot_clearHistoryConfirm": "All chat history will be deleted. Continue?",
-  "chatbot_historyCleared": "Chat history has been cleared.",
-  "chatbot_welcomeTitle": "Hello! I'm Dr. Parrot!",
-  "chatbot_welcomeDescription": "If you have any questions about parrots,\nfeel free to ask!",
   "chatbot_preparingAnswer": "Preparing an answer...",
-  "chatbot_aiError": "AI response failed. Please try again later.",
-  "chatbot_inputHint": "Enter your question",
-  "chatbot_suggestion1": "Initial vitamin intake",
-  "chatbot_suggestion2": "Molting care tips",
-  "chatbot_suggestion3": "Health checkup frequency",
-  "chatbot_suggestion4": "Weight recording tips",
-  "chatbot_aiCallFailed": "AI call failed: {error}",
 
   "water_title": "Water",
   "water_inputTitle": "Water Intake",
@@ -379,10 +363,6 @@
   "coach_recordAddBtn_body": "Tap this button to add a daily record.",
   "coach_recordDailyRecord_title": "Daily Record",
   "coach_recordDailyRecord_body": "Record daily status and notes.\nHelps identify health patterns over time.",
-  "coach_chatSuggestion_title": "Suggestions",
-  "coach_chatSuggestion_body": "Tap a topic to instantly ask the AI.",
-  "coach_chatInput_title": "Ask a Question",
-  "coach_chatInput_body": "Type your own question to ask the AI doctor.",
   "coach_next": "Next",
   "coach_gotIt": "Got it!",
   "coach_skip": "Skip",
@@ -600,29 +580,6 @@
   "hc_notesHintFullBody": "Describe overall health condition or any concerns (optional)",
   "hc_notesHintDroppings": "Describe color, shape, frequency of droppings, etc. (optional)",
   "hc_notesHintFood": "Describe food type, amount eaten, appetite changes, etc. (optional)",
-
-  "ai_petInfoPrefix": "Name",
-  "ai_breedPrefix": "Breed",
-  "ai_agePrefix": "Age",
-  "ai_birthdayPrefix": "Birthday",
-  "ai_genderMale": "Male",
-  "ai_genderFemale": "Female",
-  "ai_genderUnknown": "Gender unknown",
-  "ai_petContextInstruction": "Refer to the parrot information selected from multiple profiles.",
-  "ai_petContextAdvice": "Provide customized advice based on the above parrot conditions, especially breed.",
-  "ai_ageYears": "{years} years old",
-  "@ai_ageYears": {
-    "placeholders": {
-      "years": {"type": "int"}
-    }
-  },
-  "ai_ageMonths": "{months} months",
-  "@ai_ageMonths": {
-    "placeholders": {
-      "months": {"type": "int"}
-    }
-  },
-  "ai_ageLessThanMonth": "Less than 1 month",
 
   "hc_historyTitle": "Health Check History",
   "hc_historyEmpty": "No health check records yet",

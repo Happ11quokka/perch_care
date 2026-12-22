@@ -508,24 +508,6 @@ abstract class AppLocalizations {
   /// **'새 비밀번호'**
   String get input_newPassword;
 
-  /// No description provided for @password_strength_weak.
-  ///
-  /// In ko, this message translates to:
-  /// **'약함'**
-  String get password_strength_weak;
-
-  /// No description provided for @password_strength_medium.
-  ///
-  /// In ko, this message translates to:
-  /// **'보통'**
-  String get password_strength_medium;
-
-  /// No description provided for @password_strength_strong.
-  ///
-  /// In ko, this message translates to:
-  /// **'강함'**
-  String get password_strength_strong;
-
   /// No description provided for @home_monthlyUnit.
   ///
   /// In ko, this message translates to:
@@ -1330,89 +1312,11 @@ abstract class AppLocalizations {
   /// **'WCI 5단계 기준'**
   String get wciIndex_levelCriteria;
 
-  /// No description provided for @chatbot_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'챗봇'**
-  String get chatbot_title;
-
-  /// No description provided for @chatbot_clearHistory.
-  ///
-  /// In ko, this message translates to:
-  /// **'대화 내역 삭제'**
-  String get chatbot_clearHistory;
-
-  /// No description provided for @chatbot_clearHistoryConfirm.
-  ///
-  /// In ko, this message translates to:
-  /// **'모든 대화 내역이 삭제됩니다. 계속하시겠습니까?'**
-  String get chatbot_clearHistoryConfirm;
-
-  /// No description provided for @chatbot_historyCleared.
-  ///
-  /// In ko, this message translates to:
-  /// **'대화 내역이 삭제되었습니다.'**
-  String get chatbot_historyCleared;
-
-  /// No description provided for @chatbot_welcomeTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'안녕하세요! 앵박사입니다!'**
-  String get chatbot_welcomeTitle;
-
-  /// No description provided for @chatbot_welcomeDescription.
-  ///
-  /// In ko, this message translates to:
-  /// **'앵무새에 대해 궁금한 점이 있다면\n무엇이든 물어보세요!'**
-  String get chatbot_welcomeDescription;
-
   /// No description provided for @chatbot_preparingAnswer.
   ///
   /// In ko, this message translates to:
   /// **'답변을 준비하고 있어요...'**
   String get chatbot_preparingAnswer;
-
-  /// No description provided for @chatbot_aiError.
-  ///
-  /// In ko, this message translates to:
-  /// **'AI 응답에 실패했어요. 잠시 후 다시 시도해 주세요.'**
-  String get chatbot_aiError;
-
-  /// No description provided for @chatbot_inputHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'궁금한 점을 입력하세요'**
-  String get chatbot_inputHint;
-
-  /// No description provided for @chatbot_suggestion1.
-  ///
-  /// In ko, this message translates to:
-  /// **'초기 비타민 섭취량'**
-  String get chatbot_suggestion1;
-
-  /// No description provided for @chatbot_suggestion2.
-  ///
-  /// In ko, this message translates to:
-  /// **'털 갈이 때 돌봄 방법'**
-  String get chatbot_suggestion2;
-
-  /// No description provided for @chatbot_suggestion3.
-  ///
-  /// In ko, this message translates to:
-  /// **'건강검진 주기 추천'**
-  String get chatbot_suggestion3;
-
-  /// No description provided for @chatbot_suggestion4.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중 기록 팁'**
-  String get chatbot_suggestion4;
-
-  /// No description provided for @chatbot_aiCallFailed.
-  ///
-  /// In ko, this message translates to:
-  /// **'AI 호출 실패: {error}'**
-  String chatbot_aiCallFailed(String error);
 
   /// No description provided for @water_title.
   ///
@@ -1977,30 +1881,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'매일의 상태와 특이사항을 기록하세요.\n건강 패턴 파악에 도움이 돼요.'**
   String get coach_recordDailyRecord_body;
-
-  /// No description provided for @coach_chatSuggestion_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'추천 질문'**
-  String get coach_chatSuggestion_title;
-
-  /// No description provided for @coach_chatSuggestion_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'궁금한 주제를 탭하면 바로 AI에게 물어볼 수 있어요.'**
-  String get coach_chatSuggestion_body;
-
-  /// No description provided for @coach_chatInput_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'질문 입력'**
-  String get coach_chatInput_title;
-
-  /// No description provided for @coach_chatInput_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'직접 질문을 입력해서 앵박사에게 물어보세요.'**
-  String get coach_chatInput_body;
 
   /// No description provided for @coach_next.
   ///
@@ -3003,78 +2883,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'먹이 종류, 섭취량, 식욕 변화 등을 설명해 주세요 (선택사항)'**
   String get hc_notesHintFood;
-
-  /// No description provided for @ai_petInfoPrefix.
-  ///
-  /// In ko, this message translates to:
-  /// **'이름'**
-  String get ai_petInfoPrefix;
-
-  /// No description provided for @ai_breedPrefix.
-  ///
-  /// In ko, this message translates to:
-  /// **'품종'**
-  String get ai_breedPrefix;
-
-  /// No description provided for @ai_agePrefix.
-  ///
-  /// In ko, this message translates to:
-  /// **'나이'**
-  String get ai_agePrefix;
-
-  /// No description provided for @ai_birthdayPrefix.
-  ///
-  /// In ko, this message translates to:
-  /// **'생일'**
-  String get ai_birthdayPrefix;
-
-  /// No description provided for @ai_genderMale.
-  ///
-  /// In ko, this message translates to:
-  /// **'수컷'**
-  String get ai_genderMale;
-
-  /// No description provided for @ai_genderFemale.
-  ///
-  /// In ko, this message translates to:
-  /// **'암컷'**
-  String get ai_genderFemale;
-
-  /// No description provided for @ai_genderUnknown.
-  ///
-  /// In ko, this message translates to:
-  /// **'성별 미상'**
-  String get ai_genderUnknown;
-
-  /// No description provided for @ai_petContextInstruction.
-  ///
-  /// In ko, this message translates to:
-  /// **'사용자가 다중 프로필에서 선택한 앵무새 정보를 참고해.'**
-  String get ai_petContextInstruction;
-
-  /// No description provided for @ai_petContextAdvice.
-  ///
-  /// In ko, this message translates to:
-  /// **'가능한 한 위 앵무새 조건(특히 품종)을 기준으로 맞춤 조언을 제공해.'**
-  String get ai_petContextAdvice;
-
-  /// No description provided for @ai_ageYears.
-  ///
-  /// In ko, this message translates to:
-  /// **'{years}세'**
-  String ai_ageYears(int years);
-
-  /// No description provided for @ai_ageMonths.
-  ///
-  /// In ko, this message translates to:
-  /// **'{months}개월'**
-  String ai_ageMonths(int months);
-
-  /// No description provided for @ai_ageLessThanMonth.
-  ///
-  /// In ko, this message translates to:
-  /// **'1개월 미만'**
-  String get ai_ageLessThanMonth;
 
   /// No description provided for @hc_historyTitle.
   ///

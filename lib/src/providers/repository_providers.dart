@@ -4,7 +4,6 @@ import '../repositories/ai_quota_repository.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/breed_repository.dart';
 import '../repositories/calendar_repository.dart';
-import '../repositories/chat_repository.dart';
 import '../repositories/consultation_repository.dart';
 import '../repositories/daily_record_repository.dart';
 import '../repositories/external_app_repository.dart';
@@ -110,10 +109,6 @@ final healthCheckRepositoryProvider = Provider<HealthCheckRepository>(
 
 final healthStateRepositoryProvider = Provider<HealthStateRepository>(
   (ref) => HealthStateRepositoryImpl(),
-);
-
-final chatRepositoryProvider = Provider<ChatRepository>(
-  (ref) => ChatRepositoryImpl(),
 );
 
 final consultationRepositoryProvider = Provider<ConsultationRepository>(

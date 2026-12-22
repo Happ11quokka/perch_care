@@ -219,15 +219,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get input_newPassword => '新密码';
 
   @override
-  String get password_strength_weak => '弱';
-
-  @override
-  String get password_strength_medium => '中等';
-
-  @override
-  String get password_strength_strong => '强';
-
-  @override
   String get home_monthlyUnit => '月度';
 
   @override
@@ -664,48 +655,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wciIndex_levelCriteria => 'WCI 5级标准';
 
   @override
-  String get chatbot_title => '鹦鹉博士';
-
-  @override
-  String get chatbot_clearHistory => '清除聊天记录';
-
-  @override
-  String get chatbot_clearHistoryConfirm => '所有聊天记录将被删除。是否继续？';
-
-  @override
-  String get chatbot_historyCleared => '聊天记录已清除。';
-
-  @override
-  String get chatbot_welcomeTitle => '你好！我是鹦鹉博士！';
-
-  @override
-  String get chatbot_welcomeDescription => '如果您对鹦鹉有任何疑问，\n请随时问我！';
-
-  @override
   String get chatbot_preparingAnswer => '正在准备回答...';
-
-  @override
-  String get chatbot_aiError => 'AI响应失败，请稍后重试。';
-
-  @override
-  String get chatbot_inputHint => '请输入您的问题';
-
-  @override
-  String get chatbot_suggestion1 => '初期维生素摄入量';
-
-  @override
-  String get chatbot_suggestion2 => '换羽期护理方法';
-
-  @override
-  String get chatbot_suggestion3 => '健康检查频率';
-
-  @override
-  String get chatbot_suggestion4 => '体重记录技巧';
-
-  @override
-  String chatbot_aiCallFailed(String error) {
-    return 'AI调用失败：$error';
-  }
 
   @override
   String get water_title => '饮水';
@@ -1005,18 +955,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get coach_recordDailyRecord_body => '记录每天的状态和特殊情况。\n有助于发现健康规律。';
-
-  @override
-  String get coach_chatSuggestion_title => '推荐问题';
-
-  @override
-  String get coach_chatSuggestion_body => '点击主题即可向AI提问。';
-
-  @override
-  String get coach_chatInput_title => '输入问题';
-
-  @override
-  String get coach_chatInput_body => '直接输入问题向AI医生提问。';
 
   @override
   String get coach_next => '下一步';
@@ -1528,46 +1466,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hc_notesHintFood => '描述食物种类、进食量、食欲变化等（选填）';
-
-  @override
-  String get ai_petInfoPrefix => '名字';
-
-  @override
-  String get ai_breedPrefix => '品种';
-
-  @override
-  String get ai_agePrefix => '年龄';
-
-  @override
-  String get ai_birthdayPrefix => '生日';
-
-  @override
-  String get ai_genderMale => '雄性';
-
-  @override
-  String get ai_genderFemale => '雌性';
-
-  @override
-  String get ai_genderUnknown => '性别不详';
-
-  @override
-  String get ai_petContextInstruction => '请参考用户从多个档案中选择的鹦鹉信息。';
-
-  @override
-  String get ai_petContextAdvice => '请尽量根据上述鹦鹉条件（特别是品种）提供定制建议。';
-
-  @override
-  String ai_ageYears(int years) {
-    return '$years岁';
-  }
-
-  @override
-  String ai_ageMonths(int months) {
-    return '$months个月';
-  }
-
-  @override
-  String get ai_ageLessThanMonth => '不到1个月';
 
   @override
   String get hc_historyTitle => '健康检查记录';

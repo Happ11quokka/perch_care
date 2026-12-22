@@ -220,15 +220,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get input_newPassword => '새 비밀번호';
 
   @override
-  String get password_strength_weak => '약함';
-
-  @override
-  String get password_strength_medium => '보통';
-
-  @override
-  String get password_strength_strong => '강함';
-
-  @override
   String get home_monthlyUnit => '매월 단위';
 
   @override
@@ -668,48 +659,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get wciIndex_levelCriteria => 'WCI 5단계 기준';
 
   @override
-  String get chatbot_title => '챗봇';
-
-  @override
-  String get chatbot_clearHistory => '대화 내역 삭제';
-
-  @override
-  String get chatbot_clearHistoryConfirm => '모든 대화 내역이 삭제됩니다. 계속하시겠습니까?';
-
-  @override
-  String get chatbot_historyCleared => '대화 내역이 삭제되었습니다.';
-
-  @override
-  String get chatbot_welcomeTitle => '안녕하세요! 앵박사입니다!';
-
-  @override
-  String get chatbot_welcomeDescription => '앵무새에 대해 궁금한 점이 있다면\n무엇이든 물어보세요!';
-
-  @override
   String get chatbot_preparingAnswer => '답변을 준비하고 있어요...';
-
-  @override
-  String get chatbot_aiError => 'AI 응답에 실패했어요. 잠시 후 다시 시도해 주세요.';
-
-  @override
-  String get chatbot_inputHint => '궁금한 점을 입력하세요';
-
-  @override
-  String get chatbot_suggestion1 => '초기 비타민 섭취량';
-
-  @override
-  String get chatbot_suggestion2 => '털 갈이 때 돌봄 방법';
-
-  @override
-  String get chatbot_suggestion3 => '건강검진 주기 추천';
-
-  @override
-  String get chatbot_suggestion4 => '체중 기록 팁';
-
-  @override
-  String chatbot_aiCallFailed(String error) {
-    return 'AI 호출 실패: $error';
-  }
 
   @override
   String get water_title => '수분';
@@ -1017,18 +967,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get coach_recordDailyRecord_body =>
       '매일의 상태와 특이사항을 기록하세요.\n건강 패턴 파악에 도움이 돼요.';
-
-  @override
-  String get coach_chatSuggestion_title => '추천 질문';
-
-  @override
-  String get coach_chatSuggestion_body => '궁금한 주제를 탭하면 바로 AI에게 물어볼 수 있어요.';
-
-  @override
-  String get coach_chatInput_title => '질문 입력';
-
-  @override
-  String get coach_chatInput_body => '직접 질문을 입력해서 앵박사에게 물어보세요.';
 
   @override
   String get coach_next => '다음';
@@ -1553,46 +1491,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get hc_notesHintFood => '먹이 종류, 섭취량, 식욕 변화 등을 설명해 주세요 (선택사항)';
-
-  @override
-  String get ai_petInfoPrefix => '이름';
-
-  @override
-  String get ai_breedPrefix => '품종';
-
-  @override
-  String get ai_agePrefix => '나이';
-
-  @override
-  String get ai_birthdayPrefix => '생일';
-
-  @override
-  String get ai_genderMale => '수컷';
-
-  @override
-  String get ai_genderFemale => '암컷';
-
-  @override
-  String get ai_genderUnknown => '성별 미상';
-
-  @override
-  String get ai_petContextInstruction => '사용자가 다중 프로필에서 선택한 앵무새 정보를 참고해.';
-
-  @override
-  String get ai_petContextAdvice => '가능한 한 위 앵무새 조건(특히 품종)을 기준으로 맞춤 조언을 제공해.';
-
-  @override
-  String ai_ageYears(int years) {
-    return '$years세';
-  }
-
-  @override
-  String ai_ageMonths(int months) {
-    return '$months개월';
-  }
-
-  @override
-  String get ai_ageLessThanMonth => '1개월 미만';
 
   @override
   String get hc_historyTitle => '건강체크 기록';
