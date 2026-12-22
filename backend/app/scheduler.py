@@ -62,6 +62,20 @@ async def push_delivery_job():
         logger.exception("Push delivery job failed")
 
 
+async def consultation_job():
+    """5초마다 실행: 꺼진 서버가 답하던 질문을 이어서 답하고, 보지 않은 답을 알린다."""
+    from app.database import async_session_factory
+    from app.services import consultation_service, pending_answer_service
+
+    try:
+        await consultation_service.recover()  # 답하는 작업은 따로 돈다. 여기서 기다리지 않는다
+        async with async_session_factory() as db:
+            await pending_answer_service.announce_unseen(db)
+            await db.commit()
+    except Exception as e:
+        logger.error("Consultation job failed: %s", type(e).__name__)
+
+
 async def daily_push_purge_job():
     from app.services.notify_service import purge_old_pushes
 
@@ -104,13 +118,20 @@ def start_scheduler():
         coalesce=True,
     )
     scheduler.add_job(
+        consultation_job,
+        trigger=IntervalTrigger(seconds=5),
+        id="consultation",
+        replace_existing=True,
+        coalesce=True,
+    )
+    scheduler.add_job(
         daily_push_purge_job,
         trigger=CronTrigger(hour=3, minute=10),
         id="daily_push_purge",
         replace_existing=True,
     )
     scheduler.start()
-    logger.info("Scheduler started: image cleanup, record reminders, shelter alerts, push delivery")
+    logger.info("Scheduler started: image cleanup, record reminders, shelter alerts, push delivery, consultations")
     if not push_service.is_configured():
         logger.warning("FIREBASE_CREDENTIALS_JSON not set — this process saves notifications but sends no push")
 

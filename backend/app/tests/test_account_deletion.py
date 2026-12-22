@@ -131,6 +131,8 @@ def test_nothing_about_the_person_is_left(two, client, sql):
     }
     assert files_of(leaving.id) and files_of(staying.id)
     messages = len(sql("SELECT id FROM ai_chat_messages"))
+    # 누구 것인지는 질문의 ID로만 알 수 있어 rows_about에 나오지 않는다. 한 사람에 하나씩이다.
+    assert len(sql("SELECT question_id FROM pending_answers")) == 2
 
     kept = rows_about(sql, *about_staying)
     ok(leaving.api.delete("/users/me"), 204)
@@ -140,6 +142,7 @@ def test_nothing_about_the_person_is_left(two, client, sql):
     assert rows_about(sql, *about_leaving) == {}
     assert files_of(leaving.id) == []
     assert len(sql("SELECT id FROM ai_chat_messages")) == messages / 2
+    assert len(sql("SELECT question_id FROM pending_answers")) == 1
 
     # 남은 사람은 떠난 사람과 주고받은 알림과 그 사람과의 연결만 잃는다.
     after = rows_about(sql, *about_staying)

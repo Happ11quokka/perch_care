@@ -12,8 +12,8 @@ from app.database import async_session_factory, get_db
 from app.dependencies import get_current_user, security
 from app.limiter import KeyLimit
 from app.models.user import User
-from app.schemas.consultation import AskResponse, Conversation, ConversationSummary, QuestionCreate
-from app.services import consultation_service
+from app.schemas.consultation import AnswerSeen, AskResponse, Conversation, ConversationSummary, QuestionCreate
+from app.services import consultation_service, pending_answer_service
 from app.services.visit_summary_service import language_of
 
 router = APIRouter(prefix="/consultations", tags=["consultations"])
@@ -35,6 +35,16 @@ async def ask(
         user_id = (await get_current_user(credentials, db)).id
     _question_limit.hit(str(user_id))
     return await consultation_service.ask(user_id, body, language_of(accept_language, default="ko"))
+
+
+@router.post("/seen", status_code=204)
+async def seen(
+    body: AnswerSeen,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """답을 화면에 띄웠을 때 앱이 부른다. 소식이 없으면 보고 있지 않은 것으로 보고 도착 알림을 보낸다."""
+    await pending_answer_service.seen(db, current_user.id, body.answer_id)
 
 
 @router.get("", response_model=list[ConversationSummary])

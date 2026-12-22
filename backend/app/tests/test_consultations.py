@@ -1,15 +1,19 @@
 """앵박사 대화: 새 한두 마리의 기록으로 답하고, 섞지 않고, 답한 질문만 센다."""
+import asyncio
 import json
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import langsmith
 import pytest
 from langsmith import utils as langsmith_utils
 
 from app.config import get_settings
-from app.services import quota_service, vector_search_service
+from app.database import async_session_factory
+from app.schemas.consultation import QuestionCreate
+from app.services import consultation_service, pending_answer_service, vector_search_service
 
 TODAY = datetime.now(timezone.utc).date()
 
@@ -41,6 +45,13 @@ def ask(user, *birds, text="재채기를 해요", id=None, conversation=None, st
     r = user.post("/consultations/questions", json=body, headers=headers)
     assert r.status_code == status, r.text
     return r.json()
+
+
+def states(user) -> list[str]:
+    """가장 최근 대화의 질문들이 어떻게 됐는지."""
+    listed = user.get("/consultations").json()[0]
+    messages = user.get(f"/consultations/{listed['id']}").json()["messages"]
+    return [m["state"] for m in messages if m["role"] == "user"]
 
 
 def used(user):
@@ -253,31 +264,18 @@ def test_only_answered_questions_are_counted_and_a_question_is_saved_once(user, 
     assert (conversation["message_count"], conversation["title"]) == (2, "질문")
 
 
-def test_a_question_being_answered_is_not_asked_twice(user, pet, fakes, sql, monkeypatch):
+def test_a_question_being_answered_is_not_asked_twice(user, pet, fakes):
     id = str(uuid4())
     seen = {}
 
     def while_answering(request):
         ask(user, pet, id=id, status=409)
-        [listed] = user.get("/consultations").json()
-        seen["state"] = user.get(f"/consultations/{listed['id']}").json()["messages"][0]["state"]
+        seen["state"] = states(user)
         return reply()
 
     fakes.ai_reply = while_answering
     ask(user, pet, id=id)
-    assert seen["state"] == "answering"
-    assert used(user) == 1
-
-    # 서버가 답하다 꺼졌다. 잠시 뒤에는 세지 않고 다시 물을 수 있다.
-    sql("DELETE FROM ai_chat_messages WHERE reply_to_id = :id", id=id)
-    sql("UPDATE ai_encyclopedia_logs SET response_length = 0 WHERE question_id = :id", id=id)
-    ask(user, pet, id=id, status=409)
-    now = datetime.now(timezone.utc) + timedelta(minutes=6)
-    monkeypatch.setattr(quota_service, "_now", lambda: now)
-    assert used(user) == 0
-    fakes.ai_reply = reply()
-    ask(user, pet, id=id)
-    assert used(user) == 1
+    assert (seen["state"], used(user)) == (["answering"], 1)
 
 
 def test_the_limit_is_shared_with_the_released_app(user, pet, fakes, monkeypatch):
@@ -301,6 +299,201 @@ def test_deleting_the_conversation_while_answering_gives_the_question_back(user,
     fakes.ai_reply = delete_it
     ask(user, pet, status=404)
     assert (used(user), user.get("/consultations").json()) == (0, [])
+
+
+# ── 앱이나 서버가 사라져도 ───────────────────────────────────────────
+
+@pytest.fixture
+def tick(database, fakes):
+    """스케줄러가 5초마다 하는 일."""
+    async def run():
+        await asyncio.gather(*await consultation_service.recover(), return_exceptions=True)
+        async with async_session_factory() as db:
+            await pending_answer_service.announce_unseen(db)
+            await db.commit()
+
+    return lambda: asyncio.run(run())
+
+
+@pytest.fixture
+def later(sql):
+    """답하기 시작한 때와 답한 때를 [seconds]초 앞으로 옮긴다."""
+    return lambda seconds: sql(
+        "UPDATE pending_answers SET taken_at = taken_at - make_interval(secs => :s),"
+        " answered_at = answered_at - make_interval(secs => :s)", s=seconds)
+
+
+def server_stops(request):
+    """배포로 서버가 꺼진다. 답하던 일이 취소된다."""
+    for task in consultation_service._running:
+        task.cancel()
+    return reply()
+
+
+def ask_and_lose_the_server(user, fakes, *birds, id):
+    fakes.ai_reply = server_stops
+    with pytest.raises(BaseException):
+        ask(user, *birds, id=id)
+    fakes.ai_reply = reply("이어서 답했어요.")
+
+
+def test_an_answer_cut_off_by_a_deploy_is_finished_by_another_server(user, pet, fakes, tick):
+    ask_and_lose_the_server(user, fakes, pet, id=str(uuid4()))
+    assert (states(user), used(user)) == (["answering"], 1)
+    tick()
+    assert (states(user), used(user)) == (["answered"], 1)
+    [listed] = user.get("/consultations").json()
+    assert listed["message_count"] == 2
+    tick()
+    assert user.get("/consultations").json() == [listed]
+
+
+def test_a_crashed_server_is_replaced_after_its_time_is_up(user, pet, fakes, tick, sql):
+    id = str(uuid4())
+    ask_and_lose_the_server(user, fakes, pet, id=id)
+    asked = len(fakes.ai_requests)
+    sql("UPDATE pending_answers SET taken_at = now()")  # 넘기지도 못하고 꺼졌다
+    tick()
+    ask(user, pet, id=id, status=409)
+    assert (states(user), len(fakes.ai_requests)) == (["answering"], asked)
+    sql("UPDATE pending_answers SET taken_at = now() - interval '76 seconds'")
+    ask(user, pet, id=id)  # 사용자가 먼저 다시 보냈다
+    tick()
+    assert (states(user), used(user), len(fakes.ai_requests)) == (["answered"], 1, asked + 1)
+
+
+def test_a_question_never_stays_answering(user, pet, fakes, tick, sql):
+    # 답할 때마다 서버가 꺼진다.
+    ask_and_lose_the_server(user, fakes, pet, id=str(uuid4()))
+    fakes.ai_reply = server_stops
+    for _ in range(4):
+        tick()
+    assert (states(user), used(user)) == (["unanswered"], 0)
+    assert len(fakes.ai_requests) == 3
+    # 이어받을 서버가 하나도 없다.
+    ask_and_lose_the_server(user, fakes, pet, id=str(uuid4()))
+    sql("UPDATE pending_answers SET taken_at = now() - interval '6 minutes'")
+    assert states(user) == ["unanswered"]
+
+
+def test_a_server_that_lost_the_question_cannot_save_or_refund(user, pet, fakes, sql):
+    def another_server_takes_over(request):
+        with ThreadPoolExecutor() as other:
+            other.submit(sql, "UPDATE pending_answers SET attempt = attempt + 1").result()
+        return reply()
+
+    fakes.ai_reply = another_server_takes_over
+    ask(user, pet, status=409)
+    assert (states(user), used(user)) == (["answering"], 1)
+
+
+def test_the_answer_goes_on_when_the_app_hangs_up(user, pet, fakes):
+    """앱이 끊겨 요청이 취소돼도 답은 저장된다."""
+    me = UUID(user.get("/users/me/profile").json()["id"])
+    body = QuestionCreate(id=uuid4(), conversation_id=uuid4(), bird_ids=[pet["id"]], text="질문")
+
+    async def run():
+        request = asyncio.create_task(consultation_service.ask(me, body, "ko"))
+        while not consultation_service._running:
+            await asyncio.sleep(0.01)
+        request.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await request
+        await asyncio.gather(*consultation_service._running)
+
+    asyncio.run(run())
+    assert (states(user), used(user)) == (["answered"], 1)
+
+
+# ── 도착 알림 ────────────────────────────────────────────────────────
+
+def with_phone(user, **settings):
+    r = user.post("/users/me/device-token", json={"token": str(uuid4()), "platform": "ios", "language": "ko"})
+    assert r.status_code < 300
+    assert user.put("/users/me/notification-settings", json={"language": "ko", **settings}).status_code == 200
+
+
+def daytime_zone() -> str:
+    """지금 낮 12시쯤인 시간대."""
+    return f"Etc/GMT{datetime.now(timezone.utc).hour - 12:+d}".replace("+0", "")
+
+
+def inbox(user) -> list[tuple]:
+    return [(n["type"], n["is_read"]) for n in user.get("/notifications/").json()]
+
+
+def test_an_answer_nobody_saw_is_announced_once(user, new_pet, fakes, tick, later, send_pushes):
+    with_phone(user, timezone=daytime_zone())
+    bird = new_pet(user, name="비밀이름")
+    fakes.ai_reply = reply("비밀답")
+    conversation = ask(user, bird, text="비밀질문")["conversation"]
+    tick(), send_pushes()
+    assert fakes.pushes == []  # 앱이 보았다고 알릴 시간을 준다
+    later(11)
+    tick(), tick(), send_pushes()
+    [push] = fakes.pushes
+    assert (push["title"], push["data"]["type"]) == ("앵박사의 답이 도착했어요", "answer_arrived")
+    assert push["data"]["conversation_id"] == conversation["id"]
+    assert "비밀" not in json.dumps(push, ensure_ascii=False)
+    assert inbox(user) == [("answer_arrived", False)]
+
+
+def test_an_answer_on_the_screen_is_not_announced(user, new_user, pet, fakes, tick, later, send_pushes):
+    with_phone(user, timezone=daytime_zone())
+    fakes.ai_reply = reply()
+    first = ask(user, pet)
+    # 다른 사람이 보았다고 해도 소용없다.
+    assert new_user().post("/consultations/seen", json={"answer_id": first["answer"]["id"]}).status_code == 204
+    second = ask(user, conversation=first["conversation"]["id"])
+    # 앞 답만 본 화면(다른 휴대폰)이 있어도 새 답은 알린다.
+    user.post("/consultations/seen", json={"answer_id": first["answer"]["id"]})
+    later(11)
+    tick(), send_pushes()
+    assert len(fakes.pushes) == 1
+
+    # 늦게라도 보면 알림은 읽은 것이 된다.
+    assert user.post("/consultations/seen", json={"answer_id": second["answer"]["id"]}).status_code == 204
+    assert inbox(user) == [("answer_arrived", True)]
+    third = ask(user, conversation=first["conversation"]["id"])
+    user.post("/consultations/seen", json={"answer_id": third["answer"]["id"]})
+    later(11)
+    tick(), send_pushes()
+    assert (len(fakes.pushes), len(inbox(user))) == (1, 1)
+
+
+def test_the_notice_follows_the_settings_and_the_night(user, new_user, pet, new_pet, fakes, tick, later, send_pushes):
+    with_phone(user, answer_arrived=False)
+    ask(user, pet)
+    hour = datetime.now(timezone.utc).hour
+    night = f"Etc/GMT{hour - 23 if hour > 10 else hour + 1:+d}".replace("+0", "")
+    sleeping = new_user()
+    with_phone(sleeping, timezone=night)
+    ask(sleeping, new_pet(sleeping))
+    later(11)
+    tick(), send_pushes()
+    assert fakes.pushes == []
+    assert (inbox(user), inbox(sleeping)) == ([], [("answer_arrived", False)])
+
+
+def test_an_answer_in_a_deleted_conversation_is_not_announced(user, pet, fakes, tick, later, send_pushes, sql):
+    with_phone(user, timezone=daytime_zone())
+    fakes.ai_reply = reply()
+    gone, kept = (ask(user, pet)["conversation"]["id"] for _ in range(2))
+    assert len(sql("SELECT question_id FROM pending_answers")) == 2
+    assert user.delete(f"/chat/sessions/{gone}").status_code == 204
+    assert len(sql("SELECT question_id FROM pending_answers")) == 1
+    later(11)
+    tick(), send_pushes()
+    assert [push["data"]["conversation_id"] for push in fakes.pushes] == [kept]
+
+
+def test_a_failed_answer_is_not_announced(user, pet, fakes, tick, later, send_pushes):
+    with_phone(user)
+    fakes.ai_reply = RuntimeError()
+    ask(user, pet, status=502)
+    later(100)
+    tick(), send_pushes()
+    assert (fakes.pushes, inbox(user), states(user)) == ([], [], ["unanswered"])
 
 
 # ── 지난 대화와 출시된 앱 ────────────────────────────────────────────

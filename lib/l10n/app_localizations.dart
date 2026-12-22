@@ -5584,6 +5584,66 @@ abstract class AppLocalizations {
   /// **'답을 아직 받지 못했어요. 잠시 뒤 대화를 다시 열어 확인해 주세요'**
   String get angbaksa_noResponse;
 
+  /// No description provided for @angbaksa_lateTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'답이 늦어지고 있어요'**
+  String get angbaksa_lateTitle;
+
+  /// No description provided for @angbaksa_lateBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'답이 오면 여기에 보여 드려요. 화면을 나가도 답은 이 대화에 저장돼요. 연결이 끊긴 것 같으면 다시 보내 보세요.'**
+  String get angbaksa_lateBody;
+
+  /// No description provided for @angbaksa_offlineBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'인터넷에 연결되지 않아 답을 확인하지 못했어요. 연결되면 이어서 확인할게요.'**
+  String get angbaksa_offlineBody;
+
+  /// No description provided for @angbaksa_failedTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'답을 받지 못했어요'**
+  String get angbaksa_failedTitle;
+
+  /// No description provided for @angbaksa_failedBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 질문은 횟수에 세지 않았어요. 잠시 뒤 다시 보내 보세요.'**
+  String get angbaksa_failedBody;
+
+  /// No description provided for @angbaksa_resend.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 보내기'**
+  String get angbaksa_resend;
+
+  /// No description provided for @angbaksa_urgentTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'위급하면 기다리지 마세요'**
+  String get angbaksa_urgentTitle;
+
+  /// No description provided for @angbaksa_urgentBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'바로 조류를 진료하는 병원에 연락해 주세요.'**
+  String get angbaksa_urgentBody;
+
+  /// No description provided for @angbaksa_arrived.
+  ///
+  /// In ko, this message translates to:
+  /// **'답이 도착했어요'**
+  String get angbaksa_arrived;
+
+  /// No description provided for @angbaksa_notFound.
+  ///
+  /// In ko, this message translates to:
+  /// **'지웠거나 찾을 수 없는 대화예요'**
+  String get angbaksa_notFound;
+
   /// No description provided for @angbaksa_loadFailed.
   ///
   /// In ko, this message translates to:
