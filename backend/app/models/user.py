@@ -26,5 +26,7 @@ class User(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
     pets = relationship("Pet", back_populates="user", cascade="all, delete-orphan")
-    notifications = relationship("Notification", back_populates="user", cascade="all, delete-orphan")
+    notifications = relationship(
+        "Notification", back_populates="user", foreign_keys="Notification.user_id", cascade="all, delete-orphan"
+    )
     social_accounts = relationship("SocialAccount", back_populates="user", cascade="all, delete-orphan")

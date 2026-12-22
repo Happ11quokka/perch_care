@@ -9,7 +9,7 @@ from collections import defaultdict
 from collections.abc import Collection, Mapping
 from datetime import datetime, timedelta, timezone
 from enum import Enum
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import delete, func, insert, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -53,12 +53,15 @@ async def notify(
     type: str,
     data: Mapping[str, str] | None = None,
     pet_id: UUID | None = None,
+    actor_id: UUID | None = None,
     once: str | None = None,
 ) -> set[UUID]:
     """이 종류를 켜 둔 사용자에게 알림을 저장하고, 저장된 사용자를 돌려준다. commit은 부른 쪽이 한다.
 
     texts: {"ko": {"title", "body"}, "en": ..., "zh": ...}
     type:  앱 안 알림의 종류(30자). 푸시의 data["type"]도 따로 주지 않으면 이 값이다.
+    data:  누르면 열 화면에 필요한 값. 푸시와 앱 안 알림에 똑같이 담긴다.
+    actor_id: 알림을 일으킨 다른 사용자. data["actor_id"]로도 담기고, 탈퇴하면 앱 안 알림이 지워진다.
     once:  같은 사용자·종류에 같은 값이면 한 번만 저장한다(예: 날짜). 겹쳐 실행돼도 지켜진다.
     실패해도 예외를 내지 않는다. 부른 쪽의 저장은 그대로 남는다.
     """
@@ -73,19 +76,23 @@ async def notify(
             if not recipients:
                 return set()
 
+            opens = {"type": type, **({"actor_id": str(actor_id)} if actor_id else {}), **(data or {})}
             push = {
                 "once_key": f"{kind.value}:{once}" if once else None,
                 "texts": {language: dict(text) for language, text in texts.items()},
-                "data": {"type": type, **(data or {})},
             }
+            # 푸시를 누르면 앱이 같은 앱 안 알림을 읽음으로 바꿀 수 있게 id를 함께 보낸다.
+            ids = {user_id: uuid4() for user_id, _ in recipients}
             saved = set((await db.scalars(
                 pg_insert(PushOutbox)
                 .on_conflict_do_nothing(index_elements=[PushOutbox.user_id, PushOutbox.once_key])
                 .returning(PushOutbox.user_id),
-                [{"user_id": user_id, **push} for user_id, _ in recipients],
+                [{"user_id": user_id, **push, "data": {**opens, "notification_id": str(ids[user_id])}}
+                 for user_id, _ in recipients],
             )).all())
             inbox = [
-                {"user_id": user_id, "pet_id": pet_id, "type": type,
+                {"id": ids[user_id], "user_id": user_id, "pet_id": pet_id, "actor_id": actor_id,
+                 "type": type, "data": opens,
                  "title": texts[language]["title"], "message": texts[language]["body"]}
                 for user_id, language in recipients if user_id in saved
             ]

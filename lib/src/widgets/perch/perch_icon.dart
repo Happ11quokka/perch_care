@@ -12,6 +12,7 @@ enum PerchIconData {
   checkSmall('check_small', 12),
   plus('plus', 16),
   clock('clock', 12),
+  bell('bell', 22),
   back('back', 24),
   close('close', 20),
   chevronRight('chevron_right', 16),
@@ -25,6 +26,8 @@ enum PerchIconData {
   birdThumb('bird_thumb', 28),
   profile('profile', 24),
   camera('camera', 24),
+  shelter('shelter', 24),
+  wifi('wifi', 18),
   angbaksaFace('angbaksa_face', 16.2857);
 
   const PerchIconData(this._file, this._size);

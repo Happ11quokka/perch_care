@@ -202,10 +202,13 @@ void main() {
     expect((await meals.fetchLocal(petId: 'pet-a')).single.grams, 6);
     expect(sync.pendingCount, 2);
 
+    final arrived = sync.recordsArrived.value;
     server.online = true;
     await sync.processQueue();
     await sync.processQueue();
     expect(sync.pendingCount, 0);
+    // 건강 상태가 이 알림을 듣고 다시 읽는다.
+    expect(sync.recordsArrived.value, greaterThan(arrived));
     expect(server.foods.keys, [food.id]);
     expect(server.meals.keys, [meal.id]);
     expect(server.meals[meal.id], containsPair('recorded_time', '20:05:00'));

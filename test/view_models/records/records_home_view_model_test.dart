@@ -10,12 +10,14 @@ import 'package:perch_care/src/models/daily_record.dart';
 import 'package:perch_care/src/models/day_progress.dart';
 import 'package:perch_care/src/models/meal.dart';
 import 'package:perch_care/src/models/pet.dart';
+import 'package:perch_care/src/models/streak.dart';
 import 'package:perch_care/src/models/weight_history.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/providers/today_provider.dart';
 import 'package:perch_care/src/repositories/daily_record_repository.dart';
 import 'package:perch_care/src/repositories/meal_repository.dart';
+import 'package:perch_care/src/repositories/streak_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/view_models/daily_record/daily_note_view_model.dart';
 import 'package:perch_care/src/view_models/food/meal_add_view_model.dart';
@@ -37,6 +39,20 @@ class _MockDailyRecordRepository extends Mock
 class _PetList extends PetListViewModel {
   @override
   Future<List<Pet>> build() async => [for (final id in _birds) testPet(id)];
+}
+
+/// 서버가 센 연속 기록. null이면 받은 적이 없다.
+class _Streaks implements StreakRepository {
+  Streak? streak;
+
+  @override
+  final Listenable changes = ChangeNotifier();
+
+  @override
+  Future<Streak?> local() async => streak;
+
+  @override
+  Future<Streak?> fetch() async => streak;
 }
 
 const _birds = ['p0', 'p1', 'p2', 'p3'];
@@ -79,6 +95,7 @@ void main() {
   late _MockWeightRepository repo;
   late _MockMealRepository meals;
   late _MockDailyRecordRepository daily;
+  late _Streaks streaks;
   late DateTime now;
   late ControllableActivePet activePet;
 
@@ -96,6 +113,7 @@ void main() {
     repo = _MockWeightRepository();
     meals = _MockMealRepository();
     daily = _MockDailyRecordRepository();
+    streaks = _Streaks();
     now = DateTime(2026, 3, 21, 20);
     when(() => daily.fetchLocal(any(), any()))
         .thenAnswer((_) async => const DayProgress());
@@ -122,6 +140,7 @@ void main() {
       weightRepositoryProvider.overrideWithValue(repo),
       mealRepositoryProvider.overrideWithValue(meals),
       dailyRecordRepositoryProvider.overrideWithValue(daily),
+      streakRepositoryProvider.overrideWithValue(streaks),
       petListViewModelProvider.overrideWith(_PetList.new),
       clockProvider.overrideWithValue(() => now),
       activePetViewModelProvider.overrideWith(() => activePet),
@@ -429,40 +448,42 @@ void main() {
       expect((await load(c)).nextStep, RecordStep.weight);
     });
 
-    test('다음 새는 칩 순서대로 오늘 체중이 없는 새이고, 끝에서 처음으로 돌아간다',
-        () async {
-      WeightRecord of(String petId) => _record(38, petId: petId);
-      stub('p0');
-      stub('p1', local: [of('p1')]);
-      stub('p2', local: [of('p2')]); // 기기에 있다
-      stub('p3');
-      // p3은 다른 기기에서 쟀고, p0은 물어보지 못했다.
-      when(() => repo.getRecordsByDateRange('p3', _day, _day))
-          .thenAnswer((_) async => [of('p3')]);
-      when(() => repo.getRecordsByDateRange('p0', _day, _day))
-          .thenThrow(Exception('offline'));
+    group('다음 새는 칩 순서대로 오늘 체중이 없는 새이고, 끝에서 처음으로 돌아간다', () {
+      Future<DailyFlow> flow({Streak? streak}) async {
+        streaks.streak = streak;
+        final c = open();
+        c.listen(dailyFlowProvider, (_, __) {});
+        await load(c);
+        await pumpEventQueue();
+        return c.read(dailyFlowProvider)!;
+      }
 
-      final c = open();
-      c.listen(dailyFlowProvider, (_, __) {});
-      await load(c);
-      await c.read(weighedTodayProvider.future);
-      expect(c.read(dailyFlowProvider)!.nextBird!.id, 'p3');
-
-      await pumpEventQueue();
-      final flow = c.read(dailyFlowProvider)!;
-      expect(flow.weighed, {'p1', 'p2', 'p3'});
-      expect(flow.nextBird!.id, 'p0');
-      verifyNever(() => repo.getRecordsByDateRange('p2', any(), any()));
-
-      // p0의 체중을 저장하면 모두 마친 것이다.
-      when(() => repo.saveRecord(any())).thenAnswer((_) async {
-        stub('p0', local: [of('p0')]);
-        return of('p0');
+      test('다른 기기에서 잰 새도 안다', () async {
+        stub('p1', local: [_record(38)]);
+        final result = await flow(
+          streak: Streak.fromJson({
+            'best': 1,
+            'has_uncounted_history': false,
+            'last_run': null,
+            'recent_days': <String>[],
+            'last_weighed': {'p2': '2026-03-21', 'p3': '2026-03-20'},
+          }),
+        );
+        expect(result.weighed, {'p1', 'p2'});
+        expect(result.nextBird!.id, 'p3');
       });
-      await c.read(weightAddViewModelProvider.notifier).saveRecord(of('p0'));
-      await c.read(weighedTodayProvider.future);
-      await pumpEventQueue();
-      expect(c.read(dailyFlowProvider)!.nextBird, isNull);
+
+      test('연속 기록을 받은 적이 없으면 기기의 기록으로 안다', () async {
+        stub('p0');
+        for (final id in ['p1', 'p2', 'p3']) {
+          stub(id, local: [_record(38, petId: id)]);
+        }
+        expect((await flow()).nextBird!.id, 'p0');
+
+        stub('p0', local: [_record(38, petId: 'p0')]);
+        final done = await flow();
+        expect((done.weighed.length, done.nextBird), (4, null));
+      });
     });
   });
 }

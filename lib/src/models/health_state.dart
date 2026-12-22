@@ -1,0 +1,74 @@
+import 'weight_history.dart';
+
+/// 건강 상태 줄에 쓸 말. 어떤 말을 할지는 서버가 정한다.
+enum HealthMessage {
+  stable('stable'),
+  changed('changed'),
+  reweigh('reweigh'),
+  tracking('tracking'),
+  needRecords('need_records');
+
+  const HealthMessage(this.key);
+
+  final String key;
+
+  /// 보호자가 한 번 살펴보면 좋은 상태인지.
+  bool get needsAttention => this == changed || this == reweigh;
+}
+
+/// 최근 기록이 평소와 다른지 (`GET /pets/{id}/health-state/`).
+///
+/// 진단이 아니다. [HealthMessage.stable]은 "평소와 비슷하다"는 뜻이지 건강하다는
+/// 뜻이 아니다. 응답의 나머지 값은 필요한 화면이 생기면 여기에 더한다.
+class HealthState {
+  const HealthState({
+    required this.petId,
+    required this.message,
+    this.recordsNeeded = 0,
+    this.lastWeight,
+    this.lastWeightDate,
+    this.recentMood,
+  });
+
+  factory HealthState.fromJson(String petId, Map<String, dynamic> json) {
+    final date = json['last_weight_date'] as String?;
+    return HealthState(
+      petId: petId,
+      message: HealthMessage.values.firstWhere(
+        (m) => m.key == json['message'],
+      ),
+      recordsNeeded: json['records_needed'] as int,
+      lastWeight: (json['last_weight'] as num?)?.toDouble(),
+      lastWeightDate: date == null ? null : DateTime.parse(date),
+      recentMood: json['recent_mood'] as String?,
+    );
+  }
+
+  final String petId;
+  final HealthMessage message;
+
+  /// 평소와 비교하려면 더 필요한 체중 기록 수.
+  final int recordsNeeded;
+
+  /// 서버가 계산에 쓴 마지막 체중.
+  final double? lastWeight;
+  final DateTime? lastWeightDate;
+
+  /// 서버가 계산에 쓴 마지막 기운.
+  final String? recentMood;
+
+  /// 화면에 보이는 체중과 오늘 고른 기운까지 넣고 계산한 상태인지.
+  ///
+  /// 방금 저장한 것이 아직 서버에 없으면 false다. 그때 이 상태를 보여 주면 새 체중
+  /// 옆에 그 전의 판정이 붙고, 기운이 없다고 적었는데도 평소와 비슷하다고 말한다.
+  bool includes(WeightHistory weights, {String? todayMood}) {
+    if (todayMood != null && todayMood != recentMood) return false;
+    final latest = weights.latest;
+    final date = lastWeightDate;
+    if (latest == null || date == null) return latest == null && date == null;
+    return latest.date.year == date.year &&
+        latest.date.month == date.month &&
+        latest.date.day == date.day &&
+        (latest.weight - lastWeight!).abs() < 0.001;
+  }
+}

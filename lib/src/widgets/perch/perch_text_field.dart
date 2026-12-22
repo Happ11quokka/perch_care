@@ -95,7 +95,7 @@ class PerchTextField extends StatelessWidget {
                 AppSpacing.lg,
                 AppSpacing.lg,
                 AppSpacing.lg,
-                AppSpacing.xl,
+                AppSpacing.xxl,
               )
             : const EdgeInsets.symmetric(
                 horizontal: AppSpacing.lg,

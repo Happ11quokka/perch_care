@@ -19,6 +19,7 @@ import 'package:perch_care/src/repositories/meal_repository.dart';
 import 'package:perch_care/src/repositories/registered_food_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/router/route_names.dart';
+import 'package:perch_care/src/screens/notification/notification_bell.dart';
 import 'package:perch_care/src/screens/records/month_calendar.dart';
 import 'package:perch_care/src/screens/records/records_home_screen.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
@@ -173,6 +174,7 @@ void main() {
   testWidgets('오늘 체중을 재면 열리고 지난 날의 기록을 본다', (tester) async {
     await openCalendar(tester);
     expect(lockMessage, findsOneWidget);
+    expect(find.byType(NotificationBell), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('잠김')), findsOneWidget);
     // 잠긴 달력은 비쳐 보일 뿐이라 누를 수 없고, 다른 기록도 부르지 않는다.
     expect(find.text('이 날 자세히 보기'), findsNothing);

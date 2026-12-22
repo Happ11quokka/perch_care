@@ -1208,10 +1208,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notification_markAllRead => '全部已读';
 
   @override
-  String get notification_empty => '暂无通知';
+  String get notification_empty => '还没有通知';
 
   @override
-  String get notification_deleteError => '删除时发生错误。';
+  String get notification_deleteError => '无法删除通知';
+
+  @override
+  String get notification_emptyHint => '有新消息时会显示在这里';
+
+  @override
+  String get notification_loadFailed => '无法加载通知';
+
+  @override
+  String get notification_markReadFailed => '无法标记为已读';
+
+  @override
+  String get notification_actionFailed => '操作未成功，请重试';
+
+  @override
+  String get notification_today => '今天';
+
+  @override
+  String get notification_yesterday => '昨天';
+
+  @override
+  String get notification_earlier => '更早';
+
+  @override
+  String notification_yesterdayAt(String time) {
+    return '昨天 $time';
+  }
+
+  @override
+  String get notification_unread => '未读';
+
+  @override
+  String get notification_openUnread => '通知，有未读通知';
 
   @override
   String get notification_justNow => '刚刚';
@@ -1224,11 +1256,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String notification_hoursAgo(int hours) {
     return '$hours小时前';
-  }
-
-  @override
-  String notification_daysAgo(int days) {
-    return '$days天前';
   }
 
   @override
@@ -2688,6 +2715,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get records_openSummary => '健康摘要';
 
   @override
+  String get health_stable => '和平时差不多';
+
+  @override
+  String get health_changed => '和平时不太一样';
+
+  @override
+  String get health_reweigh => '要不要再称一次？';
+
+  @override
+  String get health_notDiagnosis => '根据记录对比得出，不是诊断';
+
+  @override
+  String get health_trackingOnly => '正处于成长期，只显示体重变化';
+
+  @override
+  String health_needRecords(int count) {
+    return '再记录 $count 次，就能和平时比较';
+  }
+
+  @override
   String weightSheet_title(String name) {
     return '$name的体重';
   }
@@ -3136,4 +3183,272 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get photo_disclaimer => '这是仅根据一张照片写的内容，不是诊断。';
+
+  @override
+  String streak_days(int count) {
+    return '第$count天';
+  }
+
+  @override
+  String get streak_gained => '+1';
+
+  @override
+  String streak_birdsToday(int total, int done) {
+    return '今天$total只中已记录$done只';
+  }
+
+  @override
+  String get streak_start => '今天记录，就能开始连续记录';
+
+  @override
+  String streak_best(int count) {
+    return '最高纪录 $count天';
+  }
+
+  @override
+  String get streak_milestoneWeek => '已连续记录7天！坚持了一整周';
+
+  @override
+  String get streak_milestoneMonth => '已连续记录30天！坚持了一个月';
+
+  @override
+  String streak_milestone(int count) {
+    return '已连续记录$count天！';
+  }
+
+  @override
+  String get streak_rule => '称重当天就记录，才会算入连续记录。之后补填过去的日期，记录会保留，但不会算入连续记录。';
+
+  @override
+  String get streak_startedAfterUpdate => '更新前的记录无法确认是何时输入的，因此没有计入。这些记录仍然保留。';
+
+  @override
+  String streak_dayCounted(String day) {
+    return '$day 已记录';
+  }
+
+  @override
+  String streak_dayNotCounted(String day) {
+    return '$day 未计入';
+  }
+
+  @override
+  String get shelter_name => 'Lopi 休息屋';
+
+  @override
+  String shelter_nameWithCode(String code) {
+    return 'Lopi 休息屋 · $code';
+  }
+
+  @override
+  String get shelter_introTitle => '鸟儿进去休息，\n体重就会自动记录';
+
+  @override
+  String get shelter_introHandsFree => '无需动手，每次进去都会称重';
+
+  @override
+  String get shelter_introManyBirds => '养多只时按体重区分，不确定时会问您';
+
+  @override
+  String get shelter_introCarry => '去医院时，关上就能直接带走';
+
+  @override
+  String get shelter_introConnect => '我已经有了 · 去连接';
+
+  @override
+  String shelter_progress(int step, int total) {
+    return '共 $total 步，第 $step 步';
+  }
+
+  @override
+  String get shelter_prepareTitle => '请长按主机电源键\n3 秒';
+
+  @override
+  String get shelter_prepareBody => '三个绿灯闪烁就准备好了';
+
+  @override
+  String get shelter_prepareCharge => '没电时，可以用 USB-C 边充电边操作';
+
+  @override
+  String get shelter_prepareDone => '灯在闪烁';
+
+  @override
+  String get shelter_searchTitle => '正在寻找附近的\nLopi 休息屋';
+
+  @override
+  String get shelter_searchGiveUp => '没有找到';
+
+  @override
+  String get shelter_notFoundTitle => '没有找到\nLopi 休息屋';
+
+  @override
+  String get shelter_notFoundLights => '绿灯在闪烁吗';
+
+  @override
+  String get shelter_notFoundBluetooth => '手机蓝牙打开了吗';
+
+  @override
+  String get shelter_notFoundNear => '离主机在 1 米以内吗';
+
+  @override
+  String get shelter_searchAgain => '重新寻找';
+
+  @override
+  String get shelter_foundTitle => '找到附近的休息屋了';
+
+  @override
+  String get shelter_connect => '连接';
+
+  @override
+  String get shelter_errorTaken => '这个休息屋已登记在其他账号。请先在该账号中断开连接，再重试';
+
+  @override
+  String get shelter_errorConnect => '未能连接休息屋。请检查网络和休息屋后重试';
+
+  @override
+  String get shelter_wifiTitle => '连接家里的 Wi-Fi';
+
+  @override
+  String get shelter_wifiBody => '手机不在时也能上传记录';
+
+  @override
+  String get shelter_wifiUnsupported => '无法连接';
+
+  @override
+  String get shelter_wifi5GHz => '不支持 5GHz Wi-Fi';
+
+  @override
+  String get shelter_wifiNone => '休息屋没有找到 Wi-Fi';
+
+  @override
+  String shelter_wifiPasswordTitle(String network) {
+    return '$network 的密码';
+  }
+
+  @override
+  String get shelter_wifiPasswordHint => 'Wi-Fi 密码';
+
+  @override
+  String get shelter_wifiPasswordPrivacy => '密码只会传给休息屋，不会保存在应用或服务器中';
+
+  @override
+  String get shelter_errorWifiPassword => '请检查密码';
+
+  @override
+  String get shelter_errorWifi => '未能连接 Wi-Fi，请重试';
+
+  @override
+  String get shelter_installTitle => '请挂在鸟笼顶部';
+
+  @override
+  String get shelter_installScrew => '主机固定螺丝已拧紧';
+
+  @override
+  String get shelter_installWire => '已调好吊线长度';
+
+  @override
+  String get shelter_installOpening => '入口已转到打开的一侧（环带 0°）';
+
+  @override
+  String get shelter_installDone => '都好了';
+
+  @override
+  String get shelter_zeroTitle => '请让休息屋空着，\n稍等片刻';
+
+  @override
+  String get shelter_zeroBody => '正在把空屋重量调为 0';
+
+  @override
+  String get shelter_zeroNotEmptyTitle => '休息屋里\n有东西';
+
+  @override
+  String get shelter_zeroNotEmptyBody => '请取出鸟儿和玩具后重试';
+
+  @override
+  String get shelter_zeroFailedTitle => '未能归零';
+
+  @override
+  String get shelter_zeroFailedBody => '请确认休息屋没有晃动，并且离手机不远';
+
+  @override
+  String get shelter_zeroRetry => '重新归零';
+
+  @override
+  String get shelter_zeroDoneTitle => '已归零';
+
+  @override
+  String get shelter_next => '下一步';
+
+  @override
+  String get shelter_birdsTitle => '请选择使用\n这个休息屋的鸟';
+
+  @override
+  String shelter_birdWeight(String weight) {
+    return '最近 ${weight}g';
+  }
+
+  @override
+  String get shelter_birdNoWeight => '还没有体重记录';
+
+  @override
+  String get shelter_birdsHint => '养多只时按最近体重区分，不确定时会问您';
+
+  @override
+  String get shelter_birdsDone => '完成';
+
+  @override
+  String get shelter_errorBirds => '未能保存，请重试';
+
+  @override
+  String get shelter_doneTitle => '从现在起，进去休息\n就会记录体重';
+
+  @override
+  String get shelter_doneBody => '最初几天，请和手动称的体重对比一下';
+
+  @override
+  String get shelter_toRecords => '前往记录';
+
+  @override
+  String get shelter_hintIntro => '鸟儿坐进休息屋，体重就会自动记录';
+
+  @override
+  String shelter_hintMeasured(String time, String weight) {
+    return '$time · Lopi 休息屋称得 ${weight}g';
+  }
+
+  @override
+  String get shelter_hintNotYet => '今天还没有进过 Lopi 休息屋';
+
+  @override
+  String get shelter_myDevices => '我的设备';
+
+  @override
+  String get shelter_addDevice => '连接 Lopi 休息屋';
+
+  @override
+  String get shelter_setupUnfinished => '设置尚未完成';
+
+  @override
+  String get shelter_virtualTitle => '虚拟休息屋测试';
+
+  @override
+  String get shelter_virtualBody => '这不是真实设备。发送的体重会保留在鸟儿的记录中';
+
+  @override
+  String get shelter_virtualSit => '模拟鸟儿进入';
+
+  @override
+  String get shelter_virtualSaved => '体重已记录';
+
+  @override
+  String get shelter_virtualWaiting => '已收到，但无法确定是哪只鸟';
+
+  @override
+  String get shelter_virtualIgnored => '数值不可用，未保存';
+
+  @override
+  String get shelter_virtualQueued => '未能发送，下次会重新发送';
+
+  @override
+  String get shelter_notRegistered => '此设备的连接已断开，请重新连接';
 }
