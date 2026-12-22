@@ -2,6 +2,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/meal.dart';
 import '../api/api_client.dart';
+import '../sync/local_changes.dart';
 import '../sync/sync_service.dart';
 import '../sync/synced_list.dart';
 
@@ -20,27 +21,66 @@ class MealService {
   SyncedList<Meal> local(String petId) => SyncedList(
         '$_keyPrefix$petId',
         fromJson: (json) => Meal.fromJson(json, petId: petId),
-        toJson: (meal) => meal.toJson(),
-        idOf: (meal) => meal.id,
+        changes: changes,
       );
 
-  /// 서버의 최근 기록으로 기기 기록을 바꾼다. 아직 보내지 않은 기록은 남긴다.
+  static final changes = LocalChanges<Meal>(
+    idOf: (meal) => meal.id,
+    toJson: (meal) => meal.toJson(),
+    apply: (current, item) {
+      if (item.isDelete) return null;
+      final payload = item.payload;
+      final at = DateTime.parse(
+        payload['edited_at'] as String? ?? item.createdAt.toIso8601String(),
+      );
+      if (!item.isEdit) {
+        return Meal.fromJson(payload, petId: item.petId)
+            .saved(id: item.entityId, at: at);
+      }
+      return current?.edited(
+        foodId: payload['food_id'] as String?,
+        foodName: payload['food_name'] as String,
+        grams: (payload['grams'] as num).toDouble(),
+        at: at,
+      );
+    },
+  );
+
+  /// 아직 보내지 않은 [petId]의 끼니. 기간을 주면 그 안의 것만 준다.
+  static List<SyncItem> unsent(String petId, {DateTime? from, DateTime? to}) {
+    final start = from == null ? '' : SyncService.dateKey(from);
+    final end = to == null ? '9999' : SyncService.dateKey(to);
+    return [
+      for (final item
+          in SyncService.instance.getPendingItems(SyncService.mealType, petId))
+        if (item.date.compareTo(start) >= 0 && item.date.compareTo(end) <= 0)
+          item,
+    ];
+  }
+
+  Future<List<Meal>> fetch(
+    String petId, {
+    required DateTime start,
+    DateTime? end,
+  }) async =>
+      [
+        for (final json in await _api.get(
+          '/pets/$petId/meals/',
+          queryParams: {
+            'start': SyncService.dateKey(start),
+            if (end != null) 'end': SyncService.dateKey(end),
+          },
+        ) as List)
+          Meal.fromJson(json as Map<String, dynamic>, petId: petId),
+      ];
+
+  /// 서버의 최근 기록으로 기기 기록을 바꾼다. 아직 보내지 않은 변경은 남긴다.
   Future<List<Meal>> refreshRecent(String petId) {
     final now = DateTime.now();
     final start = DateTime(now.year, now.month, now.day - _recentDays);
     return local(petId).refresh(
-      unsent: {
-        for (final item in SyncService.instance
-            .getPendingItems(SyncService.mealType, petId))
-          item.entityId,
-      },
-      fetch: () async => [
-        for (final json in await _api.get(
-          '/pets/$petId/meals/',
-          queryParams: {'start': SyncService.dateKey(start)},
-        ) as List)
-          Meal.fromJson(json as Map<String, dynamic>, petId: petId),
-      ],
+      unsent: () => unsent(petId, from: start),
+      fetch: () => fetch(petId, start: start),
     );
   }
 
@@ -52,7 +92,17 @@ class MealService {
     }
   }
 
-  /// 큐에 쌓인 끼니를 보낸다. 같은 ID를 다시 보내도 한 번만 저장된다.
-  Future<void> post(String petId, Map<String, dynamic> body) =>
-      _api.post('/pets/$petId/meals/', body: body);
+  /// 큐에 쌓인 저장, 수정, 삭제를 보낸다. 다시 보내도 결과가 같다.
+  Future<void> send(SyncItem item) {
+    final list = '/pets/${item.petId}/meals/';
+    if (item.isDelete) {
+      return _api.delete(
+        '$list${item.entityId}?recorded_date=${item.date}'
+        '&deleted_at=${Uri.encodeQueryComponent(item.payload['deleted_at'] as String)}',
+      );
+    }
+    return item.isEdit
+        ? _api.patch('$list${item.entityId}', body: item.payload)
+        : _api.post(list, body: item.payload);
+  }
 }

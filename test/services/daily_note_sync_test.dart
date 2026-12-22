@@ -69,7 +69,7 @@ class _FakeServer {
         'updated_at': '2026-01-01T00:00:00Z',
       });
     }
-    final reply = path.contains('food-records')
+    final reply = path.contains('/meals')
         ? _json(const [])
         : _json(path.contains('by-date') ? row : [if (row != null) row]);
     await beforeReply?.call();

@@ -3054,6 +3054,187 @@ class AppLocalizationsKo extends AppLocalizations {
   String get calendar_openDay => '이 날 자세히 보기';
 
   @override
+  String get dayDetail_addRecord => '이 날 기록 추가';
+
+  @override
+  String get dayDetail_pastHint => '지난 날 기록은 연속 기록에 들어가지 않아요';
+
+  @override
+  String get dayDetail_openToday => '오늘 기록 보기·추가';
+
+  @override
+  String get dayDetail_weight => '체중';
+
+  @override
+  String get dayDetail_food => '사료';
+
+  @override
+  String get dayDetail_memo => '기운과 메모';
+
+  @override
+  String get dayDetail_photos => '사진 확인';
+
+  @override
+  String get dayDetail_addWeight => '체중 추가';
+
+  @override
+  String get dayDetail_addFood => '사료 추가';
+
+  @override
+  String get dayDetail_addPhoto => '사진 추가';
+
+  @override
+  String get dayDetail_noFood => '사료 기록이 없어요';
+
+  @override
+  String get dayDetail_noMemo => '남긴 메모가 없어요';
+
+  @override
+  String get dayDetail_unknownTime => '시각 모름';
+
+  @override
+  String get dayDetail_shelter => 'Lopi 쉼터 기록';
+
+  @override
+  String get dayDetail_representative => '이날의 대표 체중';
+
+  @override
+  String get dayDetail_served => '준 양';
+
+  @override
+  String get dayDetail_edited => '수정했어요';
+
+  @override
+  String get dayDetail_deleted => '지웠어요';
+
+  @override
+  String get dayDetail_excluded => '이 측정을 뺐어요';
+
+  @override
+  String get dayDetail_exclude => '이 측정 빼기';
+
+  @override
+  String get dayDetail_excludeConfirm => '이 측정을 뺄까요?';
+
+  @override
+  String get dayDetail_excludeMessage =>
+      '쉼터가 잰 값은 고칠 수 없고 뺄 수만 있어요. 뺀 측정은 다시 넣을 수 없어요.';
+
+  @override
+  String get dayDetail_excludeAction => '빼기';
+
+  @override
+  String get dayDetail_deleteMessage => '지운 기록은 되돌릴 수 없어요.';
+
+  @override
+  String get dayDetail_deleteAction => '지우기';
+
+  @override
+  String get dayDetail_changeFailed => '기록을 바꾸지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get dayDetail_ask => '앵박사에게 이날 물어보기';
+
+  @override
+  String get dayDetail_collapse => '달력으로 돌아가기';
+
+  @override
+  String dayDetail_added(String date) {
+    return '$date 기록을 추가했어요';
+  }
+
+  @override
+  String dayDetail_weightTitle(String date) {
+    return '$date 체중';
+  }
+
+  @override
+  String dayDetail_foodTitle(String date) {
+    return '$date 사료';
+  }
+
+  @override
+  String dayDetail_memoTitle(String date) {
+    return '$date 메모';
+  }
+
+  @override
+  String dayDetail_editWeightTitle(String date) {
+    return '$date 체중 수정';
+  }
+
+  @override
+  String dayDetail_editFoodTitle(String date) {
+    return '$date 사료 수정';
+  }
+
+  @override
+  String dayDetail_deleteWeightConfirm(String date) {
+    return '$date 체중 기록을 지울까요?';
+  }
+
+  @override
+  String dayDetail_deleteFoodConfirm(String date) {
+    return '$date 사료 기록을 지울까요?';
+  }
+
+  @override
+  String dayDetail_deleteMemoConfirm(String date) {
+    return '$date 기운과 메모를 지울까요?';
+  }
+
+  @override
+  String dayDetail_recordedAt(String time) {
+    return '$time 기록';
+  }
+
+  @override
+  String dayDetail_foodTotal(String grams) {
+    return '모두 ${grams}g';
+  }
+
+  @override
+  String dayDetail_photoOf(String target) {
+    return '$target 사진 확인';
+  }
+
+  @override
+  String dayDetail_more(String record) {
+    return '$record 더 보기';
+  }
+
+  @override
+  String dayDetail_centerOriginal(String weight) {
+    return '가운데 = 원래 ${weight}g';
+  }
+
+  @override
+  String dayDetail_centerThatDay(String weight) {
+    return '가운데 = 그날 ${weight}g';
+  }
+
+  @override
+  String dayDetail_centerDayBefore(String weight) {
+    return '가운데 = 전날 ${weight}g';
+  }
+
+  @override
+  String dayDetail_centerLater(String weight) {
+    return '가운데 = 이후 기록 ${weight}g';
+  }
+
+  @override
+  String foodSheet_original(String grams, String food) {
+    return '원래 ${grams}g · $food';
+  }
+
+  @override
+  String get memoSheet_moodOnDay => '기운';
+
+  @override
+  String get memoSheet_hintOnDay => '눈에 띈 점을 적어 주세요';
+
+  @override
   String get calendar_dayRecorded => '기록 있음';
 
   @override

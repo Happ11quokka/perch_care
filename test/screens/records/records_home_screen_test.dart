@@ -48,7 +48,7 @@ class _HealthRepository implements HealthStateRepository {
 }
 
 /// 기기에만 저장하는 사료 기록.
-class _Meals implements MealRepository {
+class _Meals extends Fake implements MealRepository {
   List<Meal> meals = [];
   final saved = <Meal>[];
 
@@ -62,7 +62,7 @@ class _Meals implements MealRepository {
 
   @override
   Future<Meal> save(Meal meal) async {
-    final withId = meal.withId('meal-${meals.length}');
+    final withId = meal.saved(id: 'meal-${meals.length}', at: DateTime(2026));
     saved.add(withId);
     meals = [...meals, withId];
     return withId;
@@ -146,7 +146,7 @@ class _ActivePet extends ControllableActivePet {
 }
 
 /// 어제까지 [days]일째이고, 기기에 저장한 체중을 더해 돌려준다.
-class _Streaks implements StreakRepository {
+class _Streaks extends Fake implements StreakRepository {
   _Streaks(this.days, this.saved);
 
   final int days;

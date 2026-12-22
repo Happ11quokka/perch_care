@@ -20,6 +20,7 @@ import 'package:perch_care/src/repositories/registered_food_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/router/route_names.dart';
 import 'package:perch_care/src/screens/notification/notification_bell.dart';
+import 'package:perch_care/src/screens/records/day_detail.dart';
 import 'package:perch_care/src/screens/records/month_calendar.dart';
 import 'package:perch_care/src/screens/records/records_home_screen.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
@@ -136,12 +137,6 @@ void main() {
         builder: (_, _) => const TodayWatcher(child: RecordsHomeScreen()),
         routes: [
           GoRoute(
-            path: 'old',
-            name: RouteNames.weightDetail,
-            builder: (_, state) =>
-                Text('옛 화면 ${state.uri.queryParameters['date']}'),
-          ),
-          GoRoute(
             path: 'vet',
             name: RouteNames.vetSummary,
             builder: (_, _) => const Text('방문 요약 화면'),
@@ -177,7 +172,6 @@ void main() {
     expect(find.byType(NotificationBell), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('잠김')), findsOneWidget);
     // 잠긴 달력은 비쳐 보일 뿐이라 누를 수 없고, 다른 기록도 부르지 않는다.
-    expect(find.text('이 날 자세히 보기'), findsNothing);
     verifyNever(() => calendarRepo.fetchMonth(
         petId: any(named: 'petId'), month: any(named: 'month')));
 
@@ -202,10 +196,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('· 기록 없음'), findsOneWidget);
 
-    await tester.tap(find.text('이 날 자세히 보기'));
+    // 요약을 누르면 날짜 상세가 펼쳐진다. 그 뒤는 day_detail_test가 본다.
+    await tester.tap(find.textContaining('· 기록 없음'));
     await tester.pumpAndSettle();
-    final date = past(12).toIso8601String().split('T').first;
-    expect(find.text('옛 화면 $date'), findsOneWidget);
+    expect(find.byType(DayDetailView), findsOneWidget);
   });
 
   testWidgets('잠겨 있어도 병원 방문 요약을 연다', (tester) async {

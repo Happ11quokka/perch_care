@@ -68,11 +68,6 @@ class _FakeServer {
     final petId = parts[parts.indexOf('pets') + 1];
     if (owners[petId] != user) return http.Response('{}', 404);
     if (parts.contains('daily-records')) return _json(const []);
-    if (parts.contains('food-records')) {
-      final reply = _json(_days(petId));
-      await beforeReply?.call();
-      return reply;
-    }
     if (parts.last != 'meals') {
       return _json({
         'id': petId,
@@ -89,36 +84,11 @@ class _FakeServer {
     }
     final reply = _json([
       for (final meal in meals.values)
-        if (meal['pet'] == petId) {...meal, 'type': 'eating'},
+        if (meal['pet'] == petId)
+          {...meal, 'type': 'eating', 'updated_at': meal['edited_at']},
     ]);
     await beforeReply?.call();
     return reply;
-  }
-
-  /// 끼니를 더한 하루치. 서버의 `food_records` 응답과 같은 모양이다.
-  List<Map<String, dynamic>> _days(String petId) {
-    final days = <String, List<Map<String, dynamic>>>{};
-    for (final meal in meals.values.where((m) => m['pet'] == petId)) {
-      (days[meal['recorded_date'] as String] ??= []).add(meal);
-    }
-    return [
-      for (final MapEntry(key: day, value: list) in days.entries)
-        {
-          'id': 'day-$day',
-          'pet_id': petId,
-          'recorded_date': day,
-          'total_grams':
-              list.fold<num>(0, (sum, m) => sum + (m['grams'] as num)),
-          'target_grams': 0,
-          'count': list.length,
-          'entries_json': jsonEncode([
-            for (final m in list)
-              {'id': m['id'], 'foodName': m['food_name'], 'grams': m['grams']},
-          ]),
-          'created_at': '2026-01-01T00:00:00Z',
-          'updated_at': '2026-01-01T00:00:00Z',
-        },
-    ];
   }
 
   http.Response _json(Object body) => http.Response(

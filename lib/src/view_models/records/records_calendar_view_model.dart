@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/day_record.dart';
@@ -25,6 +28,7 @@ class CalendarView {
     required this.today,
     required this.month,
     required this.selected,
+    this.isOpen = false,
   });
 
   final DateTime today;
@@ -32,6 +36,9 @@ class CalendarView {
   /// 그달 1일.
   final DateTime month;
   final DateTime selected;
+
+  /// [selected]의 상세를 펼쳤는지.
+  final bool isOpen;
 
   bool get hasNextMonth => month.isBefore(DateTime(today.year, today.month));
 }
@@ -62,13 +69,21 @@ class RecordsCalendarViewModel extends AutoDisposeNotifier<CalendarView> {
         selected: state.selected,
       );
 
-  /// 미래 날짜는 고르지 않는다.
-  void select(DateTime day) {
+  /// 미래 날짜는 고르지 않는다. 상세를 펼친 채로 다른 달의 날을 고르면 달도 따라간다.
+  void select(DateTime day) => _select(day, isOpen: state.isOpen);
+
+  /// [day]의 상세를 펼친다.
+  void open(DateTime day) => _select(day, isOpen: true);
+
+  void close() => _select(state.selected, isOpen: false);
+
+  void _select(DateTime day, {required bool isOpen}) {
     if (day.isAfter(state.today)) return;
     state = CalendarView(
       today: state.today,
-      month: state.month,
+      month: isOpen ? DateTime(day.year, day.month) : state.month,
       selected: day,
+      isOpen: isOpen,
     );
   }
 }
@@ -80,14 +95,47 @@ final recordsCalendarViewModelProvider =
 
 typedef PetMonth = ({String petId, DateTime month});
 
-/// 한 달의 사료, 기운, 메모. 이 기록들을 저장하면 무효화한다.
+/// 한 달의 사료, 기운, 메모. 이 기록들을 바꾸면 무효화한다.
 ///
-/// 받은 달은 기억해 두고, 실패한 달은 다시 볼 때 새로 받는다.
-final monthRecordsProvider = FutureProvider.autoDispose
-    .family<Map<DateTime, DayRecord>, PetMonth>((ref, key) async {
-  final days = await ref
-      .watch(calendarRepositoryProvider)
-      .fetchMonth(petId: key.petId, month: key.month);
-  ref.keepAlive();
-  return days;
-});
+/// 받은 적이 있는 달은 기억해 둔 것을 바로 보여 주고 뒤에서 새로 받는다. 못 받아도 보던
+/// 것이 남는다. 받은 적이 없는데 실패하면 오류이고, 다시 볼 때 새로 받는다.
+class MonthRecordsViewModel extends AutoDisposeFamilyAsyncNotifier<
+    Map<DateTime, DayRecord>, PetMonth> {
+  @override
+  FutureOr<Map<DateTime, DayRecord>> build(PetMonth arg) {
+    final cached = ref
+        .watch(calendarRepositoryProvider)
+        .cachedMonth(petId: arg.petId, month: arg.month);
+    if (cached == null) return _fetchFirst();
+
+    var disposed = false;
+    ref.onDispose(() => disposed = true);
+    ref.keepAlive();
+    // build가 끝난 뒤에 시작해야 결과가 덮이지 않는다.
+    unawaited(Future(() async {
+      if (disposed) return;
+      try {
+        final days = await _fetch();
+        if (!disposed) state = AsyncData(days);
+      } catch (e) {
+        if (kDebugMode) debugPrint('[MonthRecords] fetch failed: $e');
+      }
+    }));
+    return cached;
+  }
+
+  Future<Map<DateTime, DayRecord>> _fetchFirst() async {
+    final days = await _fetch();
+    ref.keepAlive();
+    return days;
+  }
+
+  Future<Map<DateTime, DayRecord>> _fetch() => ref
+      .read(calendarRepositoryProvider)
+      .fetchMonth(petId: arg.petId, month: arg.month);
+}
+
+final monthRecordsProvider = AsyncNotifierProvider.autoDispose
+    .family<MonthRecordsViewModel, Map<DateTime, DayRecord>, PetMonth>(
+  MonthRecordsViewModel.new,
+);

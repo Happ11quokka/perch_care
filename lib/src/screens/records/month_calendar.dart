@@ -80,22 +80,7 @@ class MonthCalendar extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.xs),
-            ExcludeSemantics(
-              child: Row(
-                children: [
-                  for (final weekday in material.narrowWeekdays)
-                    Expanded(
-                      child: Text(
-                        weekday,
-                        textAlign: TextAlign.center,
-                        style: PerchText.caption.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+            const WeekdayHeader(),
             const SizedBox(height: AppSpacing.lg),
             for (var week = 0; week < weeks; week++)
               Expanded(
@@ -123,6 +108,31 @@ class MonthCalendar extends StatelessWidget {
       isSelected: day == selected,
       hasRecord: !isFuture && hasRecord(day),
       onTap: isFuture || onSelect == null ? null : () => onSelect!(day),
+    );
+  }
+}
+
+/// 일요일부터 시작하는 요일 줄.
+class WeekdayHeader extends StatelessWidget {
+  const WeekdayHeader({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Row(
+        children: [
+          for (final weekday in MaterialLocalizations.of(context).narrowWeekdays)
+            Expanded(
+              child: Text(
+                weekday,
+                textAlign: TextAlign.center,
+                style: PerchText.caption.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

@@ -42,7 +42,7 @@ class _PetList extends PetListViewModel {
 }
 
 /// 서버가 센 연속 기록. null이면 받은 적이 없다.
-class _Streaks implements StreakRepository {
+class _Streaks extends Fake implements StreakRepository {
   Streak? streak;
 
   @override

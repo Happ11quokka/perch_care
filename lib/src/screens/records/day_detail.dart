@@ -1,0 +1,922 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../config/environment.dart';
+import '../../models/meal.dart';
+import '../../models/photo_check.dart';
+import '../../models/weight_record.dart';
+import '../../router/app_tab.dart';
+import '../../router/photo_check_navigation.dart';
+import '../../router/route_names.dart';
+import '../../services/storage/health_check_storage_service.dart';
+import '../../theme/colors.dart';
+import '../../theme/radius.dart';
+import '../../theme/spacing.dart';
+import '../../theme/typography.dart';
+import '../../view_models/health_check/health_check_history_view_model.dart';
+import '../../view_models/records/day_detail_view_model.dart';
+import '../../view_models/records/records_home_view_model.dart';
+import '../../widgets/app_loading.dart';
+import '../../widgets/perch/perch.dart';
+import '../../widgets/photo_check_result_body.dart';
+import '../../widgets/pressable_scale.dart';
+import '../food/nutrient_text.dart';
+import 'day_record_actions.dart';
+import 'month_calendar.dart';
+import 'mood_text.dart';
+import 'weight_change_text.dart';
+
+/// 날짜 상세 (R2). 위에 그 주, 아래에 그날의 체중, 사료, 기운과 메모, 사진을 보여 준다.
+///
+/// 오늘도 여기에서 두 번째 체중과 끼니를 더하고 메모를 고친다.
+class DayDetailView extends ConsumerStatefulWidget {
+  const DayDetailView({
+    super.key,
+    required this.detail,
+    required this.actions,
+    required this.hasRecord,
+    required this.onSelectDay,
+    required this.onAddTodayWeight,
+    required this.onRetry,
+    required this.onClose,
+  });
+
+  final DayDetail detail;
+  final DayRecordActions actions;
+  final bool Function(DateTime day) hasRecord;
+  final ValueChanged<DateTime> onSelectDay;
+  final VoidCallback onAddTodayWeight;
+  final VoidCallback onRetry;
+  final VoidCallback onClose;
+
+  @override
+  ConsumerState<DayDetailView> createState() => _DayDetailViewState();
+}
+
+class _DayDetailViewState extends ConsumerState<DayDetailView> {
+  LocalHistoryEntry? _back;
+  ModalRoute<Object?>? _route;
+
+  DayDetail get _detail => widget.detail;
+  DayRecordActions get _actions => widget.actions;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 시스템 뒤로 가기는 다른 탭으로 가기 전에 상세부터 접는다.
+    if (_back == null) {
+      _back = LocalHistoryEntry(
+        onRemove: () {
+          _back = null;
+          if (mounted) widget.onClose();
+        },
+      );
+      _route = ModalRoute.of(context)?..addLocalHistoryEntry(_back!);
+    }
+  }
+
+  @override
+  void dispose() {
+    // 화면을 걷어 내는 동안에는 route를 바꿀 수 없다. 기록 탭이 통째로 사라졌으면
+    // 지울 것도 없다.
+    if ((_back, _route) case (final entry?, final route?)) {
+      scheduleMicrotask(() {
+        if (route.isActive) entry.remove();
+      });
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      spacing: AppSpacing.sm,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            0,
+          ),
+          child: WeekStrip(
+            today: _detail.today,
+            selected: _detail.day,
+            hasRecord: widget.hasRecord,
+            onSelect: widget.onSelectDay,
+          ),
+        ),
+        Expanded(
+          child: Container(
+            decoration: const BoxDecoration(
+              color: AppColors.surfaceCard,
+              borderRadius: AppRadius.sheet,
+            ),
+            child: Column(
+              children: [
+                _Header(detail: _detail, onClose: widget.onClose),
+                Expanded(
+                  child: ListView(
+                    // 다른 날을 고르면 처음부터 보여 준다.
+                    key: ValueKey(_detail.day),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.xs,
+                      AppSpacing.lg,
+                      AppSpacing.xxl,
+                    ),
+                    children: [
+                      _weightCard(),
+                      const SizedBox(height: AppSpacing.md),
+                      ..._otherCards(),
+                      Center(child: _AskAngbaksa(onTap: _askAngbaksa)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  AppLocalizations get _l10n => AppLocalizations.of(context);
+
+  void _askAngbaksa() => context.go(AppTab.angbaksa.path);
+
+  Widget _weightCard() {
+    final l10n = _l10n;
+    final main = _detail.representative;
+    final all = _detail.measurements;
+    final change = weightChangeText(
+      l10n,
+      _detail.weights,
+      _detail.day,
+      isToday: _detail.isToday,
+    );
+    return _RecordCard(
+      title: l10n.dayDetail_weight,
+      children: [
+        if (main == null)
+          _Empty(l10n.calendar_noWeight)
+        else
+          Wrap(
+            spacing: AppSpacing.sm,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            children: [
+              Text(
+                '${main.weight.toStringAsFixed(1)}g',
+                style: PerchText.displayNum.copyWith(
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              if (change != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Text(
+                    change,
+                    style: PerchText.bodyS.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        for (final record in all)
+          _WeightRow(
+            record: record,
+            // 하나뿐이면 위의 큰 숫자와 같은 말을 되풀이하지 않는다.
+            isOnly: all.length == 1,
+            isMain: identical(record, main),
+            onMore: record.canChange ? () => _changeWeight(record) : null,
+          ),
+        // 자리: 체중 그래프(#19). 디자인에서는 주/월/전체 토글과 함께 여기에 들어간다.
+        _AddRow(
+          label: l10n.dayDetail_addWeight,
+          onTap: _detail.isToday
+              ? widget.onAddTodayWeight
+              : _actions.addPastWeight,
+        ),
+        if (main == null && !_detail.isToday)
+          Text(
+            l10n.dayDetail_pastHint,
+            style: PerchText.caption.copyWith(color: AppColors.textSecondary),
+          ),
+      ],
+    );
+  }
+
+  List<Widget> _otherCards() {
+    final l10n = _l10n;
+    final record = _detail.record;
+    final photos = _photosOfDay();
+    final isKnown = _detail.knowledge == DayKnowledge.complete;
+    return [
+      _RecordCard(
+        title: l10n.dayDetail_food,
+        children: [
+          for (final meal in record.meals)
+            _MealRow(
+              meal: meal,
+              onMore: meal.canDelete ? () => _changeMeal(meal) : null,
+            ),
+          if (record.meals.where((m) => !m.isServing).length > 1)
+            Text(
+              l10n.dayDetail_foodTotal(trimmedNumber(record.foodGrams!, 1)),
+              style: PerchText.caption.copyWith(color: AppColors.textSecondary),
+            ),
+          if (isKnown && record.meals.isEmpty) _Empty(l10n.dayDetail_noFood),
+          // 자리: 기간 사료 그래프(#19).
+          _AddRow(
+            label: l10n.dayDetail_addFood,
+            onTap: () => _actions.addMeal(_meals),
+          ),
+        ],
+      ),
+      const SizedBox(height: AppSpacing.md),
+      if (isKnown)
+        _memoCard()
+      else if (_detail.knowledge == DayKnowledge.loading)
+        SizedBox(height: 120, child: AppLoading.fullPage())
+      else
+        _RecordCard(
+          title: l10n.dayDetail_memo,
+          children: [
+            _Empty(l10n.calendar_loadFailed),
+            PerchButton.text(label: l10n.hc_retry, onPressed: widget.onRetry),
+          ],
+        ),
+      const SizedBox(height: AppSpacing.md),
+      // 사진 확인은 찍은 날에 남으므로 지난 날에는 더할 수 없다.
+      if (photos.isNotEmpty || _detail.isToday) ...[
+        _RecordCard(
+          title: l10n.dayDetail_photos,
+          children: [
+            for (final photo in photos) _PhotoRow(photo),
+            if (_detail.isToday)
+              _AddRow(
+                label: l10n.dayDetail_addPhoto,
+                icon: PerchIconData.camera,
+                onTap: _addPhoto,
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+      ],
+    ];
+  }
+
+  Widget _memoCard() {
+    final l10n = _l10n;
+    final record = _detail.record;
+    final mood = record.mood;
+    final memo = record.memo;
+    final hasNote = mood != null || memo != null;
+    return _RecordCard(
+      title: l10n.dayDetail_memo,
+      onMore: hasNote ? _changeNote : null,
+      children: [
+        if (hasNote)
+          Row(
+            spacing: AppSpacing.md,
+            children: [
+              if (mood != null)
+                Image.asset(
+                  'assets/images/mood/${mood.value}.png',
+                  width: 36,
+                  height: 36,
+                  semanticLabel: l10n.mood_ofDay(l10n.moodLabel(mood)),
+                ),
+              Expanded(
+                child: Text(
+                  memo ?? l10n.moodLabel(mood!),
+                  style: PerchText.body.copyWith(color: AppColors.textPrimary),
+                ),
+              ),
+            ],
+          )
+        else
+          _Empty(l10n.dayDetail_noMemo),
+        // 새 앱은 묻지 않지만 출시된 앱의 기록에는 있다.
+        if (record.activityLevel case final level?)
+          Text(
+            l10n.calendar_activity('$level'),
+            style: PerchText.caption.copyWith(color: AppColors.textSecondary),
+          ),
+        if (!hasNote)
+          _AddRow(label: l10n.records_writeMemo, onTap: _writeNote),
+      ],
+    );
+  }
+
+  MealHistory get _meals =>
+      ref.read(recordsHomeViewModelProvider).valueOrNull?.meals ??
+      const MealHistory();
+
+  List<HealthCheckRecord> _photosOfDay() => [
+        for (final record
+            in ref.watch(healthCheckHistoryViewModelProvider).valueOrNull ??
+                const <HealthCheckRecord>[])
+          if (DateUtils.isSameDay(record.checkedAt.toLocal(), _detail.day))
+            record,
+      ];
+
+  Future<void> _addPhoto() async {
+    final done = await openPhotoCheck(context, petId: _actions.pet.id);
+    if (!mounted) return;
+    ref.invalidate(healthCheckHistoryViewModelProvider);
+    if (done?.askAngbaksa ?? false) _askAngbaksa();
+  }
+
+  Future<void> _writeNote() async {
+    final ask = await _actions.writeNote();
+    if (ask && mounted) _askAngbaksa();
+  }
+
+  Future<void> _changeWeight(WeightRecord record) async {
+    if (record.isShelter) {
+      // 자리: 다른 새의 측정으로 옮기기(#43).
+      if (await _choose(delete: _l10n.dayDetail_exclude) != null) {
+        await _actions.deleteWeight(record);
+      }
+      return;
+    }
+    switch (await _choose(canEdit: true)) {
+      case _Change.edit:
+        await _actions.editWeight(record);
+      case _Change.delete:
+        await _actions.deleteWeight(record);
+      case null:
+    }
+  }
+
+  Future<void> _changeMeal(Meal meal) async {
+    switch (await _choose(canEdit: meal.canEdit)) {
+      case _Change.edit:
+        await _actions.editMeal(meal, _meals);
+      case _Change.delete:
+        await _actions.deleteMeal(meal);
+      case null:
+    }
+  }
+
+  Future<void> _changeNote() async {
+    switch (await _choose(canEdit: true)) {
+      case _Change.edit:
+        await _writeNote();
+      case _Change.delete:
+        await _actions.deleteNote();
+      case null:
+    }
+  }
+
+  /// 수정, 삭제를 고르는 시트 (S4). 닫으면 null.
+  Future<_Change?> _choose({bool canEdit = false, String? delete}) {
+    final l10n = _l10n;
+    return showPerchBottomSheet<_Change>(
+      context,
+      builder: (context) => PerchBottomSheet(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.sm,
+          children: [
+            if (canEdit)
+              PerchButton.secondary(
+                label: l10n.common_edit,
+                onPressed: () => Navigator.of(context).pop(_Change.edit),
+              ),
+            PerchButton.secondary(
+              label: delete ?? l10n.common_delete,
+              destructive: true,
+              onPressed: () => Navigator.of(context).pop(_Change.delete),
+            ),
+            PerchButton.text(
+              label: l10n.common_cancel,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+enum _Change { edit, delete }
+
+/// 고른 날이 있는 한 주. 미래 날짜는 누를 수 없다.
+class WeekStrip extends StatelessWidget {
+  const WeekStrip({
+    super.key,
+    required this.today,
+    required this.selected,
+    required this.hasRecord,
+    required this.onSelect,
+  });
+
+  final DateTime today;
+  final DateTime selected;
+  final bool Function(DateTime day) hasRecord;
+  final ValueChanged<DateTime> onSelect;
+
+  /// [day]가 있는 주. 달력(R1)처럼 일요일부터 시작한다.
+  static List<DateTime> daysOf(DateTime day) => [
+        for (var i = 0; i < DateTime.daysPerWeek; i++)
+          DateTime(
+            day.year,
+            day.month,
+            day.day - day.weekday % DateTime.daysPerWeek + i,
+          ),
+      ];
+
+  @override
+  Widget build(BuildContext context) {
+    return PerchCard(
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.4,
+        child: Column(
+          spacing: AppSpacing.md,
+          children: [
+            const WeekdayHeader(),
+            Row(
+              children: [
+                for (final day in daysOf(selected))
+                  Expanded(
+                    child: CalendarDay(
+                      day: day,
+                      isToday: day == today,
+                      isFuture: day.isAfter(today),
+                      isSelected: day == selected,
+                      hasRecord: !day.isAfter(today) && hasRecord(day),
+                      onTap: day.isAfter(today) ? null : () => onSelect(day),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 날짜와 그날의 기운. 누르거나 아래로 끌면 달력으로 접힌다.
+class _Header extends StatelessWidget {
+  const _Header({required this.detail, required this.onClose});
+
+  final DayDetail detail;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final mood = detail.record.mood;
+    final date = DateFormat.MMMEd(l10n.localeName).format(detail.day);
+    return Semantics(
+      container: true,
+      header: true,
+      button: true,
+      liveRegion: true,
+      hint: l10n.dayDetail_collapse,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onClose,
+        onVerticalDragEnd: (drag) {
+          if ((drag.primaryVelocity ?? 0) > 0) onClose();
+        },
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.md,
+          ),
+          child: Column(
+            spacing: AppSpacing.sm,
+            children: [
+              const SheetHandle(),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      detail.isEmpty ? l10n.calendar_dayEmpty(date) : date,
+                      style: PerchText.titleM.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                  if (mood != null)
+                    Image.asset(
+                      'assets/images/mood/${mood.value}.png',
+                      width: 24,
+                      height: 24,
+                      excludeFromSemantics: true,
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 기록 종류 하나를 담는 카드.
+class _RecordCard extends StatelessWidget {
+  const _RecordCard({required this.title, required this.children, this.onMore});
+
+  final String title;
+  final List<Widget> children;
+  final VoidCallback? onMore;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceSunken,
+        borderRadius: AppRadius.radiusLg,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xs,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      style: PerchText.label.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
+                if (onMore != null) _MoreButton(record: title, onTap: onMore!),
+              ],
+            ),
+          ),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+        text,
+        style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
+      );
+}
+
+class _MoreButton extends StatelessWidget {
+  const _MoreButton({required this.record, required this.onTap});
+
+  /// 화면 낭독기가 어느 기록의 버튼인지 말하게 한다.
+  final String record;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      button: true,
+      label: AppLocalizations.of(context).dayDetail_more(record),
+      child: PressableScale(
+        onTap: onTap,
+        child: const SizedBox.square(
+          dimension: 44,
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: PerchIcon(
+              PerchIconData.more,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 측정 하나: 시각과 잰 방법. 여럿이면 체중과 대표 표시도 보인다.
+class _WeightRow extends StatelessWidget {
+  const _WeightRow({
+    required this.record,
+    required this.isOnly,
+    required this.isMain,
+    required this.onMore,
+  });
+
+  final WeightRecord record;
+  final bool isOnly;
+  final bool isMain;
+
+  /// null이면 아직 고칠 수 없다.
+  final VoidCallback? onMore;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final weight = '${record.weight.toStringAsFixed(1)}g';
+    final time = _timeText(context, record.recordedHour, record.recordedMinute);
+    final caption = [
+      if (record.isShelter) ...[
+        time ?? l10n.dayDetail_unknownTime,
+        l10n.dayDetail_shelter,
+      ] else if (time == null)
+        l10n.dayDetail_unknownTime
+      else
+        isOnly ? l10n.dayDetail_recordedAt(time) : time,
+      if (isMain && !isOnly) l10n.dayDetail_representative,
+    ].join(' · ');
+    return _Row(
+      title: isOnly ? null : weight,
+      caption: caption,
+      trailing: onMore == null
+          ? null
+          : _MoreButton(record: '$weight, $caption', onTap: onMore!),
+    );
+  }
+}
+
+/// 끼니 하나. 출시된 앱이 적은 항목도 있다.
+class _MealRow extends StatelessWidget {
+  const _MealRow({required this.meal, required this.onMore});
+
+  final Meal meal;
+  final VoidCallback? onMore;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final name =
+        meal.foodName.trim().isEmpty ? l10n.dayDetail_food : meal.foodName;
+    final grams = '${trimmedNumber(meal.grams, 1)}g';
+    final caption = [
+      name,
+      if (meal.isServing) l10n.dayDetail_served,
+      ?_timeText(context, meal.hour, meal.minute),
+    ].join(' · ');
+    return _Row(
+      title: grams,
+      caption: caption,
+      note: meal.memo,
+      trailing: onMore == null
+          ? null
+          : _MoreButton(record: '$caption, $grams', onTap: onMore!),
+    );
+  }
+}
+
+String? _timeText(BuildContext context, int? hour, int? minute) =>
+    hour == null || minute == null
+        ? null
+        : MaterialLocalizations.of(context)
+            .formatTimeOfDay(TimeOfDay(hour: hour, minute: minute));
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.title,
+    required this.caption,
+    this.note,
+    this.trailing,
+  });
+
+  final String? title;
+  final String caption;
+  final String? note;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final captionStyle = PerchText.caption.copyWith(
+      color: AppColors.textSecondary,
+    );
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Row(
+        children: [
+          Expanded(
+            child: MergeSemantics(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (title case final title?)
+                    Text(
+                      title,
+                      style: PerchText.titleS.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  Text(caption, style: captionStyle),
+                  if (note case final note?) Text(note, style: captionStyle),
+                ],
+              ),
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
+    );
+  }
+}
+
+/// 카드 아래의 더하기 줄.
+class _AddRow extends StatelessWidget {
+  const _AddRow({
+    required this.label,
+    required this.onTap,
+    this.icon = PerchIconData.plus,
+  });
+
+  final String label;
+  final PerchIconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      button: true,
+      child: PressableScale(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            spacing: AppSpacing.sm,
+            children: [
+              PerchIcon(icon, color: AppColors.textSecondary),
+              Expanded(
+                child: Text(
+                  label,
+                  style: PerchText.label.copyWith(color: AppColors.textPrimary),
+                ),
+              ),
+              const PerchIcon(
+                PerchIconData.chevronRight,
+                color: AppColors.textSecondary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 그날의 사진 확인 하나. 누르면 결과를 연다.
+class _PhotoRow extends StatelessWidget {
+  const _PhotoRow(this.record);
+
+  final HealthCheckRecord record;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final (color, _, status) = photoStatusStyle(l10n, record.status);
+    const noImage = SizedBox.square(
+      dimension: 56,
+      child: ColoredBox(
+        color: AppColors.surfaceCard,
+        child: Center(
+          child: PerchIcon(
+            PerchIconData.camera,
+            color: AppColors.textTertiary,
+          ),
+        ),
+      ),
+    );
+    return Semantics(
+      container: true,
+      button: true,
+      child: PressableScale(
+        onTap: () => context.pushNamed(
+          RouteNames.healthCheckResult,
+          extra: {
+            'mode': record.mode,
+            'result': record.result,
+            'isFromHistory': true,
+            if (record.imageUrl != null) 'imageUrl': record.imageUrl,
+          },
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+          child: Row(
+            spacing: AppSpacing.md,
+            children: [
+              ClipRRect(
+                borderRadius: AppRadius.radiusMd,
+                child: record.imageUrl == null
+                    ? noImage
+                    : Image.network(
+                        Environment.resolveImageUrl(record.imageUrl!),
+                        width: 56,
+                        height: 56,
+                        cacheWidth: 168,
+                        fit: BoxFit.cover,
+                        excludeFromSemantics: true,
+                        errorBuilder: (_, _, _) => noImage,
+                      ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.dayDetail_photoOf(
+                        l10n.photo_targetName(
+                          PhotoTarget.of(record)?.key ?? '',
+                        ),
+                      ),
+                      style: PerchText.bodyS.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      status,
+                      style: PerchText.caption.copyWith(color: color),
+                    ),
+                  ],
+                ),
+              ),
+              const PerchIcon(
+                PerchIconData.chevronRight,
+                color: AppColors.textSecondary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 앵박사 탭으로 간다. 그날의 기록을 가지고 대화를 여는 것은 #23, #26이 잇는다.
+class _AskAngbaksa extends StatelessWidget {
+  const _AskAngbaksa({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      button: true,
+      child: PressableScale(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSpacing.sm,
+            children: [
+              Container(
+                width: 20,
+                height: 20,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.textTertiary,
+                ),
+                child: const PerchIcon(
+                  PerchIconData.angbaksaFace,
+                  size: 14,
+                  color: AppColors.onBrandPrimary,
+                ),
+              ),
+              Flexible(
+                child: Text(
+                  AppLocalizations.of(context).dayDetail_ask,
+                  style: PerchText.bodyS.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

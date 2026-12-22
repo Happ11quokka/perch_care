@@ -101,6 +101,16 @@ class StreakViewModel extends AsyncNotifier<StreakState?> {
     );
   }
 
+  /// 이 새의 [day] 체중을 모두 지운 뒤 부른다.
+  Future<void> dayForgotten(
+    String petId,
+    DateTime day, {
+    required bool someoneWeighed,
+  }) async {
+    await _repo.forgetDay(petId, day, someoneWeighed: someoneWeighed);
+    await refresh();
+  }
+
   /// 축하 시트를 열었으면 다시 저절로 열지 않는다.
   void celebrated() {
     final shown = state.valueOrNull;
@@ -131,7 +141,8 @@ class StreakViewModel extends AsyncNotifier<StreakState?> {
       streak,
       today: ref.read(todayProvider),
       current: streak.currentAt(StreakEntry.now(ref.read(clockProvider)())),
-      justCounted: justCounted,
+      // 오늘 체중을 지웠으면 늘어난 것도 축하할 것도 없다.
+      justCounted: justCounted && streak.countedOn(ref.read(todayProvider)),
       celebrationPending: celebrationPending,
     );
   }
