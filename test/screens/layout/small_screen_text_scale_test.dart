@@ -24,17 +24,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:perch_care/l10n/app_localizations.dart';
 import 'package:perch_care/src/models/account.dart';
 import 'package:perch_care/src/models/ai_health_check.dart';
+import 'package:perch_care/src/models/ai_quota.dart';
 import 'package:perch_care/src/models/bhi_result.dart';
 import 'package:perch_care/src/models/first_use.dart';
+import 'package:perch_care/src/models/hospital.dart';
 import 'package:perch_care/src/models/notification_settings.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/models/visit_summary.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/providers/service_providers.dart';
+import 'package:perch_care/src/repositories/ai_quota_repository.dart';
 import 'package:perch_care/src/repositories/auth_repository.dart';
 import 'package:perch_care/src/repositories/chat_repository.dart';
 import 'package:perch_care/src/repositories/food_repository.dart';
 import 'package:perch_care/src/repositories/health_check_repository.dart';
+import 'package:perch_care/src/repositories/hospital_repository.dart';
+import 'package:perch_care/src/repositories/location_repository.dart';
 import 'package:perch_care/src/repositories/notification_repository.dart';
 import 'package:perch_care/src/repositories/notification_settings_repository.dart';
 import 'package:perch_care/src/repositories/pet_repository.dart';
@@ -79,6 +84,10 @@ class _NotificationSettingsMock extends Mock
 
 class _ReportShareMock extends Mock implements ReportShareRepository {}
 
+class _HospitalMock extends Mock implements HospitalRepository {}
+
+class _LocationMock extends Mock implements LocationRepository {}
+
 class _NotificationMock extends Mock implements NotificationRepository {}
 
 final _pet = Pet(
@@ -116,6 +125,43 @@ final _visitSummary = VisitSummary(
   ],
   memos: [
     VisitMemo(date: DateTime(2026, 12, 8), mood: 'Lively', memo: 'w' * 60),
+  ],
+);
+
+final _hospitals = HospitalDirectory(
+  hospitals: [
+    Hospital(
+      id: 'h1',
+      name: '24시 서울종합동물의료센터 영등포타임스퀘어점',
+      region: HospitalRegion.seoul,
+      address: '서울특별시 영등포구 영등포동4가 442 타임스퀘어 B1F B104호',
+      addressComplete: true,
+      location: const GeoPoint(37.517, 126.903),
+      phone: '02-0000-0000',
+      open24h: true,
+      hoursText: '월~금 09:00-19:00 / 토·일·공휴일 09:00-18:00 / 명절 휴무',
+      status: HospitalStatus(
+        state: HospitalOpenState.closed,
+        today: const HospitalDayHours(
+          open: '18:00',
+          close: '02:00',
+          breaks: [(start: '20:00', end: '21:00')],
+        ),
+        isHoliday: true,
+        nextOpenAt: DateTime.utc(2027, 1, 11),
+      ),
+    ),
+    const Hospital(id: 'h2', name: '이름만 아는 동물병원'),
+  ],
+  attributions: const [
+    HospitalAttribution(
+      name: '전국동물등록대행기관표준데이터',
+      url: 'https://example.com',
+      license: '공공데이터포털 이용정책',
+      licenseUrl: 'https://example.com/license',
+      modified: true,
+      usedFor: ['list', 'coordinates', 'phone'],
+    ),
   ],
 );
 
@@ -161,7 +207,23 @@ class _FirstUseFixture extends FirstUseViewModel {
   Future<String?> suggestedNickname() async => 'Layout user';
 }
 
-List<Override> _overrides(FirstUseStep? firstUseStep) {
+class _QuotaFixture implements AiQuotaRepository {
+  _QuotaFixture(this.remaining);
+
+  final int remaining;
+
+  @override
+  Future<AiQuota> fetch() async => AiQuota(
+        questions: MonthlyLimit(limit: 30, remaining: remaining),
+        photos: const MonthlyLimit(limit: 10, remaining: 10),
+        resetsAt: DateTime(2100),
+      );
+}
+
+List<Override> _overrides(
+  FirstUseStep? firstUseStep, {
+  required int questionsLeft,
+}) {
   final images = _ImageMock();
   final auth = _AuthMock();
   final pets = _PetMock();
@@ -177,6 +239,12 @@ List<Override> _overrides(FirstUseStep? firstUseStep) {
         until: any(named: 'until'),
       )).thenAnswer((_) async => _visitSummary);
   when(() => reports.unsentCount(any())).thenReturn(2);
+  final hospitals = _HospitalMock();
+  when(() => hospitals.fetchAll()).thenAnswer((_) async => _hospitals);
+  final location = _LocationMock();
+  when(() => location.isAllowed()).thenAnswer((_) async => true);
+  when(() => location.current())
+      .thenThrow(const LocationException(LocationProblem.blocked));
   final notificationSettings = _NotificationSettingsMock();
   when(() => notificationSettings.fetch()).thenAnswer(
     (_) async => NotificationSettings(
@@ -233,8 +301,11 @@ List<Override> _overrides(FirstUseStep? firstUseStep) {
     waterRepositoryProvider.overrideWithValue(water),
     weightRepositoryProvider.overrideWithValue(weight),
     chatRepositoryProvider.overrideWithValue(chat),
+    aiQuotaRepositoryProvider.overrideWithValue(_QuotaFixture(questionsLeft)),
     healthCheckRepositoryProvider.overrideWithValue(health),
     reportShareRepositoryProvider.overrideWithValue(reports),
+    hospitalRepositoryProvider.overrideWithValue(hospitals),
+    locationRepositoryProvider.overrideWithValue(location),
     notificationRepositoryProvider.overrideWithValue(notifications),
     notificationSettingsRepositoryProvider
         .overrideWithValue(notificationSettings),
@@ -262,10 +333,11 @@ Widget _app(
   GoRouter router, {
   required String language,
   required double scale,
+  required int questionsLeft,
   FirstUseStep? firstUseStep,
 }) {
   return ProviderScope(
-    overrides: _overrides(firstUseStep),
+    overrides: _overrides(firstUseStep, questionsLeft: questionsLeft),
     child: MaterialApp.router(
       routerConfig: router,
       theme: AppTheme.light,
@@ -305,9 +377,16 @@ typedef _Route = ({String path, Object? extra});
 
 final _routes = <String, _Route>{
   'angbaksa': (path: RoutePaths.angbaksa, extra: null),
+  'angbaksa-limit': (path: RoutePaths.angbaksa, extra: null),
+  'angbaksa-chat': (path: '${RoutePaths.angbaksa}/chat?bird=layout-pet', extra: null),
   'records': (path: RoutePaths.records, extra: null),
   'health-summary': (path: healthSummaryPath, extra: null),
   'bhi-detail': (path: RoutePaths.bhiDetail, extra: _bhi),
+  'hospital-search': (path: '${RoutePaths.angbaksa}/hospitals', extra: null),
+  'hospital-detail': (
+    path: '${RoutePaths.angbaksa}/hospitals/h1',
+    extra: null,
+  ),
   'vet-summary': (path: RoutePaths.vetSummary, extra: null),
   'profile': (path: RoutePaths.profile, extra: null),
   'settings': (path: '${RoutePaths.profile}/settings', extra: null),
@@ -481,6 +560,7 @@ void main() {
               scale: scenario.scale,
               firstUseStep: FirstUseStep.values
                   .asNameMap()[entry.key.replaceFirst('first-use-', '')],
+              questionsLeft: entry.key == 'angbaksa-limit' ? 0 : 27,
             ));
             await _frames(tester);
             await tester.pumpWidget(const SizedBox.shrink());

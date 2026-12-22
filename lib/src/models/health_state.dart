@@ -17,6 +17,15 @@ enum HealthMessage {
   bool get needsAttention => this == changed || this == reweigh;
 }
 
+/// 평소와 다르다고 본 까닭. 원인이나 병이 아니라 어느 기록이 달라졌는지다.
+enum HealthChange {
+  /// 최근 3일 안에 기운이 "없어요"라고 남겼다.
+  noEnergy,
+  weightLoss,
+  weightGain,
+  foodOrMood,
+}
+
 /// 최근 기록이 평소와 다른지 (`GET /pets/{id}/health-state/`).
 ///
 /// 진단이 아니다. [HealthMessage.stable]은 "평소와 비슷하다"는 뜻이지 건강하다는
@@ -30,6 +39,7 @@ class HealthState {
     this.lastWeightDate,
     this.bodyShape = const BodyShape(),
     this.recentMood,
+    this.change,
   });
 
   factory HealthState.fromJson(String petId, Map<String, dynamic> json) {
@@ -44,7 +54,23 @@ class HealthState {
       lastWeightDate: date == null ? null : DateTime.parse(date),
       bodyShape: BodyShape.fromJson(json['body_shape'] as Map<String, dynamic>),
       recentMood: json['recent_mood'] as String?,
+      change: _change(json),
     );
+  }
+
+  static HealthChange? _change(Map<String, dynamic> json) {
+    if (json['status'] != 'changed') return null;
+    if (json['no_energy'] == true) return HealthChange.noEnergy;
+    if (json['big_weight_drop'] == true) return HealthChange.weightLoss;
+    final odds = json['probabilities'] as Map<String, dynamic>?;
+    if (odds == null) return null;
+    final loss = odds['weight_loss'] as num;
+    final gain = odds['weight_gain'] as num;
+    final foodOrMood = odds['food_or_mood'] as num;
+    if (foodOrMood >= loss && foodOrMood >= gain) {
+      return HealthChange.foodOrMood;
+    }
+    return loss >= gain ? HealthChange.weightLoss : HealthChange.weightGain;
   }
 
   final String petId;
@@ -62,6 +88,9 @@ class HealthState {
 
   /// 서버가 계산에 쓴 마지막 기운.
   final String? recentMood;
+
+  /// 무엇이 평소와 달라졌는지. 달라지지 않았거나 알 수 없으면 null이다.
+  final HealthChange? change;
 
   /// 화면에 보이는 체중과 오늘 고른 기운까지 넣고 계산한 상태인지.
   ///

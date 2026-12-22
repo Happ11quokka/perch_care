@@ -1692,7 +1692,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get faq_a1 =>
-      '네, Perch Care는 무료로 이용할 수 있어요. AI 백과사전(월 30회)과 AI 비전 건강체크(월 10회) 등 AI 기능도 무료로 제공되며, 이용 한도는 매월 초기화됩니다.';
+      '네, Perch Care는 무료로 이용할 수 있어요. 앵박사 질문과 사진 확인도 무료이고, 매달 쓸 수 있는 횟수는 매월 1일에 다시 채워져요. 이번 달 남은 질문 수는 앵박사 탭에서 볼 수 있어요.';
 
   @override
   String get faq_q2 => 'AI 건강 분석은 얼마나 정확한가요?';
@@ -2815,6 +2815,152 @@ class AppLocalizationsKo extends AppLocalizations {
   String get a11y_openBodyShape => '체형 보기';
 
   @override
+  String get angbaksa_pastChats => '지난 대화';
+
+  @override
+  String get angbaksa_photo => '사진으로 확인하기';
+
+  @override
+  String get angbaksa_photoWhich => '어느 새의 사진인가요?';
+
+  @override
+  String get angbaksa_twoBirdsMax => '한 번에 두 마리까지 물어볼 수 있어요';
+
+  @override
+  String angbaksa_notWeighed(String name) {
+    return '$name 오늘 체중을 아직 안 쟀어요. 같이 기록해 볼까요?';
+  }
+
+  @override
+  String angbaksa_firstWeight(String name) {
+    return '$name 체중 기록이 아직 없어요. 첫 체중을 재볼까요?';
+  }
+
+  @override
+  String angbaksa_lastWeightDiffers(String name) {
+    return '$name 최근 체중이 평소와 달라요. 오늘 체중도 재볼까요?';
+  }
+
+  @override
+  String angbaksa_lastRecordsDiffer(String name) {
+    return '$name 최근 기록이 평소와 달라요. 오늘 체중도 재볼까요?';
+  }
+
+  @override
+  String angbaksa_noEnergyWeigh(String name) {
+    return '$name 최근에 기운이 없다고 기록했어요. 오늘 체중도 재볼까요?';
+  }
+
+  @override
+  String angbaksa_noEnergyAsk(String name) {
+    return '$name 최근에 기운이 없다고 기록했어요. 같이 살펴볼까요?';
+  }
+
+  @override
+  String angbaksa_reweigh(String name, String weight) {
+    return '$name 오늘 체중 ${weight}g이 평소와 달라요. 한 번 더 재볼까요?';
+  }
+
+  @override
+  String angbaksa_weightLess(String name, int days, String grams) {
+    return '$name 체중이 평소와 달라요. $days일 동안 ${grams}g 줄었어요. 같이 살펴볼까요?';
+  }
+
+  @override
+  String angbaksa_weightMore(String name, int days, String grams) {
+    return '$name 체중이 평소와 달라요. $days일 동안 ${grams}g 늘었어요. 같이 살펴볼까요?';
+  }
+
+  @override
+  String angbaksa_weightDiffers(String name) {
+    return '$name 체중이 평소와 달라요. 같이 살펴볼까요?';
+  }
+
+  @override
+  String angbaksa_recordsDiffer(String name) {
+    return '$name 최근 기록이 평소와 달라요. 같이 살펴볼까요?';
+  }
+
+  @override
+  String angbaksa_weighedToday(String name, String weight) {
+    return '$name 오늘 체중은 ${weight}g이에요.';
+  }
+
+  @override
+  String angbaksa_bothWeighed(String names) {
+    return '$names 오늘 체중을 모두 쟀어요.';
+  }
+
+  @override
+  String get angbaksa_goRecord => '기록하러 가기';
+
+  @override
+  String get angbaksa_weighAgain => '다시 재기';
+
+  @override
+  String get angbaksa_viewRecords => '기록 보기';
+
+  @override
+  String get angbaksa_lookTogether => '같이 보기';
+
+  @override
+  String get angbaksa_lookQuestion => '최근 기록이 평소와 어떻게 다른지 같이 봐 주세요';
+
+  @override
+  String get angbaksa_quickTitle => '자주 묻는 질문';
+
+  @override
+  String get angbaksa_quickPlucking => '깃털을 뽑아요';
+
+  @override
+  String get angbaksa_quickDroppings => '변 색이 이상해요';
+
+  @override
+  String get angbaksa_quickNoEnergy => '기운이 없어요';
+
+  @override
+  String get angbaksa_quickWeightNormal => '이 체중 정상이에요?';
+
+  @override
+  String get angbaksa_quickWeightLess => '체중이 줄었어요';
+
+  @override
+  String get angbaksa_quickWeightMore => '체중이 늘었어요';
+
+  @override
+  String get angbaksa_quickRecordsDiffer => '최근 기록이 평소와 달라요';
+
+  @override
+  String get angbaksa_quickGrowing => '이 시기에는 체중이 어떻게 변해요?';
+
+  @override
+  String get angbaksa_quickHowToWeigh => '체중은 언제, 어떻게 재요?';
+
+  @override
+  String angbaksa_remaining(int count) {
+    return '이번 달 남은 질문 $count번';
+  }
+
+  @override
+  String angbaksa_limitTitle(int count) {
+    return '이번 달 질문 $count번을 다 썼어요';
+  }
+
+  @override
+  String get angbaksa_findHospital => '가까운 조류 병원 찾기';
+
+  @override
+  String angbaksa_inputHint(String name) {
+    return '$name에 대해 무엇이든 물어보세요';
+  }
+
+  @override
+  String get angbaksa_inputHintNoBird => '무엇이든 물어보세요';
+
+  @override
+  String get angbaksa_switchFailed => '새를 바꾸지 못했어요. 다시 시도해 주세요';
+
+  @override
   String weightSheet_title(String name) {
     return '$name 체중';
   }
@@ -3014,6 +3160,96 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get foodForm_saveFailed => '사료를 등록하지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get foodForm_boundMin => '이상';
+
+  @override
+  String get foodForm_boundMax => '이하';
+
+  @override
+  String get foodForm_boundNone => '없음';
+
+  @override
+  String get foodForm_changeBound => '이상·이하 바꾸기';
+
+  @override
+  String get foodLabel_heading => '사료 봉지 뒷면의\n성분표를 찍어 주세요';
+
+  @override
+  String get foodLabel_exampleTitle => '등록성분량 · Guaranteed Analysis';
+
+  @override
+  String get foodLabel_exampleNote =>
+      '\'등록성분량\' 또는 \'Guaranteed Analysis\'라고 적힌 표';
+
+  @override
+  String get foodLabel_aiNote => 'AI가 읽어서 1g당 영양으로 저장해요';
+
+  @override
+  String foodLabel_remaining(int limit, int count) {
+    return '오늘 $limit번 중 $count번 남았어요';
+  }
+
+  @override
+  String get foodLabel_take => '성분표 찍기';
+
+  @override
+  String get foodLabel_frameGuide => '글자가 화면을 가득 채우게 담아 주세요';
+
+  @override
+  String get foodLabel_badge => '성분표가 네모 안에 들어오게 찍어 주세요';
+
+  @override
+  String get foodLabel_runningTitle => '성분표 읽는 중';
+
+  @override
+  String get foodLabel_runningHeading => '성분표를 읽고 있어요';
+
+  @override
+  String get foodLabel_runningBody => '영양 성분을 정리하고 있어요';
+
+  @override
+  String get foodLabel_confirmTitle => '성분표 확인';
+
+  @override
+  String get foodLabel_readValues => '성분표에서 읽은 값';
+
+  @override
+  String get foodLabel_someMissing => '읽지 못했거나 적혀 있지 않은 성분은 비워 두었어요';
+
+  @override
+  String get foodLabel_notRead => '못 읽었어요';
+
+  @override
+  String get foodLabel_canEdit => '잘못 읽은 값은 눌러서 고칠 수 있어요';
+
+  @override
+  String get foodLabel_compare => 'AI가 읽은 값이에요. 봉지 표기와 한 번 비교해 주세요';
+
+  @override
+  String get foodLabel_unreadableTitle => '성분표 글자가 잘 안 보여요';
+
+  @override
+  String get foodLabel_unreadableBody => '밝은 곳에서 글자가 화면을 가득 채우게 찍어 주세요';
+
+  @override
+  String foodLabel_limitTitle(int count) {
+    return '오늘 성분표 읽기 $count번을\n다 썼어요';
+  }
+
+  @override
+  String get foodLabel_failuresTitle => '오늘은 성분표를\n더 읽을 수 없어요';
+
+  @override
+  String get foodLabel_failuresBody =>
+      '읽지 못한 사진이 많았어요. 내일 다시 찍을 수 있어요.\n그동안은 직접 입력할 수 있어요';
+
+  @override
+  String get foodLabel_limitBody => '내일 다시 찍을 수 있어요.\n그동안은 직접 입력할 수 있어요';
+
+  @override
+  String get foodLabel_errorTitle => '성분표를 읽지 못했어요';
 
   @override
   String get error_saveFoodFailed => '사료 기록을 저장하지 못했어요. 다시 시도해 주세요';
@@ -3906,6 +4142,370 @@ class AppLocalizationsKo extends AppLocalizations {
   String visitSummary_shareText(String name) {
     return '$name 병원 방문 요약 · 7일 동안 열려요';
   }
+
+  @override
+  String get hospital_title => '조류 진료 병원';
+
+  @override
+  String get hospital_nearMe => '내 주변';
+
+  @override
+  String get hospital_regionAll => '전국';
+
+  @override
+  String hospital_region(String region) {
+    String _temp0 = intl.Intl.selectLogic(region, {
+      'seoul': '서울',
+      'gyeonggi': '경기',
+      'incheon': '인천',
+      'gangwon': '강원',
+      'chungbuk': '충북',
+      'chungnam': '충남',
+      'daejeon': '대전',
+      'sejong': '세종',
+      'jeonbuk': '전북',
+      'jeonnam': '전남',
+      'gwangju': '광주',
+      'gyeongbuk': '경북',
+      'gyeongnam': '경남',
+      'daegu': '대구',
+      'ulsan': '울산',
+      'busan': '부산',
+      'jeju': '제주',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String hospital_regionChip(String region) {
+    return '지역: $region';
+  }
+
+  @override
+  String get hospital_regionTitle => '어느 지역에서 찾을까요?';
+
+  @override
+  String hospital_regionCount(String region, String count) {
+    return '$region $count';
+  }
+
+  @override
+  String hospital_sortDistance(int count) {
+    return '가까운 순 · $count곳';
+  }
+
+  @override
+  String hospital_sortName(int count) {
+    return '이름순 · $count곳';
+  }
+
+  @override
+  String get hospital_locationTitle => '가까운 병원부터 볼까요?';
+
+  @override
+  String get hospital_locationReason =>
+      '내 위치에서 병원까지의 거리를 계산할 때만 써요. 위치는 저장하거나 서버로 보내지 않아요.';
+
+  @override
+  String get hospital_locationUse => '내 위치로 찾기';
+
+  @override
+  String get hospital_locating => '내 위치를 찾고 있어요…';
+
+  @override
+  String get hospital_locationDenied => '위치 없이도 지역을 고르면 찾을 수 있어요';
+
+  @override
+  String get hospital_locationBlocked =>
+      '위치 권한이 꺼져 있어요. 지역을 골라 찾거나 휴대폰 설정에서 켜 주세요';
+
+  @override
+  String get hospital_locationOff => '휴대폰의 위치 기능이 꺼져 있어요. 지역을 골라 찾거나 위치를 켜 주세요';
+
+  @override
+  String get hospital_locationNotFound => '내 위치를 찾지 못했어요. 지역을 골라 찾아 주세요';
+
+  @override
+  String get hospital_openSettings => '설정 열기';
+
+  @override
+  String get hospital_nearbyEmptyTitle => '50km 안에서 찾은 병원이 없어요';
+
+  @override
+  String get hospital_nearbyEmptyBody => '위치가 확인된 병원 가운데 가까운 곳이 없어요.';
+
+  @override
+  String get hospital_nearRegions => '가까운 지역이지만 정확한 위치를 몰라요';
+
+  @override
+  String hospital_unlocated(int count) {
+    return '정확한 위치를 모르는 병원이 다른 지역에 $count곳 더 있어요. 지역을 골라 확인해 보세요.';
+  }
+
+  @override
+  String get hospital_regionEmpty => '이 지역에서 아는 조류 진료 병원이 없어요';
+
+  @override
+  String get hospital_listEmpty => '아직 등록된 병원이 없어요';
+
+  @override
+  String get hospital_loadFailed => '병원 목록을 불러오지 못했어요';
+
+  @override
+  String get hospital_refreshFailed => '새로 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요';
+
+  @override
+  String hospital_distanceMeters(String value) {
+    return '${value}m';
+  }
+
+  @override
+  String hospital_distanceKm(String value) {
+    return '${value}km';
+  }
+
+  @override
+  String hospital_distanceAbout(String distance) {
+    return '약 $distance';
+  }
+
+  @override
+  String get hospital_distanceUnder => '1km 안쪽';
+
+  @override
+  String get hospital_distanceUnknown => '거리 모름';
+
+  @override
+  String get hospital_distanceNote => '거리는 직선거리예요. 실제로 가는 길은 더 멀 수 있어요.';
+
+  @override
+  String get hospital_open => '진료 중';
+
+  @override
+  String get hospital_onBreak => '휴게 시간';
+
+  @override
+  String get hospital_closed => '진료 종료';
+
+  @override
+  String get hospital_closedToday => '오늘 휴진';
+
+  @override
+  String get hospital_hoursUnknown => '시간 확인 필요';
+
+  @override
+  String hospital_opensAt(String time) {
+    return '$time부터';
+  }
+
+  @override
+  String hospital_tomorrowAt(String time) {
+    return '내일 $time';
+  }
+
+  @override
+  String hospital_range(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String hospital_nextDay(String time) {
+    return '다음 날 $time';
+  }
+
+  @override
+  String get hospital_midnight => '자정';
+
+  @override
+  String get hospital_allDay => '24시간';
+
+  @override
+  String hospital_breakRange(String range) {
+    return '휴게 $range';
+  }
+
+  @override
+  String get hospital_holiday => '오늘은 공휴일이에요';
+
+  @override
+  String get hospital_pending => '확인 예정 · 전화 후 방문';
+
+  @override
+  String get hospital_pendingBody =>
+      '공개된 자료를 옮긴 정보라 지금과 다를 수 있어요. 새를 진료하는지 전화로 확인한 뒤 방문해 주세요.';
+
+  @override
+  String hospital_confirmedOn(String date) {
+    return '$date에 병원에 확인했어요';
+  }
+
+  @override
+  String get hospital_nightConfirmed => '야간 조류 진료 확인됨';
+
+  @override
+  String get hospital_nightUnknown => '야간 조류 진료는 확인 안 됨';
+
+  @override
+  String get hospital_nightNo => '밤에는 새를 진료하지 않아요';
+
+  @override
+  String get hospital_noPhone => '전화번호 모름';
+
+  @override
+  String get hospital_noPhoneBody =>
+      '아직 전화번호를 몰라요. 지도에서 병원을 찾아 전화해 본 뒤 방문해 주세요.';
+
+  @override
+  String get hospital_phoneUnconfirmed => '전화번호 확인 안 됨';
+
+  @override
+  String get hospital_phoneUnconfirmedBody => '공공 자료의 번호라 다를 수 있어요';
+
+  @override
+  String get hospital_call => '전화';
+
+  @override
+  String get hospital_callAction => '전화하기';
+
+  @override
+  String get hospital_directions => '길찾기';
+
+  @override
+  String hospital_callFailed(String phone) {
+    return '전화 앱을 열 수 없어요. 번호는 $phone이에요';
+  }
+
+  @override
+  String get hospital_detailTitle => '병원 정보';
+
+  @override
+  String get hospital_detailMissing => '지금은 볼 수 없는 병원이에요';
+
+  @override
+  String get hospital_todayHours => '오늘 진료 시간';
+
+  @override
+  String get hospital_hoursUnknownBody => '진료 시간을 아직 몰라요. 가기 전에 전화로 물어봐 주세요.';
+
+  @override
+  String get hospital_hoursHospitalOnly => '병원 전체 시간이에요. 새를 보는 시간은 다를 수 있어요.';
+
+  @override
+  String get hospital_hoursBird => '새를 진료하는 시간이에요';
+
+  @override
+  String get hospital_address => '주소';
+
+  @override
+  String get hospital_addressUnknown => '주소를 아직 몰라요';
+
+  @override
+  String get hospital_addressPartial => '자세한 주소는 아직 몰라요';
+
+  @override
+  String get hospital_copy => '복사';
+
+  @override
+  String get hospital_copied => '한국어 이름과 주소를 복사했어요';
+
+  @override
+  String get hospital_phone => '전화번호';
+
+  @override
+  String get hospital_showDriver => '기사님께 보여 주기';
+
+  @override
+  String get hospital_showDriverBody => '한국어 이름과 주소예요. 택시 기사에게 이 화면을 보여 주세요.';
+
+  @override
+  String get hospital_visitSummary => '병원 방문 요약 보여 주기';
+
+  @override
+  String get hospital_mapTitle => '어떤 지도로 길찾기를 열까요?';
+
+  @override
+  String get hospital_mapKakao => '카카오맵으로 열기';
+
+  @override
+  String get hospital_mapNaver => '네이버지도로 열기';
+
+  @override
+  String get hospital_mapKakaoWeb => '카카오맵 웹으로 열기';
+
+  @override
+  String get hospital_mapNaverWeb => '네이버지도 웹으로 열기';
+
+  @override
+  String get hospital_mapSearchNote =>
+      '정확한 위치를 몰라 이름과 주소로 검색해요. 찾은 곳이 맞는지 확인해 주세요.';
+
+  @override
+  String get hospital_mapFailed => '지도를 열지 못했어요';
+
+  @override
+  String get hospital_linkFailed => '링크를 열지 못했어요';
+
+  @override
+  String get hospital_report => '틀린 정보 알리기';
+
+  @override
+  String get hospital_reportTitle => '무엇이 다른가요?';
+
+  @override
+  String get hospital_reportPhone => '전화번호';
+
+  @override
+  String get hospital_reportHours => '진료 시간';
+
+  @override
+  String get hospital_reportAddress => '주소';
+
+  @override
+  String get hospital_reportNoBirds => '새를 진료하지 않아요';
+
+  @override
+  String get hospital_reportClosed => '문을 닫았거나 옮겼어요';
+
+  @override
+  String get hospital_reportOther => '기타';
+
+  @override
+  String get hospital_reportDetail => '아는 내용을 적어 주세요 (선택)';
+
+  @override
+  String get hospital_reportDetailRequired => '무엇이 다른지 적어 주세요';
+
+  @override
+  String get hospital_reportNote =>
+      '보낸 내용은 운영자가 병원에 확인한 뒤 고쳐요. 이름이나 연락처 같은 개인정보는 적지 말아 주세요.';
+
+  @override
+  String get hospital_reportSend => '보내기';
+
+  @override
+  String get hospital_reportSent => '알려 주셔서 고마워요. 확인한 뒤 고칠게요';
+
+  @override
+  String get hospital_reportLimit => '오늘은 더 보낼 수 없어요. 내일 다시 알려 주세요';
+
+  @override
+  String get hospital_reportFailed => '보내지 못했어요. 잠시 뒤 다시 시도해 주세요';
+
+  @override
+  String get hospital_sources => '병원 정보 출처';
+
+  @override
+  String get hospital_sourceList => '병원 목록';
+
+  @override
+  String get hospital_sourceCoordinates => '위치';
+
+  @override
+  String get hospital_sourcePhone => '전화번호';
+
+  @override
+  String get hospital_sourceModified => '내용을 수정해 사용함';
 
   @override
   String get friend_section => '친구';

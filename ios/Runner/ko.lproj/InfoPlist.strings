@@ -1,0 +1,1 @@
+NSLocationWhenInUseUsageDescription = "가까운 조류 진료 병원까지의 거리를 계산할 때만 사용해요. 위치는 저장하거나 서버로 보내지 않아요.";

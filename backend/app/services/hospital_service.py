@@ -2,17 +2,19 @@
 import csv
 import json
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from uuid import UUID
 
 from fastapi import HTTPException, status
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.hospital import HolidayOverride, Hospital, HospitalChange
+from app.models.hospital import HolidayOverride, Hospital, HospitalChange, HospitalReport
 from app.schemas.hospital import (
     AdminHospitalResponse,
+    AdminReportResponse,
     HolidayResponse,
     HospitalCreate,
     HospitalListResponse,
@@ -21,6 +23,7 @@ from app.schemas.hospital import (
     ImportResult,
     Region,
     RegionCount,
+    ReportCreate,
     WeekHours,
 )
 from app.services.opening_hours import KST, HolidayCalendar, open_status
@@ -56,6 +59,9 @@ LOCATION = {"address", "latitude", "longitude", "coordinate_source"}
 PHONE = {"phone", "phone_source", "phone_as_of"}
 # 병원 공식 채널에서 옮겼거나 운영자가 확인한 번호. 나머지(공공 자료)는 '확인 안 됨'이다.
 CONFIRMED_PHONE_SOURCES = {"official_channel", "operator"}
+
+
+REPORTS_PER_DAY = 10  # 한 사람이 24시간 동안 보낼 수 있는 틀린 정보 신고
 
 
 def now() -> datetime:
@@ -343,6 +349,52 @@ async def get_hospital(db: AsyncSession, hospital_id: UUID) -> HospitalResponse:
     if hospital is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Hospital not found")
     return HospitalResponse(**_response_fields(hospital, await _calendar(db), now()))
+
+
+# ── 틀린 정보 신고 ──────────────────────────────────────────────────────
+
+async def report(db: AsyncSession, hospital_id: UUID, user_id: UUID, data: ReportCreate) -> None:
+    if not await db.scalar(select(Hospital.id).where(Hospital.id == hospital_id, Hospital.is_active)):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Hospital not found")
+    at = now()
+    values = dict(detail=data.detail, reported_at=at)
+    if await db.scalar(
+        select(HospitalReport).where(
+            HospitalReport.user_id == user_id, HospitalReport.hospital_id == hospital_id,
+            HospitalReport.kind == data.kind, HospitalReport.resolved_at.is_(None),
+        )
+    ) is None:
+        recent = await db.scalar(select(func.count()).select_from(HospitalReport).where(
+            HospitalReport.user_id == user_id, HospitalReport.reported_at > at - timedelta(days=1)
+        ))
+        if recent >= REPORTS_PER_DAY:
+            raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many reports today")
+    await db.execute(
+        insert(HospitalReport)
+        .values(hospital_id=hospital_id, user_id=user_id, kind=data.kind, **values)
+        .on_conflict_do_update(
+            index_elements=["user_id", "hospital_id", "kind"], index_where=HospitalReport.resolved_at.is_(None), set_=values
+        )
+    )
+
+
+async def list_reports(db: AsyncSession) -> list[AdminReportResponse]:
+    rows = await db.execute(
+        select(HospitalReport, Hospital.name).join(Hospital, Hospital.id == HospitalReport.hospital_id)
+        .where(HospitalReport.resolved_at.is_(None)).order_by(HospitalReport.reported_at)
+    )
+    return [
+        AdminReportResponse(id=r.id, hospital_id=r.hospital_id, hospital_name=name, kind=r.kind,
+                            detail=r.detail, reported_at=r.reported_at)
+        for r, name in rows
+    ]
+
+
+async def resolve_report(db: AsyncSession, report_id: UUID) -> None:
+    report = await db.get(HospitalReport, report_id)
+    if report is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found")
+    report.resolved_at = report.resolved_at or now()
 
 
 # ── 공휴일 ────────────────────────────────────────────────────────────

@@ -3199,7 +3199,7 @@ abstract class AppLocalizations {
   /// No description provided for @faq_a1.
   ///
   /// In ko, this message translates to:
-  /// **'네, Perch Care는 무료로 이용할 수 있어요. AI 백과사전(월 30회)과 AI 비전 건강체크(월 10회) 등 AI 기능도 무료로 제공되며, 이용 한도는 매월 초기화됩니다.'**
+  /// **'네, Perch Care는 무료로 이용할 수 있어요. 앵박사 질문과 사진 확인도 무료이고, 매달 쓸 수 있는 횟수는 매월 1일에 다시 채워져요. 이번 달 남은 질문 수는 앵박사 탭에서 볼 수 있어요.'**
   String get faq_a1;
 
   /// No description provided for @faq_q2.
@@ -5254,6 +5254,234 @@ abstract class AppLocalizations {
   /// **'체형 보기'**
   String get a11y_openBodyShape;
 
+  /// No description provided for @angbaksa_pastChats.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난 대화'**
+  String get angbaksa_pastChats;
+
+  /// No description provided for @angbaksa_photo.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진으로 확인하기'**
+  String get angbaksa_photo;
+
+  /// No description provided for @angbaksa_photoWhich.
+  ///
+  /// In ko, this message translates to:
+  /// **'어느 새의 사진인가요?'**
+  String get angbaksa_photoWhich;
+
+  /// No description provided for @angbaksa_twoBirdsMax.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 번에 두 마리까지 물어볼 수 있어요'**
+  String get angbaksa_twoBirdsMax;
+
+  /// No description provided for @angbaksa_notWeighed.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 오늘 체중을 아직 안 쟀어요. 같이 기록해 볼까요?'**
+  String angbaksa_notWeighed(String name);
+
+  /// No description provided for @angbaksa_firstWeight.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 체중 기록이 아직 없어요. 첫 체중을 재볼까요?'**
+  String angbaksa_firstWeight(String name);
+
+  /// No description provided for @angbaksa_lastWeightDiffers.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 최근 체중이 평소와 달라요. 오늘 체중도 재볼까요?'**
+  String angbaksa_lastWeightDiffers(String name);
+
+  /// No description provided for @angbaksa_lastRecordsDiffer.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 최근 기록이 평소와 달라요. 오늘 체중도 재볼까요?'**
+  String angbaksa_lastRecordsDiffer(String name);
+
+  /// No description provided for @angbaksa_noEnergyWeigh.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 최근에 기운이 없다고 기록했어요. 오늘 체중도 재볼까요?'**
+  String angbaksa_noEnergyWeigh(String name);
+
+  /// No description provided for @angbaksa_noEnergyAsk.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 최근에 기운이 없다고 기록했어요. 같이 살펴볼까요?'**
+  String angbaksa_noEnergyAsk(String name);
+
+  /// No description provided for @angbaksa_reweigh.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 오늘 체중 {weight}g이 평소와 달라요. 한 번 더 재볼까요?'**
+  String angbaksa_reweigh(String name, String weight);
+
+  /// No description provided for @angbaksa_weightLess.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 체중이 평소와 달라요. {days}일 동안 {grams}g 줄었어요. 같이 살펴볼까요?'**
+  String angbaksa_weightLess(String name, int days, String grams);
+
+  /// No description provided for @angbaksa_weightMore.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 체중이 평소와 달라요. {days}일 동안 {grams}g 늘었어요. 같이 살펴볼까요?'**
+  String angbaksa_weightMore(String name, int days, String grams);
+
+  /// No description provided for @angbaksa_weightDiffers.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 체중이 평소와 달라요. 같이 살펴볼까요?'**
+  String angbaksa_weightDiffers(String name);
+
+  /// No description provided for @angbaksa_recordsDiffer.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 최근 기록이 평소와 달라요. 같이 살펴볼까요?'**
+  String angbaksa_recordsDiffer(String name);
+
+  /// No description provided for @angbaksa_weighedToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 오늘 체중은 {weight}g이에요.'**
+  String angbaksa_weighedToday(String name, String weight);
+
+  /// No description provided for @angbaksa_bothWeighed.
+  ///
+  /// In ko, this message translates to:
+  /// **'{names} 오늘 체중을 모두 쟀어요.'**
+  String angbaksa_bothWeighed(String names);
+
+  /// No description provided for @angbaksa_goRecord.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록하러 가기'**
+  String get angbaksa_goRecord;
+
+  /// No description provided for @angbaksa_weighAgain.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 재기'**
+  String get angbaksa_weighAgain;
+
+  /// No description provided for @angbaksa_viewRecords.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 보기'**
+  String get angbaksa_viewRecords;
+
+  /// No description provided for @angbaksa_lookTogether.
+  ///
+  /// In ko, this message translates to:
+  /// **'같이 보기'**
+  String get angbaksa_lookTogether;
+
+  /// No description provided for @angbaksa_lookQuestion.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 기록이 평소와 어떻게 다른지 같이 봐 주세요'**
+  String get angbaksa_lookQuestion;
+
+  /// No description provided for @angbaksa_quickTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'자주 묻는 질문'**
+  String get angbaksa_quickTitle;
+
+  /// No description provided for @angbaksa_quickPlucking.
+  ///
+  /// In ko, this message translates to:
+  /// **'깃털을 뽑아요'**
+  String get angbaksa_quickPlucking;
+
+  /// No description provided for @angbaksa_quickDroppings.
+  ///
+  /// In ko, this message translates to:
+  /// **'변 색이 이상해요'**
+  String get angbaksa_quickDroppings;
+
+  /// No description provided for @angbaksa_quickNoEnergy.
+  ///
+  /// In ko, this message translates to:
+  /// **'기운이 없어요'**
+  String get angbaksa_quickNoEnergy;
+
+  /// No description provided for @angbaksa_quickWeightNormal.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 체중 정상이에요?'**
+  String get angbaksa_quickWeightNormal;
+
+  /// No description provided for @angbaksa_quickWeightLess.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중이 줄었어요'**
+  String get angbaksa_quickWeightLess;
+
+  /// No description provided for @angbaksa_quickWeightMore.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중이 늘었어요'**
+  String get angbaksa_quickWeightMore;
+
+  /// No description provided for @angbaksa_quickRecordsDiffer.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 기록이 평소와 달라요'**
+  String get angbaksa_quickRecordsDiffer;
+
+  /// No description provided for @angbaksa_quickGrowing.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 시기에는 체중이 어떻게 변해요?'**
+  String get angbaksa_quickGrowing;
+
+  /// No description provided for @angbaksa_quickHowToWeigh.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중은 언제, 어떻게 재요?'**
+  String get angbaksa_quickHowToWeigh;
+
+  /// No description provided for @angbaksa_remaining.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 달 남은 질문 {count}번'**
+  String angbaksa_remaining(int count);
+
+  /// No description provided for @angbaksa_limitTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 달 질문 {count}번을 다 썼어요'**
+  String angbaksa_limitTitle(int count);
+
+  /// No description provided for @angbaksa_findHospital.
+  ///
+  /// In ko, this message translates to:
+  /// **'가까운 조류 병원 찾기'**
+  String get angbaksa_findHospital;
+
+  /// No description provided for @angbaksa_inputHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}에 대해 무엇이든 물어보세요'**
+  String angbaksa_inputHint(String name);
+
+  /// No description provided for @angbaksa_inputHintNoBird.
+  ///
+  /// In ko, this message translates to:
+  /// **'무엇이든 물어보세요'**
+  String get angbaksa_inputHintNoBird;
+
+  /// No description provided for @angbaksa_switchFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'새를 바꾸지 못했어요. 다시 시도해 주세요'**
+  String get angbaksa_switchFailed;
+
   /// No description provided for @weightSheet_title.
   ///
   /// In ko, this message translates to:
@@ -5595,6 +5823,174 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'사료를 등록하지 못했어요. 다시 시도해 주세요'**
   String get foodForm_saveFailed;
+
+  /// No description provided for @foodForm_boundMin.
+  ///
+  /// In ko, this message translates to:
+  /// **'이상'**
+  String get foodForm_boundMin;
+
+  /// No description provided for @foodForm_boundMax.
+  ///
+  /// In ko, this message translates to:
+  /// **'이하'**
+  String get foodForm_boundMax;
+
+  /// No description provided for @foodForm_boundNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'없음'**
+  String get foodForm_boundNone;
+
+  /// No description provided for @foodForm_changeBound.
+  ///
+  /// In ko, this message translates to:
+  /// **'이상·이하 바꾸기'**
+  String get foodForm_changeBound;
+
+  /// No description provided for @foodLabel_heading.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료 봉지 뒷면의\n성분표를 찍어 주세요'**
+  String get foodLabel_heading;
+
+  /// No description provided for @foodLabel_exampleTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'등록성분량 · Guaranteed Analysis'**
+  String get foodLabel_exampleTitle;
+
+  /// No description provided for @foodLabel_exampleNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'\'등록성분량\' 또는 \'Guaranteed Analysis\'라고 적힌 표'**
+  String get foodLabel_exampleNote;
+
+  /// No description provided for @foodLabel_aiNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI가 읽어서 1g당 영양으로 저장해요'**
+  String get foodLabel_aiNote;
+
+  /// No description provided for @foodLabel_remaining.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 {limit}번 중 {count}번 남았어요'**
+  String foodLabel_remaining(int limit, int count);
+
+  /// No description provided for @foodLabel_take.
+  ///
+  /// In ko, this message translates to:
+  /// **'성분표 찍기'**
+  String get foodLabel_take;
+
+  /// No description provided for @foodLabel_frameGuide.
+  ///
+  /// In ko, this message translates to:
+  /// **'글자가 화면을 가득 채우게 담아 주세요'**
+  String get foodLabel_frameGuide;
+
+  /// No description provided for @foodLabel_badge.
+  ///
+  /// In ko, this message translates to:
+  /// **'성분표가 네모 안에 들어오게 찍어 주세요'**
+  String get foodLabel_badge;
+
+  /// No description provided for @foodLabel_runningTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'성분표 읽는 중'**
+  String get foodLabel_runningTitle;
+
+  /// No description provided for @foodLabel_runningHeading.
+  ///
+  /// In ko, this message translates to:
+  /// **'성분표를 읽고 있어요'**
+  String get foodLabel_runningHeading;
+
+  /// No description provided for @foodLabel_runningBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'영양 성분을 정리하고 있어요'**
+  String get foodLabel_runningBody;
+
+  /// No description provided for @foodLabel_confirmTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'성분표 확인'**
+  String get foodLabel_confirmTitle;
+
+  /// No description provided for @foodLabel_readValues.
+  ///
+  /// In ko, this message translates to:
+  /// **'성분표에서 읽은 값'**
+  String get foodLabel_readValues;
+
+  /// No description provided for @foodLabel_someMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'읽지 못했거나 적혀 있지 않은 성분은 비워 두었어요'**
+  String get foodLabel_someMissing;
+
+  /// No description provided for @foodLabel_notRead.
+  ///
+  /// In ko, this message translates to:
+  /// **'못 읽었어요'**
+  String get foodLabel_notRead;
+
+  /// No description provided for @foodLabel_canEdit.
+  ///
+  /// In ko, this message translates to:
+  /// **'잘못 읽은 값은 눌러서 고칠 수 있어요'**
+  String get foodLabel_canEdit;
+
+  /// No description provided for @foodLabel_compare.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI가 읽은 값이에요. 봉지 표기와 한 번 비교해 주세요'**
+  String get foodLabel_compare;
+
+  /// No description provided for @foodLabel_unreadableTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'성분표 글자가 잘 안 보여요'**
+  String get foodLabel_unreadableTitle;
+
+  /// No description provided for @foodLabel_unreadableBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'밝은 곳에서 글자가 화면을 가득 채우게 찍어 주세요'**
+  String get foodLabel_unreadableBody;
+
+  /// No description provided for @foodLabel_limitTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 성분표 읽기 {count}번을\n다 썼어요'**
+  String foodLabel_limitTitle(int count);
+
+  /// No description provided for @foodLabel_failuresTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘은 성분표를\n더 읽을 수 없어요'**
+  String get foodLabel_failuresTitle;
+
+  /// No description provided for @foodLabel_failuresBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'읽지 못한 사진이 많았어요. 내일 다시 찍을 수 있어요.\n그동안은 직접 입력할 수 있어요'**
+  String get foodLabel_failuresBody;
+
+  /// No description provided for @foodLabel_limitBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'내일 다시 찍을 수 있어요.\n그동안은 직접 입력할 수 있어요'**
+  String get foodLabel_limitBody;
+
+  /// No description provided for @foodLabel_errorTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'성분표를 읽지 못했어요'**
+  String get foodLabel_errorTitle;
 
   /// No description provided for @error_saveFoodFailed.
   ///
@@ -7101,6 +7497,618 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{name} 병원 방문 요약 · 7일 동안 열려요'**
   String visitSummary_shareText(String name);
+
+  /// No description provided for @hospital_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'조류 진료 병원'**
+  String get hospital_title;
+
+  /// No description provided for @hospital_nearMe.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 주변'**
+  String get hospital_nearMe;
+
+  /// No description provided for @hospital_regionAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'전국'**
+  String get hospital_regionAll;
+
+  /// No description provided for @hospital_region.
+  ///
+  /// In ko, this message translates to:
+  /// **'{region, select, seoul{서울} gyeonggi{경기} incheon{인천} gangwon{강원} chungbuk{충북} chungnam{충남} daejeon{대전} sejong{세종} jeonbuk{전북} jeonnam{전남} gwangju{광주} gyeongbuk{경북} gyeongnam{경남} daegu{대구} ulsan{울산} busan{부산} jeju{제주} other{}}'**
+  String hospital_region(String region);
+
+  /// No description provided for @hospital_regionChip.
+  ///
+  /// In ko, this message translates to:
+  /// **'지역: {region}'**
+  String hospital_regionChip(String region);
+
+  /// No description provided for @hospital_regionTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'어느 지역에서 찾을까요?'**
+  String get hospital_regionTitle;
+
+  /// No description provided for @hospital_regionCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'{region} {count}'**
+  String hospital_regionCount(String region, String count);
+
+  /// No description provided for @hospital_sortDistance.
+  ///
+  /// In ko, this message translates to:
+  /// **'가까운 순 · {count}곳'**
+  String hospital_sortDistance(int count);
+
+  /// No description provided for @hospital_sortName.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름순 · {count}곳'**
+  String hospital_sortName(int count);
+
+  /// No description provided for @hospital_locationTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'가까운 병원부터 볼까요?'**
+  String get hospital_locationTitle;
+
+  /// No description provided for @hospital_locationReason.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 위치에서 병원까지의 거리를 계산할 때만 써요. 위치는 저장하거나 서버로 보내지 않아요.'**
+  String get hospital_locationReason;
+
+  /// No description provided for @hospital_locationUse.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 위치로 찾기'**
+  String get hospital_locationUse;
+
+  /// No description provided for @hospital_locating.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 위치를 찾고 있어요…'**
+  String get hospital_locating;
+
+  /// No description provided for @hospital_locationDenied.
+  ///
+  /// In ko, this message translates to:
+  /// **'위치 없이도 지역을 고르면 찾을 수 있어요'**
+  String get hospital_locationDenied;
+
+  /// No description provided for @hospital_locationBlocked.
+  ///
+  /// In ko, this message translates to:
+  /// **'위치 권한이 꺼져 있어요. 지역을 골라 찾거나 휴대폰 설정에서 켜 주세요'**
+  String get hospital_locationBlocked;
+
+  /// No description provided for @hospital_locationOff.
+  ///
+  /// In ko, this message translates to:
+  /// **'휴대폰의 위치 기능이 꺼져 있어요. 지역을 골라 찾거나 위치를 켜 주세요'**
+  String get hospital_locationOff;
+
+  /// No description provided for @hospital_locationNotFound.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 위치를 찾지 못했어요. 지역을 골라 찾아 주세요'**
+  String get hospital_locationNotFound;
+
+  /// No description provided for @hospital_openSettings.
+  ///
+  /// In ko, this message translates to:
+  /// **'설정 열기'**
+  String get hospital_openSettings;
+
+  /// No description provided for @hospital_nearbyEmptyTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'50km 안에서 찾은 병원이 없어요'**
+  String get hospital_nearbyEmptyTitle;
+
+  /// No description provided for @hospital_nearbyEmptyBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'위치가 확인된 병원 가운데 가까운 곳이 없어요.'**
+  String get hospital_nearbyEmptyBody;
+
+  /// No description provided for @hospital_nearRegions.
+  ///
+  /// In ko, this message translates to:
+  /// **'가까운 지역이지만 정확한 위치를 몰라요'**
+  String get hospital_nearRegions;
+
+  /// No description provided for @hospital_unlocated.
+  ///
+  /// In ko, this message translates to:
+  /// **'정확한 위치를 모르는 병원이 다른 지역에 {count}곳 더 있어요. 지역을 골라 확인해 보세요.'**
+  String hospital_unlocated(int count);
+
+  /// No description provided for @hospital_regionEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 지역에서 아는 조류 진료 병원이 없어요'**
+  String get hospital_regionEmpty;
+
+  /// No description provided for @hospital_listEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 등록된 병원이 없어요'**
+  String get hospital_listEmpty;
+
+  /// No description provided for @hospital_loadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'병원 목록을 불러오지 못했어요'**
+  String get hospital_loadFailed;
+
+  /// No description provided for @hospital_refreshFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'새로 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요'**
+  String get hospital_refreshFailed;
+
+  /// No description provided for @hospital_distanceMeters.
+  ///
+  /// In ko, this message translates to:
+  /// **'{value}m'**
+  String hospital_distanceMeters(String value);
+
+  /// No description provided for @hospital_distanceKm.
+  ///
+  /// In ko, this message translates to:
+  /// **'{value}km'**
+  String hospital_distanceKm(String value);
+
+  /// No description provided for @hospital_distanceAbout.
+  ///
+  /// In ko, this message translates to:
+  /// **'약 {distance}'**
+  String hospital_distanceAbout(String distance);
+
+  /// No description provided for @hospital_distanceUnder.
+  ///
+  /// In ko, this message translates to:
+  /// **'1km 안쪽'**
+  String get hospital_distanceUnder;
+
+  /// No description provided for @hospital_distanceUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'거리 모름'**
+  String get hospital_distanceUnknown;
+
+  /// No description provided for @hospital_distanceNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'거리는 직선거리예요. 실제로 가는 길은 더 멀 수 있어요.'**
+  String get hospital_distanceNote;
+
+  /// No description provided for @hospital_open.
+  ///
+  /// In ko, this message translates to:
+  /// **'진료 중'**
+  String get hospital_open;
+
+  /// No description provided for @hospital_onBreak.
+  ///
+  /// In ko, this message translates to:
+  /// **'휴게 시간'**
+  String get hospital_onBreak;
+
+  /// No description provided for @hospital_closed.
+  ///
+  /// In ko, this message translates to:
+  /// **'진료 종료'**
+  String get hospital_closed;
+
+  /// No description provided for @hospital_closedToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 휴진'**
+  String get hospital_closedToday;
+
+  /// No description provided for @hospital_hoursUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'시간 확인 필요'**
+  String get hospital_hoursUnknown;
+
+  /// No description provided for @hospital_opensAt.
+  ///
+  /// In ko, this message translates to:
+  /// **'{time}부터'**
+  String hospital_opensAt(String time);
+
+  /// No description provided for @hospital_tomorrowAt.
+  ///
+  /// In ko, this message translates to:
+  /// **'내일 {time}'**
+  String hospital_tomorrowAt(String time);
+
+  /// No description provided for @hospital_range.
+  ///
+  /// In ko, this message translates to:
+  /// **'{start} – {end}'**
+  String hospital_range(String start, String end);
+
+  /// No description provided for @hospital_nextDay.
+  ///
+  /// In ko, this message translates to:
+  /// **'다음 날 {time}'**
+  String hospital_nextDay(String time);
+
+  /// No description provided for @hospital_midnight.
+  ///
+  /// In ko, this message translates to:
+  /// **'자정'**
+  String get hospital_midnight;
+
+  /// No description provided for @hospital_allDay.
+  ///
+  /// In ko, this message translates to:
+  /// **'24시간'**
+  String get hospital_allDay;
+
+  /// No description provided for @hospital_breakRange.
+  ///
+  /// In ko, this message translates to:
+  /// **'휴게 {range}'**
+  String hospital_breakRange(String range);
+
+  /// No description provided for @hospital_holiday.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘은 공휴일이에요'**
+  String get hospital_holiday;
+
+  /// No description provided for @hospital_pending.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인 예정 · 전화 후 방문'**
+  String get hospital_pending;
+
+  /// No description provided for @hospital_pendingBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'공개된 자료를 옮긴 정보라 지금과 다를 수 있어요. 새를 진료하는지 전화로 확인한 뒤 방문해 주세요.'**
+  String get hospital_pendingBody;
+
+  /// No description provided for @hospital_confirmedOn.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date}에 병원에 확인했어요'**
+  String hospital_confirmedOn(String date);
+
+  /// No description provided for @hospital_nightConfirmed.
+  ///
+  /// In ko, this message translates to:
+  /// **'야간 조류 진료 확인됨'**
+  String get hospital_nightConfirmed;
+
+  /// No description provided for @hospital_nightUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'야간 조류 진료는 확인 안 됨'**
+  String get hospital_nightUnknown;
+
+  /// No description provided for @hospital_nightNo.
+  ///
+  /// In ko, this message translates to:
+  /// **'밤에는 새를 진료하지 않아요'**
+  String get hospital_nightNo;
+
+  /// No description provided for @hospital_noPhone.
+  ///
+  /// In ko, this message translates to:
+  /// **'전화번호 모름'**
+  String get hospital_noPhone;
+
+  /// No description provided for @hospital_noPhoneBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 전화번호를 몰라요. 지도에서 병원을 찾아 전화해 본 뒤 방문해 주세요.'**
+  String get hospital_noPhoneBody;
+
+  /// No description provided for @hospital_phoneUnconfirmed.
+  ///
+  /// In ko, this message translates to:
+  /// **'전화번호 확인 안 됨'**
+  String get hospital_phoneUnconfirmed;
+
+  /// No description provided for @hospital_phoneUnconfirmedBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'공공 자료의 번호라 다를 수 있어요'**
+  String get hospital_phoneUnconfirmedBody;
+
+  /// No description provided for @hospital_call.
+  ///
+  /// In ko, this message translates to:
+  /// **'전화'**
+  String get hospital_call;
+
+  /// No description provided for @hospital_callAction.
+  ///
+  /// In ko, this message translates to:
+  /// **'전화하기'**
+  String get hospital_callAction;
+
+  /// No description provided for @hospital_directions.
+  ///
+  /// In ko, this message translates to:
+  /// **'길찾기'**
+  String get hospital_directions;
+
+  /// No description provided for @hospital_callFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'전화 앱을 열 수 없어요. 번호는 {phone}이에요'**
+  String hospital_callFailed(String phone);
+
+  /// No description provided for @hospital_detailTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'병원 정보'**
+  String get hospital_detailTitle;
+
+  /// No description provided for @hospital_detailMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금은 볼 수 없는 병원이에요'**
+  String get hospital_detailMissing;
+
+  /// No description provided for @hospital_todayHours.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 진료 시간'**
+  String get hospital_todayHours;
+
+  /// No description provided for @hospital_hoursUnknownBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'진료 시간을 아직 몰라요. 가기 전에 전화로 물어봐 주세요.'**
+  String get hospital_hoursUnknownBody;
+
+  /// No description provided for @hospital_hoursHospitalOnly.
+  ///
+  /// In ko, this message translates to:
+  /// **'병원 전체 시간이에요. 새를 보는 시간은 다를 수 있어요.'**
+  String get hospital_hoursHospitalOnly;
+
+  /// No description provided for @hospital_hoursBird.
+  ///
+  /// In ko, this message translates to:
+  /// **'새를 진료하는 시간이에요'**
+  String get hospital_hoursBird;
+
+  /// No description provided for @hospital_address.
+  ///
+  /// In ko, this message translates to:
+  /// **'주소'**
+  String get hospital_address;
+
+  /// No description provided for @hospital_addressUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'주소를 아직 몰라요'**
+  String get hospital_addressUnknown;
+
+  /// No description provided for @hospital_addressPartial.
+  ///
+  /// In ko, this message translates to:
+  /// **'자세한 주소는 아직 몰라요'**
+  String get hospital_addressPartial;
+
+  /// No description provided for @hospital_copy.
+  ///
+  /// In ko, this message translates to:
+  /// **'복사'**
+  String get hospital_copy;
+
+  /// No description provided for @hospital_copied.
+  ///
+  /// In ko, this message translates to:
+  /// **'한국어 이름과 주소를 복사했어요'**
+  String get hospital_copied;
+
+  /// No description provided for @hospital_phone.
+  ///
+  /// In ko, this message translates to:
+  /// **'전화번호'**
+  String get hospital_phone;
+
+  /// No description provided for @hospital_showDriver.
+  ///
+  /// In ko, this message translates to:
+  /// **'기사님께 보여 주기'**
+  String get hospital_showDriver;
+
+  /// No description provided for @hospital_showDriverBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'한국어 이름과 주소예요. 택시 기사에게 이 화면을 보여 주세요.'**
+  String get hospital_showDriverBody;
+
+  /// No description provided for @hospital_visitSummary.
+  ///
+  /// In ko, this message translates to:
+  /// **'병원 방문 요약 보여 주기'**
+  String get hospital_visitSummary;
+
+  /// No description provided for @hospital_mapTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'어떤 지도로 길찾기를 열까요?'**
+  String get hospital_mapTitle;
+
+  /// No description provided for @hospital_mapKakao.
+  ///
+  /// In ko, this message translates to:
+  /// **'카카오맵으로 열기'**
+  String get hospital_mapKakao;
+
+  /// No description provided for @hospital_mapNaver.
+  ///
+  /// In ko, this message translates to:
+  /// **'네이버지도로 열기'**
+  String get hospital_mapNaver;
+
+  /// No description provided for @hospital_mapKakaoWeb.
+  ///
+  /// In ko, this message translates to:
+  /// **'카카오맵 웹으로 열기'**
+  String get hospital_mapKakaoWeb;
+
+  /// No description provided for @hospital_mapNaverWeb.
+  ///
+  /// In ko, this message translates to:
+  /// **'네이버지도 웹으로 열기'**
+  String get hospital_mapNaverWeb;
+
+  /// No description provided for @hospital_mapSearchNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'정확한 위치를 몰라 이름과 주소로 검색해요. 찾은 곳이 맞는지 확인해 주세요.'**
+  String get hospital_mapSearchNote;
+
+  /// No description provided for @hospital_mapFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'지도를 열지 못했어요'**
+  String get hospital_mapFailed;
+
+  /// No description provided for @hospital_linkFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'링크를 열지 못했어요'**
+  String get hospital_linkFailed;
+
+  /// No description provided for @hospital_report.
+  ///
+  /// In ko, this message translates to:
+  /// **'틀린 정보 알리기'**
+  String get hospital_report;
+
+  /// No description provided for @hospital_reportTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'무엇이 다른가요?'**
+  String get hospital_reportTitle;
+
+  /// No description provided for @hospital_reportPhone.
+  ///
+  /// In ko, this message translates to:
+  /// **'전화번호'**
+  String get hospital_reportPhone;
+
+  /// No description provided for @hospital_reportHours.
+  ///
+  /// In ko, this message translates to:
+  /// **'진료 시간'**
+  String get hospital_reportHours;
+
+  /// No description provided for @hospital_reportAddress.
+  ///
+  /// In ko, this message translates to:
+  /// **'주소'**
+  String get hospital_reportAddress;
+
+  /// No description provided for @hospital_reportNoBirds.
+  ///
+  /// In ko, this message translates to:
+  /// **'새를 진료하지 않아요'**
+  String get hospital_reportNoBirds;
+
+  /// No description provided for @hospital_reportClosed.
+  ///
+  /// In ko, this message translates to:
+  /// **'문을 닫았거나 옮겼어요'**
+  String get hospital_reportClosed;
+
+  /// No description provided for @hospital_reportOther.
+  ///
+  /// In ko, this message translates to:
+  /// **'기타'**
+  String get hospital_reportOther;
+
+  /// No description provided for @hospital_reportDetail.
+  ///
+  /// In ko, this message translates to:
+  /// **'아는 내용을 적어 주세요 (선택)'**
+  String get hospital_reportDetail;
+
+  /// No description provided for @hospital_reportDetailRequired.
+  ///
+  /// In ko, this message translates to:
+  /// **'무엇이 다른지 적어 주세요'**
+  String get hospital_reportDetailRequired;
+
+  /// No description provided for @hospital_reportNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'보낸 내용은 운영자가 병원에 확인한 뒤 고쳐요. 이름이나 연락처 같은 개인정보는 적지 말아 주세요.'**
+  String get hospital_reportNote;
+
+  /// No description provided for @hospital_reportSend.
+  ///
+  /// In ko, this message translates to:
+  /// **'보내기'**
+  String get hospital_reportSend;
+
+  /// No description provided for @hospital_reportSent.
+  ///
+  /// In ko, this message translates to:
+  /// **'알려 주셔서 고마워요. 확인한 뒤 고칠게요'**
+  String get hospital_reportSent;
+
+  /// No description provided for @hospital_reportLimit.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘은 더 보낼 수 없어요. 내일 다시 알려 주세요'**
+  String get hospital_reportLimit;
+
+  /// No description provided for @hospital_reportFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'보내지 못했어요. 잠시 뒤 다시 시도해 주세요'**
+  String get hospital_reportFailed;
+
+  /// No description provided for @hospital_sources.
+  ///
+  /// In ko, this message translates to:
+  /// **'병원 정보 출처'**
+  String get hospital_sources;
+
+  /// No description provided for @hospital_sourceList.
+  ///
+  /// In ko, this message translates to:
+  /// **'병원 목록'**
+  String get hospital_sourceList;
+
+  /// No description provided for @hospital_sourceCoordinates.
+  ///
+  /// In ko, this message translates to:
+  /// **'위치'**
+  String get hospital_sourceCoordinates;
+
+  /// No description provided for @hospital_sourcePhone.
+  ///
+  /// In ko, this message translates to:
+  /// **'전화번호'**
+  String get hospital_sourcePhone;
+
+  /// No description provided for @hospital_sourceModified.
+  ///
+  /// In ko, this message translates to:
+  /// **'내용을 수정해 사용함'**
+  String get hospital_sourceModified;
 
   /// No description provided for @friend_section.
   ///

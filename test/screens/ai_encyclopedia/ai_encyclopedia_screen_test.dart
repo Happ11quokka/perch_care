@@ -1,22 +1,23 @@
-// F04(AI) 회귀 테스트 — 유지되는 탭인 AI 백과사전 화면은 활성 펫이 바뀌면 새 펫의
-// 대화를 다시 로드하고, 이전 펫으로 시작한 비동기 결과는 버려야 한다.
+// 앵박사 대화는 받은 새의 대화를 열고, 첫 화면에서 넘긴 질문을 한 번 보낸다.
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:perch_care/l10n/app_localizations.dart';
+import 'package:perch_care/src/models/ai_quota.dart';
 import 'package:perch_care/src/models/chat_message.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/providers/service_providers.dart';
+import 'package:perch_care/src/repositories/ai_quota_repository.dart';
 import 'package:perch_care/src/repositories/chat_repository.dart';
 import 'package:perch_care/src/screens/ai_encyclopedia/ai_encyclopedia_screen.dart';
+import 'package:perch_care/src/services/api/api_client.dart';
 import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
-import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
+import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _ChatMock extends Mock implements ChatRepository {}
@@ -32,18 +33,21 @@ Pet _pet(String id) => Pet(
       updatedAt: DateTime(2026),
     );
 
-/// 초기값을 동기로 주고, 테스트가 [setPet]으로 활성 펫을 바꿀 수 있는 픽스처.
-class _ActiveFixture extends ActivePetViewModel {
-  _ActiveFixture(this.initial);
-  final Pet? initial;
-
+class _PetsFixture extends PetListViewModel {
   @override
-  Future<Pet?> build() => SynchronousFuture(initial);
-
-  void setPet(Pet? value) => state = AsyncData(value);
+  Future<List<Pet>> build() async => [_pet('a'), _pet('b')];
 }
 
-Pet? _defaultPet() => _pet('a');
+class _QuotaFixture implements AiQuotaRepository {
+  int remaining = 27;
+
+  @override
+  Future<AiQuota> fetch() async => AiQuota(
+        questions: MonthlyLimit(limit: 30, remaining: remaining),
+        photos: const MonthlyLimit(limit: 10, remaining: 10),
+        resetsAt: DateTime(2027),
+      );
+}
 
 ChatMessage _userMessage(String text) => ChatMessage(
       role: MessageRole.user,
@@ -52,7 +56,7 @@ ChatMessage _userMessage(String text) => ChatMessage(
     );
 
 class _Harness {
-  _Harness({Pet? Function() initialPet = _defaultPet}) {
+  _Harness() {
     when(
       () => images.getImage(
         ownerType: any(named: 'ownerType'),
@@ -62,13 +66,19 @@ class _Harness {
     when(() => chat.loadConversation(any()))
         .thenAnswer((_) async => const ConversationLoad(messages: []));
     when(() => chat.saveLocal(any(), any())).thenAnswer((_) async {});
+    when(
+      () => chat.createSession(
+        petId: any(named: 'petId'),
+        firstMessage: any(named: 'firstMessage'),
+      ),
+    ).thenAnswer((_) async => null);
+    answerWith(() => Stream.fromIterable(['답이에요']));
     container = ProviderContainer(
       overrides: [
         chatRepositoryProvider.overrideWithValue(chat),
         localImageStorageServiceProvider.overrideWithValue(images),
-        activePetViewModelProvider.overrideWith(
-          () => _ActiveFixture(initialPet()),
-        ),
+        aiQuotaRepositoryProvider.overrideWithValue(quota),
+        petListViewModelProvider.overrideWith(_PetsFixture.new),
       ],
     );
   }
@@ -77,10 +87,28 @@ class _Harness {
   final images = _ImageMock();
   late final ProviderContainer container;
 
-  _ActiveFixture get active =>
-      container.read(activePetViewModelProvider.notifier) as _ActiveFixture;
+  final quota = _QuotaFixture();
 
-  Widget get app => UncontrolledProviderScope(
+  void answerWith(Stream<String> Function() stream) => when(
+        () => chat.streamAnswer(
+          query: any(named: 'query'),
+          history: any(named: 'history'),
+          petId: any(named: 'petId'),
+          petProfileContext: any(named: 'petProfileContext'),
+        ),
+      ).thenAnswer((_) => stream());
+
+  /// 보낸 질문들의 (질문, 새, 새 정보).
+  List<Object?> sent() => verify(
+        () => chat.streamAnswer(
+          query: captureAny(named: 'query'),
+          history: any(named: 'history'),
+          petId: captureAny(named: 'petId'),
+          petProfileContext: captureAny(named: 'petProfileContext'),
+        ),
+      ).captured;
+
+  Widget app(List<String> birdIds, {String? question}) => UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
           locale: const Locale('ko'),
@@ -91,7 +119,7 @@ class _Harness {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          home: const AIEncyclopediaScreen(),
+          home: AIEncyclopediaScreen(birdIds: birdIds, question: question),
         ),
       );
 
@@ -117,77 +145,71 @@ void main() {
     SharedPreferences.setMockInitialValues({'coach_mark_seen_chatbot': true});
   });
 
-  testWidgets('reloads the conversation when the active pet changes', (
-    tester,
-  ) async {
+  testWidgets('한 마리의 대화를 이어서 열고 받은 질문을 한 번 보낸다', (tester) async {
     final h = _Harness();
-    await tester.pumpWidget(h.app);
-    await _settle(tester);
-    verify(() => h.chat.loadConversation('a')).called(1);
-
-    h.active.setPet(_pet('b'));
-    await _settle(tester);
-
-    verify(() => h.chat.loadConversation('b')).called(1);
-    verifyNever(() => h.chat.loadConversation('a'));
-    await h.dispose(tester);
-  });
-
-  testWidgets('does not reload when the same pet is re-emitted', (
-    tester,
-  ) async {
-    final h = _Harness();
-    await tester.pumpWidget(h.app);
-    await _settle(tester);
-    verify(() => h.chat.loadConversation('a')).called(1);
-
-    h.active.setPet(_pet('a'));
-    await _settle(tester);
-
-    verifyNever(() => h.chat.loadConversation(any()));
-    await h.dispose(tester);
-  });
-
-  testWidgets('loads the pet conversation once initial provider loading finishes', (
-    tester,
-  ) async {
-    final h = _Harness(initialPet: () => null);
-    await tester.pumpWidget(h.app);
-    await _settle(tester);
-    verify(() => h.chat.loadConversation(null)).called(1);
-
-    h.active.setPet(_pet('a'));
-    await _settle(tester);
-
-    verify(() => h.chat.loadConversation('a')).called(1);
-    await h.dispose(tester);
-  });
-
-  testWidgets('discards an in-flight load for the previous pet', (
-    tester,
-  ) async {
-    final h = _Harness();
-    final pendingA = Completer<ConversationLoad>();
-    when(() => h.chat.loadConversation('a')).thenAnswer((_) => pendingA.future);
-    when(() => h.chat.loadConversation('b')).thenAnswer(
-      (_) async => ConversationLoad(messages: [_userMessage('hello from b')]),
+    when(() => h.chat.loadConversation('a')).thenAnswer(
+      (_) async => ConversationLoad(messages: [_userMessage('지난 질문')]),
     );
-
-    await tester.pumpWidget(h.app);
+    await tester.pumpWidget(h.app(['a'], question: '기운이 없어요'));
     await _settle(tester);
 
-    h.active.setPet(_pet('b'));
-    await _settle(tester);
-    expect(find.text('hello from b'), findsOneWidget);
+    expect(find.text('지난 질문'), findsOneWidget);
+    expect(find.text('기운이 없어요'), findsOneWidget);
+    final [query, petId, profile as String] = h.sent();
+    expect((query, petId), ('기운이 없어요', 'a'));
+    expect(profile, contains('Bird a'));
+    expect(profile, isNot(contains('Bird b')));
 
-    // 이전 펫의 늦은 응답은 화면에 반영되면 안 된다.
-    pendingA.complete(
-      ConversationLoad(messages: [_userMessage('stale from a')]),
-    );
-    await _settle(tester);
-
-    expect(find.text('stale from a'), findsNothing);
-    expect(find.text('hello from b'), findsOneWidget);
     await h.dispose(tester);
+  });
+
+  testWidgets('두 마리면 한 마리의 기록으로 답하지 않게 새를 하나로 보내지 않는다', (
+    tester,
+  ) async {
+    final h = _Harness();
+    await tester.pumpWidget(h.app(['b', 'a'], question: '둘 다 재채기를 해요'));
+    await _settle(tester);
+
+    verify(() => h.chat.loadConversation('a+b')).called(1);
+    final [_, petId, profile as String] = h.sent();
+    expect(petId, isNull);
+    expect(profile, allOf(contains('Bird a'), contains('Bird b')));
+    verifyNever(
+      () => h.chat.createSession(
+        petId: any(named: 'petId'),
+        firstMessage: any(named: 'firstMessage'),
+      ),
+    );
+    await h.dispose(tester);
+  });
+
+  testWidgets('한도에 도달하면 다시 쓸 수 있는 날을 알린다', (tester) async {
+    final h = _Harness()..quota.remaining = 0;
+    h.answerWith(
+      () => Stream.error(ApiException(statusCode: 429, message: '')),
+    );
+    await tester.pumpWidget(h.app(['a'], question: '질문'));
+    await _settle(tester);
+
+    expect(find.textContaining('30번', findRichText: true), findsOneWidget);
+    expect(find.textContaining('1월 1일', findRichText: true), findsOneWidget);
+    await h.dispose(tester);
+  });
+
+  testWidgets('답을 받는 중에 나가면 거기까지 저장한다', (tester) async {
+    final h = _Harness();
+    final answer = StreamController<String>();
+    addTearDown(answer.close);
+    h.answerWith(() => answer.stream);
+    await tester.pumpWidget(h.app(['a'], question: '질문'));
+    await _settle(tester);
+    answer.add('여기까지');
+    await _settle(tester);
+    await h.dispose(tester);
+
+    final saved = verify(() => h.chat.saveLocal('a', captureAny()))
+        .captured
+        .last as List<ChatMessage>;
+    expect([for (final m in saved) m.text], ['질문', '여기까지']);
   });
 }

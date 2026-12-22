@@ -30,6 +30,7 @@ import 'package:perch_care/src/providers/service_providers.dart';
 import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
 import 'package:perch_care/src/theme/app_theme.dart';
 import 'package:perch_care/src/widgets/coach_mark_overlay.dart';
+import 'package:perch_care/src/models/account.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/models/bhi_result.dart';
 import 'package:perch_care/src/models/ai_health_check.dart';
@@ -154,10 +155,10 @@ class Fixtures {
         ownerId: any(named: 'ownerId'),
       ),
     ).thenAnswer((_) async => null);
-    when(
-      () => auth.getProfile(),
-    ).thenAnswer((_) async => {'nickname': 'Audit user'});
-    when(() => auth.getSocialAccounts()).thenAnswer((_) async => []);
+    const account =
+        Account(id: 'audit-user', nickname: 'Audit user', hasPassword: true);
+    when(() => auth.fetchAccount()).thenAnswer((_) async => account);
+    when(() => auth.localAccount()).thenAnswer((_) async => account);
     when(() => pets.getActivePetFromLocalCache()).thenAnswer((_) async => null);
     when(() => pets.getLocalPets()).thenAnswer((_) async => []);
     when(
@@ -449,7 +450,8 @@ void main() {
       ).called(1);
     },
   );
-  testWidgets('AI conversation reloads after switching the active pet', (
+  // 대화는 이제 활성 새가 아니라 연 새의 것이다(#22).
+  testWidgets('AI conversation loads the bird it was opened for', (
     tester,
   ) async {
     final f = Fixtures();
@@ -457,14 +459,13 @@ void main() {
     addTearDown(c.dispose);
     final router = GoRouter(
       routes: [
-        GoRoute(path: '/', builder: (_, __) => const AIEncyclopediaScreen()),
+        GoRoute(
+          path: '/',
+          builder: (_, __) => const AIEncyclopediaScreen(birdIds: ['b']),
+        ),
       ],
     );
     await tester.pumpWidget(app(router, f, container: c));
-    await frames(tester);
-    (c.read(activePetViewModelProvider.notifier) as ActiveFixture).setPet(
-      pet('b'),
-    );
     await frames(tester);
     await tester.pumpWidget(const SizedBox.shrink());
     router.dispose();

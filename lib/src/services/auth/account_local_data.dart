@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../bhi/bhi_service.dart';
 import '../coach_mark/coach_mark_service.dart';
+import '../daily_record/day_progress_storage.dart';
 import '../food/meal_service.dart';
 import '../pet/pet_local_cache_service.dart';
 import '../pet/pet_service.dart';
@@ -45,6 +46,7 @@ class AccountLocalData {
       () => SyncService.instance.discardUser(user, petIds: pets),
       () => LocalImageStorageService.instance.deleteForUser(user),
       () => MealService.instance.clearLocal(),
+      () => DayProgressStorage.instance.clear(),
       () => _removeKeys(user, pets),
       ..._clearCaches,
     ]);

@@ -1,4 +1,6 @@
 // 스펙의 "체중 → 사료 → 메모 → 다음 새 → 완료" 흐름 (H1 → S1 → S2a → S3 → H8 → H11).
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:perch_care/src/models/body_shape.dart';
 import 'package:perch_care/src/models/daily_record.dart';
 import 'package:perch_care/src/models/day_progress.dart';
+import 'package:perch_care/src/models/food_label.dart';
 import 'package:perch_care/src/models/health_state.dart';
 import 'package:perch_care/src/models/meal.dart';
 import 'package:perch_care/src/models/pet.dart';
@@ -17,6 +20,7 @@ import 'package:perch_care/src/models/streak.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/repositories/daily_record_repository.dart';
+import 'package:perch_care/src/repositories/food_label_repository.dart';
 import 'package:perch_care/src/repositories/health_state_repository.dart';
 import 'package:perch_care/src/repositories/meal_repository.dart';
 import 'package:perch_care/src/repositories/registered_food_repository.dart';
@@ -130,6 +134,26 @@ class _Foods implements RegisteredFoodRepository {
       foods = [...foods.where((f) => f.id != id)];
 }
 
+/// 성분표에서 단백질과 열량만 읽힌다.
+class _Labels implements FoodLabelRepository {
+  FoodLabelUsage usage = const FoodLabelUsage(
+      dailyLimit: 3, remaining: 0, blocked: FoodLabelBlock.dailyLimit);
+
+  @override
+  Future<FoodLabelUsage> fetchUsage() async => usage;
+
+  @override
+  Future<Uint8List?> pickPhoto({required bool fromCamera}) async =>
+      Uint8List.fromList([1]);
+
+  @override
+  Future<FoodLabelReading> read(Uint8List photo) async =>
+      FoodLabelRead(usage, const {
+        Nutrient.protein: NutrientAmount(18, NutrientBound.min),
+        Nutrient.energy: NutrientAmount(3.5),
+      });
+}
+
 class _PetList extends PetListViewModel {
   _PetList(this.ids);
 
@@ -201,6 +225,7 @@ void main() {
   late _Foods foods;
   late _Notes notes;
   late List<String> birds;
+  late _Labels labels;
 
   setUpAll(() {
     registerFallbackValue(
@@ -226,6 +251,7 @@ void main() {
         .thenAnswer(recordsOf);
     when(() => repo.getRecordsByDateRange(any(), any(), any()))
         .thenAnswer((_) async => []);
+    labels = _Labels();
     when(() => repo.saveRecord(any())).thenAnswer((i) async {
       final record = i.positionalArguments.single as WeightRecord;
       final saved = record.copyWith(
@@ -258,6 +284,7 @@ void main() {
         weightRepositoryProvider.overrideWithValue(repo),
         mealRepositoryProvider.overrideWithValue(meals),
         registeredFoodRepositoryProvider.overrideWithValue(foods),
+        foodLabelRepositoryProvider.overrideWithValue(labels),
         dailyRecordRepositoryProvider.overrideWithValue(notes),
         activePetViewModelProvider.overrideWith(_ActivePet.new),
         petListViewModelProvider.overrideWith(() => _PetList(birds)),
@@ -595,7 +622,14 @@ void main() {
 
       await tester.tap(find.text('사료 등록'));
       await tester.pumpAndSettle();
-      expect(find.text('직접 입력하기'), findsOneWidget);
+      expect(find.text('오늘 3번 중 0번 남았어요'), findsOneWidget);
+
+      // 횟수를 다 써도 직접 입력으로 이어진다.
+      await tester.tap(find.text('성분표 찍기'));
+      await tester.pumpAndSettle();
+      expect(find.text('오늘 성분표 읽기 3번을\n다 썼어요'), findsOneWidget);
+      await tester.tap(find.text('직접 입력하기'));
+      await tester.pumpAndSettle();
 
       // 이름이 없거나 성분이 말이 안 되면 등록하지 않는다.
       final fields = find.byType(TextField);
@@ -631,6 +665,54 @@ void main() {
       await tester.pumpAndSettle();
       expect((meals.saved.single.foodId, meals.saved.single.grams),
           (food.id, 5.0));
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('성분표를 찍으면 읽은 값만 채워지고, 고쳐서 등록하면 바로 고를 수 있다',
+        (tester) async {
+      labels.usage = const FoodLabelUsage(dailyLimit: 3, remaining: 3);
+      await openWithRouter(tester);
+      await openSheet(tester);
+      await save(tester);
+      await tap(tester, '사료 기록하기');
+      await tester.tap(find.text('사료 등록'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('성분표 찍기'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('사진 찍기'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('성분표에서 읽은 값'), findsOneWidget);
+      expect(find.text('18% 이상'), findsOneWidget);
+      expect(find.text('0.18g'), findsOneWidget);
+      expect(find.text('3.5kcal/g'), findsOneWidget);
+      // 나머지 여섯은 비어 있고, 예시 숫자도 보이지 않는다.
+      expect(find.text('못 읽었어요'), findsWidgets);
+      expect(find.text('—'), findsNWidgets(6));
+      expect(find.textContaining('예: 6%'), findsNothing);
+
+      // 값과 이상·이하를 모두 고칠 수 있다.
+      final fields = find.byType(TextField);
+      await tester.enterText(fields.at(1), '20');
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel('이상·이하 바꾸기'));
+      await tester.pump();
+      await tester.enterText(fields.at(2), '6');
+      await tester.enterText(fields.at(0), '소형 펠릿');
+      await tester.pump();
+      expect(find.text('20% 이하'), findsOneWidget);
+      expect(find.text('6% 이상'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('저장').last);
+      await tester.tap(find.text('저장').last);
+      await tester.pumpAndSettle();
+      final food = foods.foods.single;
+      expect(food.toJson()['nutrients'], {
+        'protein': {'value': 20.0, 'bound': 'max'},
+        'fat': {'value': 6.0, 'bound': 'min'},
+        'energy': {'value': 3.5},
+      });
+      expect(find.text('소형 펠릿 첫 기록이에요'), findsOneWidget);
       await tester.pump(const Duration(seconds: 2));
     });
   });

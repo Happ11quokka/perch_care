@@ -127,6 +127,7 @@ void main() {
       imageBytes: photo,
     );
     await prefs.setString('streak_user-b', '{}');
+    await prefs.setString('day_progress_pet-b', '{}');
 
     await expectLater(auth.deleteAccount(), throwsA(anything));
     expect(TokenService.instance.userId, 'user-b');
@@ -143,6 +144,7 @@ void main() {
     expect(TokenService.instance.userId, isNull);
     expect(await photoOf('user-b'), isNull);
     expect(prefs.getKeys().where((k) => k.contains('user-b')), isEmpty);
+    expect(prefs.getString('day_progress_pet-b'), isNull);
 
     server = (_) async => throw const SocketException('offline');
     await _login('user-b');
