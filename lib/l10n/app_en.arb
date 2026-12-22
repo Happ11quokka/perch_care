@@ -193,20 +193,6 @@
 
   "chatbot_preparingAnswer": "Preparing an answer...",
 
-  "water_title": "Water",
-  "water_inputTitle": "Water Intake",
-  "water_totalIntake": "Total Intake (ml)",
-  "water_intakeCount": "Intake Count",
-  "water_routine": "Water Intake Routine",
-  "water_water": "Water",
-  "water_dailyTarget": "Daily Water Goal",
-  "water_recommendedRange": "Recommended: {amount}ml/day",
-  "water_dailyCount": "Daily Intake Count",
-  "water_perDrink": "Per drink: {amount}ml",
-  "water_timesCount": "{count} times",
-  "water_tapToInput": "Tap to enter",
-  "water_tapToEdit": "Tap to edit",
-
   "weight_bodyWeight": "Body Weight*",
   "weight_addStickerHint": "Tap here to add a sticker.",
   "weight_inputLabel": "Enter Weight (g)",
@@ -291,11 +277,6 @@
   "coach_foodAdd_body": "Tap here to add a new food record with name, amount, and time.",
   "coach_foodSave_title": "Save Changes",
   "coach_foodSave_body": "Don't forget to save! Your records sync automatically when online.",
-
-  "coach_waterIcon_title": "Track Water Intake",
-  "coach_waterIcon_body": "Tap the water icon to increase intake. Long press to manually enter the amount.",
-  "coach_waterTarget_title": "Daily Goal",
-  "coach_waterTarget_body": "Your recommended daily water intake is shown here. Keep your bird hydrated!",
 
   "coach_weightGauge_title": "Weight Condition Index",
   "coach_weightGauge_body": "This gauge shows if your bird's weight is within the healthy range for their breed.",

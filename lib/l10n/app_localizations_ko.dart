@@ -482,51 +482,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chatbot_preparingAnswer => '답변을 준비하고 있어요...';
 
   @override
-  String get water_title => '수분';
-
-  @override
-  String get water_inputTitle => '음수량 입력';
-
-  @override
-  String get water_totalIntake => '총 음수량(ml)';
-
-  @override
-  String get water_intakeCount => '섭취 횟수(회)';
-
-  @override
-  String get water_routine => '수분 섭취 루틴';
-
-  @override
-  String get water_water => '물';
-
-  @override
-  String get water_dailyTarget => '1일 목표 음수량';
-
-  @override
-  String water_recommendedRange(String amount) {
-    return '권장 음수량: ${amount}ml/일';
-  }
-
-  @override
-  String get water_dailyCount => '1일 섭취 횟수';
-
-  @override
-  String water_perDrink(String amount) {
-    return '1회 당: ${amount}ml씩';
-  }
-
-  @override
-  String water_timesCount(int count) {
-    return '$count회';
-  }
-
-  @override
-  String get water_tapToInput => '탭하여 입력';
-
-  @override
-  String get water_tapToEdit => '탭하여 수정';
-
-  @override
   String get weight_bodyWeight => '몸무게*';
 
   @override
@@ -769,19 +724,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get coach_foodSave_body => '저장을 잊지 마세요! 온라인 시 자동으로 동기화됩니다.';
-
-  @override
-  String get coach_waterIcon_title => '음수량 기록';
-
-  @override
-  String get coach_waterIcon_body =>
-      '물 아이콘을 탭해서 섭취량을 늘리세요. 길게 눌러 직접 입력할 수도 있어요.';
-
-  @override
-  String get coach_waterTarget_title => '일일 목표';
-
-  @override
-  String get coach_waterTarget_body => '권장 일일 음수량이 표시됩니다. 충분한 수분 섭취가 중요해요!';
 
   @override
   String get coach_weightGauge_title => '체중 컨디션 지수';

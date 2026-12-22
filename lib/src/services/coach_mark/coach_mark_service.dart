@@ -10,7 +10,6 @@ class CoachMarkService {
   static const String screenRecords = 'records';
   static const String screenChatbot = 'chatbot';
   static const String screenFoodRecord = 'food_record';
-  static const String screenWaterRecord = 'water_record';
   static const String screenWeightRecord = 'weight_record';
   static const String screenHealthCheckMain = 'health_check_main';
   static const String screenHealthCheckHistory = 'health_check_history';

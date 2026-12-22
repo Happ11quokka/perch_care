@@ -994,84 +994,6 @@ abstract class AppLocalizations {
   /// **'답변을 준비하고 있어요...'**
   String get chatbot_preparingAnswer;
 
-  /// No description provided for @water_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'수분'**
-  String get water_title;
-
-  /// No description provided for @water_inputTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'음수량 입력'**
-  String get water_inputTitle;
-
-  /// No description provided for @water_totalIntake.
-  ///
-  /// In ko, this message translates to:
-  /// **'총 음수량(ml)'**
-  String get water_totalIntake;
-
-  /// No description provided for @water_intakeCount.
-  ///
-  /// In ko, this message translates to:
-  /// **'섭취 횟수(회)'**
-  String get water_intakeCount;
-
-  /// No description provided for @water_routine.
-  ///
-  /// In ko, this message translates to:
-  /// **'수분 섭취 루틴'**
-  String get water_routine;
-
-  /// No description provided for @water_water.
-  ///
-  /// In ko, this message translates to:
-  /// **'물'**
-  String get water_water;
-
-  /// No description provided for @water_dailyTarget.
-  ///
-  /// In ko, this message translates to:
-  /// **'1일 목표 음수량'**
-  String get water_dailyTarget;
-
-  /// No description provided for @water_recommendedRange.
-  ///
-  /// In ko, this message translates to:
-  /// **'권장 음수량: {amount}ml/일'**
-  String water_recommendedRange(String amount);
-
-  /// No description provided for @water_dailyCount.
-  ///
-  /// In ko, this message translates to:
-  /// **'1일 섭취 횟수'**
-  String get water_dailyCount;
-
-  /// No description provided for @water_perDrink.
-  ///
-  /// In ko, this message translates to:
-  /// **'1회 당: {amount}ml씩'**
-  String water_perDrink(String amount);
-
-  /// No description provided for @water_timesCount.
-  ///
-  /// In ko, this message translates to:
-  /// **'{count}회'**
-  String water_timesCount(int count);
-
-  /// No description provided for @water_tapToInput.
-  ///
-  /// In ko, this message translates to:
-  /// **'탭하여 입력'**
-  String get water_tapToInput;
-
-  /// No description provided for @water_tapToEdit.
-  ///
-  /// In ko, this message translates to:
-  /// **'탭하여 수정'**
-  String get water_tapToEdit;
-
   /// No description provided for @weight_bodyWeight.
   ///
   /// In ko, this message translates to:
@@ -1527,30 +1449,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'저장을 잊지 마세요! 온라인 시 자동으로 동기화됩니다.'**
   String get coach_foodSave_body;
-
-  /// No description provided for @coach_waterIcon_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'음수량 기록'**
-  String get coach_waterIcon_title;
-
-  /// No description provided for @coach_waterIcon_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'물 아이콘을 탭해서 섭취량을 늘리세요. 길게 눌러 직접 입력할 수도 있어요.'**
-  String get coach_waterIcon_body;
-
-  /// No description provided for @coach_waterTarget_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'일일 목표'**
-  String get coach_waterTarget_title;
-
-  /// No description provided for @coach_waterTarget_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'권장 일일 음수량이 표시됩니다. 충분한 수분 섭취가 중요해요!'**
-  String get coach_waterTarget_body;
 
   /// No description provided for @coach_weightGauge_title.
   ///

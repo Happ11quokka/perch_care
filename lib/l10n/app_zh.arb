@@ -235,35 +235,6 @@
 
   "chatbot_preparingAnswer": "正在准备回答...",
 
-  "water_title": "饮水",
-  "water_inputTitle": "饮水量输入",
-  "water_totalIntake": "总饮水量(ml)",
-  "water_intakeCount": "饮水次数",
-  "water_routine": "饮水习惯",
-  "water_water": "水",
-  "water_dailyTarget": "每日饮水目标",
-  "water_recommendedRange": "推荐：{amount}ml/天",
-  "@water_recommendedRange": {
-    "placeholders": {
-      "amount": {"type": "String"}
-    }
-  },
-  "water_dailyCount": "每日饮水次数",
-  "water_perDrink": "每次：{amount}ml",
-  "@water_perDrink": {
-    "placeholders": {
-      "amount": {"type": "String"}
-    }
-  },
-  "water_timesCount": "{count}次",
-  "@water_timesCount": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
-  "water_tapToInput": "点击输入",
-  "water_tapToEdit": "点击修改",
-
   "weight_bodyWeight": "体重*",
   "weight_addStickerHint": "点击这里添加贴纸。",
   "weight_inputLabel": "输入体重 (g)",
@@ -369,11 +340,6 @@
   "coach_foodAdd_body": "点击这里添加食物名称、数量和时间。",
   "coach_foodSave_title": "保存更改",
   "coach_foodSave_body": "别忘了保存！在线时会自动同步。",
-
-  "coach_waterIcon_title": "记录饮水量",
-  "coach_waterIcon_body": "点击水图标增加饮水量。长按可手动输入数量。",
-  "coach_waterTarget_title": "每日目标",
-  "coach_waterTarget_body": "这里显示建议的每日饮水量。保持充足的水分很重要！",
 
   "coach_weightGauge_title": "体重状况指数",
   "coach_weightGauge_body": "该仪表显示您的鸟的体重是否在健康范围内。",

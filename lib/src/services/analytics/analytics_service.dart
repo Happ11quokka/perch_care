@@ -48,10 +48,6 @@ class AnalyticsService {
         'entry_count': entryCount,
       }) ?? Future<void>.value();
 
-  Future<void> logWaterRecorded(String petId) =>
-      _analytics?.logEvent(name: 'water_recorded', parameters: {'pet_id': petId})
-          ?? Future<void>.value();
-
   Future<void> logAiChatSent() =>
       _analytics?.logEvent(name: 'ai_chat_sent') ?? Future<void>.value();
 

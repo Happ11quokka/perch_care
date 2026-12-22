@@ -480,51 +480,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatbot_preparingAnswer => '正在准备回答...';
 
   @override
-  String get water_title => '饮水';
-
-  @override
-  String get water_inputTitle => '饮水量输入';
-
-  @override
-  String get water_totalIntake => '总饮水量(ml)';
-
-  @override
-  String get water_intakeCount => '饮水次数';
-
-  @override
-  String get water_routine => '饮水习惯';
-
-  @override
-  String get water_water => '水';
-
-  @override
-  String get water_dailyTarget => '每日饮水目标';
-
-  @override
-  String water_recommendedRange(String amount) {
-    return '推荐：${amount}ml/天';
-  }
-
-  @override
-  String get water_dailyCount => '每日饮水次数';
-
-  @override
-  String water_perDrink(String amount) {
-    return '每次：${amount}ml';
-  }
-
-  @override
-  String water_timesCount(int count) {
-    return '$count次';
-  }
-
-  @override
-  String get water_tapToInput => '点击输入';
-
-  @override
-  String get water_tapToEdit => '点击修改';
-
-  @override
   String get weight_bodyWeight => '体重*';
 
   @override
@@ -762,18 +717,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get coach_foodSave_body => '别忘了保存！在线时会自动同步。';
-
-  @override
-  String get coach_waterIcon_title => '记录饮水量';
-
-  @override
-  String get coach_waterIcon_body => '点击水图标增加饮水量。长按可手动输入数量。';
-
-  @override
-  String get coach_waterTarget_title => '每日目标';
-
-  @override
-  String get coach_waterTarget_body => '这里显示建议的每日饮水量。保持充足的水分很重要！';
 
   @override
   String get coach_weightGauge_title => '体重状况指数';

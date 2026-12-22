@@ -488,51 +488,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatbot_preparingAnswer => 'Preparing an answer...';
 
   @override
-  String get water_title => 'Water';
-
-  @override
-  String get water_inputTitle => 'Water Intake';
-
-  @override
-  String get water_totalIntake => 'Total Intake (ml)';
-
-  @override
-  String get water_intakeCount => 'Intake Count';
-
-  @override
-  String get water_routine => 'Water Intake Routine';
-
-  @override
-  String get water_water => 'Water';
-
-  @override
-  String get water_dailyTarget => 'Daily Water Goal';
-
-  @override
-  String water_recommendedRange(String amount) {
-    return 'Recommended: ${amount}ml/day';
-  }
-
-  @override
-  String get water_dailyCount => 'Daily Intake Count';
-
-  @override
-  String water_perDrink(String amount) {
-    return 'Per drink: ${amount}ml';
-  }
-
-  @override
-  String water_timesCount(int count) {
-    return '$count times';
-  }
-
-  @override
-  String get water_tapToInput => 'Tap to enter';
-
-  @override
-  String get water_tapToEdit => 'Tap to edit';
-
-  @override
   String get weight_bodyWeight => 'Body Weight*';
 
   @override
@@ -794,20 +749,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coach_foodSave_body =>
       'Don\'t forget to save! Your records sync automatically when online.';
-
-  @override
-  String get coach_waterIcon_title => 'Track Water Intake';
-
-  @override
-  String get coach_waterIcon_body =>
-      'Tap the water icon to increase intake. Long press to manually enter the amount.';
-
-  @override
-  String get coach_waterTarget_title => 'Daily Goal';
-
-  @override
-  String get coach_waterTarget_body =>
-      'Your recommended daily water intake is shown here. Keep your bird hydrated!';
 
   @override
   String get coach_weightGauge_title => 'Weight Condition Index';

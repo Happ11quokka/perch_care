@@ -33,7 +33,6 @@ void main() {
     await expectLater(analytics.logSignUp('email'), completes);
     await expectLater(analytics.logPetRegistered('budgie'), completes);
     await expectLater(analytics.logFoodRecorded('pet-1', 2), completes);
-    await expectLater(analytics.logWaterRecorded('pet-1'), completes);
     await expectLater(analytics.logAiChatSent(), completes);
     await expectLater(analytics.logPetDeleted(), completes);
     await expectLater(analytics.logAccountDeleted(), completes);

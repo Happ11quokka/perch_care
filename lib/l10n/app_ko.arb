@@ -240,35 +240,6 @@
 
   "chatbot_preparingAnswer": "답변을 준비하고 있어요...",
 
-  "water_title": "수분",
-  "water_inputTitle": "음수량 입력",
-  "water_totalIntake": "총 음수량(ml)",
-  "water_intakeCount": "섭취 횟수(회)",
-  "water_routine": "수분 섭취 루틴",
-  "water_water": "물",
-  "water_dailyTarget": "1일 목표 음수량",
-  "water_recommendedRange": "권장 음수량: {amount}ml/일",
-  "@water_recommendedRange": {
-    "placeholders": {
-      "amount": {"type": "String"}
-    }
-  },
-  "water_dailyCount": "1일 섭취 횟수",
-  "water_perDrink": "1회 당: {amount}ml씩",
-  "@water_perDrink": {
-    "placeholders": {
-      "amount": {"type": "String"}
-    }
-  },
-  "water_timesCount": "{count}회",
-  "@water_timesCount": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
-  "water_tapToInput": "탭하여 입력",
-  "water_tapToEdit": "탭하여 수정",
-
   "weight_bodyWeight": "몸무게*",
   "weight_addStickerHint": "여기를 눌러 스티커를 추가해 보세요.",
   "weight_inputLabel": "체중 입력 (g)",
@@ -375,11 +346,6 @@
   "coach_foodAdd_body": "여기를 탭해서 사료 이름, 양, 시간을 기록하세요.",
   "coach_foodSave_title": "변경사항 저장",
   "coach_foodSave_body": "저장을 잊지 마세요! 온라인 시 자동으로 동기화됩니다.",
-
-  "coach_waterIcon_title": "음수량 기록",
-  "coach_waterIcon_body": "물 아이콘을 탭해서 섭취량을 늘리세요. 길게 눌러 직접 입력할 수도 있어요.",
-  "coach_waterTarget_title": "일일 목표",
-  "coach_waterTarget_body": "권장 일일 음수량이 표시됩니다. 충분한 수분 섭취가 중요해요!",
 
   "coach_weightGauge_title": "체중 컨디션 지수",
   "coach_weightGauge_body": "품종별 건강 체중 범위를 확인할 수 있어요.",

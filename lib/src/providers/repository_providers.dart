@@ -26,7 +26,6 @@ import '../repositories/report_share_repository.dart';
 import '../repositories/schedule_repository.dart';
 import '../repositories/shelter_repository.dart';
 import '../repositories/streak_repository.dart';
-import '../repositories/water_repository.dart';
 import '../repositories/weight_repository.dart';
 
 /// Repository 레이어 DI — ViewModel은 이 provider만 `ref.read()` 하여 데이터 접근.
@@ -72,10 +71,6 @@ final streakRepositoryProvider = Provider<StreakRepository>(
 
 final recordExportRepositoryProvider = Provider<RecordExportRepository>(
   (ref) => RecordExportRepositoryImpl(),
-);
-
-final waterRepositoryProvider = Provider<WaterRepository>(
-  (ref) => WaterRepositoryImpl(),
 );
 
 final scheduleRepositoryProvider = Provider<ScheduleRepository>(

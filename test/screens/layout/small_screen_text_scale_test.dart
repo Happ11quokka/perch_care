@@ -42,7 +42,6 @@ import 'package:perch_care/src/repositories/notification_repository.dart';
 import 'package:perch_care/src/repositories/notification_settings_repository.dart';
 import 'package:perch_care/src/repositories/pet_repository.dart';
 import 'package:perch_care/src/repositories/report_share_repository.dart';
-import 'package:perch_care/src/repositories/water_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/router/app_router.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
@@ -67,8 +66,6 @@ class _AuthMock extends Mock implements AuthRepository {}
 class _PetMock extends Mock implements PetRepository {}
 
 class _FoodMock extends Mock implements FoodRepository {}
-
-class _WaterMock extends Mock implements WaterRepository {}
 
 class _WeightMock extends Mock implements WeightRepository {}
 
@@ -255,7 +252,6 @@ List<Override> _overrides(
   final auth = _AuthMock();
   final pets = _PetMock();
   final food = _FoodMock();
-  final water = _WaterMock();
   final weight = _WeightMock();
   final health = _HealthMock();
   final notifications = _NotificationMock();
@@ -307,10 +303,6 @@ List<Override> _overrides(
         petId: any(named: 'petId'),
         date: any(named: 'date'),
       )).thenAnswer((_) async => []);
-  when(() => water.loadByDate(
-        petId: any(named: 'petId'),
-        date: any(named: 'date'),
-      )).thenAnswer((_) async => null);
   when(() => weight.fetchLocal(petId: any(named: 'petId')))
       .thenAnswer((_) async => []);
   when(() => weight.fetchAll(petId: any(named: 'petId')))
@@ -324,7 +316,6 @@ List<Override> _overrides(
     authRepositoryProvider.overrideWithValue(auth),
     petRepositoryProvider.overrideWithValue(pets),
     foodRepositoryProvider.overrideWithValue(food),
-    waterRepositoryProvider.overrideWithValue(water),
     weightRepositoryProvider.overrideWithValue(weight),
     consultationRepositoryProvider.overrideWithValue(_consultations),
     aiQuotaRepositoryProvider.overrideWithValue(_QuotaFixture(questionsLeft)),
