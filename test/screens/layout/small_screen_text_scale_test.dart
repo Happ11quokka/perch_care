@@ -429,7 +429,7 @@ final _routes = <String, _Route>{
   'angbaksa': (path: RoutePaths.angbaksa, extra: null),
   'angbaksa-limit': (path: RoutePaths.angbaksa, extra: null),
   'angbaksa-chat': (path: '${RoutePaths.angbaksa}/chat?bird=layout-pet', extra: null),
-  'angbaksa-chat-old': (path: '${RoutePaths.angbaksa}/chat?id=layout-old', extra: null),
+  'angbaksa-chat-old': (path: '${RoutePaths.angbaksa}/chat?conversation=layout-old', extra: null),
   'angbaksa-past-chats': (path: '${RoutePaths.angbaksa}/chats', extra: null),
   'records': (path: RoutePaths.records, extra: null),
   'health-summary': (path: healthSummaryPath, extra: null),

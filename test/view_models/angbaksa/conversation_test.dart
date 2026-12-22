@@ -102,7 +102,7 @@ void main() {
     ]);
     expect((await open(['a'])).conversation!.id, '새 대화');
 
-    target = const ConversationTarget(conversationId: '옛 대화');
+    target = const ConversationTarget(id: '옛 대화');
     container.listen(conversationViewModelProvider(target), (_, _) {});
     final old = await container.read(conversationViewModelProvider(target).future);
     expect(old.canContinue, isFalse);
@@ -113,7 +113,7 @@ void main() {
 
   test('고른 대화를 이어서 묻고, 지운 새는 보내지 않는다', () async {
     server.stored.add(conversationJson('c', {null: '콩이', 'b': '보리'}));
-    target = const ConversationTarget(conversationId: 'c');
+    target = const ConversationTarget(id: 'c');
     container.listen(conversationViewModelProvider(target), (_, _) {});
     await container.read(conversationViewModelProvider(target).future);
     answerAll();

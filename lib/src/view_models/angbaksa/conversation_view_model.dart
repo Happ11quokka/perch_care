@@ -9,30 +9,29 @@ import '../../providers/repository_providers.dart';
 import '../../repositories/consultation_repository.dart';
 import 'ai_quota_view_model.dart';
 
-/// 여는 대화. [conversationId]가 있으면 그 대화, [startNew]면 새 대화, 아니면 그 새들과 마지막으로
-/// 나눈 대화다.
+/// 여는 대화. [id]가 있으면 그 대화, [startNew]면 새 대화, 아니면 그 새들과 마지막으로 나눈
+/// 대화다.
 @immutable
 class ConversationTarget {
   const ConversationTarget({
+    this.id,
     this.birdIds = const [],
     this.startNew = false,
-    this.conversationId,
   });
 
+  final String? id;
   final List<String> birdIds;
   final bool startNew;
-  final String? conversationId;
 
   @override
   bool operator ==(Object other) =>
       other is ConversationTarget &&
+      other.id == id &&
       other.startNew == startNew &&
-      other.conversationId == conversationId &&
       listEquals(other.birdIds, birdIds);
 
   @override
-  int get hashCode =>
-      Object.hash(startNew, conversationId, Object.hashAll(birdIds));
+  int get hashCode => Object.hash(id, startNew, Object.hashAll(birdIds));
 }
 
 class ConversationState {
@@ -78,7 +77,7 @@ class ConversationViewModel extends AutoDisposeFamilyAsyncNotifier<
     if (target.startNew) return const ConversationState();
 
     final repository = ref.read(consultationRepositoryProvider);
-    final id = target.conversationId ??
+    final id = target.id ??
         (await repository.fetchPage())
             .where((c) => c.canContinue && c.isAbout(target.birdIds))
             .firstOrNull

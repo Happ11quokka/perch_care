@@ -64,7 +64,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     ConversationTarget(
       birdIds: widget.birdIds,
       startNew: widget.startNew || widget.question != null,
-      conversationId: widget.conversationId,
+      id: widget.conversationId,
     ),
   );
 

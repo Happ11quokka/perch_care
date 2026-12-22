@@ -17,7 +17,7 @@ final List<RouteBase> chatRoutes = [
     parentNavigatorKey: rootNavigatorKey,
     builder: (context, state) {
       final birdIds = state.uri.queryParametersAll['bird'] ?? const [];
-      final id = state.uri.queryParameters['id'];
+      final id = state.uri.queryParameters['conversation'];
       return ConversationScreen(
         key: ValueKey(id ?? birdIds.join('+')),
         birdIds: birdIds,
