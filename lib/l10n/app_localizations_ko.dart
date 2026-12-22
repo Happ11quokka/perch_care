@@ -2336,4 +2336,101 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get a11y_recordedToday => '오늘 기록함';
+
+  @override
+  String get records_title => '기록';
+
+  @override
+  String get records_recordWeight => '체중 기록하기';
+
+  @override
+  String records_weightToday(String weight) {
+    return '오늘 ${weight}g';
+  }
+
+  @override
+  String records_weightLast(String weight, String date) {
+    return '지난 기록 ${weight}g · $date';
+  }
+
+  @override
+  String get records_weightNone => '아직 체중 기록이 없어요';
+
+  @override
+  String get records_sameAsYesterday => '어제와 같아요';
+
+  @override
+  String records_lessThanYesterday(String diff) {
+    return '어제보다 ${diff}g 줄었어요';
+  }
+
+  @override
+  String records_moreThanYesterday(String diff) {
+    return '어제보다 ${diff}g 늘었어요';
+  }
+
+  @override
+  String get records_sameAsLast => '지난 기록과 같아요';
+
+  @override
+  String records_lessThanLast(String diff) {
+    return '지난 기록보다 ${diff}g 줄었어요';
+  }
+
+  @override
+  String records_moreThanLast(String diff) {
+    return '지난 기록보다 ${diff}g 늘었어요';
+  }
+
+  @override
+  String get records_noBird => '새를 등록하면 기록을 시작할 수 있어요';
+
+  @override
+  String get records_openFood => '사료 기록';
+
+  @override
+  String get records_openPhotoCheck => '사진 확인';
+
+  @override
+  String get records_openSummary => '건강 요약';
+
+  @override
+  String weightSheet_title(String name) {
+    return '$name 체중';
+  }
+
+  @override
+  String weightSheet_centerToday(String weight) {
+    return '가운데 = 오늘 ${weight}g';
+  }
+
+  @override
+  String weightSheet_centerYesterday(String weight) {
+    return '가운데 = 어제 ${weight}g';
+  }
+
+  @override
+  String weightSheet_centerLast(String weight) {
+    return '가운데 = 지난 기록 ${weight}g';
+  }
+
+  @override
+  String get weightSheet_first => '첫 기록이에요';
+
+  @override
+  String weightSheet_changeTime(String time) {
+    return '$time · 시간 바꾸기';
+  }
+
+  @override
+  String get weightSheet_chooseTime => '시간 선택';
+
+  @override
+  String get weightSheet_futureTime => '지금보다 늦은 시간은 고를 수 없어요';
+
+  @override
+  String get a11y_weightDial => '체중 다이얼';
+
+  @override
+  String get a11y_typeWeight => '숫자로 입력하기';
 }

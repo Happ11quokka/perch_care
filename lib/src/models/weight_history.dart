@@ -1,0 +1,103 @@
+import 'weight_record.dart';
+
+/// 다이얼의 시작값이 어디서 왔는지.
+enum WeightStartBasis {
+  /// 같은 날 먼저 잰 값
+  sameDay,
+
+  /// 바로 전날의 대표값
+  dayBefore,
+
+  /// 그보다 앞선 날의 대표값
+  earlier,
+
+  /// 앞선 기록이 없어 품종으로 정한 값
+  none,
+}
+
+typedef WeightStart = ({double weight, WeightStartBasis basis});
+
+/// 한 새의 체중 기록을 날짜로 찾아본다.
+class WeightHistory {
+  const WeightHistory([this.records = const []]);
+
+  final List<WeightRecord> records;
+
+  bool get isEmpty => records.isEmpty;
+
+  /// 그날의 대표값. 기록이 없으면 null.
+  WeightRecord? on(DateTime day) =>
+      representative(records.where((r) => _sameDay(r.date, day)));
+
+  /// [day]보다 앞선 가장 가까운 날의 대표값.
+  WeightRecord? before(DateTime day) {
+    final start = DateTime(day.year, day.month, day.day);
+    DateTime? latest;
+    for (final r in records) {
+      if (r.date.isBefore(start) &&
+          (latest == null || r.date.isAfter(latest))) {
+        latest = r.date;
+      }
+    }
+    return latest == null ? null : on(latest);
+  }
+
+  /// [day]의 체중을 입력할 때 다이얼이 시작할 값.
+  WeightStart startFor(DateTime day, {double? breedWeight}) {
+    final today = on(day);
+    if (today != null) {
+      return (weight: today.weight, basis: WeightStartBasis.sameDay);
+    }
+    final last = before(day);
+    if (last == null) {
+      return (
+        weight: breedWeight ?? _unknownBreedWeight,
+        basis: WeightStartBasis.none,
+      );
+    }
+    return (
+      weight: last.weight,
+      basis: isDayBefore(last.date, day)
+          ? WeightStartBasis.dayBefore
+          : WeightStartBasis.earlier,
+    );
+  }
+
+  /// 품종을 모르는 새의 첫 기록. 집에서 기르는 작은 앵무의 흔한 무게다.
+  static const double _unknownBreedWeight = 50;
+
+  static bool isDayBefore(DateTime date, DateTime day) =>
+      _sameDay(date, DateTime(day.year, day.month, day.day - 1));
+
+  static bool _sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  /// 같은 날 기록에서 하루 대표값을 고른다.
+  ///
+  /// 직접 잰 값 중 가장 늦은 값, 없으면 쉼터의 첫 값이다. 시각 모름은 마지막으로
+  /// 저장한 것일 때만 고른다. 서버 `weight_service._representative`와 같은 규칙이다.
+  /// 오프라인에서도 바로 보여 주려고 앱에도 둔다. 한쪽을 바꾸면 함께 바꾼다.
+  static WeightRecord? representative(Iterable<WeightRecord> day) {
+    if (day.isEmpty) return null;
+    final manual = day.where((r) => r.source == 'manual');
+    if (manual.isEmpty) {
+      return day.reduce((a, b) => _minutes(b) < _minutes(a) ? b : a);
+    }
+    final lastSaved = manual.reduce((a, b) => _savedLater(a, b) ? a : b);
+    if (!lastSaved.hasTime) return lastSaved;
+    return manual.where((r) => r.hasTime).reduce((a, b) {
+      final gap = _minutes(a) - _minutes(b);
+      return gap > 0 || (gap == 0 && _savedLater(a, b)) ? a : b;
+    });
+  }
+
+  /// 시각 모름은 쉼터 측정에서 맨 뒤로 본다.
+  static int _minutes(WeightRecord r) =>
+      r.hasTime ? r.recordedHour! * 60 + r.recordedMinute! : 24 * 60;
+
+  /// [a]가 목록에서 [b]보다 앞에 있을 때, 더 나중에 저장됐는지.
+  static bool _savedLater(WeightRecord a, WeightRecord b) =>
+      a.createdAt != null &&
+      b.createdAt != null &&
+      a.createdAt!.isAfter(b.createdAt!);
+}

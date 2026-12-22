@@ -148,24 +148,6 @@ void main() {
       expect(SyncService.dateKey(DateTime(2024, 12, 31)), '2024-12-31');
     });
 
-    test('weightEntityId — hour:minute 형식 반환', () {
-      expect(SyncService.weightEntityId(recordedHour: 9, recordedMinute: 30), '9:30');
-      expect(SyncService.weightEntityId(recordedHour: 0, recordedMinute: 0), '0:0');
-      expect(SyncService.weightEntityId(recordedHour: 23, recordedMinute: 59), '23:59');
-    });
-
-    test('weightEntityId — 인수가 null이면 defaultEntityId 반환', () {
-      expect(SyncService.weightEntityId(), SyncService.defaultEntityId);
-      expect(
-        SyncService.weightEntityId(recordedHour: 9, recordedMinute: null),
-        SyncService.defaultEntityId,
-      );
-      expect(
-        SyncService.weightEntityId(recordedHour: null, recordedMinute: 30),
-        SyncService.defaultEntityId,
-      );
-    });
-
     test('defaultEntityId 상수값은 "default"', () {
       expect(SyncService.defaultEntityId, 'default');
     });

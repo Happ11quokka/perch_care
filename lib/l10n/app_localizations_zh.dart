@@ -2292,4 +2292,101 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get a11y_recordedToday => '今天已记录';
+
+  @override
+  String get records_title => '记录';
+
+  @override
+  String get records_recordWeight => '记录体重';
+
+  @override
+  String records_weightToday(String weight) {
+    return '今天 $weight g';
+  }
+
+  @override
+  String records_weightLast(String weight, String date) {
+    return '上次记录 $weight g · $date';
+  }
+
+  @override
+  String get records_weightNone => '还没有体重记录';
+
+  @override
+  String get records_sameAsYesterday => '与昨天相同';
+
+  @override
+  String records_lessThanYesterday(String diff) {
+    return '比昨天少 $diff g';
+  }
+
+  @override
+  String records_moreThanYesterday(String diff) {
+    return '比昨天多 $diff g';
+  }
+
+  @override
+  String get records_sameAsLast => '与上次记录相同';
+
+  @override
+  String records_lessThanLast(String diff) {
+    return '比上次记录少 $diff g';
+  }
+
+  @override
+  String records_moreThanLast(String diff) {
+    return '比上次记录多 $diff g';
+  }
+
+  @override
+  String get records_noBird => '添加鹦鹉后即可开始记录';
+
+  @override
+  String get records_openFood => '食量记录';
+
+  @override
+  String get records_openPhotoCheck => '照片检查';
+
+  @override
+  String get records_openSummary => '健康摘要';
+
+  @override
+  String weightSheet_title(String name) {
+    return '$name的体重';
+  }
+
+  @override
+  String weightSheet_centerToday(String weight) {
+    return '中间 = 今天 $weight g';
+  }
+
+  @override
+  String weightSheet_centerYesterday(String weight) {
+    return '中间 = 昨天 $weight g';
+  }
+
+  @override
+  String weightSheet_centerLast(String weight) {
+    return '中间 = 上次记录 $weight g';
+  }
+
+  @override
+  String get weightSheet_first => '这是第一次记录';
+
+  @override
+  String weightSheet_changeTime(String time) {
+    return '$time · 更改时间';
+  }
+
+  @override
+  String get weightSheet_chooseTime => '选择时间';
+
+  @override
+  String get weightSheet_futureTime => '不能选择比现在更晚的时间';
+
+  @override
+  String get a11y_weightDial => '体重转盘';
+
+  @override
+  String get a11y_typeWeight => '输入数字';
 }

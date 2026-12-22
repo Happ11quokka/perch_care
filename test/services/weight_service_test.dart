@@ -483,10 +483,10 @@ void main() {
       expect(raw!.length, 1);
 
       final decoded = jsonDecode(raw.first) as Map<String, dynamic>;
-      expect(decoded['petId'], 'pet-1');
+      expect(decoded['pet_id'], 'pet-1');
       expect((decoded['weight'] as num).toDouble(), 35.5);
-      expect(decoded['recordedHour'], 10);
-      expect(decoded['recordedMinute'], 30);
+      expect(decoded['recorded_hour'], 10);
+      expect(decoded['recorded_minute'], 30);
     });
 
     // -------------------------------------------------------------------------

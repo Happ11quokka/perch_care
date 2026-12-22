@@ -4437,6 +4437,156 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'오늘 기록함'**
   String get a11y_recordedToday;
+
+  /// No description provided for @records_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록'**
+  String get records_title;
+
+  /// No description provided for @records_recordWeight.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중 기록하기'**
+  String get records_recordWeight;
+
+  /// No description provided for @records_weightToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 {weight}g'**
+  String records_weightToday(String weight);
+
+  /// No description provided for @records_weightLast.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난 기록 {weight}g · {date}'**
+  String records_weightLast(String weight, String date);
+
+  /// No description provided for @records_weightNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 체중 기록이 없어요'**
+  String get records_weightNone;
+
+  /// No description provided for @records_sameAsYesterday.
+  ///
+  /// In ko, this message translates to:
+  /// **'어제와 같아요'**
+  String get records_sameAsYesterday;
+
+  /// No description provided for @records_lessThanYesterday.
+  ///
+  /// In ko, this message translates to:
+  /// **'어제보다 {diff}g 줄었어요'**
+  String records_lessThanYesterday(String diff);
+
+  /// No description provided for @records_moreThanYesterday.
+  ///
+  /// In ko, this message translates to:
+  /// **'어제보다 {diff}g 늘었어요'**
+  String records_moreThanYesterday(String diff);
+
+  /// No description provided for @records_sameAsLast.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난 기록과 같아요'**
+  String get records_sameAsLast;
+
+  /// No description provided for @records_lessThanLast.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난 기록보다 {diff}g 줄었어요'**
+  String records_lessThanLast(String diff);
+
+  /// No description provided for @records_moreThanLast.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난 기록보다 {diff}g 늘었어요'**
+  String records_moreThanLast(String diff);
+
+  /// No description provided for @records_noBird.
+  ///
+  /// In ko, this message translates to:
+  /// **'새를 등록하면 기록을 시작할 수 있어요'**
+  String get records_noBird;
+
+  /// No description provided for @records_openFood.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료 기록'**
+  String get records_openFood;
+
+  /// No description provided for @records_openPhotoCheck.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 확인'**
+  String get records_openPhotoCheck;
+
+  /// No description provided for @records_openSummary.
+  ///
+  /// In ko, this message translates to:
+  /// **'건강 요약'**
+  String get records_openSummary;
+
+  /// No description provided for @weightSheet_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 체중'**
+  String weightSheet_title(String name);
+
+  /// No description provided for @weightSheet_centerToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'가운데 = 오늘 {weight}g'**
+  String weightSheet_centerToday(String weight);
+
+  /// No description provided for @weightSheet_centerYesterday.
+  ///
+  /// In ko, this message translates to:
+  /// **'가운데 = 어제 {weight}g'**
+  String weightSheet_centerYesterday(String weight);
+
+  /// No description provided for @weightSheet_centerLast.
+  ///
+  /// In ko, this message translates to:
+  /// **'가운데 = 지난 기록 {weight}g'**
+  String weightSheet_centerLast(String weight);
+
+  /// No description provided for @weightSheet_first.
+  ///
+  /// In ko, this message translates to:
+  /// **'첫 기록이에요'**
+  String get weightSheet_first;
+
+  /// No description provided for @weightSheet_changeTime.
+  ///
+  /// In ko, this message translates to:
+  /// **'{time} · 시간 바꾸기'**
+  String weightSheet_changeTime(String time);
+
+  /// No description provided for @weightSheet_chooseTime.
+  ///
+  /// In ko, this message translates to:
+  /// **'시간 선택'**
+  String get weightSheet_chooseTime;
+
+  /// No description provided for @weightSheet_futureTime.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금보다 늦은 시간은 고를 수 없어요'**
+  String get weightSheet_futureTime;
+
+  /// No description provided for @a11y_weightDial.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중 다이얼'**
+  String get a11y_weightDial;
+
+  /// No description provided for @a11y_typeWeight.
+  ///
+  /// In ko, this message translates to:
+  /// **'숫자로 입력하기'**
+  String get a11y_typeWeight;
 }
 
 class _AppLocalizationsDelegate

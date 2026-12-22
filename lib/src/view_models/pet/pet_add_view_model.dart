@@ -10,8 +10,6 @@ import '../../repositories/pet_repository.dart';
 import '../../services/analytics/analytics_service.dart';
 import '../../services/breed/breed_service.dart';
 import '../../services/storage/local_image_storage_service.dart';
-import '../../services/sync/sync_service.dart';
-import '../../services/weight/weight_service.dart';
 import 'pet_list_view_model.dart';
 import 'active_pet_view_model.dart';
 
@@ -142,7 +140,6 @@ class PetAddViewModel extends AsyncNotifier<void> {
       }
 
       // 신규 펫이고 초기 체중이 제공된 경우 WeightRecord 생성
-      // TODO(Phase 3): WeightRepository로 이관 예정 — 지금은 기존 WeightService 직접 사용.
       if (existingPet == null && input.weight != null) {
         await _saveInitialWeight(savedPet.id, input.weight!);
       }
@@ -180,48 +177,17 @@ class PetAddViewModel extends AsyncNotifier<void> {
   }
 
   Future<void> _saveInitialWeight(String petId, double weight) async {
+    final now = DateTime.now();
     try {
-      final weightService = WeightService.instance;
-      final now = DateTime.now();
-      final dateKey = SyncService.dateKey(now);
-      final entityId = SyncService.weightEntityId(
-        recordedHour: now.hour,
-        recordedMinute: now.minute,
-      );
-      final record = WeightRecord(
-        petId: petId,
-        date: now,
-        weight: weight,
-        recordedHour: now.hour,
-        recordedMinute: now.minute,
-      );
-      final localRecord = await weightService.saveLocalWeightRecord(record);
-      try {
-        await weightService.saveWeightRecord(localRecord);
-        await SyncService.instance.markMutationSynced(
-          type: 'weight',
-          petId: petId,
-          date: dateKey,
-          entityId: entityId,
-        );
-        await SyncService.instance.drainAfterSuccess();
-      } catch (e) {
-        debugPrint('[PetAddViewModel] Backend weight save failed: $e');
-        await SyncService.instance.enqueue(
-          SyncItem(
-            type: 'weight',
-            petId: petId,
-            date: dateKey,
-            entityId: entityId,
-            payload: {
-              'localId': localRecord.id,
-              'weight': weight,
-              'recordedHour': now.hour,
-              'recordedMinute': now.minute,
-            },
-          ),
-        );
-      }
+      await ref.read(weightRepositoryProvider).saveRecord(
+            WeightRecord(
+              petId: petId,
+              date: now,
+              weight: weight,
+              recordedHour: now.hour,
+              recordedMinute: now.minute,
+            ),
+          );
     } catch (e) {
       debugPrint('[PetAddViewModel] Initial weight record failed: $e');
     }

@@ -81,46 +81,67 @@ class WeightService {
     return sum / records.length;
   }
 
-  /// 서버에서 전체 체중 기록을 불러와 캐시 업데이트
-  /// pending sync 항목이 있으면 로컬 기록을 서버 데이터에 병합하여 보존
+  /// 서버의 모든 측정으로 로컬 기록을 바꾼다.
+  /// 아직 보내지 않은 기록과, 받아 오는 동안 새로 저장한 기록은 남긴다.
   Future<List<WeightRecord>> fetchAllRecords({String? petId}) async {
     await _ensureInitialized();
+    if (petId == null) return getWeightRecords();
 
-    if (petId != null) {
-      final response = await _api.get('/pets/$petId/weights/');
-      final serverRecords = (response as List)
-          .map((json) => WeightRecord.fromJson(json))
-          .toList();
+    // 받아 오는 동안 전송이 끝나면 큐에서 빠지므로 먼저 적어 둔다.
+    final unsent = _pendingRecords(petId);
+    final before = {...?_recordsByPet[petId]?.map((r) => r.id)};
 
-      // pending sync 항목이 있으면 로컬 기록 중 서버에 없는 것을 보존
-      final pendingItems = SyncService.instance.getPendingItems(
-        'weight',
-        petId,
+    final response = await _api.get('/pets/$petId/weight-measurements/');
+    final records = (response as List)
+        .map((json) => WeightRecord.fromJson(json))
+        .toList();
+
+    final savedMeanwhile = [
+      ...?_recordsByPet[petId]?.where((r) => !before.contains(r.id)),
+    ];
+    for (final local in [...unsent, ...savedMeanwhile]) {
+      final arrived = records.any(
+        (r) => r.id == local.id || _isSentByOldApp(local, r),
       );
-      if (pendingItems.isNotEmpty && _recordsByPet.containsKey(petId)) {
-        final localRecords = _recordsByPet[petId]!;
-        final serverKeys = serverRecords.map(_recordSyncKey).toSet();
-        final pendingKeys = pendingItems.map(_pendingItemSyncKey).toSet();
-
-        // 로컬에만 있고 pending 큐에 해당하는 동일 mutation만 서버 결과에 병합
-        for (final local in localRecords) {
-          final localKey = _recordSyncKey(local);
-          if (pendingKeys.contains(localKey) &&
-              !serverKeys.contains(localKey)) {
-            serverRecords.add(local);
-            serverKeys.add(localKey);
-          }
-        }
-      }
-
-      _recordsByPet[petId] = serverRecords..sort(_compareRecords);
-      _schedulePersist();
-
-      return List.unmodifiable(_recordsByPet[petId]!);
+      if (!arrived) records.add(local);
     }
 
-    return getWeightRecords();
+    _recordsByPet[petId] = records..sort(_compareRecords);
+    _schedulePersist();
+    return List.unmodifiable(records);
   }
+
+  List<WeightRecord> _pendingRecords(String petId) => [
+    for (final item in SyncService.instance.getPendingItems(
+      SyncService.weightMeasurementType,
+      petId,
+    ))
+      WeightRecord.fromJson({
+        ...item.payload,
+        'pet_id': petId,
+        'created_at': item.createdAt.toIso8601String(),
+      }),
+    // 이전 버전 앱이 쌓은 항목
+    for (final item in SyncService.instance.getPendingItems('weight', petId))
+      WeightRecord(
+        id: item.payload['localId'] as String?,
+        petId: petId,
+        date: DateTime.parse(item.date),
+        weight: (item.payload['weight'] as num).toDouble(),
+        memo: item.payload['memo'] as String?,
+        recordedHour: item.payload['recordedHour'] as int?,
+        recordedMinute: item.payload['recordedMinute'] as int?,
+        createdAt: item.createdAt,
+      ),
+  ];
+
+  /// 이전 버전 앱이 만든 [local]은 서버와 ID가 달라 날짜, 시각, 체중으로 견준다.
+  bool _isSentByOldApp(WeightRecord local, WeightRecord server) =>
+      (local.id?.startsWith('local_') ?? true) &&
+      local.date == server.date &&
+      local.recordedHour == server.recordedHour &&
+      local.recordedMinute == server.recordedMinute &&
+      local.weight == server.weight;
 
   /// 로컬 캐시에서 체중 기록 로드 (서버 미사용)
   Future<List<WeightRecord>> fetchLocalRecords({String? petId}) async {
@@ -129,37 +150,6 @@ class WeightService {
       return List.unmodifiable(_recordsByPet[petId] ?? const <WeightRecord>[]);
     }
     return getWeightRecords();
-  }
-
-  /// 특정 날짜의 체중 기록 조회 (캐시 → 서버 순으로 탐색)
-  /// 다중 기록 중 첫 번째 반환 (하위 호환성)
-  Future<WeightRecord?> fetchRecordByDate(
-    DateTime date, {
-    String? petId,
-  }) async {
-    await _ensureInitialized();
-    final normalizedDate = _normalizeDate(date);
-
-    // Try cache first
-    final cached = getRecordByDate(normalizedDate, petId: petId);
-    if (cached != null) {
-      return cached;
-    }
-
-    // Cache miss - query server if petId provided
-    if (petId != null) {
-      final dateStr = _formatDate(normalizedDate);
-      final response = await _api.get('/pets/$petId/weights/by-date/$dateStr');
-
-      if (response != null) {
-        final record = WeightRecord.fromJson(response);
-        _insertLocal(record);
-        _schedulePersist();
-        return record;
-      }
-    }
-
-    return null;
   }
 
   /// 로컬 캐시에서 특정 날짜의 체중 기록 조회 (서버 미사용)
@@ -178,31 +168,27 @@ class WeightService {
     return records.isNotEmpty ? records.first : null;
   }
 
-  /// 체중 기록 저장 (서버에 전송 + 로컬 캐시)
-  Future<void> saveWeightRecord(WeightRecord record) async {
-    await _ensureInitialized();
-    final normalizedDate = _normalizeDate(record.date);
+  /// 큐에 쌓인 측정을 서버에 보낸다. 같은 ID를 다시 보내도 한 번만 저장된다.
+  Future<void> postMeasurement(String petId, Map<String, dynamic> body) =>
+      _api.post('/pets/$petId/weight-measurements/', body: body);
 
-    await _api.post(
-      '/pets/${record.petId}/weights/',
-      body: {
-        'recorded_date': _formatDate(normalizedDate),
-        'weight': record.weight,
-        if (record.memo != null) 'memo': record.memo,
-        if (record.recordedHour != null) 'recorded_hour': record.recordedHour,
-        if (record.recordedMinute != null)
-          'recorded_minute': record.recordedMinute,
-      },
-    );
-
-    // 로컬 캐시도 업데이트
-    final recordWithId = record.copyWith(
-      id: record.id ?? _generateLocalId(),
-      date: normalizedDate,
-    );
-    _insertLocal(recordWithId);
-    _schedulePersist();
-  }
+  /// 이전 버전 앱이 큐에 쌓은 체중을 그 앱이 보내던 그대로 보낸다.
+  Future<void> postQueuedByOldApp(
+    String petId,
+    String date,
+    Map<String, dynamic> payload,
+  ) => _api.post(
+    '/pets/$petId/weights/',
+    body: {
+      'recorded_date': date,
+      'weight': payload['weight'] as num,
+      if (payload['memo'] != null) 'memo': payload['memo'],
+      if (payload['recordedHour'] != null)
+        'recorded_hour': payload['recordedHour'],
+      if (payload['recordedMinute'] != null)
+        'recorded_minute': payload['recordedMinute'],
+    },
+  );
 
   /// 로컬 캐시에 체중 기록 추가 (다중 기록 지원)
   Future<WeightRecord> saveLocalWeightRecord(WeightRecord record) async {
@@ -336,56 +322,12 @@ class WeightService {
     return aMinutes.compareTo(bMinutes);
   }
 
-  /// 로컬 캐시에 기록 추가 (id 기반, 다중 기록 지원)
+  /// 로컬 캐시에 기록 추가. 같은 ID가 있으면 바꾼다.
   void _insertLocal(WeightRecord record) {
     final records = _recordsByPet.putIfAbsent(record.petId, () => []);
-    if (record.id != null) {
-      final index = records.indexWhere((r) => r.id == record.id);
-      if (index != -1) {
-        records[index] = record;
-        records.sort(_compareRecords);
-        return;
-      }
-    }
-
-    final semanticIndex = records.indexWhere(
-      (existing) => _isSameRecord(existing, record),
-    );
-    if (semanticIndex != -1) {
-      records[semanticIndex] = record.copyWith(
-        id: record.id ?? records[semanticIndex].id,
-      );
-      records.sort(_compareRecords);
-      return;
-    }
-
+    records.removeWhere((r) => r.id == record.id);
     records.add(record);
     records.sort(_compareRecords);
-  }
-
-  String _recordSyncKey(WeightRecord record) {
-    final dateKey = _formatDate(_normalizeDate(record.date));
-    final entityId = SyncService.weightEntityId(
-      recordedHour: record.recordedHour,
-      recordedMinute: record.recordedMinute,
-    );
-    return '$dateKey|$entityId|${_weightKey(record.weight)}|${record.memo ?? ''}';
-  }
-
-  String _pendingItemSyncKey(SyncItem item) {
-    final weight = (item.payload['weight'] as num?)?.toDouble() ?? 0;
-    final memo = item.payload['memo'] as String? ?? '';
-    return '${item.date}|${item.entityId}|${_weightKey(weight)}|$memo';
-  }
-
-  String _weightKey(double value) => value.toStringAsFixed(3);
-
-  bool _isSameRecord(WeightRecord a, WeightRecord b) {
-    return _normalizeDate(a.date) == _normalizeDate(b.date) &&
-        a.weight == b.weight &&
-        a.memo == b.memo &&
-        a.recordedHour == b.recordedHour &&
-        a.recordedMinute == b.recordedMinute;
   }
 
   Future<void> _ensureInitialized() async {
@@ -402,14 +344,17 @@ class WeightService {
     for (final item in raw) {
       try {
         final map = jsonDecode(item) as Map<String, dynamic>;
-        final record = WeightRecord(
-          id: map['id'] as String? ?? _generateLocalId(),
-          petId: map['petId'] as String? ?? 'default',
-          date: DateTime.parse(map['date'] as String),
-          weight: (map['weight'] as num).toDouble(),
-          recordedHour: map['recordedHour'] as int?,
-          recordedMinute: map['recordedMinute'] as int?,
-        );
+        final record = map.containsKey('pet_id')
+            ? WeightRecord.fromJson(map)
+            // 이전 버전 앱이 저장한 형태
+            : WeightRecord(
+                id: map['id'] as String? ?? _generateLocalId(),
+                petId: map['petId'] as String? ?? 'default',
+                date: DateTime.parse(map['date'] as String),
+                weight: (map['weight'] as num).toDouble(),
+                recordedHour: map['recordedHour'] as int?,
+                recordedMinute: map['recordedMinute'] as int?,
+              );
         loaded.putIfAbsent(record.petId, () => []).add(record);
       } catch (e) {
         debugPrint('[WeightService] Skipping corrupted record: $e');
@@ -437,18 +382,7 @@ class WeightService {
     final prefs = await SharedPreferences.getInstance();
     final data = _recordsByPet.values
         .expand((records) => records)
-        .map(
-          (record) => jsonEncode({
-            'id': record.id,
-            'petId': record.petId,
-            'date': record.date.toIso8601String(),
-            'weight': record.weight,
-            if (record.recordedHour != null)
-              'recordedHour': record.recordedHour,
-            if (record.recordedMinute != null)
-              'recordedMinute': record.recordedMinute,
-          }),
-        )
+        .map((record) => jsonEncode(record.toJson()))
         .toList();
     await prefs.setStringList(_storageKey, data);
   }
