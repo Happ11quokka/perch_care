@@ -86,7 +86,9 @@ class _VisitSummaryScreenState extends ConsumerState<VisitSummaryScreen> {
             );
     } else {
       body = state!.when(
+        // 다시 받지 못해도 보여 주던 요약은 남긴다.
         skipLoadingOnReload: true,
+        skipError: true,
         loading: AppLoading.fullPage,
         error: (_, _) => _Message(
           l10n.visitSummary_loadFailed,
@@ -123,7 +125,7 @@ class _VisitSummaryScreenState extends ConsumerState<VisitSummaryScreen> {
               ),
             Expanded(child: body),
             // 무엇이 얼마나 보이는지 읽고 나서 누르도록 버튼 바로 위에 둔다.
-            if (petId != null && state!.hasValue && !state.hasError)
+            if (petId != null && state!.hasValue)
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.lg,

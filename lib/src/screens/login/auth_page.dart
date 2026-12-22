@@ -24,6 +24,7 @@ class AuthPage extends StatelessWidget {
     required this.children,
     required this.actions,
     this.onBack,
+    this.canLeave = true,
   });
 
   final String title;
@@ -38,88 +39,96 @@ class AuthPage extends StatelessWidget {
   /// 뒤로 버튼. 주지 않으면 앞 화면이나 로그인 첫 화면으로 간다.
   final VoidCallback? onBack;
 
+  /// 답을 기다리는 동안 나가면 로그인됐는데도 다음 화면으로 가지 못한다.
+  final bool canLeave;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      backgroundColor: AppColors.surfacePage,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              height: 52,
-              child: Padding(
-                padding: const EdgeInsets.only(left: AppSpacing.xs),
-                child: IconButton(
-                  tooltip: l10n.a11y_goBack,
-                  onPressed: onBack ?? () => context.popOrGo(RoutePaths.login),
-                  icon: const PerchIcon(PerchIconData.back),
+    return PopScope(
+      canPop: canLeave,
+      child: Scaffold(
+        backgroundColor: AppColors.surfacePage,
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                height: 52,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: AppSpacing.xs),
+                  child: IconButton(
+                    tooltip: l10n.a11y_goBack,
+                    onPressed: canLeave
+                        ? onBack ?? () => context.popOrGo(RoutePaths.login)
+                        : null,
+                    icon: const PerchIcon(PerchIconData.back),
+                  ),
                 ),
               ),
-            ),
-            Expanded(
-              child: GestureDetector(
-                excludeFromSemantics: true,
-                onTap: () => FocusScope.of(context).unfocus(),
-                child: CustomScrollView(
-                  slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.all(AppSpacing.xl),
-                      sliver: SliverToBoxAdapter(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                title,
-                                style: PerchText.titleL
-                                    .copyWith(color: AppColors.textPrimary),
+              Expanded(
+                child: GestureDetector(
+                  excludeFromSemantics: true,
+                  onTap: () => FocusScope.of(context).unfocus(),
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.all(AppSpacing.xl),
+                        sliver: SliverToBoxAdapter(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Semantics(
+                                header: true,
+                                child: Text(
+                                  title,
+                                  style: PerchText.titleL
+                                      .copyWith(color: AppColors.textPrimary),
+                                ),
                               ),
-                            ),
-                            if (subtitle != null) ...[
-                              const SizedBox(height: AppSpacing.lg),
-                              Text(
-                                subtitle!,
-                                style: PerchText.bodyS
-                                    .copyWith(color: AppColors.textSecondary),
-                              ),
+                              if (subtitle != null) ...[
+                                const SizedBox(height: AppSpacing.lg),
+                                Text(
+                                  subtitle!,
+                                  style: PerchText.bodyS
+                                      .copyWith(color: AppColors.textSecondary),
+                                ),
+                              ],
+                              for (final child in children) ...[
+                                const SizedBox(height: AppSpacing.lg),
+                                child,
+                              ],
                             ],
-                            for (final child in children) ...[
-                              const SizedBox(height: AppSpacing.lg),
-                              child,
-                            ],
-                          ],
+                          ),
                         ),
                       ),
-                    ),
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.xl,
-                          0,
-                          AppSpacing.xl,
-                          AppSpacing.xl,
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (final (i, action) in actions.indexed) ...[
-                              if (i > 0) const SizedBox(height: AppSpacing.sm),
-                              action,
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.xl,
+                            0,
+                            AppSpacing.xl,
+                            AppSpacing.xl,
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final (i, action) in actions.indexed) ...[
+                                if (i > 0) const SizedBox(height: AppSpacing.sm),
+                                action,
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

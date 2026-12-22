@@ -369,7 +369,7 @@ async def _build_rag_context(
 
     weight_result = await db.execute(
         select(WeightRecord.recorded_date, WeightRecord.weight)
-        .where(WeightRecord.pet_id == pid, WeightRecord.recorded_date >= since)
+        .where(WeightRecord.pet_id == pid, WeightRecord.recorded_date >= since, WeightRecord.weight > 0)
         .order_by(WeightRecord.recorded_date.desc())
     )
     weights = weight_result.all()

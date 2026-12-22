@@ -25,6 +25,10 @@ class WeightHistory {
 
   final List<WeightRecord> records;
 
+  /// 옛 앱이 저장한 0 이하의 값은 잰 체중이 아니다. [on]으로는 보이고 지울 수 있지만,
+  /// 다른 날과 견주거나 그래프로 그리지 않는다.
+  Iterable<WeightRecord> get _measured => records.where((r) => r.weight > 0);
+
   bool get isEmpty => records.isEmpty;
 
   /// 그날의 대표값. 기록이 없으면 null.
@@ -34,7 +38,7 @@ class WeightHistory {
   /// 잰 날과 그날의 대표 체중. 날짜순이다.
   Map<DateTime, double> get byDay {
     final days = SplayTreeMap<DateTime, List<WeightRecord>>();
-    for (final r in records) {
+    for (final r in _measured) {
       (days[DateTime(r.date.year, r.date.month, r.date.day)] ??= []).add(r);
     }
     return {
@@ -51,7 +55,7 @@ class WeightHistory {
   /// [day]보다 뒤의 가장 가까운 날의 대표값.
   WeightRecord? after(DateTime day) {
     DateTime? next;
-    for (final r in records) {
+    for (final r in _measured) {
       if (r.date.isAfter(day) && (next == null || r.date.isBefore(next))) {
         next = r.date;
       }
@@ -63,7 +67,7 @@ class WeightHistory {
   WeightRecord? before(DateTime day) {
     final start = DateTime(day.year, day.month, day.day);
     DateTime? latest;
-    for (final r in records) {
+    for (final r in _measured) {
       if (r.date.isBefore(start) &&
           (latest == null || r.date.isAfter(latest))) {
         latest = r.date;
@@ -73,14 +77,14 @@ class WeightHistory {
   }
 
   /// 가장 최근 날의 대표값.
-  WeightRecord? get latest => records.isEmpty
+  WeightRecord? get latest => _measured.isEmpty
       ? null
-      : on(records.map((r) => r.date).reduce((a, b) => a.isAfter(b) ? a : b));
+      : on(_measured.map((r) => r.date).reduce((a, b) => a.isAfter(b) ? a : b));
 
   /// [day]의 체중을 입력할 때 다이얼이 시작할 값.
   WeightStart startFor(DateTime day, {double? breedWeight}) {
     final today = on(day);
-    if (today != null) {
+    if (today != null && today.weight > 0) {
       return (weight: today.weight, basis: WeightStartBasis.sameDay);
     }
     final last = before(day);
@@ -112,8 +116,10 @@ class WeightHistory {
   /// 직접 잰 값 중 가장 늦은 값, 없으면 쉼터의 첫 값이다. 시각 모름은 마지막으로
   /// 저장한 것일 때만 고른다. 서버 `weight_service._representative`와 같은 규칙이다.
   /// 오프라인에서도 바로 보여 주려고 앱에도 둔다. 한쪽을 바꾸면 함께 바꾼다.
-  static WeightRecord? representative(Iterable<WeightRecord> day) {
-    if (day.isEmpty) return null;
+  static WeightRecord? representative(Iterable<WeightRecord> all) {
+    if (all.isEmpty) return null;
+    final measured = all.where((r) => r.weight > 0);
+    final day = measured.isEmpty ? all : measured;
     final manual = day.where((r) => r.source == 'manual');
     if (manual.isEmpty) {
       return day.reduce((a, b) => _minutes(b) < _minutes(a) ? b : a);

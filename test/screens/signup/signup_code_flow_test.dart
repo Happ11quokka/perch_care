@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,6 +42,7 @@ void main() {
         .thenAnswer((_) => const Stream.empty());
     when(() => auth.sendSignupCode(any(), language: any(named: 'language')))
         .thenAnswer((_) async {});
+    final signedUp = Completer<LoginAuthenticated>();
     Future<LoginAuthenticated> signUp(String code) => auth.signUpWithEmail(
           email: 'new@example.com',
           password: 'password1',
@@ -49,7 +52,7 @@ void main() {
     when(() => signUp('000000'))
         .thenThrow(ApiException(statusCode: 400, message: 'invalid'));
     when(() => signUp('123456'))
-        .thenAnswer((_) async => LoginAuthenticated(FirstUseStep.nickname));
+        .thenAnswer((_) => signedUp.future);
 
     final router = GoRouter(
       initialLocation: RoutePaths.signup,
@@ -125,6 +128,13 @@ void main() {
 
     await tester.enterText(find.byType(TextField).last, '123456');
     await submit();
+    // 답을 기다리는 동안 나가면 가입된 줄 모르고 로그인 화면에 남는다.
+    await tester.binding.handlePopRoute();
+    await tester.tap(find.byTooltip(l10n.a11y_goBack));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.signup_confirmEmail), findsOneWidget);
+    signedUp.complete(LoginAuthenticated(FirstUseStep.nickname));
+    await tester.pumpAndSettle();
     expect(find.text('first-use'), findsOneWidget);
     final consent = verify(() => auth.signUpWithEmail(
           email: any(named: 'email'),

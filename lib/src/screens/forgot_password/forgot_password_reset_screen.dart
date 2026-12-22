@@ -113,6 +113,7 @@ class _ForgotPasswordResetScreenState
     final busy = ref.watch(authViewModelProvider).isLoading;
     return AuthPage(
       title: l10n.reset_title,
+      canLeave: !busy,
       subtitle: l10n.reset_codeSent(widget.email),
       actions: [
         PerchButton(

@@ -101,6 +101,7 @@ class _SignupCodeScreenState extends ConsumerState<SignupCodeScreen> {
     final busy = ref.watch(authViewModelProvider).isLoading;
     return AuthPage(
       title: l10n.signup_confirmEmail,
+      canLeave: !busy,
       subtitle: l10n.reset_codeSent(widget.draft.email),
       actions: [
         PerchButton(

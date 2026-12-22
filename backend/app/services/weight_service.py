@@ -68,7 +68,9 @@ def _representative(day: list[WeightMeasurement]) -> WeightMeasurement | None:
     """직접 잰 값 중 가장 늦은 값, 없으면 쉼터의 첫 값.
 
     시각 모름은 다른 측정과 앞뒤를 비교할 수 없어서, 마지막으로 저장한 것일 때만 고른다.
+    출시된 앱이 보낸 0 이하의 값은 잰 체중이 아니다. 그것뿐인 날에만 고르고, 읽는 곳에서 뺀다.
     """
+    day = [m for m in day if m.weight > 0] or day
     manual = [m for m in day if m.source == MANUAL]
     if manual:
         last_saved = max(manual, key=lambda m: m.created_at)

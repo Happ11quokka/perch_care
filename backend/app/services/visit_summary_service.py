@@ -107,6 +107,7 @@ async def _weights(db: AsyncSession, pet_id: UUID, start: date, end: date) -> li
     result = await db.execute(
         select(WeightMeasurement).where(
             WeightMeasurement.pet_id == pet_id, WeightMeasurement.excluded_at.is_(None),
+            WeightMeasurement.weight > 0,
             WeightMeasurement.recorded_date >= start, WeightMeasurement.recorded_date <= end,
         ).order_by(WeightMeasurement.measured_time.asc().nulls_first(), WeightMeasurement.created_at)
     )
@@ -114,7 +115,8 @@ async def _weights(db: AsyncSession, pet_id: UUID, start: date, end: date) -> li
     for m in result.scalars():
         measured[m.recorded_date].append(VisitWeightMeasurement(
             time=m.measured_time.strftime("%H:%M") if m.measured_time else None, weight=m.weight, source=m.source))
-    return [VisitWeightDay(date=d.recorded_date, weight=d.weight, measurements=measured[d.recorded_date]) for d in days]
+    return [VisitWeightDay(date=d.recorded_date, weight=d.weight, measurements=measured[d.recorded_date])
+            for d in days if d.weight > 0]
 
 
 async def photo_checks(

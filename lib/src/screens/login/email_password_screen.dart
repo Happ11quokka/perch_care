@@ -90,6 +90,7 @@ class _EmailPasswordScreenState extends ConsumerState<EmailPasswordScreen> {
     final busy = ref.watch(authViewModelProvider).isLoading;
     return AuthPage(
       title: l10n.email_welcomeBack,
+      canLeave: !busy,
       subtitle: widget.email,
       actions: [
         PerchButton(

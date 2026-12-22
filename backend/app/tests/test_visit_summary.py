@@ -86,6 +86,27 @@ def test_every_measurement_is_shown_with_the_daily_value(user, pet, client, weig
     assert "99.9" not in html
 
 
+def test_a_weight_of_zero_is_not_a_measured_weight(user, pet, client, weigh):
+    """출시된 앱은 새를 등록할 때 0g도 보낸다. 받아 두되 잰 체중으로 보지 않는다."""
+    def old_app(day, weight):
+        r = user.post(f"/pets/{pet['id']}/weights/", json={"recorded_date": str(day), "weight": weight})
+        assert r.status_code == 201, r.text
+
+    for days in (8, 7, 6):
+        old_app(ago(days), 0)
+    assert summary(user, pet)["weights"] == []
+    assert "이 기간에 잰 체중이 없어요" in page(client, share(user, pet))
+
+    weigh(ago(6), 41, "09:00:00")
+    old_app(ago(6), 0)
+    weigh(TODAY, 40.8)
+    assert [(d["date"], d["weight"], len(d["measurements"])) for d in summary(user, pet)["weights"]] == [
+        (str(ago(6)), 41, 1), (str(TODAY), 40.8, 1)]
+    html = page(client, share(user, pet))
+    assert "−0.2g" in html and "+40.8g" not in html
+    assert user.get(f"/pets/{pet['id']}/weights/").json()  # 보낸 앱에는 그대로 보인다
+
+
 def test_the_link_shows_facts_and_never_ai_text_or_the_owner(new_user, new_pet, client, sql):
     owner = new_user("owner-name@example.com")
     pet = new_pet(owner, name="콩이", gender="male")

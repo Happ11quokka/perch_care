@@ -94,6 +94,13 @@ void main() {
     expect((await container.read(_provider.future)).summary.birdName, '콩이');
   });
 
+  test('같은 날 앱으로 돌아와도 다시 받지 않는다', () async {
+    await open();
+    container.read(todayProvider.notifier).refresh();
+    await pumpEventQueue();
+    verify(() => repo.fetchVetSummary(petId: 'p1', until: _today)).called(1);
+  });
+
   test('앱 언어를 바꾸면 그 언어로 다시 받는다', () async {
     await open();
     await container
