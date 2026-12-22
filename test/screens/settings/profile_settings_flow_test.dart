@@ -32,7 +32,7 @@ class _MockPets extends Mock implements PetRepository {}
 
 class _MockImages extends Mock implements LocalImageStorageService {}
 
-class _Streaks extends Fake implements StreakRepository {
+class _Streaks implements StreakRepository {
   _Streaks(this.streak);
 
   final Streak? streak;
@@ -43,6 +43,12 @@ class _Streaks extends Fake implements StreakRepository {
   Future<Streak?> local() async => streak;
   @override
   Future<Streak?> fetch() async => streak;
+  @override
+  Future<void> forgetDay(
+    String petId,
+    DateTime day, {
+    required bool someoneWeighed,
+  }) async {}
 }
 
 class _NoSwitches implements FeatureSwitchRepository {

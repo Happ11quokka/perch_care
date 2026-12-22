@@ -23,6 +23,7 @@ class DailyNoteViewModel extends AsyncNotifier<void> {
       ref.invalidate(recordsHomeViewModelProvider);
       ref.invalidate(monthRecordsProvider);
       ref.invalidate(weightDetailViewModelProvider);
+      ref.invalidate(birdTodayViewModelProvider);
       // 오늘 새로 고른 기운은 화면이 앞선 판정과 어긋난 것을 알아본다.
       if (note.clearMood ||
           (note.changesMood && note.date != ref.read(todayProvider))) {
@@ -30,7 +31,6 @@ class DailyNoteViewModel extends AsyncNotifier<void> {
           ref.read(healthStateViewModelProvider.notifier).recordsChanged(),
         );
       }
-      ref.invalidate(birdTodayViewModelProvider);
       state = const AsyncData(null);
     } catch (e, st) {
       state = AsyncError<void>(e, st);
