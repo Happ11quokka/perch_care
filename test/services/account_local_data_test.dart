@@ -162,15 +162,16 @@ void main() {
       ownerId: 'user-c',
       imageBytes: photo,
     );
-    // 탈퇴한 적이 없는데 온 401로는 지우지 않는다.
-    server = (_) async => http.Response('{"detail":"none"}', 401);
+    // 세션이 끊겨서 온 401이면 탈퇴한 것이 아니다.
+    server = (_) async => http.Response(
+          '{"detail":"Invalid or expired token"}',
+          401,
+        );
     await expectLater(auth.deleteAccount(), throwsA(anything));
     expect(await photoOf('user-c'), photo);
 
     await _login('user-c');
-    server = (_) async => throw const SocketException('lost');
-    await expectLater(auth.deleteAccount(), throwsA(anything));
-    server = (_) async => http.Response('{"detail":"none"}', 401);
+    server = (_) async => http.Response('{"detail":"User not found"}', 401);
     await auth.deleteAccount();
     expect(await photoOf('user-c'), isNull);
   });

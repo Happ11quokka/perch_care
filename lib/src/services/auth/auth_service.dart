@@ -275,22 +275,14 @@ class AuthService {
   Future<void> updateNickname(String nickname) =>
       _api.put('/users/me/profile', body: {'nickname': nickname});
 
-  /// 탈퇴를 요청했지만 답을 받지 못한 사용자.
-  String? _deletionUnanswered;
-
   /// 회원 탈퇴. 서버가 지웠다고 답한 뒤에만 휴대폰의 데이터를 지운다.
   Future<void> deleteAccount() async {
     final user = _tokenService.userId;
     try {
       await _api.delete('/users/me');
     } on ApiException catch (e) {
-      // 앞선 요청이 답만 못 받고 성공했으면 이제 없는 계정이라 401이 온다.
-      if (e.statusCode != 401 || user == null || user != _deletionUnanswered) {
-        rethrow;
-      }
-    } catch (_) {
-      _deletionUnanswered = user;
-      rethrow;
+      // 앞선 요청이 답만 못 받고 성공했으면 서버에 이 사용자가 없다.
+      if (e.statusCode != 401 || e.message != 'User not found') rethrow;
     }
     unawaited(AnalyticsService.instance.logAccountDeleted());
     // 없는 계정의 토큰으로 다른 요청이 나가지 않게 먼저 지운다.

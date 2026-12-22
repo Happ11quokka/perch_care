@@ -124,6 +124,8 @@ def test_nothing_about_the_person_is_left(two, client, sql):
 
     kept = rows_about(sql, *about_staying)
     ok(leaving.api.delete("/users/me"), 204)
+    # 답을 못 받은 앱이 다시 보내면 이 이유를 보고 탈퇴가 끝난 것을 안다.
+    assert ok(leaving.api.delete("/users/me"), 401)["detail"] == "User not found"
 
     assert rows_about(sql, *about_leaving) == {}
     assert files_of(leaving.id) == []
