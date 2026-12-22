@@ -1,7 +1,7 @@
 """Add photo_check_id and about_date to ai_chat_messages
 
-Revision ID: 039
-Revises: 038
+Revision ID: 040
+Revises: 039
 Create Date: 2026-12-23
 """
 from typing import Sequence, Union
@@ -10,8 +10,8 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import UUID
 
-revision: str = '039'
-down_revision: Union[str, None] = '038'
+revision: str = '040'
+down_revision: Union[str, None] = '039'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

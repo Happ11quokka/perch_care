@@ -3068,6 +3068,38 @@ class AppLocalizationsKo extends AppLocalizations {
   String get angbaksa_noResponse => '답을 아직 받지 못했어요. 잠시 뒤 대화를 다시 열어 확인해 주세요';
 
   @override
+  String get angbaksa_lateTitle => '답이 늦어지고 있어요';
+
+  @override
+  String get angbaksa_lateBody =>
+      '답이 오면 여기에 보여 드려요. 화면을 나가도 답은 이 대화에 저장돼요. 연결이 끊긴 것 같으면 다시 보내 보세요.';
+
+  @override
+  String get angbaksa_offlineBody =>
+      '인터넷에 연결되지 않아 답을 확인하지 못했어요. 연결되면 이어서 확인할게요.';
+
+  @override
+  String get angbaksa_failedTitle => '답을 받지 못했어요';
+
+  @override
+  String get angbaksa_failedBody => '이 질문은 횟수에 세지 않았어요. 잠시 뒤 다시 보내 보세요.';
+
+  @override
+  String get angbaksa_resend => '다시 보내기';
+
+  @override
+  String get angbaksa_urgentTitle => '위급하면 기다리지 마세요';
+
+  @override
+  String get angbaksa_urgentBody => '바로 조류를 진료하는 병원에 연락해 주세요.';
+
+  @override
+  String get angbaksa_arrived => '답이 도착했어요';
+
+  @override
+  String get angbaksa_notFound => '지웠거나 찾을 수 없는 대화예요';
+
+  @override
   String get angbaksa_loadFailed => '대화를 불러오지 못했어요';
 
   @override

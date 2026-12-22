@@ -64,6 +64,8 @@ async def lifespan(app: FastAPI):
     # Cleanup
     from app.scheduler import stop_scheduler
     stop_scheduler()
+    from app.services import consultation_service
+    await consultation_service.stop()
 
 
 app = FastAPI(

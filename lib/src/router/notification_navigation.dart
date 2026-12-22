@@ -4,6 +4,7 @@ import '../services/api/token_service.dart';
 import 'app_tab.dart';
 import 'route_paths.dart';
 import 'routes/auth_routes.dart';
+import 'routes/chat_routes.dart';
 import 'routes/friend_routes.dart';
 import 'routes/health_routes.dart';
 import 'routes/shelter_routes.dart';
@@ -27,6 +28,8 @@ String? notificationLocation(Map<String, dynamic> data) =>
       'together_request' ||
       'together_started' when data['actor_id'] is String =>
         friendPath(data['actor_id'] as String),
+      'answer_arrived' when data['conversation_id'] is String =>
+        conversationPath(data['conversation_id'] as String),
       // 꺼진 기능이면 라우터가 시작 탭으로 돌려보낸다.
       'shelter_question' => _shelter(data, shelterReadingsPath),
       'shelter_battery' => _shelter(data, shelterDevicePath),

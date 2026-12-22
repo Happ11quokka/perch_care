@@ -3199,6 +3199,40 @@ class AppLocalizationsEn extends AppLocalizations {
       'The answer has not arrived. Open this chat again in a moment';
 
   @override
+  String get angbaksa_lateTitle => 'This is taking longer than usual';
+
+  @override
+  String get angbaksa_lateBody =>
+      'The answer will appear here. If you leave, it is still saved in this chat. If your connection dropped, try sending again.';
+
+  @override
+  String get angbaksa_offlineBody =>
+      'Cannot check for the answer without a connection. Checking continues once you are back online.';
+
+  @override
+  String get angbaksa_failedTitle => 'No answer this time';
+
+  @override
+  String get angbaksa_failedBody =>
+      'This question was not counted. Please try sending it again shortly.';
+
+  @override
+  String get angbaksa_resend => 'Send again';
+
+  @override
+  String get angbaksa_urgentTitle => 'Do not wait if it is urgent';
+
+  @override
+  String get angbaksa_urgentBody =>
+      'Contact a vet who treats birds right away.';
+
+  @override
+  String get angbaksa_arrived => 'The answer has arrived';
+
+  @override
+  String get angbaksa_notFound => 'This chat was deleted or cannot be found';
+
+  @override
   String get angbaksa_loadFailed => 'Could not load the chat';
 
   @override

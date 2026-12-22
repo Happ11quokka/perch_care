@@ -1,14 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../models/app_feature.dart';
 import '../../models/consultation.dart';
-import '../../view_models/feature_switch/feature_switch_view_model.dart';
 import '../../models/pet.dart';
 import '../../providers/today_provider.dart';
+import '../../repositories/consultation_repository.dart';
 import '../../router/photo_check_navigation.dart';
 import '../../router/visit_summary_navigation.dart';
 import '../../services/analytics/analytics_service.dart';
@@ -21,6 +22,7 @@ import '../../view_models/angbaksa/ai_quota_view_model.dart';
 import '../../view_models/angbaksa/bird_today_view_model.dart';
 import '../../view_models/angbaksa/consult_birds_view_model.dart';
 import '../../view_models/angbaksa/conversation_view_model.dart';
+import '../../view_models/feature_switch/feature_switch_view_model.dart';
 import '../../widgets/perch/perch.dart';
 import '../hospital/emergency_sheet.dart';
 import '../profile/bird_age_text.dart';
@@ -28,6 +30,7 @@ import '../records/accuracy_gauge.dart';
 import 'answer_bubble.dart';
 import 'ask_bar.dart';
 import 'judgment_card.dart';
+import 'late_answer.dart';
 import 'pick_bird.dart';
 import 'question_attachments.dart';
 import 'question_limit_card.dart';
@@ -39,12 +42,15 @@ import 'records_card.dart';
 class ConversationScreen extends ConsumerStatefulWidget {
   const ConversationScreen({
     super.key,
-    required this.birdIds,
+    this.conversationId,
+    this.birdIds = const [],
     this.question,
     this.photo,
     this.day,
   });
 
+  /// 있으면 이 대화를 연다(알림).
+  final String? conversationId;
   final List<String> birdIds;
 
   /// 있으면 새 대화를 열자마자 묻는다.
@@ -61,6 +67,8 @@ class ConversationScreen extends ConsumerStatefulWidget {
 class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   final _input = TextEditingController();
   final _scroll = ScrollController();
+  late final AppLifecycleListener _lifecycle;
+  bool _visible = false;
 
   /// 다음 질문에 붙일 것.
   late AttachedPhoto? _photo = widget.photo;
@@ -68,6 +76,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
 
   late final _provider = conversationViewModelProvider(
     ConversationTarget(
+      id: widget.conversationId,
       birdIds: widget.birdIds,
       startNew: widget.question != null ||
           widget.photo != null ||
@@ -78,6 +87,12 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        _markSeen();
+        unawaited(ref.read(_provider.notifier).reload());
+      },
+    );
     if (widget.question case final question?) {
       unawaited(
         ref.read(_provider.future).then((_) {
@@ -88,7 +103,17 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 위에 다른 화면이나 시트가 있으면 답을 보고 있지 않다.
+    _visible = (ModalRoute.isCurrentOf(context) ?? true) &&
+        TickerMode.valuesOf(context).enabled;
+    _markSeen();
+  }
+
+  @override
   void dispose() {
+    _lifecycle.dispose();
     _input.dispose();
     _scroll.dispose();
     super.dispose();
@@ -114,6 +139,16 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       AppLocalizations.of(context).angbaksa_photoGone,
       duration: AppDurations.snackBarDisplay,
     );
+  }
+
+  /// 답이 켜져 있는 이 화면에 보일 때만 서버에 알린다. 아니면 도착 알림이 간다.
+  void _markSeen() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final app = WidgetsBinding.instance.lifecycleState;
+      if (!mounted || !_visible) return;
+      if (app != null && app != AppLifecycleState.resumed) return;
+      unawaited(ref.read(_provider.notifier).markSeen());
+    });
   }
 
   void _toLatest() {
@@ -185,15 +220,27 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final conversation = ref.watch(_provider);
-    ref.listen(_provider, (before, after) {
-      if (before?.valueOrNull?.messages.length !=
-              after.valueOrNull?.messages.length ||
-          before?.valueOrNull?.waiting != after.valueOrNull?.waiting) {
-        _toLatest();
+    ref.listen(_provider, (previous, next) {
+      final before = previous?.valueOrNull;
+      final after = next.valueOrNull;
+      if (before?.messages.length == after?.messages.length &&
+          before?.wait == after?.wait) {
+        return;
       }
-      final returned = after.valueOrNull?.returned;
-      if (returned != null && returned != before?.valueOrNull?.returned) {
-        _giveBack(returned);
+      _toLatest();
+      _markSeen();
+      final returned = after?.returned;
+      if (returned != null) {
+        if (returned != before?.returned) _giveBack(returned);
+      } else if ((before?.waiting ?? false) &&
+          after?.messages.lastOrNull?.isQuestion == false) {
+        unawaited(
+          SemanticsService.sendAnnouncement(
+            View.of(context),
+            l10n.angbaksa_arrived,
+            Directionality.of(context),
+          ),
+        );
       }
     });
     final state = conversation.valueOrNull;
@@ -285,7 +332,11 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                         canAsk: limit == null,
                       )
                     else if (conversation.hasError)
-                      _LoadFailed(onRetry: () => ref.invalidate(_provider))
+                      _LoadFailed(
+                        onRetry: conversation.error is ConversationNotFound
+                            ? null
+                            : () => ref.invalidate(_provider),
+                      )
                     else
                       const Center(child: CircularProgressIndicator()),
                     if (limit != null)
@@ -354,11 +405,18 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         }
         widgets.add(_QuestionBubble(text: message.text));
         final last = i == messages.length - 1;
-        if (last && state.waiting) {
+        if (last && state.wait == AnswerWait.started) {
           widgets.add(const _Waiting());
-        } else if (!(last && state.limit != null) &&
-            message.question != QuestionState.answered) {
-          // 자리: 다시 묻기, 답이 늦을 때의 안내(#28)
+        } else if (last && message.question != QuestionState.answered) {
+          if (state.limit == null) {
+            widgets.add(
+              LateAnswer(
+                wait: state.wait,
+                onResend: ref.read(_provider.notifier).resend,
+              ),
+            );
+          }
+        } else if (message.question != QuestionState.answered) {
           widgets.add(
             _Note(
               message.question == QuestionState.unanswered
@@ -655,7 +713,6 @@ class _Note extends StatelessWidget {
       );
 }
 
-/// 자리: 오래 걸릴 때의 안내(#28).
 class _Waiting extends StatelessWidget {
   const _Waiting();
 
@@ -679,7 +736,8 @@ class _Waiting extends StatelessWidget {
 class _LoadFailed extends StatelessWidget {
   const _LoadFailed({required this.onRetry});
 
-  final VoidCallback onRetry;
+  /// null이면 없는 대화다.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -687,8 +745,11 @@ class _LoadFailed extends StatelessWidget {
     return Column(
       spacing: AppSpacing.md,
       children: [
-        _Note(l10n.angbaksa_loadFailed),
-        PerchButton.text(label: l10n.hc_retry, onPressed: onRetry),
+        _Note(
+          onRetry == null ? l10n.angbaksa_notFound : l10n.angbaksa_loadFailed,
+        ),
+        if (onRetry != null)
+          PerchButton.text(label: l10n.hc_retry, onPressed: onRetry),
       ],
     );
   }
