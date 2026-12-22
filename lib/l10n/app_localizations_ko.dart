@@ -247,6 +247,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get signup_title => '가입하기';
 
   @override
+  String get signup_confirmEmail => '이메일을 확인해 주세요';
+
+  @override
   String get signup_button => '회원가입';
 
   @override

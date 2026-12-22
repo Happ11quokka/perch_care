@@ -108,21 +108,36 @@ class AuthService {
   /// 현재 사용자 ID
   String? get currentUserId => _tokenService.userId;
 
-  /// 이메일 회원가입
+  /// 가입 확인 코드 전송
+  Future<void> sendSignupCode(String email, {required String language}) async {
+    await _api.post(
+      '/auth/signup/code',
+      body: {'email': email, 'language': language},
+      auth: false,
+    );
+  }
+
+  /// 메일로 받은 코드로 회원가입
   Future<void> signUpWithEmail({
     required String email,
     required String password,
+    required String code,
     String? nickname,
     bool marketingAgreed = false,
   }) async {
     final body = <String, dynamic>{
       'email': email,
       'password': password,
+      'code': code,
       if (nickname != null) 'nickname': nickname,
       'marketing_agreed': marketingAgreed,
     };
 
-    final response = await _api.post('/auth/signup', body: body, auth: false);
+    final response = await _api.post(
+      '/auth/signup/verified',
+      body: body,
+      auth: false,
+    );
     await _tokenService.saveTokens(
       accessToken: response['access_token'],
       refreshToken: response['refresh_token'],

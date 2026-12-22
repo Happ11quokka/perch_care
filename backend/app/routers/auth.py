@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.limiter import limiter
 from app.schemas.auth import (
-    SignUpRequest, LoginRequest, TokenResponse, RefreshRequest,
+    SignUpRequest, SignupCodeRequest, VerifiedSignUpRequest, LoginRequest, TokenResponse, RefreshRequest,
     EmailStatusRequest, EmailStatusResponse,
     OAuthRequest, OAuthLoginResponse,
     ResetPasswordRequest, VerifyResetCodeRequest, UpdatePasswordRequest,
@@ -17,7 +17,22 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 @router.post("/signup", response_model=TokenResponse)
 @limiter.limit("5/minute")
 async def signup(request: Request, body: SignUpRequest, db: AsyncSession = Depends(get_db)):
+    """출시된 앱(2.1.1 이하)과 웹의 가입. 코드 단계가 없다. 새 앱은 /signup/verified를 쓴다."""
     return await auth_service.signup(db, body.email, body.password, body.nickname)
+
+
+@router.post("/signup/code")
+@limiter.limit("5/minute;20/hour")
+async def request_signup_code(request: Request, body: SignupCodeRequest, db: AsyncSession = Depends(get_db)):
+    """새 앱의 가입 1단계: 이메일로 6자리 코드를 보낸다. 가입한 주소면 409."""
+    return await auth_service.request_signup_code(db, body.email, body.language)
+
+
+@router.post("/signup/verified", response_model=TokenResponse)
+@limiter.limit("10/minute")
+async def signup_verified(request: Request, body: VerifiedSignUpRequest, db: AsyncSession = Depends(get_db)):
+    """새 앱의 가입 2단계: 코드가 맞으면 계정을 만들고 로그인한다."""
+    return await auth_service.signup_verified(db, body.email, body.code, body.password, body.nickname)
 
 
 @router.post("/login", response_model=TokenResponse)

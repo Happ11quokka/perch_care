@@ -99,6 +99,7 @@
   "dialog_goSignup": "去注册",
 
   "signup_title": "注册",
+  "signup_confirmEmail": "请验证邮箱",
   "signup_button": "注册",
   "signup_alreadyMember": "已有账号？",
   "signup_completeTitle": "注册成功",
