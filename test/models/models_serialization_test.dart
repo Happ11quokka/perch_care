@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:perch_care/src/models/pet.dart';
+import 'package:perch_care/src/models/pet_birth.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/models/food_record.dart';
 import 'package:perch_care/src/models/water_intake_record.dart';
@@ -1170,6 +1171,48 @@ void main() {
         final summary = HealthSummary.fromJson(json);
         expect(summary.bhiTrend, trend);
       }
+    });
+  });
+
+  group('PetBirth', () {
+    Map<String, dynamic> json(Map<String, dynamic> birth) => {
+          'id': 'p1',
+          'user_id': 'u1',
+          'name': '망고',
+          'species': 'bird',
+          'created_at': '2026-01-01T00:00:00Z',
+          'updated_at': '2026-01-01T00:00:00Z',
+          ...birth,
+        };
+
+    test('서버 값을 그대로 되돌려 보낸다', () {
+      for (final birth in <Map<String, dynamic>>[
+        {'birth_precision': 'day', 'birth_date': '2025-08-17'},
+        {'birth_precision': 'month', 'birth_date': '2025-08-01'},
+        {
+          'birth_precision': 'approximate',
+          'birth_date_earliest': '2023-12-23',
+          'birth_date_latest': '2025-12-23',
+        },
+        {
+          'birth_precision': 'approximate',
+          'birth_date_latest': '2023-12-23',
+        },
+      ]) {
+        expect(Pet.fromJson(json(birth)).birth!.toJson(), birth);
+      }
+    });
+
+    test('출시된 앱에서 등록한 새는 날짜까지 아는 생일이다', () {
+      final pet = Pet.fromJson(json({'birth_date': '2024-05-01'}));
+      expect(pet.birth, PetBirth.day(DateTime(2024, 5)));
+      expect(Pet.fromJson(json({})).birth, isNull);
+    });
+
+    test('연·월만 알면 그 달 전체가 태어났을 수 있는 기간이다', () {
+      final birth = PetBirth.month(2024, 2);
+      expect(birth.earliest, DateTime(2024, 2));
+      expect(birth.latest, DateTime(2024, 2, 29));
     });
   });
 }

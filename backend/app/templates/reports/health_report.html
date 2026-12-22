@@ -68,7 +68,7 @@
     {% if pet.birth_date %}
     <div class="item">
       <div class="label">{{ L.birth_date }}</div>
-      <div class="value">{{ pet.birth_date }}</div>
+      <div class="value">{{ pet.birth_date.strftime('%Y-%m') if pet.birth_precision == 'month' else pet.birth_date }}</div>
     </div>
     {% endif %}
     {% if pet.gender %}

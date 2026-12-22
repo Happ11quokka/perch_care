@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../../models/pet.dart';
+import '../../models/pet_birth.dart';
 import '../api/api_client.dart';
 import 'pet_local_cache_service.dart';
 
@@ -161,6 +162,7 @@ class PetService {
     String? breed,
     String? breedId,
     DateTime? birthDate,
+    PetBirth? birth,
     String? gender,
     String? growthStage,
     double? weight,
@@ -174,6 +176,7 @@ class PetService {
       if (breedId != null) 'breed_id': breedId,
       if (birthDate != null)
         'birth_date': birthDate.toIso8601String().split('T').first,
+      if (birth != null) ...birth.toJson(),
       if (gender != null) 'gender': gender,
       if (growthStage != null) 'growth_stage': growthStage,
       if (weight != null) 'weight': weight,

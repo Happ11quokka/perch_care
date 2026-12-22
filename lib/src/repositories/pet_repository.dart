@@ -1,4 +1,5 @@
 import '../models/pet.dart';
+import '../models/pet_birth.dart';
 import '../services/pet/pet_service.dart';
 import '../services/pet/pet_local_cache_service.dart';
 
@@ -12,12 +13,14 @@ abstract class PetRepository {
   Future<Pet?> getActivePet({bool forceRefresh = false});
   Future<Pet?> getPetById(String petId);
 
+  /// 생일은 새 앱이면 [birth]로, 기존 화면이면 [birthDate]로 준다.
   Future<Pet> createPet({
     required String name,
     required String species,
     String? breed,
     String? breedId,
     DateTime? birthDate,
+    PetBirth? birth,
     String? gender,
     String? growthStage,
     double? weight,
@@ -85,6 +88,7 @@ class PetRepositoryImpl implements PetRepository {
     String? breed,
     String? breedId,
     DateTime? birthDate,
+    PetBirth? birth,
     String? gender,
     String? growthStage,
     double? weight,
@@ -97,6 +101,7 @@ class PetRepositoryImpl implements PetRepository {
       breed: breed,
       breedId: breedId,
       birthDate: birthDate,
+      birth: birth,
       gender: gender,
       growthStage: growthStage,
       weight: weight,

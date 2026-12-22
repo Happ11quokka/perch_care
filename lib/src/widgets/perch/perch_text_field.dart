@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../theme/colors.dart';
 import '../../theme/radius.dart';
@@ -16,8 +17,10 @@ class PerchTextField extends StatelessWidget {
     this.label,
     this.hint,
     this.errorText,
+    this.autofocus = false,
     this.onSheet = false,
     this.maxLines = 1,
+    this.maxLength,
     this.obscureText = false,
     this.keyboardType,
     this.textInputAction,
@@ -32,8 +35,12 @@ class PerchTextField extends StatelessWidget {
   final String? label;
   final String? hint;
   final String? errorText;
+  final bool autofocus;
   final bool onSheet;
   final int? maxLines;
+
+  /// 이보다 길게는 입력되지 않는다. 글자 수는 화면에 보이지 않는다.
+  final int? maxLength;
   final bool obscureText;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
@@ -58,7 +65,11 @@ class PerchTextField extends StatelessWidget {
     final field = TextField(
       controller: controller,
       focusNode: focusNode,
+      autofocus: autofocus,
       maxLines: maxLines,
+      inputFormatters: [
+        if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
+      ],
       textAlignVertical: _multiline ? TextAlignVertical.top : null,
       obscureText: obscureText,
       keyboardType: keyboardType,

@@ -4671,6 +4671,204 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'오늘 기록함'**
   String get a11y_recordedToday;
+
+  /// No description provided for @birdRegister_add.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 추가'**
+  String get birdRegister_add;
+
+  /// No description provided for @birdRegister_first.
+  ///
+  /// In ko, this message translates to:
+  /// **'첫 새 등록'**
+  String get birdRegister_first;
+
+  /// No description provided for @birdRegister_progress.
+  ///
+  /// In ko, this message translates to:
+  /// **'4단계 중 {step}단계'**
+  String birdRegister_progress(int step);
+
+  /// No description provided for @birdRegister_nameTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 이름을 알려 주세요'**
+  String get birdRegister_nameTitle;
+
+  /// No description provided for @birdRegister_nameLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름'**
+  String get birdRegister_nameLabel;
+
+  /// 한국어에서는 조사를 붙인 이름을 넣는다 (utils/korean_particle.dart)
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 어떤 앵무새예요?'**
+  String birdRegister_speciesTitle(String name);
+
+  /// No description provided for @birdRegister_speciesSearch.
+  ///
+  /// In ko, this message translates to:
+  /// **'종 이름으로 검색'**
+  String get birdRegister_speciesSearch;
+
+  /// No description provided for @birdRegister_speciesUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'잘 모르겠어요'**
+  String get birdRegister_speciesUnknown;
+
+  /// No description provided for @birdRegister_speciesCustom.
+  ///
+  /// In ko, this message translates to:
+  /// **'‘{name}’ 그대로 쓰기'**
+  String birdRegister_speciesCustom(String name);
+
+  /// No description provided for @birdRegister_speciesExhibition.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} (전시형)'**
+  String birdRegister_speciesExhibition(String name);
+
+  /// No description provided for @birdRegister_speciesLoadError.
+  ///
+  /// In ko, this message translates to:
+  /// **'종 목록을 불러오지 못했어요'**
+  String get birdRegister_speciesLoadError;
+
+  /// 한국어에서는 조사를 붙인 이름을 넣는다 (utils/korean_particle.dart)
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 언제 태어났어요?'**
+  String birdRegister_birthTitle(String name);
+
+  /// No description provided for @birdRegister_birthLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'생일'**
+  String get birdRegister_birthLabel;
+
+  /// No description provided for @birdRegister_birthHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'태어난 달을 골라 주세요'**
+  String get birdRegister_birthHint;
+
+  /// No description provided for @birdRegister_birthHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'날짜는 몰라도 돼요'**
+  String get birdRegister_birthHelp;
+
+  /// No description provided for @birdRegister_birthUnsure.
+  ///
+  /// In ko, this message translates to:
+  /// **'정확히 몰라요'**
+  String get birdRegister_birthUnsure;
+
+  /// No description provided for @birdRegister_birthEnter.
+  ///
+  /// In ko, this message translates to:
+  /// **'생일 직접 입력하기'**
+  String get birdRegister_birthEnter;
+
+  /// No description provided for @birdRegister_dayUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'모름'**
+  String get birdRegister_dayUnknown;
+
+  /// No description provided for @birdRegister_adoptionLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'가족이 된 날 (선택)'**
+  String get birdRegister_adoptionLabel;
+
+  /// No description provided for @birdRegister_adoptionTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'가족이 된 날'**
+  String get birdRegister_adoptionTitle;
+
+  /// No description provided for @birdRegister_adoptionNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'선택 안 함'**
+  String get birdRegister_adoptionNone;
+
+  /// No description provided for @birdRegister_adoptionConflict.
+  ///
+  /// In ko, this message translates to:
+  /// **'가족이 된 날({date})이 태어난 때보다 빨라요. 둘 중 하나를 고쳐 주세요.'**
+  String birdRegister_adoptionConflict(String date);
+
+  /// No description provided for @birdRegister_roughTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'어느 정도 자랐나요?'**
+  String get birdRegister_roughTitle;
+
+  /// No description provided for @birdRegister_roughUnderOne.
+  ///
+  /// In ko, this message translates to:
+  /// **'1살 미만'**
+  String get birdRegister_roughUnderOne;
+
+  /// No description provided for @birdRegister_roughOneToThree.
+  ///
+  /// In ko, this message translates to:
+  /// **'1~3살'**
+  String get birdRegister_roughOneToThree;
+
+  /// No description provided for @birdRegister_roughThreeOrMore.
+  ///
+  /// In ko, this message translates to:
+  /// **'3살 이상'**
+  String get birdRegister_roughThreeOrMore;
+
+  /// No description provided for @birdRegister_genderTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}의 성별을 알고 있나요?'**
+  String birdRegister_genderTitle(String name);
+
+  /// No description provided for @birdRegister_next.
+  ///
+  /// In ko, this message translates to:
+  /// **'다음'**
+  String get birdRegister_next;
+
+  /// No description provided for @birdRegister_skip.
+  ///
+  /// In ko, this message translates to:
+  /// **'건너뛰기'**
+  String get birdRegister_skip;
+
+  /// 한국어에서는 조사를 붙인 이름을 넣는다 (utils/korean_particle.dart)
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 등록했어요'**
+  String birdRegister_doneTitle(String name);
+
+  /// No description provided for @birdRegister_doneMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'첫 체중을 기록하면 {name} 모습이 나타나요'**
+  String birdRegister_doneMessage(String name);
+
+  /// No description provided for @birdRegister_firstWeight.
+  ///
+  /// In ko, this message translates to:
+  /// **'첫 체중 기록하기'**
+  String get birdRegister_firstWeight;
+
+  /// No description provided for @birdRegister_later.
+  ///
+  /// In ko, this message translates to:
+  /// **'나중에'**
+  String get birdRegister_later;
 }
 
 class _AppLocalizationsDelegate

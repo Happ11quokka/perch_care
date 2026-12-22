@@ -28,6 +28,7 @@ from app.models.weight_record import WeightRecord
 from app.models.food_record import FoodRecord
 from app.models.water_record import WaterRecord
 from app.schemas.bhi import BHIResponse
+from app.services.growth_stage import released_app_stage
 
 logger = logging.getLogger(__name__)
 
@@ -264,7 +265,7 @@ async def calculate_bhi_with_context(db: AsyncSession, pet_id: UUID, target_date
         from fastapi import HTTPException, status
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pet not found")
 
-    growth_stage = pet.growth_stage or 'adult'
+    growth_stage = released_app_stage(pet, target_date) or 'adult'
 
     weight_score, has_weight, w_rel, w_abs, w_t, w_t7 = await _calc_weight_score(db, pet_id, target_date, growth_stage, pet)
     food_score, has_food, food_total, food_target = await _calc_food_score(db, pet_id, target_date)

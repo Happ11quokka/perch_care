@@ -1,25 +1,62 @@
-from pydantic import BaseModel
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
+from typing import Literal
 from uuid import UUID
 
+from pydantic import BaseModel, model_validator
 
-class PetCreate(BaseModel):
+
+class _BirthInput(BaseModel):
+    """생일 입력. `birth_precision`은 새 앱만 보낸다.
+
+    - day: `birth_date`
+    - month: `birth_date`(그 달의 아무 날)
+    - approximate: `birth_date` 없이 태어났을 수 있는 기간. 더 이른 쪽을 모르면 earliest를 뺀다
+    """
+    birth_date: date | None = None
+    birth_precision: Literal["day", "month", "approximate"] | None = None
+    birth_date_earliest: date | None = None
+    birth_date_latest: date | None = None
+
+    @model_validator(mode="after")
+    def _check_birth(self):
+        earliest, latest = self.birth_date_earliest, self.birth_date_latest
+        if self.birth_precision == "approximate":
+            if self.birth_date is not None or latest is None:
+                raise ValueError("approximate birth needs birth_date_latest and no birth_date")
+            if earliest is not None and earliest > latest:
+                raise ValueError("birth_date_earliest must not be after birth_date_latest")
+            newest = latest
+        else:
+            if earliest is not None or latest is not None:
+                raise ValueError("birth_date_earliest and birth_date_latest need approximate precision")
+            if self.birth_precision is None:
+                return self
+            if self.birth_date is None:
+                raise ValueError("birth_precision needs birth_date")
+            newest = self.birth_date
+        # 서버는 UTC라 앞선 시간대의 "오늘"까지 받는다.
+        if newest > datetime.now(timezone.utc).date() + timedelta(days=1):
+            raise ValueError("birth must not be in the future")
+        return self
+
+
+class PetCreate(_BirthInput):
     name: str
     species: str
     breed: str | None = None
     breed_id: UUID | None = None
-    birth_date: date | None = None
+    adoption_date: date | None = None
     gender: str | None = None
     growth_stage: str | None = None
     profile_image_url: str | None = None
 
 
-class PetUpdate(BaseModel):
+class PetUpdate(_BirthInput):
     name: str | None = None
     species: str | None = None
     breed: str | None = None
     breed_id: UUID | None = None
-    birth_date: date | None = None
+    adoption_date: date | None = None
     gender: str | None = None
     growth_stage: str | None = None
     profile_image_url: str | None = None
@@ -34,8 +71,13 @@ class PetResponse(BaseModel):
     breed: str | None = None
     breed_id: UUID | None = None
     birth_date: date | None = None
+    birth_precision: str | None = None
+    birth_date_earliest: date | None = None
+    birth_date_latest: date | None = None
+    adoption_date: date | None = None
     gender: str | None = None
     growth_stage: str | None = None
+    current_growth_stage: str | None = None  # 오늘 나이로 계산한 단계. 저장하지 않는다
     profile_image_url: str | None = None
     is_active: bool
     created_at: datetime

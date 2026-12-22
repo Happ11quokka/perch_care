@@ -14,12 +14,14 @@ from openai import AsyncOpenAI
 from langsmith import traceable
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload
 
 from app.config import get_settings
 from app.models.pet import Pet
 from app.models.weight_record import WeightRecord
 from app.models.food_record import FoodRecord
 from app.models.water_record import WaterRecord
+from app.services.growth_stage import released_app_stage
 
 logger = logging.getLogger(__name__)
 
@@ -287,6 +289,7 @@ _RAG_LABELS = {
         "gender": "성별", "growth_stage": "성장단계",
         "male": "수컷", "female": "암컷", "unknown": "���상",
         "adult": "성체", "rapid_growth": "빠른성��기", "post_growth": "후성장기",
+        "age_range": "약 {a}~{b}개월 (보호자 추정)", "age_over": "{a}개월 이상 (보호자 추정)",
         "age_ym": "{y}�� {m}개월", "age_m": "{m}개��",
         "weight_h": "최근 {days}일 체중(g)", "weight_none": "최근 {days}일 ���중 기록 없음",
         "food_h": "최근 {days}일 사료 섭취", "food_row": "  {d}: {t}g / 목표 {g}g",
@@ -300,6 +303,7 @@ _RAG_LABELS = {
         "gender": "Gender", "growth_stage": "Growth Stage",
         "male": "Male", "female": "Female", "unknown": "Unknown",
         "adult": "Adult", "rapid_growth": "Rapid Growth", "post_growth": "Post Growth",
+        "age_range": "about {a}-{b} months (owner's estimate)", "age_over": "over {a} months (owner's estimate)",
         "age_ym": "{y} yrs {m} mos", "age_m": "{m} months",
         "weight_h": "Weight (g) — Last {days} days", "weight_none": "No weight records in last {days} days",
         "food_h": "Food Intake — Last {days} days", "food_row": "  {d}: {t}g / target {g}g",
@@ -313,6 +317,7 @@ _RAG_LABELS = {
         "gender": "性别", "growth_stage": "成长阶段",
         "male": "雄性", "female": "雌性", "unknown": "未知",
         "adult": "成体", "rapid_growth": "快速成长期", "post_growth": "后成长期",
+        "age_range": "约{a}~{b}个月（主人估计）", "age_over": "{a}个月以上（主人估计）",
         "age_ym": "{y}岁{m}个月", "age_m": "{m}个月",
         "weight_h": "最近{days}天体重(g)", "weight_none": "最近{days}天无体重记录",
         "food_h": "最近{days}天饲���摄入", "food_row": "  {d}: {t}g / 目标 {g}g",
@@ -321,6 +326,14 @@ _RAG_LABELS = {
         "water_none": "最近{days}天无饮水���录",
     },
 }
+
+
+def _approximate_age(pet: Pet, today: date, labels: dict) -> str:
+    """보호자가 대략 고른 나이. 시간이 지난 만큼 함께 늘어난다."""
+    youngest = max((today - pet.birth_date_latest).days // 30, 0)
+    if pet.birth_date_earliest is None:
+        return labels["age_over"].format(a=youngest)
+    return labels["age_range"].format(a=youngest, b=(today - pet.birth_date_earliest).days // 30)
 
 
 async def _build_rag_context(
@@ -341,7 +354,7 @@ async def _build_rag_context(
         return None
 
     # 펫 프로필 조회 (소유자 검증 포함 — IDOR 방지)
-    query = select(Pet).where(Pet.id == pid)
+    query = select(Pet).options(joinedload(Pet.breed_standard)).where(Pet.id == pid)
     if user_id is not None:
         query = query.where(Pet.user_id == user_id)
     result = await db.execute(query)
@@ -388,11 +401,14 @@ async def _build_rag_context(
             lines.append(f"{L['age']}: {L['age_ym'].format(y=years, m=months)}")
         else:
             lines.append(f"{L['age']}: {L['age_m'].format(m=months)}")
+    elif pet.birth_precision == "approximate":
+        lines.append(f"{L['age']}: {_approximate_age(pet, today, L)}")
     if pet.gender:
         gk = {"male": "male", "female": "female"}.get(pet.gender, "unknown")
         lines.append(f"{L['gender']}: {L[gk]}")
-    if pet.growth_stage:
-        sk = {"adult": "adult", "rapid_growth": "rapid_growth", "post_growth": "post_growth"}.get(pet.growth_stage, "adult")
+    growth_stage = released_app_stage(pet, today)
+    if growth_stage:
+        sk = {"adult": "adult", "rapid_growth": "rapid_growth", "post_growth": "post_growth"}.get(growth_stage, "adult")
         lines.append(f"{L['growth_stage']}: {L[sk]}")
 
     if weights:

@@ -2535,4 +2535,122 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get a11y_recordedToday => 'Recorded today';
+
+  @override
+  String get birdRegister_add => 'Add a bird';
+
+  @override
+  String get birdRegister_first => 'Register your first bird';
+
+  @override
+  String birdRegister_progress(int step) {
+    return 'Step $step of 4';
+  }
+
+  @override
+  String get birdRegister_nameTitle => 'What\'s your bird\'s name?';
+
+  @override
+  String get birdRegister_nameLabel => 'Name';
+
+  @override
+  String birdRegister_speciesTitle(String name) {
+    return 'What kind of parrot is $name?';
+  }
+
+  @override
+  String get birdRegister_speciesSearch => 'Search by species';
+
+  @override
+  String get birdRegister_speciesUnknown => 'I\'m not sure';
+
+  @override
+  String birdRegister_speciesCustom(String name) {
+    return 'Use “$name”';
+  }
+
+  @override
+  String birdRegister_speciesExhibition(String name) {
+    return '$name (exhibition)';
+  }
+
+  @override
+  String get birdRegister_speciesLoadError => 'Couldn\'t load the species list';
+
+  @override
+  String birdRegister_birthTitle(String name) {
+    return 'When was $name born?';
+  }
+
+  @override
+  String get birdRegister_birthLabel => 'Birthday';
+
+  @override
+  String get birdRegister_birthHint => 'Choose the month';
+
+  @override
+  String get birdRegister_birthHelp => 'It\'s okay if you don\'t know the day';
+
+  @override
+  String get birdRegister_birthUnsure => 'I don\'t know exactly';
+
+  @override
+  String get birdRegister_birthEnter => 'Enter a birthday instead';
+
+  @override
+  String get birdRegister_dayUnknown => 'Unknown';
+
+  @override
+  String get birdRegister_adoptionLabel =>
+      'Day they joined your family (optional)';
+
+  @override
+  String get birdRegister_adoptionTitle => 'Day they joined your family';
+
+  @override
+  String get birdRegister_adoptionNone => 'Not set';
+
+  @override
+  String birdRegister_adoptionConflict(String date) {
+    return 'The day they joined your family ($date) is before they were born. Please change one of them.';
+  }
+
+  @override
+  String get birdRegister_roughTitle => 'About how old is your bird?';
+
+  @override
+  String get birdRegister_roughUnderOne => 'Under 1 year';
+
+  @override
+  String get birdRegister_roughOneToThree => '1–3 years';
+
+  @override
+  String get birdRegister_roughThreeOrMore => '3 years or older';
+
+  @override
+  String birdRegister_genderTitle(String name) {
+    return 'Do you know $name\'s sex?';
+  }
+
+  @override
+  String get birdRegister_next => 'Next';
+
+  @override
+  String get birdRegister_skip => 'Skip';
+
+  @override
+  String birdRegister_doneTitle(String name) {
+    return '$name is registered';
+  }
+
+  @override
+  String birdRegister_doneMessage(String name) {
+    return 'Record the first weight to see $name appear';
+  }
+
+  @override
+  String get birdRegister_firstWeight => 'Record first weight';
+
+  @override
+  String get birdRegister_later => 'Later';
 }

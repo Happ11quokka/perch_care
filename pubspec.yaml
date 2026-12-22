@@ -39,6 +39,7 @@ dependencies:
   google_fonts: ^6.3.2
   flutter_markdown: ^0.7.6
   url_launcher: ^6.3.1
+  intl: ^0.20.2
 
 dev_dependencies:
   flutter_test:
@@ -68,6 +69,7 @@ flutter:
     - assets/images/home_vector/
     - assets/images/profile/
     - assets/images/icons/
+    - assets/images/bird/
     # OFL은 폰트 배포 시 라이선스 동봉을 요구한다 — 앱 번들에 함께 넣는다.
     - assets/fonts/LICENSE-Pretendard.txt
 
