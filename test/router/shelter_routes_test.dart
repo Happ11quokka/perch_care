@@ -14,7 +14,6 @@ import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/routes/shelter_routes.dart';
 import 'package:perch_care/src/screens/shelter/my_shelters_section.dart';
 import 'package:perch_care/src/screens/shelter/shelter_intro_screen.dart';
-import 'package:perch_care/src/services/shelter/shelter_link.dart';
 
 class _Switches implements FeatureSwitchRepository {
   _Switches(this.enabled);
@@ -29,14 +28,9 @@ class _Switches implements FeatureSwitchRepository {
   Future<Set<AppFeature>> fetch() async => enabled;
 }
 
-class _NoShelters implements ShelterRepository {
+class _NoShelters extends Fake implements ShelterRepository {
   @override
   Future<List<Shelter>> getMine() async => const [];
-  @override
-  Future<Shelter> register(NearbyShelter device) => throw UnimplementedError();
-  @override
-  Future<Shelter> setBirds(String shelterId, List<String> petIds) =>
-      throw UnimplementedError();
 }
 
 void main() {
@@ -80,7 +74,14 @@ void main() {
     final router = await open(tester, {});
     expect(find.text('내 기기'), findsNothing);
     expect(find.text('Lopi 쉼터 연결'), findsNothing);
-    for (final path in ['', '/connect', '/device/s1']) {
+    for (final path in [
+      '',
+      '/connect',
+      '/device/s1',
+      '/device/s1/readings',
+      '/device/s1/zero',
+      '/device/s1/birds',
+    ]) {
       router.go('${AppTab.profile.path}/shelter$path');
       await tester.pumpAndSettle();
       expect(find.text('시작 탭'), findsOneWidget, reason: path);
