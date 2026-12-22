@@ -286,6 +286,7 @@ class BirdRecords {
     this.photoChecks = 0,
     this.askedDay,
     this.comparedWithUsual,
+    this.accuracy,
     this.fingerprint = '',
   });
 
@@ -319,6 +320,7 @@ class BirdRecords {
           _ => null,
         },
         comparedWithUsual: json['compared_with_usual'] as String?,
+        accuracy: (json['accuracy'] as num?)?.toDouble(),
         fingerprint: jsonEncode(json),
       );
 
@@ -344,6 +346,9 @@ class BirdRecords {
 
   /// `HealthMessage`의 key.
   final String? comparedWithUsual;
+
+  /// 답할 때의 분석 정확도, 0~1. 기록이 얼마나 충분한지다.
+  final double? accuracy;
 
   /// 앞 답에 붙인 기록과 같은지 볼 때 쓴다.
   final String fingerprint;

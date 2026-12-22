@@ -179,6 +179,7 @@ Map<String, dynamic> recordsJson(
   int mealDays = 0,
   String? memo,
   String compared = 'need_records',
+  double? accuracy,
 }) {
   String day(int ago) => '2026-12-${'${9 - ago}'.padLeft(2, '0')}';
   return {
@@ -207,6 +208,6 @@ Map<String, dynamic> recordsJson(
     ],
     'photo_checks': <Object>[],
     'compared_with_usual': compared,
-    'accuracy': null,
+    'accuracy': accuracy,
   };
 }

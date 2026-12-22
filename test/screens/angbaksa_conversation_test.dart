@@ -410,6 +410,57 @@ void main() {
     });
   });
 
+  testWidgets('답을 기다릴 때도, 한도에 도달해도 위급 안내를 연다', (tester) async {
+    Future<void> openEmergency() async {
+      await tester.tap(find.text('위급해요'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('위급한 증상인가요?'), findsOneWidget);
+      await tester.tap(find.text('닫기'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    final reply = Completer<Map<String, dynamic>>();
+    server.answer = (_, _) => reply.future;
+    await open(tester, birds: ['a'], question: null);
+    await tester.enterText(find.byType(TextField), '재채기를 해요');
+    await tester.tap(find.bySemanticsLabel('메시지 보내기'));
+    await tester.pump();
+    expect(server.asked, hasLength(1));
+    await openEmergency();
+
+    reply.complete(limitReachedJson);
+    await tester.pumpAndSettle();
+    expect(find.text('이번 달 질문 30번을 다 썼어요'), findsOneWidget);
+    await openEmergency();
+  });
+
+  testWidgets('한 마리의 기록을 살펴본 답에는 분석 정확도가 한 번 붙는다', (tester) async {
+    server.answer = (id, text) async => answeredJson(
+          conversationJson('c', {'a': '콩이'}),
+          questionJson(id, text),
+          answerJson(
+            '답 $id',
+            answer: {
+              'headline': '7일 흐름을 봤어요',
+              'from_records': [
+                {'bird_id': 'a', 'name': '콩이', 'lines': ['1.4g 줄었어요']},
+              ],
+              'care': <String>[],
+              'see_vet': <String>[],
+            },
+            records: [recordsJson('a', '콩이', weights: [40, 38.6], accuracy: 0.93)],
+          ),
+        );
+    await open(tester, birds: ['a']);
+    expect(find.text('분석 정확도'), findsOneWidget);
+    expect(find.text('높음'), findsOneWidget);
+    expect(find.textContaining('건강한 정도가 아니에요'), findsOneWidget);
+    await send(tester, '왜요?');
+    expect(find.text('분석 정확도'), findsOneWidget); // 같은 기록을 본 답
+  });
+
   testWidgets('대화에서 병원에 보여줄 요약을 연다', (tester) async {
     server.answer = answerTwo;
     await open(tester);

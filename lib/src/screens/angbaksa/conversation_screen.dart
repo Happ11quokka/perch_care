@@ -24,6 +24,7 @@ import '../../view_models/angbaksa/conversation_view_model.dart';
 import '../../widgets/perch/perch.dart';
 import '../hospital/emergency_sheet.dart';
 import '../profile/bird_age_text.dart';
+import '../records/accuracy_gauge.dart';
 import 'answer_bubble.dart';
 import 'ask_bar.dart';
 import 'judgment_card.dart';
@@ -368,6 +369,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         }
         continue;
       }
+      var newRecords = false;
       if (message.records.isNotEmpty) {
         final fingerprint =
             message.records.map((bird) => bird.fingerprint).join();
@@ -376,6 +378,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               ? _Note(l10n.angbaksa_recordsSame)
               : _AttachedRecords(records: message.records),
         );
+        newRecords = fingerprint != shown;
         shown = fingerprint;
       }
       if (message.judgment case final judgment? when judging) {
@@ -397,6 +400,13 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           twoBirds: twoBirds,
         ),
       );
+      // 한 마리의 기록을 살펴본 답에만 있다 (A3).
+      if (message.records case [final bird]
+          when newRecords &&
+              bird.accuracy != null &&
+              (message.answer?.fromRecords.isNotEmpty ?? false)) {
+        widgets.add(AccuracyGauge.of(bird.accuracy));
+      }
       if (message.suggestPhoto &&
           i == messages.length - 1 &&
           canAsk &&
@@ -465,7 +475,9 @@ class _TopBar extends StatelessWidget {
                   ),
                 ],
               ),
+            // 한도에 도달해도, 답을 기다리는 동안에도 보인다.
             const EmergencyButton(),
+            const SizedBox(width: AppSpacing.sm),
           ],
         ),
       ),

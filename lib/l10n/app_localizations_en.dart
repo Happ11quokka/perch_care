@@ -4407,6 +4407,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_groupNotifications => 'Notifications';
 
   @override
+  String get settings_groupRecords => 'Records';
+
+  @override
   String get settings_groupApp => 'App';
 
   @override
@@ -4524,6 +4527,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get faq_answerA =>
       'Dr. Parrot\'s answers are for reference and don\'t replace a diagnosis. If you\'re worried about your bird\'s health, please see a vet.';
+
+  @override
+  String get faq_editQ => 'How do I edit or delete a record?';
+
+  @override
+  String get faq_editA =>
+      'In the Records tab, open Calendar, tap a day and pull the sheet up. Then tap ··· next to a weight, food or note to edit or delete it. The calendar opens once you weigh that bird today. Deleted records can\'t be restored.';
+
+  @override
+  String get faq_exportQ => 'Can I get my records as a file?';
+
+  @override
+  String get faq_exportA =>
+      'Yes. Go to Settings and tap Export records to get an Excel or CSV file. For a 30-day summary to show a vet, open Calendar in the Records tab and share a link from Vet Visit Summary.';
 
   @override
   String get faq_deleteBirdQ => 'What happens to records when I delete a bird?';
@@ -4701,6 +4718,86 @@ class AppLocalizationsEn extends AppLocalizations {
   String visitSummary_shareText(String name) {
     return '$name · vet visit summary (open for 7 days)';
   }
+
+  @override
+  String get export_title => 'Export records';
+
+  @override
+  String get export_birds => 'Birds (choose one or more)';
+
+  @override
+  String get export_period => 'Period';
+
+  @override
+  String get export_periodAll => 'All';
+
+  @override
+  String get export_period30 => 'Last 30 days';
+
+  @override
+  String get export_periodCustom => 'Choose dates';
+
+  @override
+  String get export_start => 'First day';
+
+  @override
+  String get export_end => 'Last day';
+
+  @override
+  String get export_items => 'Include';
+
+  @override
+  String get export_photo => 'Photo checks';
+
+  @override
+  String get export_format => 'File type';
+
+  @override
+  String get export_xlsx => 'Excel (.xlsx)';
+
+  @override
+  String get export_rowNote =>
+      'Each row is one day for one bird. On days with several weights, it has the last one you measured.';
+
+  @override
+  String get export_create => 'Create file';
+
+  @override
+  String get export_creating => 'Creating your file';
+
+  @override
+  String export_created(String format) {
+    String _temp0 = intl.Intl.selectLogic(format, {
+      'xlsx': 'Excel',
+      'other': 'CSV',
+    });
+    return '$_temp0 file created · Opening the share sheet';
+  }
+
+  @override
+  String get export_none =>
+      'No records match your choices. Try another period or other items.';
+
+  @override
+  String get export_tooMany =>
+      'There are too many records for one file. Choose fewer birds or a shorter period.';
+
+  @override
+  String get export_unsentTitle => 'Some records haven\'t been sent yet';
+
+  @override
+  String export_unsentMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records won\'t',
+      one: '1 record won\'t',
+    );
+    return '$_temp0 be reflected in the file. They are sent automatically once you\'re online.';
+  }
+
+  @override
+  String get export_unsentConfirm => 'Create anyway';
 
   @override
   String shelter_hintAsk(String what) {

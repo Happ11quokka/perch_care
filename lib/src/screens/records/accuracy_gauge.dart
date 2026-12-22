@@ -30,16 +30,22 @@ enum AccuracyLevel {
 /// 분석 정확도 (Figma "ConfidenceGauge"). 기록이 얼마나 충분한지이고, 새가 얼마나
 /// 건강한지가 아니다. 좋고 나쁨의 색을 쓰지 않는다.
 class AccuracyGauge extends StatelessWidget {
-  const AccuracyGauge({super.key, required this.health});
+  /// [health]는 화면의 기록까지 넣고 계산한 상태. 아직 없으면 null이다.
+  AccuracyGauge({super.key, required HealthState? health})
+      : accuracy = health?.accuracy,
+        _waiting = health == null;
 
-  /// 화면의 기록까지 넣고 계산한 상태. 아직 없으면 null이다.
-  final HealthState? health;
+  /// 이미 계산한 값. null이면 그리지 않는다.
+  const AccuracyGauge.of(this.accuracy, {super.key}) : _waiting = false;
+
+  final double? accuracy;
+  final bool _waiting;
 
   @override
   Widget build(BuildContext context) {
-    final accuracy = health?.accuracy;
+    final accuracy = this.accuracy;
     // 급성장기에는 평소와 비교하지 않아 정확도도 없다.
-    if (health != null && accuracy == null) return const SizedBox.shrink();
+    if (!_waiting && accuracy == null) return const SizedBox.shrink();
 
     final l10n = AppLocalizations.of(context);
     final level = accuracy == null ? null : AccuracyLevel.of(accuracy);

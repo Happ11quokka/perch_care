@@ -42,7 +42,6 @@ class _AnswerBubbleState extends State<AnswerBubble> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ...content,
-            // 자리: 분석 정확도(#19)
             if (canExpand)
               Semantics(
                 button: true,

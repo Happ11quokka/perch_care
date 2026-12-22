@@ -4138,6 +4138,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_groupNotifications => '通知';
 
   @override
+  String get settings_groupRecords => '记录';
+
+  @override
   String get settings_groupApp => '应用';
 
   @override
@@ -4241,6 +4244,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get faq_answerA => '鹦鹉博士的回答仅供参考，不能代替诊断。如果担心鸟的健康，请务必咨询兽医。';
+
+  @override
+  String get faq_editQ => '如何修改或删除记录？';
+
+  @override
+  String get faq_editA =>
+      '在“记录”标签页打开“日历”，点击日期并上拉下方面板，然后点击体重、食物或备注右侧的“···”即可修改或删除。当天给这只鸟称重后，日历才会打开。删除的记录无法恢复。';
+
+  @override
+  String get faq_exportQ => '可以把记录导出为文件吗？';
+
+  @override
+  String get faq_exportA =>
+      '可以。在设置的“导出记录”中可获取Excel或CSV文件。如需给医院看最近30天的摘要，请在“记录”标签页的“日历”中打开“就诊摘要”，通过链接分享。';
 
   @override
   String get faq_deleteBirdQ => '删除鸟后，记录会怎样？';
@@ -4386,6 +4403,77 @@ class AppLocalizationsZh extends AppLocalizations {
   String visitSummary_shareText(String name) {
     return '$name 就诊摘要 · 7天内可打开';
   }
+
+  @override
+  String get export_title => '导出记录';
+
+  @override
+  String get export_birds => '鸟（可多选）';
+
+  @override
+  String get export_period => '时间范围';
+
+  @override
+  String get export_periodAll => '全部';
+
+  @override
+  String get export_period30 => '最近30天';
+
+  @override
+  String get export_periodCustom => '自选日期';
+
+  @override
+  String get export_start => '开始日期';
+
+  @override
+  String get export_end => '结束日期';
+
+  @override
+  String get export_items => '包含内容';
+
+  @override
+  String get export_photo => '照片检查结果';
+
+  @override
+  String get export_format => '文件格式';
+
+  @override
+  String get export_xlsx => 'Excel(.xlsx)';
+
+  @override
+  String get export_rowNote => '每只鸟每天一行。一天测量多次体重时，采用你最后一次手动测量的数值。';
+
+  @override
+  String get export_create => '生成文件';
+
+  @override
+  String get export_creating => '正在生成文件';
+
+  @override
+  String export_created(String format) {
+    String _temp0 = intl.Intl.selectLogic(format, {
+      'xlsx': 'Excel',
+      'other': 'CSV',
+    });
+    return '已生成$_temp0文件 · 正在打开分享窗口';
+  }
+
+  @override
+  String get export_none => '没有符合所选条件的记录。请更换时间范围或内容。';
+
+  @override
+  String get export_tooMany => '记录太多，无法放入一个文件。请减少鸟的数量或缩短时间范围。';
+
+  @override
+  String get export_unsentTitle => '还有未发送的记录';
+
+  @override
+  String export_unsentMessage(int count) {
+    return '有$count条记录不会反映在文件中。联网后会自动发送。';
+  }
+
+  @override
+  String get export_unsentConfirm => '仍然生成';
 
   @override
   String shelter_hintAsk(String what) {

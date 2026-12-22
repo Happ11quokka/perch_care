@@ -12,12 +12,14 @@ import '../../router/route_paths.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../view_models/export/record_export_view_model.dart';
 import '../../view_models/pet/active_pet_view_model.dart';
 import '../../view_models/pet/pet_list_view_model.dart';
 import '../../view_models/visit_summary/visit_summary_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/perch/perch.dart';
 import '../../widgets/record_chart.dart';
+import '../export/record_export_sheet.dart';
 
 /// 병원 방문 요약 (Figma R5). 오늘 기록이 없어도 열린다. `openVisitSummary`로 연다.
 class VisitSummaryScreen extends ConsumerStatefulWidget {
@@ -100,7 +102,7 @@ class _VisitSummaryScreenState extends ConsumerState<VisitSummaryScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const _Header(),
+            _Header(petId: petId),
             if (birds.length > 1)
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -160,7 +162,10 @@ class _VisitSummaryScreenState extends ConsumerState<VisitSummaryScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header();
+  const _Header({required this.petId});
+
+  /// 내려받을 새. 아직 모르면 null.
+  final String? petId;
 
   @override
   Widget build(BuildContext context) {
@@ -185,7 +190,19 @@ class _Header extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.lg),
+          IconButton(
+            tooltip: l10n.export_title,
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            onPressed: petId == null
+                ? null
+                : () => showRecordExportSheet(
+                      context,
+                      petId: petId,
+                      period: ExportPeriod.last30Days,
+                    ),
+            icon: const PerchIcon(PerchIconData.download),
+          ),
+          const SizedBox(width: AppSpacing.xs),
         ],
       ),
     );
