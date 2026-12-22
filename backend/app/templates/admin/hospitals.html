@@ -72,7 +72,7 @@ const NIGHT = { unknown: '확인 안 됨', yes: '가능', no: '안 함' };
 const FIELDS = {
   name: ['이름'], region: ['지역', 'select', REGIONS], address: ['주소', 'text', '주소를 바꾸면 좌표가 비워집니다. 새 좌표를 함께 적어 주세요.'],
   latitude: ['위도', 'number', '예: 37.5665'], longitude: ['경도', 'number', '예: 126.9780. 카카오·네이버·구글 지도에서 찾은 좌표는 저장하면 안 됩니다.'],
-  phone: ['전화'], hours_text: ['진료 시간 안내 글', 'textarea', '앱에 보입니다.'],
+  phone: ['전화', 'text', '새 번호를 적으면 확인한 번호로 저장됩니다.'], hours_text: ['진료 시간 안내 글', 'textarea', '앱에 보입니다.'],
   open_24h: ['병원 24시간 운영', 'select', { '': '모름', true: '예', false: '아니요' }],
   verification_status: ['확인 상태', 'select', { pending: '확인 예정', confirmed: '확인 완료' }], verified_on: ['확인일', 'date'],
   night_bird_care: ['야간 조류 진료', 'select', NIGHT],
@@ -84,6 +84,7 @@ const FIELDS = {
 const FILTERS = {
   all: ['전체', () => true], pending: ['확인 예정', (h) => h.verification_status === 'pending'],
   ...Object.fromEntries(Object.entries(MISSING).map(([k, t]) => [k, [`${t} 없음`, (h) => h.missing.includes(k)]])),
+  phoneUnconfirmed: ['전화 확인 안 됨', (h) => h.phone_confirmed === false],
   after: ['원본 목록에 야간 표시, 확인 안 됨', (h) => h.listed_after_hours && h.night_bird_care === 'unknown'],
   night: ['야간 조류 진료 가능', (h) => h.night_bird_care === 'yes'], hidden: ['숨김', (h) => !h.is_active],
 };
@@ -118,7 +119,7 @@ async function load() {
 }
 function draw() {
   const count = (test) => hospitals.filter(test).length;
-  $('summary').textContent = `모두 ${hospitals.length}곳 · 확인 예정 ${count(FILTERS.pending[1])} · 좌표 없음 ${count(FILTERS.coordinates[1])} · 전화 없음 ${count(FILTERS.phone[1])} · 야간 조류 진료 확인 ${count(FILTERS.night[1])}`;
+  $('summary').textContent = `모두 ${hospitals.length}곳 · 확인 예정 ${count(FILTERS.pending[1])} · 좌표 없음 ${count(FILTERS.coordinates[1])} · 전화 없음 ${count(FILTERS.phone[1])} · 전화 확인 안 됨 ${count(FILTERS.phoneUnconfirmed[1])} · 야간 조류 진료 확인 ${count(FILTERS.night[1])}`;
   const word = $('search').value.trim();
   const test = FILTERS[$('filter').value][1];
   $('rows').replaceChildren(...hospitals
@@ -201,6 +202,18 @@ async function open(h) {
     }
     return [label, box];
   }));
+  if (h?.phone) {
+    const about = document.createElement('div'); about.className = 'hint';
+    about.textContent = h.phone_confirmed ? `확인된 번호 (${h.phone_source === 'operator' ? '운영자' : '병원 공식 채널'}, ${h.phone_as_of})`
+      : `공공 자료에서 옮긴 번호 (${h.phone_source}, 자료 기준일 ${h.phone_as_of}). 앱에 '확인 안 됨'으로 보입니다.`;
+    $('f_phone').after(about);
+    if (!h.phone_confirmed) {
+      const label = document.createElement('label'), check = document.createElement('input');
+      check.type = 'checkbox'; check.id = 'phoneConfirmed'; check.style.width = 'auto';
+      label.append(check, ' 이 번호로 통화해 병원이 맞는 것을 확인함');
+      about.after(label);
+    }
+  }
   drawHours('hours', h?.hours); drawHours('bird_hours', h?.bird_hours);
   shown = read();
   $('changes').replaceChildren();
@@ -208,7 +221,7 @@ async function open(h) {
   if (h) await attempt($('message').textContent, async () => {
     const changes = await admin.api(`/admin/hospitals/${h.id}/changes`);
     const say = (v, k) => v === null ? '없음' : typeof v === 'object' ? sayWeek(v) : FIELDS[k]?.[1] === 'select' ? FIELDS[k][2][v] : String(v);
-    const label = (k) => FIELDS[k]?.[0] || { hours: '병원 진료 시간', bird_hours: '조류 진료 시간', coordinate_source: '좌표 출처' }[k] || k;
+    const label = (k) => FIELDS[k]?.[0] || { hours: '병원 진료 시간', bird_hours: '조류 진료 시간', coordinate_source: '좌표 출처', phone_source: '전화 출처', phone_as_of: '전화 기준일' }[k] || k;
     $('changes').replaceChildren(...changes.map((c) => row(
       new Date(c.changed_at).toLocaleString('ko-KR'), c.actor === 'operator' ? '운영자' : '초안 등록',
       c.action === 'created' ? '처음 등록' : Object.entries(c.changes).map(([k, v]) => `${label(k)}: ${say(v.before, k)} → ${say(v.after, k)}`).join('\n'))));
@@ -223,6 +236,7 @@ $('edit').onsubmit = async (e) => {
     // 바꾼 항목만 보낸다. 보낸 항목은 재등록이 덮어쓰지 않는다.
     const body = Object.fromEntries(Object.entries(values).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(shown[k])));
     if ('latitude' in body || 'longitude' in body) Object.assign(body, { latitude: values.latitude, longitude: values.longitude });
+    if ($('phoneConfirmed')?.checked) body.phone_confirmed = true;
     if (!current) body.name = values.name, body.region = values.region;
     if (!Object.keys(body).length) throw new Error('바뀐 내용이 없습니다.');
     saved = await admin.api('/admin/hospitals' + (current ? `/${current.id}` : ''), { method: current ? 'PATCH' : 'POST', body });

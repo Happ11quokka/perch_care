@@ -124,6 +124,66 @@ def test_source_is_kept_and_attributed(user, imported):
     assert all(h["source"] == "aengga" and h["source_url"] for h in listed["hospitals"])
 
 
+# ── 전화번호 ───────────────────────────────────────────────────────────
+
+def phone(hospital: dict) -> tuple:
+    return tuple(hospital[k] for k in ("phone", "phone_confirmed", "phone_source", "phone_as_of"))
+
+
+OFFICIAL = ("02-443-2222", True, "official_channel", "2026-12-23")   # seoul-12
+REGISTER = ("02-6383-0303", False, "seoul_open_data", "2021-07-20")  # seoul-02
+
+
+def test_app_can_tell_confirmed_numbers_from_register_numbers(operator, user, imported):
+    assert phone(by_source(operator, "seoul-12")) == OFFICIAL
+    assert phone(by_source(operator, "seoul-02")) == REGISTER
+    assert phone(by_source(operator, "seoul-08")) == (None, None, None, None)
+
+    listed = user.get("/hospitals/").json()
+    states = [h["phone_confirmed"] for h in listed["hospitals"]]
+    assert {s: states.count(s) for s in (True, False, None)} == {True: 6, False: 25, None: 79}
+    used_for = {a["source"]: a["used_for"] for a in listed["attributions"]}
+    assert used_for == {"aengga": ["list"], "seoul_open_data": ["coordinates", "phone"],
+                        "national_agents": ["coordinates", "phone"]}
+
+
+def test_operator_confirms_a_register_number(operator, imported):
+    confirmed = ("02-6383-0303", True, "operator", "2027-01-04")
+    assert phone(edit(operator, "seoul-02", phone_confirmed=True)) == confirmed
+    operator.post("/admin/hospitals/import")
+    assert phone(by_source(operator, "seoul-02")) == confirmed
+
+
+def test_new_number_from_the_operator_is_confirmed(operator, imported):
+    assert phone(edit(operator, "seoul-02", phone="02-111-2222")) == ("02-111-2222", True, "operator", "2027-01-04")
+    assert phone(edit(operator, "seoul-02", phone=None)) == (None, None, None, None)
+    operator.post("/admin/hospitals/import")
+    assert phone(by_source(operator, "seoul-02")) == (None, None, None, None)
+
+
+def test_register_number_never_replaces_the_hospitals_own_number(operator, imported, draft):
+    draft("phones.csv", "02-443-2222,seoul_open_data,2026-12-01", "02-999-9999,seoul_open_data,2026-12-30")
+    assert operator.post("/admin/hospitals/import").json()["updated"] == 0
+    draft("hospitals-draft.csv", "02-443-2222", "")  # 초안에서 번호가 빠져도 공공 자료로 바뀌지 않는다
+    operator.post("/admin/hospitals/import")
+    assert phone(by_source(operator, "seoul-12")) == OFFICIAL
+
+
+def test_register_number_is_refreshed_until_confirmed(operator, imported, draft):
+    draft("phones.csv", "02-6383-0303,seoul_open_data,2021-07-20", "02-6383-0404,seoul_open_data,2027-01-02")
+    assert operator.post("/admin/hospitals/import").json()["updated"] == 1
+    assert phone(by_source(operator, "seoul-02")) == ("02-6383-0404", False, "seoul_open_data", "2027-01-02")
+
+
+def test_register_number_is_not_added_to_a_moved_hospital(operator, imported, draft):
+    draft("phones.csv", "id,address,phone,source,as_of,matched_name\n",
+          "id,address,phone,source,as_of,matched_name\n"
+          "seoul-08,서울특별시 종로구 홍지동 127-7,02-111-1111,seoul_open_data,2026-12-01,북악동물병원\n")
+    edit(operator, "seoul-08", address="서울특별시 종로구 부암동 1")
+    operator.post("/admin/hospitals/import")
+    assert by_source(operator, "seoul-08")["phone"] is None
+
+
 # ── 운영자 수정과 재등록 ─────────────────────────────────────────────────
 
 def test_only_the_operator_can_manage(operator, user, client, imported):
@@ -190,6 +250,8 @@ def test_changes_are_recorded(operator, imported):
     assert (latest["action"], latest["actor"]) == ("updated", "operator")
     assert latest["changes"] == {
         "phone": {"before": "02-443-2222", "after": "02-111-2222"},
+        "phone_source": {"before": "official_channel", "after": "operator"},
+        "phone_as_of": {"before": "2026-12-23", "after": "2027-01-04"},
         "verification_status": {"before": "pending", "after": "confirmed"},
         "verified_on": {"before": None, "after": "2026-12-20"},
     }
@@ -204,6 +266,7 @@ def test_changes_are_recorded(operator, imported):
     {"latitude": 127.0, "longitude": 37.5},                  # 위도와 경도가 바뀌었다
     {"name": None},
     {"phone": "모름"},
+    {"phone": None, "phone_confirmed": True},                # 확인할 번호가 없다
     {"unknown_field": 1},
     {"hours": {"mon": {"open": "09:00"}}},
     {"hours": {"mon": {"open": "09:00", "close": "18:00", "breaks": [{"start": "18:00", "end": "19:00"}]}}},
