@@ -44,4 +44,7 @@ class RoutePaths {
   static const String healthCheckResult = '/home/health-check/result';
   static const String healthCheckHistory = '/home/health-check/history';
   static const String vetSummary = '/home/health-check/vet-summary';
+
+  // 디자인 부품 견본 (디버그 빌드에만 등록)
+  static const String componentGallery = '/debug/components';
 }

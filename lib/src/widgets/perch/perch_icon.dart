@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../../theme/colors.dart';
+
+/// Figma "Icon · …" 선 아이콘. 새 아이콘은 `assets/images/icons/`에 넣고
+/// 여기에 이름을 더한다.
+enum PerchIconData {
+  check('check', 16),
+
+  /// 새 칩의 "오늘 기록" 표시용 작은 체크.
+  checkSmall('check_small', 12),
+  plus('plus', 16);
+
+  const PerchIconData(this._file, this._size);
+
+  final String _file;
+  final double _size;
+}
+
+/// 장식용 아이콘. 뜻이 필요한 곳에서는 감싸는 위젯이 `Semantics`를 준다.
+class PerchIcon extends StatelessWidget {
+  const PerchIcon(this.icon, {super.key, this.size, this.color});
+
+  final PerchIconData icon;
+
+  /// 생략하면 아이콘이 그려진 원래 크기.
+  final double? size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return SvgPicture.asset(
+      'assets/images/icons/${icon._file}.svg',
+      width: size ?? icon._size,
+      height: size ?? icon._size,
+      excludeFromSemantics: true,
+      colorFilter: ColorFilter.mode(
+        color ?? AppColors.textPrimary,
+        BlendMode.srcIn,
+      ),
+    );
+  }
+}

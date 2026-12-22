@@ -4413,6 +4413,18 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'선택한 이미지 제거'**
   String get a11y_removeSelectedImage;
+
+  /// No description provided for @a11y_addBird.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 추가'**
+  String get a11y_addBird;
+
+  /// No description provided for @a11y_recordedToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 기록함'**
+  String get a11y_recordedToday;
 }
 
 class _AppLocalizationsDelegate

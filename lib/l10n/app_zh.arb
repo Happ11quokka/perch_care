@@ -1071,5 +1071,7 @@
   "a11y_selectLanguage": "选择语言",
   "a11y_editProfile": "编辑个人资料",
   "a11y_editPetProfile": "编辑宠物资料",
-  "a11y_removeSelectedImage": "移除所选图片"
+  "a11y_removeSelectedImage": "移除所选图片",
+  "a11y_addBird": "添加鹦鹉",
+  "a11y_recordedToday": "今天已记录"
 }

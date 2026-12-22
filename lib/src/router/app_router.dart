@@ -36,6 +36,7 @@ import '../screens/profile_setup/profile_setup_screen.dart';
 import '../screens/profile_setup/profile_setup_complete_screen.dart';
 import '../screens/terms/terms_detail_screen.dart';
 import '../screens/faq/faq_screen.dart';
+import '../screens/debug/component_gallery_screen.dart';
 import '../data/terms_content.dart';
 import '../services/api/token_service.dart';
 import '../services/analytics/analytics_service.dart';
@@ -110,6 +111,9 @@ class AppRouter {
 
       // 스플래시는 항상 접근 가능 (초기 진입점)
       if (currentPath == RoutePaths.splash) return null;
+
+      // 부품 견본은 로그인·초기화 없이 연다
+      if (kDebugMode && currentPath == RoutePaths.componentGallery) return null;
 
       // TokenService가 초기화되지 않았으면 스플래시로 리다이렉트
       if (!TokenService.instance.isInitialized) {
@@ -490,6 +494,12 @@ class AppRouter {
           );
         },
       ),
+      if (kDebugMode)
+        GoRoute(
+          path: RoutePaths.componentGallery,
+          name: RouteNames.componentGallery,
+          builder: (context, state) => const ComponentGalleryScreen(),
+        ),
     ],
     errorBuilder: (context, state) => Scaffold(
       body: Center(

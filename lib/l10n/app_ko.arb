@@ -1102,5 +1102,7 @@
   "a11y_selectLanguage": "언어 선택",
   "a11y_editProfile": "프로필 수정",
   "a11y_editPetProfile": "펫 프로필 수정",
-  "a11y_removeSelectedImage": "선택한 이미지 제거"
+  "a11y_removeSelectedImage": "선택한 이미지 제거",
+  "a11y_addBird": "새 추가",
+  "a11y_recordedToday": "오늘 기록함"
 }
