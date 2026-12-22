@@ -20,6 +20,10 @@ class TokenService {
   String? _accessToken;
   String? _refreshToken;
   bool _initialized = false;
+  final _currentUserId = ValueNotifier<String?>(null);
+
+  /// 로그인한 사용자. 로그인·가입·로그아웃·탈퇴 등 사용자가 바뀔 때만 알린다.
+  ValueListenable<String?> get currentUserId => _currentUserId;
 
   Future<void> init() async {
     if (_initialized) return;
@@ -31,6 +35,7 @@ class TokenService {
         _refreshToken = await _secureStorage.read(key: _refreshTokenKey);
         debugPrint('TokenService init success: hasAccessToken=${_accessToken != null}');
         _initialized = true;
+        _currentUserId.value = userId;
         return;
       } catch (e, stackTrace) {
         debugPrint('TokenService init attempt ${i + 1} error: $e');
@@ -73,6 +78,7 @@ class TokenService {
   }) async {
     _accessToken = accessToken;
     _refreshToken = refreshToken;
+    _currentUserId.value = userId;
     await _secureStorage.write(key: _accessTokenKey, value: accessToken);
     await _secureStorage.write(key: _refreshTokenKey, value: refreshToken);
   }
@@ -80,6 +86,7 @@ class TokenService {
   Future<void> clearTokens() async {
     _accessToken = null;
     _refreshToken = null;
+    _currentUserId.value = null;
     await _secureStorage.delete(key: _accessTokenKey);
     await _secureStorage.delete(key: _refreshTokenKey);
   }
