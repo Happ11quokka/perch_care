@@ -288,11 +288,11 @@ void main() {
       expect(find.text('Bird p1 사료'), findsOneWidget);
       expect(find.text('어제 6g · 이유식 파우더'), findsOneWidget);
       final wheel = find.bySemanticsLabel('사료 양');
-      expect(tester.getSemantics(wheel), containsSemantics(value: '6g'));
+      expect(tester.getSemantics(wheel), isSemantics(value: '6g'));
 
       await tester.tap(find.text('소형 펠릿'));
       await tester.pumpAndSettle();
-      expect(tester.getSemantics(wheel), containsSemantics(value: '9g'));
+      expect(tester.getSemantics(wheel), isSemantics(value: '9g'));
 
       // 가운데 아래 숫자를 누르면 1g 늘어난다.
       await tester.tapAt(tester.getCenter(wheel) + const Offset(0, 40));
