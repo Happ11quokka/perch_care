@@ -30,6 +30,7 @@ class ApiClient {
   static const _refreshTimeout = Duration(seconds: 5);
   static const _uploadTimeout = Duration(seconds: 30);
   static const _aiTimeout = Duration(seconds: 60);
+  static const _fileTimeout = Duration(seconds: 60);
 
   String get _baseUrl => Environment.apiBaseUrl;
   final _tokenService = TokenService.instance;
@@ -79,6 +80,18 @@ class ApiClient {
       ),
     );
     return _handleResponse(response);
+  }
+
+  /// 파일을 돌려주는 POST 요청. 줄 파일이 없으면(204) null.
+  Future<Uint8List?> postForFile(String path, {required Map<String, dynamic> body}) async {
+    final uri = Uri.parse('$_baseUrl$path');
+    final response = await _makeRequest(
+      () => _httpClient.post(uri, headers: _authHeaders, body: jsonEncode(body)),
+      timeout: _fileTimeout,
+    );
+    if (response.statusCode == 204) return null;
+    if (response.statusCode != 200) _handleError(response);
+    return response.bodyBytes;
   }
 
   /// PUT 요청

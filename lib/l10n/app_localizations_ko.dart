@@ -4064,6 +4064,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settings_groupNotifications => '알림';
 
   @override
+  String get settings_groupRecords => '기록';
+
+  @override
   String get settings_groupApp => '앱';
 
   @override
@@ -4170,6 +4173,20 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get faq_answerA =>
       '앵박사의 답은 참고용이고 진단을 대신하지 않아요. 새의 건강이 걱정되면 꼭 수의사와 상담해 주세요.';
+
+  @override
+  String get faq_editQ => '기록을 고치거나 지우려면?';
+
+  @override
+  String get faq_editA =>
+      '기록 탭의 ‘캘린더’에서 날짜를 누르고 아래 시트를 위로 올린 뒤, 체중·사료·메모 오른쪽의 ‘···’에서 수정하거나 지울 수 있어요. 캘린더는 그 새의 오늘 체중을 재면 열려요. 지운 기록은 되돌릴 수 없어요.';
+
+  @override
+  String get faq_exportQ => '기록을 파일로 받을 수 있어요?';
+
+  @override
+  String get faq_exportA =>
+      '설정의 ‘기록 내보내기’에서 엑셀이나 CSV 파일로 받을 수 있어요. 병원에 보여 줄 최근 30일 요약은 기록 탭의 ‘캘린더’에 있는 ‘병원 방문 요약’에서 링크로 보낼 수 있어요.';
 
   @override
   String get faq_deleteBirdQ => '새를 삭제하면 기록은 어떻게 돼요?';
@@ -4317,6 +4334,78 @@ class AppLocalizationsKo extends AppLocalizations {
   String visitSummary_shareText(String name) {
     return '$name 병원 방문 요약 · 7일 동안 열려요';
   }
+
+  @override
+  String get export_title => '기록 내보내기';
+
+  @override
+  String get export_birds => '새 (여러 마리 선택 가능)';
+
+  @override
+  String get export_period => '기간';
+
+  @override
+  String get export_periodAll => '전체';
+
+  @override
+  String get export_period30 => '최근 30일';
+
+  @override
+  String get export_periodCustom => '직접 고르기';
+
+  @override
+  String get export_start => '첫날';
+
+  @override
+  String get export_end => '마지막 날';
+
+  @override
+  String get export_items => '포함 항목';
+
+  @override
+  String get export_photo => '사진 확인 결과';
+
+  @override
+  String get export_format => '파일 형식';
+
+  @override
+  String get export_xlsx => '엑셀(.xlsx)';
+
+  @override
+  String get export_rowNote =>
+      '새 한 마리의 하루가 한 줄이에요. 체중을 여러 번 잰 날은 직접 잰 마지막 값이 들어가요.';
+
+  @override
+  String get export_create => '파일 만들기';
+
+  @override
+  String get export_creating => '파일을 만들고 있어요';
+
+  @override
+  String export_created(String format) {
+    String _temp0 = intl.Intl.selectLogic(format, {
+      'xlsx': '엑셀',
+      'other': 'CSV',
+    });
+    return '$_temp0 파일을 만들었어요 · 공유 창으로 이동해요';
+  }
+
+  @override
+  String get export_none => '고른 조건에 맞는 기록이 없어요. 기간이나 항목을 바꿔 보세요.';
+
+  @override
+  String get export_tooMany => '기록이 너무 많아요. 새나 기간을 나눠서 만들어 주세요.';
+
+  @override
+  String get export_unsentTitle => '아직 전송하지 못한 기록이 있어요';
+
+  @override
+  String export_unsentMessage(int count) {
+    return '기록 $count건이 파일에 반영되지 않아요. 인터넷에 연결되면 저절로 전송돼요.';
+  }
+
+  @override
+  String get export_unsentConfirm => '그래도 만들기';
 
   @override
   String shelter_hintAsk(String what) {

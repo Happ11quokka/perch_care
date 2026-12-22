@@ -37,6 +37,7 @@ enum PerchIconData {
   shelter('shelter', 24),
   wifi('wifi', 18),
   share('share', 18),
+  download('download', 24),
   search('search', 18),
   addFriend('add_friend', 16),
   poke('poke', 15),

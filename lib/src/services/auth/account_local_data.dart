@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../bhi/bhi_service.dart';
 import '../coach_mark/coach_mark_service.dart';
 import '../daily_record/day_progress_storage.dart';
+import '../export/export_file_store.dart';
 import '../food/meal_service.dart';
 import '../pet/pet_local_cache_service.dart';
 import '../pet/pet_service.dart';
@@ -65,6 +66,7 @@ class AccountLocalData {
     () => HealthCheckStorageService.instance.clearAll(),
     () => ChatStorageService.instance.clearAllMessages(),
     () => CoachMarkService.instance.clearAll(),
+    () => ExportFileStore.instance.clear(),
   ];
 
   static Future<void> _removeKeys(String user, Set<String> pets) async {
