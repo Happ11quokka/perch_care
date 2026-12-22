@@ -22,7 +22,6 @@ class RoutePaths {
   static const String vetSummary = '/records/vet-summary';
 
   // 프로필 탭 하위 경로
-  static const String petProfileDetail = '/profile/pet/detail';
   static const String termsDetail = '/profile/terms/detail';
   static const String faq = '/profile/faq';
 

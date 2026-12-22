@@ -30,9 +30,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_view => '보기';
 
   @override
-  String get common_saveSuccess => '저장되었습니다.';
-
-  @override
   String get common_collapse => '접기';
 
   @override
@@ -215,19 +212,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_title => '프로필';
 
   @override
-  String get pet_delete => '반려동물 삭제';
-
-  @override
-  String get pet_deleteConfirmTitle => '반려동물 삭제';
-
-  @override
-  String get pet_deleteConfirmMessage =>
-      '이 반려동물을 삭제하시겠습니까? 체중, 사료, 수분 기록 등 모든 관련 데이터가 영구적으로 삭제됩니다.';
-
-  @override
-  String get pet_deleteConfirmButton => '삭제';
-
-  @override
   String get profile_rateApp => '앱 평가하기';
 
   @override
@@ -241,21 +225,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pet_name_hint => '이름을 입력해 주세요';
-
-  @override
-  String get pet_gender_hint => '성별을 선택해 주세요';
-
-  @override
-  String get pet_weight_hint => '몸무게';
-
-  @override
-  String get pet_birthday_hint => '생일';
-
-  @override
-  String get pet_adoptionDate_hint => '가족이 된 날';
-
-  @override
-  String get pet_species_hint => '종';
 
   @override
   String get pet_genderMale => '수컷';
@@ -285,9 +254,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get snackbar_passwordChanged => '비밀번호를 바꿨어요';
 
   @override
-  String get snackbar_deleted => '삭제되었습니다.';
-
-  @override
   String get validation_enterEmail => '이메일을 입력해 주세요.';
 
   @override
@@ -303,13 +269,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_languageSelect => '언어 선택';
 
   @override
-  String get pet_defaultName => '새';
-
-  @override
   String get chatbot_preparingAnswer => '답변을 준비하고 있어요...';
-
-  @override
-  String get error_noPetFound => '활성 펫을 찾을 수 없습니다.';
 
   @override
   String get notification_title => '알림';
@@ -415,35 +375,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get error_socialAccountConflict => '이미 다른 계정에 연동된 소셜 계정입니다.';
 
   @override
-  String get coach_next => '다음';
-
-  @override
-  String get coach_gotIt => '알겠어요!';
-
-  @override
-  String get coach_skip => '건너뛰기';
-
-  @override
-  String get coach_petDetailImage_title => '펫 사진 추가';
-
-  @override
-  String get coach_petDetailImage_body =>
-      '탭해서 반려조의 사진을 업로드하세요. 한눈에 식별하는 데 도움이 돼요!';
-
-  @override
-  String get coach_petDetailInfo_title => '기본 정보';
-
-  @override
-  String get coach_petDetailInfo_body =>
-      '성별, 생년월일, 품종을 입력하면 더 정확한 건강 권장사항을 받을 수 있어요.';
-
-  @override
-  String get coach_petDetailSave_title => '프로필 저장';
-
-  @override
-  String get coach_petDetailSave_body => '변경사항을 저장하세요! 모든 기기에서 동기화됩니다.';
-
-  @override
   String get weight_amPeriod => '오전';
 
   @override
@@ -493,9 +424,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get a11y_sendMessage => '메시지 보내기';
-
-  @override
-  String get a11y_editPetProfilePhoto => '펫 프로필 사진 수정';
 
   @override
   String get a11y_addBird => '새 추가';

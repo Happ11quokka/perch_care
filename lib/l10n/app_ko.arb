@@ -8,7 +8,6 @@
   "common_delete": "삭제",
   "common_edit": "수정",
   "common_view": "보기",
-  "common_saveSuccess": "저장되었습니다.",
   "common_collapse": "접기",
 
   "btn_start": "시작하기",
@@ -87,21 +86,12 @@
   "input_newPassword": "새 비밀번호",
 
   "profile_title": "프로필",
-  "pet_delete": "반려동물 삭제",
-  "pet_deleteConfirmTitle": "반려동물 삭제",
-  "pet_deleteConfirmMessage": "이 반려동물을 삭제하시겠습니까? 체중, 사료, 수분 기록 등 모든 관련 데이터가 영구적으로 삭제됩니다.",
-  "pet_deleteConfirmButton": "삭제",
   "profile_rateApp": "앱 평가하기",
   "profile_logout": "로그아웃",
   "profile_deleteAccount": "회원 탈퇴",
 
   "pet_profile": "프로필",
   "pet_name_hint": "이름을 입력해 주세요",
-  "pet_gender_hint": "성별을 선택해 주세요",
-  "pet_weight_hint": "몸무게",
-  "pet_birthday_hint": "생일",
-  "pet_adoptionDate_hint": "가족이 된 날",
-  "pet_species_hint": "종",
   "pet_genderMale": "수컷",
   "pet_genderFemale": "암컷",
   "pet_genderUnknown": "모름",
@@ -113,7 +103,6 @@
 
   "snackbar_codeResent": "코드를 다시 보냈어요",
   "snackbar_passwordChanged": "비밀번호를 바꿨어요",
-  "snackbar_deleted": "삭제되었습니다.",
 
   "validation_enterEmail": "이메일을 입력해 주세요.",
   "validation_invalidEmail": "올바른 이메일 형식을 입력해 주세요.",
@@ -122,11 +111,7 @@
 
   "profile_languageSelect": "언어 선택",
 
-  "pet_defaultName": "새",
-
   "chatbot_preparingAnswer": "답변을 준비하고 있어요...",
-
-  "error_noPetFound": "활성 펫을 찾을 수 없습니다.",
 
   "notification_title": "알림",
   "notification_markAllRead": "모두 읽음",
@@ -173,17 +158,6 @@
   "error_tooManyRequests": "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
   "error_socialAccountConflict": "이미 다른 계정에 연동된 소셜 계정입니다.",
 
-  "coach_next": "다음",
-  "coach_gotIt": "알겠어요!",
-  "coach_skip": "건너뛰기",
-
-  "coach_petDetailImage_title": "펫 사진 추가",
-  "coach_petDetailImage_body": "탭해서 반려조의 사진을 업로드하세요. 한눈에 식별하는 데 도움이 돼요!",
-  "coach_petDetailInfo_title": "기본 정보",
-  "coach_petDetailInfo_body": "성별, 생년월일, 품종을 입력하면 더 정확한 건강 권장사항을 받을 수 있어요.",
-  "coach_petDetailSave_title": "프로필 저장",
-  "coach_petDetailSave_body": "변경사항을 저장하세요! 모든 기기에서 동기화됩니다.",
-
   "weight_amPeriod": "오전",
   "weight_pmPeriod": "오후",
 
@@ -207,7 +181,6 @@
   "a11y_previousMonth": "이전 달",
   "a11y_nextMonth": "다음 달",
   "a11y_sendMessage": "메시지 보내기",
-  "a11y_editPetProfilePhoto": "펫 프로필 사진 수정",
   "a11y_addBird": "새 추가",
   "a11y_recordedToday": "오늘 기록함",
 

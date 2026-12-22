@@ -60,9 +60,6 @@ abstract class PetRepository {
 
   /// 로컬 캐시 펫 목록(삭제 후 남은 펫 판단 등에 사용).
   Future<List<Pet>> getLocalPets();
-
-  /// 로컬 캐시의 활성 펫 — 네트워크를 타지 않는 오프라인 폴백 전용.
-  Future<Pet?> getActivePetFromLocalCache();
 }
 
 /// 기본 구현 — 기존 `PetService` + `PetLocalCacheService`를 래핑한다.
@@ -181,13 +178,6 @@ class PetRepositoryImpl implements PetRepository {
   Future<List<Pet>> getLocalPets() async {
     final cached = await _cache.getPets();
     return cached.map(_petFromCache).toList();
-  }
-
-  @override
-  Future<Pet?> getActivePetFromLocalCache() async {
-    final cached = await _cache.getActivePet();
-    if (cached == null) return null;
-    return _petFromCache(cached);
   }
 
   /// `PetProfileCache` → `Pet` 최소 매핑.

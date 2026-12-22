@@ -292,7 +292,6 @@ List<Override> _overrides(
   );
   when(() => auth.fetchAccount()).thenAnswer((_) async => account);
   when(() => auth.localAccount()).thenAnswer((_) async => account);
-  when(() => pets.getActivePetFromLocalCache()).thenAnswer((_) async => null);
   when(() => pets.getLocalPets()).thenAnswer((_) async => []);
   when(() => weight.fetchLocal(petId: any(named: 'petId')))
       .thenAnswer((_) async => []);
@@ -322,13 +321,6 @@ List<Override> _overrides(
         .overrideWith(() => _FirstUseFixture(firstUseStep)),
   ];
 }
-
-Map<String, Object> _coachMarksSeen() => {
-      for (final screen in [
-        'pet_profile_detail',
-      ])
-        'coach_mark_seen_$screen': true,
-    };
 
 Widget _app(
   GoRouter router, {
@@ -508,7 +500,7 @@ void main() {
   });
 
   setUp(() {
-    SharedPreferences.setMockInitialValues(_coachMarksSeen());
+    SharedPreferences.setMockInitialValues({});
   });
 
   for (final scenario in _scenarios) {

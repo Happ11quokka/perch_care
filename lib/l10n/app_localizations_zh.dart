@@ -30,9 +30,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_view => '查看';
 
   @override
-  String get common_saveSuccess => '已保存成功。';
-
-  @override
   String get common_collapse => '收起';
 
   @override
@@ -214,18 +211,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_title => '个人中心';
 
   @override
-  String get pet_delete => '删除宠物';
-
-  @override
-  String get pet_deleteConfirmTitle => '删除宠物';
-
-  @override
-  String get pet_deleteConfirmMessage => '确定要删除这只宠物吗？所有相关数据（体重、饮食、饮水记录）将被永久删除。';
-
-  @override
-  String get pet_deleteConfirmButton => '删除';
-
-  @override
   String get profile_rateApp => '评价应用';
 
   @override
@@ -239,21 +224,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pet_name_hint => '请输入名字';
-
-  @override
-  String get pet_gender_hint => '请选择性别';
-
-  @override
-  String get pet_weight_hint => '体重';
-
-  @override
-  String get pet_birthday_hint => '生日';
-
-  @override
-  String get pet_adoptionDate_hint => '成为家人的日子';
-
-  @override
-  String get pet_species_hint => '品种';
 
   @override
   String get pet_genderMale => '雄性';
@@ -283,9 +253,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get snackbar_passwordChanged => '密码已修改';
 
   @override
-  String get snackbar_deleted => '已删除。';
-
-  @override
   String get validation_enterEmail => '请输入邮箱。';
 
   @override
@@ -301,13 +268,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_languageSelect => '选择语言';
 
   @override
-  String get pet_defaultName => '鸟';
-
-  @override
   String get chatbot_preparingAnswer => '正在准备回答...';
-
-  @override
-  String get error_noPetFound => '未找到活跃的宠物。';
 
   @override
   String get notification_title => '通知';
@@ -413,33 +374,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get error_socialAccountConflict => '该社交账号已绑定其他账号。';
 
   @override
-  String get coach_next => '下一步';
-
-  @override
-  String get coach_gotIt => '知道了！';
-
-  @override
-  String get coach_skip => '跳过';
-
-  @override
-  String get coach_petDetailImage_title => '添加宠物照片';
-
-  @override
-  String get coach_petDetailImage_body => '点击上传您的鸟的照片。有助于一目了然地识别！';
-
-  @override
-  String get coach_petDetailInfo_title => '基本信息';
-
-  @override
-  String get coach_petDetailInfo_body => '填写性别、出生日期和品种，获得更准确的健康建议。';
-
-  @override
-  String get coach_petDetailSave_title => '保存资料';
-
-  @override
-  String get coach_petDetailSave_body => '别忘了保存更改！所有设备都会同步。';
-
-  @override
   String get weight_amPeriod => '上午';
 
   @override
@@ -489,9 +423,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get a11y_sendMessage => '发送消息';
-
-  @override
-  String get a11y_editPetProfilePhoto => '编辑宠物资料照片';
 
   @override
   String get a11y_addBird => '添加鹦鹉';

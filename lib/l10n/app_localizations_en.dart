@@ -30,9 +30,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_view => 'View';
 
   @override
-  String get common_saveSuccess => 'Saved successfully.';
-
-  @override
   String get common_collapse => 'Collapse';
 
   @override
@@ -217,19 +214,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_title => 'Profile';
 
   @override
-  String get pet_delete => 'Delete Pet';
-
-  @override
-  String get pet_deleteConfirmTitle => 'Delete Pet';
-
-  @override
-  String get pet_deleteConfirmMessage =>
-      'Are you sure you want to delete this pet? All associated data (weight, food, water records) will be permanently deleted.';
-
-  @override
-  String get pet_deleteConfirmButton => 'Delete';
-
-  @override
   String get profile_rateApp => 'Rate this app';
 
   @override
@@ -243,21 +227,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pet_name_hint => 'Enter name';
-
-  @override
-  String get pet_gender_hint => 'Select gender';
-
-  @override
-  String get pet_weight_hint => 'Weight';
-
-  @override
-  String get pet_birthday_hint => 'Birthday';
-
-  @override
-  String get pet_adoptionDate_hint => 'Adoption Date';
-
-  @override
-  String get pet_species_hint => 'Species';
 
   @override
   String get pet_genderMale => 'Male';
@@ -287,9 +256,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get snackbar_passwordChanged => 'Password changed';
 
   @override
-  String get snackbar_deleted => 'Deleted.';
-
-  @override
   String get validation_enterEmail => 'Please enter your email.';
 
   @override
@@ -305,13 +271,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_languageSelect => 'Select Language';
 
   @override
-  String get pet_defaultName => 'Bird';
-
-  @override
   String get chatbot_preparingAnswer => 'Preparing an answer...';
-
-  @override
-  String get error_noPetFound => 'No active pet found.';
 
   @override
   String get notification_title => 'Notifications';
@@ -426,36 +386,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This social account is already linked to another account.';
 
   @override
-  String get coach_next => 'Next';
-
-  @override
-  String get coach_gotIt => 'Got it!';
-
-  @override
-  String get coach_skip => 'Skip';
-
-  @override
-  String get coach_petDetailImage_title => 'Add Pet Photo';
-
-  @override
-  String get coach_petDetailImage_body =>
-      'Tap to upload a photo of your bird. It helps identify them at a glance!';
-
-  @override
-  String get coach_petDetailInfo_title => 'Basic Info';
-
-  @override
-  String get coach_petDetailInfo_body =>
-      'Fill in gender, birthdate, and breed for more accurate health recommendations.';
-
-  @override
-  String get coach_petDetailSave_title => 'Save Profile';
-
-  @override
-  String get coach_petDetailSave_body =>
-      'Don\'t forget to save your changes! They sync across all your devices.';
-
-  @override
   String get weight_amPeriod => 'AM';
 
   @override
@@ -505,9 +435,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get a11y_sendMessage => 'Send message';
-
-  @override
-  String get a11y_editPetProfilePhoto => 'Edit pet profile photo';
 
   @override
   String get a11y_addBird => 'Add a bird';

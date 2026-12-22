@@ -142,12 +142,6 @@ abstract class AppLocalizations {
   /// **'보기'**
   String get common_view;
 
-  /// No description provided for @common_saveSuccess.
-  ///
-  /// In ko, this message translates to:
-  /// **'저장되었습니다.'**
-  String get common_saveSuccess;
-
   /// No description provided for @common_collapse.
   ///
   /// In ko, this message translates to:
@@ -502,30 +496,6 @@ abstract class AppLocalizations {
   /// **'프로필'**
   String get profile_title;
 
-  /// No description provided for @pet_delete.
-  ///
-  /// In ko, this message translates to:
-  /// **'반려동물 삭제'**
-  String get pet_delete;
-
-  /// No description provided for @pet_deleteConfirmTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'반려동물 삭제'**
-  String get pet_deleteConfirmTitle;
-
-  /// No description provided for @pet_deleteConfirmMessage.
-  ///
-  /// In ko, this message translates to:
-  /// **'이 반려동물을 삭제하시겠습니까? 체중, 사료, 수분 기록 등 모든 관련 데이터가 영구적으로 삭제됩니다.'**
-  String get pet_deleteConfirmMessage;
-
-  /// No description provided for @pet_deleteConfirmButton.
-  ///
-  /// In ko, this message translates to:
-  /// **'삭제'**
-  String get pet_deleteConfirmButton;
-
   /// No description provided for @profile_rateApp.
   ///
   /// In ko, this message translates to:
@@ -555,36 +525,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'이름을 입력해 주세요'**
   String get pet_name_hint;
-
-  /// No description provided for @pet_gender_hint.
-  ///
-  /// In ko, this message translates to:
-  /// **'성별을 선택해 주세요'**
-  String get pet_gender_hint;
-
-  /// No description provided for @pet_weight_hint.
-  ///
-  /// In ko, this message translates to:
-  /// **'몸무게'**
-  String get pet_weight_hint;
-
-  /// No description provided for @pet_birthday_hint.
-  ///
-  /// In ko, this message translates to:
-  /// **'생일'**
-  String get pet_birthday_hint;
-
-  /// No description provided for @pet_adoptionDate_hint.
-  ///
-  /// In ko, this message translates to:
-  /// **'가족이 된 날'**
-  String get pet_adoptionDate_hint;
-
-  /// No description provided for @pet_species_hint.
-  ///
-  /// In ko, this message translates to:
-  /// **'종'**
-  String get pet_species_hint;
 
   /// No description provided for @pet_genderMale.
   ///
@@ -640,12 +580,6 @@ abstract class AppLocalizations {
   /// **'비밀번호를 바꿨어요'**
   String get snackbar_passwordChanged;
 
-  /// No description provided for @snackbar_deleted.
-  ///
-  /// In ko, this message translates to:
-  /// **'삭제되었습니다.'**
-  String get snackbar_deleted;
-
   /// No description provided for @validation_enterEmail.
   ///
   /// In ko, this message translates to:
@@ -676,23 +610,11 @@ abstract class AppLocalizations {
   /// **'언어 선택'**
   String get profile_languageSelect;
 
-  /// No description provided for @pet_defaultName.
-  ///
-  /// In ko, this message translates to:
-  /// **'새'**
-  String get pet_defaultName;
-
   /// No description provided for @chatbot_preparingAnswer.
   ///
   /// In ko, this message translates to:
   /// **'답변을 준비하고 있어요...'**
   String get chatbot_preparingAnswer;
-
-  /// No description provided for @error_noPetFound.
-  ///
-  /// In ko, this message translates to:
-  /// **'활성 펫을 찾을 수 없습니다.'**
-  String get error_noPetFound;
 
   /// No description provided for @notification_title.
   ///
@@ -886,60 +808,6 @@ abstract class AppLocalizations {
   /// **'이미 다른 계정에 연동된 소셜 계정입니다.'**
   String get error_socialAccountConflict;
 
-  /// No description provided for @coach_next.
-  ///
-  /// In ko, this message translates to:
-  /// **'다음'**
-  String get coach_next;
-
-  /// No description provided for @coach_gotIt.
-  ///
-  /// In ko, this message translates to:
-  /// **'알겠어요!'**
-  String get coach_gotIt;
-
-  /// No description provided for @coach_skip.
-  ///
-  /// In ko, this message translates to:
-  /// **'건너뛰기'**
-  String get coach_skip;
-
-  /// No description provided for @coach_petDetailImage_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'펫 사진 추가'**
-  String get coach_petDetailImage_title;
-
-  /// No description provided for @coach_petDetailImage_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'탭해서 반려조의 사진을 업로드하세요. 한눈에 식별하는 데 도움이 돼요!'**
-  String get coach_petDetailImage_body;
-
-  /// No description provided for @coach_petDetailInfo_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'기본 정보'**
-  String get coach_petDetailInfo_title;
-
-  /// No description provided for @coach_petDetailInfo_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'성별, 생년월일, 품종을 입력하면 더 정확한 건강 권장사항을 받을 수 있어요.'**
-  String get coach_petDetailInfo_body;
-
-  /// No description provided for @coach_petDetailSave_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'프로필 저장'**
-  String get coach_petDetailSave_title;
-
-  /// No description provided for @coach_petDetailSave_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'변경사항을 저장하세요! 모든 기기에서 동기화됩니다.'**
-  String get coach_petDetailSave_body;
-
   /// No description provided for @weight_amPeriod.
   ///
   /// In ko, this message translates to:
@@ -1041,12 +909,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'메시지 보내기'**
   String get a11y_sendMessage;
-
-  /// No description provided for @a11y_editPetProfilePhoto.
-  ///
-  /// In ko, this message translates to:
-  /// **'펫 프로필 사진 수정'**
-  String get a11y_editPetProfilePhoto;
 
   /// No description provided for @a11y_addBird.
   ///

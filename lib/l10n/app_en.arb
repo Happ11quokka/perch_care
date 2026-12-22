@@ -8,7 +8,6 @@
   "common_delete": "Delete",
   "common_edit": "Edit",
   "common_view": "View",
-  "common_saveSuccess": "Saved successfully.",
   "common_collapse": "Collapse",
 
   "btn_start": "Get Started",
@@ -87,21 +86,12 @@
   "input_newPassword": "New password",
 
   "profile_title": "Profile",
-  "pet_delete": "Delete Pet",
-  "pet_deleteConfirmTitle": "Delete Pet",
-  "pet_deleteConfirmMessage": "Are you sure you want to delete this pet? All associated data (weight, food, water records) will be permanently deleted.",
-  "pet_deleteConfirmButton": "Delete",
   "profile_rateApp": "Rate this app",
   "profile_logout": "Logout",
   "profile_deleteAccount": "Delete Account",
 
   "pet_profile": "Profile",
   "pet_name_hint": "Enter name",
-  "pet_gender_hint": "Select gender",
-  "pet_weight_hint": "Weight",
-  "pet_birthday_hint": "Birthday",
-  "pet_adoptionDate_hint": "Adoption Date",
-  "pet_species_hint": "Species",
   "pet_genderMale": "Male",
   "pet_genderFemale": "Female",
   "pet_genderUnknown": "Unknown",
@@ -113,7 +103,6 @@
 
   "snackbar_codeResent": "We sent the code again",
   "snackbar_passwordChanged": "Password changed",
-  "snackbar_deleted": "Deleted.",
 
   "validation_enterEmail": "Please enter your email.",
   "validation_invalidEmail": "Please enter a valid email.",
@@ -122,11 +111,7 @@
 
   "profile_languageSelect": "Select Language",
 
-  "pet_defaultName": "Bird",
-
   "chatbot_preparingAnswer": "Preparing an answer...",
-
-  "error_noPetFound": "No active pet found.",
 
   "notification_title": "Notifications",
   "notification_markAllRead": "Mark All Read",
@@ -162,17 +147,6 @@
   "error_tooManyRequests": "Too many requests. Please try again later.",
   "error_socialAccountConflict": "This social account is already linked to another account.",
 
-  "coach_next": "Next",
-  "coach_gotIt": "Got it!",
-  "coach_skip": "Skip",
-
-  "coach_petDetailImage_title": "Add Pet Photo",
-  "coach_petDetailImage_body": "Tap to upload a photo of your bird. It helps identify them at a glance!",
-  "coach_petDetailInfo_title": "Basic Info",
-  "coach_petDetailInfo_body": "Fill in gender, birthdate, and breed for more accurate health recommendations.",
-  "coach_petDetailSave_title": "Save Profile",
-  "coach_petDetailSave_body": "Don't forget to save your changes! They sync across all your devices.",
-
   "weight_amPeriod": "AM",
   "weight_pmPeriod": "PM",
 
@@ -196,7 +170,6 @@
   "a11y_previousMonth": "Previous month",
   "a11y_nextMonth": "Next month",
   "a11y_sendMessage": "Send message",
-  "a11y_editPetProfilePhoto": "Edit pet profile photo",
   "a11y_addBird": "Add a bird",
   "a11y_recordedToday": "Recorded today",
 

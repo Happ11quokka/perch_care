@@ -8,7 +8,6 @@
   "common_delete": "删除",
   "common_edit": "编辑",
   "common_view": "查看",
-  "common_saveSuccess": "已保存成功。",
   "common_collapse": "收起",
 
   "btn_start": "开始使用",
@@ -87,21 +86,12 @@
   "input_newPassword": "新密码",
 
   "profile_title": "个人中心",
-  "pet_delete": "删除宠物",
-  "pet_deleteConfirmTitle": "删除宠物",
-  "pet_deleteConfirmMessage": "确定要删除这只宠物吗？所有相关数据（体重、饮食、饮水记录）将被永久删除。",
-  "pet_deleteConfirmButton": "删除",
   "profile_rateApp": "评价应用",
   "profile_logout": "退出登录",
   "profile_deleteAccount": "注销账号",
 
   "pet_profile": "宠物资料",
   "pet_name_hint": "请输入名字",
-  "pet_gender_hint": "请选择性别",
-  "pet_weight_hint": "体重",
-  "pet_birthday_hint": "生日",
-  "pet_adoptionDate_hint": "成为家人的日子",
-  "pet_species_hint": "品种",
   "pet_genderMale": "雄性",
   "pet_genderFemale": "雌性",
   "pet_genderUnknown": "未知",
@@ -113,7 +103,6 @@
 
   "snackbar_codeResent": "验证码已重新发送",
   "snackbar_passwordChanged": "密码已修改",
-  "snackbar_deleted": "已删除。",
 
   "validation_enterEmail": "请输入邮箱。",
   "validation_invalidEmail": "请输入正确的邮箱格式。",
@@ -122,11 +111,7 @@
 
   "profile_languageSelect": "选择语言",
 
-  "pet_defaultName": "鸟",
-
   "chatbot_preparingAnswer": "正在准备回答...",
-
-  "error_noPetFound": "未找到活跃的宠物。",
 
   "notification_title": "通知",
   "notification_markAllRead": "全部已读",
@@ -172,17 +157,6 @@
   "error_tooManyRequests": "请求过多，请稍后重试。",
   "error_socialAccountConflict": "该社交账号已绑定其他账号。",
 
-  "coach_next": "下一步",
-  "coach_gotIt": "知道了！",
-  "coach_skip": "跳过",
-
-  "coach_petDetailImage_title": "添加宠物照片",
-  "coach_petDetailImage_body": "点击上传您的鸟的照片。有助于一目了然地识别！",
-  "coach_petDetailInfo_title": "基本信息",
-  "coach_petDetailInfo_body": "填写性别、出生日期和品种，获得更准确的健康建议。",
-  "coach_petDetailSave_title": "保存资料",
-  "coach_petDetailSave_body": "别忘了保存更改！所有设备都会同步。",
-
   "weight_amPeriod": "上午",
   "weight_pmPeriod": "下午",
 
@@ -206,7 +180,6 @@
   "a11y_previousMonth": "上个月",
   "a11y_nextMonth": "下个月",
   "a11y_sendMessage": "发送消息",
-  "a11y_editPetProfilePhoto": "编辑宠物资料照片",
   "a11y_addBird": "添加鹦鹉",
   "a11y_recordedToday": "今天已记录",
 

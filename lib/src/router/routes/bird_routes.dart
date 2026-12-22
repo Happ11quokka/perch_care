@@ -7,7 +7,6 @@ import '../../screens/bird/bird_edit_screen.dart';
 import '../../screens/bird/bird_photos_screen.dart';
 import '../../screens/bird/bird_profile_screen.dart';
 import '../../screens/pet/registration/bird_registration_screen.dart';
-import '../../screens/profile/pet_profile_detail_screen.dart';
 import '../../view_models/records/records_home_view_model.dart';
 import '../app_tab.dart';
 import '../navigation_extensions.dart';
@@ -23,11 +22,6 @@ abstract final class BirdRouteNames {
 
 /// 새 프로필과 새 추가.
 final List<RouteBase> birdRoutes = [
-  GoRoute(
-    path: 'pet/detail',
-    name: RouteNames.petProfileDetail,
-    builder: (context, state) => const PetProfileDetailScreen(),
-  ),
   GoRoute(
     path: 'bird/new',
     name: BirdRouteNames.register,

@@ -13,7 +13,6 @@ class RouteNames {
   static const String records = 'records';
   static const String profile = 'profile';
   // 탭 안의 화면
-  static const String petProfileDetail = 'pet-profile-detail';
   static const String notification = 'notification';
   static const String emailLogin = 'email-login';
   static const String emailPassword = 'email-password';
