@@ -9,7 +9,7 @@ TODO(#47): 기준값은 수의사 검토 전이다. 모두 Params에 있고 여�
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 MOODS = ("great", "good", "normal", "bad", "sick")
 
@@ -68,8 +68,6 @@ class Result:
     reweigh: bool = False           # 한 번 더 재서 확인하도록 권할지
     hard_rule: bool = False
     weight_now: float | None = None
-    body_step: int | None = None
-    body_probs: list[float] = field(default_factory=list)
     big_drop: bool = False          # hard_drop 이상 줄었고 아직 돌아오지 않았는지
 
 
@@ -245,8 +243,8 @@ def _open_drop(raw, p: Params, stage):
 
 
 def evaluate(weights, today, *, food=(), mood=None, stage="adult",
-             breed=None, resolution=1.0, params=Params()) -> Result:
-    """weights: [(일, g)], food: [(일, g)], breed: (최소, 적정최소, 적정최대, 최대)."""
+             resolution=1.0, params=Params()) -> Result:
+    """weights: [(일, g)], food: [(일, g)]. 체형 단계는 body_shape가 따로 본다."""
     p = params
     raw = sorted((t, w) for t, w in weights if today - p.history_days <= t <= today and w > 0)
     if not raw:
@@ -296,13 +294,7 @@ def evaluate(weights, today, *, food=(), mood=None, stage="adult",
             before = _posterior(obs[:-1], today, p, stage, resolution, food_x, mood)
             reweigh = 1 - _p(before, "stable") < p.threshold
 
-    step, probs = None, []
-    if breed and stage == "adult":
-        cdf = [_ncdf((math.log(b) - l_mean) / l_sd) for b in breed]
-        probs = [cdf[0], cdf[1] - cdf[0], cdf[2] - cdf[1], cdf[3] - cdf[2], 1 - cdf[3]]
-        step = probs.index(max(probs)) + 1
-
     return Result("changed" if changed else "stable", round(100 * (1 - p_change), 1),
                   _p(post, "loss"), _p(post, "gain"), _p(post, "behavior"),
                   math.expm1(c_mean), c_sd, accuracy, reweigh, hard or sick,
-                  math.exp(l_mean), step, probs, hard)
+                  math.exp(l_mean), hard)

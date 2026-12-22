@@ -70,6 +70,7 @@ class PetResponse(BaseModel):
     species: str
     breed: str | None = None
     breed_id: UUID | None = None
+    breed_key: str | None = None  # 언어와 관계없는 품종 이름. 앱이 종별 그림을 고른다
     birth_date: date | None = None
     birth_precision: str | None = None
     birth_date_earliest: date | None = None

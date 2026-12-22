@@ -2793,6 +2793,119 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String bodyShape_step(int number, String name) {
+    return 'Body shape $number of 5 · $name';
+  }
+
+  @override
+  String bodyShape_row(int number, String name) {
+    return '$number · $name';
+  }
+
+  @override
+  String get bodyShape_thin => 'Thin';
+
+  @override
+  String get bodyShape_slightlyLight => 'A little light';
+
+  @override
+  String get bodyShape_justRight => 'Just right';
+
+  @override
+  String get bodyShape_slightlyPlump => 'A little plump';
+
+  @override
+  String get bodyShape_overweight => 'Overweight';
+
+  @override
+  String bodyShape_below(String grams) {
+    return 'Under $grams g';
+  }
+
+  @override
+  String bodyShape_range(String low, String high) {
+    return '$low–$high g';
+  }
+
+  @override
+  String bodyShape_above(String grams) {
+    return 'Over $grams g';
+  }
+
+  @override
+  String get bodyShape_trend => 'Weight trend';
+
+  @override
+  String get bodyShape_howTo => 'See the steps and how it works';
+
+  @override
+  String bodyShape_similar(String weight) {
+    return 'Recent weight of $weight g is close to the just-right range';
+  }
+
+  @override
+  String bodyShape_lighter(String weight, int percent) {
+    return 'Recent weight of $weight g is $percent% below the just-right range';
+  }
+
+  @override
+  String bodyShape_heavier(String weight, int percent) {
+    return 'Recent weight of $weight g is $percent% above the just-right range';
+  }
+
+  @override
+  String bodyShape_edge(String weight) {
+    return 'Recent weight of $weight g is near the edge of the just-right range';
+  }
+
+  @override
+  String get bodyShape_method =>
+      'How it works: we compare recent weight with the reference range for adults of the same breed. Sex and natural build are not taken into account.';
+
+  @override
+  String bodyShape_median(int count) {
+    return 'Recent weight is the middle value of the last $count days you weighed. One heavy or mistyped weight rarely moves the step, and near a boundary it only changes once the weight is clearly past it.';
+  }
+
+  @override
+  String bodyShape_fewWeights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'This is based on $count days of weighing',
+      one: 'This is based on 1 day of weighing',
+    );
+    return '$_temp0, so it may change as you add more.';
+  }
+
+  @override
+  String get bodyShape_growing =>
+      'Still growing, so we show the weight trend instead of a body shape step';
+
+  @override
+  String get bodyShape_noReference =>
+      'There is no reference weight for this breed, so we only show the weight trend';
+
+  @override
+  String get bodyShape_underReview =>
+      'We\'re checking the weight standard for this breed. For now we only show the weight trend';
+
+  @override
+  String get bodyShape_ageUnknown =>
+      'Add a birthday or rough age to see body shape too';
+
+  @override
+  String get bodyShape_noRecentWeight =>
+      'No recent weight. Weigh again to see body shape';
+
+  @override
+  String get bodyShape_firstWeight =>
+      'Record the first weight to see body shape';
+
+  @override
+  String get a11y_openBodyShape => 'See body shape';
+
+  @override
   String weightSheet_title(String name) {
     return '$name\'s weight';
   }

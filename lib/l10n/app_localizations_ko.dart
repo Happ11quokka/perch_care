@@ -2697,6 +2697,108 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String bodyShape_step(int number, String name) {
+    return '체형 $number단계 · $name';
+  }
+
+  @override
+  String bodyShape_row(int number, String name) {
+    return '$number단계 · $name';
+  }
+
+  @override
+  String get bodyShape_thin => '마름';
+
+  @override
+  String get bodyShape_slightlyLight => '조금 가벼움';
+
+  @override
+  String get bodyShape_justRight => '알맞음';
+
+  @override
+  String get bodyShape_slightlyPlump => '조금 통통함';
+
+  @override
+  String get bodyShape_overweight => '과체중';
+
+  @override
+  String bodyShape_below(String grams) {
+    return '${grams}g 미만';
+  }
+
+  @override
+  String bodyShape_range(String low, String high) {
+    return '$low~${high}g';
+  }
+
+  @override
+  String bodyShape_above(String grams) {
+    return '${grams}g 초과';
+  }
+
+  @override
+  String get bodyShape_trend => '체중 추이';
+
+  @override
+  String get bodyShape_howTo => '단계와 계산 방법 보기';
+
+  @override
+  String bodyShape_similar(String weight) {
+    return '최근 체중 ${weight}g은 알맞은 범위와 비슷해요';
+  }
+
+  @override
+  String bodyShape_lighter(String weight, int percent) {
+    return '최근 체중 ${weight}g은 알맞은 범위보다 $percent% 가벼워요';
+  }
+
+  @override
+  String bodyShape_heavier(String weight, int percent) {
+    return '최근 체중 ${weight}g은 알맞은 범위보다 $percent% 무거워요';
+  }
+
+  @override
+  String bodyShape_edge(String weight) {
+    return '최근 체중 ${weight}g은 알맞은 범위의 끝에 가까워요';
+  }
+
+  @override
+  String get bodyShape_method =>
+      '계산 방법: 같은 품종 성체의 참고 체중 범위와 최근 체중을 비교해요. 성별이나 타고난 몸집은 반영하지 않아요.';
+
+  @override
+  String bodyShape_median(int count) {
+    return '최근 체중은 마지막으로 잰 $count일의 가운데 값이에요. 한 번 무겁거나 잘못 잰 값으로는 단계가 쉽게 바뀌지 않고, 경계 근처에서는 확실히 넘어야 바뀌어요.';
+  }
+
+  @override
+  String bodyShape_fewWeights(int count) {
+    return '아직 $count일 기록으로 본 단계라 더 재면 바뀔 수 있어요.';
+  }
+
+  @override
+  String get bodyShape_growing => '자라는 시기라 체형 단계 대신 체중 추이를 보여 드려요';
+
+  @override
+  String get bodyShape_noReference => '참고할 품종 체중이 없어서 체중 추이만 보여 드려요';
+
+  @override
+  String get bodyShape_underReview =>
+      '이 품종의 체중 기준을 확인하고 있어요. 지금은 체중 추이만 보여 드려요';
+
+  @override
+  String get bodyShape_ageUnknown => '생일이나 대략 나이를 등록하면 체형도 보여 드려요';
+
+  @override
+  String get bodyShape_noRecentWeight => '최근에 잰 체중이 없어요. 다시 재면 체형을 보여 드려요';
+
+  @override
+  String get bodyShape_firstWeight => '첫 체중을 기록하면 체형을 알려 드려요';
+
+  @override
+  String get a11y_openBodyShape => '체형 보기';
+
+  @override
   String weightSheet_title(String name) {
     return '$name 체중';
   }

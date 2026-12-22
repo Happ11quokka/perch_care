@@ -76,7 +76,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   _IntroPage(
                     illustration: SvgPicture.asset(
-                      'assets/images/bird_cockatiel_lv3.svg',
+                      'assets/images/bird/cockatiel_lv3.svg',
                       height: 180,
                     ),
                     title: l10n.intro_weightTitle,

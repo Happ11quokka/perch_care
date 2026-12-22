@@ -18,8 +18,10 @@ from app.models.food_record import FoodRecord
 from app.models.pet import Pet
 from app.models.user import User
 from app.models.weight_record import WeightRecord
-from app.schemas.health_state import ChangeProbabilities, HealthStateResponse
-from app.services import health_model
+from app.schemas.health_state import (
+    BodyShapeResponse, ChangeProbabilities, HealthStateResponse, WeightReference,
+)
+from app.services import body_shape, health_model
 from app.services.growth_stage import ADULT, POST_GROWTH, RAPID_GROWTH, current_stage
 
 NO_ENERGY = "sick"  # 새 앱의 "없어요", 출시된 앱의 "아픔"
@@ -38,17 +40,20 @@ async def get_health_state(db: AsyncSession, pet_id: UUID) -> HealthStateRespons
     # 시간대를 모르면 지금 지구에서 가장 앞선 날짜까지 읽고, 기록을 보고 오늘을 정한다.
     latest = now.astimezone(ZoneInfo(zone)).date() if zone else (now + timedelta(hours=14)).date()
 
-    async def read(model, days: int, *columns, where=()):
+    async def read(model, days: int | None, *columns, where=()):
+        """최근 days일. None이면 처음부터."""
+        if days is not None:
+            where = (*where, model.recorded_date >= latest - timedelta(days=days + 1))
         rows = await db.execute(
             select(model.recorded_date, *columns)
-            .where(model.pet_id == pet_id, model.recorded_date <= latest,
-                   model.recorded_date >= latest - timedelta(days=days + 1), *where)
+            .where(model.pet_id == pet_id, model.recorded_date <= latest, *where)
             .order_by(model.recorded_date)
         )
         return rows.all()
 
-    weights = await read(WeightRecord, params.history_days, WeightRecord.weight,
-                         where=(WeightRecord.weight >= 1, WeightRecord.weight <= _MAX_GRAMS))
+    # 체형 단계는 첫 기록부터 따라온다. 변화 모델에는 아래에서 최근 것만 준다.
+    all_weights = await read(WeightRecord, None, WeightRecord.weight,
+                             where=(WeightRecord.weight >= 1, WeightRecord.weight <= _MAX_GRAMS))
     food = await read(FoodRecord, params.food_recent_days + params.food_base_days,
                       FoodRecord.total_grams, FoodRecord.target_grams, FoodRecord.count,
                       where=(FoodRecord.total_grams >= 0, FoodRecord.total_grams <= _MAX_GRAMS))
@@ -57,13 +62,12 @@ async def get_health_state(db: AsyncSession, pet_id: UUID) -> HealthStateRespons
 
     # 한국의 아침은 아직 UTC로 어제다. 시간대를 모를 때는 내일 날짜의 기록이 있으면 그날을 오늘로 본다.
     today = latest if zone else max(
-        [now.date(), *(rows[-1].recorded_date for rows in (weights, food, moods) if rows)])
+        [now.date(), *(rows[-1].recorded_date for rows in (all_weights, food, moods) if rows)])
 
     stage = current_stage(pet, on=today)
     if stage not in (RAPID_GROWTH, POST_GROWTH, ADULT):
         stage = None
-    breed = pet.breed_standard
-    weights = [r for r in weights if (today - r.recorded_date).days <= params.history_days]
+    weights = [r for r in all_weights if (today - r.recorded_date).days <= params.history_days]
     food_input = _food_input(food, today)
     recent_moods = [r.mood for r in moods if (today - r.recorded_date).days < params.mood_days]
     mood = recent_moods[-1] if recent_moods else None
@@ -74,10 +78,8 @@ async def get_health_state(db: AsyncSession, pet_id: UUID) -> HealthStateRespons
         food=food_input,
         mood=mood,
         # 단계를 모르는 새는 대부분 생일을 안 적은 성체라 성체로 계산한다. 단, 성체인지
-        # 확인된 것은 아니므로 체형은 판단하지 않는다.
+        # 확인된 것은 아니므로 체형은 판단하지 않는다(_body_shape).
         stage=stage or ADULT,
-        breed=(breed.weight_min_g, breed.weight_ideal_min_g, breed.weight_ideal_max_g, breed.weight_max_g)
-        if breed and stage == ADULT else None,
         params=params,
     )
 
@@ -106,7 +108,7 @@ async def get_health_state(db: AsyncSession, pet_id: UUID) -> HealthStateRespons
             weight_gain=result.p_gain,
             food_or_mood=result.p_behavior,
         ) if calculated else None,
-        body_step=result.body_step,
+        body_shape=_body_shape(pet.breed_standard, stage, all_weights, today),
         growth_stage=stage,
         last_weight=weights[-1].weight if weights else None,
         last_weight_date=weights[-1].recorded_date if weights else None,
@@ -121,6 +123,30 @@ def _message(status: str, reweigh: bool, records_needed: int, stage: str | None)
     if stage == RAPID_GROWTH:
         return "tracking"
     return "need_records" if records_needed else "stable"
+
+
+def _body_shape(breed, stage: str | None, weights, today: date) -> BodyShapeResponse:
+    """성체로 확인되고 믿을 만한 품종 체중이 있을 때만 단계를 준다."""
+    reference = body_shape.reference_of(breed)
+    shape = None
+    if stage in (RAPID_GROWTH, POST_GROWTH):
+        unavailable = "growing"
+    elif reference is None:
+        unavailable = "no_reference"
+    elif body_shape.is_under_review(breed):
+        unavailable = "reference_under_review"
+    elif stage is None:
+        unavailable = "age_unknown"
+    else:
+        shape = body_shape.evaluate([(r.recorded_date, r.weight) for r in weights], today, reference)
+        unavailable = None if shape else "no_recent_weight"
+    return BodyShapeResponse(
+        step=shape.step if shape else None,
+        unavailable=unavailable,
+        weight=shape.weight if shape else None,
+        weights_used=shape.weights_used if shape else 0,
+        reference=WeightReference(**reference._asdict()) if unavailable in (None, "no_recent_weight") else None,
+    )
 
 
 def _food_input(rows, today: date) -> list[tuple[int, float]]:

@@ -8,6 +8,7 @@ class Pet {
   final String species; // 'dog', 'cat', 'bird', 'hamster' 등
   final String? breed;
   final String? breedId; // breed_standards 테이블 FK
+  final String? breedKey; // 언어와 관계없는 품종 이름. 종별 그림을 고른다. 기기에 저장된 새에는 없다
   final DateTime? birthDate; // 날짜나 연·월을 알 때만 있다. 화면에는 birth를 쓴다
   final PetBirth? birth; // 생일을 어디까지 아는지와 태어났을 수 있는 기간
   final String? gender; // 'male', 'female', 'unknown'
@@ -27,6 +28,7 @@ class Pet {
     required this.species,
     this.breed,
     this.breedId,
+    this.breedKey,
     this.birthDate,
     this.birth,
     this.gender,
@@ -48,6 +50,7 @@ class Pet {
       species: json['species'] as String,
       breed: json['breed'] as String?,
       breedId: json['breed_id'] as String?,
+      breedKey: json['breed_key'] as String?,
       birthDate: json['birth_date'] != null
           ? DateTime.parse(json['birth_date'] as String)
           : null,
@@ -112,6 +115,7 @@ class Pet {
     String? species,
     String? breed,
     String? breedId,
+    String? breedKey,
     DateTime? birthDate,
     PetBirth? birth,
     String? gender,
@@ -131,6 +135,7 @@ class Pet {
       species: species ?? this.species,
       breed: breed ?? this.breed,
       breedId: breedId ?? this.breedId,
+      breedKey: breedKey ?? this.breedKey,
       birthDate: birthDate ?? this.birthDate,
       birth: birth ?? this.birth,
       gender: gender ?? this.gender,

@@ -16,7 +16,8 @@
 | `change_7d`, `change_7d_sd` | 최근 7일 변화율 추정과 오차 |
 | `accuracy` | 정확도 게이지. 기록이 불확실성을 얼마나 줄였는지 (0~1) |
 | `reweigh` | 마지막 한 번 때문에 바뀐 판정 → "한 번 더 재볼까요?" |
-| `body_step` | 체형 1~5단계. 변화 여부와 **별개**. 늘 통통한 새는 "안정 + 5단계" |
+
+체형 1~5단계는 이 모델에서 뺐다(#16). 변화 여부와 별개이고, 규칙은 `backend/app/services/body_shape.py`에 있다. 늘 통통한 새는 "안정 + 5단계"다.
 
 ## 수식
 
@@ -123,7 +124,7 @@ P(가설 | 기록) ∝ 사전확률 × P(체중 | 가설) × P(먹이 | 가설) 
 ## 실행
 
 ```
-python3 -m pytest .                 # 기준 사례 12개(test_model.py)와 크게 줄어든 뒤(test_drops.py)
+python3 -m pytest .                 # 기준 사례 10개(test_model.py)와 크게 줄어든 뒤(test_drops.py)
 python3 simulate.py 100             # 2~3분
 ```
 
