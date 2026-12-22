@@ -81,13 +81,11 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   /// 연속 7·30·100일이 된 날, 이어지는 시트가 모두 닫힌 뒤 연속 기록 시트를 한 번 연다.
   Future<void> _celebrateStreak() async {
     bool due() =>
-        mounted &&
-        (ref.read(streakViewModelProvider).valueOrNull?.shouldCelebrate ??
-            false);
-    if (!due()) return;
+        ref.read(streakViewModelProvider).valueOrNull?.shouldCelebrate ?? false;
+    if (!mounted || !due()) return;
     await Future<void>.delayed(AppDurations.celebrationDelay);
     // 그사이 다른 화면이나 시트를 열었으면 방해하지 않고 다음 기록 뒤로 미룬다.
-    if (!due() || !_isInFront(context)) return;
+    if (!mounted || !due() || !_isInFront(context)) return;
     ref.read(streakViewModelProvider.notifier).celebrated();
     await showStreakSheet(context);
   }
