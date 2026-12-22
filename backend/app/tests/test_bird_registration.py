@@ -196,7 +196,7 @@ def test_report_shows_only_known_month(client, user, register):
     bird = register(birth_precision="month", birth_date="2025-08-01")
     share_url = user.post(f"/reports/share/vet-summary/{bird['id']}").json()["share_url"]
     page = client.get(share_url[share_url.index("/reports/"):]).text
-    assert "2025-08<" in page and "2025-08-01" not in page
+    assert "2025-08생" in page and "2025-08-01" not in page
 
 
 # ── 종 목록 ───────────────────────────────────────────────────────────
