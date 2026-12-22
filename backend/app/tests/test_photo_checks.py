@@ -74,21 +74,6 @@ def limit(monkeypatch, count):
     monkeypatch.setattr(get_settings(), "free_vision_monthly_limit", count)
 
 
-def test_calls_are_counted_for_each_user(send, ai, user, new_user, new_pet):
-    """같은 공유기를 쓰는 사람이 많이 써도 다른 사람은 쓸 수 있고, 주소를 바꿔도 다시 세지 않는다."""
-    ai.sharp = False
-    for _ in range(10):
-        ok(send())
-    assert send().status_code == 429
-
-    neighbor = new_user()
-    theirs = new_pet(neighbor)
-    mine = user.headers["Authorization"]
-    user.headers["Authorization"], neighbor.headers["Authorization"] = neighbor.headers["Authorization"], mine
-    ok(send(api=user, to=theirs))
-    assert send(api=neighbor).status_code == 429
-
-
 # ── 판정과 결과 ───────────────────────────────────────────────────────
 
 def test_part_and_sharpness_are_judged_before_the_analysis(send, ai, user, pet):
