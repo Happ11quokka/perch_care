@@ -29,7 +29,7 @@ final _key = [
   for (var i = 0; i < 32; i++) i.toRadixString(16).padLeft(2, '0'),
 ].join();
 
-class _FakeRepository implements ShelterRepository {
+class _FakeRepository extends Fake implements ShelterRepository {
   Object? registerError;
   String claimId = 'claim-1';
   List<String> petIds = const [];
@@ -311,6 +311,29 @@ void main() {
     expect(state(c).selectedPetIds, {'p1'});
   });
 
+  test('연결한 쉼터에서 영점이나 새 고르기만 다시 한다', () async {
+    const mine = Shelter(id: 's1', serial: 'LS7K2Q', petIds: ['p2']);
+    final link = _OtherLink();
+    var c = open(link);
+    await viewModel(c).openZero(mine);
+    expect(state(c).step, ShelterSetupStep.zeroDone);
+    expect(state(c).stepNumber, isNull);
+    expect(viewModel(c).back(), isFalse, reason: '앞 단계가 없으니 화면을 닫는다');
+
+    // 옆집 쉼터의 영점을 바꾸지 않는다.
+    c = open(link);
+    await viewModel(c).openZero(const Shelter(id: 's2', serial: 'LS0000'));
+    expect(state(c).error, ShelterSetupError.zero);
+
+    c = open(link);
+    await viewModel(c).openBirds(mine);
+    expect(state(c).selectedPetIds, {'p2'});
+    viewModel(c).toggleBird('p1');
+    expect(await viewModel(c).saveBirds(), isTrue);
+    expect(repo.saved.single.toSet(), {'p1', 'p2'});
+    expect(state(c).step, ShelterSetupStep.birds);
+  });
+
   group('가상 쉼터는 실제 기기처럼', () {
     Future<VirtualShelter> registered() async {
       final device = virtualShelter();
@@ -349,6 +372,21 @@ void main() {
       respond = (_) async => http.Response('{"results": ["saved"]}', 200);
       await device.sit(40);
       expect(readings(sent[2]), hasLength(1));
+    });
+
+    test('측정이 없어도 배터리를 알리고, 껐다 켜도 기억한다', () async {
+      final device = await registered();
+      respond = (_) async => http.Response('{"results": []}', 200);
+      expect(await device.reportBattery(15), isTrue);
+      expect(readings(sent.single), isEmpty);
+      respond = (_) async => http.Response('{"results": ["saved"]}', 200);
+      await virtualShelter().sit(38.6);
+      expect(
+        [for (final r in sent) (jsonDecode(r.body) as Map)['battery_percent']],
+        [15, 15],
+      );
+      respond = (_) async => http.Response('', 401);
+      expect(await device.reportBattery(100), isFalse);
     });
 
     test('끊기면 토큰과 측정을 버리고, 주인이 바뀌면 이전 측정을 보내지 않는다', () async {

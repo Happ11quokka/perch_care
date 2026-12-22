@@ -35,6 +35,12 @@ class Shelter(Base):
     last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     battery_percent: Mapped[int | None] = mapped_column(Integer, nullable=True)
     firmware: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    # 주인이 고른 "쉼터 알림". 누구인지 묻는 알림과 배터리 알림을 함께 켜고 끈다.
+    alerts_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))
+    # 이번 방전에서 배터리 부족을 알린 시각. 충전하면 지운다.
+    low_battery_notified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # 누구인지 마지막으로 물어본 알림의 시각.
+    question_notified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 
@@ -56,6 +62,7 @@ class ShelterReading(Base):
 
     pet_id가 있으면 같은 id의 weight_measurements가 있고 화면과 대표값은 그쪽을 본다. pet_id가 null이면
     어느 새인지 정하지 못한 값이라 여기에만 있다. 새를 정하거나 옮길 때는 두 표를 함께 바꾼다.
+    새가 정해진 값을 뺀 것은 weight_measurements.excluded_at에만 적고 pet_id는 그대로 둔다.
     """
 
     __tablename__ = "shelter_readings"
@@ -74,6 +81,8 @@ class ShelterReading(Base):
     pet_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("pets.id", ondelete="CASCADE"), nullable=True, index=True
     )
+    # 보호자가 어느 새도 아니라고 한 시각. pet_id가 null인 값에만 있고, 다시 묻지 않는다.
+    dismissed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     weight: Mapped[float] = mapped_column(Float, nullable=False)
     measured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     # measured_at을 쉼터가 있는 곳의 시간대로 옮긴 것. weight_measurements의 같은 이름 칸과 뜻이 같다.

@@ -21,18 +21,52 @@ import 'wifi_steps.dart';
 /// 쉼터 연결 (Figma D1~D8). 닫으면 프로필, 마치면 기록 탭으로 간다.
 ///
 /// [onExit]이 있으면 닫거나 마쳤을 때 그것을 대신 부른다 (첫 사용 흐름).
-class ShelterSetupScreen extends ConsumerWidget {
-  const ShelterSetupScreen({super.key, this.onExit});
+class ShelterSetupScreen extends ConsumerStatefulWidget {
+  const ShelterSetupScreen({super.key, this.onExit}) : shelter = null, zero = false;
+
+  /// 연결한 쉼터의 영점만 다시 맞춘다. 마치면 앞 화면으로 돌아간다.
+  const ShelterSetupScreen.zero(Shelter this.shelter, {super.key})
+    : onExit = null,
+      zero = true;
+
+  /// 연결한 쉼터를 쓰는 새만 다시 고른다. 마치면 앞 화면으로 돌아간다.
+  const ShelterSetupScreen.birds(Shelter this.shelter, {super.key})
+    : onExit = null,
+      zero = false;
 
   final void Function(BuildContext context)? onExit;
+  final Shelter? shelter;
+  final bool zero;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ShelterSetupScreen> createState() => _ShelterSetupScreenState();
+}
+
+class _ShelterSetupScreenState extends ConsumerState<ShelterSetupScreen> {
+  @override
+  void initState() {
+    super.initState();
+    final shelter = widget.shelter;
+    if (shelter == null) return;
+    Future.microtask(() {
+      if (!mounted) return;
+      final viewModel = ref.read(shelterSetupViewModelProvider.notifier);
+      widget.zero ? viewModel.openZero(shelter) : viewModel.openBirds(shelter);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(shelterSetupViewModelProvider);
+    final single = widget.shelter != null;
+    // 첫 프레임에는 아직 연결 흐름의 첫 단계다.
+    if (single && !state.single) {
+      return const Scaffold(backgroundColor: AppColors.surfacePage);
+    }
     final isDone = state.step == ShelterSetupStep.done;
 
     void exit(String location) {
-      final onExit = this.onExit;
+      final onExit = widget.onExit;
       onExit == null ? context.go(location) : onExit(context);
     }
 
@@ -55,7 +89,7 @@ class ShelterSetupScreen extends ConsumerWidget {
           child: _Step(
             state: state,
             onBack: back,
-            onClose: isDone ? null : () => exit(AppTab.profile.path),
+            onClose: isDone || single ? null : () => exit(AppTab.profile.path),
           ),
         ),
       ),
@@ -327,8 +361,8 @@ class _Step extends ConsumerWidget {
           ],
           actions: [
             PerchButton(
-              label: l10n.shelter_next,
-              onPressed: viewModel.loadBirds,
+              label: state.single ? l10n.shelter_birdsDone : l10n.shelter_next,
+              onPressed: state.single ? onBack : viewModel.loadBirds,
             ),
           ],
         );
@@ -378,7 +412,10 @@ class _Step extends ConsumerWidget {
                 label: l10n.shelter_birdsDone,
                 onPressed: state.busy || state.selectedPetIds.isEmpty
                     ? null
-                    : viewModel.saveBirds,
+                    : () async {
+                        final saved = await viewModel.saveBirds();
+                        if (saved && state.single && context.mounted) onBack();
+                      },
               ),
           ],
         );

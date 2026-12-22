@@ -13,9 +13,16 @@ import 'shelter_step_layout.dart';
 ///
 /// 기기 쪽 동작이라 ViewModel을 거치지 않는다. 실제 연결 방식이 들어오면 지운다.
 class VirtualShelterPanel extends StatefulWidget {
-  const VirtualShelterPanel({super.key, required this.device});
+  const VirtualShelterPanel({
+    super.key,
+    required this.device,
+    required this.onSent,
+  });
 
   final VirtualShelter device;
+
+  /// 서버가 받았을 수 있으니 화면을 새로 읽는다.
+  final VoidCallback onSent;
 
   @override
   State<VirtualShelterPanel> createState() => _VirtualShelterPanelState();
@@ -33,6 +40,7 @@ class _VirtualShelterPanelState extends State<VirtualShelterPanel> {
     final result = await widget.device.sit(_tenths / 10);
     if (!mounted) return;
     setState(() => _sending = false);
+    widget.onSent();
     final l10n = AppLocalizations.of(context);
     PerchToast.show(context, switch (result) {
       VirtualSitResult.saved => l10n.shelter_virtualSaved,
@@ -41,6 +49,19 @@ class _VirtualShelterPanelState extends State<VirtualShelterPanel> {
       VirtualSitResult.queued => l10n.shelter_virtualQueued,
       VirtualSitResult.cutOff => l10n.shelter_notRegistered,
     }, duration: AppDurations.snackBarDisplay);
+  }
+
+  Future<void> _reportBattery(int percent) async {
+    setState(() => _sending = true);
+    final sent = await widget.device.reportBattery(percent);
+    if (!mounted) return;
+    setState(() => _sending = false);
+    widget.onSent();
+    final l10n = AppLocalizations.of(context);
+    PerchToast.show(
+      context,
+      sent ? l10n.shelter_virtualSent : l10n.shelter_virtualNotSent,
+    );
   }
 
   @override
@@ -82,6 +103,22 @@ class _VirtualShelterPanelState extends State<VirtualShelterPanel> {
           PerchButton(
             label: l10n.shelter_virtualSit,
             onPressed: _sending ? null : _sit,
+          ),
+          ShelterStepNote(l10n.shelter_virtualBattery, align: TextAlign.center),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: AppSpacing.sm,
+            children: [
+              for (final percent in const [100, 20, 5])
+                PerchChip(
+                  label: '$percent%',
+                  selected: false,
+                  onSheet: true,
+                  onTap: () {
+                    if (!_sending) _reportBattery(percent);
+                  },
+                ),
+            ],
           ),
         ],
       ),
