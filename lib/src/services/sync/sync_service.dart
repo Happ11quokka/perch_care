@@ -237,6 +237,14 @@ class SyncService with WidgetsBindingObserver {
     await _persistDeadLetter();
   }
 
+  /// 지운 새의 보내지 않은 기록을 버린다.
+  Future<void> discardPet(String petId) async {
+    _queue.removeWhere((item) => item.petId == petId);
+    _deadLetter.removeWhere((item) => item.petId == petId);
+    await _persist();
+    await _persistDeadLetter();
+  }
+
   /// 큐를 차례로 서버에 보낸다. 보내는 중에 부르면 끝난 뒤 한 번 더 훑는다.
   Future<void> processQueue() {
     _processAgain = true;

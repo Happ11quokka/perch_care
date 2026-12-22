@@ -1,5 +1,6 @@
 import '../models/pet.dart';
 import '../models/pet_birth.dart';
+import '../services/pet/bird_local_data.dart';
 import '../services/pet/pet_service.dart';
 import '../services/pet/pet_local_cache_service.dart';
 
@@ -28,6 +29,7 @@ abstract class PetRepository {
     String? profileImageUrl,
   });
 
+  /// 준 값만 바꾼다. 생일은 새 앱이면 [birth]로 준다.
   Future<Pet> updatePet({
     required String petId,
     String? name,
@@ -36,13 +38,17 @@ abstract class PetRepository {
     String? breedId,
     bool updateBreedFields = false,
     DateTime? birthDate,
+    PetBirth? birth,
     String? gender,
     String? growthStage,
     double? weight,
     DateTime? adoptionDate,
+    bool clearAdoptionDate = false,
     String? profileImageUrl,
   });
 
+  /// 서버에서 지우고, 지웠다는 답을 받으면 이 휴대폰에 남은 그 새의 것도 치운다.
+  /// 서버가 지우지 못했으면 아무것도 치우지 않고 예외를 던진다.
   Future<void> deletePet(String petId);
   Future<void> setActivePet(String petId);
 
@@ -119,10 +125,12 @@ class PetRepositoryImpl implements PetRepository {
     String? breedId,
     bool updateBreedFields = false,
     DateTime? birthDate,
+    PetBirth? birth,
     String? gender,
     String? growthStage,
     double? weight,
     DateTime? adoptionDate,
+    bool clearAdoptionDate = false,
     String? profileImageUrl,
   }) {
     return _service.updatePet(
@@ -133,16 +141,21 @@ class PetRepositoryImpl implements PetRepository {
       breedId: breedId,
       updateBreedFields: updateBreedFields,
       birthDate: birthDate,
+      birth: birth,
       gender: gender,
       growthStage: growthStage,
       weight: weight,
       adoptionDate: adoptionDate,
+      clearAdoptionDate: clearAdoptionDate,
       profileImageUrl: profileImageUrl,
     );
   }
 
   @override
-  Future<void> deletePet(String petId) => _service.deletePet(petId);
+  Future<void> deletePet(String petId) async {
+    await _service.deletePet(petId);
+    await BirdLocalData.erase(petId);
+  }
 
   @override
   Future<void> setActivePet(String petId) => _service.setActivePet(petId);

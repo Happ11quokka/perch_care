@@ -182,6 +182,25 @@ def test_none_of_them_is_never_asked_again(user, pet, second, device):
     assert daily(user, pet) == daily(user, second) == {}
 
 
+def test_deleting_a_bird_takes_its_readings_and_keeps_the_question(user, pet, second, device, sql):
+    kept, excluded = device.reading(38.6), device.reading(38.7)
+    assert device.send(kept, excluded).json() == {"results": ["saved", "saved"]}
+    out = next(r["id"] for r in user.get("/shelters/readings").json() if r["weight"] == 38.7)
+    assert set_bird(user, [out], pet, None).json()["applied"] == [out]
+    assert send(device, 52.4) == ["waiting"]
+    ids = reading_ids(user)
+
+    # 뺀 것까지 지워지고, 아직 정하지 않은 것은 남은 새에게 묻는다.
+    assert user.delete(f"/pets/{pet['id']}").status_code == 204
+    assert sql("SELECT weight FROM shelter_readings") == [{"weight": 52.4}]
+    assert [b["pet_id"] for b in questions(user)[0]["birds"]] == [second["id"]]
+    assert set_bird(user, ids, None, pet).status_code == 404
+
+    # 고를 새가 없으면 묻지 않는다.
+    assert user.delete(f"/pets/{second['id']}").status_code == 204
+    assert questions(user) == []
+
+
 def test_a_bird_going_in_and_out_is_one_question(user, pet, second, device, owned_for):
     owned_for(5)
     for i, weight in enumerate([52.4, 52.0, 53.1, 52.6]):

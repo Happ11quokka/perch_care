@@ -142,8 +142,8 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
   List<Widget> _whatIsDeleted(AppLocalizations l10n) {
     final birds = ref.watch(petListViewModelProvider).valueOrNull?.length ?? 0;
     final best = ref.watch(streakViewModelProvider).valueOrNull?.best ?? 0;
-    final friends =
-        ref.watch(friendsViewModelProvider).valueOrNull?.friends.length ?? 0;
+    final all = ref.watch(friendsViewModelProvider).valueOrNull;
+    final friends = all?.friends.length ?? 0;
     final shelters = ref.watch(featureEnabledProvider(AppFeature.shelter))
         ? ref.watch(sheltersViewModelProvider).valueOrNull?.length ?? 0
         : 0;
@@ -155,7 +155,9 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
       if (friends > 0)
         SettingsRow(
           label: l10n.deleteAccount_friends(friends),
-          value: l10n.deleteAccount_friendsDetail,
+          value: all!.togetherCount > 0
+              ? l10n.deleteAccount_friendsTogether
+              : l10n.deleteAccount_friendsDetail,
         ),
       SettingsRow(
         label: l10n.deleteAccount_chats,

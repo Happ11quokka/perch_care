@@ -19,6 +19,11 @@ class FriendsFull implements Exception {
   const FriendsFull();
 }
 
+/// 오늘은 이미 보냈거나, 콕 찌를 친구가 그사이 기록했다.
+class AlreadySentToday implements Exception {
+  const AlreadySentToday();
+}
+
 /// 친구. 기기에 저장하지 않는다.
 ///
 /// 답할 요청이나 코드가 없으면 [FriendNotFound], 횟수를 넘으면 [FriendLimitReached],
@@ -44,6 +49,20 @@ abstract class FriendRepository {
   /// 거절하고, 서로 찾거나 요청할 수 없게 한다.
   Future<void> block(String requestId);
   Future<void> unblock(String userId);
+
+  /// 함께 연속 기록을 하자고 한다. 친구가 먼저 요청했으면 바로 시작한다.
+  Future<Friend> startTogether(String friendId);
+  Future<Friend> declineTogether(String friendId);
+
+  /// 콕 찌르기와 응원. 보낼 수 없으면 [AlreadySentToday].
+  Future<Friend> poke(String friendId);
+  Future<Friend> cheer(String friendId);
+
+  /// 친구를 끊는다. 상대에게는 알리지 않는다.
+  Future<void> unfriend(String friendId);
+
+  /// 끊고 차단한다.
+  Future<void> blockFriend(String friendId);
 }
 
 class FriendRepositoryImpl implements FriendRepository {
@@ -54,13 +73,16 @@ class FriendRepositoryImpl implements FriendRepository {
   ValueListenable<String?> get currentUserId =>
       TokenService.instance.currentUserId;
 
-  Future<T> _call<T>(Future<T> Function() send) async {
+  Future<T> _call<T>(
+    Future<T> Function() send, {
+    Exception conflict = const FriendsFull(),
+  }) async {
     try {
       return await send();
     } on ApiException catch (e) {
       throw switch (e.statusCode) {
         404 => const FriendNotFound(),
-        409 => const FriendsFull(),
+        409 => conflict,
         429 => const FriendLimitReached(),
         _ => e,
       };
@@ -107,4 +129,33 @@ class FriendRepositoryImpl implements FriendRepository {
   @override
   Future<void> unblock(String userId) =>
       _call(() => _api.delete('/friends/blocked/$userId'));
+
+  Future<Friend> _friend(String path) => _call(
+        () async => Friend.fromJson(
+          await _api.post('/friends/$path') as Map<String, dynamic>,
+        ),
+        conflict: const AlreadySentToday(),
+      );
+
+  @override
+  Future<Friend> startTogether(String friendId) =>
+      _friend('$friendId/together');
+
+  @override
+  Future<Friend> declineTogether(String friendId) =>
+      _friend('$friendId/together/decline');
+
+  @override
+  Future<Friend> poke(String friendId) => _friend('$friendId/poke');
+
+  @override
+  Future<Friend> cheer(String friendId) => _friend('$friendId/cheer');
+
+  @override
+  Future<void> unfriend(String friendId) =>
+      _call(() => _api.delete('/friends/$friendId'));
+
+  @override
+  Future<void> blockFriend(String friendId) =>
+      _call(() => _api.post('/friends/$friendId/block'));
 }

@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import '../../theme/colors.dart';
 import '../../widgets/pressable_scale.dart';
+import '../../router/photo_check_navigation.dart';
 import '../../router/route_names.dart';
 import '../../services/analytics/analytics_service.dart';
 import '../../services/storage/local_image_storage_service.dart';
@@ -1035,7 +1036,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       label: l10n.hc_title,
       child: PressableScale(
       key: _aiHealthCheckKey,
-      onTap: () => context.pushNamed(RouteNames.healthCheck),
+      onTap: () {
+        if (_activePet case final pet?) openPhotoCheck(context, petId: pet.id);
+      },
       child: Container(
         width: double.infinity,
         constraints: const BoxConstraints(minHeight: 80),

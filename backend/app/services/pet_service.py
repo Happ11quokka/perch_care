@@ -3,9 +3,11 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 from fastapi import HTTPException, status
+from app.models.ai_health_check import AiHealthCheck
 from app.models.pet import Pet
 from app.models.breed_standard import BreedStandard
 from app.schemas.pet import PetCreate, PetUpdate
+from app.services import image_cleanup_service
 
 
 # 응답의 current_growth_stage가 품종을 본다.
@@ -101,9 +103,23 @@ async def update_pet(db: AsyncSession, pet_id: UUID, user_id: UUID, data: PetUpd
 
 
 async def delete_pet(db: AsyncSession, pet_id: UUID, user_id: UUID) -> None:
-    pet = await get_pet_by_id(db, pet_id, user_id)
+    """새와 그 새의 기록, 건강 체크 사진 파일을 지운다. 되돌릴 수 없다.
+
+    활성 새를 지우면 남은 새 중 목록의 첫 새가 활성 새가 된다.
+    """
+    # 잠그면 지우는 동안 저장되던 사진 결과가 아래 목록에서 빠지지 않는다.
+    pet = await db.scalar(select(Pet).where(Pet.id == pet_id, Pet.user_id == user_id).with_for_update())
+    if pet is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pet not found")
+    photos = (await db.scalars(select(AiHealthCheck.image_url).where(
+        AiHealthCheck.pet_id == pet_id, AiHealthCheck.image_url.is_not(None)))).all()
+    was_active = pet.is_active
     await db.delete(pet)
     await db.flush()
+    if was_active and (remaining := await get_my_pets(db, user_id)):
+        remaining[0].is_active = True
+    await db.commit()
+    await image_cleanup_service.delete_photos(user_id, photos)
 
 
 async def set_active_pet(db: AsyncSession, pet_id: UUID, user_id: UUID) -> Pet:

@@ -189,6 +189,16 @@ void main() {
         {'type': 'friend_accepted', 'actor_id': 'mina'},
         friendPath('mina'),
       ),
+      (
+        {'type': 'friend_poke', 'actor_id': 'mina'},
+        {'type': 'friend_cheer', 'actor_id': 'mina'},
+        friendPath('mina'),
+      ),
+      (
+        {'type': 'together_started', 'actor_id': 'mina'},
+        {'type': 'together_request', 'actor_id': 'mina'},
+        friendPath('mina'),
+      ),
     ]) {
       repo.server = [_notif('알림', DateTime.now(), data: inboxData)];
       await open(tester);
@@ -306,6 +316,33 @@ void main() {
     NotificationNavigation.open(router, data);
     await tester.pumpAndSettle();
     expect(location(), AppTab.profile.path);
+  });
+
+  testWidgets('함께 기록 요청에 알림함에서 답한다', (tester) async {
+    for (final (answer, after) in [
+      ('수락', FriendTogether.on),
+      ('거절', FriendTogether.none),
+    ]) {
+      repo.server = [
+        _notif('함께 요청', DateTime.now(),
+            data: {'type': 'together_request', 'actor_id': 'mina'}),
+      ];
+      friends
+        ..now = const Friends(friends: [
+          Friend(
+            id: 'mina',
+            streak: 3,
+            together: FriendTogether.received,
+          ),
+        ])
+        ..onAnswer = () => repo.server = [];
+      await open(tester);
+      await openInbox(tester);
+      await tester.tap(find.text(answer));
+      await tester.pumpAndSettle();
+      expect(friends.now.friends.single.together, after);
+      expect(find.text('함께 요청'), findsNothing);
+    }
   });
 
   testWidgets('알림이 없으면 없다고 알린다', (tester) async {

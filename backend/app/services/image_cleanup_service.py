@@ -1,5 +1,7 @@
 import logging
+from collections.abc import Iterable
 from datetime import datetime, timezone, timedelta
+from uuid import UUID
 
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
@@ -57,6 +59,20 @@ async def cleanup_expired_health_check_images(db: AsyncSession) -> int:
         f"(skipped {skipped} due to errors)"
     )
     return deleted
+
+
+async def delete_photos(owner_id: UUID, urls: Iterable[str]) -> None:
+    """지운 결과의 사진 파일을 지운다. 결과를 지운 것이 확정된 뒤에 부른다.
+
+    파일을 못 지워도 결과는 이미 없으므로 요청을 실패로 만들지 않고 로그만 남긴다.
+    """
+    from app.utils.file_storage import delete_upload_file
+
+    for url in urls:
+        try:
+            await run_in_threadpool(delete_upload_file, url, str(owner_id))
+        except OSError:
+            logger.exception("Could not delete the photo of a deleted health check")
 
 
 async def delete_files_of_deleted_accounts(db: AsyncSession) -> int:

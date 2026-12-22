@@ -269,6 +269,13 @@ class WeightService {
     _schedulePersist();
   }
 
+  /// 지운 새의 기록을 기기에서 모두 지운다.
+  Future<void> forgetPet(String petId) async {
+    await _ensureInitialized();
+    _recordsByPet.remove(petId);
+    await _persistToStorageImmediate();
+  }
+
   /// 날짜 정규화 (시간 정보 제거, 날짜만 비교)
   DateTime _normalizeDate(DateTime date) {
     return DateTime(date.year, date.month, date.day);

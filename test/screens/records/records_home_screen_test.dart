@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:perch_care/src/models/friend.dart';
 import 'package:perch_care/src/models/body_shape.dart';
 import 'package:perch_care/src/models/daily_record.dart';
 import 'package:perch_care/src/models/day_progress.dart';
@@ -37,6 +38,7 @@ import 'package:perch_care/src/view_models/pet/bird_registration_view_model.dart
 import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
 import 'package:perch_care/src/widgets/bird_art.dart';
 
+import '../../support/fake_friends.dart';
 import '../support/record_screen_harness.dart';
 
 class _MockWeightRepository extends Mock implements WeightRepository {}
@@ -226,6 +228,7 @@ void main() {
   late _Notes notes;
   late List<String> birds;
   late _Labels labels;
+  late FakeFriends friends;
 
   setUpAll(() {
     registerFallbackValue(
@@ -234,6 +237,7 @@ void main() {
   });
 
   setUp(() {
+    friends = FakeFriends();
     SharedPreferences.setMockInitialValues({});
     repo = _MockWeightRepository();
     records = [];
@@ -279,6 +283,7 @@ void main() {
 
   List<Override> overrides({int streak = 3}) => [
         healthStateRepositoryProvider.overrideWithValue(health),
+        friendRepositoryProvider.overrideWithValue(friends),
         streakRepositoryProvider
             .overrideWithValue(_Streaks(streak, () => records)),
         weightRepositoryProvider.overrideWithValue(repo),
@@ -489,59 +494,6 @@ void main() {
       health.recordsArrived.value++;
       await tester.pumpAndSettle();
       expect(art(tester).step, BodyStep.slightlyPlump);
-    });
-
-    testWidgets('새를 누르면 단계와 계산 방법을 본다', (tester) async {
-      records = [record(0, 50)];
-      health.state = withShape(plump);
-      await open(tester);
-      await tester.tap(find.bySemanticsLabel('체형 보기'));
-      await tester.pumpAndSettle();
-      expect(find.text('체형 4단계 · 조금 통통함'), findsOneWidget);
-      expect(find.text('1단계 · 마름'), findsNothing);
-
-      await tester.tap(find.text('단계와 계산 방법 보기'));
-      await tester.pumpAndSettle();
-      for (final row in [
-        ('1단계 · 마름', '35g 미만'),
-        ('2단계 · 조금 가벼움', '35~42g'),
-        ('3단계 · 알맞음', '42~58g'),
-        ('4단계 · 조금 통통함', '58~65g'),
-        ('5단계 · 과체중', '65g 초과'),
-      ]) {
-        expect(find.text(row.$1), findsOneWidget);
-        expect(find.text(row.$2), findsOneWidget);
-      }
-      expect(find.text('최근 체중 61.0g은 알맞은 범위보다 5% 무거워요'), findsOneWidget);
-      expect(find.textContaining('마지막으로 잰 5일의 가운데 값'), findsOneWidget);
-      expect(find.textContaining('월령'), findsNothing);
-    });
-
-    testWidgets('단계를 모르는 새는 추이와 까닭만 보인다', (tester) async {
-      records = [record(1, 52), record(0, 50)];
-      health.state = withShape(
-        const BodyShape(unavailable: BodyShapeUnavailable.growing),
-      );
-      await open(tester);
-      expect((art(tester).faint, art(tester).step), (false, null));
-      await tester.tap(find.bySemanticsLabel('체형 보기'));
-      await tester.pumpAndSettle();
-      expect(find.text('체중 추이'), findsOneWidget);
-      expect(find.text('오늘 50.0g · 어제보다 2.0g 줄었어요'), findsOneWidget);
-      expect(find.text('자라는 시기라 체형 단계 대신 체중 추이를 보여 드려요'), findsOneWidget);
-      expect(find.textContaining('단계 ·'), findsNothing);
-      expect(find.text('단계와 계산 방법 보기'), findsNothing);
-
-      health.state = withShape(
-        const BodyShape(unavailable: BodyShapeUnavailable.referenceUnderReview),
-      );
-      health.recordsArrived.value++;
-      await tester.pumpAndSettle();
-      expect(
-        find.text('이 품종의 체중 기준을 확인하고 있어요. 지금은 체중 추이만 보여 드려요'),
-        findsOneWidget,
-      );
-      expect(find.textContaining('단계 ·'), findsNothing);
     });
   });
 
@@ -832,6 +784,16 @@ void main() {
     expect(find.textContaining('지난 날짜를 나중에 채우면'), findsOneWidget);
   });
 
+  testWidgets('연속 기록 시트에 함께하는 친구의 수가 보인다', (tester) async {
+    friends.now = const Friends(friends: [
+      Friend(id: 'a', streak: 3, together: FriendTogether.on),
+      Friend(id: 'b', streak: 3, together: FriendTogether.requested),
+    ]);
+    await open(tester, streak: 3);
+    await tap(tester, '3일째 · 오늘 1마리 중 0마리 기록');
+    expect(find.text('최고 기록 12일 · 함께하는 친구 1명'), findsOneWidget);
+  });
+
   testWidgets('7일이 되면 연속 기록 시트가 저절로 한 번 열린다', (tester) async {
     const praise = '7일 연속 기록했어요! 일주일이 쌓였어요';
     await open(tester, streak: 6);
@@ -880,9 +842,6 @@ void main() {
     await tap(tester, '메모 남기기');
     await tap(tester, '없어요');
     await tap(tester, '저장');
-    expect(find.textContaining('평소와 비슷해요'), findsNothing);
-    await tester.tap(find.bySemanticsLabel('체형 보기'));
-    await tester.pumpAndSettle();
     expect(find.textContaining('평소와 비슷해요'), findsNothing);
   });
 

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../models/body_shape.dart';
@@ -11,33 +10,9 @@ import '../../theme/durations.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
-import '../../view_models/health_state/health_state_view_model.dart';
-import '../../view_models/records/records_home_view_model.dart';
 import '../../widgets/bird_art.dart';
 import '../../widgets/perch/perch.dart';
 import 'health_text.dart';
-
-/// 기록 탭에서 새 그림을 눌렀을 때 보이는 체형.
-Future<void> showBodyShapeSheet(BuildContext context, Pet pet) {
-  return showPerchBottomSheet<void>(
-    context,
-    builder: (_) => PerchBottomSheet(
-      title: pet.name,
-      child: Consumer(
-        builder: (_, ref, _) {
-          final home = ref.watch(recordsHomeViewModelProvider).valueOrNull;
-          final state = home?.pet?.id == pet.id ? home : null;
-          return BodyShapePanel(
-            pet: pet,
-            weights: state?.weights ?? const WeightHistory(),
-            todayMood: state?.progress.note?.mood,
-            health: ref.watch(healthStateViewModelProvider).valueOrNull,
-          );
-        },
-      ),
-    ),
-  );
-}
 
 /// 체형 단계와 계산 방법 (Figma B1 "체형 카드"의 내용).
 ///

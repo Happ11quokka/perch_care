@@ -9,6 +9,7 @@ import '../../models/account.dart';
 import '../../models/pet.dart';
 import '../../providers/pet_providers.dart';
 import '../../providers/today_provider.dart';
+import '../../router/bird_navigation.dart';
 import '../../router/route_names.dart';
 import '../../router/routes/bird_routes.dart';
 import '../../router/routes/friend_routes.dart';
@@ -229,15 +230,6 @@ class _Streak extends ConsumerWidget {
 class _Birds extends ConsumerWidget {
   const _Birds();
 
-  /// 새 프로필은 보고 있는 새를 보여 주므로 먼저 이 새로 바꾼다.
-  /// 자리: #31의 새 프로필이 새 ID를 받으면 바꾸지 않고 바로 연다.
-  void _open(BuildContext context, WidgetRef ref, Pet bird) {
-    unawaited(ref.read(activePetViewModelProvider.notifier).switchPet(bird.id));
-    // 앞서 누른 새로 바꾸는 중이면 바뀌지 않는다. 다른 새의 프로필을 열지 않는다.
-    if (ref.read(activePetViewModelProvider).valueOrNull?.id != bird.id) return;
-    context.pushNamed(RouteNames.petProfileDetail);
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -250,7 +242,7 @@ class _Birds extends ConsumerWidget {
           SettingsRow(
             label: [bird.name, ?bird.breed].join(' · '),
             value: birdAgeText(l10n, bird.birth, today),
-            onTap: () => _open(context, ref, bird),
+            onTap: () => openBirdProfile(context, bird.id),
           ),
         if (birds.hasError && !birds.hasValue)
           SettingsRow(

@@ -5,6 +5,7 @@ import '../../models/photo_check.dart';
 import '../../providers/repository_providers.dart';
 import '../../services/api/api_client.dart';
 import '../../services/storage/health_check_storage_service.dart';
+import 'bird_photo_checks_view_model.dart';
 import 'health_check_history_view_model.dart';
 
 /// 서버의 `max_upload_size`.
@@ -211,6 +212,7 @@ class PhotoCheckViewModel
   void _finish(Uint8List photo, HealthCheckRecord record) {
     state = PhotoCheckDone(photo, record);
     ref.invalidate(healthCheckHistoryViewModelProvider);
+    ref.invalidate(birdPhotoChecksViewModelProvider(arg));
   }
 }
 

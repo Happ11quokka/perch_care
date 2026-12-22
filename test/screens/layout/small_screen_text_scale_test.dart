@@ -440,6 +440,15 @@ final _routes = <String, _Route>{
     extra: null,
   ),
   'bird-register': (path: '${RoutePaths.profile}/bird/new', extra: null),
+  'bird-profile': (path: '${RoutePaths.profile}/bird/layout-pet', extra: null),
+  'bird-photos': (
+    path: '${RoutePaths.profile}/bird/layout-pet/photos?open=check-1',
+    extra: null,
+  ),
+  'bird-edit': (
+    path: '${RoutePaths.profile}/bird/layout-pet/edit',
+    extra: null,
+  ),
   'health-check-capture': (
     path: RoutePaths.healthCheckCapture,
     extra: {'mode': VisionMode.partSpecific},

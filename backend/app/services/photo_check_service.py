@@ -13,6 +13,7 @@ from uuid import UUID
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
@@ -20,7 +21,7 @@ from app.database import async_session_factory
 from app.models.ai_health_check import AiHealthCheck
 from app.models.ai_vision_log import AiVisionLog
 from app.schemas.photo_check import PhotoCheckResponse
-from app.services import ai_service, photo_signs, quota_service
+from app.services import ai_service, image_cleanup_service, photo_signs, quota_service
 from app.services.feature_switch_service import Feature, enabled_features
 from app.utils.file_storage import save_image_bytes
 from app.utils.photo import to_clean_jpeg
@@ -139,16 +140,24 @@ async def _save(user_id: UUID, pet_id: UUID, log_id: UUID, photo: bytes, result:
         check = await db.scalar(
             select(AiHealthCheck).where(AiHealthCheck.vision_log_id == log_id, AiHealthCheck.pet_id == pet_id)
         )
+        photo_url = None
         if check is None:
             check = AiHealthCheck(pet_id=pet_id, vision_log_id=log_id, checked_at=datetime.now(timezone.utc))
             db.add(check)
             try:
-                check.image_url = await save_image_bytes(photo, str(user_id), ".jpg")
+                check.image_url = photo_url = await save_image_bytes(photo, str(user_id), ".jpg")
             except OSError as e:
                 logger.warning("Photo save failed (result is still kept): %s", e)
         check.check_type, check.result = result["mode"], result
         check.status, check.confidence_score = result["overall_status"], confidence
-        await db.commit()
+        try:
+            await db.commit()
+        except IntegrityError:
+            # 확인하는 동안 새를 지웠다. 방금 저장한 사진을 남기지 않는다.
+            await db.rollback()
+            if photo_url:
+                await image_cleanup_service.delete_photos(user_id, [photo_url])
+            raise
         return check
 
 

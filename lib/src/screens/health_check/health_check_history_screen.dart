@@ -104,14 +104,21 @@ class _HealthCheckHistoryScreenState
     return confirmed == true;
   }
 
-  /// Dismissible onDismissed에서 호출: VM 경유 삭제(로컬+이미지+서버 best-effort).
-  Future<void> _performDelete(HealthCheckRecord record) async {
-    await ref.read(healthCheckHistoryViewModelProvider.notifier).delete(record);
-    if (mounted) {
-      final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.hc_deleteSuccess)),
-      );
+  /// 되묻고 지운다. 지우면 목록에서 빠지고, 지우지 못했으면 줄을 그대로 둔다.
+  Future<bool> _delete(HealthCheckRecord record) async {
+    if (!await _showDeleteConfirmDialog() || !mounted) return false;
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    try {
+      await ref
+          .read(healthCheckHistoryViewModelProvider.notifier)
+          .delete(record);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.hc_deleteSuccess)));
+      return true;
+    } catch (_) {
+      messenger
+          .showSnackBar(SnackBar(content: Text(l10n.birdPhotos_deleteFailed)));
+      return false;
     }
   }
 
@@ -295,8 +302,7 @@ class _HealthCheckHistoryScreenState
         ),
         child: const Icon(Icons.delete_outline, color: Colors.white),
       ),
-      confirmDismiss: (_) => _showDeleteConfirmDialog(),
-      onDismissed: (_) => _performDelete(record),
+      confirmDismiss: (_) => _delete(record),
       child: Semantics(
         button: true,
         label: _getModeLabel(mode, l10n),

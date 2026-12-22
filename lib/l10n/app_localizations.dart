@@ -5056,12 +5056,6 @@ abstract class AppLocalizations {
   /// **'사진 확인'**
   String get records_openPhotoCheck;
 
-  /// No description provided for @records_openSummary.
-  ///
-  /// In ko, this message translates to:
-  /// **'건강 요약'**
-  String get records_openSummary;
-
   /// No description provided for @health_stable.
   ///
   /// In ko, this message translates to:
@@ -5247,12 +5241,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'첫 체중을 기록하면 체형을 알려 드려요'**
   String get bodyShape_firstWeight;
-
-  /// No description provided for @a11y_openBodyShape.
-  ///
-  /// In ko, this message translates to:
-  /// **'체형 보기'**
-  String get a11y_openBodyShape;
 
   /// No description provided for @angbaksa_pastChats.
   ///
@@ -8896,6 +8884,306 @@ abstract class AppLocalizations {
   /// **'내용을 수정해 사용함'**
   String get hospital_sourceModified;
 
+  /// No description provided for @birdProfile_more.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 관리 메뉴'**
+  String get birdProfile_more;
+
+  /// No description provided for @birdProfile_noBird.
+  ///
+  /// In ko, this message translates to:
+  /// **'새를 찾을 수 없어요'**
+  String get birdProfile_noBird;
+
+  /// No description provided for @birdProfile_loadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 정보를 불러오지 못했어요'**
+  String get birdProfile_loadFailed;
+
+  /// No description provided for @birdProfile_genderUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'성별 모름'**
+  String get birdProfile_genderUnknown;
+
+  /// No description provided for @birdProfile_stage.
+  ///
+  /// In ko, this message translates to:
+  /// **'{stage, select, adult{성체} post_growth{후속 성장기} rapid_growth{빠른 성장기} other{}}'**
+  String birdProfile_stage(String stage);
+
+  /// No description provided for @birdProfile_records.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 · 건강'**
+  String get birdProfile_records;
+
+  /// No description provided for @birdProfile_weekChange.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 7일 {change}g'**
+  String birdProfile_weekChange(String change);
+
+  /// No description provided for @birdProfile_weekSame.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 7일 그대로예요'**
+  String get birdProfile_weekSame;
+
+  /// No description provided for @birdProfile_openRecords.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록에서 자세히 보기'**
+  String get birdProfile_openRecords;
+
+  /// No description provided for @birdProfile_monthDays.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 달 {days}일 기록'**
+  String birdProfile_monthDays(int days);
+
+  /// No description provided for @birdProfile_photo.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 확인'**
+  String get birdProfile_photo;
+
+  /// No description provided for @birdProfile_photoNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 사진으로 확인한 적이 없어요'**
+  String get birdProfile_photoNone;
+
+  /// No description provided for @birdProfile_photoAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난 사진 결과 모두 보기'**
+  String get birdProfile_photoAll;
+
+  /// No description provided for @birdProfile_ask.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}에 대해 앵박사에게 물어보기'**
+  String birdProfile_ask(String name);
+
+  /// No description provided for @birdProfile_foods.
+  ///
+  /// In ko, this message translates to:
+  /// **'먹는 사료'**
+  String get birdProfile_foods;
+
+  /// No description provided for @birdProfile_foodsShared.
+  ///
+  /// In ko, this message translates to:
+  /// **'등록한 사료는 모든 새가 함께 써요'**
+  String get birdProfile_foodsShared;
+
+  /// No description provided for @birdProfile_perGram.
+  ///
+  /// In ko, this message translates to:
+  /// **'1g당 {nutrient} {amount}'**
+  String birdProfile_perGram(String nutrient, String amount);
+
+  /// No description provided for @birdProfile_nutrientLine.
+  ///
+  /// In ko, this message translates to:
+  /// **'{nutrient} {label} · 1g당 {amount}'**
+  String birdProfile_nutrientLine(String nutrient, String label, String amount);
+
+  /// No description provided for @birdProfile_noNutrients.
+  ///
+  /// In ko, this message translates to:
+  /// **'적어 둔 성분이 없어요'**
+  String get birdProfile_noNutrients;
+
+  /// No description provided for @birdProfile_info.
+  ///
+  /// In ko, this message translates to:
+  /// **'기본 정보'**
+  String get birdProfile_info;
+
+  /// No description provided for @birdProfile_species.
+  ///
+  /// In ko, this message translates to:
+  /// **'종'**
+  String get birdProfile_species;
+
+  /// No description provided for @birdProfile_gender.
+  ///
+  /// In ko, this message translates to:
+  /// **'성별'**
+  String get birdProfile_gender;
+
+  /// No description provided for @birdProfile_edit.
+  ///
+  /// In ko, this message translates to:
+  /// **'정보 수정'**
+  String get birdProfile_edit;
+
+  /// No description provided for @birdProfile_delete.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 삭제'**
+  String get birdProfile_delete;
+
+  /// No description provided for @foodDelete_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 삭제할까요?'**
+  String foodDelete_title(String name);
+
+  /// No description provided for @foodDelete_message.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 사료를 지워도 지난 기록은 남아 있어요.'**
+  String get foodDelete_message;
+
+  /// No description provided for @foodDelete_done.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료를 삭제했어요'**
+  String get foodDelete_done;
+
+  /// No description provided for @foodDelete_failed.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료를 삭제하지 못했어요. 다시 시도해 주세요'**
+  String get foodDelete_failed;
+
+  /// No description provided for @birdPhotos_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난 사진 결과'**
+  String get birdPhotos_title;
+
+  /// No description provided for @birdPhotos_retention.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진은 확인한 날부터 30일 동안 보관해요. 그 뒤에는 사진이 지워지고 결과만 남아요.'**
+  String get birdPhotos_retention;
+
+  /// No description provided for @birdPhotos_expired.
+  ///
+  /// In ko, this message translates to:
+  /// **'보관 기간이 지나 결과만 남았어요'**
+  String get birdPhotos_expired;
+
+  /// No description provided for @birdPhotos_notStored.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장된 사진이 없어요'**
+  String get birdPhotos_notStored;
+
+  /// No description provided for @birdPhotos_imageFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 불러오지 못했어요'**
+  String get birdPhotos_imageFailed;
+
+  /// No description provided for @birdPhotos_oldResult.
+  ///
+  /// In ko, this message translates to:
+  /// **'예전 방식으로 확인한 결과라 날짜와 부위만 보여 드려요'**
+  String get birdPhotos_oldResult;
+
+  /// No description provided for @birdPhotos_listFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난 결과를 불러오지 못했어요'**
+  String get birdPhotos_listFailed;
+
+  /// No description provided for @birdPhotos_ask.
+  ///
+  /// In ko, this message translates to:
+  /// **'앵박사에게 묻기'**
+  String get birdPhotos_ask;
+
+  /// No description provided for @birdPhotos_deleteTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 결과를 삭제할까요?'**
+  String get birdPhotos_deleteTitle;
+
+  /// No description provided for @birdPhotos_deleteMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진과 확인 결과가 지워지고 되돌릴 수 없어요.'**
+  String get birdPhotos_deleteMessage;
+
+  /// No description provided for @birdPhotos_deleted.
+  ///
+  /// In ko, this message translates to:
+  /// **'결과를 삭제했어요'**
+  String get birdPhotos_deleted;
+
+  /// No description provided for @birdPhotos_deleteFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'결과를 삭제하지 못했어요. 다시 시도해 주세요'**
+  String get birdPhotos_deleteFailed;
+
+  /// No description provided for @birdEdit_name.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름'**
+  String get birdEdit_name;
+
+  /// No description provided for @birdEdit_unknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'모름'**
+  String get birdEdit_unknown;
+
+  /// No description provided for @birdEdit_stageNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'성장 단계는 생일로 자동 계산돼요'**
+  String get birdEdit_stageNote;
+
+  /// No description provided for @birdDelete_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 삭제할까요?'**
+  String birdDelete_title(String name);
+
+  /// No description provided for @birdDelete_message.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중, 사료 기록, 메모와 기운, 사진과 확인 결과가 모두 지워지고 되돌릴 수 없어요. 보낸 병원 방문 요약 링크도 열리지 않아요.'**
+  String get birdDelete_message;
+
+  /// No description provided for @birdDelete_streak.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 새만 기록한 날은 연속 기록에서 빠져요.'**
+  String get birdDelete_streak;
+
+  /// No description provided for @birdDelete_kept.
+  ///
+  /// In ko, this message translates to:
+  /// **'등록한 사료와 앵박사와 나눈 대화는 남아요.'**
+  String get birdDelete_kept;
+
+  /// No description provided for @birdDelete_done.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 삭제했어요'**
+  String birdDelete_done(String name);
+
+  /// No description provided for @birdDelete_failed.
+  ///
+  /// In ko, this message translates to:
+  /// **'삭제하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요'**
+  String get birdDelete_failed;
+
+  /// No description provided for @a11y_openBirdProfile.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 프로필 보기'**
+  String get a11y_openBirdProfile;
+
   /// No description provided for @friend_section.
   ///
   /// In ko, this message translates to:
@@ -9229,13 +9517,13 @@ abstract class AppLocalizations {
   /// No description provided for @friend_shareNotice.
   ///
   /// In ko, this message translates to:
-  /// **'친구에게는 연속 기록과 대략적인 상태만 공유돼요'**
+  /// **'친구에게는 연속 기록, 오늘 기록했는지, 대략적인 상태만 공유돼요'**
   String get friend_shareNotice;
 
   /// No description provided for @friend_acceptNotice.
   ///
   /// In ko, this message translates to:
-  /// **'수락하면 서로의 연속 기록과 대략적인 상태가 보여요'**
+  /// **'수락하면 서로의 연속 기록, 오늘 기록했는지, 대략적인 상태가 보여요'**
   String get friend_acceptNotice;
 
   /// No description provided for @friend_gone.
@@ -9253,7 +9541,7 @@ abstract class AppLocalizations {
   /// No description provided for @faq_friendA.
   ///
   /// In ko, this message translates to:
-  /// **'내 이름, 연속 기록 일수, 대략적인 상태(안정·변화 있음)만 보여요. 새 이름, 체중 수치, 사진, 메모, 상담 내용은 보이지 않아요.'**
+  /// **'내 이름, 연속 기록 일수, 오늘 기록했는지, 대략적인 상태(안정·변화 있음)만 보여요. 새 이름, 체중 수치, 사진, 메모, 상담 내용은 보이지 않아요.'**
   String get faq_friendA;
 
   /// No description provided for @deleteAccount_friends.
@@ -9267,6 +9555,180 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'친구 코드 포함'**
   String get deleteAccount_friendsDetail;
+
+  /// No description provided for @friend_countTogether.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 {count}명 · 함께 기록 {together}명'**
+  String friend_countTogether(int count, int together);
+
+  /// No description provided for @friend_togetherStart.
+  ///
+  /// In ko, this message translates to:
+  /// **'함께 연속 기록 시작하기'**
+  String get friend_togetherStart;
+
+  /// No description provided for @friend_togetherRule.
+  ///
+  /// In ko, this message translates to:
+  /// **'둘 다 기록한 날만 함께 연속 기록이 쌓여요'**
+  String get friend_togetherRule;
+
+  /// No description provided for @friend_togetherAsked.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님에게 함께하기를 요청했어요'**
+  String friend_togetherAsked(String name);
+
+  /// No description provided for @friend_togetherWaiting.
+  ///
+  /// In ko, this message translates to:
+  /// **'요청 보냄 · 수락 대기 중'**
+  String get friend_togetherWaiting;
+
+  /// No description provided for @friend_togetherReceived.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님이 함께 연속 기록을 하자고 해요'**
+  String friend_togetherReceived(String name);
+
+  /// No description provided for @friend_togetherReceivedShort.
+  ///
+  /// In ko, this message translates to:
+  /// **'함께 연속 기록을 하자고 해요'**
+  String get friend_togetherReceivedShort;
+
+  /// No description provided for @friend_togetherStarted.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님과 함께 연속 기록을 시작했어요'**
+  String friend_togetherStarted(String name);
+
+  /// No description provided for @friend_togetherOn.
+  ///
+  /// In ko, this message translates to:
+  /// **'함께 연속 기록 중'**
+  String get friend_togetherOn;
+
+  /// No description provided for @friend_togetherDay.
+  ///
+  /// In ko, this message translates to:
+  /// **'함께 {count}일째'**
+  String friend_togetherDay(int count);
+
+  /// No description provided for @friend_togetherDays.
+  ///
+  /// In ko, this message translates to:
+  /// **'함께 {count}일'**
+  String friend_togetherDays(int count);
+
+  /// No description provided for @friend_poke.
+  ///
+  /// In ko, this message translates to:
+  /// **'콕 찌르기'**
+  String get friend_poke;
+
+  /// No description provided for @friend_cheer.
+  ///
+  /// In ko, this message translates to:
+  /// **'응원'**
+  String get friend_cheer;
+
+  /// No description provided for @friend_poked.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님에게 콕! 보냈어요'**
+  String friend_poked(String name);
+
+  /// No description provided for @friend_cheered.
+  ///
+  /// In ko, this message translates to:
+  /// **'응원을 보냈어요'**
+  String get friend_cheered;
+
+  /// No description provided for @friend_oncePerDay.
+  ///
+  /// In ko, this message translates to:
+  /// **'콕 찌르기와 응원은 하루에 한 번씩 보낼 수 있어요'**
+  String get friend_oncePerDay;
+
+  /// No description provided for @friend_recordedToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님은 오늘 기록을 마쳤어요'**
+  String friend_recordedToday(String name);
+
+  /// No description provided for @friend_greeting.
+  ///
+  /// In ko, this message translates to:
+  /// **'안부 보내기'**
+  String get friend_greeting;
+
+  /// No description provided for @friend_greetingText.
+  ///
+  /// In ko, this message translates to:
+  /// **'요즘 어떻게 지내요? 새도 잘 지내는지 궁금해서 연락했어요.'**
+  String get friend_greetingText;
+
+  /// No description provided for @friend_more.
+  ///
+  /// In ko, this message translates to:
+  /// **'더보기'**
+  String get friend_more;
+
+  /// No description provided for @friend_unfriend.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 끊기'**
+  String get friend_unfriend;
+
+  /// No description provided for @friend_unfriendTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님과 친구를 끊을까요?'**
+  String friend_unfriendTitle(String name);
+
+  /// No description provided for @friend_unfriendBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'서로의 연속 기록이 더 이상 보이지 않아요.'**
+  String get friend_unfriendBody;
+
+  /// No description provided for @friend_unfriendBodyTogether.
+  ///
+  /// In ko, this message translates to:
+  /// **'서로의 연속 기록이 더 이상 보이지 않고, 함께 연속 기록도 끝나요.'**
+  String get friend_unfriendBodyTogether;
+
+  /// No description provided for @friend_unfriendConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'끊기'**
+  String get friend_unfriendConfirm;
+
+  /// No description provided for @friend_unfriended.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구를 끊었어요'**
+  String get friend_unfriended;
+
+  /// No description provided for @friend_blockFriendBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구가 끊기고, 앞으로 서로 찾거나 요청할 수 없어요. 상대에게는 알리지 않아요.'**
+  String get friend_blockFriendBody;
+
+  /// No description provided for @streak_togetherFriends.
+  ///
+  /// In ko, this message translates to:
+  /// **'함께하는 친구 {count}명'**
+  String streak_togetherFriends(int count);
+
+  /// No description provided for @deleteAccount_friendsTogether.
+  ///
+  /// In ko, this message translates to:
+  /// **'함께 연속 기록 포함'**
+  String get deleteAccount_friendsTogether;
 }
 
 class _AppLocalizationsDelegate

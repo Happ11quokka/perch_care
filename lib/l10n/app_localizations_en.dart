@@ -2778,9 +2778,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get records_openPhotoCheck => 'Photo check';
 
   @override
-  String get records_openSummary => 'Health summary';
-
-  @override
   String get health_stable => 'Similar to usual';
 
   @override
@@ -2917,9 +2914,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bodyShape_firstWeight =>
       'Record the first weight to see body shape';
-
-  @override
-  String get a11y_openBodyShape => 'See body shape';
 
   @override
   String get angbaksa_pastChats => 'Past chats';
@@ -5279,6 +5273,202 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hospital_sourceModified => 'Modified';
 
   @override
+  String get birdProfile_more => 'Bird options';
+
+  @override
+  String get birdProfile_noBird => 'This bird could not be found';
+
+  @override
+  String get birdProfile_loadFailed => 'Couldn\'t load your bird';
+
+  @override
+  String get birdProfile_genderUnknown => 'Sex unknown';
+
+  @override
+  String birdProfile_stage(String stage) {
+    String _temp0 = intl.Intl.selectLogic(stage, {
+      'adult': 'Adult',
+      'post_growth': 'Post growth',
+      'rapid_growth': 'Rapid growth',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get birdProfile_records => 'Records · Health';
+
+  @override
+  String birdProfile_weekChange(String change) {
+    return 'Last 7 days ${change}g';
+  }
+
+  @override
+  String get birdProfile_weekSame => 'No change in 7 days';
+
+  @override
+  String get birdProfile_openRecords => 'See details in Records';
+
+  @override
+  String birdProfile_monthDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days recorded this month',
+      one: '1 day recorded this month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get birdProfile_photo => 'Photo check';
+
+  @override
+  String get birdProfile_photoNone => 'No photo checks yet';
+
+  @override
+  String get birdProfile_photoAll => 'See all past photo results';
+
+  @override
+  String birdProfile_ask(String name) {
+    return 'Ask Dr. Parrot about $name';
+  }
+
+  @override
+  String get birdProfile_foods => 'Food';
+
+  @override
+  String get birdProfile_foodsShared =>
+      'Saved foods are shared by all your birds';
+
+  @override
+  String birdProfile_perGram(String nutrient, String amount) {
+    return '$nutrient $amount per 1g';
+  }
+
+  @override
+  String birdProfile_nutrientLine(
+    String nutrient,
+    String label,
+    String amount,
+  ) {
+    return '$nutrient $label · $amount per 1g';
+  }
+
+  @override
+  String get birdProfile_noNutrients => 'No nutrients saved';
+
+  @override
+  String get birdProfile_info => 'Basic info';
+
+  @override
+  String get birdProfile_species => 'Species';
+
+  @override
+  String get birdProfile_gender => 'Sex';
+
+  @override
+  String get birdProfile_edit => 'Edit info';
+
+  @override
+  String get birdProfile_delete => 'Delete bird';
+
+  @override
+  String foodDelete_title(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get foodDelete_message =>
+      'Past records stay even if you delete this food.';
+
+  @override
+  String get foodDelete_done => 'Food deleted';
+
+  @override
+  String get foodDelete_failed => 'Couldn\'t delete the food. Please try again';
+
+  @override
+  String get birdPhotos_title => 'Past photo results';
+
+  @override
+  String get birdPhotos_retention =>
+      'Photos are kept for 30 days after the check. After that the photo is deleted and only the result stays.';
+
+  @override
+  String get birdPhotos_expired =>
+      'The photo has expired. Only the result is left';
+
+  @override
+  String get birdPhotos_notStored => 'No photo was saved';
+
+  @override
+  String get birdPhotos_imageFailed => 'Couldn\'t load the photo';
+
+  @override
+  String get birdPhotos_oldResult =>
+      'This check used an older method, so only the date and body part are shown';
+
+  @override
+  String get birdPhotos_listFailed => 'Couldn\'t load past results';
+
+  @override
+  String get birdPhotos_ask => 'Ask Dr. Parrot';
+
+  @override
+  String get birdPhotos_deleteTitle => 'Delete this result?';
+
+  @override
+  String get birdPhotos_deleteMessage =>
+      'The photo and its result will be deleted. This can\'t be undone.';
+
+  @override
+  String get birdPhotos_deleted => 'Result deleted';
+
+  @override
+  String get birdPhotos_deleteFailed =>
+      'Couldn\'t delete the result. Please try again';
+
+  @override
+  String get birdEdit_name => 'Name';
+
+  @override
+  String get birdEdit_unknown => 'Unknown';
+
+  @override
+  String get birdEdit_stageNote =>
+      'Growth stage is worked out from the birthday';
+
+  @override
+  String birdDelete_title(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get birdDelete_message =>
+      'All weights, meals, notes, moods, photos and photo results will be deleted. This can\'t be undone. Vet summary links you shared will stop working.';
+
+  @override
+  String get birdDelete_streak =>
+      'Days when you recorded only this bird will drop out of your streak.';
+
+  @override
+  String get birdDelete_kept =>
+      'Saved foods and your chats with Dr. Parrot stay.';
+
+  @override
+  String birdDelete_done(String name) {
+    return '$name deleted';
+  }
+
+  @override
+  String get birdDelete_failed =>
+      'Couldn\'t delete. Check your connection and try again';
+
+  @override
+  String get a11y_openBirdProfile => 'See bird profile';
+
+  @override
   String get friend_section => 'Friends';
 
   @override
@@ -5490,11 +5680,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get friend_shareNotice =>
-      'Friends only see your streak and general status';
+      'Friends only see your streak, whether you recorded today and your general status';
 
   @override
   String get friend_acceptNotice =>
-      'If you accept, you will see each other\'s streak and general status';
+      'If you accept, you will see each other\'s streak, whether you recorded today and general status';
 
   @override
   String get friend_gone => 'This person isn\'t in your friends list';
@@ -5504,7 +5694,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faq_friendA =>
-      'Only your name, your streak and a general status (stable or changed). They can\'t see your birds\' names, weights, photos, notes or chats.';
+      'Only your name, your streak, whether you recorded today and a general status (stable or changed). They can\'t see your birds\' names, weights, photos, notes or chats.';
 
   @override
   String deleteAccount_friends(int count) {
@@ -5519,4 +5709,133 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccount_friendsDetail => 'Friend code included';
+
+  @override
+  String friend_countTogether(int count, int together) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count friends',
+      one: '1 friend',
+    );
+    return '$_temp0 · $together together';
+  }
+
+  @override
+  String get friend_togetherStart => 'Start a streak together';
+
+  @override
+  String get friend_togetherRule => 'It grows only on days you both record';
+
+  @override
+  String friend_togetherAsked(String name) {
+    return 'You asked $name to keep a streak together';
+  }
+
+  @override
+  String get friend_togetherWaiting => 'Request sent · Waiting for an answer';
+
+  @override
+  String friend_togetherReceived(String name) {
+    return '$name wants to keep a streak together';
+  }
+
+  @override
+  String get friend_togetherReceivedShort => 'Wants to keep a streak together';
+
+  @override
+  String friend_togetherStarted(String name) {
+    return 'You and $name started a streak together';
+  }
+
+  @override
+  String get friend_togetherOn => 'Keeping a streak together';
+
+  @override
+  String friend_togetherDay(int count) {
+    return 'Day $count together';
+  }
+
+  @override
+  String friend_togetherDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0 together';
+  }
+
+  @override
+  String get friend_poke => 'Poke';
+
+  @override
+  String get friend_cheer => 'Cheer';
+
+  @override
+  String friend_poked(String name) {
+    return 'You poked $name';
+  }
+
+  @override
+  String get friend_cheered => 'Cheer sent';
+
+  @override
+  String get friend_oncePerDay => 'You can poke and cheer once a day each';
+
+  @override
+  String friend_recordedToday(String name) {
+    return '$name already recorded today';
+  }
+
+  @override
+  String get friend_greeting => 'Say hello';
+
+  @override
+  String get friend_greetingText =>
+      'How have you been? I was wondering how you and your bird are doing.';
+
+  @override
+  String get friend_more => 'More';
+
+  @override
+  String get friend_unfriend => 'Remove friend';
+
+  @override
+  String friend_unfriendTitle(String name) {
+    return 'Remove $name from your friends?';
+  }
+
+  @override
+  String get friend_unfriendBody =>
+      'You will no longer see each other\'s streak.';
+
+  @override
+  String get friend_unfriendBodyTogether =>
+      'You will no longer see each other\'s streak, and your streak together ends.';
+
+  @override
+  String get friend_unfriendConfirm => 'Remove';
+
+  @override
+  String get friend_unfriended => 'Friend removed';
+
+  @override
+  String get friend_blockFriendBody =>
+      'They are removed from your friends, and neither of you can find or add the other. They won\'t be told.';
+
+  @override
+  String streak_togetherFriends(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count friends',
+      one: '1 friend',
+    );
+    return '$_temp0 together';
+  }
+
+  @override
+  String get deleteAccount_friendsTogether => 'Streaks together included';
 }

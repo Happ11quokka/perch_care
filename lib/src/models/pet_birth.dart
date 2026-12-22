@@ -78,6 +78,9 @@ class PetBirth {
   /// 태어났을 수 있는 가장 늦은 날.
   final DateTime latest;
 
+  /// [day]에는 아직 태어나지 않았다.
+  bool isAfter(DateTime day) => earliest != null && day.isBefore(earliest!);
+
   /// 새 등록·수정 요청에 넣는 값.
   Map<String, dynamic> toJson() => {
         'birth_precision': precision.name,
