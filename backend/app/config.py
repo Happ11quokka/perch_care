@@ -80,6 +80,7 @@ class Settings(BaseSettings):
 
     # Server
     api_v1_prefix: str = "/api/v1"
+    railway_environment_name: str = ""  # Railway가 자동으로 넣는다. 비어 있으면 Railway가 아니다
     cors_origins: list[str] = []
 
     model_config = {"env_file": ".env", "extra": "ignore"}

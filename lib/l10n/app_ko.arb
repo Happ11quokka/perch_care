@@ -104,6 +104,7 @@
   "dialog_goSignup": "회원가입하기",
 
   "signup_title": "가입하기",
+  "signup_confirmEmail": "이메일을 확인해 주세요",
   "signup_button": "회원가입",
   "signup_alreadyMember": "이미 계정이 있으신가요?",
   "signup_completeTitle": "회원가입 완료",
