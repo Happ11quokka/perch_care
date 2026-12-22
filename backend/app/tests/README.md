@@ -44,7 +44,7 @@ def test_owner_sees_weight(user, pet, new_user):
 |---|---|
 | OpenAI 답변 | `fakes.ai_reply = "답변"` 또는 예외. 보낸 요청은 `fakes.ai_requests` |
 | 푸시 | 보낸 내용은 `fakes.pushes`. 만료된 토큰은 `fakes.push_result = (False, True)` |
-| 메일 | `fakes.emails[0]["code"]` |
+| 메일 | `fakes.emails[0]["code"]`. 재설정 코드와 가입 확인 코드가 함께 들어온다 |
 | 소셜 토큰 | `fakes.social["토큰"] = {"sub": "1", "email": "a@example.com", "email_verified": True}`. 없는 토큰은 검증 실패 |
 
 DeepSeek, 벡터 검색, LangSmith는 설정이 없어서 꺼진다. 나머지는 모두 실제 코드다.

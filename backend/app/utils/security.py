@@ -31,15 +31,15 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
 
 
-def create_access_token(user_id: str) -> str:
+def create_access_token(user_id: str, token_version: int) -> str:
     expire = datetime.now(timezone.utc) + timedelta(minutes=settings.access_token_expire_minutes)
-    payload = {"sub": user_id, "exp": expire, "iat": datetime.now(timezone.utc), "type": "access"}
+    payload = {"sub": user_id, "exp": expire, "iat": datetime.now(timezone.utc), "type": "access", "ver": token_version}
     return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 
 
-def create_refresh_token(user_id: str) -> str:
+def create_refresh_token(user_id: str, token_version: int) -> str:
     expire = datetime.now(timezone.utc) + timedelta(days=settings.refresh_token_expire_days)
-    payload = {"sub": user_id, "exp": expire, "iat": datetime.now(timezone.utc), "type": "refresh"}
+    payload = {"sub": user_id, "exp": expire, "iat": datetime.now(timezone.utc), "type": "refresh", "ver": token_version}
     return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 
 
@@ -49,6 +49,11 @@ def decode_token(token: str) -> dict | None:
         return payload
     except JWTError:
         return None
+
+
+def is_current_token(payload: dict, token_version: int) -> bool:
+    """비밀번호를 바꾸기 전에 만든 토큰이면 False. 버전이 없던 때의 토큰은 0으로 본다."""
+    return payload.get("ver", 0) == token_version
 
 
 def verify_kakao_access_token(token: str) -> dict | None:

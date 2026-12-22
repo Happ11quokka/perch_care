@@ -62,7 +62,6 @@ async def list_pets(
     user_id: UUID = Depends(get_current_user_id),
     db: AsyncSession = Depends(get_db),
 ):
-    # 핫패스: 배포된 클라가 로그인 직후 hasPets()로 호출. SELECT users 생략하고 단일 SELECT pets만.
     return await pet_service.get_my_pets(db, user_id)
 
 
