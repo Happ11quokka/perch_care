@@ -2804,6 +2804,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get records_openSummary => 'Health summary';
 
   @override
+  String get health_stable => 'Similar to usual';
+
+  @override
+  String get health_changed => 'Different from usual';
+
+  @override
+  String get health_reweigh => 'Weigh once more?';
+
+  @override
+  String get health_notDiagnosis =>
+      'Based on your records. This is not a diagnosis.';
+
+  @override
+  String get health_trackingOnly =>
+      'Still growing, so only the weight trend is shown';
+
+  @override
+  String health_needRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more records',
+      one: '1 more record',
+    );
+    return '$_temp0 to compare with usual';
+  }
+
+  @override
   String weightSheet_title(String name) {
     return '$name\'s weight';
   }

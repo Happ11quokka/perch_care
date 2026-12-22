@@ -2717,6 +2717,26 @@ class AppLocalizationsKo extends AppLocalizations {
   String get records_openSummary => '건강 요약';
 
   @override
+  String get health_stable => '평소와 비슷해요';
+
+  @override
+  String get health_changed => '평소와 달라요';
+
+  @override
+  String get health_reweigh => '한 번 더 재볼까요?';
+
+  @override
+  String get health_notDiagnosis => '기록을 비교한 결과이며 진단이 아니에요';
+
+  @override
+  String get health_trackingOnly => '자라는 시기라 체중 추이만 보여 드려요';
+
+  @override
+  String health_needRecords(int count) {
+    return '$count번 더 기록하면 평소와 비교할 수 있어요';
+  }
+
+  @override
   String weightSheet_title(String name) {
     return '$name 체중';
   }

@@ -42,6 +42,11 @@ class WeightHistory {
     return latest == null ? null : on(latest);
   }
 
+  /// 가장 최근 날의 대표값.
+  WeightRecord? get latest => records.isEmpty
+      ? null
+      : on(records.map((r) => r.date).reduce((a, b) => a.isAfter(b) ? a : b));
+
   /// [day]의 체중을 입력할 때 다이얼이 시작할 값.
   WeightStart startFor(DateTime day, {double? breedWeight}) {
     final today = on(day);
