@@ -1220,10 +1220,42 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notification_markAllRead => '모두 읽음';
 
   @override
-  String get notification_empty => '알림이 없습니다';
+  String get notification_empty => '아직 알림이 없어요';
 
   @override
-  String get notification_deleteError => '삭제 중 오류가 발생했습니다.';
+  String get notification_deleteError => '알림을 지우지 못했어요';
+
+  @override
+  String get notification_emptyHint => '새 소식이 오면 여기에서 볼 수 있어요';
+
+  @override
+  String get notification_loadFailed => '알림을 불러오지 못했어요';
+
+  @override
+  String get notification_markReadFailed => '읽음으로 바꾸지 못했어요';
+
+  @override
+  String get notification_actionFailed => '처리하지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get notification_today => '오늘';
+
+  @override
+  String get notification_yesterday => '어제';
+
+  @override
+  String get notification_earlier => '이전';
+
+  @override
+  String notification_yesterdayAt(String time) {
+    return '어제 $time';
+  }
+
+  @override
+  String get notification_unread => '읽지 않음';
+
+  @override
+  String get notification_openUnread => '알림, 읽지 않은 알림 있음';
 
   @override
   String get notification_justNow => '방금 전';
@@ -1236,11 +1268,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String notification_hoursAgo(int hours) {
     return '$hours시간 전';
-  }
-
-  @override
-  String notification_daysAgo(int days) {
-    return '$days일 전';
   }
 
   @override
@@ -2711,9 +2738,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get records_noBird => '새를 등록하면 기록을 시작할 수 있어요';
 
   @override
-  String get records_openFood => '사료 기록';
-
-  @override
   String get records_openPhotoCheck => '사진 확인';
 
   @override
@@ -2778,6 +2802,138 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get a11y_typeWeight => '숫자로 입력하기';
+
+  @override
+  String foodSheet_title(String name) {
+    return '$name 사료';
+  }
+
+  @override
+  String get foodSheet_addFood => '사료 등록';
+
+  @override
+  String get foodSheet_empty => '먹는 사료를 등록하면 다음부터는 골라서 g만 기록해요';
+
+  @override
+  String foodSheet_today(String grams, String food) {
+    return '오늘 ${grams}g · $food';
+  }
+
+  @override
+  String foodSheet_yesterday(String grams, String food) {
+    return '어제 ${grams}g · $food';
+  }
+
+  @override
+  String foodSheet_last(String date, String grams, String food) {
+    return '$date ${grams}g · $food';
+  }
+
+  @override
+  String foodSheet_first(String food) {
+    return '$food 첫 기록이에요';
+  }
+
+  @override
+  String get foodForm_manualTitle => '직접 입력하기';
+
+  @override
+  String get foodForm_name => '사료 이름';
+
+  @override
+  String get foodForm_nameHint => '예: 소형 펠릿';
+
+  @override
+  String get foodForm_nameRequired => '사료 이름을 입력해 주세요';
+
+  @override
+  String get foodForm_kind => '사료 종류';
+
+  @override
+  String get foodForm_kindPellet => '펠릿';
+
+  @override
+  String get foodForm_kindSeed => '씨앗';
+
+  @override
+  String get foodForm_kindFormula => '이유식';
+
+  @override
+  String get foodForm_kindTreat => '간식';
+
+  @override
+  String get foodForm_nutrients => '성분표';
+
+  @override
+  String get foodForm_nutrientsOptional => '모르는 성분은 비워 두세요';
+
+  @override
+  String get foodForm_columnNutrient => '성분';
+
+  @override
+  String get foodForm_columnLabel => '표기';
+
+  @override
+  String get foodForm_columnPerGram => '1g당';
+
+  @override
+  String get foodForm_protein => '조단백질';
+
+  @override
+  String get foodForm_fat => '조지방';
+
+  @override
+  String get foodForm_fiber => '조섬유';
+
+  @override
+  String get foodForm_ash => '조회분';
+
+  @override
+  String get foodForm_calcium => '칼슘';
+
+  @override
+  String get foodForm_phosphorus => '인';
+
+  @override
+  String get foodForm_moisture => '수분';
+
+  @override
+  String get foodForm_energy => '열량';
+
+  @override
+  String foodForm_atLeast(String amount) {
+    return '$amount 이상';
+  }
+
+  @override
+  String foodForm_atMost(String amount) {
+    return '$amount 이하';
+  }
+
+  @override
+  String foodForm_example(String amount) {
+    return '예: $amount';
+  }
+
+  @override
+  String foodForm_percentTooBig(String nutrient) {
+    return '$nutrient: 100%를 넘을 수 없어요';
+  }
+
+  @override
+  String get foodForm_energyTooBig => '열량은 1g당 값이에요. kcal/kg이면 1000으로 나눠 주세요';
+
+  @override
+  String get foodForm_saved => '사료를 등록했어요';
+
+  @override
+  String get foodForm_saveFailed => '사료를 등록하지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get error_saveFoodFailed => '사료 기록을 저장하지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get a11y_foodWheel => '사료 양';
 
   @override
   String get calendar_title => '캘린더';
@@ -3022,4 +3178,275 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get photo_disclaimer => '사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.';
+
+  @override
+  String streak_days(int count) {
+    return '$count일째';
+  }
+
+  @override
+  String get streak_gained => '+1';
+
+  @override
+  String streak_birdsToday(int total, int done) {
+    return '오늘 $total마리 중 $done마리 기록';
+  }
+
+  @override
+  String get streak_start => '오늘 기록하면 연속 기록이 시작돼요';
+
+  @override
+  String streak_best(int count) {
+    return '최고 기록 $count일';
+  }
+
+  @override
+  String get streak_milestoneWeek => '7일 연속 기록했어요! 일주일이 쌓였어요';
+
+  @override
+  String get streak_milestoneMonth => '30일 연속 기록했어요! 한 달이 쌓였어요';
+
+  @override
+  String streak_milestone(int count) {
+    return '$count일 연속 기록했어요!';
+  }
+
+  @override
+  String get streak_rule =>
+      '체중을 잰 그날 바로 기록해야 이어져요. 지난 날짜를 나중에 채우면 기록은 남지만 연속 기록에는 들어가지 않아요.';
+
+  @override
+  String get streak_startedAfterUpdate =>
+      '업데이트하기 전 기록은 언제 입력했는지 알 수 없어 세지 않았어요. 기록은 그대로 남아 있어요.';
+
+  @override
+  String streak_dayCounted(String day) {
+    return '$day 기록함';
+  }
+
+  @override
+  String streak_dayNotCounted(String day) {
+    return '$day 연속 기록 없음';
+  }
+
+  @override
+  String get shelter_name => 'Lopi 쉼터';
+
+  @override
+  String shelter_nameWithCode(String code) {
+    return 'Lopi 쉼터 · $code';
+  }
+
+  @override
+  String get shelter_introTitle => '들어가 쉬기만 하면\n체중이 기록돼요';
+
+  @override
+  String get shelter_introHandsFree => '손대지 않아도 들어갈 때마다 재요';
+
+  @override
+  String get shelter_introManyBirds => '여러 마리면 체중으로 구분하고, 헷갈리면 물어봐요';
+
+  @override
+  String get shelter_introCarry => '병원 갈 땐 닫아서 그대로 들고 가요';
+
+  @override
+  String get shelter_introConnect => '이미 있어요 · 연결하기';
+
+  @override
+  String shelter_progress(int step, int total) {
+    return '$total단계 중 $step단계';
+  }
+
+  @override
+  String get shelter_prepareTitle => '허브 전원 버튼을\n3초 눌러 주세요';
+
+  @override
+  String get shelter_prepareBody => '초록 불 세 개가 깜박이면 준비됐어요';
+
+  @override
+  String get shelter_prepareCharge => '배터리가 없으면 USB-C로 충전하면서 해도 돼요';
+
+  @override
+  String get shelter_prepareDone => '불이 깜박여요';
+
+  @override
+  String get shelter_searchTitle => '가까이 있는 Lopi 쉼터를\n찾고 있어요';
+
+  @override
+  String get shelter_searchGiveUp => '찾지 못했어요';
+
+  @override
+  String get shelter_notFoundTitle => 'Lopi 쉼터가\n보이지 않아요';
+
+  @override
+  String get shelter_notFoundLights => '초록 불이 깜박이나요';
+
+  @override
+  String get shelter_notFoundBluetooth => '휴대폰 블루투스가 켜져 있나요';
+
+  @override
+  String get shelter_notFoundNear => '허브와 1m 안에 있나요';
+
+  @override
+  String get shelter_searchAgain => '다시 찾기';
+
+  @override
+  String get shelter_foundTitle => '가까이 있는 쉼터를 찾았어요';
+
+  @override
+  String get shelter_connect => '연결';
+
+  @override
+  String get shelter_errorTaken =>
+      '다른 계정에 등록된 쉼터예요. 그 계정에서 연결을 끊은 뒤 다시 시도해 주세요';
+
+  @override
+  String get shelter_errorConnect => '쉼터를 연결하지 못했어요. 인터넷과 쉼터를 확인하고 다시 시도해 주세요';
+
+  @override
+  String get shelter_wifiTitle => '집 와이파이에 연결해요';
+
+  @override
+  String get shelter_wifiBody => '휴대폰이 없을 때도 기록이 올라가요';
+
+  @override
+  String get shelter_wifiUnsupported => '연결 안 돼요';
+
+  @override
+  String get shelter_wifi5GHz => '5GHz 와이파이에는 연결되지 않아요';
+
+  @override
+  String get shelter_wifiNone => '쉼터가 와이파이를 찾지 못했어요';
+
+  @override
+  String shelter_wifiPasswordTitle(String network) {
+    return '$network 비밀번호';
+  }
+
+  @override
+  String get shelter_wifiPasswordHint => '와이파이 비밀번호';
+
+  @override
+  String get shelter_wifiPasswordPrivacy => '비밀번호는 쉼터에만 전해요. 앱이나 서버에 저장하지 않아요';
+
+  @override
+  String get shelter_errorWifiPassword => '비밀번호를 확인해 주세요';
+
+  @override
+  String get shelter_errorWifi => '와이파이에 연결하지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get shelter_installTitle => '새장 천장에 걸어 주세요';
+
+  @override
+  String get shelter_installScrew => '허브 고정 나사를 단단히 조였어요';
+
+  @override
+  String get shelter_installWire => '와이어 길이를 맞췄어요';
+
+  @override
+  String get shelter_installOpening => '입구가 열린 쪽(띠 0°)으로 돌려 두었어요';
+
+  @override
+  String get shelter_installDone => '다 했어요';
+
+  @override
+  String get shelter_zeroTitle => '쉼터를 비워 두고\n잠시 기다려 주세요';
+
+  @override
+  String get shelter_zeroBody => '빈 쉼터 무게를 0으로 맞춰요';
+
+  @override
+  String get shelter_zeroNotEmptyTitle => '쉼터 안에\n무언가 있어요';
+
+  @override
+  String get shelter_zeroNotEmptyBody => '새와 장난감을 꺼내고 다시 맞춰 주세요';
+
+  @override
+  String get shelter_zeroFailedTitle => '영점을 맞추지 못했어요';
+
+  @override
+  String get shelter_zeroFailedBody => '쉼터가 흔들리지 않는지, 가까이 있는지 확인해 주세요';
+
+  @override
+  String get shelter_zeroRetry => '다시 맞추기';
+
+  @override
+  String get shelter_zeroDoneTitle => '영점을 맞췄어요';
+
+  @override
+  String get shelter_next => '다음';
+
+  @override
+  String get shelter_birdsTitle => '이 쉼터에 들어갈\n새를 골라 주세요';
+
+  @override
+  String shelter_birdWeight(String weight) {
+    return '최근 ${weight}g';
+  }
+
+  @override
+  String get shelter_birdNoWeight => '아직 체중 기록이 없어요';
+
+  @override
+  String get shelter_birdsHint => '여러 마리면 최근 체중으로 구분해요. 헷갈리면 물어볼게요';
+
+  @override
+  String get shelter_birdsDone => '완료';
+
+  @override
+  String get shelter_errorBirds => '저장하지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get shelter_doneTitle => '이제 들어가 쉬기만 하면\n체중이 기록돼요';
+
+  @override
+  String get shelter_doneBody => '처음 며칠은 손으로 잰 체중과 비교해 보세요';
+
+  @override
+  String get shelter_toRecords => '기록 탭으로';
+
+  @override
+  String get shelter_hintIntro => '쉼터에 앉으면 체중이 자동으로 기록돼요';
+
+  @override
+  String shelter_hintMeasured(String time, String weight) {
+    return '$time · Lopi 쉼터가 ${weight}g을 쟀어요';
+  }
+
+  @override
+  String get shelter_hintNotYet => '오늘은 아직 Lopi 쉼터에 들어가지 않았어요';
+
+  @override
+  String get shelter_myDevices => '내 기기';
+
+  @override
+  String get shelter_addDevice => 'Lopi 쉼터 연결';
+
+  @override
+  String get shelter_setupUnfinished => '설정을 마치지 않았어요';
+
+  @override
+  String get shelter_virtualTitle => '가상 쉼터 시험';
+
+  @override
+  String get shelter_virtualBody => '실제 기기가 아니에요. 보낸 체중은 이 새의 기록에 그대로 남아요';
+
+  @override
+  String get shelter_virtualSit => '새가 들어갔다고 하기';
+
+  @override
+  String get shelter_virtualSaved => '체중이 기록됐어요';
+
+  @override
+  String get shelter_virtualWaiting => '받았지만 어느 새인지 정하지 못했어요';
+
+  @override
+  String get shelter_virtualIgnored => '쓸 수 없는 값이라 저장하지 않았어요';
+
+  @override
+  String get shelter_virtualQueued => '보내지 못했어요. 다음에 다시 보내요';
+
+  @override
+  String get shelter_notRegistered => '이 기기의 연결이 끊겼어요. 다시 연결해 주세요';
 }

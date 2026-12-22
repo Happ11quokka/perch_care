@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show DateUtils;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/bhi_result.dart';
@@ -6,6 +7,7 @@ import '../models/pet.dart';
 import '../models/pet_insight.dart';
 import '../services/api/api_client.dart';
 import '../services/bhi/bhi_service.dart';
+import '../services/food/meal_service.dart';
 import '../services/pet/pet_local_cache_service.dart';
 import '../services/pet/pet_service.dart';
 import '../services/sync/sync_service.dart';
@@ -143,7 +145,9 @@ class HomeRepositoryImpl implements HomeRepository {
     final hasWeight = _weightService
         .getRecordsByDate(date, petId: petId)
         .isNotEmpty;
-    final hasFood = prefs.getString('food_${petId}_$dateKey') != null;
+    final meals = await MealService.instance.local(petId).load();
+    final hasFood = prefs.getString('food_${petId}_$dateKey') != null ||
+        meals.any((meal) => DateUtils.isSameDay(meal.date, date));
     final hasWater = prefs.getString('water_${petId}_$dateKey') != null;
     return LocalDataAvailability(
       hasWeight: hasWeight,

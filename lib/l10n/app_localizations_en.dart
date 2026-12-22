@@ -1244,10 +1244,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notification_markAllRead => 'Mark All Read';
 
   @override
-  String get notification_empty => 'No notifications';
+  String get notification_empty => 'No notifications yet';
 
   @override
-  String get notification_deleteError => 'Error while deleting.';
+  String get notification_deleteError => 'Couldn\'t delete the notification';
+
+  @override
+  String get notification_emptyHint => 'You\'ll see new updates here';
+
+  @override
+  String get notification_loadFailed => 'Couldn\'t load notifications';
+
+  @override
+  String get notification_markReadFailed => 'Couldn\'t mark as read';
+
+  @override
+  String get notification_actionFailed =>
+      'That didn\'t go through. Please try again';
+
+  @override
+  String get notification_today => 'Today';
+
+  @override
+  String get notification_yesterday => 'Yesterday';
+
+  @override
+  String get notification_earlier => 'Earlier';
+
+  @override
+  String notification_yesterdayAt(String time) {
+    return 'Yesterday, $time';
+  }
+
+  @override
+  String get notification_unread => 'Unread';
+
+  @override
+  String get notification_openUnread => 'Notifications, unread';
 
   @override
   String get notification_justNow => 'Just now';
@@ -1260,11 +1293,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String notification_hoursAgo(int hours) {
     return '${hours}h ago';
-  }
-
-  @override
-  String notification_daysAgo(int days) {
-    return '${days}d ago';
   }
 
   @override
@@ -2798,9 +2826,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get records_noBird => 'Add a bird to start recording';
 
   @override
-  String get records_openFood => 'Food';
-
-  @override
   String get records_openPhotoCheck => 'Photo check';
 
   @override
@@ -2874,6 +2899,142 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get a11y_typeWeight => 'Type the weight';
+
+  @override
+  String foodSheet_title(String name) {
+    return '$name\'s food';
+  }
+
+  @override
+  String get foodSheet_addFood => 'Add food';
+
+  @override
+  String get foodSheet_empty =>
+      'Add the food your bird eats, then just pick the grams next time';
+
+  @override
+  String foodSheet_today(String grams, String food) {
+    return 'Today $grams g · $food';
+  }
+
+  @override
+  String foodSheet_yesterday(String grams, String food) {
+    return 'Yesterday $grams g · $food';
+  }
+
+  @override
+  String foodSheet_last(String date, String grams, String food) {
+    return '$date $grams g · $food';
+  }
+
+  @override
+  String foodSheet_first(String food) {
+    return 'First record of $food';
+  }
+
+  @override
+  String get foodForm_manualTitle => 'Enter manually';
+
+  @override
+  String get foodForm_name => 'Food name';
+
+  @override
+  String get foodForm_nameHint => 'e.g. Small pellets';
+
+  @override
+  String get foodForm_nameRequired => 'Enter the food name';
+
+  @override
+  String get foodForm_kind => 'Food type';
+
+  @override
+  String get foodForm_kindPellet => 'Pellets';
+
+  @override
+  String get foodForm_kindSeed => 'Seeds';
+
+  @override
+  String get foodForm_kindFormula => 'Hand-feeding formula';
+
+  @override
+  String get foodForm_kindTreat => 'Treats';
+
+  @override
+  String get foodForm_nutrients => 'Guaranteed analysis';
+
+  @override
+  String get foodForm_nutrientsOptional =>
+      'Leave blank anything you don\'t know';
+
+  @override
+  String get foodForm_columnNutrient => 'Nutrient';
+
+  @override
+  String get foodForm_columnLabel => 'On the label';
+
+  @override
+  String get foodForm_columnPerGram => 'Per 1 g';
+
+  @override
+  String get foodForm_protein => 'Crude protein';
+
+  @override
+  String get foodForm_fat => 'Crude fat';
+
+  @override
+  String get foodForm_fiber => 'Crude fiber';
+
+  @override
+  String get foodForm_ash => 'Crude ash';
+
+  @override
+  String get foodForm_calcium => 'Calcium';
+
+  @override
+  String get foodForm_phosphorus => 'Phosphorus';
+
+  @override
+  String get foodForm_moisture => 'Moisture';
+
+  @override
+  String get foodForm_energy => 'Energy';
+
+  @override
+  String foodForm_atLeast(String amount) {
+    return '$amount min';
+  }
+
+  @override
+  String foodForm_atMost(String amount) {
+    return '$amount max';
+  }
+
+  @override
+  String foodForm_example(String amount) {
+    return 'e.g. $amount';
+  }
+
+  @override
+  String foodForm_percentTooBig(String nutrient) {
+    return '$nutrient: can\'t be more than 100%';
+  }
+
+  @override
+  String get foodForm_energyTooBig =>
+      'Energy is per 1 g. If the label says kcal/kg, divide by 1000';
+
+  @override
+  String get foodForm_saved => 'Food added';
+
+  @override
+  String get foodForm_saveFailed => 'Couldn\'t add the food. Please try again';
+
+  @override
+  String get error_saveFoodFailed =>
+      'Couldn\'t save the food record. Please try again';
+
+  @override
+  String get a11y_foodWheel => 'Food amount';
 
   @override
   String get calendar_title => 'Calendar';
@@ -3129,4 +3290,302 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get photo_disclaimer =>
       'This is based on one photo only. It is not a diagnosis.';
+
+  @override
+  String streak_days(int count) {
+    return 'Day $count';
+  }
+
+  @override
+  String get streak_gained => '+1';
+
+  @override
+  String streak_birdsToday(int total, int done) {
+    return '$done of $total birds recorded today';
+  }
+
+  @override
+  String get streak_start => 'Record today to start a streak';
+
+  @override
+  String streak_best(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return 'Best streak: $_temp0';
+  }
+
+  @override
+  String get streak_milestoneWeek => '7 days in a row! That’s a full week';
+
+  @override
+  String get streak_milestoneMonth => '30 days in a row! That’s a full month';
+
+  @override
+  String streak_milestone(int count) {
+    return '$count days in a row!';
+  }
+
+  @override
+  String get streak_rule =>
+      'A day counts when you record a weight on that same day. Filling in a past date later keeps the record but doesn’t add to your streak.';
+
+  @override
+  String get streak_startedAfterUpdate =>
+      'Records from before the update aren’t counted because we can’t tell when they were entered. The records themselves are still here.';
+
+  @override
+  String streak_dayCounted(String day) {
+    return '$day, recorded';
+  }
+
+  @override
+  String streak_dayNotCounted(String day) {
+    return '$day, not counted';
+  }
+
+  @override
+  String get shelter_name => 'Lopi Shelter';
+
+  @override
+  String shelter_nameWithCode(String code) {
+    return 'Lopi Shelter · $code';
+  }
+
+  @override
+  String get shelter_introTitle =>
+      'Your bird rests inside,\nand its weight is recorded';
+
+  @override
+  String get shelter_introHandsFree =>
+      'Weighs hands-free each time your bird goes in';
+
+  @override
+  String get shelter_introManyBirds =>
+      'Tells several birds apart by weight, and asks you when unsure';
+
+  @override
+  String get shelter_introCarry => 'Close it and carry it along to the vet';
+
+  @override
+  String get shelter_introConnect => 'I have one · Connect';
+
+  @override
+  String shelter_progress(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get shelter_prepareTitle =>
+      'Hold the hub\'s power button\nfor 3 seconds';
+
+  @override
+  String get shelter_prepareBody => 'It\'s ready when three green lights blink';
+
+  @override
+  String get shelter_prepareCharge =>
+      'If the battery is empty, you can continue while charging over USB-C';
+
+  @override
+  String get shelter_prepareDone => 'The lights are blinking';
+
+  @override
+  String get shelter_searchTitle => 'Looking for\na Lopi Shelter nearby';
+
+  @override
+  String get shelter_searchGiveUp => 'It isn\'t showing up';
+
+  @override
+  String get shelter_notFoundTitle => 'We can\'t see\nyour Lopi Shelter';
+
+  @override
+  String get shelter_notFoundLights => 'Are the green lights blinking?';
+
+  @override
+  String get shelter_notFoundBluetooth => 'Is Bluetooth on?';
+
+  @override
+  String get shelter_notFoundNear => 'Are you within 1 m of the hub?';
+
+  @override
+  String get shelter_searchAgain => 'Search again';
+
+  @override
+  String get shelter_foundTitle => 'Found a shelter nearby';
+
+  @override
+  String get shelter_connect => 'Connect';
+
+  @override
+  String get shelter_errorTaken =>
+      'This shelter is registered to another account. Disconnect it there, then try again';
+
+  @override
+  String get shelter_errorConnect =>
+      'Couldn\'t connect the shelter. Check your internet and the shelter, then try again';
+
+  @override
+  String get shelter_wifiTitle => 'Connect it to your home Wi-Fi';
+
+  @override
+  String get shelter_wifiBody =>
+      'Records are sent even when your phone isn\'t around';
+
+  @override
+  String get shelter_wifiUnsupported => 'Not supported';
+
+  @override
+  String get shelter_wifi5GHz => '5 GHz Wi-Fi isn\'t supported';
+
+  @override
+  String get shelter_wifiNone => 'The shelter couldn\'t find any Wi-Fi';
+
+  @override
+  String shelter_wifiPasswordTitle(String network) {
+    return 'Password for $network';
+  }
+
+  @override
+  String get shelter_wifiPasswordHint => 'Wi-Fi password';
+
+  @override
+  String get shelter_wifiPasswordPrivacy =>
+      'The password goes only to your shelter. We don\'t store it in the app or on our servers';
+
+  @override
+  String get shelter_errorWifiPassword => 'Check the password';
+
+  @override
+  String get shelter_errorWifi =>
+      'Couldn\'t connect to Wi-Fi. Please try again';
+
+  @override
+  String get shelter_installTitle => 'Hang it from the top of the cage';
+
+  @override
+  String get shelter_installScrew => 'The hub\'s screw is tight';
+
+  @override
+  String get shelter_installWire => 'The wires are the right length';
+
+  @override
+  String get shelter_installOpening =>
+      'The opening is turned to the open side (0° on the band)';
+
+  @override
+  String get shelter_installDone => 'All done';
+
+  @override
+  String get shelter_zeroTitle => 'Leave the shelter empty\nand wait a moment';
+
+  @override
+  String get shelter_zeroBody => 'Setting the empty weight to zero';
+
+  @override
+  String get shelter_zeroNotEmptyTitle => 'There\'s something\nin the shelter';
+
+  @override
+  String get shelter_zeroNotEmptyBody =>
+      'Take out your bird and any toys, then try again';
+
+  @override
+  String get shelter_zeroFailedTitle => 'Couldn\'t set it to zero';
+
+  @override
+  String get shelter_zeroFailedBody =>
+      'Make sure the shelter is still and close to your phone';
+
+  @override
+  String get shelter_zeroRetry => 'Try again';
+
+  @override
+  String get shelter_zeroDoneTitle => 'It\'s set to zero';
+
+  @override
+  String get shelter_next => 'Next';
+
+  @override
+  String get shelter_birdsTitle => 'Which birds\nwill use this shelter?';
+
+  @override
+  String shelter_birdWeight(String weight) {
+    return 'Last weight $weight g';
+  }
+
+  @override
+  String get shelter_birdNoWeight => 'No weight recorded yet';
+
+  @override
+  String get shelter_birdsHint =>
+      'We use recent weights to tell birds apart, and ask you when unsure';
+
+  @override
+  String get shelter_birdsDone => 'Done';
+
+  @override
+  String get shelter_errorBirds => 'Couldn\'t save. Please try again';
+
+  @override
+  String get shelter_doneTitle =>
+      'From now on, resting inside\nrecords the weight';
+
+  @override
+  String get shelter_doneBody =>
+      'For the first few days, compare with weights you take by hand';
+
+  @override
+  String get shelter_toRecords => 'Go to Records';
+
+  @override
+  String get shelter_hintIntro =>
+      'Weight is recorded when your bird sits in the shelter';
+
+  @override
+  String shelter_hintMeasured(String time, String weight) {
+    return '$time · Lopi Shelter measured $weight g';
+  }
+
+  @override
+  String get shelter_hintNotYet => 'Hasn\'t been in the Lopi Shelter yet today';
+
+  @override
+  String get shelter_myDevices => 'My devices';
+
+  @override
+  String get shelter_addDevice => 'Connect a Lopi Shelter';
+
+  @override
+  String get shelter_setupUnfinished => 'Setup isn\'t finished';
+
+  @override
+  String get shelter_virtualTitle => 'Virtual shelter test';
+
+  @override
+  String get shelter_virtualBody =>
+      'This isn\'t a real device. Weights you send stay in your bird\'s records';
+
+  @override
+  String get shelter_virtualSit => 'Pretend a bird went in';
+
+  @override
+  String get shelter_virtualSaved => 'The weight was recorded';
+
+  @override
+  String get shelter_virtualWaiting =>
+      'Received, but we couldn\'t tell which bird it was';
+
+  @override
+  String get shelter_virtualIgnored =>
+      'The value wasn\'t usable, so it wasn\'t saved';
+
+  @override
+  String get shelter_virtualQueued =>
+      'Couldn\'t send it. It will be sent next time';
+
+  @override
+  String get shelter_notRegistered =>
+      'This device is no longer connected. Connect it again';
 }

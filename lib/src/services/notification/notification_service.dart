@@ -15,14 +15,14 @@ class NotificationService {
 
   /// 알림 생성
   Future<AppNotification> createNotification({
-    required NotificationType type,
+    required String type,
     required String title,
     String message = '',
     String? petId,
   }) async {
     final response = await _api.post('/notifications/', body: {
       if (petId != null) 'pet_id': petId,
-      'type': type.name,
+      'type': type,
       'title': title,
       'message': message,
     });

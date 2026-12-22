@@ -13,8 +13,11 @@ import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/providers/today_provider.dart';
 import 'package:perch_care/src/repositories/calendar_repository.dart';
+import 'package:perch_care/src/repositories/meal_repository.dart';
+import 'package:perch_care/src/repositories/registered_food_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/router/route_names.dart';
+import 'package:perch_care/src/screens/notification/notification_bell.dart';
 import 'package:perch_care/src/screens/records/month_calendar.dart';
 import 'package:perch_care/src/screens/records/records_home_screen.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
@@ -27,6 +30,10 @@ class _MockWeightRepository extends Mock implements WeightRepository {}
 
 class _MockCalendarRepository extends Mock implements CalendarRepository {}
 
+class _MockMealRepository extends Mock implements MealRepository {}
+
+class _MockFoodRepository extends Mock implements RegisteredFoodRepository {}
+
 class _PetList extends PetListViewModel {
   @override
   Future<List<Pet>> build() async => [testPet('p1')];
@@ -35,6 +42,8 @@ class _PetList extends PetListViewModel {
 void main() {
   late _MockWeightRepository weightRepo;
   late _MockCalendarRepository calendarRepo;
+  late _MockMealRepository mealRepo;
+  late _MockFoodRepository foodRepo;
   late List<WeightRecord> records;
   late DateTime Function() clock;
 
@@ -75,6 +84,12 @@ void main() {
       ];
       return saved;
     });
+    mealRepo = _MockMealRepository();
+    when(() => mealRepo.fetchLocal(petId: 'p1')).thenAnswer((_) async => []);
+    when(() => mealRepo.fetchRecent(petId: 'p1')).thenAnswer((_) async => []);
+    foodRepo = _MockFoodRepository();
+    when(() => foodRepo.fetchLocal()).thenAnswer((_) async => []);
+    when(() => foodRepo.fetchAll()).thenAnswer((_) async => []);
     calendarRepo = _MockCalendarRepository();
     when(() => calendarRepo.fetchMonth(
           petId: any(named: 'petId'),
@@ -95,6 +110,8 @@ void main() {
     final container = ProviderContainer(overrides: [
       weightRepositoryProvider.overrideWithValue(weightRepo),
       calendarRepositoryProvider.overrideWithValue(calendarRepo),
+      mealRepositoryProvider.overrideWithValue(mealRepo),
+      registeredFoodRepositoryProvider.overrideWithValue(foodRepo),
       activePetViewModelProvider
           .overrideWith(() => ControllableActivePet(initial: testPet('p1'))),
       petListViewModelProvider.overrideWith(_PetList.new),
@@ -140,11 +157,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('저장'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('건너뛰기')); // 사료
+    await tester.pumpAndSettle();
   }
 
   testWidgets('오늘 체중을 재면 열리고 지난 날의 기록을 본다', (tester) async {
     await openCalendar(tester);
     expect(lockMessage, findsOneWidget);
+    expect(find.byType(NotificationBell), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('잠김')), findsOneWidget);
     // 잠긴 달력은 비쳐 보일 뿐이라 누를 수 없고, 다른 기록도 부르지 않는다.
     expect(find.text('이 날 자세히 보기'), findsNothing);

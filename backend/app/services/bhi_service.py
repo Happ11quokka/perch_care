@@ -224,12 +224,13 @@ async def _calc_water_score(db: AsyncSession, pet_id: UUID, target_date: date) -
 
 
 async def _find_latest_record_date(db: AsyncSession, pet_id: UUID, up_to: date) -> date | None:
-    """pet_id의 가장 최근 기록 날짜를 반환 (weight/food/water 중 가장 최신)."""
+    """점수를 낼 기록이 있는 가장 최근 날짜를 반환 (weight/food/water 중 가장 최신)."""
     q_weight = select(WeightRecord.recorded_date.label("d")).where(
         WeightRecord.pet_id == pet_id, WeightRecord.recorded_date <= up_to
     )
     q_food = select(FoodRecord.recorded_date.label("d")).where(
-        FoodRecord.pet_id == pet_id, FoodRecord.recorded_date <= up_to
+        FoodRecord.pet_id == pet_id, FoodRecord.recorded_date <= up_to,
+        FoodRecord.target_grams > 0,  # 새 앱의 기록만 있는 날은 점수를 낼 수 없다
     )
     q_water = select(WaterRecord.recorded_date.label("d")).where(
         WaterRecord.pet_id == pet_id, WaterRecord.recorded_date <= up_to

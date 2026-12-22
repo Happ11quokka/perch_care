@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../router/app_tab.dart';
 import '../../router/navigation_extensions.dart';
+import '../../router/notification_navigation.dart';
 import '../../router/route_names.dart';
 import '../../router/route_paths.dart';
 import '../../theme/colors.dart';
@@ -151,11 +152,14 @@ void showAuthError(BuildContext context, String message) => PerchToast.show(
     );
 
 /// 로그인·가입에 성공한 뒤 이동.
+///
+/// 로그인 전에 알림을 눌렀으면 그 화면을 연다. 새로 가입한 사람은 설정을 먼저 한다.
 void goAfterLogin(BuildContext context, bool? hasPets) {
+  final notified = NotificationNavigation.takePendingLocation();
   switch (destinationForHasPets(hasPets)) {
     case PostLoginDestination.onboarding:
       context.goNamed(RouteNames.profileSetup);
     case PostLoginDestination.home:
-      context.go(AppTab.start.path);
+      context.go(notified ?? AppTab.start.path);
   }
 }
