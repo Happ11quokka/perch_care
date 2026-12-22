@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -14,7 +15,6 @@ class MockNotificationRepository extends Mock implements NotificationRepository 
 AppNotification _notif(String id, {bool isRead = false}) => AppNotification(
       id: id,
       userId: 'u1',
-      type: NotificationType.system,
       title: 'title-$id',
       message: 'message-$id',
       timestamp: DateTime(2026, 1, 1),
@@ -38,9 +38,15 @@ Future<void> _flush() async {
 
 void main() {
   late MockNotificationRepository repo;
+  late ValueNotifier<String?> user;
+  late ValueNotifier<Set<String>> openedFromPush;
 
   setUp(() {
     repo = MockNotificationRepository();
+    user = ValueNotifier('u1');
+    openedFromPush = ValueNotifier(const {});
+    when(() => repo.currentUserId).thenReturn(user);
+    when(() => repo.openedFromPush).thenReturn(openedFromPush);
   });
 
   test('build fetches initial list from repository', () async {
@@ -286,5 +292,111 @@ void main() {
 
     final state = container.read(notificationViewModelProvider).value!;
     expect(state.map((n) => n.id), ['n1', 'n2']);
+  });
+
+  group('읽지 않은 알림', () {
+    setUp(() {
+      when(() => repo.subscribe())
+          .thenAnswer((_) => const Stream<List<AppNotification>>.empty());
+      when(() => repo.markAsRead(any())).thenAnswer((_) async {});
+      when(() => repo.markAllAsRead()).thenAnswer((_) async {});
+      when(() => repo.fetch()).thenAnswer((_) async => [_notif('n1')]);
+    });
+
+    test('모두 읽으면 종 아이콘의 점이 사라진다', () async {
+      final container = _container(repo);
+      await container.read(notificationViewModelProvider.future);
+      expect(container.read(hasUnreadNotificationsProvider), isTrue);
+
+      await container.read(notificationViewModelProvider.notifier)
+          .markAllAsRead();
+      expect(container.read(hasUnreadNotificationsProvider), isFalse);
+    });
+
+    test('읽기 전에 출발한 조회가 늦게 와도 다시 안 읽음이 되지 않는다', () async {
+      final container = _container(repo);
+      await container.read(notificationViewModelProvider.future);
+      final vm = container.read(notificationViewModelProvider.notifier);
+
+      final late = Completer<List<AppNotification>>();
+      when(() => repo.fetch()).thenAnswer((_) => late.future);
+      final refreshing = vm.refresh();
+      await vm.markAsRead('n1');
+      late.complete([_notif('n1')]);
+      await refreshing;
+      expect(container.read(hasUnreadNotificationsProvider), isFalse);
+    });
+
+    test('푸시로 연 알림은 읽음이 된다', () async {
+      final container = _container(repo);
+      await container.read(notificationViewModelProvider.future);
+
+      openedFromPush.value = {'n1'};
+      await _flush();
+      expect(container.read(hasUnreadNotificationsProvider), isFalse);
+      verify(() => repo.markAsRead('n1')).called(1);
+    });
+
+    test('앱이 꺼진 채 푸시로 연 알림도 처음 목록을 받을 때 읽음이 된다', () async {
+      openedFromPush.value = {'n1', '다른 계정의 알림'};
+      final container = _container(repo);
+      await container.read(notificationViewModelProvider.future);
+      expect(container.read(hasUnreadNotificationsProvider), isFalse);
+      verify(() => repo.markAsRead('n1')).called(1);
+      verifyNever(() => repo.markAsRead('다른 계정의 알림'));
+    });
+
+    test('새로 받지 못하면 보던 목록을 그대로 둔다', () async {
+      final container = _container(repo);
+      await container.read(notificationViewModelProvider.future);
+      when(() => repo.fetch()).thenThrow(Exception('offline'));
+      await container.read(notificationViewModelProvider.notifier).refresh();
+      expect(container.read(notificationViewModelProvider).value, hasLength(1));
+    });
+
+    test('로그아웃하면 비우고, 로그인 전에는 요청하지 않는다', () async {
+      final container = _container(repo);
+      container.listen(notificationViewModelProvider, (_, __) {});
+      await container.read(notificationViewModelProvider.future);
+
+      user.value = null;
+      await _flush();
+      expect(container.read(notificationViewModelProvider).value, isEmpty);
+      await container.read(notificationViewModelProvider.notifier).refresh();
+      verify(() => repo.fetch()).called(1);
+
+      user.value = 'u2';
+      await _flush();
+      expect(container.read(notificationViewModelProvider).value, hasLength(1));
+      verify(() => repo.fetch()).called(1);
+    });
+  });
+
+  test('모르는 종류와 예전 알림도 읽는다', () {
+    Map<String, dynamic> json(String type, [Object? data]) => {
+          'id': 'n',
+          'user_id': 'u',
+          'type': type,
+          'title': '제목',
+          'message': '',
+          'is_read': false,
+          'created_at': '2026-12-23T00:00:00Z',
+          'data': data,
+        };
+
+    expect(AppNotification.fromJson(json('reminder')).data,
+        {'type': 'reminder'});
+    expect(
+      AppNotification.fromJson(
+        json('from_the_future', {'type': 'from_the_future', 'id': '1'}),
+      ).data,
+      {'type': 'from_the_future', 'id': '1'},
+    );
+    // 푸시의 종류와 저장된 종류가 다르면 푸시를 따른다.
+    expect(
+      AppNotification.fromJson(json('insight', {'type': 'weekly_insight'}))
+          .data['type'],
+      'weekly_insight',
+    );
   });
 }

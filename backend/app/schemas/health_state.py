@@ -23,11 +23,12 @@ class WeightReference(BaseModel):
 class BodyShapeResponse(BaseModel):
     """체형 단계. 기존 wci_level(5가 가장 좋음)과 뜻이 다르고, status와도 따로 본다."""
     step: int | None  # 1 마름, 2 조금 가벼움, 3 알맞음, 4 조금 통통함, 5 과체중
-    # 단계가 없는 까닭. 자라는 새, 참고할 품종 체중이 없음, 성체인지 모름, 최근 체중이 없음
-    unavailable: Literal["growing", "no_reference", "age_unknown", "no_recent_weight"] | None
+    # 단계가 없는 까닭. 자라는 새, 참고할 품종 체중이 없음, 품종 체중을 검토하는 중, 성체인지 모름, 최근 체중이 없음
+    unavailable: Literal[
+        "growing", "no_reference", "reference_under_review", "age_unknown", "no_recent_weight"] | None
     weight: float | None  # 단계를 정한 체중. 마지막 몇 번의 가운데 값이라 last_weight와 다를 수 있다
     weights_used: int
-    reference: WeightReference | None  # 성체이고 품종을 알 때만 있다
+    reference: WeightReference | None  # 성체이고 믿을 만한 품종 체중이 있을 때만 있다
 
 
 class HealthStateResponse(BaseModel):

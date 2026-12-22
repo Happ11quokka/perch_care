@@ -14,6 +14,9 @@ enum BodyStep {
 enum BodyShapeUnavailable {
   growing('growing'),
   noReference('no_reference'),
+
+  /// 표의 품종 체중이 맞는지 검토하는 중
+  referenceUnderReview('reference_under_review'),
   ageUnknown('age_unknown'),
   noRecentWeight('no_recent_weight');
 

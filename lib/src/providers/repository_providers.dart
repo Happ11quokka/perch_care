@@ -10,11 +10,15 @@ import '../repositories/food_repository.dart';
 import '../repositories/health_check_repository.dart';
 import '../repositories/health_state_repository.dart';
 import '../repositories/home_repository.dart';
+import '../repositories/meal_repository.dart';
 import '../repositories/notification_repository.dart';
 import '../repositories/notification_settings_repository.dart';
 import '../repositories/pet_repository.dart';
+import '../repositories/registered_food_repository.dart';
 import '../repositories/report_share_repository.dart';
 import '../repositories/schedule_repository.dart';
+import '../repositories/shelter_repository.dart';
+import '../repositories/streak_repository.dart';
 import '../repositories/water_repository.dart';
 import '../repositories/weight_repository.dart';
 
@@ -45,6 +49,18 @@ final weightRepositoryProvider = Provider<WeightRepository>(
 
 final foodRepositoryProvider = Provider<FoodRepository>(
   (ref) => FoodRepositoryImpl(),
+);
+
+final registeredFoodRepositoryProvider = Provider<RegisteredFoodRepository>(
+  (ref) => RegisteredFoodRepositoryImpl(),
+);
+
+final mealRepositoryProvider = Provider<MealRepository>(
+  (ref) => MealRepositoryImpl(),
+);
+
+final streakRepositoryProvider = Provider<StreakRepository>(
+  (ref) => StreakRepositoryImpl(),
 );
 
 final waterRepositoryProvider = Provider<WaterRepository>(
@@ -90,4 +106,8 @@ final featureSwitchRepositoryProvider = Provider<FeatureSwitchRepository>(
 final notificationSettingsRepositoryProvider =
     Provider<NotificationSettingsRepository>(
   (ref) => NotificationSettingsRepositoryImpl(),
+);
+
+final shelterRepositoryProvider = Provider<ShelterRepository>(
+  (ref) => ShelterRepositoryImpl(),
 );

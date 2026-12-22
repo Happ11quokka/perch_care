@@ -87,8 +87,9 @@ def test_reminder_comes_once_at_the_chosen_local_time(user, pet, remind_at, fake
     assert remind_at(utc(12, 29)) == []
     assert remind_at(utc(12, 30)) == ["phone"]
     assert fakes.pushes[0]["title"] == "No records yet today 🐦"
-    assert fakes.pushes[0]["data"] == {"type": "daily_reminder"}
     [saved] = inbox(user)
+    assert saved["data"] == {"type": "daily_reminder"}
+    assert fakes.pushes[0]["data"] == {**saved["data"], "notification_id": saved["id"]}
     assert (saved["type"], saved["title"]) == ("reminder", "No records yet today 🐦")
 
     assert remind_at(utc(12, 31)) == []
@@ -230,7 +231,31 @@ def test_push_is_sent_only_after_the_action_is_saved(user, fakes, send_pushes):
     send(NotificationKind.FRIEND_NEWS, user, data={"friend_id": "1"})
     assert fakes.pushes == []
     send_pushes()
-    assert fakes.pushes[0]["data"] == {"type": "friend_news", "friend_id": "1"}
+    assert len(fakes.pushes) == 1
+
+
+def test_push_and_inbox_open_the_same_place(user, new_user, fakes, send_pushes):
+    add_device(user, "phone")
+    friend = new_user()
+    friend_id = friend.get("/users/me/profile").json()["id"]
+    send(NotificationKind.FRIEND_NEWS, user, type="friend_poke", actor_id=UUID(friend_id), data={"streak": "6"})
+    send_pushes()
+
+    [item] = inbox(user)
+    assert item["type"] == "friend_poke"
+    assert item["data"] == {"type": "friend_poke", "actor_id": friend_id, "streak": "6"}
+    assert fakes.pushes[0]["data"] == {**item["data"], "notification_id": item["id"]}
+
+    # 알림을 일으킨 사용자가 탈퇴하면 그 사용자에 대한 알림도 남지 않는다.
+    assert friend.delete("/users/me").status_code == 204
+    assert inbox(user) == []
+
+
+def test_notifications_without_data_are_still_listed(user, sql):
+    """이 칸이 생기기 전에 저장된 알림과 출시된 앱이 만든 알림."""
+    user.post("/notifications/", json={"type": "system", "title": "예전 알림"})
+    assert sql("SELECT data::text AS data FROM notifications") == [{"data": None}]
+    assert [(n["title"], n["data"]) for n in inbox(user)] == [("예전 알림", None)]
 
 
 def test_action_survives_when_the_notification_cannot_be_saved(user):
@@ -326,6 +351,6 @@ def test_weekly_summary_respects_its_setting_and_comes_once(user, new_user, new_
     for _ in range(2):
         asyncio.run(weekly_insights.run())
     [push] = fakes.pushes
-    assert (push["token"], push["data"]) == ("on", {"type": "weekly_insight"})
+    assert (push["token"], push["data"]["type"]) == ("on", "weekly_insight")
     assert push["body"] == "콩이의 주간 건강 변화를 확인해보세요~"
     assert [n["type"] for n in inbox(user)] == ["insight"] and inbox(off) == []

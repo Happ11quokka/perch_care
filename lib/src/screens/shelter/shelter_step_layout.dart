@@ -1,0 +1,331 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../theme/colors.dart';
+import '../../theme/spacing.dart';
+import '../../theme/typography.dart';
+import '../../widgets/perch/perch.dart';
+
+/// 쉼터 연결 화면의 틀 (Figma D0~D8): 머리, 스크롤되는 본문, 바닥 버튼.
+class ShelterStepLayout extends StatelessWidget {
+  const ShelterStepLayout({
+    super.key,
+    required this.onBack,
+    this.onClose,
+    this.progress,
+    this.centered = false,
+    required this.children,
+    this.actions = const [],
+  });
+
+  final VoidCallback onBack;
+
+  /// 있으면 오른쪽에 닫기 버튼을 둔다.
+  final VoidCallback? onClose;
+
+  /// `(지금, 전체)` 단계.
+  final (int, int)? progress;
+
+  /// 그림이 있는 화면은 가운데로 맞춘다.
+  final bool centered;
+  final List<Widget> children;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    Widget headerButton(String tooltip, PerchIconData icon, VoidCallback tap) =>
+        SizedBox.square(
+          dimension: 44,
+          child: IconButton(
+            tooltip: tooltip,
+            onPressed: tap,
+            icon: PerchIcon(icon, size: 20),
+          ),
+        );
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.md,
+          ),
+          child: Row(
+            children: [
+              headerButton(l10n.a11y_goBack, PerchIconData.back, onBack),
+              const Spacer(),
+              if (progress case (final step, final total))
+                Text(
+                  '$step/$total',
+                  semanticsLabel: l10n.shelter_progress(step, total),
+                  style: PerchText.caption.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              const SizedBox(width: AppSpacing.xs),
+              if (onClose case final onClose?)
+                headerButton(l10n.a11y_close, PerchIconData.close, onClose),
+            ],
+          ),
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              centered ? AppSpacing.xxxl : AppSpacing.xxl,
+              AppSpacing.xl,
+              AppSpacing.lg,
+            ),
+            child: SizedBox(
+              width: double.infinity,
+              child: Column(
+                crossAxisAlignment: centered
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.stretch,
+                spacing: AppSpacing.lg,
+                children: children,
+              ),
+            ),
+          ),
+        ),
+        if (actions.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.sm,
+              AppSpacing.xl,
+              AppSpacing.md,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.sm,
+              children: actions,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// 단계의 제목과 설명. 단계가 바뀌면 화면 읽기가 읽어 준다.
+class ShelterStepTitle extends StatelessWidget {
+  const ShelterStepTitle(
+    this.title, {
+    super.key,
+    this.body,
+    this.centered = false,
+  });
+
+  final String title;
+  final String? body;
+  final bool centered;
+
+  @override
+  Widget build(BuildContext context) {
+    final align = centered ? TextAlign.center : TextAlign.start;
+    return Column(
+      crossAxisAlignment: centered
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      spacing: AppSpacing.md,
+      children: [
+        Semantics(
+          header: true,
+          liveRegion: true,
+          child: Text(
+            title,
+            textAlign: align,
+            style: PerchText.titleL.copyWith(color: AppColors.textPrimary),
+          ),
+        ),
+        if (body case final body?)
+          Text(
+            body,
+            textAlign: align,
+            style: PerchText.body.copyWith(color: AppColors.textSecondary),
+          ),
+      ],
+    );
+  }
+}
+
+/// 단계 안에서 생긴 문제. 무엇을 하면 되는지 적는다.
+class ShelterStepError extends StatelessWidget {
+  const ShelterStepError(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Text(
+      message,
+      style: PerchText.bodyS.copyWith(color: AppColors.statusDangerText),
+    ),
+  );
+}
+
+/// 작은 안내 글.
+class ShelterStepNote extends StatelessWidget {
+  const ShelterStepNote(this.text, {super.key, this.align});
+
+  final String text;
+  final TextAlign? align;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    textAlign: align,
+    style: PerchText.caption.copyWith(color: AppColors.textSecondary),
+  );
+}
+
+/// 구분선으로 나눈 카드 줄.
+class ShelterRows extends StatelessWidget {
+  const ShelterRows({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => PerchCard(
+    child: Column(
+      children: [
+        for (final (i, child) in children.indexed) ...[
+          if (i > 0) const Divider(height: 1, color: AppColors.surfaceDivider),
+          child,
+        ],
+      ],
+    ),
+  );
+}
+
+/// 쉼터 그림 (Figma "Device · 쉼터").
+enum ShelterImage {
+  /// 허브와 와이어까지 전체
+  full('full', 196, 309),
+  open('open', 196, 193),
+  withBird('with_bird', 196, 193);
+
+  const ShelterImage(this._file, this._width, this._height);
+
+  final String _file;
+  final double _width;
+  final double _height;
+
+  Widget build({required double width}) => SvgPicture.asset(
+    'assets/images/shelter/$_file.svg',
+    width: width,
+    height: width * _height / _width,
+    excludeFromSemantics: true,
+  );
+}
+
+/// 초록 불이 깜박이는 허브. 동작 줄이기를 켜면 켜진 채로 멈춘다.
+class BlinkingHub extends StatelessWidget {
+  const BlinkingHub({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget hub(String file) => SvgPicture.asset(
+      'assets/images/shelter/$file.svg',
+      width: 187,
+      height: 79,
+      excludeFromSemantics: true,
+    );
+    return Stack(
+      children: [
+        hub('hub'),
+        LoopingAnimation(
+          period: const Duration(milliseconds: 1200),
+          stillValue: 1,
+          builder: (value) => Opacity(
+            // 반은 켜지고 반은 꺼진다.
+            opacity: value < 0.5 && value > 0 ? 0 : 1,
+            child: hub('hub_ready'),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 찾는 동안 차례로 진해지는 점 세 개.
+class SearchingDots extends StatelessWidget {
+  const SearchingDots({super.key});
+
+  @override
+  Widget build(BuildContext context) => LoopingAnimation(
+    period: const Duration(milliseconds: 1200),
+    stillValue: 0.5,
+    builder: (value) => Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: AppSpacing.sm,
+      children: [
+        for (var i = 0; i < 3; i++)
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: (value * 3).floor() == i
+                  ? AppColors.textPrimary
+                  : AppColors.textTertiary,
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+/// 0에서 1까지 되풀이하는 값으로 그린다. 동작 줄이기를 켜면 [stillValue]에 멈춘다.
+class LoopingAnimation extends StatefulWidget {
+  const LoopingAnimation({
+    super.key,
+    required this.period,
+    required this.stillValue,
+    required this.builder,
+  });
+
+  final Duration period;
+  final double stillValue;
+  final Widget Function(double value) builder;
+
+  @override
+  State<LoopingAnimation> createState() => _LoopingAnimationState();
+}
+
+class _LoopingAnimationState extends State<LoopingAnimation>
+    with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: widget.period,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller
+        ..stop()
+        ..value = widget.stillValue;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _controller,
+    builder: (_, _) => widget.builder(_controller.value),
+  );
+}

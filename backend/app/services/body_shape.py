@@ -23,6 +23,18 @@ RECENT_DAYS = 90      # 이보다 오래된 체중은 지금의 체형으로 보
 BOUNDARY_MARGIN = 0.02
 
 
+# 표의 범위가 저장소의 품종 자료(knowledge/)와 어긋나는 품종. 자료가 정상이라고 하는 새를 마르거나
+# 통통하다고 하지 않으려고 단계를 주지 않는다. TODO(#47): 검토해 표를 고치고 줄을 지우면 단계가 켜진다.
+# 키는 breed_standards의 (breed_name_en, breed_variant). 넣은 기준: 자료 중 표를 뒷받침하는 것이 없고,
+# 정상 체중의 새가 3단계가 아닌 단계를 받는다.
+UNDER_REVIEW: dict[tuple[str, str | None], str] = {
+    ("Eclectus", None): "표 330/350/450/480, 자료 375~550g. 정상인 500g이 5단계가 된다",
+    ("African Grey", None): "표 380/400/550/600은 콩고 아종 값이다. 같은 줄을 고르는 팀네는 자료 250~375g이라 모두 1단계가 된다",
+    ("Budgerigar", "standard"): "표 30/35/45/50, 자료는 모두 정상 30~40g. 정상인 30~34g이 2단계가 된다",
+    ("Bourke's Parakeet", None): "표 40/45/55/60, 자료 40~50g. 정상인 40~44g이 2단계가 된다",
+}
+
+
 class WeightReference(NamedTuple):
     """품종의 성체 체중 범위(g)."""
     min: float
@@ -43,6 +55,10 @@ def reference_of(breed) -> WeightReference | None:
         return None
     r = WeightReference(breed.weight_min_g, breed.weight_ideal_min_g, breed.weight_ideal_max_g, breed.weight_max_g)
     return r if 0 < r.min <= r.ideal_min < r.ideal_max <= r.max else None
+
+
+def is_under_review(breed) -> bool:
+    return (breed.breed_name_en, breed.breed_variant) in UNDER_REVIEW
 
 
 def step_of(weight: float, r: WeightReference) -> int:

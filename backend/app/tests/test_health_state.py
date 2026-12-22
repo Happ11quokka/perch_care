@@ -3,6 +3,7 @@
 체형 단계는 test_body_shape.py.
 """
 from datetime import date, datetime, timedelta, timezone
+from uuid import uuid4
 
 import pytest
 
@@ -100,6 +101,14 @@ def test_confirmed_gain(bird):
 def test_owner_reports_no_energy(bird):
     s = bird().weigh(*FLAT).feel("sick").state()
     assert s["status"] == "changed" and not s["reweigh"] and s["no_energy"]
+
+
+def test_meals_of_the_new_app_count_as_food(bird):
+    b = bird().weigh(*FLAT)
+    for ago, grams in enumerate([6, 5, 6] + [12] * 14):
+        b._save("meals", ago, id=str(uuid4()), food_name="펠릿", grams=grams)
+    assert b.state()["food_change"] == pytest.approx(bird().weigh(*FLAT).eat(*[12] * 14, 6, 5, 6).state()["food_change"])
+    assert b.state()["food_change"] < -0.4
 
 
 def test_food_drop_and_low_mood_add_up(bird):

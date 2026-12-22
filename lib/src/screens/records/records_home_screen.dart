@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../models/body_shape.dart';
 import '../../models/health_state.dart';
+import '../../models/meal.dart';
 import '../../models/pet.dart';
 import '../../models/weight_history.dart';
 import '../../models/weight_record.dart';
@@ -19,19 +20,27 @@ import '../../theme/colors.dart';
 import '../../theme/durations.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../view_models/food/meal_add_view_model.dart';
 import '../../view_models/health_state/health_state_view_model.dart';
 import '../../view_models/home/home_view_model.dart';
 import '../../view_models/records/records_calendar_view_model.dart';
 import '../../view_models/records/records_home_view_model.dart';
+import '../../view_models/shelter/shelters_view_model.dart';
+import '../../view_models/streak/streak_view_model.dart';
 import '../../view_models/weight/weight_add_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/bird_art.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../widgets/perch/perch.dart';
 import '../../widgets/pressable_scale.dart';
+import '../notification/notification_bell.dart';
+import '../shelter/shelter_hint_line.dart';
 import 'body_shape_panel.dart';
+import 'food_sheet.dart';
 import 'health_text.dart';
 import 'records_calendar.dart';
+import 'streak_badge.dart';
+import 'streak_sheet.dart';
 import 'weight_sheet.dart';
 
 enum _Section { record, calendar }
@@ -76,6 +85,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   }
 
   Future<void> _reload() async {
+    unawaited(ref.read(streakViewModelProvider.notifier).refresh());
     if (mounted) setState(() {});
     final reads = [
       ref.read(recordsHomeViewModelProvider.notifier).refresh(),
@@ -88,6 +98,31 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   }
 
   Future<void> _recordWeight(RecordsHomeState state) async {
+    await _enterWeight(state);
+    await _celebrateStreak();
+  }
+
+  /// 연속 7·30·100일이 된 날, 이어지는 시트가 모두 닫힌 뒤 연속 기록 시트를 한 번 연다.
+  Future<void> _celebrateStreak() async {
+    bool due() =>
+        ref.read(streakViewModelProvider).valueOrNull?.shouldCelebrate ?? false;
+    if (!mounted || !due()) return;
+    await Future<void>.delayed(AppDurations.celebrationDelay);
+    // 그사이 다른 화면이나 시트를 열었으면 방해하지 않고 다음 기록 뒤로 미룬다.
+    if (!mounted || !due() || !_isInFront(context)) return;
+    ref.read(streakViewModelProvider.notifier).celebrated();
+    await showStreakSheet(context);
+  }
+
+  /// 이 화면 위에 덮인 화면이나 시트가 없는지. 시트는 바깥 Navigator에 열린다.
+  static bool _isInFront(BuildContext context) {
+    if (!TickerMode.valuesOf(context).enabled) return false;
+    final route = ModalRoute.of(context);
+    if (route == null) return true;
+    return route.isCurrent && _isInFront(Navigator.of(context).context);
+  }
+
+  Future<void> _enterWeight(RecordsHomeState state) async {
     final l10n = AppLocalizations.of(context);
     final pet = state.pet!;
     final today = DateTime.now();
@@ -119,15 +154,56 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
               recordedMinute: input.time?.minute,
             ),
           );
-      if (mounted) setState(() => _celebratedPetId = pet.id);
     } catch (_) {
-      if (!mounted) return;
-      PerchToast.show(
-        context,
-        l10n.error_saveWeightFailed,
-        duration: AppDurations.snackBarDisplay,
-      );
+      _showSaveError(l10n.error_saveWeightFailed);
+      return;
     }
+    if (!mounted) return;
+    setState(() => _celebratedPetId = pet.id);
+    await _recordFood(state);
+  }
+
+  /// 사료 시트를 열고 고른 것을 저장한다.
+  Future<void> _recordFood(RecordsHomeState state) async {
+    final l10n = AppLocalizations.of(context);
+    final pet = state.pet!;
+    final result = await showFoodSheet(
+      context,
+      title: l10n.foodSheet_title(pet.name),
+      history: state.meals,
+      date: DateTime.now(),
+    );
+    if (result == null || !mounted) return;
+
+    if (result case FoodPicked(:final food, :final grams)) {
+      final now = DateTime.now();
+      try {
+        await ref.read(mealAddViewModelProvider.notifier).save(
+              Meal(
+                petId: pet.id,
+                date: DateUtils.dateOnly(now),
+                hour: now.hour,
+                minute: now.minute,
+                foodId: food.id,
+                foodName: food.name,
+                grams: grams,
+              ),
+            );
+      } catch (_) {
+        _showSaveError(l10n.error_saveFoodFailed);
+        return;
+      }
+    }
+    // 자리: 메모 시트(#12). 저장했거나 건너뛰었을 때만 여기까지 온다.
+  }
+
+  void _showSaveError(String message) {
+    if (!mounted) return;
+    PerchToast.show(
+      context,
+      message,
+      duration: AppDurations.snackBarDisplay,
+    );
   }
 
   /// 다른 화면이 [petId]의 체중 시트를 부탁했으면 연다.
@@ -216,32 +292,39 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
         children: [
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 56),
-            // 자리: 오른쪽에 알림 버튼 44(#29)가 온다.
-            child: Center(
-              heightFactor: 1,
-              child: PerchSegment(
-                selected: _section,
-                onChanged: (section) => setState(() => _section = section),
-                items: [
-                  PerchSegmentItem(
-                    value: _Section.record,
-                    label: l10n.records_title,
+            child: Row(
+              children: [
+                const SizedBox(width: NotificationBell.size),
+                Expanded(
+                  child: Center(
+                    heightFactor: 1,
+                    child: PerchSegment(
+                      selected: _section,
+                      onChanged: (section) => setState(() => _section = section),
+                      items: [
+                        PerchSegmentItem(
+                          value: _Section.record,
+                          label: l10n.records_title,
+                        ),
+                        PerchSegmentItem(
+                          value: _Section.calendar,
+                          label: l10n.calendar_title,
+                          trailing: ref.watch(calendarUnlockedProvider) == false
+                              ? Semantics(
+                                  label: l10n.calendar_locked,
+                                  child: const PerchIcon(
+                                    PerchIconData.lockSmall,
+                                    color: AppColors.textTertiary,
+                                  ),
+                                )
+                              : null,
+                        ),
+                      ],
+                    ),
                   ),
-                  PerchSegmentItem(
-                    value: _Section.calendar,
-                    label: l10n.calendar_title,
-                    trailing: ref.watch(calendarUnlockedProvider) == false
-                        ? Semantics(
-                            label: l10n.calendar_locked,
-                            child: const PerchIcon(
-                              PerchIconData.lockSmall,
-                              color: AppColors.textTertiary,
-                            ),
-                          )
-                        : null,
-                  ),
-                ],
-              ),
+                ),
+                const NotificationBell(),
+              ],
             ),
           ),
           if (pet != null)
@@ -304,7 +387,12 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: AppSpacing.lg,
                     children: [
-                      // 자리: 연속 기록 배지(#14)
+                      if (ref.watch(streakViewModelProvider).valueOrNull
+                          case final streak?)
+                        StreakBadge(
+                          streak: streak,
+                          showGain: _celebratedPetId == state.pet!.id,
+                        ),
                       Expanded(
                         child: _BirdStage(
                           breedKey: state.pet!.breedKey,
@@ -327,7 +415,11 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                         onTap: () =>
                             context.pushNamed(RouteNames.petProfileDetail),
                       ),
-                      // 자리: 쉼터 안내 줄(#42)
+                      if (ref.watch(
+                        shelterHintProvider(_celebratedPetId == state.pet!.id),
+                      )
+                          case final hint?)
+                        ShelterHintLine(hint),
                       _Shortcuts(onOpenSummary: _openSummary),
                       // 자리: 다음 할 일로 바뀌는 기록 버튼(#12)
                       PerchButton(
@@ -526,8 +618,8 @@ class _HealthLine extends StatelessWidget {
 
 /// 개편 화면이 다 만들어지기 전까지 기존 화면으로 가는 길. 디자인에는 없다.
 ///
-/// 사료(#11)와 사진(#25)이 자리를 잡으면 하나씩 뺀다. 건강 요약에는 주간 인사이트가
-/// 아직 있어 남겼다. 남은 것은 #44가 정리한다.
+/// 사진(#25)이 자리를 잡으면 뺀다. 건강 요약에는 주간 인사이트가 아직 있어 남겼다.
+/// 남은 것은 #44가 정리한다.
 class _Shortcuts extends StatelessWidget {
   const _Shortcuts({required this.onOpenSummary});
 
@@ -544,7 +636,6 @@ class _Shortcuts extends StatelessWidget {
         spacing: 6,
         children: [
           for (final (label, onTap) in [
-            (l10n.records_openFood, () => open(RouteNames.foodRecord)),
             (l10n.records_openPhotoCheck, () => open(RouteNames.healthCheck)),
             (l10n.records_openSummary, onOpenSummary),
           ])

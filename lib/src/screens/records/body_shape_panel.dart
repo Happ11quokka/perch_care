@@ -81,6 +81,7 @@ class _BodyShapePanelState extends State<BodyShapePanel> {
     final reason = switch (health?.bodyShape.unavailable) {
       BodyShapeUnavailable.growing => l10n.bodyShape_growing,
       BodyShapeUnavailable.noReference => l10n.bodyShape_noReference,
+      BodyShapeUnavailable.referenceUnderReview => l10n.bodyShape_underReview,
       BodyShapeUnavailable.ageUnknown => l10n.bodyShape_ageUnknown,
       BodyShapeUnavailable.noRecentWeight when !weights.isEmpty =>
         l10n.bodyShape_noRecentWeight,

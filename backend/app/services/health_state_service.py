@@ -126,13 +126,15 @@ def _message(status: str, reweigh: bool, records_needed: int, stage: str | None)
 
 
 def _body_shape(breed, stage: str | None, weights, today: date) -> BodyShapeResponse:
-    """성체로 확인되고 참고할 품종 체중이 있을 때만 단계를 준다."""
+    """성체로 확인되고 믿을 만한 품종 체중이 있을 때만 단계를 준다."""
     reference = body_shape.reference_of(breed)
     shape = None
     if stage in (RAPID_GROWTH, POST_GROWTH):
         unavailable = "growing"
     elif reference is None:
         unavailable = "no_reference"
+    elif body_shape.is_under_review(breed):
+        unavailable = "reference_under_review"
     elif stage is None:
         unavailable = "age_unknown"
     else:

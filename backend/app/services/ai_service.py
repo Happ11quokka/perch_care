@@ -421,7 +421,8 @@ async def _build_rag_context(
     if foods:
         lines.append(f"\n{L['food_h'].format(days=lookback_days)}:")
         for f in foods:
-            lines.append(L["food_row"].format(d=f.recorded_date, t=f.total_grams, g=f.target_grams))
+            row = L["food_row"] if f.target_grams > 0 else "  {d}: {t}g"  # 새 앱은 목표를 묻지 않는다
+            lines.append(row.format(d=f.recorded_date, t=f.total_grams, g=f.target_grams))
     else:
         lines.append(f"\n{L['food_none'].format(days=lookback_days)}")
 

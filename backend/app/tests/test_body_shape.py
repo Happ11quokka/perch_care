@@ -1,9 +1,14 @@
 """체형 단계: 품종 참고 범위의 어디인지, 언제 보여 주는지, 측정 한 번에 흔들리지 않는지."""
+from app.services import body_shape
 from app.tests.test_health_state import FLAT, bird, clock  # noqa: F401 (픽스처)
 
 
 def shape(b):
     return b.state()["body_shape"]
+
+
+def under_review(breed):
+    return (breed["search_names"][1], breed["breed_variant"]) in body_shape.UNDER_REVIEW  # [1]은 영어 이름
 
 
 # ── 다섯 단계 ──────────────────────────────────────────────────────────
@@ -25,6 +30,8 @@ def test_steadily_plump_bird_is_stable_but_step_5(bird):
 
 def test_every_breed_in_the_table_has_all_five_steps(user, bird):
     for breed in user.get("/breed-standards/").json():
+        if under_review(breed):
+            continue
         low, ideal_low, ideal_high, high = (
             breed[f"weight_{k}_g"] for k in ("min", "ideal_min", "ideal_max", "max"))
         weights = (low - 1, (low + ideal_low) / 2, (ideal_low + ideal_high) / 2, (ideal_high + high) / 2, high + 1)
@@ -54,6 +61,21 @@ def test_age_decides_not_an_old_answer(bird):
         return shape(bird(stage=None, birth_date=day, birth_precision="day").weigh(95))
     assert born("2026-06-09")["unavailable"] == "growing"
     assert born("2026-01-09")["step"] == 3
+
+
+def test_breeds_under_review_get_a_trend_not_a_step(user, bird, monkeypatch):
+    """표가 의심스러운 품종의 정상인 새에게 말랐거나 통통하다고 하지 않는다. 목록에서 지우면 단계가 나온다."""
+    breeds = [b for b in user.get("/breed-standards/").json() if under_review(b)]
+    assert len(breeds) == len(body_shape.UNDER_REVIEW)  # 표에 없는 이름이 섞이지 않았다
+    assert {"Eclectus", "African Grey"} <= {b["search_names"][1] for b in breeds}
+    for breed in breeds:
+        for stage in ("adult", None):
+            s = bird(breed=breed["id"], stage=stage).weigh(*[breed["weight_max_g"] + 20] * 5).state()
+            assert s["message"] == "stable"
+            assert s["body_shape"] == {"step": None, "unavailable": "reference_under_review", "weight": None,
+                                       "weights_used": 0, "reference": None}
+    monkeypatch.setattr(body_shape, "UNDER_REVIEW", {})
+    assert shape(bird(breed=breeds[0]["id"]).weigh(breeds[0]["weight_max_g"] + 20))["step"] == 5
 
 
 def test_broken_breed_row_gives_no_step(bird, sql):
