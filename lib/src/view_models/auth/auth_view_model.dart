@@ -6,6 +6,7 @@ import '../../providers/repository_providers.dart';
 import '../../repositories/auth_repository.dart';
 import '../first_use/first_use_view_model.dart';
 import '../first_use/reminder_prompt_view_model.dart';
+import '../angbaksa/ai_quota_view_model.dart';
 import '../notification/notification_view_model.dart';
 
 /// 인증 액션(로그인/로그아웃) ViewModel — 로그인 화면들이 공유한다.
@@ -186,6 +187,7 @@ class AuthViewModel extends AsyncNotifier<void> {
     _refreshNow(activePetViewModelProvider);
     _refreshNow(petListViewModelProvider);
     ref.invalidate(notificationViewModelProvider);
+    ref.invalidate(aiQuotaViewModelProvider);
   }
 
   /// 로그아웃 — 사용자 종속 provider를 **lazy**로 무효화한다.
@@ -199,6 +201,7 @@ class AuthViewModel extends AsyncNotifier<void> {
     ref.invalidate(notificationViewModelProvider);
     ref.invalidate(firstUseViewModelProvider);
     ref.invalidate(reminderPromptViewModelProvider);
+    ref.invalidate(aiQuotaViewModelProvider);
   }
 
   /// `ref.refresh`와 동일(invalidate + read)하되 반환값을 쓰지 않는다 — 재빌드를

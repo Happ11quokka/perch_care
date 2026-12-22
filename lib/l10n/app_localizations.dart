@@ -3199,7 +3199,7 @@ abstract class AppLocalizations {
   /// No description provided for @faq_a1.
   ///
   /// In ko, this message translates to:
-  /// **'네, Perch Care는 무료로 이용할 수 있어요. AI 백과사전(월 30회)과 AI 비전 건강체크(월 10회) 등 AI 기능도 무료로 제공되며, 이용 한도는 매월 초기화됩니다.'**
+  /// **'네, Perch Care는 무료로 이용할 수 있어요. 앵박사 질문과 사진 확인도 무료이고, 매달 쓸 수 있는 횟수는 매월 1일에 다시 채워져요. 이번 달 남은 질문 수는 앵박사 탭에서 볼 수 있어요.'**
   String get faq_a1;
 
   /// No description provided for @faq_q2.
@@ -5253,6 +5253,228 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'체형 보기'**
   String get a11y_openBodyShape;
+
+  /// No description provided for @angbaksa_pastChats.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난 대화'**
+  String get angbaksa_pastChats;
+
+  /// No description provided for @angbaksa_photo.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진으로 확인하기'**
+  String get angbaksa_photo;
+
+  /// No description provided for @angbaksa_photoWhich.
+  ///
+  /// In ko, this message translates to:
+  /// **'어느 새의 사진인가요?'**
+  String get angbaksa_photoWhich;
+
+  /// No description provided for @angbaksa_twoBirdsMax.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 번에 두 마리까지 물어볼 수 있어요'**
+  String get angbaksa_twoBirdsMax;
+
+  /// No description provided for @angbaksa_notWeighed.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 오늘 체중을 아직 안 쟀어요. 같이 기록해 볼까요?'**
+  String angbaksa_notWeighed(String name);
+
+  /// No description provided for @angbaksa_firstWeight.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 체중 기록이 아직 없어요. 첫 체중을 재볼까요?'**
+  String angbaksa_firstWeight(String name);
+
+  /// No description provided for @angbaksa_lastWeightDiffers.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 최근 체중이 평소와 달라요. 오늘 체중도 재볼까요?'**
+  String angbaksa_lastWeightDiffers(String name);
+
+  /// No description provided for @angbaksa_lastRecordsDiffer.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 최근 기록이 평소와 달라요. 오늘 체중도 재볼까요?'**
+  String angbaksa_lastRecordsDiffer(String name);
+
+  /// No description provided for @angbaksa_noEnergyWeigh.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 최근에 기운이 없다고 기록했어요. 오늘 체중도 재볼까요?'**
+  String angbaksa_noEnergyWeigh(String name);
+
+  /// No description provided for @angbaksa_noEnergyAsk.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 최근에 기운이 없다고 기록했어요. 같이 살펴볼까요?'**
+  String angbaksa_noEnergyAsk(String name);
+
+  /// No description provided for @angbaksa_reweigh.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 오늘 체중 {weight}g이 평소와 달라요. 한 번 더 재볼까요?'**
+  String angbaksa_reweigh(String name, String weight);
+
+  /// No description provided for @angbaksa_weightLess.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 체중이 평소와 달라요. {days}일 동안 {grams}g 줄었어요. 같이 살펴볼까요?'**
+  String angbaksa_weightLess(String name, int days, String grams);
+
+  /// No description provided for @angbaksa_weightMore.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 체중이 평소와 달라요. {days}일 동안 {grams}g 늘었어요. 같이 살펴볼까요?'**
+  String angbaksa_weightMore(String name, int days, String grams);
+
+  /// No description provided for @angbaksa_weightDiffers.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 체중이 평소와 달라요. 같이 살펴볼까요?'**
+  String angbaksa_weightDiffers(String name);
+
+  /// No description provided for @angbaksa_recordsDiffer.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 최근 기록이 평소와 달라요. 같이 살펴볼까요?'**
+  String angbaksa_recordsDiffer(String name);
+
+  /// No description provided for @angbaksa_weighedToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 오늘 체중은 {weight}g이에요.'**
+  String angbaksa_weighedToday(String name, String weight);
+
+  /// No description provided for @angbaksa_bothWeighed.
+  ///
+  /// In ko, this message translates to:
+  /// **'{names} 오늘 체중을 모두 쟀어요.'**
+  String angbaksa_bothWeighed(String names);
+
+  /// No description provided for @angbaksa_goRecord.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록하러 가기'**
+  String get angbaksa_goRecord;
+
+  /// No description provided for @angbaksa_weighAgain.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 재기'**
+  String get angbaksa_weighAgain;
+
+  /// No description provided for @angbaksa_viewRecords.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 보기'**
+  String get angbaksa_viewRecords;
+
+  /// No description provided for @angbaksa_lookTogether.
+  ///
+  /// In ko, this message translates to:
+  /// **'같이 보기'**
+  String get angbaksa_lookTogether;
+
+  /// No description provided for @angbaksa_lookQuestion.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 기록이 평소와 어떻게 다른지 같이 봐 주세요'**
+  String get angbaksa_lookQuestion;
+
+  /// No description provided for @angbaksa_quickTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'자주 묻는 질문'**
+  String get angbaksa_quickTitle;
+
+  /// No description provided for @angbaksa_quickPlucking.
+  ///
+  /// In ko, this message translates to:
+  /// **'깃털을 뽑아요'**
+  String get angbaksa_quickPlucking;
+
+  /// No description provided for @angbaksa_quickDroppings.
+  ///
+  /// In ko, this message translates to:
+  /// **'변 색이 이상해요'**
+  String get angbaksa_quickDroppings;
+
+  /// No description provided for @angbaksa_quickNoEnergy.
+  ///
+  /// In ko, this message translates to:
+  /// **'기운이 없어요'**
+  String get angbaksa_quickNoEnergy;
+
+  /// No description provided for @angbaksa_quickWeightNormal.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 체중 정상이에요?'**
+  String get angbaksa_quickWeightNormal;
+
+  /// No description provided for @angbaksa_quickWeightLess.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중이 줄었어요'**
+  String get angbaksa_quickWeightLess;
+
+  /// No description provided for @angbaksa_quickWeightMore.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중이 늘었어요'**
+  String get angbaksa_quickWeightMore;
+
+  /// No description provided for @angbaksa_quickRecordsDiffer.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 기록이 평소와 달라요'**
+  String get angbaksa_quickRecordsDiffer;
+
+  /// No description provided for @angbaksa_quickGrowing.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 시기에는 체중이 어떻게 변해요?'**
+  String get angbaksa_quickGrowing;
+
+  /// No description provided for @angbaksa_quickHowToWeigh.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중은 언제, 어떻게 재요?'**
+  String get angbaksa_quickHowToWeigh;
+
+  /// No description provided for @angbaksa_remaining.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 달 남은 질문 {count}번'**
+  String angbaksa_remaining(int count);
+
+  /// No description provided for @angbaksa_limitTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 달 질문 {count}번을 다 썼어요'**
+  String angbaksa_limitTitle(int count);
+
+  /// No description provided for @angbaksa_inputHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}에 대해 무엇이든 물어보세요'**
+  String angbaksa_inputHint(String name);
+
+  /// No description provided for @angbaksa_inputHintNoBird.
+  ///
+  /// In ko, this message translates to:
+  /// **'무엇이든 물어보세요'**
+  String get angbaksa_inputHintNoBird;
+
+  /// No description provided for @angbaksa_switchFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'새를 바꾸지 못했어요. 다시 시도해 주세요'**
+  String get angbaksa_switchFailed;
 
   /// No description provided for @weightSheet_title.
   ///

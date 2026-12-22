@@ -23,6 +23,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:perch_care/l10n/app_localizations.dart';
 import 'package:perch_care/src/models/ai_health_check.dart';
+import 'package:perch_care/src/models/ai_quota.dart';
 import 'package:perch_care/src/models/bhi_result.dart';
 import 'package:perch_care/src/models/first_use.dart';
 import 'package:perch_care/src/models/notification_settings.dart';
@@ -30,6 +31,7 @@ import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/models/visit_summary.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/providers/service_providers.dart';
+import 'package:perch_care/src/repositories/ai_quota_repository.dart';
 import 'package:perch_care/src/repositories/auth_repository.dart';
 import 'package:perch_care/src/repositories/chat_repository.dart';
 import 'package:perch_care/src/repositories/food_repository.dart';
@@ -160,7 +162,23 @@ class _FirstUseFixture extends FirstUseViewModel {
   Future<String?> suggestedNickname() async => 'Layout user';
 }
 
-List<Override> _overrides(FirstUseStep? firstUseStep) {
+class _QuotaFixture implements AiQuotaRepository {
+  _QuotaFixture(this.remaining);
+
+  final int remaining;
+
+  @override
+  Future<AiQuota> fetch() async => AiQuota(
+        questions: MonthlyLimit(limit: 30, remaining: remaining),
+        photos: const MonthlyLimit(limit: 10, remaining: 10),
+        resetsAt: DateTime(2100),
+      );
+}
+
+List<Override> _overrides(
+  FirstUseStep? firstUseStep, {
+  required int questionsLeft,
+}) {
   final images = _ImageMock();
   final auth = _AuthMock();
   final pets = _PetMock();
@@ -220,6 +238,7 @@ List<Override> _overrides(FirstUseStep? firstUseStep) {
     waterRepositoryProvider.overrideWithValue(water),
     weightRepositoryProvider.overrideWithValue(weight),
     chatRepositoryProvider.overrideWithValue(chat),
+    aiQuotaRepositoryProvider.overrideWithValue(_QuotaFixture(questionsLeft)),
     healthCheckRepositoryProvider.overrideWithValue(health),
     reportShareRepositoryProvider.overrideWithValue(reports),
     notificationRepositoryProvider.overrideWithValue(notifications),
@@ -250,10 +269,11 @@ Widget _app(
   GoRouter router, {
   required String language,
   required double scale,
+  required int questionsLeft,
   FirstUseStep? firstUseStep,
 }) {
   return ProviderScope(
-    overrides: _overrides(firstUseStep),
+    overrides: _overrides(firstUseStep, questionsLeft: questionsLeft),
     child: MaterialApp.router(
       routerConfig: router,
       theme: AppTheme.light,
@@ -293,6 +313,8 @@ typedef _Route = ({String path, Object? extra});
 
 final _routes = <String, _Route>{
   'angbaksa': (path: RoutePaths.angbaksa, extra: null),
+  'angbaksa-limit': (path: RoutePaths.angbaksa, extra: null),
+  'angbaksa-chat': (path: '${RoutePaths.angbaksa}/chat?bird=layout-pet', extra: null),
   'records': (path: RoutePaths.records, extra: null),
   'health-summary': (path: healthSummaryPath, extra: null),
   'bhi-detail': (path: RoutePaths.bhiDetail, extra: _bhi),
@@ -458,6 +480,7 @@ void main() {
               scale: scenario.scale,
               firstUseStep: FirstUseStep.values
                   .asNameMap()[entry.key.replaceFirst('first-use-', '')],
+              questionsLeft: entry.key == 'angbaksa-limit' ? 0 : 27,
             ));
             await _frames(tester);
             await tester.pumpWidget(const SizedBox.shrink());

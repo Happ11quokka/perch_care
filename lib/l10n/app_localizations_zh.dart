@@ -1660,7 +1660,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get faq_a1 =>
-      '是的，Perch Care 完全免费使用。AI 百科全书（每月 30 次）和 AI 视觉健康检查（每月 10 次）等 AI 功能也免费提供，使用额度每月重置。';
+      '是的，Perch Care 完全免费使用。向鹦鹉博士提问和照片查看也是免费的，每月可用次数会在每月 1 日重置。本月剩余的提问次数可以在鹦鹉博士标签页查看。';
 
   @override
   String get faq_q2 => 'AI 健康分析有多准确？';
@@ -2767,6 +2767,149 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get a11y_openBodyShape => '查看体型';
+
+  @override
+  String get angbaksa_pastChats => '以前的对话';
+
+  @override
+  String get angbaksa_photo => '用照片查看';
+
+  @override
+  String get angbaksa_photoWhich => '是哪只鸟的照片？';
+
+  @override
+  String get angbaksa_twoBirdsMax => '一次最多可以问两只鸟';
+
+  @override
+  String angbaksa_notWeighed(String name) {
+    return '$name今天还没有称体重。一起记录一下吧？';
+  }
+
+  @override
+  String angbaksa_firstWeight(String name) {
+    return '$name还没有体重记录。要称第一次体重吗？';
+  }
+
+  @override
+  String angbaksa_lastWeightDiffers(String name) {
+    return '$name最近的体重和平时不太一样。今天也称一下吧？';
+  }
+
+  @override
+  String angbaksa_lastRecordsDiffer(String name) {
+    return '$name最近的记录和平时不太一样。今天也称一下体重吧？';
+  }
+
+  @override
+  String angbaksa_noEnergyWeigh(String name) {
+    return '$name最近记录了没精神。今天也称一下体重吧？';
+  }
+
+  @override
+  String angbaksa_noEnergyAsk(String name) {
+    return '$name最近记录了没精神。一起看看吧？';
+  }
+
+  @override
+  String angbaksa_reweigh(String name, String weight) {
+    return '$name今天的体重 $weight g 和平时不太一样。要不要再称一次？';
+  }
+
+  @override
+  String angbaksa_weightLess(String name, int days, String grams) {
+    return '$name的体重和平时不太一样，$days 天内减少了 $grams g。一起看看吧？';
+  }
+
+  @override
+  String angbaksa_weightMore(String name, int days, String grams) {
+    return '$name的体重和平时不太一样，$days 天内增加了 $grams g。一起看看吧？';
+  }
+
+  @override
+  String angbaksa_weightDiffers(String name) {
+    return '$name的体重和平时不太一样。一起看看吧？';
+  }
+
+  @override
+  String angbaksa_recordsDiffer(String name) {
+    return '$name最近的记录和平时不太一样。一起看看吧？';
+  }
+
+  @override
+  String angbaksa_weighedToday(String name, String weight) {
+    return '$name今天的体重是 $weight g。';
+  }
+
+  @override
+  String angbaksa_bothWeighed(String names) {
+    return '$names今天都称过体重了。';
+  }
+
+  @override
+  String get angbaksa_goRecord => '去记录';
+
+  @override
+  String get angbaksa_weighAgain => '再称一次';
+
+  @override
+  String get angbaksa_viewRecords => '查看记录';
+
+  @override
+  String get angbaksa_lookTogether => '一起看';
+
+  @override
+  String get angbaksa_lookQuestion => '请一起看看最近的记录和平时有什么不同';
+
+  @override
+  String get angbaksa_quickTitle => '常见问题';
+
+  @override
+  String get angbaksa_quickPlucking => '会拔羽毛';
+
+  @override
+  String get angbaksa_quickDroppings => '便便颜色不对劲';
+
+  @override
+  String get angbaksa_quickNoEnergy => '没精神';
+
+  @override
+  String get angbaksa_quickWeightNormal => '这个体重正常吗？';
+
+  @override
+  String get angbaksa_quickWeightLess => '体重减少了';
+
+  @override
+  String get angbaksa_quickWeightMore => '体重增加了';
+
+  @override
+  String get angbaksa_quickRecordsDiffer => '最近的记录和平时不一样';
+
+  @override
+  String get angbaksa_quickGrowing => '这个阶段体重会怎么变化？';
+
+  @override
+  String get angbaksa_quickHowToWeigh => '什么时候、怎么称体重？';
+
+  @override
+  String angbaksa_remaining(int count) {
+    return '本月还可以提问 $count 次';
+  }
+
+  @override
+  String angbaksa_limitTitle(int count) {
+    return '本月的 $count 次提问已用完';
+  }
+
+  @override
+  String angbaksa_inputHint(String name) {
+    return '关于$name，什么都可以问';
+  }
+
+  @override
+  String get angbaksa_inputHintNoBird => '什么都可以问';
+
+  @override
+  String get angbaksa_switchFailed => '没能切换鸟。请再试一次';
 
   @override
   String weightSheet_title(String name) {

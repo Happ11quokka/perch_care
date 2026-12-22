@@ -22,6 +22,7 @@ from app.services.quota_service import (
     check_vision_access,
     check_and_reserve_encyclopedia,
     check_and_reserve_vision,
+    next_reset_at,
 )
 from sqlalchemy import delete, update
 from app.utils.security import decode_token
@@ -329,6 +330,8 @@ async def get_ai_quota(
     db: AsyncSession = Depends(get_db),
 ):
     """현재 사용자의 AI 기능 쿼터를 조회한다."""
+    # 남은 횟수보다 먼저 정한다. 그사이 달이 바뀌어도 "다 썼고 한 달 뒤에 시작"이 되지 않는다.
+    resets_at = await next_reset_at(db, current_user.id)
     enc = await check_encyclopedia_quota(db, current_user.id)
     vis = await check_vision_access(db, current_user.id)
     return {
@@ -342,4 +345,6 @@ async def get_ai_quota(
             "monthly_used": vis["monthly_used"],
             "remaining": vis["remaining"],
         },
+        # 두 한도가 함께 다시 시작되는 때 (사용자 시간대의 다음 달 1일 0시).
+        "resets_at": resets_at,
     }

@@ -2,7 +2,7 @@
 
 > 전체 사용자의 AI 백과사전·Vision 월간 한도를 동시 요청 race 없이 정확히 차감하고, AI 실패 시 환원까지 보장하는 쿼터 시스템.
 >
-> **갱신** — 2026-07-05 (프리미엄 tier 전면 제거 — 전원 동일 free 한도 적용, 쿼터는 LLM 비용 안전장치로 유지)
+> **갱신** — 2026-12 (월 경계를 UTC에서 사용자 시간대로 변경, 앱에 남은 질문 수 표시)
 
 ## Key Contributions
 
@@ -18,7 +18,7 @@ FastAPI · PostgreSQL `pg_advisory_xact_lock` · SQLAlchemy AsyncSession · SSE 
 
 *해결법*: `pg_advisory_xact_lock(ns, key)`로 사용자별 호출을 직렬화하는 슬롯 예약 패턴으로 전환. 네임스페이스(encyclopedia=100 / vision=101)를 분리해 도메인 간섭을 없애고, UUID를 31-bit positive int로 매핑해 lock key로 사용했다. lock 획득 후 사용량 재조회 → 통과 시 reserved row INSERT. SSE 흐름은 advisory lock을 잡은 트랜잭션을 즉시 COMMIT해 lock만 해제하고 reserved row는 유지함으로써 응답이 길어져도 동시 요청을 차단하지 않게 했다.
 
-*정합성 개선*: 동기 경로는 `Depends(get_db)` 트랜잭션 rollback으로 reserved row가 자동 삭제되지만, SSE 경로는 메인 세션이 중간에 닫히므로 별도 Log Session에서 `try/finally`로 명시적 DELETE를 보장한다. AI가 토큰 0개로 끝난 경우(스트림 정상 종료 + LLM 응답 실패)에도 이 경로로 환원된다. 월 경계 계산은 UTC 기준으로 통일. (프리미엄 tier 및 `/premium/tier` 엔드포인트는 2026-07 제거 — 전원 동일 free 한도 적용.)
+*정합성 개선*: 동기 경로는 `Depends(get_db)` 트랜잭션 rollback으로 reserved row가 자동 삭제되지만, SSE 경로는 메인 세션이 중간에 닫히므로 별도 Log Session에서 `try/finally`로 명시적 DELETE를 보장한다. AI가 토큰 0개로 끝난 경우(스트림 정상 종료 + LLM 응답 실패)에도 이 경로로 환원된다. 월 경계는 사용자 시간대의 매달 1일이다(3절). (프리미엄 tier 및 `/premium/tier` 엔드포인트는 2026-07 제거 — 전원 동일 free 한도 적용.)
 
 ---
 
@@ -30,10 +30,10 @@ flowchart TB
 
     Req --> Lock["pg_advisory_xact_lock(ns, key)<br/>ns: enc=100 / vis=101"]
 
-    Lock --> Count["SELECT COUNT(*)<br/>WHERE created_at &gt;= month_start"]
+    Lock --> Count["SELECT COUNT(*)<br/>WHERE quota_month = 이번 달"]
     Count --> Limit{"used &lt; limit ?"}
     Limit -- "no" --> Reject["429<br/>(트랜잭션 종료 시 lock 해제)"]
-    Limit -- "yes" --> Reserve["INSERT reserved row<br/>(length=0, time=0)"]
+    Limit -- "yes" --> Reserve["INSERT reserved row<br/>(quota_month, length=0, time=0)"]
 
     Reserve --> Path{"경로"}
     Path -- "동기" --> Sync["AI 호출 (트랜잭션 내부)"]
@@ -84,6 +84,18 @@ stateDiagram-v2
     end note
 ```
 
+## 3. 월 경계
+
+한도는 `users.timezone`의 매달 1일 0시에 다시 시작한다. 시간대를 모르는 사용자(출시된 앱)는 UTC다.
+
+사용량은 시각이 아니라 로그의 `quota_month`(예약할 때 정한 달의 1일)로 센다.
+
+- **시간대를 바꿔도 한 달치는 한 번이다.** 동쪽으로 바꿔 새 달을 먼저 쓰면 그 새 달의 한도에서 빠진다. 지난 사용이 다른 달로 옮겨 가지 않는다.
+- **한 번 시작한 달은 되돌아가지 않는다.** 이번 달은 "현지 달"과 "이미 쓴 가장 늦은 달" 중 늦은 쪽이다. 서쪽으로 이동해 달력이 지난달이 되어도 새 달의 남은 횟수를 쓴다.
+- **자정을 지나는 요청은 시작한 달에 남는다.** 세는 달과 적는 달이 같고, 실패하면 그 줄을 지워 원래 달에 돌려준다.
+
+`GET /ai/quota`의 `resets_at`(UTC)이 다음에 다시 시작하는 때다. 한도 숫자도 이 응답에서 읽는다.
+
 ---
 
 ## 핵심 메시지
@@ -92,7 +104,7 @@ stateDiagram-v2
 - **long-hold 회피** — SSE는 응답 시작 전 즉시 COMMIT으로 lock만 해제, reserved row는 유지
 - **손해 방지** — 동기는 rollback, SSE는 별도 Log Session의 명시적 DELETE로 환원
 - **Single source of truth** — 별도 quota 테이블 없이 사용량 로그를 카운터로 활용 → 분석 데이터와 항상 일치
-- **전원 동일 한도** — 프리미엄 tier 제거(2026-07) 후 모든 사용자에게 free 한도 적용(백과사전 30/비전 10). 클라이언트는 사전 차단 UI 없이 서버 429/403 수신 시에만 중립 메시지로 안내
+- **전원 동일 한도** — 프리미엄 tier 제거(2026-07) 후 모든 사용자에게 free 한도 적용(백과사전 30/비전 10). 앱은 앵박사 첫 화면에 남은 질문 수를 보여 주고, 다 쓰면 다시 쓸 수 있는 날을 알린다. 판단은 늘 서버가 한다
 
 ## 핵심 파일
 

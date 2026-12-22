@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../repositories/ai_quota_repository.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/breed_repository.dart';
 import '../repositories/calendar_repository.dart';
@@ -98,6 +99,10 @@ final healthStateRepositoryProvider = Provider<HealthStateRepository>(
 
 final chatRepositoryProvider = Provider<ChatRepository>(
   (ref) => ChatRepositoryImpl(),
+);
+
+final aiQuotaRepositoryProvider = Provider<AiQuotaRepository>(
+  (ref) => AiQuotaRepositoryImpl(),
 );
 
 final featureSwitchRepositoryProvider = Provider<FeatureSwitchRepository>(
