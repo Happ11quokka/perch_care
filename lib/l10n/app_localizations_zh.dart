@@ -2715,6 +2715,73 @@ class AppLocalizationsZh extends AppLocalizations {
   String get a11y_typeWeight => '输入数字';
 
   @override
+  String get calendar_title => '日历';
+
+  @override
+  String get calendar_locked => '已锁定';
+
+  @override
+  String calendar_lockedMessage(String name) {
+    return '今天给$name称重后\n即可查看过往记录';
+  }
+
+  @override
+  String get calendar_weigh => '去称重';
+
+  @override
+  String calendar_dayEmpty(String date) {
+    return '$date · 无记录';
+  }
+
+  @override
+  String calendar_weight(String weight) {
+    return '体重 $weight g';
+  }
+
+  @override
+  String get calendar_noWeight => '没有体重记录';
+
+  @override
+  String get calendar_sameAsDayBefore => '与前一天相同';
+
+  @override
+  String calendar_lessThanDayBefore(String diff) {
+    return '比前一天少 $diff g';
+  }
+
+  @override
+  String calendar_moreThanDayBefore(String diff) {
+    return '比前一天多 $diff g';
+  }
+
+  @override
+  String calendar_food(String grams) {
+    return '食量 $grams g';
+  }
+
+  @override
+  String get calendar_foodRecorded => '有喂食记录';
+
+  @override
+  String calendar_activity(String level) {
+    return '活动量 $level/5';
+  }
+
+  @override
+  String calendar_memo(String memo) {
+    return '备注：$memo';
+  }
+
+  @override
+  String get calendar_loadFailed => '无法加载喂食和备注';
+
+  @override
+  String get calendar_openDay => '查看当天详情';
+
+  @override
+  String get calendar_dayRecorded => '有记录';
+
+  @override
   String get photo_title => '拍照查看';
 
   @override
