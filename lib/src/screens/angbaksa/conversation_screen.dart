@@ -393,12 +393,6 @@ class _TopBar extends StatelessWidget {
                 ),
               ),
             ),
-            IconButton(
-              tooltip: l10n.angbaksa_pastChats,
-              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-              onPressed: () => leaveChatForPastChats(context),
-              icon: const PerchIcon(PerchIconData.history),
-            ),
             if (onDelete != null)
               PopupMenuButton<void>(
                 tooltip: MaterialLocalizations.of(context).showMenuTooltip,
@@ -415,6 +409,12 @@ class _TopBar extends StatelessWidget {
                   ),
                 ],
               ),
+            IconButton(
+              tooltip: l10n.angbaksa_pastChats,
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              onPressed: () => leaveChatForPastChats(context),
+              icon: const PerchIcon(PerchIconData.history),
+            ),
             // 한도에 도달해도, 답을 기다리는 동안에도 보인다.
             const EmergencyButton(),
             const SizedBox(width: AppSpacing.sm),
