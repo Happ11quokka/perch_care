@@ -29,6 +29,22 @@ class WeightHistory {
   WeightRecord? on(DateTime day) =>
       representative(records.where((r) => _sameDay(r.date, day)));
 
+  /// 그날의 모든 측정. 시각 순이고 시각 모름은 맨 뒤다.
+  List<WeightRecord> allOn(DateTime day) =>
+      [...records.where((r) => _sameDay(r.date, day))]
+        ..sort((a, b) => _minutes(a) - _minutes(b));
+
+  /// [day]보다 뒤의 가장 가까운 날의 대표값.
+  WeightRecord? after(DateTime day) {
+    DateTime? next;
+    for (final r in records) {
+      if (r.date.isAfter(day) && (next == null || r.date.isBefore(next))) {
+        next = r.date;
+      }
+    }
+    return next == null ? null : on(next);
+  }
+
   /// [day]보다 앞선 가장 가까운 날의 대표값.
   WeightRecord? before(DateTime day) {
     final start = DateTime(day.year, day.month, day.day);

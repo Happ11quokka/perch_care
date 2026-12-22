@@ -3203,6 +3203,189 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendar_openDay => 'See this day in detail';
 
   @override
+  String get dayDetail_addRecord => 'Add a record for this day';
+
+  @override
+  String get dayDetail_pastHint =>
+      'Records added for past days don\'t count toward your streak';
+
+  @override
+  String get dayDetail_openToday => 'See or add today\'s records';
+
+  @override
+  String get dayDetail_weight => 'Weight';
+
+  @override
+  String get dayDetail_food => 'Food';
+
+  @override
+  String get dayDetail_memo => 'Energy and note';
+
+  @override
+  String get dayDetail_photos => 'Photo checks';
+
+  @override
+  String get dayDetail_addWeight => 'Add weight';
+
+  @override
+  String get dayDetail_addFood => 'Add meal';
+
+  @override
+  String get dayDetail_addPhoto => 'Add photo';
+
+  @override
+  String get dayDetail_noFood => 'No food recorded';
+
+  @override
+  String get dayDetail_noMemo => 'No note';
+
+  @override
+  String get dayDetail_unknownTime => 'Time unknown';
+
+  @override
+  String get dayDetail_shelter => 'From Lopi Shelter';
+
+  @override
+  String get dayDetail_representative => 'Used as this day\'s weight';
+
+  @override
+  String get dayDetail_served => 'Served';
+
+  @override
+  String get dayDetail_edited => 'Changes saved';
+
+  @override
+  String get dayDetail_deleted => 'Deleted';
+
+  @override
+  String get dayDetail_excluded => 'Reading left out';
+
+  @override
+  String get dayDetail_exclude => 'Leave out this reading';
+
+  @override
+  String get dayDetail_excludeConfirm => 'Leave out this reading?';
+
+  @override
+  String get dayDetail_excludeMessage =>
+      'Shelter readings can\'t be edited, only left out. You can\'t add it back later.';
+
+  @override
+  String get dayDetail_excludeAction => 'Leave out';
+
+  @override
+  String get dayDetail_deleteMessage => 'Deleted records can\'t be restored.';
+
+  @override
+  String get dayDetail_deleteAction => 'Delete';
+
+  @override
+  String get dayDetail_changeFailed =>
+      'Couldn\'t change the record. Please try again';
+
+  @override
+  String get dayDetail_ask => 'Ask Dr. Parrot about this day';
+
+  @override
+  String get dayDetail_collapse => 'Back to the calendar';
+
+  @override
+  String dayDetail_added(String date) {
+    return 'Added a record for $date';
+  }
+
+  @override
+  String dayDetail_weightTitle(String date) {
+    return 'Weight on $date';
+  }
+
+  @override
+  String dayDetail_foodTitle(String date) {
+    return 'Food on $date';
+  }
+
+  @override
+  String dayDetail_memoTitle(String date) {
+    return 'Note for $date';
+  }
+
+  @override
+  String dayDetail_editWeightTitle(String date) {
+    return 'Edit weight on $date';
+  }
+
+  @override
+  String dayDetail_editFoodTitle(String date) {
+    return 'Edit food on $date';
+  }
+
+  @override
+  String dayDetail_deleteWeightConfirm(String date) {
+    return 'Delete this weight from $date?';
+  }
+
+  @override
+  String dayDetail_deleteFoodConfirm(String date) {
+    return 'Delete this food record from $date?';
+  }
+
+  @override
+  String dayDetail_deleteMemoConfirm(String date) {
+    return 'Delete the energy and note from $date?';
+  }
+
+  @override
+  String dayDetail_recordedAt(String time) {
+    return 'Recorded at $time';
+  }
+
+  @override
+  String dayDetail_foodTotal(String grams) {
+    return '$grams g in total';
+  }
+
+  @override
+  String dayDetail_photoOf(String target) {
+    return 'Photo check: $target';
+  }
+
+  @override
+  String dayDetail_more(String record) {
+    return 'More options for $record';
+  }
+
+  @override
+  String dayDetail_centerOriginal(String weight) {
+    return 'Center = original $weight g';
+  }
+
+  @override
+  String dayDetail_centerThatDay(String weight) {
+    return 'Center = that day $weight g';
+  }
+
+  @override
+  String dayDetail_centerDayBefore(String weight) {
+    return 'Center = day before $weight g';
+  }
+
+  @override
+  String dayDetail_centerLater(String weight) {
+    return 'Center = next record $weight g';
+  }
+
+  @override
+  String foodSheet_original(String grams, String food) {
+    return 'Original $grams g · $food';
+  }
+
+  @override
+  String get memoSheet_moodOnDay => 'Energy';
+
+  @override
+  String get memoSheet_hintOnDay => 'Write down anything you noticed';
+
+  @override
   String get calendar_dayRecorded => 'Has records';
 
   @override

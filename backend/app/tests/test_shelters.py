@@ -105,8 +105,9 @@ def test_everything_is_hidden_while_the_switch_is_off(user, pet, device, switch)
         user.get("/shelters/"), user.post("/shelters/claim-challenge"), user.post("/shelters/claim", json={}),
         user.post("/shelters/virtual-device"), user.put(f"{shelter}/birds", json={}), user.delete(shelter),
         user.get("/shelters/questions"), user.put("/shelters/readings/bird", json={}),
+        user.get("/shelters/readings"), user.put("/shelters/readings/restore", json={}),
         user.put(f"{shelter}/alerts", json={}), device.send(device.reading(38.6)),
-    )] == [404] * 10
+    )] == [404] * 12
     assert measurements(user, pet) == []
 
     switch("on")  # 꺼져 있는 동안 못 보낸 측정은 켜지면 들어온다

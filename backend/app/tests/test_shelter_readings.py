@@ -53,6 +53,15 @@ def set_bird(user, ids, before, after):
         "reading_ids": ids, "from_pet_id": before and before["id"], "to_pet_id": after and after["id"]})
 
 
+def restore(user, ids):
+    return user.put("/shelters/readings/restore", json={"reading_ids": ids})
+
+
+def listed(user):
+    """쉼터의 측정 목록: (무게, 새, 뺐는지)."""
+    return [(r["weight"], r["pet_id"], r["excluded"]) for r in user.get("/shelters/readings").json()]
+
+
 def by_hand(user, pet, weight):
     now = datetime.now(SEOUL)
     r = user.post(f"/pets/{pet['id']}/weight-measurements/", json={
@@ -215,6 +224,54 @@ def test_excluding_picks_the_next_value_and_a_resend_does_not_bring_it_back(user
     assert set_bird(user, ids, pet, second).json() == {"applied": [], "skipped": sorted(ids)}
 
 
+def test_an_excluded_reading_stays_listed_and_can_be_restored(user, pet, second, device):
+    device.send(device.reading(38.0, age=2), device.reading(39.0, age=1))
+    first, later = (m["id"] for m in measurements(user, pet))
+    set_bird(user, [first], pet, None)
+    assert listed(user) == [(39.0, pet["id"], False), (38.0, pet["id"], True)]
+    assert list(daily(user, pet).values()) == [39.0]
+    for _ in range(2):
+        assert restore(user, [first]).status_code == 204
+        assert listed(user) == [(39.0, pet["id"], False), (38.0, pet["id"], False)]
+        assert list(daily(user, pet).values()) == [38.0]
+    # 하루가 비었다가 돌아와도 건강 상태와 연속 기록이 함께 돌아온다.
+    set_bird(user, [first, later], pet, None)
+    assert user.get("/users/me/streak").json()["current"] == 0
+    restore(user, [first, later])
+    assert user.get("/users/me/streak").json()["current"] == 1
+    assert user.get(f"/pets/{pet['id']}/health-state/").json()["last_weight"] == 38.0
+
+
+def test_day_detail_excludes_the_same_way(user, pet, second, device):
+    send(device, 38.0)
+    [m] = measurements(user, pet)
+    path, before_restore = f"/pets/{pet['id']}/weight-measurements/{m['id']}", datetime.now(timezone.utc)
+    assert user.delete(path, params={"deleted_at": before_restore.isoformat()}).status_code == 204
+    assert listed(user) == [(38.0, pet["id"], True)] and daily(user, pet) == {}
+    restore(user, [m["id"]])
+    # 다시 넣기 전에 적은 빼기가 늦게 도착해도 되돌아가지 않는다. 다시 넣은 뒤의 빼기는 된다.
+    user.delete(path, params={"deleted_at": before_restore.isoformat()})
+    assert listed(user) == [(38.0, pet["id"], False)]
+    user.delete(path, params={"deleted_at": datetime.now(timezone.utc).isoformat()})
+    assert listed(user) == [(38.0, pet["id"], True)]
+
+
+def test_none_of_them_can_be_taken_back(user, pet, second, device):
+    send(device, 52.4)
+    ids = reading_ids(user)
+    set_bird(user, ids, None, None)
+    assert listed(user) == [(52.4, None, True)]
+    assert restore(user, ids).status_code == 204
+    assert listed(user) == [(52.4, None, False)] and asked(user) == [[52.4]]
+
+
+def test_excluded_readings_are_listed_however_old(user, pet, device, sql):
+    send(device, 38.0, 38.1)
+    set_bird(user, [measurements(user, pet)[0]["id"]], pet, None)
+    sql("UPDATE shelter_readings SET measured_at = now() - interval '31 days'")
+    assert len(listed(user)) == 1 and listed(user)[0][2] is True
+
+
 def test_an_excluded_value_is_not_used_to_guess(user, pet, device):
     send(device, 41.0)
     set_bird(user, [measurements(user, pet)[0]["id"]], pet, None)
@@ -266,6 +323,7 @@ def test_other_users_cannot_see_or_change_readings(user, new_user, new_pet, pet,
     assert set_bird(other, saved, pet, bird).status_code == 404
     assert set_bird(other, waiting, None, None).status_code == 404
     assert set_bird(user, waiting, None, bird).status_code == 404  # 남의 새에게 넣을 수도 없다
+    assert listed(other) == [] and restore(other, saved).status_code == 404
     assert other.put(f"/shelters/{device.id}/alerts", json={"enabled": False}).status_code == 404
     assert asked(user) == [[52.4]] and len(measurements(user, pet)) == 1
 
@@ -279,16 +337,18 @@ def test_readings_stay_with_the_bird_and_not_with_the_next_owner(user, new_user,
     assert questions(user) == []
     assert set_bird(user, waiting, None, pet).status_code == 404
     assert set_bird(user, saved, pet, second).status_code == 404
+    assert listed(user) == [] and restore(user, saved).status_code == 404
 
     buyer = new_user()
     bird = new_pet(buyer)
     assert claim(buyer, device).status_code == 200
     use(buyer, device, bird)
-    assert questions(buyer) == [] and measurements(buyer, bird) == []
+    assert questions(buyer) == listed(buyer) == measurements(buyer, bird) == []
     [shelter] = buyer.get("/shelters/").json()
     assert shelter["today_count"] == 0
     assert set_bird(buyer, waiting, None, bird).status_code == 404
     assert set_bird(buyer, saved, None, None).status_code == 404
+    assert restore(buyer, saved + waiting).status_code == 404
 
 
 # ── 기기 상태 ────────────────────────────────────────────────────────────

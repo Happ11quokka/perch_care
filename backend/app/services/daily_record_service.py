@@ -46,6 +46,7 @@ async def get_records_by_range(db: AsyncSession, pet_id: UUID, start: date, end:
 
 async def upsert_record(db: AsyncSession, pet_id: UUID, data: DailyRecordCreate) -> DailyRecord:
     """출시된 앱의 저장. 하루 기록 전체를 보낸 값으로 바꾼다."""
+    now = datetime.now(timezone.utc)
     stmt = insert(DailyRecord).values(
         pet_id=pet_id,
         recorded_date=data.recorded_date,
@@ -59,8 +60,16 @@ async def upsert_record(db: AsyncSession, pet_id: UUID, data: DailyRecordCreate)
             "notes": data.notes,
             "mood": data.mood,
             "activity_level": data.activity_level,
-            # 이 문장에는 모델의 onupdate가 적용되지 않는다. edit_record가 이 시각으로 앞뒤를 가린다.
-            "updated_at": datetime.now(timezone.utc),
+            # 이 문장에는 모델의 onupdate가 적용되지 않는다. edit_record가 이 시각들로 앞뒤를 가린다.
+            "updated_at": now,
+            # 빈 항목은 지운 것인지 원래 없던 것인지 알 수 없다. 새 앱에서 이미 지운 것만 지운 때를 남긴다.
+            **{
+                stamp: now if sent is not None else case((column.is_(None), getattr(DailyRecord, stamp)))
+                for column, stamp, sent in (
+                    (DailyRecord.mood, "mood_edited_at", data.mood),
+                    (DailyRecord.notes, "notes_edited_at", data.notes),
+                )
+            },
         },
     )
     await db.execute(stmt)
@@ -75,23 +84,26 @@ async def upsert_record(db: AsyncSession, pet_id: UUID, data: DailyRecordCreate)
 async def edit_record(db: AsyncSession, pet_id: UUID, recorded_date: date, data: DailyRecordEdit) -> DailyRecord:
     """새 앱의 저장. 보낸 항목만 바꾸고 출시된 앱이 적은 활동량 등은 남긴다.
 
-    그사이 더 나중에 저장된 기록이 있으면 그 값을 덮지 않고 비어 있는 항목만 채운다.
+    항목마다 더 나중에 적거나 지운 것이 이긴다. 그 순간을 모르는 항목(출시된 앱이 저장한 줄)은
+    줄의 `updated_at`으로 보되, 비어 있으면 채운다.
     앱의 `DailyRecord.withNote`과 같은 규칙이다. 한쪽을 바꾸면 함께 바꾼다.
     """
     edited_at = min(data.edited_at, datetime.now(timezone.utc))
     values = data.model_dump(include={"mood", "notes"}, exclude_unset=True)
 
-    is_latest = DailyRecord.updated_at <= edited_at
     stmt = insert(DailyRecord).values(
-        pet_id=pet_id, recorded_date=recorded_date, updated_at=edited_at, **values)
+        pet_id=pet_id, recorded_date=recorded_date, updated_at=edited_at, **values,
+        **{f"{name}_edited_at": edited_at for name in values})
+    changes = {}
+    for name in values:
+        current, stamp = getattr(DailyRecord, name), getattr(DailyRecord, f"{name}_edited_at")
+        is_latest = func.coalesce(stamp, case((current.is_not(None), DailyRecord.updated_at)), edited_at) <= edited_at
+        changes[name] = case((is_latest, stmt.excluded[name]), else_=current)
+        changes[f"{name}_edited_at"] = case((is_latest, edited_at), else_=stamp)
     stmt = stmt.on_conflict_do_update(
         constraint="uq_daily_pet_date",
         set_={
-            **{
-                name: case((is_latest, stmt.excluded[name]),
-                           else_=func.coalesce(getattr(DailyRecord, name), stmt.excluded[name]))
-                for name in values
-            },
+            **changes,
             "updated_at": func.greatest(DailyRecord.updated_at, edited_at),
         },
     ).returning(DailyRecord)

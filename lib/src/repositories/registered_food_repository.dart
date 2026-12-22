@@ -46,7 +46,7 @@ class RegisteredFoodRepositoryImpl implements RegisteredFoodRepository {
       nutrients: draft.nutrients,
     );
     await _enqueue(food.id, food.toJson());
-    await _service.local.add(food);
+    await _service.local.put(food);
     unawaited(_sync.processQueue());
     return food;
   }

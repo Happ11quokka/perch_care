@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../models/weight_record.dart';
 import '../services/bhi/bhi_service.dart';
 import '../services/breed/breed_service.dart';
+import '../services/sync/local_changes.dart';
 import '../services/sync/sync_service.dart';
 import '../services/weight/weight_service.dart';
 
@@ -31,6 +32,18 @@ abstract class WeightRepository {
   /// 전송된다. 기기에 남기지 못하면 예외가 난다.
   /// 반환: 고유 ID가 붙은 기록.
   Future<WeightRecord> saveRecord(WeightRecord record);
+
+  /// 직접 잰 측정의 체중과 시각을 고친다. 입력한 순간은 그대로라 연속 기록이 바뀌지 않는다.
+  /// 기기에 남으면 돌아온다. [time]이 null이면 시각 모름이다.
+  Future<WeightRecord> editRecord(
+    WeightRecord record, {
+    required double weight,
+    required ({int hour, int minute})? time,
+  });
+
+  /// 측정을 지운다. 쉼터 측정은 서버가 지우지 않고 목록과 대표값에서 뺀다.
+  /// 기기에서 사라지면 돌아온다.
+  Future<void> deleteRecord(WeightRecord record);
 
   /// 품종의 알맞은 체중 범위 가운데 값(g). 모르거나 못 불러오면 null.
   Future<double?> breedStartWeight(String breedId);
@@ -102,6 +115,7 @@ class WeightRepositoryImpl implements WeightRepository {
       id: const Uuid().v4(),
       date: DateTime(record.date.year, record.date.month, record.date.day),
       createdAt: now,
+      updatedAt: now,
     );
     final date = SyncService.dateKey(saved.date);
 
@@ -116,10 +130,7 @@ class WeightRepositoryImpl implements WeightRepository {
         payload: {
           'id': saved.id,
           'recorded_date': date,
-          'measured_time': saved.hasTime
-              ? '${_twoDigits(saved.recordedHour!)}:'
-                    '${_twoDigits(saved.recordedMinute!)}:00'
-              : null,
+          'measured_time': WeightRecord.timeToJson(saved.time),
           'weight': saved.weight,
           'memo': saved.memo,
           'entered_at': now.toUtc().toIso8601String(),
@@ -133,7 +144,65 @@ class WeightRepositoryImpl implements WeightRepository {
     return saved;
   }
 
-  static String _twoDigits(int n) => n.toString().padLeft(2, '0');
+  @override
+  Future<WeightRecord> editRecord(
+    WeightRecord record, {
+    required double weight,
+    required ({int hour, int minute})? time,
+  }) async {
+    final at = changeTimeAfter(record.updatedAt);
+    await _enqueueChange(record, {
+      ...?_sync
+          .unsentCreate(
+            SyncService.weightMeasurementType,
+            record.petId,
+            record.id!,
+          )
+          ?.payload,
+      'weight': weight,
+      'measured_time': WeightRecord.timeToJson(time),
+      'edited_at': at.toIso8601String(),
+    });
+    final saved = await _service.saveLocalWeightRecord(
+      record.edited(weight: weight, time: time, at: at),
+    );
+    _bhi.invalidateCache();
+    unawaited(_sync.processQueue());
+    return saved;
+  }
+
+  @override
+  Future<void> deleteRecord(WeightRecord record) async {
+    await _enqueueChange(record, {
+      SyncService.deletedKey: true,
+      'deleted_at': changeTimeAfter(record.updatedAt).toIso8601String(),
+    });
+    await _service.deleteWeightRecordById(record.id!, record.petId);
+    _bhi.invalidateCache();
+    unawaited(_sync.processQueue());
+  }
+
+  /// 이 측정이 큐에 있으면 그 자리에서 바꾼다. 저장을 보내는 중이었어도 뒤이어 간다.
+  Future<void> _enqueueChange(
+    WeightRecord record,
+    Map<String, dynamic> payload,
+  ) =>
+      _sync.enqueue(
+        SyncItem(
+          type: SyncService.weightMeasurementType,
+          petId: record.petId,
+          date: SyncService.dateKey(record.date),
+          entityId: record.id,
+          createdAt: record.createdAt,
+          payload: {
+            // 저장 항목에는 ID가 있다. 없으면 이미 서버에 있는 측정을 고치는 것이다.
+            if (!payload.containsKey('id') &&
+                payload[SyncService.deletedKey] != true)
+              SyncService.editedKey: true,
+            ...payload,
+          },
+        ),
+      );
 
   @override
   Future<double?> breedStartWeight(String breedId) async {

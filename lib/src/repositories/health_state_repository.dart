@@ -9,17 +9,39 @@ abstract class HealthStateRepository {
   /// 기기에 쌓인 기록이 서버에 도착하면 알린다. 상태를 다시 읽을 때다.
   Listenable get recordsArrived;
 
-  Future<HealthState> fetch(String petId);
+  /// 이 새의 기록을 고치거나 지운 것이 아직 서버에 없으면 null이다. 서버는 앞선 기록으로
+  /// 계산하기 때문이다.
+  Future<HealthState?> fetch(String petId);
 }
 
 class HealthStateRepositoryImpl implements HealthStateRepository {
   @override
   Listenable get recordsArrived => SyncService.instance.recordsArrived;
 
+  bool _hasUnsentChange(String petId) => [
+        for (final type in const [
+          SyncService.weightMeasurementType,
+          SyncService.mealType,
+          SyncService.dailyNoteType,
+        ])
+          ...SyncService.instance.getPendingItems(type, petId),
+      ].any(
+        (item) =>
+            item.isEdit ||
+            item.isDelete ||
+            // 오늘 고른 기운은 `HealthState.includes`가 알아본다.
+            (item.payload.containsKey('mood') &&
+                (item.payload['mood'] == null ||
+                    item.date != SyncService.dateKey(DateTime.now()))),
+      );
+
   @override
-  Future<HealthState> fetch(String petId) async {
+  Future<HealthState?> fetch(String petId) async {
+    if (_hasUnsentChange(petId)) return null;
     // 스플래시가 ApiClient를 다시 만들기 때문에 호출할 때 가져온다.
     final response = await ApiClient.instance.get('/pets/$petId/health-state/');
+    // 받아 오는 동안 고쳤을 수 있다.
+    if (_hasUnsentChange(petId)) return null;
     return HealthState.fromJson(petId, response as Map<String, dynamic>);
   }
 }

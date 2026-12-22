@@ -74,6 +74,20 @@ class ReadingBirdResponse(BaseModel):
     skipped: list[UUID]  # 다른 곳에서 이미 정리한 측정
 
 
+class ReadingRestore(BaseModel):
+    reading_ids: list[UUID] = Field(min_length=1, max_length=500)
+
+
+class ReadingResponse(BaseModel):
+    id: UUID
+    shelter_id: UUID
+    recorded_date: date
+    measured_time: time
+    weight: float
+    pet_id: UUID | None  # null이면 아직 모르거나(excluded가 거짓) 어느 새도 아니다
+    excluded: bool
+
+
 class ShelterClaimResponse(BaseModel):
     shelter: ShelterResponse
     # 아래 둘은 기기에 넘겨 준다. 토큰은 이 응답에서만 볼 수 있다.

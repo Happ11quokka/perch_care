@@ -2,7 +2,7 @@
 import asyncio
 import json
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
 import pytest
@@ -15,6 +15,10 @@ DAY = "2026-12-09"
 
 def food(**fields):
     return {"id": str(uuid4()), "name": "소형 펠릿", "kind": "pellet", "nutrients": {}, **fields}
+
+
+def ago(**time):
+    return (datetime.now(timezone.utc) - timedelta(**time)).isoformat()
 
 
 class Foods:
@@ -33,6 +37,19 @@ class Foods:
         r = self.api.get(f"{self.base}/meals/", params=params)
         assert r.status_code == 200, r.text
         return [(m["type"], m["food_name"], m["grams"], m["recorded_time"]) for m in r.json()]
+
+    def id(self, name):
+        return next(m["id"] for m in self.api.get(f"{self.base}/meals/").json() if m["food_name"] == name)
+
+    def edit(self, id, name, grams, status=200, edited_at=None):
+        r = self.api.patch(f"{self.base}/meals/{id}", json={
+            "recorded_date": DAY, "food_name": name, "grams": grams, "edited_at": edited_at or ago()})
+        assert r.status_code == status, r.text
+        return r.json()
+
+    def remove(self, id, status=204, deleted_at=None):
+        r = self.api.delete(f"{self.base}/meals/{id}", params={"recorded_date": DAY, "deleted_at": deleted_at or ago()})
+        assert r.status_code == status, r.text
 
     def old_open(self):
         """출시된 앱이 그날 화면을 연다. 아는 항목만 읽고 id는 버린다."""
@@ -248,6 +265,128 @@ def test_released_app_delete_empties_the_day(foods):
     foods.add("펠릿", 6)
     assert foods.api.delete(f"{foods.base}/food-records/by-date/{DAY}").status_code == 204
     assert foods.all() == [] and foods.daily() is None
+
+
+# ── 수정과 삭제 ───────────────────────────────────────────────────────
+
+def test_edit_and_delete_meals(foods):
+    foods.old_save([SERVED])
+    morning, evening = foods.add("펠릿", 6, "08:00:00", memo="남김"), foods.add("이유식", 4, "20:00:00")
+    edited = foods.edit(morning["id"], "씨앗", 5.5)
+    assert (edited["id"], edited["recorded_time"], edited["memo"]) == (morning["id"], "08:00:00", "남김")
+    assert foods.numbers() == (9.5, 10.0, 3)
+    foods.remove(evening["id"])
+    foods.remove(evening["id"])
+    assert foods.numbers() == (5.5, 10.0, 2)
+    assert foods.old_open() == [SERVED, old("eating", "씨앗", 5.5, 8, 0, memo="남김")]
+
+
+def test_nothing_is_left_of_a_day_whose_only_meal_is_deleted(foods):
+    foods.remove(foods.add("펠릿", 6)["id"])
+    assert foods.all() == [] and foods.daily() is None
+    foods.add("펠릿", 3)
+    assert foods.numbers() == (3.0, 0.0, 1)
+
+
+def test_late_save_or_edit_does_not_bring_back_a_deleted_meal(foods):
+    meal = foods.add("펠릿", 6)
+    foods.remove(meal["id"])
+    never_arrived = str(uuid4())
+    foods.remove(never_arrived)
+    for id in (meal["id"], never_arrived):
+        r = foods.api.post(f"{foods.base}/meals/", json={
+            "id": id, "recorded_date": DAY, "food_name": "펠릿", "grams": 6})
+        assert r.status_code == 410
+        foods.edit(id, "펠릿", 7, status=410)
+    assert foods.all() == []
+    foods.edit(str(uuid4()), "펠릿", 7, status=404)
+
+
+def test_the_latest_meal_edit_wins_whatever_the_arrival_order(foods):
+    written = ago(hours=3)
+    meal = foods.add("펠릿", 6, edited_at=written)
+    # 첫 저장의 응답을 못 받은 채 고친 끼니가 저장 요청으로 온다.
+    foods.add("펠릿", 7, id=meal["id"], edited_at=ago(hours=2))
+    assert foods.numbers()[0] == 7.0
+    foods.add("펠릿", 6, id=meal["id"], edited_at=written)
+    foods.edit(meal["id"], "펠릿", 5, edited_at=ago(hours=2, minutes=30))
+    foods.remove(meal["id"], deleted_at=ago(hours=2, minutes=30))
+    assert foods.numbers()[0] == 7.0
+    foods.remove(meal["id"], deleted_at=ago(hours=1))
+    assert foods.all() == []
+
+
+def test_released_app_entries_can_be_edited_and_deleted(foods):
+    twin = old("eating", "씨앗", 2)
+    foods.old_save([SERVED, EATEN, twin, twin])
+    rows = foods.api.get(f"{foods.base}/meals/").json()
+    assert all(m["legacy"] and m["updated_at"] is None for m in rows) and len({m["id"] for m in rows}) == 4
+    first, second, served, eaten = rows
+    foods.edit(served["id"], "펠릿", 1, status=409)  # 배식은 고치지 않는다.
+    edited = foods.edit(eaten["id"], "펠릿", 7)
+    assert (edited["id"], edited["legacy"], edited["recorded_time"], edited["memo"]) == (
+        eaten["id"], False, "08:30:00", "잘 먹음")
+    foods.edit(eaten["id"], "펠릿", 7.5)  # 같은 ID로 또 고친다.
+    # 똑같은 항목이 둘이어도, 같은 삭제가 두 번 와도 하나만 지운다.
+    foods.remove(first["id"])
+    foods.remove(first["id"])
+    assert foods.numbers() == (9.5, 10.0, 3)
+    assert foods.id("펠릿") == eaten["id"] and second["id"] in [
+        m["id"] for m in foods.api.get(f"{foods.base}/meals/").json()]
+    foods.remove(served["id"], deleted_at=ago(days=3))
+    foods.remove(second["id"])
+    assert foods.old_open() == [old("eating", "펠릿", 7.5, 8, 30, memo="잘 먹음")]
+    assert foods.numbers() == (7.5, 0.0, 1)
+
+
+def test_entry_changed_by_the_released_app_is_not_deleted_by_an_older_view(foods):
+    foods.old_save([EATEN])
+    seen = foods.id("씨앗")
+    foods.old_save([{**EATEN, "grams": 3}])
+    foods.remove(seen)
+    foods.edit(seen, "펠릿", 1, status=410)
+    assert foods.numbers()[0] == 3.0
+
+
+def test_day_with_only_a_total_can_be_corrected(foods):
+    foods.api.post(f"{foods.base}/food-records/", json={"recorded_date": DAY, "total_grams": 9, "target_grams": 12})
+    eating = next(m["id"] for m in foods.api.get(f"{foods.base}/meals/").json() if m["type"] == "eating")
+    foods.edit(eating, "펠릿", 8)
+    assert foods.numbers() == (8.0, 12.0, 2)
+    assert sorted(foods.all()) == [("eating", "펠릿", 8.0, None), ("serving", "", 12.0, None)]
+
+
+def test_stale_released_app_does_not_undo_edits_or_deletions(foods):
+    foods.old_save([SERVED, EATEN])
+    foods.add("펠릿", 6, "20:12:00")
+    foods.add("간식", 1, "21:00:00")
+    opened = foods.old_open()
+    foods.remove(foods.id("펠릿"))
+    foods.edit(foods.id("간식"), "간식", 2)
+    foods.remove(next(m["id"] for m in foods.api.get(f"{foods.base}/meals/").json() if m["type"] == "serving"))
+    for _ in range(2):
+        foods.old_save(opened + [old("eating", "과일", 3, 22, 0)])
+        assert foods.all() == [
+            ("eating", "씨앗", 8.0, "08:30:00"), ("eating", "간식", 2.0, "21:00:00"), ("eating", "과일", 3.0, "22:00:00")]
+        assert foods.numbers() == (13.0, 0.0, 3)
+
+
+def test_other_users_meals_cannot_be_changed(foods, new_user, new_pet):
+    mine = foods.add("펠릿", 6, "20:00:00")
+    stranger = new_user()
+    theirs = Foods(stranger, new_pet(stranger))
+    theirs.edit(mine["id"], "x", 1, status=404)
+    theirs.remove(mine["id"])
+    Foods(stranger, {"id": foods.base.split("/")[-1]}).remove(mine["id"], status=404)
+    foods.edit(mine["id"], "펠릿", 7)
+    assert foods.numbers()[0] == 7.0
+
+
+def test_meals_edited_and_deleted_at_once_add_up(foods):
+    ids = [foods.add("펠릿", i + 1, f"{8 + i:02}:00:00")["id"] for i in range(6)]
+    with ThreadPoolExecutor(6) as pool:
+        list(pool.map(lambda i: foods.remove(ids[i]) if i % 2 else foods.edit(ids[i], "펠릿", 10), range(6)))
+    assert foods.numbers() == (30.0, 0.0, 3)
 
 
 # ── 기존 건강 점수와 하루 합계 ────────────────────────────────────────────

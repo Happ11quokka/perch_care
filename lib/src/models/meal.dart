@@ -11,6 +11,7 @@ class Meal {
     required this.grams,
     this.memo,
     this.isServing = false,
+    this.updatedAt,
   });
 
   factory Meal.fromJson(Map<String, dynamic> json, {required String petId}) {
@@ -26,10 +27,14 @@ class Meal {
       grams: (json['grams'] as num).toDouble(),
       memo: json['memo'] as String?,
       isServing: json['type'] == 'serving',
+      updatedAt: json['updated_at'] == null
+          ? null
+          : DateTime.parse(json['updated_at'] as String),
     );
   }
 
-  /// null이면 출시된 앱이 하루치로 저장한 항목이라 하나씩 고칠 수 없다.
+  /// 출시된 앱이 적은 항목도 서버가 ID를 붙여 준다. null이면 이 기기의 이전 버전 앱이
+  /// 저장해 아직 보내지 못한 항목이라 서버에 닿기 전에는 고칠 수 없다.
   final String? id;
   final String petId;
 
@@ -46,7 +51,44 @@ class Meal {
   /// 출시된 앱이 적은 "준 양"이다. 먹은 양에 더하지 않는다.
   final bool isServing;
 
-  Meal withId(String id) => Meal(
+  /// 지금 값을 적은 순간. 출시된 앱이 적은 항목은 몰라서 null이다.
+  final DateTime? updatedAt;
+
+  bool get canDelete => id != null;
+
+  /// 준 양은 새 앱이 다루지 않아 지울 수만 있다.
+  bool get canEdit => canDelete && !isServing;
+
+  Meal saved({required String id, required DateTime at}) => _with(
+        id: id,
+        foodId: foodId,
+        foodName: foodName,
+        grams: grams,
+        updatedAt: at,
+      );
+
+  /// 사료와 양만 고친 기록.
+  Meal edited({
+    required String? foodId,
+    required String foodName,
+    required double grams,
+    required DateTime at,
+  }) =>
+      _with(
+        id: id,
+        foodId: foodId,
+        foodName: foodName,
+        grams: grams,
+        updatedAt: at,
+      );
+
+  Meal _with({
+    required String? id,
+    required String? foodId,
+    required String foodName,
+    required double grams,
+    required DateTime? updatedAt,
+  }) => Meal(
         id: id,
         petId: petId,
         date: date,
@@ -57,9 +99,10 @@ class Meal {
         grams: grams,
         memo: memo,
         isServing: isServing,
+        updatedAt: updatedAt,
       );
 
-  /// `POST /pets/{id}/meals/`의 본문이고 기기에 저장하는 형태다.
+  /// 기기에 저장하는 형태. `POST /pets/{id}/meals/`의 본문에도 쓴다.
   Map<String, dynamic> toJson() => {
         'id': id,
         'recorded_date': date.toIso8601String().split('T').first,
@@ -71,6 +114,7 @@ class Meal {
         'grams': grams,
         'memo': memo,
         if (isServing) 'type': 'serving',
+        if (updatedAt != null) 'updated_at': updatedAt!.toIso8601String(),
       };
 }
 
@@ -82,6 +126,21 @@ class MealHistory {
 
   /// [day]의 기록이 있는지. 출시된 앱이 적은 것과 준 양만 적은 것도 센다.
   bool hasAny(DateTime day) => meals.any((m) => _dateOnly(m.date) == _dateOnly(day));
+
+  /// [day]의 기록. 시각 순이고 시각 모름은 맨 앞이다.
+  List<Meal> on(DateTime day) =>
+      inOrder(meals.where((m) => _dateOnly(m.date) == _dateOnly(day)));
+
+  /// 하루의 기록을 시각 순으로. 같은 시각이면 받은 순서다.
+  static List<Meal> inOrder(Iterable<Meal> day) {
+    final list = day.indexed.toList()
+      ..sort((a, b) {
+        final minutes = (a.$2.hour == null ? -1 : _minutes(a.$2)) -
+            (b.$2.hour == null ? -1 : _minutes(b.$2));
+        return minutes == 0 ? a.$1 - b.$1 : minutes;
+      });
+    return [for (final (_, meal) in list) meal];
+  }
 
   static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 

@@ -3043,6 +3043,186 @@ class AppLocalizationsZh extends AppLocalizations {
   String get calendar_openDay => '查看当天详情';
 
   @override
+  String get dayDetail_addRecord => '补充当天记录';
+
+  @override
+  String get dayDetail_pastHint => '补充的往日记录不计入连续记录';
+
+  @override
+  String get dayDetail_openToday => '查看或添加今天的记录';
+
+  @override
+  String get dayDetail_weight => '体重';
+
+  @override
+  String get dayDetail_food => '食物';
+
+  @override
+  String get dayDetail_memo => '精神和备注';
+
+  @override
+  String get dayDetail_photos => '照片检查';
+
+  @override
+  String get dayDetail_addWeight => '添加体重';
+
+  @override
+  String get dayDetail_addFood => '添加喂食';
+
+  @override
+  String get dayDetail_addPhoto => '添加照片';
+
+  @override
+  String get dayDetail_noFood => '没有喂食记录';
+
+  @override
+  String get dayDetail_noMemo => '没有备注';
+
+  @override
+  String get dayDetail_unknownTime => '时间未知';
+
+  @override
+  String get dayDetail_shelter => 'Lopi 休息屋记录';
+
+  @override
+  String get dayDetail_representative => '当天的代表体重';
+
+  @override
+  String get dayDetail_served => '喂食量';
+
+  @override
+  String get dayDetail_edited => '已修改';
+
+  @override
+  String get dayDetail_deleted => '已删除';
+
+  @override
+  String get dayDetail_excluded => '已排除这次测量';
+
+  @override
+  String get dayDetail_exclude => '排除这次测量';
+
+  @override
+  String get dayDetail_excludeConfirm => '要排除这次测量吗？';
+
+  @override
+  String get dayDetail_excludeMessage => '休息屋测量的数值不能修改，只能排除。排除后无法恢复。';
+
+  @override
+  String get dayDetail_excludeAction => '排除';
+
+  @override
+  String get dayDetail_deleteMessage => '删除的记录无法恢复。';
+
+  @override
+  String get dayDetail_deleteAction => '删除';
+
+  @override
+  String get dayDetail_changeFailed => '无法修改记录，请重试';
+
+  @override
+  String get dayDetail_ask => '向鹦鹉博士咨询这一天';
+
+  @override
+  String get dayDetail_collapse => '返回日历';
+
+  @override
+  String dayDetail_added(String date) {
+    return '已添加$date的记录';
+  }
+
+  @override
+  String dayDetail_weightTitle(String date) {
+    return '$date体重';
+  }
+
+  @override
+  String dayDetail_foodTitle(String date) {
+    return '$date食物';
+  }
+
+  @override
+  String dayDetail_memoTitle(String date) {
+    return '$date备注';
+  }
+
+  @override
+  String dayDetail_editWeightTitle(String date) {
+    return '修改$date体重';
+  }
+
+  @override
+  String dayDetail_editFoodTitle(String date) {
+    return '修改$date食物';
+  }
+
+  @override
+  String dayDetail_deleteWeightConfirm(String date) {
+    return '要删除$date的体重记录吗？';
+  }
+
+  @override
+  String dayDetail_deleteFoodConfirm(String date) {
+    return '要删除$date的喂食记录吗？';
+  }
+
+  @override
+  String dayDetail_deleteMemoConfirm(String date) {
+    return '要删除$date的精神和备注吗？';
+  }
+
+  @override
+  String dayDetail_recordedAt(String time) {
+    return '$time 记录';
+  }
+
+  @override
+  String dayDetail_foodTotal(String grams) {
+    return '共 $grams g';
+  }
+
+  @override
+  String dayDetail_photoOf(String target) {
+    return '$target照片检查';
+  }
+
+  @override
+  String dayDetail_more(String record) {
+    return '$record的更多选项';
+  }
+
+  @override
+  String dayDetail_centerOriginal(String weight) {
+    return '中间 = 原来 $weight g';
+  }
+
+  @override
+  String dayDetail_centerThatDay(String weight) {
+    return '中间 = 当天 $weight g';
+  }
+
+  @override
+  String dayDetail_centerDayBefore(String weight) {
+    return '中间 = 前一天 $weight g';
+  }
+
+  @override
+  String dayDetail_centerLater(String weight) {
+    return '中间 = 之后的记录 $weight g';
+  }
+
+  @override
+  String foodSheet_original(String grams, String food) {
+    return '原来 $grams g · $food';
+  }
+
+  @override
+  String get memoSheet_moodOnDay => '精神';
+
+  @override
+  String get memoSheet_hintOnDay => '请写下您注意到的情况';
+
+  @override
   String get calendar_dayRecorded => '有记录';
 
   @override

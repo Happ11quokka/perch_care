@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 from fastapi import HTTPException, status
-from sqlalchemy import exists, select, update
+from sqlalchemy import exists, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.pet import Pet
@@ -63,28 +63,10 @@ async def set_bird(
     null에서 새로는 정하기, 새에서 새로는 옮기기, 새에서 null로는 빼기, null에서 null로는 어느 새도 아님.
     같은 요청을 다시 보내면 같은 결과다. 그사이 다르게 바뀐 측정은 그대로 둔다.
     """
-    wanted = set(reading_ids)
-    # 기기의 전송, 연결 끊기와 같은 순서로 잠근다: 쉼터, 새, 측정.
-    shelters = list(await db.scalars(
-        select(Shelter.id)
-        .where(Shelter.owner_id == user_id,
-               Shelter.id.in_(select(ShelterReading.shelter_id).where(ShelterReading.id.in_(wanted))))
-        .order_by(Shelter.id).with_for_update()
-    ))
     pets = {p for p in (from_pet_id, to_pet_id) if p is not None}
     if set(await db.scalars(select(Pet.id).where(Pet.id.in_(pets), Pet.user_id == user_id))) != pets:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Pet not found")
-    for pet_id in sorted(pets):
-        await weight_service.lock_weights(db, pet_id)
-    rows = (await db.execute(
-        select(ShelterReading, WeightMeasurement.excluded_at)
-        .outerjoin(WeightMeasurement, WeightMeasurement.id == ShelterReading.id)
-        .where(ShelterReading.id.in_(wanted), ShelterReading.user_id == user_id,
-               ShelterReading.shelter_id.in_(shelters))
-        .order_by(ShelterReading.id).with_for_update(of=ShelterReading)
-    )).all()
-    if len(rows) != len(wanted):
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Reading not found")
+    rows = await _lock(db, user_id, reading_ids, pets)
 
     applied, skipped, changing = [], [], []
     for reading, excluded_at in rows:
@@ -111,6 +93,72 @@ async def set_bird(
             await weight_service.move_measurements(db, from_pet_id, to_pet_id, ids)
             await _update(db, ids, pet_id=to_pet_id)
     return applied, skipped
+
+
+async def restore(db: AsyncSession, user_id: UUID, reading_ids: Collection[UUID]) -> None:
+    """뺀 측정을 그 새의 기록에 다시 넣는다. 어느 새도 아니라고 했던 측정은 다시 묻는다."""
+    pets = set(await db.scalars(
+        select(ShelterReading.pet_id)
+        .where(ShelterReading.id.in_(reading_ids), ShelterReading.user_id == user_id,
+               ShelterReading.pet_id.is_not(None))
+    ))
+    rows = await _lock(db, user_id, reading_ids, pets)
+    for pet_id in sorted(pets):
+        ids = [r.id for r, excluded_at in rows if r.pet_id == pet_id and excluded_at is not None]
+        await weight_service.restore_measurements(db, pet_id, ids)
+    await _update(db, [r.id for r, _ in rows if r.dismissed_at is not None], dismissed_at=None)
+
+
+async def list_readings(db: AsyncSession, user_id: UUID) -> list[dict]:
+    """최근 측정과, 다시 넣을 수 있도록 날짜와 상관없이 뺀 측정. 나중에 잰 것이 먼저다."""
+    rows = await db.execute(
+        select(ShelterReading, WeightMeasurement.excluded_at)
+        .join(Shelter, Shelter.id == ShelterReading.shelter_id)
+        .outerjoin(WeightMeasurement, WeightMeasurement.id == ShelterReading.id)
+        .where(
+            Shelter.owner_id == user_id, ShelterReading.user_id == user_id,
+            or_(ShelterReading.measured_at > datetime.now(timezone.utc) - timedelta(days=RECENT_DAYS),
+                WeightMeasurement.excluded_at.is_not(None)),
+        )
+        .order_by(ShelterReading.measured_at.desc(), ShelterReading.id)
+    )
+    return [
+        {
+            "id": r.id, "shelter_id": r.shelter_id, "recorded_date": r.recorded_date,
+            "measured_time": r.measured_time, "weight": r.weight, "pet_id": r.pet_id,
+            "excluded": excluded_at is not None or r.dismissed_at is not None,
+        }
+        for r, excluded_at in rows
+    ]
+
+
+async def _lock(
+    db: AsyncSession, user_id: UUID, reading_ids: Collection[UUID], pets: Collection[UUID]
+) -> list[tuple[ShelterReading, datetime | None]]:
+    """측정과 뺀 시각. 하나라도 지금 이 사용자의 것이 아니면 404.
+
+    기기의 전송, 연결 끊기와 같은 순서로 잠근다: 쉼터, 새, 측정.
+    """
+    wanted = set(reading_ids)
+    shelters = list(await db.scalars(
+        select(Shelter.id)
+        .where(Shelter.owner_id == user_id,
+               Shelter.id.in_(select(ShelterReading.shelter_id).where(ShelterReading.id.in_(wanted))))
+        .order_by(Shelter.id).with_for_update()
+    ))
+    for pet_id in sorted(pets):
+        await weight_service.lock_weights(db, pet_id)
+    rows = (await db.execute(
+        select(ShelterReading, WeightMeasurement.excluded_at)
+        .outerjoin(WeightMeasurement, WeightMeasurement.id == ShelterReading.id)
+        .where(ShelterReading.id.in_(wanted), ShelterReading.user_id == user_id,
+               ShelterReading.shelter_id.in_(shelters))
+        .order_by(ShelterReading.id).with_for_update(of=ShelterReading)
+        .execution_options(populate_existing=True)
+    )).all()
+    if len(rows) != len(wanted):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Reading not found")
+    return rows
 
 
 async def _update(db: AsyncSession, ids: list[UUID], **values) -> None:

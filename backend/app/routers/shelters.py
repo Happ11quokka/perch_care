@@ -10,8 +10,8 @@ from app.dependencies import get_current_user_id, security, verify_admin_api_key
 from app.limiter import limiter
 from app.schemas.shelter import (
     ClaimChallengeResponse, DeviceReport, DeviceReportResponse, ReadingBirdResponse, ReadingBirdUpdate,
-    ShelterAlertsUpdate, ShelterBirdsUpdate, ShelterBlockUpdate, ShelterClaim, ShelterClaimResponse,
-    ShelterQuestion, ShelterResponse, VirtualDeviceResponse,
+    ReadingResponse, ReadingRestore, ShelterAlertsUpdate, ShelterBirdsUpdate, ShelterBlockUpdate, ShelterClaim,
+    ShelterClaimResponse, ShelterQuestion, ShelterResponse, VirtualDeviceResponse,
 )
 from app.services import shelter_reading_service, shelter_service as service
 from app.services.feature_switch_service import Feature, require_feature
@@ -56,6 +56,19 @@ async def create_virtual_device(user_id: UUID = Depends(get_current_user_id), db
 async def list_questions(user_id: UUID = Depends(get_current_user_id), db: AsyncSession = Depends(get_db)):
     """어느 새인지 물어볼 측정. 가장 최근에 잰 묶음이 먼저다."""
     return await shelter_reading_service.list_questions(db, user_id)
+
+
+@router.get("/readings", response_model=list[ReadingResponse])
+async def list_readings(user_id: UUID = Depends(get_current_user_id), db: AsyncSession = Depends(get_db)):
+    """최근 30일의 측정. 뺀 측정은 언제 쟀든 함께 온다."""
+    return await shelter_reading_service.list_readings(db, user_id)
+
+
+@router.put("/readings/restore", status_code=status.HTTP_204_NO_CONTENT)
+async def restore_readings(
+    request: ReadingRestore, user_id: UUID = Depends(get_current_user_id), db: AsyncSession = Depends(get_db),
+):
+    await shelter_reading_service.restore(db, user_id, request.reading_ids)
 
 
 @router.put("/readings/bird", response_model=ReadingBirdResponse)

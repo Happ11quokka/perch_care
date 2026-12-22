@@ -19,4 +19,8 @@ class DailyRecord(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
+    # 기운과 메모를 각각 마지막으로 적거나 지운 순간. 모르면 null이고 updated_at으로 판단한다.
+    mood_edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    notes_edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
     pet = relationship("Pet", back_populates="daily_records")
