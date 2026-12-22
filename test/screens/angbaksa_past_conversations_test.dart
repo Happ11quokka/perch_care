@@ -115,7 +115,7 @@ void main() {
     await tester.tap(find.text('털이 빠져요'));
     await tester.pumpAndSettle();
     expect(find.text('정상입니다'), findsOneWidget);
-    expect(find.text('지운 새예요'), findsOneWidget);
+    expect(find.text('지운 새'), findsOneWidget);
     expect(find.text('병원에 보여줄 요약'), findsNothing);
     expect(find.byType(AskBar), findsNothing);
 
@@ -136,6 +136,19 @@ void main() {
     await tester.tap(find.byTooltip('뒤로 가기'));
     await tester.pumpAndSettle();
     expect(find.text('첫 화면'), findsOneWidget);
+  });
+
+  testWidgets('서버에 이름이 남지 않은 지운 새도 빈칸으로 두지 않는다', (tester) async {
+    server.stored.add(
+      conversationJson('옛 대화', {null: ''}, title: '털이 빠져요', canContinue: false),
+    );
+    await open(tester);
+    expect(find.text('지운 새'), findsOneWidget);
+
+    await tester.tap(find.text('털이 빠져요'));
+    await tester.pumpAndSettle();
+    expect(find.text('지운 새에 대해 이야기 중'), findsOneWidget);
+    expect(find.text('지운 새'), findsOneWidget);
   });
 
   testWidgets('붙인 사진 결과와 답이 없는 질문도 보이고, 답을 기다리는 대화도 지운다', (tester) async {

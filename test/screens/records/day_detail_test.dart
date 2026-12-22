@@ -665,13 +665,13 @@ void main() {
       expect(spoken(tester, '체중 그래프'), contains('30일 중 3일 기록'));
       await tap(tester, find.text('전체').first);
       expect(spoken(tester, '체중 그래프'), contains('301일 중 4일 기록'));
-      expect(find.textContaining('한 주마다'), findsWidgets);
+      expect(find.textContaining('선은 주 평균'), findsWidgets);
       await tester.scrollUntilVisible(
         find.text('사료 추가'),
         100,
         scrollable: detailScroll,
       );
-      expect(spoken(tester, '사료 그래프'), contains('3일의 하루 평균 4g'));
+      expect(spoken(tester, '사료 그래프'), contains('3일 평균 4g'));
       expect(find.text('사료 기록을 다 불러오지 못했어요'), findsNothing);
     });
 
