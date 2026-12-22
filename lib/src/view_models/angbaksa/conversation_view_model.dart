@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,6 +51,7 @@ class ConversationState {
   const ConversationState({
     this.conversation,
     this.messages = const [],
+    this.hasEarlier = false,
     this.wait = AnswerWait.none,
     this.limit,
     this.returned,
@@ -58,6 +60,9 @@ class ConversationState {
   /// 서버에 있는 대화. 아직 답을 받은 적이 없으면 null이다.
   final ConversationSummary? conversation;
   final List<ConsultationMessage> messages;
+
+  /// 더 앞의 메시지가 있다.
+  final bool hasEarlier;
 
   final AnswerWait wait;
 
@@ -68,6 +73,35 @@ class ConversationState {
   final ConsultationMessage? returned;
 
   bool get waiting => wait != AnswerWait.none;
+
+  /// 출시된 앱에서 나눈 대화는 읽기만 한다.
+  bool get canContinue => conversation?.canContinue ?? true;
+
+  ConversationState _with({
+    List<ConsultationMessage>? messages,
+    bool? hasEarlier,
+    AnswerWait? wait,
+  }) =>
+      ConversationState(
+        conversation: conversation,
+        messages: messages ?? this.messages,
+        hasEarlier: hasEarlier ?? this.hasEarlier,
+        wait: wait ?? this.wait,
+        limit: limit,
+      );
+
+  /// 새로 받은 최근 쪽을 잇는다. 더 불러온 앞의 메시지는 남긴다.
+  ConversationState _updated(Conversation newest, {required AnswerWait wait}) {
+    final joint = messages.indexWhere(
+      (message) => message.id == newest.messages.firstOrNull?.id,
+    );
+    return ConversationState(
+      conversation: newest.summary,
+      messages: [...messages.take(max(joint, 0)), ...newest.messages],
+      hasEarlier: joint > 0 ? hasEarlier : newest.hasEarlier,
+      wait: wait,
+    );
+  }
 }
 
 /// 이만큼 기다리면 늦는다고 알린다.
@@ -84,46 +118,78 @@ class ConversationViewModel extends AutoDisposeFamilyAsyncNotifier<
   /// 다시 보내거나 화면을 닫으면 늘어난다. 앞에서 기다리던 일의 결과는 버린다.
   int _turn = 0;
   String? _seenAnswerId;
+  bool _closed = false;
 
   ConsultationRepository get _repository =>
       ref.read(consultationRepositoryProvider);
 
   @override
   Future<ConversationState> build(ConversationTarget target) async {
-    ref.onDispose(() => _turn++);
+    _closed = false;
+    ref.onDispose(() {
+      _turn++;
+      _closed = true;
+    });
     _conversationId = target.id ?? const Uuid().v4();
     if (target.startNew) return const ConversationState();
 
     final id = target.id ??
-        (await _repository.fetchAll())
-            .where((conversation) => conversation.isAbout(target.birdIds))
+        (await _repository.fetchPage())
+            .where((c) => c.canContinue && c.isAbout(target.birdIds))
             .firstOrNull
             ?.id;
     if (id == null) return const ConversationState();
     final conversation = await _repository.fetch(id);
     _conversationId = id;
-    return _loaded(conversation);
+    return _loaded(const ConversationState(), conversation);
   }
 
-  ConversationState _loaded(Conversation conversation) {
-    final last = conversation.messages.lastOrNull;
+  ConversationState _loaded(ConversationState before, Conversation newest) {
+    final last = newest.messages.lastOrNull;
     final answering = last?.question == QuestionState.answering;
     if (answering) unawaited(_follow(++_turn, last!));
-    return ConversationState(
-      conversation: conversation.summary,
-      messages: conversation.messages,
+    return before._updated(
+      newest,
       wait: answering ? AnswerWait.late : AnswerWait.none,
     );
+  }
+
+  /// 앞의 메시지를 더 불러온다. 불러오지 못하면 false.
+  Future<bool> loadEarlier() async {
+    final before = state.valueOrNull;
+    if (before == null || !before.hasEarlier) return true;
+    try {
+      final earlier = await _repository.fetch(
+        _conversationId,
+        before: before.messages.first.id,
+      );
+      if (_closed) return true;
+      final now = state.requireValue; // 그사이 답이 왔을 수 있다.
+      state = AsyncData(
+        now._with(
+          messages: [...earlier.messages, ...now.messages],
+          hasEarlier: earlier.hasEarlier,
+        ),
+      );
+      return true;
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Conversation] ${e.runtimeType}');
+      return false;
+    }
   }
 
   /// 묻는다. 앞 질문의 답을 기다리는 중이면 묻지 않고 false.
   bool ask(String text, {AttachedPhoto? photo, DateTime? aboutDate}) {
     final question = text.trim();
     final before = state.valueOrNull;
-    if (question.isEmpty || before == null || before.waiting) return false;
+    if (question.isEmpty ||
+        before == null ||
+        before.waiting ||
+        !before.canContinue) {
+      return false;
+    }
     unawaited(
       _send(
-        before,
         ConsultationMessage(
           id: const Uuid().v4(),
           text: question,
@@ -139,24 +205,12 @@ class ConversationViewModel extends AutoDisposeFamilyAsyncNotifier<
   /// 답을 받지 못했거나 늦는 마지막 질문을 다시 보낸다. 같은 id라 서버에는 질문이 하나로 남고
   /// 횟수도 한 번이다. 이미 답했으면 그 답이 온다.
   void resend() {
-    final now = state.valueOrNull;
-    final question = now?.messages.lastOrNull;
-    if (now == null || question == null || !question.isQuestion) return;
-    unawaited(
-      _send(
-        ConversationState(
-          conversation: now.conversation,
-          messages: now.messages.sublist(0, now.messages.length - 1),
-        ),
-        question.withState(QuestionState.answering),
-      ),
-    );
+    final question = state.valueOrNull?.messages.lastOrNull;
+    if (question == null || !question.isQuestion) return;
+    unawaited(_send(question.withState(QuestionState.answering)));
   }
 
-  Future<void> _send(
-    ConversationState before,
-    ConsultationMessage question,
-  ) async {
+  Future<void> _send(ConsultationMessage question) async {
     final turn = ++_turn;
     void show(
       List<ConsultationMessage> added, {
@@ -166,10 +220,16 @@ class ConversationViewModel extends AutoDisposeFamilyAsyncNotifier<
       ConsultationMessage? returned,
     }) {
       if (turn != _turn) return; // 화면을 닫았어도 답은 서버에 저장된다.
+      // 기다리는 동안 앞의 메시지를 더 불러왔을 수 있다.
+      final now = state.requireValue;
       state = AsyncData(
         ConversationState(
-          conversation: conversation ?? before.conversation,
-          messages: [...before.messages, ...added],
+          conversation: conversation ?? now.conversation,
+          messages: [
+            ...now.messages.where((message) => message.id != question.id),
+            ...added,
+          ],
+          hasEarlier: now.hasEarlier,
           wait: wait,
           limit: limit,
           returned: returned,
@@ -187,7 +247,8 @@ class ConversationViewModel extends AutoDisposeFamilyAsyncNotifier<
       final result = await _repository.ask(
         questionId: question.id,
         conversationId: _conversationId,
-        birdIds: arg.birdIds,
+        // 그사이 다른 기기에서 대화를 지웠으면 이 새들로 다시 만든다.
+        birdIds: state.requireValue.conversation?.birdIds ?? arg.birdIds,
         text: question.text,
         photoCheckId: question.photo?.checkId,
         aboutDate: question.aboutDate,
@@ -224,48 +285,40 @@ class ConversationViewModel extends AutoDisposeFamilyAsyncNotifier<
     while (true) {
       await Future<void>.delayed(answerCheckEvery);
       if (turn != _turn) return;
-      final before = state.requireValue;
-      ConversationState after;
+      ConversationState Function(ConversationState now) change;
       try {
-        final conversation = await _repository.fetch(_conversationId);
-        final now = conversation.messages
+        final newest = await _repository.fetch(_conversationId);
+        final asked = newest.messages
             .where((message) => message.id == question.id)
             .firstOrNull;
-        after = ConversationState(
-          conversation: conversation.summary,
-          messages: now == null
-              ? _notSent(before.messages)
-              : conversation.messages,
-          wait: now?.question == QuestionState.answering
-              ? AnswerWait.late
-              : AnswerWait.none,
-        );
+        change = asked == null
+            ? _notSent
+            : (now) => now._updated(
+                  newest,
+                  wait: asked.question == QuestionState.answering
+                      ? AnswerWait.late
+                      : AnswerWait.none,
+                );
       } on ConversationNotFound {
-        after = ConversationState(
-          conversation: before.conversation,
-          messages: _notSent(before.messages),
-        );
+        change = _notSent;
       } catch (_) {
-        after = ConversationState(
-          conversation: before.conversation,
-          messages: before.messages,
-          wait: AnswerWait.offline,
-        );
+        change = (now) => now._with(wait: AnswerWait.offline);
       }
       if (turn != _turn) return;
+      final after = change(state.requireValue);
       state = AsyncData(after);
       if (!after.waiting) return _refreshQuota(turn);
     }
   }
 
   /// 마지막 질문이 서버에 닿지 않았다.
-  static List<ConsultationMessage> _notSent(
-    List<ConsultationMessage> messages,
-  ) =>
-      [
-        ...messages.take(messages.length - 1),
-        messages.last.withState(QuestionState.unanswered),
-      ];
+  static ConversationState _notSent(ConversationState now) => now._with(
+        messages: [
+          ...now.messages.take(now.messages.length - 1),
+          now.messages.last.withState(QuestionState.unanswered),
+        ],
+        wait: AnswerWait.none,
+      );
 
   void _refreshQuota(int turn) {
     if (turn != _turn) return;
@@ -277,17 +330,18 @@ class ConversationViewModel extends AutoDisposeFamilyAsyncNotifier<
     final before = state.valueOrNull;
     if (before == null ||
         before.waiting ||
+        !before.canContinue ||
         before.messages.lastOrNull?.isQuestion != false) {
       return;
     }
     final turn = _turn;
     try {
-      final conversation = await _repository.fetch(_conversationId);
+      final newest = await _repository.fetch(_conversationId);
       if (turn != _turn ||
-          conversation.messages.length == before.messages.length) {
+          newest.messages.lastOrNull?.id == before.messages.last.id) {
         return;
       }
-      state = AsyncData(_loaded(conversation));
+      state = AsyncData(_loaded(state.requireValue, newest));
     } catch (e) {
       if (kDebugMode) debugPrint('[Conversation] reload failed: $e');
     }
@@ -296,9 +350,10 @@ class ConversationViewModel extends AutoDisposeFamilyAsyncNotifier<
   /// 마지막 답이 켜져 있는 화면에 보인다고 서버에 알린다. 알리지 못하면 도착 알림이 한 번 더 갈
   /// 뿐이고, 다음에 보일 때 다시 알린다.
   Future<void> markSeen() async {
-    final answer = state.valueOrNull?.messages
-        .where((message) => !message.isQuestion)
-        .lastOrNull;
+    final now = state.valueOrNull;
+    if (now == null || !now.canContinue) return; // 옛 답은 알리지 않는다.
+    final answer =
+        now.messages.where((message) => !message.isQuestion).lastOrNull;
     if (answer == null || answer.id == _seenAnswerId) return;
     _seenAnswerId = answer.id;
     try {
@@ -309,12 +364,14 @@ class ConversationViewModel extends AutoDisposeFamilyAsyncNotifier<
     }
   }
 
-  /// 대화를 지운다. 지우지 못하면 false.
+  /// 대화를 지운다. 답을 기다리는 중이어도 지우고, 그 질문은 횟수에 세지 않는다. 지우지 못하면
+  /// false이고 계속 기다린다.
   Future<bool> delete() async {
     final conversation = state.valueOrNull?.conversation;
     if (conversation == null) return true;
     try {
       await _repository.delete(conversation.id);
+      _turn++; // 기다리던 답은 이제 오지 않는다.
       return true;
     } catch (e) {
       if (kDebugMode) debugPrint('[Conversation] delete failed: $e');

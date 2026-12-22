@@ -10,6 +10,7 @@ import '../../models/consultation.dart';
 import '../../models/pet.dart';
 import '../../providers/today_provider.dart';
 import '../../repositories/consultation_repository.dart';
+import '../../router/chat_navigation.dart';
 import '../../router/photo_check_navigation.dart';
 import '../../router/visit_summary_navigation.dart';
 import '../../services/analytics/analytics_service.dart';
@@ -45,13 +46,15 @@ class ConversationScreen extends ConsumerStatefulWidget {
     this.conversationId,
     this.birdIds = const [],
     this.question,
+    this.startNew = false,
     this.photo,
     this.day,
   });
 
-  /// 있으면 이 대화를 연다(알림).
+  /// 있으면 이 대화를 연다(알림, 지난 대화).
   final String? conversationId;
   final List<String> birdIds;
+  final bool startNew;
 
   /// 있으면 새 대화를 열자마자 묻는다.
   final String? question;
@@ -69,6 +72,8 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   final _scroll = ScrollController();
   late final AppLifecycleListener _lifecycle;
   bool _visible = false;
+  bool _loadingEarlier = false;
+  bool _addingAbove = false;
 
   /// 다음 질문에 붙일 것.
   late AttachedPhoto? _photo = widget.photo;
@@ -78,7 +83,8 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     ConversationTarget(
       id: widget.conversationId,
       birdIds: widget.birdIds,
-      startNew: widget.question != null ||
+      startNew: widget.startNew ||
+          widget.question != null ||
           widget.photo != null ||
           widget.day != null,
     ),
@@ -164,6 +170,19 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     });
   }
 
+  Future<void> _loadEarlier() async {
+    setState(() => _loadingEarlier = true);
+    final loaded = await ref.read(_provider.notifier).loadEarlier();
+    if (!mounted) return;
+    setState(() => _loadingEarlier = false);
+    if (!loaded) {
+      PerchToast.show(
+        context,
+        AppLocalizations.of(context).angbaksa_loadFailed,
+      );
+    }
+  }
+
   Future<void> _openVisitSummary(List<({String id, String name})> birds) async {
     final id = await pickBird(
       context,
@@ -223,8 +242,13 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     ref.listen(_provider, (previous, next) {
       final before = previous?.valueOrNull;
       final after = next.valueOrNull;
-      if (before?.messages.length == after?.messages.length &&
+      if (before?.messages.lastOrNull?.id == after?.messages.lastOrNull?.id &&
           before?.wait == after?.wait) {
+        if (before?.messages.length != after?.messages.length) {
+          _addingAbove = true;
+          WidgetsBinding.instance
+              .addPostFrameCallback((_) => _addingAbove = false);
+        }
         return;
       }
       _toLatest();
@@ -279,9 +303,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _TopBar(onDelete: state?.conversation == null || waiting
-                ? null
-                : _delete),
+            _TopBar(onDelete: state?.conversation == null ? null : _delete),
             if (names.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(
@@ -298,6 +320,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
             Expanded(
               child: SingleChildScrollView(
                 controller: _scroll,
+                physics: _KeepPlace(() => _addingAbove),
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: const EdgeInsets.fromLTRB(
@@ -322,6 +345,11 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                         label: l10n.angbaksa_visitSummary,
                         size: PerchButtonSize.small,
                         onPressed: () => _openVisitSummary(myBirds),
+                      ),
+                    if (state?.hasEarlier ?? false)
+                      PerchButton.text(
+                        label: l10n.angbaksa_earlier,
+                        onPressed: _loadingEarlier ? null : _loadEarlier,
                       ),
                     if (state != null)
                       ..._messages(
@@ -361,7 +389,17 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                 onRemovePhoto: () => setState(() => _photo = null),
                 onRemoveDay: () => setState(() => _day = null),
               ),
-            if (limit == null && state != null)
+            if (state != null && !state.canContinue)
+              _ReadOnly(
+                onAsk: limit != null
+                    ? null
+                    : () => openChat(
+                          context,
+                          birdIds: [for (final bird in myBirds) bird.id],
+                          startNew: true,
+                        ),
+              )
+            else if (limit == null && state != null)
               AskBar(
                 controller: _input,
                 hint: state.messages.isNotEmpty
@@ -516,7 +554,6 @@ class _TopBar extends StatelessWidget {
                 ),
               ),
             ),
-            // 자리: 지난 대화 목록 버튼(#24)
             if (onDelete != null)
               PopupMenuButton<void>(
                 tooltip: MaterialLocalizations.of(context).showMenuTooltip,
@@ -533,6 +570,12 @@ class _TopBar extends StatelessWidget {
                   ),
                 ],
               ),
+            IconButton(
+              tooltip: l10n.angbaksa_pastChats,
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              onPressed: () => leaveChatForPastChats(context),
+              icon: const PerchIcon(PerchIconData.history),
+            ),
             // 한도에 도달해도, 답을 기다리는 동안에도 보인다.
             const EmergencyButton(),
             const SizedBox(width: AppSpacing.sm),
@@ -729,6 +772,64 @@ class _Waiting extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// 출시된 앱에서 나눈 대화의 아래. 묻는 칸 대신 새 대화를 열게 한다.
+class _ReadOnly extends StatelessWidget {
+  const _ReadOnly({required this.onAsk});
+
+  /// 이번 달 질문을 다 썼으면 null.
+  final VoidCallback? onAsk;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.sm,
+        children: [
+          _Note(l10n.angbaksa_oldChat),
+          PerchButton(label: l10n.angbaksa_askInNewChat, onPressed: onAsk),
+        ],
+      ),
+    );
+  }
+}
+
+/// 위에 앞의 메시지를 넣을 때 보던 자리를 지킨다.
+class _KeepPlace extends ScrollPhysics {
+  const _KeepPlace(this.addingAbove, {super.parent});
+
+  final bool Function() addingAbove;
+
+  @override
+  _KeepPlace applyTo(ScrollPhysics? ancestor) =>
+      _KeepPlace(addingAbove, parent: buildParent(ancestor));
+
+  @override
+  double adjustPositionForNewDimensions({
+    required ScrollMetrics oldPosition,
+    required ScrollMetrics newPosition,
+    required bool isScrolling,
+    required double velocity,
+  }) {
+    if (addingAbove()) {
+      return newPosition.pixels +
+          newPosition.maxScrollExtent -
+          oldPosition.maxScrollExtent;
+    }
+    return super.adjustPositionForNewDimensions(
+      oldPosition: oldPosition,
+      newPosition: newPosition,
+      isScrolling: isScrolling,
+      velocity: velocity,
     );
   }
 }

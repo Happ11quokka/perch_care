@@ -2,7 +2,7 @@ from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, StringConstraints, field_validator
+from pydantic import AwareDatetime, BaseModel, Field, StringConstraints, field_validator
 
 from app.schemas.visit_summary import VisitPhotoCheck
 
@@ -130,6 +130,7 @@ class ConversationSummary(BaseModel):
     started_at: datetime
     last_message_at: datetime
     message_count: int
+    can_continue: bool  # false: 출시된 앱에서 나눈 대화라 읽기만 한다
 
 
 class AttachedPhoto(BaseModel):
@@ -164,6 +165,21 @@ class ConversationMessage(BaseModel):
 
 class Conversation(ConversationSummary):
     messages: list[ConversationMessage]
+    has_earlier: bool  # 더 앞의 메시지가 있다. before에 첫 메시지의 id를 주면 온다
+
+
+# ── 휴대폰에만 있는 대화 ──────────────────────────────────────────────
+
+class PhoneMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    text: Annotated[str, StringConstraints(min_length=1, max_length=20000, pattern=r"^[^\x00]*$")]
+    sent_at: AwareDatetime
+
+
+class PhoneConversation(BaseModel):
+    """출시된 앱이 휴대폰에 남긴 한 새의 대화. 서버에 이미 있는 것도 섞여 있다."""
+    bird_id: UUID
+    messages: list[PhoneMessage] = Field(min_length=1, max_length=200)  # 오래된 순
 
 
 class AskResponse(BaseModel):

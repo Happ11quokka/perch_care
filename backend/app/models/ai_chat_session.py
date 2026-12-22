@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import CheckConstraint, DateTime, Integer, SmallInteger, String, ForeignKey
+from sqlalchemy import Boolean, CheckConstraint, DateTime, Integer, SmallInteger, String, ForeignKey, true
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base
@@ -16,6 +16,8 @@ class AiChatSession(Base):
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     last_message_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     message_count: Mapped[int] = mapped_column(Integer, default=0)
+    # 출시된 앱에서 나눈 대화. 읽기만 하고 이어서 묻지 않는다.
+    from_released_app: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=true())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     user = relationship("User")
@@ -23,7 +25,7 @@ class AiChatSession(Base):
 
 
 class AiChatSessionBird(Base):
-    """앵박사 대화에 연결한 새. 대화 하나에 최대 두 마리다. 출시된 앱이 만든 대화에는 줄이 없다.
+    """앵박사 대화에 연결한 새. 대화 하나에 최대 두 마리다. 출시된 앱이 만든 대화에는 한 마리다.
 
     한 마리면 `AiChatSession.pet_id`에도 같은 새가 있고, 두 마리면 `pet_id`는 비어 있다.
     """

@@ -3065,6 +3065,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get angbaksa_deleteFailed => '无法删除对话，请重试';
 
   @override
+  String get angbaksa_pastEmpty => '还没有对话';
+
+  @override
+  String get angbaksa_pastEmptyHint => '向鹦鹉博士提问后，可以在这里再次查看';
+
+  @override
+  String get angbaksa_pastAsk => '去提问';
+
+  @override
+  String get angbaksa_pastLoadFailed => '无法加载以前的对话';
+
+  @override
+  String get angbaksa_pastLoadFailedHint => '请检查网络连接后重试';
+
+  @override
+  String get angbaksa_untitled => '无标题对话';
+
+  @override
+  String get angbaksa_earlier => '查看更早的消息';
+
+  @override
+  String get angbaksa_oldChat => '这是在旧版应用中的对话，回答仅供参考。继续提问会开始新的对话，鹦鹉博士不会看到这个对话';
+
+  @override
+  String get angbaksa_askInNewChat => '继续提问';
+
+  @override
   String get angbaksa_switchFailed => '没能切换鸟。请再试一次';
 
   @override

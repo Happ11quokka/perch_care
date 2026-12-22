@@ -5734,6 +5734,60 @@ abstract class AppLocalizations {
   /// **'대화를 지우지 못했어요. 다시 시도해 주세요'**
   String get angbaksa_deleteFailed;
 
+  /// No description provided for @angbaksa_pastEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 나눈 대화가 없어요'**
+  String get angbaksa_pastEmpty;
+
+  /// No description provided for @angbaksa_pastEmptyHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'앵박사에게 물어보면 여기에서 다시 볼 수 있어요'**
+  String get angbaksa_pastEmptyHint;
+
+  /// No description provided for @angbaksa_pastAsk.
+  ///
+  /// In ko, this message translates to:
+  /// **'물어보러 가기'**
+  String get angbaksa_pastAsk;
+
+  /// No description provided for @angbaksa_pastLoadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난 대화를 불러오지 못했어요'**
+  String get angbaksa_pastLoadFailed;
+
+  /// No description provided for @angbaksa_pastLoadFailedHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'인터넷 연결을 확인하고 다시 시도해 주세요'**
+  String get angbaksa_pastLoadFailedHint;
+
+  /// No description provided for @angbaksa_untitled.
+  ///
+  /// In ko, this message translates to:
+  /// **'제목 없는 대화'**
+  String get angbaksa_untitled;
+
+  /// No description provided for @angbaksa_earlier.
+  ///
+  /// In ko, this message translates to:
+  /// **'이전 대화 더 보기'**
+  String get angbaksa_earlier;
+
+  /// No description provided for @angbaksa_oldChat.
+  ///
+  /// In ko, this message translates to:
+  /// **'예전 앱에서 나눈 대화예요. 답은 참고로만 봐 주세요. 이어서 물으면 새 대화로 시작하고, 앵박사는 이 대화를 보지 않아요'**
+  String get angbaksa_oldChat;
+
+  /// No description provided for @angbaksa_askInNewChat.
+  ///
+  /// In ko, this message translates to:
+  /// **'이어서 묻기'**
+  String get angbaksa_askInNewChat;
+
   /// No description provided for @angbaksa_switchFailed.
   ///
   /// In ko, this message translates to:

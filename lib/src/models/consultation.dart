@@ -10,23 +10,39 @@ class ConversationSummary {
     required this.title,
     required this.birds,
     required this.lastMessageAt,
+    this.canContinue = true,
   });
 
   factory ConversationSummary.fromJson(Map<String, dynamic> json) =>
       ConversationSummary(
         id: json['id'] as String,
-        title: json['title'] as String,
+        title: (json['title'] as String).replaceAll(_notOneLine, ' ').trim(),
         birds: _list(json['birds'], ConversationBird.fromJson),
         lastMessageAt:
             DateTime.parse(json['last_message_at'] as String).toLocal(),
+        canContinue: json['can_continue'] as bool,
       );
 
+  /// 줄바꿈과 보이지 않는 글자. 글의 방향을 바꾸는 글자는 옆에 있는 글까지 뒤집는다.
+  static final _notOneLine = RegExp(
+    r'[\s\p{Cc}\u061C\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]+',
+    unicode: true,
+  );
+
   final String id;
+
+  /// 첫 질문의 앞부분, 한 줄. 비어 있을 수 있다.
   final String title;
 
   /// 연결한 새. 최대 두 마리이고, 지운 새도 이름이 남는다.
   final List<ConversationBird> birds;
   final DateTime lastMessageAt;
+
+  /// 출시된 앱에서 나눈 대화는 읽기만 한다. 앵박사가 그 답을 모르므로 이어 물으면 새 대화로 시작한다.
+  final bool canContinue;
+
+  /// 지우지 않은 새.
+  List<String> get birdIds => [for (final bird in birds) ?bird.id];
 
   /// 정확히 [birdIds]만 연결한 대화인지. 순서는 보지 않는다.
   bool isAbout(List<String> birdIds) =>
@@ -46,17 +62,25 @@ class ConversationBird {
 }
 
 class Conversation {
-  const Conversation({required this.summary, required this.messages});
+  const Conversation({
+    required this.summary,
+    required this.messages,
+    this.hasEarlier = false,
+  });
 
   factory Conversation.fromJson(Map<String, dynamic> json) => Conversation(
         summary: ConversationSummary.fromJson(json),
         messages: _list(json['messages'], ConsultationMessage.fromJson),
+        hasEarlier: json['has_earlier'] as bool,
       );
 
   final ConversationSummary summary;
 
   /// 오래된 순. 답은 그 질문 바로 뒤에 있다.
   final List<ConsultationMessage> messages;
+
+  /// 더 앞의 메시지가 서버에 있다.
+  final bool hasEarlier;
 }
 
 enum QuestionState {

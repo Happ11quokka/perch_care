@@ -551,10 +551,10 @@ void main() {
     expect(visits, ['b']);
   });
 
-  testWidgets('출시된 앱에서 한 대화를 이어서 보고 지운다', (tester) async {
+  testWidgets('나눠 쓰지 않은 답을 펼쳐 보고 대화를 지운다', (tester) async {
     server.stored.add(
       conversationJson(
-        '옛 대화',
+        'c',
         {'a': '콩이'},
         messages: [
           questionJson('q', '털이 빠져요'),

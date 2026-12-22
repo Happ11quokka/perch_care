@@ -9,6 +9,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../models/pet.dart';
 import '../../providers/pet_providers.dart';
+import '../../providers/repository_providers.dart';
 import '../../services/api/api_client.dart';
 import '../../services/api/token_service.dart';
 import '../../services/export/export_file_store.dart';
@@ -146,6 +147,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final pets = TokenService.instance.isLoggedIn
         ? (ref.read(petListProvider).valueOrNull ?? const <Pet>[])
         : const <Pet>[];
+    final conversations = ref.read(consultationRepositoryProvider);
 
     debugPrint('[Splash] All services initialized, navigating...');
     _servicesInitialized = true;
@@ -153,6 +155,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
     // 오프라인 큐 처리 + 초기 동기화는 백그라운드에서 진행 (splash 블로킹 방지)
     unawaited(_runBackgroundSync(pets));
+    // 새를 지우거나 로그아웃하면 휴대폰의 대화도 지워지므로 그 전에 옮긴다.
+    unawaited(conversations.bringFromPhone([for (final pet in pets) pet.id]));
   }
 
   /// 백그라운드 동기화: splash 네비게이션을 블로킹하지 않음

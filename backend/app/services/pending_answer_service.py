@@ -133,8 +133,20 @@ async def seen(db: AsyncSession, user_id: UUID, answer_id: UUID) -> None:
         PendingAnswer.question_id.in_(
             select(AiChatMessage.id).where(AiChatMessage.session_id == answer.session_id))))
     await db.execute(update(Notification).where(
-        Notification.user_id == user_id, Notification.type == NOTICE, Notification.is_read.is_(False),
-        Notification.data["conversation_id"].astext == str(answer.session_id)).values(is_read=True))
+        *_notices(user_id, answer.session_id), Notification.is_read.is_(False)).values(is_read=True))
+
+
+async def forget_conversation(db: AsyncSession, user_id: UUID, conversation_id: UUID) -> None:
+    """지운 대화의 도착 알림을 알림함에서 뺀다. 답하는 중이던 질문은 대화와 함께 지워진다.
+
+    대화를 지운 뒤에 부른다. 먼저 부르면 그사이 저장된 알림이 남는다.
+    """
+    await db.execute(delete(Notification).where(*_notices(user_id, conversation_id)))
+
+
+def _notices(user_id: UUID, conversation_id: UUID):
+    return (Notification.user_id == user_id, Notification.type == NOTICE,
+            Notification.data["conversation_id"].astext == str(conversation_id))
 
 
 async def announce_unseen(db: AsyncSession) -> None:

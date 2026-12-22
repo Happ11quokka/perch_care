@@ -3115,6 +3115,34 @@ class AppLocalizationsKo extends AppLocalizations {
   String get angbaksa_deleteFailed => '대화를 지우지 못했어요. 다시 시도해 주세요';
 
   @override
+  String get angbaksa_pastEmpty => '아직 나눈 대화가 없어요';
+
+  @override
+  String get angbaksa_pastEmptyHint => '앵박사에게 물어보면 여기에서 다시 볼 수 있어요';
+
+  @override
+  String get angbaksa_pastAsk => '물어보러 가기';
+
+  @override
+  String get angbaksa_pastLoadFailed => '지난 대화를 불러오지 못했어요';
+
+  @override
+  String get angbaksa_pastLoadFailedHint => '인터넷 연결을 확인하고 다시 시도해 주세요';
+
+  @override
+  String get angbaksa_untitled => '제목 없는 대화';
+
+  @override
+  String get angbaksa_earlier => '이전 대화 더 보기';
+
+  @override
+  String get angbaksa_oldChat =>
+      '예전 앱에서 나눈 대화예요. 답은 참고로만 봐 주세요. 이어서 물으면 새 대화로 시작하고, 앵박사는 이 대화를 보지 않아요';
+
+  @override
+  String get angbaksa_askInNewChat => '이어서 묻기';
+
+  @override
   String get angbaksa_switchFailed => '새를 바꾸지 못했어요. 다시 시도해 주세요';
 
   @override

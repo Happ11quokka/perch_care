@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:perch_care/src/models/consultation.dart';
 import 'package:perch_care/src/repositories/consultation_repository.dart';
@@ -22,6 +23,12 @@ class FakeConsultations implements ConsultationRepository {
   /// 답을 주는 방법. 던지면 실패다.
   Future<Map<String, dynamic>> Function(String id, String text)? answer;
   bool offline = false;
+
+  /// 한 번에 주는 메시지의 수. 답도 하나로 센다.
+  int messagePage = 200;
+
+  /// 휴대폰의 대화를 옮기라고 받은 새들.
+  final broughtFor = <List<String>>[];
 
   /// 보았다고 알린 답.
   final seen = <String>[];
@@ -49,19 +56,38 @@ class FakeConsultations implements ConsultationRepository {
   }
 
   @override
-  Future<List<ConversationSummary>> fetchAll() async {
+  Future<List<ConversationSummary>> fetchPage({
+    ConversationSummary? after,
+    int limit = 30,
+  }) async {
     if (offline) throw Exception('offline');
-    return stored.map(ConversationSummary.fromJson).toList();
+    return stored
+        .skip(stored.indexWhere((c) => c['id'] == after?.id) + 1)
+        .take(limit)
+        .map(ConversationSummary.fromJson)
+        .toList();
   }
 
   @override
-  Future<Conversation> fetch(String id) async {
+  Future<Conversation> fetch(String id, {String? before}) async {
     if (offline) throw Exception('offline');
-    return Conversation.fromJson(
-      stored.where((c) => c['id'] == id).firstOrNull ??
-          (throw const ConversationNotFound()),
-    );
+    final json = stored.where((c) => c['id'] == id).firstOrNull;
+    if (json == null) throw const ConversationNotFound();
+    final messages = json['messages'] as List<Map<String, dynamic>>;
+    final end = before == null
+        ? messages.length
+        : messages.indexWhere((m) => m['id'] == before);
+    final start = max(0, end - messagePage);
+    return Conversation.fromJson({
+      ...json,
+      'messages': messages.sublist(start, end),
+      'has_earlier': start > 0,
+    });
   }
+
+  @override
+  Future<void> bringFromPhone(List<String> birdIds) async =>
+      broughtFor.add(birdIds);
 
   @override
   Future<void> markSeen(String answerId) async {
@@ -80,17 +106,21 @@ Map<String, dynamic> conversationJson(
   String id,
   Map<String?, String> birds, {
   List<Map<String, dynamic>> messages = const [],
+  String title = '질문',
+  String at = '2026-12-09T01:00:00Z',
+  bool canContinue = true,
 }) =>
     {
       'id': id,
-      'title': '질문',
+      'title': title,
       'birds': [
         for (final MapEntry(:key, :value) in birds.entries)
           {'id': key, 'name': value},
       ],
-      'started_at': '2026-12-09T01:00:00Z',
-      'last_message_at': '2026-12-09T01:00:00Z',
+      'started_at': at,
+      'last_message_at': at,
       'message_count': messages.length,
+      'can_continue': canContinue,
       'messages': messages,
     };
 

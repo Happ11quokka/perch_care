@@ -3250,6 +3250,36 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not delete the chat. Please try again';
 
   @override
+  String get angbaksa_pastEmpty => 'No chats yet';
+
+  @override
+  String get angbaksa_pastEmptyHint =>
+      'When you ask Dr. Parrot something, you can find it here again';
+
+  @override
+  String get angbaksa_pastAsk => 'Ask a question';
+
+  @override
+  String get angbaksa_pastLoadFailed => 'Could not load your past chats';
+
+  @override
+  String get angbaksa_pastLoadFailedHint =>
+      'Check your internet connection and try again';
+
+  @override
+  String get angbaksa_untitled => 'Untitled chat';
+
+  @override
+  String get angbaksa_earlier => 'Show earlier messages';
+
+  @override
+  String get angbaksa_oldChat =>
+      'This chat is from an earlier version of the app. Please use its answers as reference only. Asking more starts a new chat, and Dr. Parrot will not see this one';
+
+  @override
+  String get angbaksa_askInNewChat => 'Ask more';
+
+  @override
   String get angbaksa_switchFailed =>
       'Couldn\'t switch birds. Please try again';
 

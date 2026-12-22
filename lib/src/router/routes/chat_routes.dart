@@ -3,11 +3,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../models/consultation.dart';
 import '../../screens/angbaksa/conversation_screen.dart';
+import '../../screens/angbaksa/past_conversations_screen.dart';
 import '../app_tab.dart';
 import '../route_helpers.dart';
 
 /// 앵박사 대화. 여는 쪽은 `openChat`을 쓴다 (`chat_navigation.dart`).
 const String chatRouteName = 'angbaksa-chat';
+const String pastChatsRouteName = 'angbaksa-past-chats';
 
 /// 대화를 열 때 주소에 넣지 않는 것.
 typedef ChatStart = ({String? question, AttachedPhoto? photo, DateTime? day});
@@ -33,8 +35,14 @@ final List<RouteBase> chatRoutes = [
         question: start?.question,
         photo: start?.photo,
         day: start?.day,
+        startNew: state.uri.queryParameters.containsKey('new'),
       );
     },
   ),
-  // 자리: 지난 대화(#24)
+  GoRoute(
+    path: 'chats',
+    name: pastChatsRouteName,
+    parentNavigatorKey: rootNavigatorKey,
+    builder: (_, _) => const PastConversationsScreen(),
+  ),
 ];

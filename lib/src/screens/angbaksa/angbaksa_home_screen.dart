@@ -189,10 +189,7 @@ class _AngbaksaHomeScreenState extends ConsumerState<AngbaksaHomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _Header(
-              onPastChats: () => unawaited(
-                // 자리: 지난 대화 목록(#24). 그때까지는 고른 새의 대화를 이어서 본다.
-                openChat(context, birdIds: birds.selectedIds),
-              ),
+              onPastChats: () => unawaited(openPastChats(context)),
             ),
             if (birds.all.isNotEmpty)
               _BirdRow(birds: birds, onTap: _toggleBird),
