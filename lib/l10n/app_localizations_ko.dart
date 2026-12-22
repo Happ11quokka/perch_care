@@ -2755,4 +2755,71 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get a11y_typeWeight => '숫자로 입력하기';
+
+  @override
+  String get calendar_title => '캘린더';
+
+  @override
+  String get calendar_locked => '잠김';
+
+  @override
+  String calendar_lockedMessage(String name) {
+    return '$name 오늘 체중을 재면\n지난 기록이 열려요';
+  }
+
+  @override
+  String get calendar_weigh => '체중 재기';
+
+  @override
+  String calendar_dayEmpty(String date) {
+    return '$date · 기록 없음';
+  }
+
+  @override
+  String calendar_weight(String weight) {
+    return '체중 ${weight}g';
+  }
+
+  @override
+  String get calendar_noWeight => '체중 기록이 없어요';
+
+  @override
+  String get calendar_sameAsDayBefore => '전날과 같아요';
+
+  @override
+  String calendar_lessThanDayBefore(String diff) {
+    return '전날보다 ${diff}g 줄었어요';
+  }
+
+  @override
+  String calendar_moreThanDayBefore(String diff) {
+    return '전날보다 ${diff}g 늘었어요';
+  }
+
+  @override
+  String calendar_food(String grams) {
+    return '사료 ${grams}g';
+  }
+
+  @override
+  String get calendar_foodRecorded => '사료 기록 있음';
+
+  @override
+  String calendar_activity(String level) {
+    return '활동량 $level/5';
+  }
+
+  @override
+  String calendar_memo(String memo) {
+    return '메모: $memo';
+  }
+
+  @override
+  String get calendar_loadFailed => '사료와 메모를 불러오지 못했어요';
+
+  @override
+  String get calendar_openDay => '이 날 자세히 보기';
+
+  @override
+  String get calendar_dayRecorded => '기록 있음';
 }

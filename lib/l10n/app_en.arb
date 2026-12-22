@@ -1063,5 +1063,22 @@
   "weightSheet_chooseTime": "Choose time",
   "weightSheet_futureTime": "You can't choose a time later than now",
   "a11y_weightDial": "Weight dial",
-  "a11y_typeWeight": "Type the weight"
+  "a11y_typeWeight": "Type the weight",
+  "calendar_title": "Calendar",
+  "calendar_locked": "Locked",
+  "calendar_lockedMessage": "Weigh {name} today\nto open past records",
+  "calendar_weigh": "Weigh now",
+  "calendar_dayEmpty": "{date} · No records",
+  "calendar_weight": "Weight {weight} g",
+  "calendar_noWeight": "No weight recorded",
+  "calendar_sameAsDayBefore": "Same as the day before",
+  "calendar_lessThanDayBefore": "{diff} g less than the day before",
+  "calendar_moreThanDayBefore": "{diff} g more than the day before",
+  "calendar_food": "Food {grams} g",
+  "calendar_foodRecorded": "Food recorded",
+  "calendar_activity": "Activity {level}/5",
+  "calendar_memo": "Note: {memo}",
+  "calendar_loadFailed": "Couldn't load food and notes",
+  "calendar_openDay": "See this day in detail",
+  "calendar_dayRecorded": "Has records"
 }
