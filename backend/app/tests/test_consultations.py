@@ -759,6 +759,18 @@ def test_the_notice_follows_the_settings_and_the_night(user, new_user, pet, new_
     assert (inbox(user), inbox(sleeping)) == ([], [("answer_arrived", False)])
 
 
+def test_an_answer_in_a_deleted_conversation_is_not_announced(user, pet, fakes, tick, later, send_pushes, sql):
+    with_phone(user, timezone=daytime_zone())
+    fakes.ai_reply = reply()
+    gone, kept = (ask(user, pet)["conversation"]["id"] for _ in range(2))
+    assert len(sql("SELECT question_id FROM pending_answers")) == 2
+    assert user.delete(f"/chat/sessions/{gone}").status_code == 204
+    assert len(sql("SELECT question_id FROM pending_answers")) == 1
+    later(11)
+    tick(), send_pushes()
+    assert [push["data"]["conversation_id"] for push in fakes.pushes] == [kept]
+
+
 def test_a_failed_answer_is_not_announced(user, pet, fakes, tick, later, send_pushes):
     with_phone(user)
     fakes.ai_reply = RuntimeError()
