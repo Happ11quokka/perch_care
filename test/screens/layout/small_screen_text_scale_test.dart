@@ -36,6 +36,7 @@ import 'package:perch_care/src/repositories/pet_repository.dart';
 import 'package:perch_care/src/repositories/water_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/router/app_router.dart';
+import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/route_paths.dart';
 import 'package:perch_care/src/services/api/token_service.dart';
 import 'package:perch_care/src/services/firebase/firebase_init.dart';
@@ -210,7 +211,8 @@ const _scenarios = <_Scenario>[
 typedef _Route = ({String path, Object? extra});
 
 final _routes = <String, _Route>{
-  'home': (path: RoutePaths.home, extra: null),
+  'angbaksa': (path: RoutePaths.angbaksa, extra: null),
+  'records': (path: RoutePaths.records, extra: null),
   'bhi-detail': (path: RoutePaths.bhiDetail, extra: _bhi),
   'vet-summary': (path: RoutePaths.vetSummary, extra: null),
   'profile': (path: RoutePaths.profile, extra: null),
@@ -315,6 +317,7 @@ void main() {
           addTearDown(tester.view.resetDevicePixelRatio);
 
           final router = GoRouter(
+            navigatorKey: rootNavigatorKey,
             routes: AppRouter.router.configuration.routes,
             initialLocation: entry.value.path,
             initialExtra: entry.value.extra,

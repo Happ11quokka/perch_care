@@ -399,6 +399,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_waterHint => 'Enter water intake';
 
   @override
+  String get home_recordsView => 'Past Records';
+
+  @override
+  String get home_recordsViewHint => 'Calendar and charts';
+
+  @override
   String get home_todayHealthSignal => 'Today\'s';
 
   @override
@@ -916,7 +922,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bhi_noDataTitle => 'No health data yet';
 
   @override
-  String get bhi_noDataSubtitle => 'Please enter weight, food, and water data';
+  String get bhi_noDataSubtitle => 'Please enter weight and food data';
 
   @override
   String get bhi_scoreComposition => 'Score Breakdown';
@@ -1372,11 +1378,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Record water intake here.\nHydration is key to health management.';
 
   @override
-  String get coach_recordsTab_title => 'Records Tab';
+  String get coach_recordsView_title => 'Past Records';
 
   @override
-  String get coach_recordsTab_body =>
-      'View weight changes and schedules\nat a glance here.';
+  String get coach_recordsView_body =>
+      'View weight changes and daily records\nat a glance here.';
 
   @override
   String get coach_chatbotTab_title => 'Dr. Parrot';
@@ -1425,7 +1431,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coach_recordAddBtn_body =>
-      'Tap this button to add a new weight record.';
+      'Tap this button to add a daily record.';
 
   @override
   String get coach_recordSchedule_title => 'Schedule';
@@ -1771,14 +1777,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faq_a4 =>
-      'Go to the Weight tab in the bottom navigation, select a date, and enter the weight in grams.';
+      'In the Records tab, tap the weight card, select a date, and enter the weight in grams.';
 
   @override
-  String get faq_q5 => 'How do I record food and water?';
+  String get faq_q5 => 'How do I record food?';
 
   @override
   String get faq_a5 =>
-      'Tap the food or water card on the Home screen to go to the recording page. Add items and save.';
+      'Tap the food card in the Records tab to go to the recording page. Add items and save.';
 
   @override
   String get faq_q6 => 'What is BHI (Health Index)?';
@@ -1841,7 +1847,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faq_a17 =>
-      'Tap the \'AI Health Check\' button on the Home screen, select an analysis type (full body/body part/droppings/food), then take a photo or choose from your album.';
+      'Tap the \'AI Health Check\' button in the Records tab, select an analysis type (full body/body part/droppings/food), then take a photo or choose from your album.';
 
   @override
   String get faq_q18 => 'Which body parts can be analyzed?';
@@ -1862,7 +1868,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faq_a20 =>
-      'Tap the AI Encyclopedia banner on the Home screen to open the chat screen where you can ask questions about your bird.';
+      'Ask questions about your bird in the Dr. Parrot tab. It\'s the first screen you see when you open the app.';
 
   @override
   String get faq_q21 => 'Are chat records saved?';
@@ -2424,13 +2430,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get schedule_titleHint => 'Title';
 
   @override
-  String get bottomNav_home => 'Home';
+  String get bottomNav_angbaksa => 'Dr. Parrot';
 
   @override
   String get bottomNav_records => 'Records';
 
   @override
-  String get bottomNav_chat => 'AI Chat';
+  String get bottomNav_profile => 'Profile';
 
   @override
   String get hc_analysisTimeout =>

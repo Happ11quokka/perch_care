@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../router/app_tab.dart';
 import '../../router/navigation_extensions.dart';
 import '../../router/route_names.dart';
 import '../../router/route_paths.dart';
@@ -155,6 +156,6 @@ void goAfterLogin(BuildContext context, bool? hasPets) {
     case PostLoginDestination.onboarding:
       context.goNamed(RouteNames.profileSetup);
     case PostLoginDestination.home:
-      context.goNamed(RouteNames.home);
+      context.go(AppTab.start.path);
   }
 }

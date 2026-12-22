@@ -396,6 +396,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_waterHint => '음수량을 입력해주세요';
 
   @override
+  String get home_recordsView => '지난 기록';
+
+  @override
+  String get home_recordsViewHint => '달력과 그래프로 봐요';
+
+  @override
   String get home_todayHealthSignal => '오늘의';
 
   @override
@@ -900,7 +906,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get bhi_noDataTitle => '건강 데이터가 아직 없습니다';
 
   @override
-  String get bhi_noDataSubtitle => '체중, 사료, 수분 데이터를 입력해주세요';
+  String get bhi_noDataSubtitle => '체중, 사료 데이터를 입력해주세요';
 
   @override
   String get bhi_scoreComposition => '점수 구성';
@@ -1335,10 +1341,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get coach_waterCard_body => '음수량을 기록해보세요.\n수분 섭취도 건강 관리의 중요한 요소예요.';
 
   @override
-  String get coach_recordsTab_title => '기록 탭';
+  String get coach_recordsView_title => '지난 기록';
 
   @override
-  String get coach_recordsTab_body => '여기서 체중 변화와 일정을\n한눈에 확인할 수 있어요.';
+  String get coach_recordsView_body => '여기서 체중 변화와 일일 기록을\n한눈에 확인할 수 있어요.';
 
   @override
   String get coach_chatbotTab_title => '앵박사';
@@ -1382,7 +1388,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get coach_recordAddBtn_title => '기록 추가';
 
   @override
-  String get coach_recordAddBtn_body => '이 버튼을 눌러 새 체중을 기록하세요.';
+  String get coach_recordAddBtn_body => '이 버튼을 눌러 일일 기록을 남기세요.';
 
   @override
   String get coach_recordSchedule_title => '일정 관리';
@@ -1715,14 +1721,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get faq_q4 => '체중은 어떻게 기록하나요?';
 
   @override
-  String get faq_a4 => '하단 네비게이션의 체중 탭에서 날짜를 선택하고 체중(g)을 입력하면 됩니다.';
+  String get faq_a4 => '기록 탭에서 체중 카드를 탭한 뒤 날짜를 선택하고 체중(g)을 입력하면 됩니다.';
 
   @override
-  String get faq_q5 => '사료/수분 기록은 어떻게 하나요?';
+  String get faq_q5 => '사료 기록은 어떻게 하나요?';
 
   @override
-  String get faq_a5 =>
-      '홈 화면의 사료 또는 수분 카드를 탭하면 기록 화면으로 이동합니다. 각 항목을 추가하고 저장하세요.';
+  String get faq_a5 => '기록 탭의 사료 카드를 탭하면 기록 화면으로 이동합니다. 각 항목을 추가하고 저장하세요.';
 
   @override
   String get faq_q6 => 'BHI(건강지수)는 무엇인가요?';
@@ -1782,7 +1787,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get faq_a17 =>
-      '홈 화면의 \'AI 건강체크\' 버튼을 탭한 후, 분석 유형(전체 외형/부위별/배변/먹이)을 선택하고 사진을 촬영하거나 앨범에서 선택하세요.';
+      '기록 탭의 \'AI 건강체크\' 버튼을 탭한 후, 분석 유형(전체 외형/부위별/배변/먹이)을 선택하고 사진을 촬영하거나 앨범에서 선택하세요.';
 
   @override
   String get faq_q18 => '어떤 부위를 분석할 수 있나요?';
@@ -1801,8 +1806,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get faq_q20 => 'AI 백과사전(챗봇)은 어떻게 사용하나요?';
 
   @override
-  String get faq_a20 =>
-      '홈 화면에서 AI 백과사전 배너를 탭하면 반려조 관련 질문을 할 수 있는 채팅 화면으로 이동합니다.';
+  String get faq_a20 => '앵박사 탭에서 반려조 관련 질문을 할 수 있습니다. 앱을 열면 가장 먼저 보이는 화면이에요.';
 
   @override
   String get faq_q21 => '채팅 기록은 저장되나요?';
@@ -2351,13 +2355,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get schedule_titleHint => '제목';
 
   @override
-  String get bottomNav_home => '홈';
+  String get bottomNav_angbaksa => '앵박사';
 
   @override
   String get bottomNav_records => '기록';
 
   @override
-  String get bottomNav_chat => 'AI 챗봇';
+  String get bottomNav_profile => '프로필';
 
   @override
   String get hc_analysisTimeout => '분석 시간이 너무 오래 걸려요. 네트워크를 확인하고 다시 시도해주세요.';

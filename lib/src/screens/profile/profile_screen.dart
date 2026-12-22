@@ -48,10 +48,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   final GlobalKey _firstPetCardKey = GlobalKey();
   final _scrollController = ScrollController();
 
+  bool _wasVisible = false;
+
   @override
-  void initState() {
-    super.initState();
-    _loadData();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 탭은 닫히지 않고 남으므로, 다시 보일 때마다 사용자 정보를 새로 읽는다.
+    final isVisible = TickerMode.valuesOf(context).enabled;
+    if (isVisible && !_wasVisible) _loadData();
+    _wasVisible = isVisible;
   }
 
   @override
@@ -695,46 +700,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       width: double.infinity,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            // 뒤로가기 버튼
-            Positioned(
-              left: 0,
-              child: Semantics(
-                button: true,
-                label: AppLocalizations.of(context).a11y_goBack,
-                child: GestureDetector(
-                onTap: () {
-                  if (context.canPop()) {
-                    context.pop();
-                  } else {
-                    context.goNamed(RouteNames.home);
-                  }
-                },
-                child: SizedBox(
-                  width: 28,
-                  height: 28,
-                  child: SvgPicture.asset(
-                    'assets/images/profile/back_arrow.svg',
-                  ),
-                ),
-              ),
-              ),
+        child: Center(
+          child: Text(
+            l10n.profile_title,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w500,
+              color: AppColors.nearBlack,
+              height: 34 / 20,
+              letterSpacing: -0.5,
             ),
-
-            // 제목
-            Text(
-              l10n.profile_title,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w500,
-                color: AppColors.nearBlack,
-                height: 34 / 20,
-                letterSpacing: -0.5,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

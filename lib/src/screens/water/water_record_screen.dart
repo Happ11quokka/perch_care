@@ -287,7 +287,7 @@ class _WaterRecordScreenState extends ConsumerState<WaterRecordScreen> {
       context.pop();
       return;
     }
-    context.goNamed(RouteNames.home);
+    context.goNamed(RouteNames.records);
   }
 
   @override

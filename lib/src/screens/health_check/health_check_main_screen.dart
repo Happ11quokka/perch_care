@@ -81,7 +81,7 @@ class _HealthCheckMainScreenState extends ConsumerState<HealthCheckMainScreen> {
             if (context.canPop()) {
               context.pop();
             } else {
-              context.goNamed(RouteNames.home);
+              context.goNamed(RouteNames.records);
             }
           },
         ),

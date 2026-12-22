@@ -13,7 +13,9 @@ enum PerchIconData {
   plus('plus', 16),
   back('back', 24),
   feather('feather', 24),
-  birdThumb('bird_thumb', 28);
+  birdThumb('bird_thumb', 28),
+  profile('profile', 24),
+  angbaksaFace('angbaksa_face', 16.2857);
 
   const PerchIconData(this._file, this._size);
 

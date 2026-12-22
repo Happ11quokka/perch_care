@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/chat_repository.dart';
 import '../repositories/daily_record_repository.dart';
+import '../repositories/feature_switch_repository.dart';
 import '../repositories/food_repository.dart';
 import '../repositories/health_check_repository.dart';
 import '../repositories/home_repository.dart';
@@ -64,4 +65,8 @@ final healthCheckRepositoryProvider = Provider<HealthCheckRepository>(
 
 final chatRepositoryProvider = Provider<ChatRepository>(
   (ref) => ChatRepositoryImpl(),
+);
+
+final featureSwitchRepositoryProvider = Provider<FeatureSwitchRepository>(
+  (ref) => FeatureSwitchRepositoryImpl(),
 );

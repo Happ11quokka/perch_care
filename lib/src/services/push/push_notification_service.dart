@@ -20,12 +20,12 @@ class PushNotificationService {
 
   // Firebase 초기화 실패 환경에서 `.instance` 접근이 예외를 던지므로 지연 조회한다.
   FirebaseMessaging get _messaging => FirebaseMessaging.instance;
-  final _api = ApiClient.instance;
+  // ApiClient.initialize()가 인스턴스를 새로 만들므로 매번 조회한다.
+  ApiClient get _api => ApiClient.instance;
 
   // 스트림 구독 관리
   StreamSubscription<String>? _tokenRefreshSub;
   StreamSubscription<RemoteMessage>? _foregroundMessageSub;
-  StreamSubscription<RemoteMessage>? _messageOpenedAppSub;
 
   bool _isInitialized = false;
 
@@ -61,18 +61,31 @@ class PushNotificationService {
     // 4. 포그라운드 메시지 핸들링
     _foregroundMessageSub = FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
 
-    // 5. 백그라운드에서 알림 탭 시
-    _messageOpenedAppSub = FirebaseMessaging.onMessageOpenedApp.listen(_handleMessageOpenedApp);
-
     _isInitialized = true;
     if (kDebugMode) debugPrint('[Push] PushNotificationService initialized');
+  }
+
+  /// 눌러서 연 알림의 `data`를 [onOpened]로 넘긴다. 앱이 꺼져 있던 경우도 포함한다.
+  ///
+  /// 권한·토큰 처리와 무관하게 알림을 받을 수 있도록 [initialize]와 따로, 앱 시작 시
+  /// 한 번 부른다.
+  Future<void> listenForOpenedNotifications(
+    void Function(Map<String, dynamic> data) onOpened,
+  ) async {
+    if (!FirebaseInit.isAvailable) return;
+    FirebaseMessaging.onMessageOpenedApp.listen((m) => onOpened(m.data));
+    try {
+      final launchMessage = await _messaging.getInitialMessage();
+      if (launchMessage != null) onOpened(launchMessage.data);
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Push] Failed to read launch notification: $e');
+    }
   }
 
   /// 스트림 구독 해제
   Future<void> dispose() async {
     await _tokenRefreshSub?.cancel();
     await _foregroundMessageSub?.cancel();
-    await _messageOpenedAppSub?.cancel();
     _isInitialized = false;
   }
 
@@ -100,12 +113,6 @@ class PushNotificationService {
     if (kDebugMode) debugPrint('[Push] Foreground message: ${message.notification?.title}');
     // 인앱 알림은 기존 NotificationService polling으로 처리되므로
     // 여기서는 별도 UI 표시 불필요
-  }
-
-  /// 백그라운드에서 알림 탭으로 앱 열기
-  void _handleMessageOpenedApp(RemoteMessage message) {
-    if (kDebugMode) debugPrint('[Push] Opened from notification: ${message.data}');
-    // 필요 시 특정 화면으로 네비게이션
   }
 }
 

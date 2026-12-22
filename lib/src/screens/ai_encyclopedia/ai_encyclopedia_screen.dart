@@ -5,12 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../models/chat_message.dart';
 import '../../models/pet.dart';
-import '../../router/route_names.dart';
 import '../../services/analytics/analytics_service.dart';
 import '../../services/storage/local_image_storage_service.dart';
 import '../../theme/colors.dart';
@@ -625,17 +623,6 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
         backgroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          color: AppColors.nearBlack,
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.goNamed(RouteNames.home);
-            }
-          },
-        ),
         centerTitle: true,
         title: Text(l10n.chatbot_title),
         titleTextStyle: AppTypography.h6.copyWith(

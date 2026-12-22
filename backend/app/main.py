@@ -11,7 +11,7 @@ import os
 
 from sqlalchemy import text
 from app.config import get_settings
-from app.routers import auth, users, pets, weights, daily_records, food_records, water_records, health_checks, schedules, notifications, bhi, ai, breed_standards, chat, reports, demo, premium_compat
+from app.routers import auth, users, pets, weights, daily_records, food_records, water_records, health_checks, schedules, notifications, bhi, ai, breed_standards, chat, reports, demo, premium_compat, feature_switches
 
 settings = get_settings()
 
@@ -103,6 +103,8 @@ app.include_router(chat.router, prefix=settings.api_v1_prefix)
 app.include_router(reports.router, prefix=settings.api_v1_prefix)
 app.include_router(demo.router, prefix=settings.api_v1_prefix)
 app.include_router(premium_compat.router, prefix=settings.api_v1_prefix)
+app.include_router(feature_switches.router, prefix=settings.api_v1_prefix)
+app.include_router(feature_switches.admin_router, prefix=settings.api_v1_prefix)
 
 # Rate limiting
 app.state.limiter = limiter
@@ -119,3 +121,7 @@ async def admin_page():
     """관리자 대시보드 페이지."""
     html_path = Path(__file__).parent / "templates" / "admin.html"
     return HTMLResponse(content=html_path.read_text(encoding="utf-8"))
+
+
+# 운영자 화면. 파일을 templates/admin에 넣으면 /admin/ui/<파일>로 열린다. 화면 자체는 공개이고 데이터는 운영자 키로만 나간다.
+app.mount("/admin/ui", StaticFiles(directory=Path(__file__).parent / "templates" / "admin", html=True), name="admin-ui")

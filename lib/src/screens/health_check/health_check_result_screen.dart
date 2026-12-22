@@ -170,7 +170,7 @@ class _HealthCheckResultScreenState extends ConsumerState<HealthCheckResultScree
             if (widget.isFromHistory) {
               context.pop();
             } else {
-              context.goNamed(RouteNames.home);
+              context.goNamed(RouteNames.records);
             }
           },
         ),
@@ -663,7 +663,7 @@ class _HealthCheckResultScreenState extends ConsumerState<HealthCheckResultScree
             button: true,
             label: l10n.hc_goHome,
             child: GestureDetector(
-            onTap: () => context.goNamed(RouteNames.home),
+            onTap: () => context.goNamed(RouteNames.records),
             child: Container(
               height: 52,
               decoration: BoxDecoration(
