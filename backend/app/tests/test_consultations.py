@@ -2,10 +2,12 @@
 import json
 import logging
 from datetime import datetime, timedelta, timezone
+from io import BytesIO
 from uuid import uuid4
 
 import langsmith
 import pytest
+from PIL import Image
 from langsmith import utils as langsmith_utils
 
 from app.config import get_settings
@@ -30,14 +32,18 @@ def note(user, bird, memo, mood="good"):
     assert r.status_code == 201
 
 
-def reply(headline="따뜻하고 조용하게 쉬게 해 주세요.", birds=None, care=("외풍을 막아 주세요.",), see_vet=()):
-    return json.dumps({"headline": headline, "birds": birds or {}, "care": list(care), "see_vet": list(see_vet)},
+def reply(headline="따뜻하고 조용하게 쉬게 해 주세요.", birds=None, care=("외풍을 막아 주세요.",), see_vet=(), **more):
+    return json.dumps({"headline": headline, "birds": birds or {}, "care": list(care), "see_vet": list(see_vet), **more},
                       ensure_ascii=False)
 
 
-def ask(user, *birds, text="재채기를 해요", id=None, conversation=None, status=200, **headers):
+def ask(user, *birds, text="재채기를 해요", id=None, conversation=None, photo=None, about=None, status=200, **headers):
     body = {"id": id or str(uuid4()), "conversation_id": conversation or str(uuid4()),
             "bird_ids": [b["id"] for b in birds], "text": text}
+    if photo:
+        body["photo_check_id"] = photo["id"]
+    if about:
+        body["about_date"] = about
     r = user.post("/consultations/questions", json=body, headers=headers)
     assert r.status_code == status, r.text
     return r.json()
@@ -50,6 +56,30 @@ def used(user):
 def sent(fakes) -> dict:
     """마지막으로 AI에 보낸 자료."""
     return json.loads(fakes.ai_requests[-1]["messages"][1]["content"])
+
+
+def check_photo(user, bird, *codes, target="droppings", ago=0, wording="observed", **result):
+    """저장된 사진 확인 결과. 글은 저장된 것이 아니라 코드로 정해진 문장이 나와야 한다."""
+    r = user.post(f"/pets/{bird['id']}/health-checks/", json={
+        "check_type": target, "status": "warning", "image_url": "/uploads/x.jpg", "confidence_score": None,
+        "checked_at": f"{day(ago)}T03:00:00+00:00", "result": {
+            "target": target, "wording": wording, "language": "ko",
+            "findings": [{"code": code, "observation": "저장된 글"} for code in codes], **result}})
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+def shown(user, response) -> list[dict]:
+    r = user.get(f"/consultations/{response['conversation']['id']}")
+    assert r.status_code == 200, r.text
+    return r.json()["messages"]
+
+
+@pytest.fixture
+def judgment_card(operator):
+    def turn(state):
+        assert operator.put("/admin/feature-switches/judgment_card", json={"state": state}).is_success
+    return turn
 
 
 @pytest.fixture
@@ -222,6 +252,234 @@ def test_an_answer_in_another_format_is_still_shown(user, pet, fakes):
     ask(user, pet, status=502)
 
 
+def test_an_answer_with_one_wrong_field_keeps_the_rest(user, pet, fakes):
+    fakes.ai_reply = "```json\n" + json.dumps({
+        "headline": "따뜻하게 해 주세요.", "birds": "없음", "care": "물을 갈아 주세요.", "verdict": "정상"}) + "\n```"
+    answer = ask(user, pet, text="추워요")["answer"]
+    assert answer["content"] == "따뜻하게 해 주세요.\n\n- 물을 갈아 주세요."
+    assert (answer["answer"]["care"], answer["answer"]["see_vet"]) == (["물을 갈아 주세요."], [])
+    assert answer["basis"] == {"owner_said": ["추워요"], "from_records": []}
+
+
+# ── 말한 것과 확인한 것 ──────────────────────────────────────────────
+
+def test_what_the_owner_said_and_what_the_records_show_are_kept_apart(user, two, fakes):
+    fakes.ai_reply = reply(owner_said=["어제부터 재채기를 해요"], birds={"bird_1": ["3일 동안 1.4g 줄었어요."], "bird_2": []})
+    response = ask(user, *two, text="어제부터 둘 다 재채기를 해요")
+    basis = shown(user, response)[1]["basis"]
+    assert basis == response["answer"]["basis"]
+    assert basis["owner_said"] == ["어제부터 재채기를 해요"]
+    assert [(b["name"], b["lines"]) for b in basis["from_records"]] == [("콩이", ["3일 동안 1.4g 줄었어요."])]
+
+
+def test_they_are_kept_apart_even_when_the_format_is_broken(user, two, fakes):
+    kong, _ = two
+    note(user, kong, "축 처짐", mood="bad")
+    fakes.ai_reply = "따뜻하게 해 주세요.\n이 체중은 정상이에요."
+    answer = ask(user, kong, text="재채기를 해요")["answer"]
+    assert (answer["content"], answer["answer"]) == ("따뜻하게 해 주세요.", None)
+    assert answer["basis"]["owner_said"] == ["재채기를 해요"]
+    [found] = answer["basis"]["from_records"]
+    assert found["lines"] == [
+        f"{day(0)} 체중 38.6g", f"{day(2)}부터 {day(0)}까지 체중 -1.4g", f"{day(0)} 기운: 처져요"]
+
+
+@pytest.mark.parametrize("line", ["체중이 38.6g이에요", "감기예요", "엔로플록사신을 먹였어요"])
+def test_words_the_owner_did_not_say_are_not_attributed_to_the_owner(user, two, fakes, line):
+    fakes.ai_reply = reply(owner_said=["재채기를 해요", line])
+    assert ask(user, *two, text="재채기를 해요")["answer"]["basis"]["owner_said"] == ["재채기를 해요"]
+
+
+# ── 사진 결과 ────────────────────────────────────────────────────────
+
+def test_a_photo_checked_during_the_conversation_is_attached_without_a_second_question(user, two, fakes):
+    kong, bori = two
+
+    def ai(request):
+        kind = request["response_format"]["json_schema"]["name"]
+        return {"photo_judgement": '{"sharp": true, "target": "droppings"}',
+                "photo_signs": '{"visible": true, "signs": ["feces_loose"]}'}.get(kind, reply(photo_would_help=True))
+
+    fakes.ai_reply = ai
+    first = ask(user, *two, text="변 색이 이상해요")
+    assert first["answer"]["suggest_photo"] is True
+    picture = BytesIO()
+    Image.new("RGB", (64, 48), "green").save(picture, "JPEG")
+    checked = user.post(f"/pets/{bori['id']}/photo-checks", data={"language": "ko"},
+                        files={"image": ("a.jpg", picture.getvalue(), "image/jpeg")}).json()["check"]
+    assert used(user) == 1
+
+    response = ask(user, conversation=first["conversation"]["id"], text="이거예요", photo=checked)
+    quota = user.get("/ai/quota").json()
+    assert (quota["ai_encyclopedia"]["monthly_used"], quota["vision"]["monthly_used"]) == (2, 1)
+    photo = response["question"]["photo"]
+    assert (photo["check_id"], photo["bird_name"], photo["target"]) == (checked["id"], "보리", "droppings")
+    assert (photo["lines"], photo["image_url"]) == (["변의 모양이 잡혀 있지 않아요"], checked["image_url"])
+    assert sent(fakes)["attached_photo"] == {
+        "bird": "bird_2", "date": photo["date"], "part": "droppings", "seen": photo["lines"]}
+    assert response["answer"]["suggest_photo"] is False  # 이미 붙였다
+    assert shown(user, response)[2] == response["question"]
+
+    # 이어서 묻는 말도 그 사진을 안다.
+    ask(user, conversation=first["conversation"]["id"], text="그럼 어떻게 해요?")
+    assert "attached_photo" not in sent(fakes)
+    assert sent(fakes)["earlier_messages"][-1]["photo_seen"] == photo["lines"]
+
+
+def test_only_a_reviewed_result_of_a_bird_in_the_conversation_is_attached(user, two, new_pet, new_user, fakes):
+    kong, bori = two
+    stranger = new_user()
+    gone = check_photo(user, kong, "feces_red")
+    assert user.delete(f"/pets/{kong['id']}/health-checks/{gone['id']}").status_code == 204
+    started = ask(user, kong)["conversation"]
+    asked = len(fakes.ai_requests)
+    for photo in (check_photo(user, bori, "feces_red"),
+                  check_photo(stranger, new_pet(stranger), "feces_red"),
+                  gone,
+                  {"id": str(uuid4())},
+                  check_photo(user, kong, wording=None, vet_reason="감염 의심"),   # 예전 AI의 결과
+                  check_photo(user, kong, target="food")):
+        response = ask(user, conversation=started["id"], text="봐 주세요", photo=photo)
+        assert (response["outcome"], response["question"]) == ("photo_unavailable", None)
+    assert ask(user, kong, photo=gone)["outcome"] == "photo_unavailable"  # 새 대화도 만들지 않는다
+    # 묻지 않은 것이다: AI, 횟수, 대화가 그대로다.
+    assert (len(fakes.ai_requests), used(user), len(user.get("/consultations").json())) == (asked, 1, 1)
+    assert len(shown(user, {"conversation": started})) == 2
+
+
+def test_the_attached_result_is_the_one_asked_about(user, pet, fakes, sql):
+    photo = check_photo(user, pet, "feces_red")
+    response = ask(user, pet, text="이거 봐 주세요", photo=photo)
+    red = ["변에 붉은 부분이 보여요"]
+    assert response["question"]["photo"]["lines"] == red
+    assert "저장된 글" not in json.dumps(fakes.ai_requests, ensure_ascii=False)
+
+    # 부위를 바꿔 다시 확인하면 같은 결과가 고쳐진다. 그 답은 앞의 결과를 보고 한 답이다.
+    sql("""UPDATE ai_health_checks SET result = '{"target": "eye", "wording": "observed", "findings": []}'""")
+    assert shown(user, response)[0]["photo"]["lines"] == red
+    # 보관 기간이 지나면 사진만 없다.
+    sql("UPDATE ai_health_checks SET image_url = NULL")
+    kept = shown(user, response)[0]["photo"]
+    assert (kept["deleted"], kept["lines"], kept["image_url"]) == (False, red, None)
+
+
+@pytest.mark.parametrize("delete", ["photo", "bird"])
+def test_a_deleted_result_is_gone_from_the_question(user, two, fakes, delete, sql):
+    kong, _ = two
+    photo = check_photo(user, kong, "feces_red")
+    fakes.ai_reply = RuntimeError("AI 오류")
+    id, conversation = str(uuid4()), str(uuid4())
+    ask(user, kong, id=id, conversation=conversation, text="봐 주세요", photo=photo, status=502)
+    path = f"/pets/{kong['id']}" + (f"/health-checks/{photo['id']}" if delete == "photo" else "")
+    assert user.delete(path).is_success
+    [question] = user.get(f"/consultations/{conversation}").json()["messages"]
+    assert (question["photo"]["deleted"], question["photo"]["lines"], question["photo"]["bird_name"]) == (True, [], None)
+    if delete == "photo":
+        assert sql("SELECT metadata FROM ai_chat_messages")[0]["metadata"] is None
+
+    # 답하지 못한 질문은 사진 없이 다시 답한다.
+    fakes.ai_reply = reply()
+    again = ask(user, id=id, conversation=conversation, text="봐 주세요")
+    assert (again["outcome"], again["question"]["photo"]["deleted"]) == ("answered", True)
+    assert "attached_photo" not in sent(fakes)
+
+
+def test_asking_again_keeps_the_photo_and_the_day(user, pet, fakes):
+    photo = check_photo(user, pet, "feces_red", ago=40)
+    weigh(user, pet, 41.0)
+    id = str(uuid4())
+    fakes.ai_reply = RuntimeError("AI 오류")
+    ask(user, pet, id=id, text="봐 주세요", photo=photo, about=day(40), status=502)
+    fakes.ai_reply = reply()
+    answered = ask(user, id=id, text="봐 주세요")
+    assert (answered["question"]["photo"]["check_id"], answered["question"]["about_date"]) == (photo["id"], day(40))
+    assert sent(fakes)["attached_photo"]["seen"] == ["변에 붉은 부분이 보여요"]
+
+
+# ── 어느 날 ──────────────────────────────────────────────────────────
+
+def test_asking_about_an_old_day_reads_that_day(user, pet, fakes):
+    old = day(45)
+    r = user.post(f"/pets/{pet['id']}/weights/", json={"recorded_date": old, "weight": 43.2})
+    assert r.status_code == 201
+    r = user.post(f"/pets/{pet['id']}/daily-records/", json={"recorded_date": old, "mood": "sick", "notes": "축 처짐"})
+    assert r.status_code == 201
+    check_photo(user, pet, "feces_red", ago=45)
+    fakes.ai_reply = reply(birds={"bird_1": ["이날 43.2g이었어요.", "이날 44.4g이었어요."]})
+    response = ask(user, pet, text="이날 왜 그랬을까요?", about=old)
+    [bird] = response["answer"]["records"]
+    assert bird["weights"] == []  # 최근 30일에는 없다
+    asked = bird["asked_day"]
+    assert (asked["date"], asked["weight"], asked["energy"], asked["memo"]) == (old, 43.2, "sick", "축 처짐")
+    assert asked["photo_checks"][0]["lines"] == ["변에 붉은 부분이 보여요"]
+    assert sent(fakes)["birds"]["bird_1"]["asked_day"] == asked
+    assert response["answer"]["answer"]["from_records"][0]["lines"] == ["이날 43.2g이었어요."]
+    assert response["question"]["about_date"] == old
+    assert ask(user, pet, about=day(50))["answer"]["records"][0]["asked_day"]["weight"] is None
+
+
+# ── 판단 카드 ────────────────────────────────────────────────────────
+
+URGENT = dict(owner_said=["숨소리가 거칠어요"], signs=["breathing", "sneezing", "지어낸 코드"])
+
+
+def test_no_judgment_is_asked_for_or_sent_while_the_switch_is_off(user, pet, fakes):
+    fakes.ai_reply = reply(**URGENT, judgment="지금 병원", level="now")
+    response = ask(user, pet, text="숨소리가 거칠어요", photo=check_photo(user, pet, "feces_red"))
+    request = fakes.ai_requests[-1]
+    assert "signs" not in request["response_format"]["json_schema"]["schema"]["properties"]
+    assert not any(code in request["messages"][0]["content"] for code in ("breathing:", "on_floor"))
+    released = user.get(f"/chat/sessions/{response['conversation']['id']}/messages").json()
+    assert (response["answer"]["judgment"], shown(user, response)[1]["judgment"]) == (None, None)
+    everything = json.dumps([response, shown(user, response), released], ensure_ascii=False)
+    assert "지금 병원" not in everything and "breathing" not in everything
+    assert response["answer"]["basis"]["owner_said"] == ["숨소리가 거칠어요"]  # 구분한 것은 그대로 저장한다
+
+
+def test_the_judgment_comes_from_the_table_and_disappears_with_the_switch(user, pet, fakes, judgment_card):
+    judgment_card("on")
+    fakes.ai_reply = reply(**URGENT)
+    id = str(uuid4())
+    response = ask(user, pet, id=id, text="숨소리가 거칠어요")
+    now = {"level": "now", "step": 3, "steps": 3, "title": "지금 병원"}
+    assert response["answer"]["judgment"] == shown(user, response)[1]["judgment"] == now
+    assert "signs" in fakes.ai_requests[-1]["response_format"]["json_schema"]["schema"]["required"]
+    # 출시된 앱은 스위치를 모른다.
+    released = user.get(f"/chat/sessions/{response['conversation']['id']}/messages").json()
+    assert "breathing" not in json.dumps(released) and "지금 병원" not in json.dumps(released, ensure_ascii=False)
+
+    judgment_card("off")
+    assert shown(user, response)[1]["judgment"] is None
+    assert ask(user, pet, id=id, text="숨소리가 거칠어요")["answer"]["judgment"] is None  # 저장된 답을 다시 준다
+    judgment_card("on")
+    assert shown(user, response)[1]["judgment"] == now
+
+
+def test_turning_the_switch_off_while_answering_keeps_the_judgment_back(user, pet, fakes, judgment_card):
+    judgment_card("on")
+
+    def answering(request):
+        judgment_card("off")
+        return reply(**URGENT)
+
+    fakes.ai_reply = answering
+    assert ask(user, pet)["answer"]["judgment"] is None
+
+
+@pytest.mark.parametrize("signs, codes, language, title", [
+    ([], [], "ko", None), ([], ["feces_green"], "ko", None),  # 맞는 것이 없으면 "괜찮다"고도 하지 않는다
+    (["plucking"], [], "ko", "지켜보기"), (["plucking"], ["feces_red"], "ko", "오늘 안에 병원"),
+    (["bleeding"], ["feces_red"], "en", "See a vet now"),
+])
+def test_the_most_urgent_sign_decides(user, pet, fakes, judgment_card, signs, codes, language, title):
+    judgment_card("on")
+    fakes.ai_reply = reply(signs=signs)
+    photo = check_photo(user, pet, *codes) if codes else None
+    text = "Please look" if language == "en" else "봐 주세요"
+    judgment = ask(user, pet, text=text, photo=photo)["answer"]["judgment"]
+    assert (judgment and judgment["title"]) == title
+
+
 # ── 횟수와 저장 ──────────────────────────────────────────────────────
 
 def test_two_birds_cost_one_question(user, two, fakes):
@@ -367,12 +625,14 @@ def traces(monkeypatch):
 
 @pytest.mark.parametrize("failing", [None, "search", "answer"])
 def test_nothing_about_the_conversation_is_logged_or_traced(
-        user, new_pet, fakes, traces, caplog, monkeypatch, failing):
+        user, new_pet, fakes, traces, caplog, monkeypatch, judgment_card, failing):
     # 질문을 가장 많이 만지는 길: 중국어 질문, 지식 검색, AI 오류.
     question, name, memo = "鸟儿打喷嚏怎么办", "비밀이름", "비밀메모"
     bird = new_pet(user, name=name)
     note(user, bird, memo)
     weigh(user, bird, 41.7)
+    judgment_card("on")
+    photo = check_photo(user, bird, "feces_red")
     me = user.get("/users/me/profile").json()["id"]
 
     # 이 장치가 추적을 정말 잡는지 출시된 경로로 먼저 확인한다.
@@ -390,13 +650,14 @@ def test_nothing_about_the_conversation_is_logged_or_traced(
     monkeypatch.setattr(vector_search_service, "_ensure_available", available)
     if failing == "search":
         monkeypatch.setattr(vector_search_service, "_search_knowledge_impl", search)
-    fakes.ai_reply = RuntimeError(f"boom {question} {memo}") if failing == "answer" else reply(headline="秘密答案")
+    fakes.ai_reply = RuntimeError(f"boom {question} {memo}") if failing == "answer" else reply(
+        headline="秘密答案", owner_said=["秘密的话"], signs=["sneezing"])
     with caplog.at_level(logging.DEBUG):
-        response = ask(user, bird, text=question, status=502 if failing == "answer" else 200)
+        response = ask(user, bird, text=question, photo=photo, about=day(0), status=502 if failing == "answer" else 200)
         if failing != "answer":
             user.get(f"/consultations/{response['conversation']['id']}")
     assert traces == []
     logged = "\n".join(record.getMessage() + str(record.exc_info or "") for record in caplog.records)
-    for private in (question, "秘密答案", name, memo, "41.7", bird["id"], me):
+    for private in (question, "秘密答案", "秘密的话", "红色", "sneezing", name, memo, "41.7", bird["id"], photo["id"], me):
         assert private not in logged
     assert ("Consultation failed" if failing == "answer" else "Consultation answered") in logged

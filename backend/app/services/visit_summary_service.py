@@ -132,7 +132,7 @@ async def _photo_checks(
         shown.append(VisitPhotoCheck(
             date=check.checked_at.astimezone(zone).date(),
             target=words[target or "photo"],
-            lines=_observed(check, target, language) or [words["not_included"]],
+            lines=_observed(check, language) or [words["not_included"]],
         ))
     return shown
 
@@ -144,17 +144,14 @@ def _target(check: AiHealthCheck) -> str | None:
     return next(known, None)
 
 
-def _observed(check: AiHealthCheck, target: str | None, language: str) -> list[str]:
-    """photo_signs에 정해 둔 문장만 쓴다. 저장된 글은 AI가 썼거나 다른 언어일 수 있어 읽지 않는다.
-    보여 줄 문장이 없으면 빈 목록이다."""
-    result = check.result or {}
-    if result.get("wording") != "observed" or target is None:
-        return []
-    codes = [code for finding in result.get("findings", []) if (code := finding.get("code"))]
-    if any(code not in photo_signs.SIGNS[target] for code in codes):
-        return []  # 목록에서 빠진 점을 "눈에 띄는 점 없음"이라고 말하지 않는다
-    findings = photo_signs.describe(target, codes, language)["findings"]
-    return [finding["observation"] for finding in findings]
+def _observed(check: AiHealthCheck, language: str) -> list[str]:
+    """photo_signs에 정해 둔 문장만 쓴다. 의료 문구 스위치가 켜져 있어도 같다. 없으면 빈 목록이다."""
+    seen = photo_signs.codes_of(check.result or {})
+    return photo_signs.observations(*seen, language) if seen else []
+
+
+def energy_name(mood: str, language: str) -> str:
+    return _TEXT[language]["mood"][mood]
 
 
 async def _memos(db: AsyncSession, pet_id: UUID, start: date, end: date, words: dict) -> list[VisitMemo]:
