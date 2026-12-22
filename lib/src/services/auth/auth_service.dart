@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import '../api/api_client.dart';
 import '../api/token_service.dart';
+import '../daily_record/day_progress_storage.dart';
 import '../food/meal_service.dart';
 import '../food/registered_food_service.dart';
 import '../pet/pet_local_cache_service.dart';
@@ -381,6 +382,7 @@ class AuthService {
     await SyncService.instance.discardCurrentUser();
     await RegisteredFoodService.instance.local.clear();
     await MealService.instance.clearLocal();
+    await DayProgressStorage.instance.clear();
     await _petCache.clearAll();
     await LocalImageStorageService.instance.clearAll();
     await HealthCheckStorageService.instance.clearAll();

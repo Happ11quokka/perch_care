@@ -6,14 +6,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:perch_care/src/models/daily_record.dart';
+import 'package:perch_care/src/models/day_progress.dart';
 import 'package:perch_care/src/models/meal.dart';
+import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/models/weight_history.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
+import 'package:perch_care/src/providers/today_provider.dart';
+import 'package:perch_care/src/repositories/daily_record_repository.dart';
 import 'package:perch_care/src/repositories/meal_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
+import 'package:perch_care/src/view_models/daily_record/daily_note_view_model.dart';
 import 'package:perch_care/src/view_models/food/meal_add_view_model.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
+import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
+import 'package:perch_care/src/view_models/records/daily_flow.dart';
 import 'package:perch_care/src/view_models/records/records_home_view_model.dart';
 import 'package:perch_care/src/view_models/weight/weight_add_view_model.dart';
 
@@ -22,6 +30,16 @@ import '../../screens/support/record_screen_harness.dart';
 class _MockWeightRepository extends Mock implements WeightRepository {}
 
 class _MockMealRepository extends Mock implements MealRepository {}
+
+class _MockDailyRecordRepository extends Mock
+    implements DailyRecordRepository {}
+
+class _PetList extends PetListViewModel {
+  @override
+  Future<List<Pet>> build() async => [for (final id in _birds) testPet(id)];
+}
+
+const _birds = ['p0', 'p1', 'p2', 'p3'];
 
 Meal _meal(String food, double grams, {int day = 21, int hour = 9}) => Meal(
       id: '$food-$day-$hour',
@@ -60,17 +78,28 @@ void main() {
 
   late _MockWeightRepository repo;
   late _MockMealRepository meals;
+  late _MockDailyRecordRepository daily;
+  late DateTime now;
   late ControllableActivePet activePet;
 
   setUpAll(() {
     registerFallbackValue(_record(1));
     registerFallbackValue(_meal('a', 1));
+    registerFallbackValue(_day);
+    registerFallbackValue(RecordStep.food);
+    registerFallbackValue(
+        DailyNote(petId: 'p1', date: _day, editedAt: _day));
   });
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     repo = _MockWeightRepository();
     meals = _MockMealRepository();
+    daily = _MockDailyRecordRepository();
+    now = DateTime(2026, 3, 21, 20);
+    when(() => daily.fetchLocal(any(), any()))
+        .thenAnswer((_) async => const DayProgress());
+    when(() => daily.getByDate(any(), any())).thenAnswer((_) async => null);
     when(() => meals.fetchLocal(petId: any(named: 'petId')))
         .thenAnswer((_) async => []);
     when(() => meals.fetchRecent(petId: any(named: 'petId')))
@@ -92,6 +121,9 @@ void main() {
     final container = ProviderContainer(overrides: [
       weightRepositoryProvider.overrideWithValue(repo),
       mealRepositoryProvider.overrideWithValue(meals),
+      dailyRecordRepositoryProvider.overrideWithValue(daily),
+      petListViewModelProvider.overrideWith(_PetList.new),
+      clockProvider.overrideWithValue(() => now),
       activePetViewModelProvider.overrideWith(() => activePet),
     ]);
     addTearDown(container.dispose);
@@ -302,6 +334,135 @@ void main() {
           .save(_meal('펠릿', 7));
 
       expect((await load(container)).meals.last(_day)!.grams, 7);
+    });
+  });
+
+  group('오늘 할 일', () {
+    DailyRecord note({String? mood, String? notes, int? activity}) =>
+        DailyRecord(
+          petId: 'p1',
+          recordedDate: _day,
+          mood: mood,
+          notes: notes,
+          activityLevel: activity,
+        );
+
+    test('체중, 사료, 메모 차례로 남은 첫 단계다', () {
+      RecordStep? next({
+        bool weight = true,
+        List<Meal> meals = const [],
+        DayProgress progress = const DayProgress(),
+      }) =>
+          RecordsHomeState(
+            today: _day,
+            weights: WeightHistory([if (weight) _record(38.9)]),
+            meals: MealHistory(meals),
+            progress: progress,
+          ).nextStep;
+
+      const foodSkipped = {RecordStep.food};
+      expect(next(weight: false, meals: [_meal('a', 6)]), RecordStep.weight);
+      expect(next(meals: [_meal('a', 6, day: 20)]), RecordStep.food);
+      expect(next(meals: [_meal('a', 0)]), RecordStep.memo);
+      expect(next(progress: const DayProgress(skipped: foodSkipped)),
+          RecordStep.memo);
+      // 출시된 앱이 활동량만 적은 날은 아직 메모를 남길 수 있다.
+      expect(
+        next(progress: DayProgress(note: note(activity: 3), skipped: foodSkipped)),
+        RecordStep.memo,
+      );
+      expect(
+        next(progress: DayProgress(note: note(notes: '메모'), skipped: foodSkipped)),
+        isNull,
+      );
+      expect(
+        next(progress: const DayProgress(skipped: {...foodSkipped, RecordStep.memo})),
+        isNull,
+      );
+    });
+
+    test('건너뛰거나 메모를 저장하면 바로 다음으로 넘어간다', () async {
+      stub('p1', local: [_record(38.9)]);
+      when(() => daily.skipStep(any(), any(), any())).thenAnswer((_) async {});
+      when(() => daily.saveNote(any())).thenAnswer((_) async {});
+      final c = open();
+      expect((await load(c)).nextStep, RecordStep.food);
+
+      when(() => daily.fetchLocal('p1', _day)).thenAnswer(
+          (_) async => const DayProgress(skipped: {RecordStep.food}));
+      await c
+          .read(recordsHomeViewModelProvider.notifier)
+          .skip('p1', _day, RecordStep.food);
+      expect((await load(c)).nextStep, RecordStep.memo);
+      verify(() => daily.skipStep('p1', _day, RecordStep.food)).called(1);
+
+      when(() => daily.fetchLocal('p1', _day)).thenAnswer((_) async =>
+          DayProgress(note: note(mood: 'good'), skipped: {RecordStep.food}));
+      await c.read(dailyNoteViewModelProvider.notifier).save(DailyNote(
+          petId: 'p1', date: _day, editedAt: now, mood: Mood.good));
+      expect((await load(c)).nextStep, isNull);
+    });
+
+    test('다른 기기에서 적은 메모를 받아 온다', () async {
+      stub('p1', local: [_record(38.9)]);
+      when(() => meals.fetchLocal(petId: 'p1'))
+          .thenAnswer((_) async => [_meal('a', 6)]);
+      when(() => meals.fetchRecent(petId: 'p1'))
+          .thenAnswer((_) async => [_meal('a', 6)]);
+      when(() => daily.getByDate('p1', _day)).thenAnswer((_) async {
+        when(() => daily.fetchLocal('p1', _day))
+            .thenAnswer((_) async => DayProgress(note: note(mood: 'bad')));
+        return null;
+      });
+      final c = open();
+      expect((await load(c)).nextStep, RecordStep.memo);
+      await pumpEventQueue();
+      expect(shown(c).nextStep, isNull);
+    });
+
+    test('날짜가 바뀌면 다시 체중부터다', () async {
+      stub('p1', local: [_record(38.9)]);
+      final c = open();
+      expect((await load(c)).nextStep, RecordStep.food);
+      now = DateTime(2026, 3, 22);
+      c.read(todayProvider.notifier).refresh();
+      expect((await load(c)).nextStep, RecordStep.weight);
+    });
+
+    test('다음 새는 칩 순서대로 오늘 체중이 없는 새이고, 끝에서 처음으로 돌아간다',
+        () async {
+      WeightRecord of(String petId) => _record(38, petId: petId);
+      stub('p0');
+      stub('p1', local: [of('p1')]);
+      stub('p2', local: [of('p2')]); // 기기에 있다
+      stub('p3');
+      // p3은 다른 기기에서 쟀고, p0은 물어보지 못했다.
+      when(() => repo.getRecordsByDateRange('p3', _day, _day))
+          .thenAnswer((_) async => [of('p3')]);
+      when(() => repo.getRecordsByDateRange('p0', _day, _day))
+          .thenThrow(Exception('offline'));
+
+      final c = open();
+      c.listen(dailyFlowProvider, (_, __) {});
+      await load(c);
+      await c.read(weighedTodayProvider.future);
+      expect(c.read(dailyFlowProvider)!.nextBird!.id, 'p3');
+
+      await pumpEventQueue();
+      final flow = c.read(dailyFlowProvider)!;
+      expect(flow.weighed, {'p1', 'p2', 'p3'});
+      expect(flow.nextBird!.id, 'p0');
+      verifyNever(() => repo.getRecordsByDateRange('p2', any(), any()));
+
+      // p0의 체중을 저장하면 모두 마친 것이다.
+      when(() => repo.saveRecord(any())).thenAnswer((_) async {
+        stub('p0', local: [of('p0')]);
+        return of('p0');
+      });
+      await c.read(weightAddViewModelProvider.notifier).saveRecord(of('p0'));
+      await c.read(weighedTodayProvider.future);
+      await pumpEventQueue();
+      expect(c.read(dailyFlowProvider)!.nextBird, isNull);
     });
   });
 }

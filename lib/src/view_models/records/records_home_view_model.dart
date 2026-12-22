@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../models/day_progress.dart';
 import '../../models/meal.dart';
 import '../../models/pet.dart';
 import '../../models/weight_history.dart';
 import '../../providers/repository_providers.dart';
+import '../../providers/today_provider.dart';
+import '../../repositories/daily_record_repository.dart';
 import '../../repositories/meal_repository.dart';
 import '../../repositories/weight_repository.dart';
 import '../pet/active_pet_view_model.dart';
@@ -14,15 +17,22 @@ import '../pet/active_pet_view_model.dart';
 /// 기록 탭 첫 화면의 상태. 새가 없으면 [pet]이 null이다.
 class RecordsHomeState {
   const RecordsHomeState({
+    required this.today,
     this.pet,
     this.weights = const WeightHistory(),
     this.meals = const MealHistory(),
+    this.progress = const DayProgress(),
     this.breedWeight,
   });
+
+  final DateTime today;
 
   final Pet? pet;
   final WeightHistory weights;
   final MealHistory meals;
+
+  /// 오늘의 기운과 메모, 건너뛴 단계.
+  final DayProgress progress;
 
   /// 품종의 알맞은 체중. 첫 기록을 하는 새에게만 불러온다.
   final double? breedWeight;
@@ -31,37 +41,61 @@ class RecordsHomeState {
   WeightStart startFor(DateTime day) =>
       weights.startFor(day, breedWeight: breedWeight);
 
-  RecordsHomeState _with({WeightHistory? weights, MealHistory? meals}) =>
+  /// 이 새에게 오늘 남은 첫 단계. 다 했거나 건너뛰었으면 null이다.
+  RecordStep? get nextStep {
+    if (weights.on(today) == null) return RecordStep.weight;
+    for (final (step, done) in [
+      (RecordStep.food, meals.hasAny(today)),
+      (RecordStep.memo, progress.note?.hasNote ?? false),
+    ]) {
+      if (!done && !progress.skipped.contains(step)) return step;
+    }
+    return null;
+  }
+
+  RecordsHomeState _with({
+    WeightHistory? weights,
+    MealHistory? meals,
+    DayProgress? progress,
+  }) =>
       RecordsHomeState(
+        today: today,
         pet: pet,
         weights: weights ?? this.weights,
         meals: meals ?? this.meals,
+        progress: progress ?? this.progress,
         breedWeight: breedWeight,
       );
 }
 
 /// 기록 탭 첫 화면. 기기에 있는 기록을 바로 보여 주고 서버 기록은 뒤에서 받는다.
 ///
-/// 저장하면 `WeightAddViewModel`과 `MealAddViewModel`이 이 provider를 무효화해 다시 읽는다.
+/// 저장하면 `WeightAddViewModel`, `MealAddViewModel`, `DailyNoteViewModel`이 이 provider를
+/// 무효화해 다시 읽는다.
 class RecordsHomeViewModel extends AsyncNotifier<RecordsHomeState> {
   WeightRepository get _repo => ref.read(weightRepositoryProvider);
   MealRepository get _meals => ref.read(mealRepositoryProvider);
+  DailyRecordRepository get _daily => ref.read(dailyRecordRepositoryProvider);
 
   @override
   Future<RecordsHomeState> build() async {
     ref.watch(activePetViewModelProvider.select(activePetContentKey));
+    final today = ref.watch(todayProvider.select((day) => day));
     final pet = ref.read(activePetViewModelProvider).valueOrNull;
-    if (pet == null) return const RecordsHomeState();
+    if (pet == null) return RecordsHomeState(today: today);
 
     var records = await _repo.fetchLocal(petId: pet.id);
     var meals = await _meals.fetchLocal(petId: pet.id);
+    var progress = await _daily.fetchLocal(pet.id, today);
     if (records.isNotEmpty) {
       // build가 끝난 뒤에 시작해야 결과가 덮이지 않는다.
       unawaited(Future(() => _refresh(pet.id)));
       return RecordsHomeState(
+        today: today,
         pet: pet,
         weights: WeightHistory(records),
         meals: MealHistory(meals),
+        progress: progress,
       );
     }
 
@@ -69,16 +103,30 @@ class RecordsHomeViewModel extends AsyncNotifier<RecordsHomeState> {
     await Future.wait([
       _orKeep(() async => records = await _repo.fetchAll(petId: pet.id)),
       _orKeep(() async => meals = await _meals.fetchRecent(petId: pet.id)),
+      _orKeep(() async => progress = await _fetchProgress(pet.id, today)),
     ]);
     final breedId = pet.breedId;
     return RecordsHomeState(
+      today: today,
       pet: pet,
       weights: WeightHistory(records),
       meals: MealHistory(meals),
+      progress: progress,
       breedWeight: records.isEmpty && breedId != null
           ? await _repo.breedStartWeight(breedId)
           : null,
     );
+  }
+
+  /// 이 새는 [day]에 [step]을 건너뛴다. 앱을 다시 켜도 그대로다.
+  Future<void> skip(String petId, DateTime day, RecordStep step) async {
+    await _daily.skipStep(petId, day, step);
+    ref.invalidateSelf();
+  }
+
+  Future<DayProgress> _fetchProgress(String petId, DateTime day) async {
+    await _daily.getByDate(petId, day);
+    return _daily.fetchLocal(petId, day);
   }
 
   /// 서버 기록을 다시 받는다. 실패하면 보던 기록을 그대로 둔다.
@@ -95,6 +143,14 @@ class RecordsHomeViewModel extends AsyncNotifier<RecordsHomeState> {
         _orKeep(() async {
           final meals = await _meals.fetchRecent(petId: petId);
           _show(petId, (s) => s._with(meals: MealHistory(meals)));
+        }),
+        _orKeep(() async {
+          final today = ref.read(todayProvider);
+          final progress = await _fetchProgress(petId, today);
+          _show(
+            petId,
+            (s) => s.today == today ? s._with(progress: progress) : s,
+          );
         }),
       ]);
 

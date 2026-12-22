@@ -2669,6 +2669,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get records_recordWeight => '체중 기록하기';
 
   @override
+  String get records_recordFood => '사료 기록하기';
+
+  @override
+  String get records_writeMemo => '메모 남기기';
+
+  @override
+  String records_recordNextBird(String name) {
+    return '$name도 기록하기';
+  }
+
+  @override
+  String records_doneToday(String name) {
+    return '오늘 $name 기록 완료';
+  }
+
+  @override
   String records_weightToday(String weight) {
     return '오늘 ${weight}g';
   }
@@ -2788,6 +2804,41 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get memoSheet_title => '오늘 메모';
+
+  @override
+  String get memoSheet_mood => '오늘 기운';
+
+  @override
+  String get memoSheet_notes => '메모';
+
+  @override
+  String get memoSheet_hint => '오늘 눈에 띈 점을 적어 주세요';
+
+  @override
+  String get memoSheet_askAngbaksa => '기운 없는 날이 이어지면 앵박사에게 물어보세요';
+
+  @override
+  String get mood_great => '쌩쌩해요';
+
+  @override
+  String get mood_good => '좋아요';
+
+  @override
+  String get mood_normal => '보통';
+
+  @override
+  String get mood_bad => '처져요';
+
+  @override
+  String get mood_sick => '없어요';
+
+  @override
+  String mood_ofDay(String mood) {
+    return '기운: $mood';
+  }
+
+  @override
   String get foodForm_manualTitle => '직접 입력하기';
 
   @override
@@ -2884,6 +2935,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get error_saveFoodFailed => '사료 기록을 저장하지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get error_saveMemoFailed => '메모를 저장하지 못했어요. 다시 시도해 주세요';
 
   @override
   String get a11y_foodWheel => '사료 양';

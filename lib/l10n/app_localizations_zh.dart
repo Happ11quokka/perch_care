@@ -2624,6 +2624,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get records_recordWeight => '记录体重';
 
   @override
+  String get records_recordFood => '记录食物';
+
+  @override
+  String get records_writeMemo => '写备注';
+
+  @override
+  String records_recordNextBird(String name) {
+    return '也记录$name';
+  }
+
+  @override
+  String records_doneToday(String name) {
+    return '今天$name的记录已完成';
+  }
+
+  @override
   String records_weightToday(String weight) {
     return '今天 $weight g';
   }
@@ -2743,6 +2759,41 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get memoSheet_title => '今日备注';
+
+  @override
+  String get memoSheet_mood => '今日精神';
+
+  @override
+  String get memoSheet_notes => '备注';
+
+  @override
+  String get memoSheet_hint => '写下今天注意到的事';
+
+  @override
+  String get memoSheet_askAngbaksa => '如果连续没精神，可以问问鹦鹉博士';
+
+  @override
+  String get mood_great => '很有精神';
+
+  @override
+  String get mood_good => '不错';
+
+  @override
+  String get mood_normal => '一般';
+
+  @override
+  String get mood_bad => '低落';
+
+  @override
+  String get mood_sick => '没精神';
+
+  @override
+  String mood_ofDay(String mood) {
+    return '精神: $mood';
+  }
+
+  @override
   String get foodForm_manualTitle => '手动输入';
 
   @override
@@ -2839,6 +2890,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get error_saveFoodFailed => '无法保存食物记录，请重试';
+
+  @override
+  String get error_saveMemoFailed => '无法保存备注，请重试';
 
   @override
   String get a11y_foodWheel => '食物克数';

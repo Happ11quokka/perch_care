@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' show ClientException;
 
 import '../../models/pet.dart';
 import '../../providers/repository_providers.dart';
@@ -30,12 +34,14 @@ class ActivePetViewModel extends AsyncViewModel<Pet?> {
   /// 기다리지 않고 즉시 상태를 전환해 하이라이트/파생 화면이 탭 즉시 반응한다.
   /// 이후 setActivePet 영속화 → forceRefresh 재조회로 서버 상태를 확정하고,
   /// 실패 시 이전 펫으로 롤백(AsyncError + 이전 값 유지)한다.
+  /// 연결이 끊겨 못 보냈으면 롤백하지 않는다 — 오프라인에서도 다음 새를 기록할 수 있어야 한다.
   Future<void> switchPet(String petId) async {
     if (_switching || state.valueOrNull?.id == petId) return;
     _switching = true;
     final previous = state;
+    Pet? optimistic;
     try {
-      final optimistic = _findPetLocally(petId) ?? await _findPetInCache(petId);
+      optimistic = _findPetLocally(petId) ?? await _findPetInCache(petId);
       if (optimistic != null) {
         state = AsyncData(optimistic);
       } else {
@@ -54,6 +60,11 @@ class ActivePetViewModel extends AsyncViewModel<Pet?> {
         state = AsyncData(confirmed);
       }
     } catch (e, st) {
+      if (optimistic != null && _isConnectionError(e)) {
+        // 앱을 다시 켜도 이 새에서 이어지게 기기에만 남긴다.
+        await _repo.upsertLocalCache(optimistic);
+        return;
+      }
       // 에러 노출(hasError) + 이전 펫 유지 → 하이라이트 롤백.
       // AsyncNotifier의 state setter는 대입값을 '현재 state'와 병합하므로,
       // 낙관적 값(신 펫)이 남지 않도록 먼저 이전 상태로 복원한 뒤 에러를 얹는다.
@@ -63,6 +74,9 @@ class ActivePetViewModel extends AsyncViewModel<Pet?> {
       _switching = false;
     }
   }
+
+  static bool _isConnectionError(Object e) =>
+      e is SocketException || e is ClientException || e is TimeoutException;
 
   /// 펫 목록 provider가 이미 들고 있는 전체 Pet 객체에서 동기 조회.
   Pet? _findPetLocally(String petId) {

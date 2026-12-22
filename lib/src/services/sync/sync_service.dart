@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../api/api_client.dart';
 import '../api/token_service.dart';
 import '../bhi/bhi_service.dart';
+import '../daily_record/daily_record_service.dart';
 import '../food/food_record_service.dart';
 import '../food/meal_service.dart';
 import '../food/registered_food_service.dart';
@@ -35,6 +36,10 @@ class SyncService with WidgetsBindingObserver {
 
   /// 사료 기록 하나. payload는 `POST /pets/{id}/meals/`의 본문이고 entityId는 기록 ID다.
   static const mealType = 'meal';
+
+  /// 하루 기록의 기운과 메모. payload는 `PATCH /pets/{id}/daily-records/by-date/{date}`의
+  /// 본문이고 entityId는 저장할 때마다 새로 만든 ID다.
+  static const dailyNoteType = 'daily_note';
 
   /// 등록한 사료. payload는 `POST /registered-foods/`의 본문이거나 [deletedKey]만 있는
   /// 삭제다. 새에 딸리지 않아 petId는 [noPet], 날짜는 [noDate]다.
@@ -505,6 +510,10 @@ class SyncService with WidgetsBindingObserver {
         break;
       case mealType:
         await MealService.instance.post(item.petId, item.payload);
+        break;
+      case dailyNoteType:
+        await DailyRecordService.instance
+            .patchNote(item.petId, item.date, item.payload);
         break;
       case 'weight':
         // 이전 버전 앱이 쌓은 항목. 이미 도착했을 수 있어, 같은 날 같은 시각을

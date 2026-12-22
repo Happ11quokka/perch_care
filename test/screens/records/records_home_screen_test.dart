@@ -1,5 +1,4 @@
-// 스펙의 "체중 → 사료 → 메모 → 다음 새 → 완료" 흐름 중 체중과 사료 부분 (H1 → S1 → S2a → H3b).
-// 메모 뒤는 그 단계를 만드는 티켓이 이어서 붙인다.
+// 스펙의 "체중 → 사료 → 메모 → 다음 새 → 완료" 흐름 (H1 → S1 → S2a → S3 → H8 → H11).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,11 +6,14 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:perch_care/src/models/daily_record.dart';
+import 'package:perch_care/src/models/day_progress.dart';
 import 'package:perch_care/src/models/meal.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/models/registered_food.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
+import 'package:perch_care/src/repositories/daily_record_repository.dart';
 import 'package:perch_care/src/repositories/meal_repository.dart';
 import 'package:perch_care/src/repositories/registered_food_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
@@ -35,10 +37,12 @@ class _Meals implements MealRepository {
   final saved = <Meal>[];
 
   @override
-  Future<List<Meal>> fetchLocal({required String petId}) async => meals;
+  Future<List<Meal>> fetchLocal({required String petId}) async =>
+      [...meals.where((m) => m.petId == petId)];
 
   @override
-  Future<List<Meal>> fetchRecent({required String petId}) async => meals;
+  Future<List<Meal>> fetchRecent({required String petId}) =>
+      fetchLocal(petId: petId);
 
   @override
   Future<Meal> save(Meal meal) async {
@@ -46,6 +50,38 @@ class _Meals implements MealRepository {
     saved.add(withId);
     meals = [...meals, withId];
     return withId;
+  }
+}
+
+/// 기기에만 저장하는 오늘의 기운과 메모.
+class _Notes extends Fake implements DailyRecordRepository {
+  final days = <String, DayProgress>{};
+  final saved = <DailyNote>[];
+
+  @override
+  Future<DayProgress> fetchLocal(String petId, DateTime day) async =>
+      days[petId] ?? const DayProgress();
+
+  @override
+  Future<DailyRecord?> getByDate(String petId, DateTime date) async =>
+      days[petId]?.note;
+
+  @override
+  Future<void> saveNote(DailyNote note) async {
+    saved.add(note);
+    final day = await fetchLocal(note.petId, note.date);
+    days[note.petId] = DayProgress(
+      note: DailyRecord(petId: note.petId, recordedDate: note.date)
+          .withNote(note),
+      skipped: day.skipped,
+    );
+  }
+
+  @override
+  Future<void> skipStep(String petId, DateTime day, RecordStep step) async {
+    final before = await fetchLocal(petId, day);
+    days[petId] =
+        DayProgress(note: before.note, skipped: {...before.skipped, step});
   }
 }
 
@@ -77,8 +113,20 @@ class _Foods implements RegisteredFoodRepository {
 }
 
 class _PetList extends PetListViewModel {
+  _PetList(this.ids);
+
+  final List<String> ids;
+
   @override
-  Future<List<Pet>> build() async => [testPet('p1')];
+  Future<List<Pet>> build() async => [for (final id in ids) testPet(id)];
+}
+
+/// 서버 없이 바로 바뀌는 보고 있는 새.
+class _ActivePet extends ControllableActivePet {
+  _ActivePet() : super(initial: testPet('p1'));
+
+  @override
+  Future<void> switchPet(String petId) async => setPet(testPet(petId));
 }
 
 /// 네 단계를 마치고 완료 화면에 있는 새 등록.
@@ -95,9 +143,14 @@ void main() {
   late List<WeightRecord> records;
   late _Meals meals;
   late _Foods foods;
+  late _Notes notes;
+  late List<String> birds;
 
-  setUpAll(() => registerFallbackValue(
-      WeightRecord(petId: 'p', date: DateTime(2026), weight: 1)));
+  setUpAll(() {
+    registerFallbackValue(
+        WeightRecord(petId: 'p', date: DateTime(2026), weight: 1));
+    registerFallbackValue(DateTime(2026));
+  });
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -105,8 +158,17 @@ void main() {
     records = [];
     meals = _Meals();
     foods = _Foods();
-    when(() => repo.fetchLocal(petId: 'p1')).thenAnswer((_) async => records);
-    when(() => repo.fetchAll(petId: 'p1')).thenAnswer((_) async => records);
+    notes = _Notes();
+    birds = ['p1'];
+    Future<List<WeightRecord>> recordsOf(Invocation i) async => [
+          ...records.where((r) => r.petId == i.namedArguments[#petId]),
+        ];
+    when(() => repo.fetchLocal(petId: any(named: 'petId')))
+        .thenAnswer(recordsOf);
+    when(() => repo.fetchAll(petId: any(named: 'petId')))
+        .thenAnswer(recordsOf);
+    when(() => repo.getRecordsByDateRange(any(), any(), any()))
+        .thenAnswer((_) async => []);
     when(() => repo.saveRecord(any())).thenAnswer((i) async {
       final record = i.positionalArguments.single as WeightRecord;
       final saved = record.copyWith(
@@ -132,17 +194,21 @@ void main() {
     );
   }
 
+  List<Override> overrides() => [
+        weightRepositoryProvider.overrideWithValue(repo),
+        mealRepositoryProvider.overrideWithValue(meals),
+        registeredFoodRepositoryProvider.overrideWithValue(foods),
+        dailyRecordRepositoryProvider.overrideWithValue(notes),
+        activePetViewModelProvider.overrideWith(_ActivePet.new),
+        petListViewModelProvider.overrideWith(() => _PetList(birds)),
+      ];
+
   Future<void> open(WidgetTester tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);
     addTearDown(tester.view.reset);
     final container = ProviderContainer(overrides: [
-      weightRepositoryProvider.overrideWithValue(repo),
-      mealRepositoryProvider.overrideWithValue(meals),
-      registeredFoodRepositoryProvider.overrideWithValue(foods),
-      activePetViewModelProvider
-          .overrideWith(() => ControllableActivePet(initial: testPet('p1'))),
-      petListViewModelProvider.overrideWith(_PetList.new),
+      ...overrides(),
     ]);
     addTearDown(container.dispose);
     await tester.pumpWidget(
@@ -153,6 +219,11 @@ void main() {
 
   Future<void> openSheet(WidgetTester tester) async {
     await tester.tap(find.text('체중 기록하기'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tap(WidgetTester tester, String text) async {
+    await tester.tap(find.text(text));
     await tester.pumpAndSettle();
   }
 
@@ -228,6 +299,31 @@ void main() {
     expect((saved.recordedHour, saved.recordedMinute), (0, 0));
   });
 
+  Future<void> openWithRouter(WidgetTester tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    final container = ProviderContainer(overrides: [
+    ...overrides(),
+  ]);
+    addTearDown(container.dispose);
+    final router = GoRouter(
+      navigatorKey: rootNavigatorKey,
+      initialLocation: AppTab.records.path,
+      routes: [
+        tabRootRoute(AppTab.records, const RecordsHomeScreen(),
+            routes: foodRoutes),
+        tabRootRoute(AppTab.angbaksa, const Text('앵박사 첫 화면'),
+              routes: const []),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      recordTestRouterApp(container: container, routerConfig: router),
+    );
+    await pumpFrames(tester);
+  }
+
   group('체중 다음 사료', () {
     const powder = RegisteredFood(
         id: 'powder', name: '이유식 파우더', kind: FoodKind.formula);
@@ -248,34 +344,6 @@ void main() {
       );
     }
 
-    Future<void> openWithRouter(WidgetTester tester) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(390, 844);
-      addTearDown(tester.view.reset);
-      final container = ProviderContainer(overrides: [
-        weightRepositoryProvider.overrideWithValue(repo),
-        mealRepositoryProvider.overrideWithValue(meals),
-        registeredFoodRepositoryProvider.overrideWithValue(foods),
-        activePetViewModelProvider
-            .overrideWith(() => ControllableActivePet(initial: testPet('p1'))),
-        petListViewModelProvider.overrideWith(_PetList.new),
-      ]);
-      addTearDown(container.dispose);
-      final router = GoRouter(
-        navigatorKey: rootNavigatorKey,
-        initialLocation: AppTab.records.path,
-        routes: [
-          tabRootRoute(AppTab.records, const RecordsHomeScreen(),
-              routes: foodRoutes),
-        ],
-      );
-      addTearDown(router.dispose);
-      await tester.pumpWidget(
-        recordTestRouterApp(container: container, routerConfig: router),
-      );
-      await pumpFrames(tester);
-    }
-
     testWidgets('마지막 사료와 양에서 시작하고, 사료를 바꾸면 그 사료의 양이 된다',
         (tester) async {
       records = [record(1, 38.9)];
@@ -285,6 +353,7 @@ void main() {
       await openSheet(tester);
       await save(tester);
 
+      await tap(tester, '사료 기록하기');
       expect(find.text('Bird p1 사료'), findsOneWidget);
       expect(find.text('어제 6g · 이유식 파우더'), findsOneWidget);
       final wheel = find.bySemanticsLabel('사료 양');
@@ -313,6 +382,7 @@ void main() {
       await open(tester);
       await openSheet(tester);
       await save(tester);
+      await tap(tester, '사료 기록하기');
       expect(find.text('이유식 파우더 첫 기록이에요'), findsOneWidget);
 
       await tester.tap(find.text('건너뛰기'));
@@ -320,12 +390,14 @@ void main() {
       expect(meals.saved, isEmpty);
       expect(find.text('Bird p1 사료'), findsNothing);
       expect(find.text('오늘 50.0g'), findsOneWidget);
+      expect(find.text('메모 남기기'), findsOneWidget);
     });
 
     testWidgets('등록한 사료가 없으면 성분을 적어 등록하고 바로 기록한다', (tester) async {
       await openWithRouter(tester);
       await openSheet(tester);
       await save(tester);
+      await tap(tester, '사료 기록하기');
 
       await tester.tap(find.text('사료 등록'));
       await tester.pumpAndSettle();
@@ -369,20 +441,99 @@ void main() {
     });
   });
 
+  group('이어서 기록하기', () {
+    const powder = RegisteredFood(
+        id: 'powder', name: '이유식 파우더', kind: FoodKind.formula);
+
+    /// 이름과 "오늘 기록함"이 함께 읽히는 새 칩.
+    Finder recordedChip(String name) =>
+        find.bySemanticsLabel(RegExp('$name\n오늘 기록함'));
+
+    testWidgets('체중, 사료, 메모를 마치면 다음 새로 이어지고, 모두 마치면 완료가 보인다',
+        (tester) async {
+      birds = ['p1', 'p2'];
+      foods.foods = [powder];
+      records = [record(1, 38.9)];
+      await open(tester);
+      expect(recordedChip('Bird p1'), findsNothing);
+
+      await tap(tester, '체중 기록하기');
+      await save(tester);
+      expect(recordedChip('Bird p1'), findsOneWidget);
+      expect(recordedChip('Bird p2'), findsNothing);
+
+      await tap(tester, '사료 기록하기');
+      await tap(tester, '저장');
+      expect(meals.saved.single.foodId, 'powder');
+
+      await tap(tester, '메모 남기기');
+      // 아무것도 적지 않으면 저장할 것이 없다.
+      await tap(tester, '저장');
+      expect(find.text('오늘 기운'), findsOneWidget);
+      await tap(tester, '처져요');
+      await tester.enterText(find.byType(TextField), ' 씨앗에 관심을 보여요 ');
+      await tester.pump();
+      await tap(tester, '저장');
+      final note = notes.saved.single;
+      expect((note.petId, note.date, note.mood, note.notes),
+          ('p1', DateUtils.dateOnly(DateTime.now()), Mood.bad, '씨앗에 관심을 보여요'));
+
+      await tap(tester, 'Bird p2도 기록하기');
+      expect(find.text('아직 체중 기록이 없어요'), findsOneWidget);
+      await tap(tester, '체중 기록하기');
+      expect((await save(tester)).petId, 'p2');
+      await tap(tester, '사료 기록하기');
+      await tap(tester, '건너뛰기');
+      await tap(tester, '메모 남기기');
+      await tap(tester, '건너뛰기');
+
+      expect(find.text('오늘 Bird p2 기록 완료'), findsOneWidget);
+      expect((meals.saved.length, notes.saved.length), (1, 1));
+      await tap(tester, 'Bird p1');
+      expect(find.text('오늘 Bird p1 기록 완료'), findsOneWidget);
+    });
+
+    testWidgets('시트를 그냥 닫으면 그 단계에 머물고, 앱을 다시 켜면 남은 단계부터 한다',
+        (tester) async {
+      records = [record(0, 38.9)];
+      foods.foods = [powder];
+      await open(tester);
+      await tap(tester, '사료 기록하기');
+      await tester.tapAt(const Offset(195, 20));
+      await tester.pumpAndSettle();
+      expect(find.text('사료 기록하기'), findsOneWidget);
+
+      await tap(tester, '사료 기록하기');
+      await tap(tester, '건너뛰기');
+      await tester.pumpWidget(const SizedBox());
+      await open(tester);
+      expect(find.text('메모 남기기'), findsOneWidget);
+    });
+
+    testWidgets('기운이 없어요면 저장한 뒤 앵박사로 갈 수 있다', (tester) async {
+      records = [record(0, 38.9)];
+      notes.days['p1'] = const DayProgress(skipped: {RecordStep.food});
+      await openWithRouter(tester);
+      await tap(tester, '메모 남기기');
+      const link = '기운 없는 날이 이어지면 앵박사에게 물어보세요';
+      expect(find.text(link), findsNothing);
+      await tap(tester, '없어요');
+      await tap(tester, link);
+
+      expect(notes.saved.single.mood, Mood.sick);
+      expect(find.text('앵박사 첫 화면'), findsOneWidget);
+    });
+  });
+
   group('새 등록을 마친 뒤', () {
     Future<void> openRegistered(WidgetTester tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(390, 844);
       addTearDown(tester.view.reset);
       final container = ProviderContainer(overrides: [
-        weightRepositoryProvider.overrideWithValue(repo),
-      mealRepositoryProvider.overrideWithValue(meals),
-      registeredFoodRepositoryProvider.overrideWithValue(foods),
-        activePetViewModelProvider
-            .overrideWith(() => ControllableActivePet(initial: testPet('p1'))),
-        petListViewModelProvider.overrideWith(_PetList.new),
+      ...overrides(),
         birdRegistrationViewModelProvider.overrideWith(_RegisteredBird.new),
-      ]);
+    ]);
       addTearDown(container.dispose);
 
       StatefulShellBranch tab(AppTab tab, Widget screen,

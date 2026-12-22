@@ -5044,6 +5044,30 @@ abstract class AppLocalizations {
   /// **'체중 기록하기'**
   String get records_recordWeight;
 
+  /// No description provided for @records_recordFood.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료 기록하기'**
+  String get records_recordFood;
+
+  /// No description provided for @records_writeMemo.
+  ///
+  /// In ko, this message translates to:
+  /// **'메모 남기기'**
+  String get records_writeMemo;
+
+  /// No description provided for @records_recordNextBird.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}도 기록하기'**
+  String records_recordNextBird(String name);
+
+  /// No description provided for @records_doneToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 {name} 기록 완료'**
+  String records_doneToday(String name);
+
   /// No description provided for @records_weightToday.
   ///
   /// In ko, this message translates to:
@@ -5217,6 +5241,72 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{food} 첫 기록이에요'**
   String foodSheet_first(String food);
+
+  /// No description provided for @memoSheet_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 메모'**
+  String get memoSheet_title;
+
+  /// No description provided for @memoSheet_mood.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 기운'**
+  String get memoSheet_mood;
+
+  /// No description provided for @memoSheet_notes.
+  ///
+  /// In ko, this message translates to:
+  /// **'메모'**
+  String get memoSheet_notes;
+
+  /// No description provided for @memoSheet_hint.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 눈에 띈 점을 적어 주세요'**
+  String get memoSheet_hint;
+
+  /// No description provided for @memoSheet_askAngbaksa.
+  ///
+  /// In ko, this message translates to:
+  /// **'기운 없는 날이 이어지면 앵박사에게 물어보세요'**
+  String get memoSheet_askAngbaksa;
+
+  /// No description provided for @mood_great.
+  ///
+  /// In ko, this message translates to:
+  /// **'쌩쌩해요'**
+  String get mood_great;
+
+  /// No description provided for @mood_good.
+  ///
+  /// In ko, this message translates to:
+  /// **'좋아요'**
+  String get mood_good;
+
+  /// No description provided for @mood_normal.
+  ///
+  /// In ko, this message translates to:
+  /// **'보통'**
+  String get mood_normal;
+
+  /// No description provided for @mood_bad.
+  ///
+  /// In ko, this message translates to:
+  /// **'처져요'**
+  String get mood_bad;
+
+  /// No description provided for @mood_sick.
+  ///
+  /// In ko, this message translates to:
+  /// **'없어요'**
+  String get mood_sick;
+
+  /// No description provided for @mood_ofDay.
+  ///
+  /// In ko, this message translates to:
+  /// **'기운: {mood}'**
+  String mood_ofDay(String mood);
 
   /// No description provided for @foodForm_manualTitle.
   ///
@@ -5397,6 +5487,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'사료 기록을 저장하지 못했어요. 다시 시도해 주세요'**
   String get error_saveFoodFailed;
+
+  /// No description provided for @error_saveMemoFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'메모를 저장하지 못했어요. 다시 시도해 주세요'**
+  String get error_saveMemoFailed;
 
   /// No description provided for @a11y_foodWheel.
   ///
