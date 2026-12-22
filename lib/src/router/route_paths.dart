@@ -21,10 +21,6 @@ class RoutePaths {
   static const String notification = '/records/notification';
   static const String vetSummary = '/records/vet-summary';
 
-  // 프로필 탭 하위 경로
-  static const String termsDetail = '/profile/terms/detail';
-  static const String faq = '/profile/faq';
-
   // 디자인 부품 견본 (디버그 빌드에만 등록)
   static const String componentGallery = '/debug/components';
 }

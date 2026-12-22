@@ -514,12 +514,6 @@ abstract class AppLocalizations {
   /// **'회원 탈퇴'**
   String get profile_deleteAccount;
 
-  /// No description provided for @pet_profile.
-  ///
-  /// In ko, this message translates to:
-  /// **'프로필'**
-  String get pet_profile;
-
   /// No description provided for @pet_name_hint.
   ///
   /// In ko, this message translates to:

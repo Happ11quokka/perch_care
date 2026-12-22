@@ -223,9 +223,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_deleteAccount => 'Delete Account';
 
   @override
-  String get pet_profile => 'Profile';
-
-  @override
   String get pet_name_hint => 'Enter name';
 
   @override

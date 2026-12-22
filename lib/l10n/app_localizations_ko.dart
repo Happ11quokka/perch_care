@@ -221,9 +221,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_deleteAccount => '회원 탈퇴';
 
   @override
-  String get pet_profile => '프로필';
-
-  @override
   String get pet_name_hint => '이름을 입력해 주세요';
 
   @override

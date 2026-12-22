@@ -90,7 +90,6 @@
   "profile_logout": "Logout",
   "profile_deleteAccount": "Delete Account",
 
-  "pet_profile": "Profile",
   "pet_name_hint": "Enter name",
   "pet_genderMale": "Male",
   "pet_genderFemale": "Female",

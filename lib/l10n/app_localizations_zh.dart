@@ -220,9 +220,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_deleteAccount => '注销账号';
 
   @override
-  String get pet_profile => '宠物资料';
-
-  @override
   String get pet_name_hint => '请输入名字';
 
   @override
