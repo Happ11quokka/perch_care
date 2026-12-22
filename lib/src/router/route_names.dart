@@ -19,8 +19,6 @@ class RouteNames {
   static const String weightAdd = 'weight-add';
   static const String petProfileDetail = 'pet-profile-detail';
   static const String notification = 'notification';
-  static const String wciIndex = 'wci-index';
-  static const String bhiDetail = 'bhi-detail';
   static const String foodRecord = 'food-record';
   static const String emailLogin = 'email-login';
   static const String emailPassword = 'email-password';

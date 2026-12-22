@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:uuid/uuid.dart';
 
 import '../models/meal.dart';
-import '../services/bhi/bhi_service.dart';
 import '../services/food/meal_service.dart';
 import '../services/records/month_cache.dart';
 import '../services/sync/local_changes.dart';
@@ -37,14 +36,11 @@ class MealRepositoryImpl implements MealRepository {
   MealRepositoryImpl({
     MealService? service,
     SyncService? sync,
-    BhiService? bhi,
   })  : _service = service ?? MealService.instance,
-        _sync = sync ?? SyncService.instance,
-        _bhi = bhi ?? BhiService.instance;
+        _sync = sync ?? SyncService.instance;
 
   final MealService _service;
   final SyncService _sync;
-  final BhiService _bhi;
 
   @override
   Future<List<Meal>> fetchLocal({required String petId}) =>
@@ -121,7 +117,6 @@ class MealRepositoryImpl implements MealRepository {
   }
 
   void _sent() {
-    _bhi.invalidateCache();
     unawaited(_sync.processQueue());
   }
 }

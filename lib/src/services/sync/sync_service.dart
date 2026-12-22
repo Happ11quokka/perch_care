@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../api/api_client.dart';
 import '../api/token_service.dart';
-import '../bhi/bhi_service.dart';
 import '../daily_record/daily_record_service.dart';
 import '../food/food_record_service.dart';
 import '../food/meal_service.dart';
@@ -343,8 +342,6 @@ class SyncService with WidgetsBindingObserver {
 
     if (sent) {
       _retryDelay = _firstRetryDelay;
-      // 서버 데이터가 바뀌었으니 다음 BHI 조회는 새로 받는다.
-      BhiService.instance.invalidateCache();
       _recordsArrived.value++;
     }
     _scheduleRetry();

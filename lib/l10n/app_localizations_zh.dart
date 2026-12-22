@@ -219,98 +219,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get input_newPassword => '新密码';
 
   @override
-  String get home_monthlyUnit => '月度';
-
-  @override
-  String get home_weeklyUnit => '周度';
-
-  @override
-  String get home_wciHealthStatus => 'WCI* 健康状态';
-
-  @override
-  String home_updatedAgo(int minutes) {
-    return '$minutes分钟前更新';
-  }
-
-  @override
-  String home_updatedHoursAgo(int hours) {
-    return '$hours小时前更新';
-  }
-
-  @override
-  String home_updatedOnDate(int month, int day) {
-    return '$month月$day日更新';
-  }
-
-  @override
-  String get home_noUpdateData => '暂无数据';
-
-  @override
-  String home_enterDataPrompt(String petName) {
-    return '输入数据查看$petName的';
-  }
-
-  @override
-  String get home_checkStatus => '健康状态。';
-
-  @override
-  String home_level(int level) {
-    return '第$level级';
-  }
-
-  @override
-  String get home_weight => '体重';
-
-  @override
-  String get home_weightHint => '请输入体重';
-
-  @override
-  String get home_food => '食物';
-
-  @override
-  String get home_foodHint => '请输入进食量';
-
-  @override
-  String get home_water => '饮水';
-
-  @override
-  String get home_recordsView => '历史记录';
-
-  @override
-  String get home_recordsViewHint => '查看日历和图表';
-
-  @override
-  String get home_todayHealthSignal => '今日';
-
-  @override
-  String get home_healthSignal => '健康信号';
-
-  @override
-  String home_monthFormat(int month) {
-    return '$month月';
-  }
-
-  @override
-  String home_weekFormat(int week) {
-    return '第$week周';
-  }
-
-  @override
-  String get wci_level1 => '身体较轻且偏瘦。\n建议检查一下食量和身体状况。';
-
-  @override
-  String get wci_level2 => '肋骨不可见，但轻触可感觉到。\n侧面看腹部略显凹陷。';
-
-  @override
-  String get wci_level3 => '整体体型稳定。\n保持现有习惯并继续观察。';
-
-  @override
-  String get wci_level4 => '身体整体看起来较圆润。\n建议检查一下食量和零食。';
-
-  @override
-  String get wci_level5 => '整体看起来较重。\n建议调整饮食和活动量。';
-
-  @override
   String get weight_title => '体重';
 
   @override
@@ -555,83 +463,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_languageSelect => '选择语言';
 
   @override
-  String get bhi_title => '健康分数';
-
-  @override
-  String get bhi_noDataTitle => '暂无健康数据';
-
-  @override
-  String get bhi_noDataSubtitle => '请输入体重和食物数据';
-
-  @override
-  String get bhi_scoreComposition => '分数构成';
-
-  @override
-  String get bhi_healthScore => 'BHI 健康分数';
-
-  @override
-  String get bhi_scoreMax => '/100';
-
-  @override
-  String get bhi_noData => '无数据';
-
-  @override
-  String get bhi_wciLevel => 'WCI 等级';
-
-  @override
-  String get bhi_growthStage => '成长阶段';
-
-  @override
   String bhi_stageNumber(int stage) {
     return '第$stage阶段';
   }
-
-  @override
-  String get bhi_accuracyHint => '记录时间越长，健康分数越准确。';
-
-  @override
-  String bhi_baseDate(String date) {
-    return '基准日期: $date';
-  }
-
-  @override
-  String get bhi_statusHealthy => '健康状态';
-
-  @override
-  String get bhi_statusStable => '稳定状态';
-
-  @override
-  String get bhi_statusCaution => '需要注意';
-
-  @override
-  String get bhi_statusManagement => '需要护理';
-
-  @override
-  String get bhi_statusInsufficient => '数据不足';
-
-  @override
-  String get bhi_descHealthy => '体重、食物、饮水都很好。\n请保持当前习惯。';
-
-  @override
-  String get bhi_descStable => '整体还可以，但\n请检查一些项目。';
-
-  @override
-  String get bhi_descCaution => '某些项目检测到变化。\n请检查数据。';
-
-  @override
-  String get bhi_descManagement => '健康指标偏低。\n请检查食物和饮水量。';
-
-  @override
-  String get bhi_descInsufficient => '输入数据后可查看健康分数。';
-
-  @override
-  String get bhi_growthAdult => '成年期';
-
-  @override
-  String get bhi_growthPostGrowth => '后续成长期';
-
-  @override
-  String get bhi_growthRapidGrowth => '快速成长期';
 
   @override
   String get food_title => '食物';
@@ -641,18 +475,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pet_defaultName => '鸟';
-
-  @override
-  String get wciIndex_title => '什么是WCI？';
-
-  @override
-  String get wciIndex_description => '一个健康指标，以百分比形式显示\n饮食习惯变化对体重的影响。';
-
-  @override
-  String get wciIndex_calculationMethod => '计算方法';
-
-  @override
-  String get wciIndex_levelCriteria => 'WCI 5级标准';
 
   @override
   String get chatbot_preparingAnswer => '正在准备回答...';
@@ -885,48 +707,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get snackbar_savedOffline => '已离线保存，联网后自动同步。';
 
   @override
-  String get coach_wciCard_title => '健康状态';
-
-  @override
-  String get coach_wciCard_body => '在这里查看WCI健康状态。\n数据越多越准确！';
-
-  @override
-  String get coach_weightCard_title => '体重记录';
-
-  @override
-  String get coach_weightCard_body => '在这里记录体重！\n每天记录可以追踪健康变化。';
-
-  @override
-  String get coach_foodCard_title => '食物记录';
-
-  @override
-  String get coach_foodCard_body => '在这里记录食物摄入量。\n有助于准确的健康分析。';
-
-  @override
-  String get coach_healthSignalCard_title => '今日健康信号';
-
-  @override
-  String get coach_healthSignalCard_body => '查看AI分析的健康信号。';
-
-  @override
-  String get coach_recordsView_title => '历史记录';
-
-  @override
-  String get coach_recordsView_body => '在这里一目了然地查看\n体重变化和每日记录。';
-
-  @override
-  String get coach_aiHealthCheck_title => 'AI健康检查';
-
-  @override
-  String get coach_aiHealthCheck_body => '一张照片即可让AI分析健康状况。\n点击立即开始！';
-
-  @override
-  String get coach_insights_title => '每周洞察';
-
-  @override
-  String get coach_insights_body => '在这里查看AI分析的健康洞察。\n数据越多越准确。';
-
-  @override
   String get coach_recordToggle_title => '周期切换';
 
   @override
@@ -1068,18 +848,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coach_hcResultRecheck_body => '不满意？可以拍另一张照片立即重新检查。';
 
   @override
-  String get coach_bhiRing_title => '鸟类健康指数';
-
-  @override
-  String get coach_bhiRing_body => '基于体重、食物和饮水数据计算的100分满分健康评分。';
-
-  @override
-  String get coach_bhiBreakdown_title => '分数构成';
-
-  @override
-  String get coach_bhiBreakdown_body => '查看体重(60分)、食物(25分)和饮水(15分)如何贡献总分。';
-
-  @override
   String get coach_petDetailImage_title => '添加宠物照片';
 
   @override
@@ -1180,9 +948,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hc_title => 'AI健康检查';
-
-  @override
-  String get hc_photoSubtitle => '一张照片即可确认健康状态';
 
   @override
   String get hc_selectTarget => '请选择分析对象';
@@ -1510,27 +1275,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get report_vetShareButton => '分享摘要链接';
 
   @override
-  String get home_healthSummaryTitle => '健康变化摘要';
-
-  @override
-  String get home_healthSummaryWeightChange => '体重变化';
-
-  @override
-  String get home_healthSummaryAbnormal => '异常发现 (30天)';
-
-  @override
-  String get home_healthSummaryFoodConsistency => '喂食一致性';
-
-  @override
-  String get home_healthSummaryWaterConsistency => '饮水一致性';
-
-  @override
-  String get home_insightsTitle => '本周洞察';
-
-  @override
-  String get home_insightsRecommendations => '建议事项';
-
-  @override
   String get dailyRecord_title => '每日记录';
 
   @override
@@ -1634,9 +1378,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get quota_limitReachedMessage => '本月使用次数已达上限，下月将重置。';
 
   @override
-  String get common_defaultPetName => '宝贝';
-
-  @override
   String get a11y_goBack => '返回';
 
   @override
@@ -1671,12 +1412,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get a11y_toggleInputSheet => '展开或收起输入面板';
-
-  @override
-  String get a11y_selectPet => '选择宠物';
-
-  @override
-  String get a11y_wciHealthStatus => 'WCI 健康状态';
 
   @override
   String get a11y_removeSelectedImage => '移除所选图片';

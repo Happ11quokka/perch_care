@@ -14,7 +14,6 @@ import '../repositories/food_repository.dart';
 import '../repositories/friend_repository.dart';
 import '../repositories/health_check_repository.dart';
 import '../repositories/health_state_repository.dart';
-import '../repositories/home_repository.dart';
 import '../repositories/hospital_repository.dart';
 import '../repositories/location_repository.dart';
 import '../repositories/meal_repository.dart';
@@ -45,10 +44,6 @@ final breedRepositoryProvider = Provider<BreedRepository>(
 
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepositoryImpl(),
-);
-
-final homeRepositoryProvider = Provider<HomeRepository>(
-  (ref) => HomeRepositoryImpl(),
 );
 
 final weightRepositoryProvider = Provider<WeightRepository>(

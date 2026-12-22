@@ -6,7 +6,6 @@ import '../app_tab.dart';
 import '../route_helpers.dart';
 import 'food_routes.dart';
 import 'graph_routes.dart';
-import 'health_routes.dart';
 import 'health_check_routes.dart';
 import 'notification_routes.dart';
 import 'weight_routes.dart';
@@ -19,7 +18,6 @@ final GoRoute recordsTabRoute = tabRootRoute(
     ...weightRoutes,
     ...foodRoutes,
     ...graphRoutes,
-    ...healthRoutes,
     ...healthCheckRoutes,
     ...notificationRoutes,
   ],

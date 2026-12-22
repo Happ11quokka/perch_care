@@ -25,7 +25,6 @@ import 'package:perch_care/l10n/app_localizations.dart';
 import 'package:perch_care/src/models/account.dart';
 import 'package:perch_care/src/models/ai_health_check.dart';
 import 'package:perch_care/src/models/ai_quota.dart';
-import 'package:perch_care/src/models/bhi_result.dart';
 import 'package:perch_care/src/models/first_use.dart';
 import 'package:perch_care/src/models/hospital.dart';
 import 'package:perch_care/src/models/notification_settings.dart';
@@ -50,15 +49,12 @@ import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/route_paths.dart';
 import 'package:perch_care/src/router/routes/auth_routes.dart';
 import 'package:perch_care/src/router/routes/first_use_routes.dart';
-import 'package:perch_care/src/router/routes/health_routes.dart';
 import 'package:perch_care/src/screens/signup/signup_code_screen.dart';
 import 'package:perch_care/src/services/api/token_service.dart';
 import 'package:perch_care/src/services/firebase/firebase_init.dart';
 import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
 import 'package:perch_care/src/theme/app_theme.dart';
 import 'package:perch_care/src/view_models/first_use/first_use_view_model.dart';
-import 'package:perch_care/src/view_models/home/home_state.dart';
-import 'package:perch_care/src/view_models/home/home_view_model.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
 
@@ -216,18 +212,6 @@ final _hospitals = HospitalDirectory(
   ],
 );
 
-final _bhi = BhiResult(
-  bhiScore: 72,
-  weightScore: 45,
-  foodScore: 17,
-  waterScore: 10,
-  wciLevel: 3,
-  targetDate: DateTime(2026),
-  hasWeightData: true,
-  hasFoodData: true,
-  hasWaterData: true,
-);
-
 class _ActiveFixture extends ActivePetViewModel {
   @override
   Future<Pet?> build() => SynchronousFuture(_pet);
@@ -236,14 +220,6 @@ class _ActiveFixture extends ActivePetViewModel {
 class _ListFixture extends PetListViewModel {
   @override
   Future<List<Pet>> build() => SynchronousFuture([_pet]);
-}
-
-class _HomeFixture extends HomeViewModel {
-  @override
-  Future<HomeState> build() =>
-      SynchronousFuture(HomeState(activePet: _pet, bhi: _bhi, wciLevel: 3));
-  @override
-  Future<void> processOfflineQueue() async {}
 }
 
 class _FirstUseFixture extends FirstUseViewModel {
@@ -361,7 +337,6 @@ List<Override> _overrides(
         .overrideWithValue(notificationSettings),
     activePetViewModelProvider.overrideWith(_ActiveFixture.new),
     petListViewModelProvider.overrideWith(_ListFixture.new),
-    homeViewModelProvider.overrideWith(_HomeFixture.new),
     firstUseViewModelProvider
         .overrideWith(() => _FirstUseFixture(firstUseStep)),
   ];
@@ -369,11 +344,7 @@ List<Override> _overrides(
 
 Map<String, Object> _coachMarksSeen() => {
       for (final screen in [
-        'home',
-        'records',
-        'chatbot',
         'health_check_main',
-        'bhi_detail',
         'pet_profile_detail',
       ])
         'coach_mark_seen_$screen': true,
@@ -432,8 +403,6 @@ final _routes = <String, _Route>{
   'angbaksa-chat-old': (path: '${RoutePaths.angbaksa}/chat?conversation=layout-old', extra: null),
   'angbaksa-past-chats': (path: '${RoutePaths.angbaksa}/chats', extra: null),
   'records': (path: RoutePaths.records, extra: null),
-  'health-summary': (path: healthSummaryPath, extra: null),
-  'bhi-detail': (path: RoutePaths.bhiDetail, extra: _bhi),
   'hospital-search': (path: '${RoutePaths.angbaksa}/hospitals', extra: null),
   'hospital-emergency': (
     path: '${RoutePaths.angbaksa}/hospitals?emergency=true',

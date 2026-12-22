@@ -13,7 +13,7 @@ import 'pet_list_view_model.dart';
 /// 활성 펫(Active Pet) ViewModel — 앱 전역 SSOT.
 ///
 /// - View: 홈/프로필/기록 등 거의 모든 화면이 `ref.watch(activePetViewModelProvider)`로 구독
-/// - BHI/쿼터 등 파생 상태는 이 provider를 watch 하여 자동 재계산
+/// - 건강 상태 등 파생 상태는 이 provider를 watch 하여 자동 재계산
 class ActivePetViewModel extends AsyncViewModel<Pet?> {
   PetRepository get _repo => ref.read(petRepositoryProvider);
 

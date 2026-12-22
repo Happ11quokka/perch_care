@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:uuid/uuid.dart';
 
 import '../models/weight_record.dart';
-import '../services/bhi/bhi_service.dart';
 import '../services/breed/breed_service.dart';
 import '../services/sync/local_changes.dart';
 import '../services/sync/sync_service.dart';
@@ -80,16 +79,13 @@ class WeightRepositoryImpl implements WeightRepository {
   WeightRepositoryImpl({
     WeightService? service,
     SyncService? sync,
-    BhiService? bhi,
     BreedService? breeds,
   })  : _service = service ?? WeightService.instance,
         _sync = sync ?? SyncService.instance,
-        _bhi = bhi ?? BhiService.instance,
         _breeds = breeds ?? BreedService.instance;
 
   final WeightService _service;
   final SyncService _sync;
-  final BhiService _bhi;
   final BreedService _breeds;
 
   @override
@@ -139,7 +135,6 @@ class WeightRepositoryImpl implements WeightRepository {
       ),
     );
     await _service.saveLocalWeightRecord(saved);
-    _bhi.invalidateCache();
     unawaited(_sync.processQueue());
     return saved;
   }
@@ -166,7 +161,6 @@ class WeightRepositoryImpl implements WeightRepository {
     final saved = await _service.saveLocalWeightRecord(
       record.edited(weight: weight, time: time, at: at),
     );
-    _bhi.invalidateCache();
     unawaited(_sync.processQueue());
     return saved;
   }
@@ -178,7 +172,6 @@ class WeightRepositoryImpl implements WeightRepository {
       'deleted_at': changeTimeAfter(record.updatedAt).toIso8601String(),
     });
     await _service.deleteWeightRecordById(record.id!, record.petId);
-    _bhi.invalidateCache();
     unawaited(_sync.processQueue());
   }
 
@@ -214,13 +207,11 @@ class WeightRepositoryImpl implements WeightRepository {
   @override
   Future<void> deleteByDate(DateTime date, {required String petId}) async {
     await _service.deleteWeightRecord(date, petId);
-    _bhi.invalidateCache();
   }
 
   @override
   Future<void> deleteById(String recordId, {required String petId}) async {
     await _service.deleteWeightRecordById(recordId, petId);
-    _bhi.invalidateCache();
   }
 
   @override

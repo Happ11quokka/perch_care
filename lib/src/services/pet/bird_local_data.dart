@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../bhi/bhi_service.dart';
 import '../records/month_cache.dart';
 import '../storage/health_check_storage_service.dart';
 import '../storage/local_image_storage_service.dart';
@@ -21,7 +20,6 @@ class BirdLocalData {
     () => WeightService.instance.forgetPet(petId),
     () async {
       MonthCache.instance.clear();
-      BhiService.instance.invalidateCache();
     },
     // 사진의 이름은 아래에서 지우는 목록에만 있어 먼저 지운다.
     () => _deletePhotos(petId),

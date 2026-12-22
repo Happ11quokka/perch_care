@@ -220,99 +220,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get input_newPassword => '새 비밀번호';
 
   @override
-  String get home_monthlyUnit => '매월 단위';
-
-  @override
-  String get home_weeklyUnit => '매주 단위';
-
-  @override
-  String get home_wciHealthStatus => 'WCI* 건강 상태';
-
-  @override
-  String home_updatedAgo(int minutes) {
-    return '$minutes분 전에 업데이트됨';
-  }
-
-  @override
-  String home_updatedHoursAgo(int hours) {
-    return '$hours시간 전에 업데이트됨';
-  }
-
-  @override
-  String home_updatedOnDate(int month, int day) {
-    return '$month월 $day일에 업데이트됨';
-  }
-
-  @override
-  String get home_noUpdateData => '데이터 없음';
-
-  @override
-  String home_enterDataPrompt(String petName) {
-    return '데이터를 입력해 $petName의';
-  }
-
-  @override
-  String get home_checkStatus => '상태를 확인해 보세요.';
-
-  @override
-  String home_level(int level) {
-    return '$level단계';
-  }
-
-  @override
-  String get home_weight => '체중';
-
-  @override
-  String get home_weightHint => '체중을 입력해주세요';
-
-  @override
-  String get home_food => '사료';
-
-  @override
-  String get home_foodHint => '취식량을 입력해주세요';
-
-  @override
-  String get home_water => '수분';
-
-  @override
-  String get home_recordsView => '지난 기록';
-
-  @override
-  String get home_recordsViewHint => '달력과 그래프로 봐요';
-
-  @override
-  String get home_todayHealthSignal => '오늘의';
-
-  @override
-  String get home_healthSignal => '건강 신호';
-
-  @override
-  String home_monthFormat(int month) {
-    return '$month월';
-  }
-
-  @override
-  String home_weekFormat(int week) {
-    return '$week주';
-  }
-
-  @override
-  String get wci_level1 => '몸이 가볍고 마른 인상이 강해요.\n식사량이나 컨디션을 한 번 더 살펴보는 게 좋아요.';
-
-  @override
-  String get wci_level2 =>
-      '갈비뼈가 보이지는 않지만 살짝 만지면 쉽게 느껴져요.\n옆에서 봤을 때 배가 쏙 들어간 부분이 보여요.';
-
-  @override
-  String get wci_level3 => '전체적인 체형은 안정적이에요.\n지금 습관을 유지하면서 가볍게 관찰해 주세요.';
-
-  @override
-  String get wci_level4 => '몸이 전체적으로 둥글어 보여요.\n식사량과 간식을 한 번 점검해 보세요.';
-
-  @override
-  String get wci_level5 => '전체적으로 무거운 인상이 들어요.\n건강을 위해 식단과 활동을 조절하는 것이 좋아요.';
-
-  @override
   String get weight_title => '체중';
 
   @override
@@ -558,83 +465,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profile_languageSelect => '언어 선택';
 
   @override
-  String get bhi_title => '건강 점수';
-
-  @override
-  String get bhi_noDataTitle => '건강 데이터가 아직 없습니다';
-
-  @override
-  String get bhi_noDataSubtitle => '체중, 사료 데이터를 입력해주세요';
-
-  @override
-  String get bhi_scoreComposition => '점수 구성';
-
-  @override
-  String get bhi_healthScore => 'BHI 건강 점수';
-
-  @override
-  String get bhi_scoreMax => '/100';
-
-  @override
-  String get bhi_noData => '데이터 없음';
-
-  @override
-  String get bhi_wciLevel => 'WCI 레벨';
-
-  @override
-  String get bhi_growthStage => '성장 단계';
-
-  @override
   String bhi_stageNumber(int stage) {
     return '$stage단계';
   }
-
-  @override
-  String get bhi_accuracyHint => '기록을 오래 할수록 더 정확한 건강 점수를 확인할 수 있어요.';
-
-  @override
-  String bhi_baseDate(String date) {
-    return '기준 날짜: $date';
-  }
-
-  @override
-  String get bhi_statusHealthy => '건강한 상태';
-
-  @override
-  String get bhi_statusStable => '안정적인 상태';
-
-  @override
-  String get bhi_statusCaution => '주의가 필요해요';
-
-  @override
-  String get bhi_statusManagement => '관리가 필요해요';
-
-  @override
-  String get bhi_statusInsufficient => '데이터 부족';
-
-  @override
-  String get bhi_descHealthy => '체중, 식사, 수분 모두 양호합니다.\n지금 습관을 유지해 주세요.';
-
-  @override
-  String get bhi_descStable => '전반적으로 괜찮지만\n일부 항목을 확인해 보세요.';
-
-  @override
-  String get bhi_descCaution => '몇 가지 항목에서 변화가 감지되었어요.\n데이터를 확인해 보세요.';
-
-  @override
-  String get bhi_descManagement => '건강 지표가 낮은 편이에요.\n식사량과 수분을 점검해 주세요.';
-
-  @override
-  String get bhi_descInsufficient => '데이터를 입력하면 건강 점수를 확인할 수 있어요.';
-
-  @override
-  String get bhi_growthAdult => '성체 (청년기)';
-
-  @override
-  String get bhi_growthPostGrowth => '후속 성장기';
-
-  @override
-  String get bhi_growthRapidGrowth => '빠른 성장기';
 
   @override
   String get food_title => '사료';
@@ -644,19 +477,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pet_defaultName => '새';
-
-  @override
-  String get wciIndex_title => 'WCI 지수란?';
-
-  @override
-  String get wciIndex_description =>
-      '섭취 습관의 변화가 체중에 어떤 영향을 주고 있는지를\n백분율로 보여주는 건강 지표입니다.';
-
-  @override
-  String get wciIndex_calculationMethod => '계산 방법';
-
-  @override
-  String get wciIndex_levelCriteria => 'WCI 5단계 기준';
 
   @override
   String get chatbot_preparingAnswer => '답변을 준비하고 있어요...';
@@ -893,51 +713,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get snackbar_savedOffline => '오프라인으로 저장되었습니다. 연결 시 자동 동기화됩니다.';
 
   @override
-  String get coach_wciCard_title => '건강 상태';
-
-  @override
-  String get coach_wciCard_body => 'WCI 건강 상태를 확인하세요.\n데이터가 쌓일수록 더 정확해져요!';
-
-  @override
-  String get coach_weightCard_title => '체중 기록';
-
-  @override
-  String get coach_weightCard_body =>
-      '여기서 체중을 기록해보세요!\n매일 기록하면 건강 변화를 추적할 수 있어요.';
-
-  @override
-  String get coach_foodCard_title => '사료 기록';
-
-  @override
-  String get coach_foodCard_body => '사료 취식량을 기록해보세요.\n정확한 건강 분석에 도움이 돼요.';
-
-  @override
-  String get coach_healthSignalCard_title => '오늘의 건강 신호';
-
-  @override
-  String get coach_healthSignalCard_body => 'AI가 분석한 건강 신호를 확인해보세요.';
-
-  @override
-  String get coach_recordsView_title => '지난 기록';
-
-  @override
-  String get coach_recordsView_body => '여기서 체중 변화와 일일 기록을\n한눈에 확인할 수 있어요.';
-
-  @override
-  String get coach_aiHealthCheck_title => 'AI 건강체크';
-
-  @override
-  String get coach_aiHealthCheck_body =>
-      '사진 한 장으로 건강 상태를 AI가 분석해드려요.\n탭해서 바로 시작해보세요!';
-
-  @override
-  String get coach_insights_title => '주간 인사이트';
-
-  @override
-  String get coach_insights_body =>
-      'AI가 분석한 건강 인사이트를 확인하세요.\n기록이 쌓일수록 더 정확해져요.';
-
-  @override
   String get coach_recordToggle_title => '기간 전환';
 
   @override
@@ -1089,19 +864,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '만족스럽지 않으세요? 다른 사진을 찍어 즉시 재검사할 수 있어요.';
 
   @override
-  String get coach_bhiRing_title => '건강 지수';
-
-  @override
-  String get coach_bhiRing_body => '체중, 사료, 수분 데이터로 계산된 100점 만점 건강 점수입니다.';
-
-  @override
-  String get coach_bhiBreakdown_title => '점수 구성';
-
-  @override
-  String get coach_bhiBreakdown_body =>
-      '체중(60점), 사료(25점), 수분(15점)이 총점에 어떻게 기여하는지 확인하세요.';
-
-  @override
   String get coach_petDetailImage_title => '펫 사진 추가';
 
   @override
@@ -1205,9 +967,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get hc_title => 'AI 건강체크';
-
-  @override
-  String get hc_photoSubtitle => '사진 한 장으로 건강 상태를 확인하세요';
 
   @override
   String get hc_selectTarget => '분석 대상을 선택해주세요';
@@ -1535,27 +1294,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get report_vetShareButton => '요약 링크 공유하기';
 
   @override
-  String get home_healthSummaryTitle => '건강 변화 요약';
-
-  @override
-  String get home_healthSummaryWeightChange => '체중 변화';
-
-  @override
-  String get home_healthSummaryAbnormal => '이상 소견 (30일)';
-
-  @override
-  String get home_healthSummaryFoodConsistency => '급여 일관성';
-
-  @override
-  String get home_healthSummaryWaterConsistency => '음수 일관성';
-
-  @override
-  String get home_insightsTitle => '이번 주 인사이트';
-
-  @override
-  String get home_insightsRecommendations => '추천 사항';
-
-  @override
   String get dailyRecord_title => '일일 기록';
 
   @override
@@ -1660,9 +1398,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '이번 달 사용 한도에 도달했어요. 다음 달에 다시 이용할 수 있어요.';
 
   @override
-  String get common_defaultPetName => '사랑이';
-
-  @override
   String get a11y_goBack => '뒤로 가기';
 
   @override
@@ -1697,12 +1432,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get a11y_toggleInputSheet => '입력 시트 펼치기/접기';
-
-  @override
-  String get a11y_selectPet => '펫 선택';
-
-  @override
-  String get a11y_wciHealthStatus => 'WCI 건강 상태';
 
   @override
   String get a11y_removeSelectedImage => '선택한 이미지 제거';

@@ -508,162 +508,6 @@ abstract class AppLocalizations {
   /// **'새 비밀번호'**
   String get input_newPassword;
 
-  /// No description provided for @home_monthlyUnit.
-  ///
-  /// In ko, this message translates to:
-  /// **'매월 단위'**
-  String get home_monthlyUnit;
-
-  /// No description provided for @home_weeklyUnit.
-  ///
-  /// In ko, this message translates to:
-  /// **'매주 단위'**
-  String get home_weeklyUnit;
-
-  /// No description provided for @home_wciHealthStatus.
-  ///
-  /// In ko, this message translates to:
-  /// **'WCI* 건강 상태'**
-  String get home_wciHealthStatus;
-
-  /// No description provided for @home_updatedAgo.
-  ///
-  /// In ko, this message translates to:
-  /// **'{minutes}분 전에 업데이트됨'**
-  String home_updatedAgo(int minutes);
-
-  /// No description provided for @home_updatedHoursAgo.
-  ///
-  /// In ko, this message translates to:
-  /// **'{hours}시간 전에 업데이트됨'**
-  String home_updatedHoursAgo(int hours);
-
-  /// No description provided for @home_updatedOnDate.
-  ///
-  /// In ko, this message translates to:
-  /// **'{month}월 {day}일에 업데이트됨'**
-  String home_updatedOnDate(int month, int day);
-
-  /// No description provided for @home_noUpdateData.
-  ///
-  /// In ko, this message translates to:
-  /// **'데이터 없음'**
-  String get home_noUpdateData;
-
-  /// No description provided for @home_enterDataPrompt.
-  ///
-  /// In ko, this message translates to:
-  /// **'데이터를 입력해 {petName}의'**
-  String home_enterDataPrompt(String petName);
-
-  /// No description provided for @home_checkStatus.
-  ///
-  /// In ko, this message translates to:
-  /// **'상태를 확인해 보세요.'**
-  String get home_checkStatus;
-
-  /// No description provided for @home_level.
-  ///
-  /// In ko, this message translates to:
-  /// **'{level}단계'**
-  String home_level(int level);
-
-  /// No description provided for @home_weight.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중'**
-  String get home_weight;
-
-  /// No description provided for @home_weightHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중을 입력해주세요'**
-  String get home_weightHint;
-
-  /// No description provided for @home_food.
-  ///
-  /// In ko, this message translates to:
-  /// **'사료'**
-  String get home_food;
-
-  /// No description provided for @home_foodHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'취식량을 입력해주세요'**
-  String get home_foodHint;
-
-  /// No description provided for @home_water.
-  ///
-  /// In ko, this message translates to:
-  /// **'수분'**
-  String get home_water;
-
-  /// No description provided for @home_recordsView.
-  ///
-  /// In ko, this message translates to:
-  /// **'지난 기록'**
-  String get home_recordsView;
-
-  /// No description provided for @home_recordsViewHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'달력과 그래프로 봐요'**
-  String get home_recordsViewHint;
-
-  /// No description provided for @home_todayHealthSignal.
-  ///
-  /// In ko, this message translates to:
-  /// **'오늘의'**
-  String get home_todayHealthSignal;
-
-  /// No description provided for @home_healthSignal.
-  ///
-  /// In ko, this message translates to:
-  /// **'건강 신호'**
-  String get home_healthSignal;
-
-  /// No description provided for @home_monthFormat.
-  ///
-  /// In ko, this message translates to:
-  /// **'{month}월'**
-  String home_monthFormat(int month);
-
-  /// No description provided for @home_weekFormat.
-  ///
-  /// In ko, this message translates to:
-  /// **'{week}주'**
-  String home_weekFormat(int week);
-
-  /// No description provided for @wci_level1.
-  ///
-  /// In ko, this message translates to:
-  /// **'몸이 가볍고 마른 인상이 강해요.\n식사량이나 컨디션을 한 번 더 살펴보는 게 좋아요.'**
-  String get wci_level1;
-
-  /// No description provided for @wci_level2.
-  ///
-  /// In ko, this message translates to:
-  /// **'갈비뼈가 보이지는 않지만 살짝 만지면 쉽게 느껴져요.\n옆에서 봤을 때 배가 쏙 들어간 부분이 보여요.'**
-  String get wci_level2;
-
-  /// No description provided for @wci_level3.
-  ///
-  /// In ko, this message translates to:
-  /// **'전체적인 체형은 안정적이에요.\n지금 습관을 유지하면서 가볍게 관찰해 주세요.'**
-  String get wci_level3;
-
-  /// No description provided for @wci_level4.
-  ///
-  /// In ko, this message translates to:
-  /// **'몸이 전체적으로 둥글어 보여요.\n식사량과 간식을 한 번 점검해 보세요.'**
-  String get wci_level4;
-
-  /// No description provided for @wci_level5.
-  ///
-  /// In ko, this message translates to:
-  /// **'전체적으로 무거운 인상이 들어요.\n건강을 위해 식단과 활동을 조절하는 것이 좋아요.'**
-  String get wci_level5;
-
   /// No description provided for @weight_title.
   ///
   /// In ko, this message translates to:
@@ -1120,155 +964,11 @@ abstract class AppLocalizations {
   /// **'언어 선택'**
   String get profile_languageSelect;
 
-  /// No description provided for @bhi_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'건강 점수'**
-  String get bhi_title;
-
-  /// No description provided for @bhi_noDataTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'건강 데이터가 아직 없습니다'**
-  String get bhi_noDataTitle;
-
-  /// No description provided for @bhi_noDataSubtitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중, 사료 데이터를 입력해주세요'**
-  String get bhi_noDataSubtitle;
-
-  /// No description provided for @bhi_scoreComposition.
-  ///
-  /// In ko, this message translates to:
-  /// **'점수 구성'**
-  String get bhi_scoreComposition;
-
-  /// No description provided for @bhi_healthScore.
-  ///
-  /// In ko, this message translates to:
-  /// **'BHI 건강 점수'**
-  String get bhi_healthScore;
-
-  /// No description provided for @bhi_scoreMax.
-  ///
-  /// In ko, this message translates to:
-  /// **'/100'**
-  String get bhi_scoreMax;
-
-  /// No description provided for @bhi_noData.
-  ///
-  /// In ko, this message translates to:
-  /// **'데이터 없음'**
-  String get bhi_noData;
-
-  /// No description provided for @bhi_wciLevel.
-  ///
-  /// In ko, this message translates to:
-  /// **'WCI 레벨'**
-  String get bhi_wciLevel;
-
-  /// No description provided for @bhi_growthStage.
-  ///
-  /// In ko, this message translates to:
-  /// **'성장 단계'**
-  String get bhi_growthStage;
-
   /// No description provided for @bhi_stageNumber.
   ///
   /// In ko, this message translates to:
   /// **'{stage}단계'**
   String bhi_stageNumber(int stage);
-
-  /// No description provided for @bhi_accuracyHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'기록을 오래 할수록 더 정확한 건강 점수를 확인할 수 있어요.'**
-  String get bhi_accuracyHint;
-
-  /// No description provided for @bhi_baseDate.
-  ///
-  /// In ko, this message translates to:
-  /// **'기준 날짜: {date}'**
-  String bhi_baseDate(String date);
-
-  /// No description provided for @bhi_statusHealthy.
-  ///
-  /// In ko, this message translates to:
-  /// **'건강한 상태'**
-  String get bhi_statusHealthy;
-
-  /// No description provided for @bhi_statusStable.
-  ///
-  /// In ko, this message translates to:
-  /// **'안정적인 상태'**
-  String get bhi_statusStable;
-
-  /// No description provided for @bhi_statusCaution.
-  ///
-  /// In ko, this message translates to:
-  /// **'주의가 필요해요'**
-  String get bhi_statusCaution;
-
-  /// No description provided for @bhi_statusManagement.
-  ///
-  /// In ko, this message translates to:
-  /// **'관리가 필요해요'**
-  String get bhi_statusManagement;
-
-  /// No description provided for @bhi_statusInsufficient.
-  ///
-  /// In ko, this message translates to:
-  /// **'데이터 부족'**
-  String get bhi_statusInsufficient;
-
-  /// No description provided for @bhi_descHealthy.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중, 식사, 수분 모두 양호합니다.\n지금 습관을 유지해 주세요.'**
-  String get bhi_descHealthy;
-
-  /// No description provided for @bhi_descStable.
-  ///
-  /// In ko, this message translates to:
-  /// **'전반적으로 괜찮지만\n일부 항목을 확인해 보세요.'**
-  String get bhi_descStable;
-
-  /// No description provided for @bhi_descCaution.
-  ///
-  /// In ko, this message translates to:
-  /// **'몇 가지 항목에서 변화가 감지되었어요.\n데이터를 확인해 보세요.'**
-  String get bhi_descCaution;
-
-  /// No description provided for @bhi_descManagement.
-  ///
-  /// In ko, this message translates to:
-  /// **'건강 지표가 낮은 편이에요.\n식사량과 수분을 점검해 주세요.'**
-  String get bhi_descManagement;
-
-  /// No description provided for @bhi_descInsufficient.
-  ///
-  /// In ko, this message translates to:
-  /// **'데이터를 입력하면 건강 점수를 확인할 수 있어요.'**
-  String get bhi_descInsufficient;
-
-  /// No description provided for @bhi_growthAdult.
-  ///
-  /// In ko, this message translates to:
-  /// **'성체 (청년기)'**
-  String get bhi_growthAdult;
-
-  /// No description provided for @bhi_growthPostGrowth.
-  ///
-  /// In ko, this message translates to:
-  /// **'후속 성장기'**
-  String get bhi_growthPostGrowth;
-
-  /// No description provided for @bhi_growthRapidGrowth.
-  ///
-  /// In ko, this message translates to:
-  /// **'빠른 성장기'**
-  String get bhi_growthRapidGrowth;
 
   /// No description provided for @food_title.
   ///
@@ -1287,30 +987,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'새'**
   String get pet_defaultName;
-
-  /// No description provided for @wciIndex_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'WCI 지수란?'**
-  String get wciIndex_title;
-
-  /// No description provided for @wciIndex_description.
-  ///
-  /// In ko, this message translates to:
-  /// **'섭취 습관의 변화가 체중에 어떤 영향을 주고 있는지를\n백분율로 보여주는 건강 지표입니다.'**
-  String get wciIndex_description;
-
-  /// No description provided for @wciIndex_calculationMethod.
-  ///
-  /// In ko, this message translates to:
-  /// **'계산 방법'**
-  String get wciIndex_calculationMethod;
-
-  /// No description provided for @wciIndex_levelCriteria.
-  ///
-  /// In ko, this message translates to:
-  /// **'WCI 5단계 기준'**
-  String get wciIndex_levelCriteria;
 
   /// No description provided for @chatbot_preparingAnswer.
   ///
@@ -1738,90 +1414,6 @@ abstract class AppLocalizations {
   /// **'오프라인으로 저장되었습니다. 연결 시 자동 동기화됩니다.'**
   String get snackbar_savedOffline;
 
-  /// No description provided for @coach_wciCard_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'건강 상태'**
-  String get coach_wciCard_title;
-
-  /// No description provided for @coach_wciCard_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'WCI 건강 상태를 확인하세요.\n데이터가 쌓일수록 더 정확해져요!'**
-  String get coach_wciCard_body;
-
-  /// No description provided for @coach_weightCard_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중 기록'**
-  String get coach_weightCard_title;
-
-  /// No description provided for @coach_weightCard_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'여기서 체중을 기록해보세요!\n매일 기록하면 건강 변화를 추적할 수 있어요.'**
-  String get coach_weightCard_body;
-
-  /// No description provided for @coach_foodCard_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'사료 기록'**
-  String get coach_foodCard_title;
-
-  /// No description provided for @coach_foodCard_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'사료 취식량을 기록해보세요.\n정확한 건강 분석에 도움이 돼요.'**
-  String get coach_foodCard_body;
-
-  /// No description provided for @coach_healthSignalCard_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'오늘의 건강 신호'**
-  String get coach_healthSignalCard_title;
-
-  /// No description provided for @coach_healthSignalCard_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'AI가 분석한 건강 신호를 확인해보세요.'**
-  String get coach_healthSignalCard_body;
-
-  /// No description provided for @coach_recordsView_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'지난 기록'**
-  String get coach_recordsView_title;
-
-  /// No description provided for @coach_recordsView_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'여기서 체중 변화와 일일 기록을\n한눈에 확인할 수 있어요.'**
-  String get coach_recordsView_body;
-
-  /// No description provided for @coach_aiHealthCheck_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'AI 건강체크'**
-  String get coach_aiHealthCheck_title;
-
-  /// No description provided for @coach_aiHealthCheck_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'사진 한 장으로 건강 상태를 AI가 분석해드려요.\n탭해서 바로 시작해보세요!'**
-  String get coach_aiHealthCheck_body;
-
-  /// No description provided for @coach_insights_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'주간 인사이트'**
-  String get coach_insights_title;
-
-  /// No description provided for @coach_insights_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'AI가 분석한 건강 인사이트를 확인하세요.\n기록이 쌓일수록 더 정확해져요.'**
-  String get coach_insights_body;
-
   /// No description provided for @coach_recordToggle_title.
   ///
   /// In ko, this message translates to:
@@ -2104,30 +1696,6 @@ abstract class AppLocalizations {
   /// **'만족스럽지 않으세요? 다른 사진을 찍어 즉시 재검사할 수 있어요.'**
   String get coach_hcResultRecheck_body;
 
-  /// No description provided for @coach_bhiRing_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'건강 지수'**
-  String get coach_bhiRing_title;
-
-  /// No description provided for @coach_bhiRing_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중, 사료, 수분 데이터로 계산된 100점 만점 건강 점수입니다.'**
-  String get coach_bhiRing_body;
-
-  /// No description provided for @coach_bhiBreakdown_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'점수 구성'**
-  String get coach_bhiBreakdown_title;
-
-  /// No description provided for @coach_bhiBreakdown_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중(60점), 사료(25점), 수분(15점)이 총점에 어떻게 기여하는지 확인하세요.'**
-  String get coach_bhiBreakdown_body;
-
   /// No description provided for @coach_petDetailImage_title.
   ///
   /// In ko, this message translates to:
@@ -2319,12 +1887,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'AI 건강체크'**
   String get hc_title;
-
-  /// No description provided for @hc_photoSubtitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'사진 한 장으로 건강 상태를 확인하세요'**
-  String get hc_photoSubtitle;
 
   /// No description provided for @hc_selectTarget.
   ///
@@ -2968,48 +2530,6 @@ abstract class AppLocalizations {
   /// **'요약 링크 공유하기'**
   String get report_vetShareButton;
 
-  /// No description provided for @home_healthSummaryTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'건강 변화 요약'**
-  String get home_healthSummaryTitle;
-
-  /// No description provided for @home_healthSummaryWeightChange.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중 변화'**
-  String get home_healthSummaryWeightChange;
-
-  /// No description provided for @home_healthSummaryAbnormal.
-  ///
-  /// In ko, this message translates to:
-  /// **'이상 소견 (30일)'**
-  String get home_healthSummaryAbnormal;
-
-  /// No description provided for @home_healthSummaryFoodConsistency.
-  ///
-  /// In ko, this message translates to:
-  /// **'급여 일관성'**
-  String get home_healthSummaryFoodConsistency;
-
-  /// No description provided for @home_healthSummaryWaterConsistency.
-  ///
-  /// In ko, this message translates to:
-  /// **'음수 일관성'**
-  String get home_healthSummaryWaterConsistency;
-
-  /// No description provided for @home_insightsTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'이번 주 인사이트'**
-  String get home_insightsTitle;
-
-  /// No description provided for @home_insightsRecommendations.
-  ///
-  /// In ko, this message translates to:
-  /// **'추천 사항'**
-  String get home_insightsRecommendations;
-
   /// No description provided for @dailyRecord_title.
   ///
   /// In ko, this message translates to:
@@ -3208,12 +2728,6 @@ abstract class AppLocalizations {
   /// **'이번 달 사용 한도에 도달했어요. 다음 달에 다시 이용할 수 있어요.'**
   String get quota_limitReachedMessage;
 
-  /// No description provided for @common_defaultPetName.
-  ///
-  /// In ko, this message translates to:
-  /// **'사랑이'**
-  String get common_defaultPetName;
-
   /// No description provided for @a11y_goBack.
   ///
   /// In ko, this message translates to:
@@ -3285,18 +2799,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'입력 시트 펼치기/접기'**
   String get a11y_toggleInputSheet;
-
-  /// No description provided for @a11y_selectPet.
-  ///
-  /// In ko, this message translates to:
-  /// **'펫 선택'**
-  String get a11y_selectPet;
-
-  /// No description provided for @a11y_wciHealthStatus.
-  ///
-  /// In ko, this message translates to:
-  /// **'WCI 건강 상태'**
-  String get a11y_wciHealthStatus;
 
   /// No description provided for @a11y_removeSelectedImage.
   ///

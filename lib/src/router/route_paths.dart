@@ -20,8 +20,6 @@ class RoutePaths {
   // 기록 탭 하위 경로
   static const String notification = '/records/notification';
   static const String foodRecord = '/records/food/record';
-  static const String wciIndex = '/records/wci/index';
-  static const String bhiDetail = '/records/bhi/detail';
   static const String weightDetail = '/records/weight-detail';
   static const String weightRecord = '/records/weight-detail/record';
   static const String weightAddToday = '/records/weight-detail/add/today';

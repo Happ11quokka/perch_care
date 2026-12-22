@@ -222,103 +222,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get input_newPassword => 'New password';
 
   @override
-  String get home_monthlyUnit => 'Monthly';
-
-  @override
-  String get home_weeklyUnit => 'Weekly';
-
-  @override
-  String get home_wciHealthStatus => 'WCI* Health Status';
-
-  @override
-  String home_updatedAgo(int minutes) {
-    return 'Updated $minutes min ago';
-  }
-
-  @override
-  String home_updatedHoursAgo(int hours) {
-    return 'Updated ${hours}h ago';
-  }
-
-  @override
-  String home_updatedOnDate(int month, int day) {
-    return 'Updated on $month/$day';
-  }
-
-  @override
-  String get home_noUpdateData => 'No data';
-
-  @override
-  String home_enterDataPrompt(String petName) {
-    return 'Enter data for $petName';
-  }
-
-  @override
-  String get home_checkStatus => 'to check the status.';
-
-  @override
-  String home_level(int level) {
-    return 'Level $level';
-  }
-
-  @override
-  String get home_weight => 'Weight';
-
-  @override
-  String get home_weightHint => 'Enter weight';
-
-  @override
-  String get home_food => 'Food';
-
-  @override
-  String get home_foodHint => 'Enter food intake';
-
-  @override
-  String get home_water => 'Water';
-
-  @override
-  String get home_recordsView => 'Past Records';
-
-  @override
-  String get home_recordsViewHint => 'Calendar and charts';
-
-  @override
-  String get home_todayHealthSignal => 'Today\'s';
-
-  @override
-  String get home_healthSignal => 'Health Signal';
-
-  @override
-  String home_monthFormat(int month) {
-    return '$month';
-  }
-
-  @override
-  String home_weekFormat(int week) {
-    return 'Week $week';
-  }
-
-  @override
-  String get wci_level1 =>
-      'Your pet looks light and thin.\nCheck food intake and condition.';
-
-  @override
-  String get wci_level2 =>
-      'Ribs aren\'t visible but easily felt.\nA tucked waist is visible from the side.';
-
-  @override
-  String get wci_level3 =>
-      'Overall body shape is stable.\nMaintain current habits and observe lightly.';
-
-  @override
-  String get wci_level4 =>
-      'Body looks overall round.\nCheck food and treat amounts.';
-
-  @override
-  String get wci_level5 =>
-      'Overall heavy impression.\nAdjust diet and activity for health.';
-
-  @override
   String get weight_title => 'Weight';
 
   @override
@@ -568,87 +471,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile_languageSelect => 'Select Language';
 
   @override
-  String get bhi_title => 'Health Score';
-
-  @override
-  String get bhi_noDataTitle => 'No health data yet';
-
-  @override
-  String get bhi_noDataSubtitle => 'Please enter weight and food data';
-
-  @override
-  String get bhi_scoreComposition => 'Score Breakdown';
-
-  @override
-  String get bhi_healthScore => 'BHI Health Score';
-
-  @override
-  String get bhi_scoreMax => '/100';
-
-  @override
-  String get bhi_noData => 'No data';
-
-  @override
-  String get bhi_wciLevel => 'WCI Level';
-
-  @override
-  String get bhi_growthStage => 'Growth Stage';
-
-  @override
   String bhi_stageNumber(int stage) {
     return 'Stage $stage';
   }
-
-  @override
-  String get bhi_accuracyHint =>
-      'The longer you keep records, the more accurate your health score will be.';
-
-  @override
-  String bhi_baseDate(String date) {
-    return 'Date: $date';
-  }
-
-  @override
-  String get bhi_statusHealthy => 'Healthy';
-
-  @override
-  String get bhi_statusStable => 'Stable';
-
-  @override
-  String get bhi_statusCaution => 'Needs Attention';
-
-  @override
-  String get bhi_statusManagement => 'Needs Care';
-
-  @override
-  String get bhi_statusInsufficient => 'Insufficient Data';
-
-  @override
-  String get bhi_descHealthy =>
-      'Weight, food, and water are all good.\nKeep up the current habits.';
-
-  @override
-  String get bhi_descStable => 'Overall okay, but\ncheck some items.';
-
-  @override
-  String get bhi_descCaution =>
-      'Changes detected in some items.\nPlease check the data.';
-
-  @override
-  String get bhi_descManagement =>
-      'Health indicators are on the low side.\nCheck food and water intake.';
-
-  @override
-  String get bhi_descInsufficient => 'Enter data to see the health score.';
-
-  @override
-  String get bhi_growthAdult => 'Adult';
-
-  @override
-  String get bhi_growthPostGrowth => 'Post Growth';
-
-  @override
-  String get bhi_growthRapidGrowth => 'Rapid Growth';
 
   @override
   String get food_title => 'Food';
@@ -658,19 +483,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pet_defaultName => 'Bird';
-
-  @override
-  String get wciIndex_title => 'What is WCI?';
-
-  @override
-  String get wciIndex_description =>
-      'A health index that shows how changes in eating habits\naffect weight as a percentage.';
-
-  @override
-  String get wciIndex_calculationMethod => 'Calculation Method';
-
-  @override
-  String get wciIndex_levelCriteria => 'WCI 5-Level Criteria';
 
   @override
   String get chatbot_preparingAnswer => 'Preparing an answer...';
@@ -919,55 +731,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Saved offline. Will sync when connected.';
 
   @override
-  String get coach_wciCard_title => 'Health Status';
-
-  @override
-  String get coach_wciCard_body =>
-      'Check WCI health status here.\nIt gets more accurate with more data!';
-
-  @override
-  String get coach_weightCard_title => 'Weight Record';
-
-  @override
-  String get coach_weightCard_body =>
-      'Record weight here!\nDaily tracking helps monitor health changes.';
-
-  @override
-  String get coach_foodCard_title => 'Food Record';
-
-  @override
-  String get coach_foodCard_body =>
-      'Record food intake here.\nIt helps with accurate health analysis.';
-
-  @override
-  String get coach_healthSignalCard_title => 'Today\'s Health Signal';
-
-  @override
-  String get coach_healthSignalCard_body =>
-      'Check AI-analyzed health signals here.';
-
-  @override
-  String get coach_recordsView_title => 'Past Records';
-
-  @override
-  String get coach_recordsView_body =>
-      'View weight changes and daily records\nat a glance here.';
-
-  @override
-  String get coach_aiHealthCheck_title => 'AI Health Check';
-
-  @override
-  String get coach_aiHealthCheck_body =>
-      'AI analyzes your bird\'s health from just one photo.\nTap to get started!';
-
-  @override
-  String get coach_insights_title => 'Weekly Insights';
-
-  @override
-  String get coach_insights_body =>
-      'View AI-analyzed health insights here.\nThey get more accurate with more data.';
-
-  @override
   String get coach_recordToggle_title => 'Period Toggle';
 
   @override
@@ -1131,20 +894,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not satisfied? You can take another photo and recheck immediately.';
 
   @override
-  String get coach_bhiRing_title => 'Bird Health Index';
-
-  @override
-  String get coach_bhiRing_body =>
-      'Your overall health score out of 100, calculated from weight, food, and water data.';
-
-  @override
-  String get coach_bhiBreakdown_title => 'Score Breakdown';
-
-  @override
-  String get coach_bhiBreakdown_body =>
-      'See how weight (60pts), food (25pts), and water (15pts) contribute to the total score.';
-
-  @override
   String get coach_petDetailImage_title => 'Add Pet Photo';
 
   @override
@@ -1249,9 +998,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hc_title => 'AI Health Check';
-
-  @override
-  String get hc_photoSubtitle => 'Check health status with just one photo';
 
   @override
   String get hc_selectTarget => 'Please select an analysis target';
@@ -1587,27 +1333,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get report_vetShareButton => 'Share Summary Link';
 
   @override
-  String get home_healthSummaryTitle => 'Health Change Summary';
-
-  @override
-  String get home_healthSummaryWeightChange => 'Weight Change';
-
-  @override
-  String get home_healthSummaryAbnormal => 'Abnormal Findings (30d)';
-
-  @override
-  String get home_healthSummaryFoodConsistency => 'Feeding Consistency';
-
-  @override
-  String get home_healthSummaryWaterConsistency => 'Water Consistency';
-
-  @override
-  String get home_insightsTitle => 'Weekly Insights';
-
-  @override
-  String get home_insightsRecommendations => 'Recommendations';
-
-  @override
   String get dailyRecord_title => 'Daily Record';
 
   @override
@@ -1716,9 +1441,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'ve reached this month\'s usage limit. It resets next month.';
 
   @override
-  String get common_defaultPetName => 'Buddy';
-
-  @override
   String get a11y_goBack => 'Go back';
 
   @override
@@ -1753,12 +1475,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get a11y_toggleInputSheet => 'Expand or collapse input sheet';
-
-  @override
-  String get a11y_selectPet => 'Select pet';
-
-  @override
-  String get a11y_wciHealthStatus => 'WCI health status';
 
   @override
   String get a11y_removeSelectedImage => 'Remove selected image';

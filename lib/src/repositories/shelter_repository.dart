@@ -1,7 +1,6 @@
 import '../models/shelter.dart';
 import '../models/shelter_reading.dart';
 import '../services/api/api_client.dart';
-import '../services/bhi/bhi_service.dart';
 import '../services/shelter/shelter_link.dart';
 import '../utils/device_timezone.dart';
 
@@ -129,8 +128,6 @@ class ShelterRepositoryImpl implements ShelterRepository {
       'to_pet_id': to,
     };
     final result = await _api.put('/shelters/readings/bird', body: body);
-    // 옛 건강 점수가 메모리에 남아 있다.
-    BhiService.instance.invalidateCache();
     return ((result as Map<String, dynamic>)['skipped'] as List).isEmpty;
   }
 
@@ -142,6 +139,5 @@ class ShelterRepositoryImpl implements ShelterRepository {
         'reading_ids': [readingId],
       },
     );
-    BhiService.instance.invalidateCache();
   }
 }

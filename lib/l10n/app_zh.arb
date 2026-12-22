@@ -93,70 +93,6 @@
 
   "input_newPassword": "新密码",
 
-  "home_monthlyUnit": "月度",
-  "home_weeklyUnit": "周度",
-  "home_wciHealthStatus": "WCI* 健康状态",
-  "home_updatedAgo": "{minutes}分钟前更新",
-  "@home_updatedAgo": {
-    "placeholders": {
-      "minutes": {"type": "int"}
-    }
-  },
-  "home_updatedHoursAgo": "{hours}小时前更新",
-  "@home_updatedHoursAgo": {
-    "placeholders": {
-      "hours": {"type": "int"}
-    }
-  },
-  "home_updatedOnDate": "{month}月{day}日更新",
-  "@home_updatedOnDate": {
-    "placeholders": {
-      "month": {"type": "int"},
-      "day": {"type": "int"}
-    }
-  },
-  "home_noUpdateData": "暂无数据",
-  "home_enterDataPrompt": "输入数据查看{petName}的",
-  "@home_enterDataPrompt": {
-    "placeholders": {
-      "petName": {"type": "String"}
-    }
-  },
-  "home_checkStatus": "健康状态。",
-  "home_level": "第{level}级",
-  "@home_level": {
-    "placeholders": {
-      "level": {"type": "int"}
-    }
-  },
-  "home_weight": "体重",
-  "home_weightHint": "请输入体重",
-  "home_food": "食物",
-  "home_foodHint": "请输入进食量",
-  "home_water": "饮水",
-  "home_recordsView": "历史记录",
-  "home_recordsViewHint": "查看日历和图表",
-  "home_todayHealthSignal": "今日",
-  "home_healthSignal": "健康信号",
-  "home_monthFormat": "{month}月",
-  "@home_monthFormat": {
-    "placeholders": {
-      "month": {"type": "int"}
-    }
-  },
-  "home_weekFormat": "第{week}周",
-  "@home_weekFormat": {
-    "placeholders": {
-      "week": {"type": "int"}
-    }
-  },
-
-  "wci_level1": "身体较轻且偏瘦。\n建议检查一下食量和身体状况。",
-  "wci_level2": "肋骨不可见，但轻触可感觉到。\n侧面看腹部略显凹陷。",
-  "wci_level3": "整体体型稳定。\n保持现有习惯并继续观察。",
-  "wci_level4": "身体整体看起来较圆润。\n建议检查一下食量和零食。",
-  "wci_level5": "整体看起来较重。\n建议调整饮食和活动量。",
-
   "weight_title": "体重",
   "weight_wciHealthStatus": "WCI 健康状态",
   "weight_inputWeight": "输入体重",
@@ -290,41 +226,12 @@
 
   "profile_languageSelect": "选择语言",
 
-  "bhi_title": "健康分数",
-  "bhi_noDataTitle": "暂无健康数据",
-  "bhi_noDataSubtitle": "请输入体重和食物数据",
-  "bhi_scoreComposition": "分数构成",
-  "bhi_healthScore": "BHI 健康分数",
-  "bhi_scoreMax": "/100",
-  "bhi_noData": "无数据",
-  "bhi_wciLevel": "WCI 等级",
-  "bhi_growthStage": "成长阶段",
   "bhi_stageNumber": "第{stage}阶段",
-  "bhi_accuracyHint": "记录时间越长，健康分数越准确。",
-  "bhi_baseDate": "基准日期: {date}",
-  "bhi_statusHealthy": "健康状态",
-  "bhi_statusStable": "稳定状态",
-  "bhi_statusCaution": "需要注意",
-  "bhi_statusManagement": "需要护理",
-  "bhi_statusInsufficient": "数据不足",
-  "bhi_descHealthy": "体重、食物、饮水都很好。\n请保持当前习惯。",
-  "bhi_descStable": "整体还可以，但\n请检查一些项目。",
-  "bhi_descCaution": "某些项目检测到变化。\n请检查数据。",
-  "bhi_descManagement": "健康指标偏低。\n请检查食物和饮水量。",
-  "bhi_descInsufficient": "输入数据后可查看健康分数。",
-  "bhi_growthAdult": "成年期",
-  "bhi_growthPostGrowth": "后续成长期",
-  "bhi_growthRapidGrowth": "快速成长期",
 
   "food_title": "食物",
   "food_routine": "喂食习惯",
 
   "pet_defaultName": "鸟",
-
-  "wciIndex_title": "什么是WCI？",
-  "wciIndex_description": "一个健康指标，以百分比形式显示\n饮食习惯变化对体重的影响。",
-  "wciIndex_calculationMethod": "计算方法",
-  "wciIndex_levelCriteria": "WCI 5级标准",
 
   "chatbot_preparingAnswer": "正在准备回答...",
 
@@ -442,20 +349,6 @@
   "error_socialAccountConflict": "该社交账号已绑定其他账号。",
   "snackbar_savedOffline": "已离线保存，联网后自动同步。",
 
-  "coach_wciCard_title": "健康状态",
-  "coach_wciCard_body": "在这里查看WCI健康状态。\n数据越多越准确！",
-  "coach_weightCard_title": "体重记录",
-  "coach_weightCard_body": "在这里记录体重！\n每天记录可以追踪健康变化。",
-  "coach_foodCard_title": "食物记录",
-  "coach_foodCard_body": "在这里记录食物摄入量。\n有助于准确的健康分析。",
-  "coach_healthSignalCard_title": "今日健康信号",
-  "coach_healthSignalCard_body": "查看AI分析的健康信号。",
-  "coach_recordsView_title": "历史记录",
-  "coach_recordsView_body": "在这里一目了然地查看\n体重变化和每日记录。",
-  "coach_aiHealthCheck_title": "AI健康检查",
-  "coach_aiHealthCheck_body": "一张照片即可让AI分析健康状况。\n点击立即开始！",
-  "coach_insights_title": "每周洞察",
-  "coach_insights_body": "在这里查看AI分析的健康洞察。\n数据越多越准确。",
   "coach_recordToggle_title": "周期切换",
   "coach_recordToggle_body": "点击周/月按钮查看不同时期的体重变化。",
   "coach_recordChart_title": "体重图表",
@@ -510,11 +403,6 @@
   "coach_hcResultRecheck_title": "随时复查",
   "coach_hcResultRecheck_body": "不满意？可以拍另一张照片立即重新检查。",
 
-  "coach_bhiRing_title": "鸟类健康指数",
-  "coach_bhiRing_body": "基于体重、食物和饮水数据计算的100分满分健康评分。",
-  "coach_bhiBreakdown_title": "分数构成",
-  "coach_bhiBreakdown_body": "查看体重(60分)、食物(25分)和饮水(15分)如何贡献总分。",
-
   "coach_petDetailImage_title": "添加宠物照片",
   "coach_petDetailImage_body": "点击上传您的鸟的照片。有助于一目了然地识别！",
   "coach_petDetailInfo_title": "基本信息",
@@ -566,7 +454,6 @@
   "faq_title": "常见问题",
 
   "hc_title": "AI健康检查",
-  "hc_photoSubtitle": "一张照片即可确认健康状态",
   "hc_selectTarget": "请选择分析对象",
   "hc_analyze": "开始分析",
 
@@ -700,14 +587,6 @@
   "report_vetSummary": "就诊摘要",
   "report_vetShareButton": "分享摘要链接",
 
-  "home_healthSummaryTitle": "健康变化摘要",
-  "home_healthSummaryWeightChange": "体重变化",
-  "home_healthSummaryAbnormal": "异常发现 (30天)",
-  "home_healthSummaryFoodConsistency": "喂食一致性",
-  "home_healthSummaryWaterConsistency": "饮水一致性",
-  "home_insightsTitle": "本周洞察",
-  "home_insightsRecommendations": "建议事项",
-
   "dailyRecord_title": "每日记录",
   "dailyRecord_mood": "心情",
   "dailyRecord_activity": "活动量",
@@ -760,8 +639,6 @@
   "quota_limitReachedTitle": "已达使用上限",
   "quota_limitReachedMessage": "本月使用次数已达上限，下月将重置。",
 
-  "common_defaultPetName": "宝贝",
-
   "a11y_goBack": "返回",
   "a11y_close": "关闭",
   "a11y_previousMonth": "上个月",
@@ -774,8 +651,6 @@
   "a11y_editDailyRecord": "编辑每日记录",
   "a11y_editPetProfilePhoto": "编辑宠物资料照片",
   "a11y_toggleInputSheet": "展开或收起输入面板",
-  "a11y_selectPet": "选择宠物",
-  "a11y_wciHealthStatus": "WCI 健康状态",
   "a11y_removeSelectedImage": "移除所选图片",
   "a11y_addBird": "添加鹦鹉",
   "a11y_recordedToday": "今天已记录",

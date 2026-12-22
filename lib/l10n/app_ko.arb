@@ -93,70 +93,6 @@
 
   "input_newPassword": "새 비밀번호",
 
-  "home_monthlyUnit": "매월 단위",
-  "home_weeklyUnit": "매주 단위",
-  "home_wciHealthStatus": "WCI* 건강 상태",
-  "home_updatedAgo": "{minutes}분 전에 업데이트됨",
-  "@home_updatedAgo": {
-    "placeholders": {
-      "minutes": {"type": "int"}
-    }
-  },
-  "home_updatedHoursAgo": "{hours}시간 전에 업데이트됨",
-  "@home_updatedHoursAgo": {
-    "placeholders": {
-      "hours": {"type": "int"}
-    }
-  },
-  "home_updatedOnDate": "{month}월 {day}일에 업데이트됨",
-  "@home_updatedOnDate": {
-    "placeholders": {
-      "month": {"type": "int"},
-      "day": {"type": "int"}
-    }
-  },
-  "home_noUpdateData": "데이터 없음",
-  "home_enterDataPrompt": "데이터를 입력해 {petName}의",
-  "@home_enterDataPrompt": {
-    "placeholders": {
-      "petName": {"type": "String"}
-    }
-  },
-  "home_checkStatus": "상태를 확인해 보세요.",
-  "home_level": "{level}단계",
-  "@home_level": {
-    "placeholders": {
-      "level": {"type": "int"}
-    }
-  },
-  "home_weight": "체중",
-  "home_weightHint": "체중을 입력해주세요",
-  "home_food": "사료",
-  "home_foodHint": "취식량을 입력해주세요",
-  "home_water": "수분",
-  "home_recordsView": "지난 기록",
-  "home_recordsViewHint": "달력과 그래프로 봐요",
-  "home_todayHealthSignal": "오늘의",
-  "home_healthSignal": "건강 신호",
-  "home_monthFormat": "{month}월",
-  "@home_monthFormat": {
-    "placeholders": {
-      "month": {"type": "int"}
-    }
-  },
-  "home_weekFormat": "{week}주",
-  "@home_weekFormat": {
-    "placeholders": {
-      "week": {"type": "int"}
-    }
-  },
-
-  "wci_level1": "몸이 가볍고 마른 인상이 강해요.\n식사량이나 컨디션을 한 번 더 살펴보는 게 좋아요.",
-  "wci_level2": "갈비뼈가 보이지는 않지만 살짝 만지면 쉽게 느껴져요.\n옆에서 봤을 때 배가 쏙 들어간 부분이 보여요.",
-  "wci_level3": "전체적인 체형은 안정적이에요.\n지금 습관을 유지하면서 가볍게 관찰해 주세요.",
-  "wci_level4": "몸이 전체적으로 둥글어 보여요.\n식사량과 간식을 한 번 점검해 보세요.",
-  "wci_level5": "전체적으로 무거운 인상이 들어요.\n건강을 위해 식단과 활동을 조절하는 것이 좋아요.",
-
   "weight_title": "체중",
   "weight_wciHealthStatus": "WCI 건강 상태",
   "weight_inputWeight": "체중 입력",
@@ -290,51 +226,17 @@
 
   "profile_languageSelect": "언어 선택",
 
-  "bhi_title": "건강 점수",
-  "bhi_noDataTitle": "건강 데이터가 아직 없습니다",
-  "bhi_noDataSubtitle": "체중, 사료 데이터를 입력해주세요",
-  "bhi_scoreComposition": "점수 구성",
-  "bhi_healthScore": "BHI 건강 점수",
-  "bhi_scoreMax": "/100",
-  "bhi_noData": "데이터 없음",
-  "bhi_wciLevel": "WCI 레벨",
-  "bhi_growthStage": "성장 단계",
   "bhi_stageNumber": "{stage}단계",
   "@bhi_stageNumber": {
     "placeholders": {
       "stage": {"type": "int"}
     }
   },
-  "bhi_accuracyHint": "기록을 오래 할수록 더 정확한 건강 점수를 확인할 수 있어요.",
-  "bhi_baseDate": "기준 날짜: {date}",
-  "@bhi_baseDate": {
-    "placeholders": {
-      "date": {"type": "String"}
-    }
-  },
-  "bhi_statusHealthy": "건강한 상태",
-  "bhi_statusStable": "안정적인 상태",
-  "bhi_statusCaution": "주의가 필요해요",
-  "bhi_statusManagement": "관리가 필요해요",
-  "bhi_statusInsufficient": "데이터 부족",
-  "bhi_descHealthy": "체중, 식사, 수분 모두 양호합니다.\n지금 습관을 유지해 주세요.",
-  "bhi_descStable": "전반적으로 괜찮지만\n일부 항목을 확인해 보세요.",
-  "bhi_descCaution": "몇 가지 항목에서 변화가 감지되었어요.\n데이터를 확인해 보세요.",
-  "bhi_descManagement": "건강 지표가 낮은 편이에요.\n식사량과 수분을 점검해 주세요.",
-  "bhi_descInsufficient": "데이터를 입력하면 건강 점수를 확인할 수 있어요.",
-  "bhi_growthAdult": "성체 (청년기)",
-  "bhi_growthPostGrowth": "후속 성장기",
-  "bhi_growthRapidGrowth": "빠른 성장기",
 
   "food_title": "사료",
   "food_routine": "사료 섭취 루틴",
 
   "pet_defaultName": "새",
-
-  "wciIndex_title": "WCI 지수란?",
-  "wciIndex_description": "섭취 습관의 변화가 체중에 어떤 영향을 주고 있는지를\n백분율로 보여주는 건강 지표입니다.",
-  "wciIndex_calculationMethod": "계산 방법",
-  "wciIndex_levelCriteria": "WCI 5단계 기준",
 
   "chatbot_preparingAnswer": "답변을 준비하고 있어요...",
 
@@ -453,20 +355,6 @@
   "error_socialAccountConflict": "이미 다른 계정에 연동된 소셜 계정입니다.",
   "snackbar_savedOffline": "오프라인으로 저장되었습니다. 연결 시 자동 동기화됩니다.",
 
-  "coach_wciCard_title": "건강 상태",
-  "coach_wciCard_body": "WCI 건강 상태를 확인하세요.\n데이터가 쌓일수록 더 정확해져요!",
-  "coach_weightCard_title": "체중 기록",
-  "coach_weightCard_body": "여기서 체중을 기록해보세요!\n매일 기록하면 건강 변화를 추적할 수 있어요.",
-  "coach_foodCard_title": "사료 기록",
-  "coach_foodCard_body": "사료 취식량을 기록해보세요.\n정확한 건강 분석에 도움이 돼요.",
-  "coach_healthSignalCard_title": "오늘의 건강 신호",
-  "coach_healthSignalCard_body": "AI가 분석한 건강 신호를 확인해보세요.",
-  "coach_recordsView_title": "지난 기록",
-  "coach_recordsView_body": "여기서 체중 변화와 일일 기록을\n한눈에 확인할 수 있어요.",
-  "coach_aiHealthCheck_title": "AI 건강체크",
-  "coach_aiHealthCheck_body": "사진 한 장으로 건강 상태를 AI가 분석해드려요.\n탭해서 바로 시작해보세요!",
-  "coach_insights_title": "주간 인사이트",
-  "coach_insights_body": "AI가 분석한 건강 인사이트를 확인하세요.\n기록이 쌓일수록 더 정확해져요.",
   "coach_recordToggle_title": "기간 전환",
   "coach_recordToggle_body": "주간/월간 버튼을 눌러 기간별 체중 변화를 확인하세요.",
   "coach_recordChart_title": "체중 차트",
@@ -521,11 +409,6 @@
   "coach_hcResultRecheck_title": "재검사 가능",
   "coach_hcResultRecheck_body": "만족스럽지 않으세요? 다른 사진을 찍어 즉시 재검사할 수 있어요.",
 
-  "coach_bhiRing_title": "건강 지수",
-  "coach_bhiRing_body": "체중, 사료, 수분 데이터로 계산된 100점 만점 건강 점수입니다.",
-  "coach_bhiBreakdown_title": "점수 구성",
-  "coach_bhiBreakdown_body": "체중(60점), 사료(25점), 수분(15점)이 총점에 어떻게 기여하는지 확인하세요.",
-
   "coach_petDetailImage_title": "펫 사진 추가",
   "coach_petDetailImage_body": "탭해서 반려조의 사진을 업로드하세요. 한눈에 식별하는 데 도움이 돼요!",
   "coach_petDetailInfo_title": "기본 정보",
@@ -577,7 +460,6 @@
   "faq_title": "자주 묻는 질문",
 
   "hc_title": "AI 건강체크",
-  "hc_photoSubtitle": "사진 한 장으로 건강 상태를 확인하세요",
   "hc_selectTarget": "분석 대상을 선택해주세요",
   "hc_analyze": "분석하기",
 
@@ -711,14 +593,6 @@
   "report_vetSummary": "병원 방문 요약",
   "report_vetShareButton": "요약 링크 공유하기",
 
-  "home_healthSummaryTitle": "건강 변화 요약",
-  "home_healthSummaryWeightChange": "체중 변화",
-  "home_healthSummaryAbnormal": "이상 소견 (30일)",
-  "home_healthSummaryFoodConsistency": "급여 일관성",
-  "home_healthSummaryWaterConsistency": "음수 일관성",
-  "home_insightsTitle": "이번 주 인사이트",
-  "home_insightsRecommendations": "추천 사항",
-
   "dailyRecord_title": "일일 기록",
   "dailyRecord_mood": "기분",
   "dailyRecord_activity": "활동량",
@@ -771,8 +645,6 @@
   "quota_limitReachedTitle": "사용 한도 도달",
   "quota_limitReachedMessage": "이번 달 사용 한도에 도달했어요. 다음 달에 다시 이용할 수 있어요.",
 
-  "common_defaultPetName": "사랑이",
-
   "a11y_goBack": "뒤로 가기",
   "a11y_close": "닫기",
   "a11y_previousMonth": "이전 달",
@@ -785,8 +657,6 @@
   "a11y_editDailyRecord": "일일 기록 수정",
   "a11y_editPetProfilePhoto": "펫 프로필 사진 수정",
   "a11y_toggleInputSheet": "입력 시트 펼치기/접기",
-  "a11y_selectPet": "펫 선택",
-  "a11y_wciHealthStatus": "WCI 건강 상태",
   "a11y_removeSelectedImage": "선택한 이미지 제거",
   "a11y_addBird": "새 추가",
   "a11y_recordedToday": "오늘 기록함",

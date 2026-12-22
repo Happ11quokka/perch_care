@@ -93,45 +93,6 @@
 
   "input_newPassword": "New password",
 
-  "home_monthlyUnit": "Monthly",
-  "home_weeklyUnit": "Weekly",
-  "home_wciHealthStatus": "WCI* Health Status",
-  "home_updatedAgo": "Updated {minutes} min ago",
-  "home_updatedHoursAgo": "Updated {hours}h ago",
-  "@home_updatedHoursAgo": {
-    "placeholders": {
-      "hours": {"type": "int"}
-    }
-  },
-  "home_updatedOnDate": "Updated on {month}/{day}",
-  "@home_updatedOnDate": {
-    "placeholders": {
-      "month": {"type": "int"},
-      "day": {"type": "int"}
-    }
-  },
-  "home_noUpdateData": "No data",
-  "home_enterDataPrompt": "Enter data for {petName}",
-  "home_checkStatus": "to check the status.",
-  "home_level": "Level {level}",
-  "home_weight": "Weight",
-  "home_weightHint": "Enter weight",
-  "home_food": "Food",
-  "home_foodHint": "Enter food intake",
-  "home_water": "Water",
-  "home_recordsView": "Past Records",
-  "home_recordsViewHint": "Calendar and charts",
-  "home_todayHealthSignal": "Today's",
-  "home_healthSignal": "Health Signal",
-  "home_monthFormat": "{month}",
-  "home_weekFormat": "Week {week}",
-
-  "wci_level1": "Your pet looks light and thin.\nCheck food intake and condition.",
-  "wci_level2": "Ribs aren't visible but easily felt.\nA tucked waist is visible from the side.",
-  "wci_level3": "Overall body shape is stable.\nMaintain current habits and observe lightly.",
-  "wci_level4": "Body looks overall round.\nCheck food and treat amounts.",
-  "wci_level5": "Overall heavy impression.\nAdjust diet and activity for health.",
-
   "weight_title": "Weight",
   "weight_wciHealthStatus": "WCI Health Status",
   "weight_inputWeight": "Enter Weight",
@@ -223,41 +184,12 @@
 
   "profile_languageSelect": "Select Language",
 
-  "bhi_title": "Health Score",
-  "bhi_noDataTitle": "No health data yet",
-  "bhi_noDataSubtitle": "Please enter weight and food data",
-  "bhi_scoreComposition": "Score Breakdown",
-  "bhi_healthScore": "BHI Health Score",
-  "bhi_scoreMax": "/100",
-  "bhi_noData": "No data",
-  "bhi_wciLevel": "WCI Level",
-  "bhi_growthStage": "Growth Stage",
   "bhi_stageNumber": "Stage {stage}",
-  "bhi_accuracyHint": "The longer you keep records, the more accurate your health score will be.",
-  "bhi_baseDate": "Date: {date}",
-  "bhi_statusHealthy": "Healthy",
-  "bhi_statusStable": "Stable",
-  "bhi_statusCaution": "Needs Attention",
-  "bhi_statusManagement": "Needs Care",
-  "bhi_statusInsufficient": "Insufficient Data",
-  "bhi_descHealthy": "Weight, food, and water are all good.\nKeep up the current habits.",
-  "bhi_descStable": "Overall okay, but\ncheck some items.",
-  "bhi_descCaution": "Changes detected in some items.\nPlease check the data.",
-  "bhi_descManagement": "Health indicators are on the low side.\nCheck food and water intake.",
-  "bhi_descInsufficient": "Enter data to see the health score.",
-  "bhi_growthAdult": "Adult",
-  "bhi_growthPostGrowth": "Post Growth",
-  "bhi_growthRapidGrowth": "Rapid Growth",
 
   "food_title": "Food",
   "food_routine": "Feeding Routine",
 
   "pet_defaultName": "Bird",
-
-  "wciIndex_title": "What is WCI?",
-  "wciIndex_description": "A health index that shows how changes in eating habits\naffect weight as a percentage.",
-  "wciIndex_calculationMethod": "Calculation Method",
-  "wciIndex_levelCriteria": "WCI 5-Level Criteria",
 
   "chatbot_preparingAnswer": "Preparing an answer...",
 
@@ -339,20 +271,6 @@
   "error_socialAccountConflict": "This social account is already linked to another account.",
   "snackbar_savedOffline": "Saved offline. Will sync when connected.",
 
-  "coach_wciCard_title": "Health Status",
-  "coach_wciCard_body": "Check WCI health status here.\nIt gets more accurate with more data!",
-  "coach_weightCard_title": "Weight Record",
-  "coach_weightCard_body": "Record weight here!\nDaily tracking helps monitor health changes.",
-  "coach_foodCard_title": "Food Record",
-  "coach_foodCard_body": "Record food intake here.\nIt helps with accurate health analysis.",
-  "coach_healthSignalCard_title": "Today's Health Signal",
-  "coach_healthSignalCard_body": "Check AI-analyzed health signals here.",
-  "coach_recordsView_title": "Past Records",
-  "coach_recordsView_body": "View weight changes and daily records\nat a glance here.",
-  "coach_aiHealthCheck_title": "AI Health Check",
-  "coach_aiHealthCheck_body": "AI analyzes your bird's health from just one photo.\nTap to get started!",
-  "coach_insights_title": "Weekly Insights",
-  "coach_insights_body": "View AI-analyzed health insights here.\nThey get more accurate with more data.",
   "coach_recordToggle_title": "Period Toggle",
   "coach_recordToggle_body": "Tap Weekly/Monthly to view weight changes by period.",
   "coach_recordChart_title": "Weight Chart",
@@ -407,11 +325,6 @@
   "coach_hcResultRecheck_title": "Recheck Anytime",
   "coach_hcResultRecheck_body": "Not satisfied? You can take another photo and recheck immediately.",
 
-  "coach_bhiRing_title": "Bird Health Index",
-  "coach_bhiRing_body": "Your overall health score out of 100, calculated from weight, food, and water data.",
-  "coach_bhiBreakdown_title": "Score Breakdown",
-  "coach_bhiBreakdown_body": "See how weight (60pts), food (25pts), and water (15pts) contribute to the total score.",
-
   "coach_petDetailImage_title": "Add Pet Photo",
   "coach_petDetailImage_body": "Tap to upload a photo of your bird. It helps identify them at a glance!",
   "coach_petDetailInfo_title": "Basic Info",
@@ -463,7 +376,6 @@
   "faq_title": "FAQ",
 
   "hc_title": "AI Health Check",
-  "hc_photoSubtitle": "Check health status with just one photo",
   "hc_selectTarget": "Please select an analysis target",
   "hc_analyze": "Analyze",
 
@@ -597,14 +509,6 @@
   "report_vetSummary": "Vet Visit Summary",
   "report_vetShareButton": "Share Summary Link",
 
-  "home_healthSummaryTitle": "Health Change Summary",
-  "home_healthSummaryWeightChange": "Weight Change",
-  "home_healthSummaryAbnormal": "Abnormal Findings (30d)",
-  "home_healthSummaryFoodConsistency": "Feeding Consistency",
-  "home_healthSummaryWaterConsistency": "Water Consistency",
-  "home_insightsTitle": "Weekly Insights",
-  "home_insightsRecommendations": "Recommendations",
-
   "dailyRecord_title": "Daily Record",
   "dailyRecord_mood": "Mood",
   "dailyRecord_activity": "Activity",
@@ -657,8 +561,6 @@
   "quota_limitReachedTitle": "Limit Reached",
   "quota_limitReachedMessage": "You've reached this month's usage limit. It resets next month.",
 
-  "common_defaultPetName": "Buddy",
-
   "a11y_goBack": "Go back",
   "a11y_close": "Close",
   "a11y_previousMonth": "Previous month",
@@ -671,8 +573,6 @@
   "a11y_editDailyRecord": "Edit daily record",
   "a11y_editPetProfilePhoto": "Edit pet profile photo",
   "a11y_toggleInputSheet": "Expand or collapse input sheet",
-  "a11y_selectPet": "Select pet",
-  "a11y_wciHealthStatus": "WCI health status",
   "a11y_removeSelectedImage": "Remove selected image",
   "a11y_addBird": "Add a bird",
   "a11y_recordedToday": "Recorded today",
