@@ -14,6 +14,7 @@ import '../../providers/pet_providers.dart';
 import '../../providers/repository_providers.dart';
 import '../../view_models/auth/auth_view_model.dart';
 import '../../router/route_paths.dart';
+import '../shelter/my_shelters_section.dart';
 import '../../router/routes/settings_routes.dart';
 import '../../data/terms_content.dart';
 import '../../widgets/dashed_border.dart';
@@ -361,6 +362,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
                     // 새로운 아이 등록하기 버튼
                     _buildAddPetButton(l10n),
+
+                    // 내 기기. 쉼터 스위치가 꺼지면 아무것도 없다.
+                    const MySheltersSection(),
 
                     // 구분선
                     Container(

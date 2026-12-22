@@ -17,6 +17,7 @@ import '../repositories/pet_repository.dart';
 import '../repositories/registered_food_repository.dart';
 import '../repositories/report_share_repository.dart';
 import '../repositories/schedule_repository.dart';
+import '../repositories/shelter_repository.dart';
 import '../repositories/streak_repository.dart';
 import '../repositories/water_repository.dart';
 import '../repositories/weight_repository.dart';
@@ -105,4 +106,8 @@ final featureSwitchRepositoryProvider = Provider<FeatureSwitchRepository>(
 final notificationSettingsRepositoryProvider =
     Provider<NotificationSettingsRepository>(
   (ref) => NotificationSettingsRepositoryImpl(),
+);
+
+final shelterRepositoryProvider = Provider<ShelterRepository>(
+  (ref) => ShelterRepositoryImpl(),
 );
