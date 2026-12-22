@@ -1,6 +1,7 @@
 import '../../models/registered_food.dart';
 import '../api/api_client.dart';
 import '../api/token_service.dart';
+import '../sync/local_changes.dart';
 import '../sync/sync_service.dart';
 import '../sync/synced_list.dart';
 
@@ -15,19 +16,20 @@ class RegisteredFoodService {
   SyncedList<RegisteredFood> get local => SyncedList(
         'registered_foods_${TokenService.instance.userId ?? ''}',
         fromJson: RegisteredFood.fromJson,
-        toJson: (food) => food.toJson(),
-        idOf: (food) => food.id,
+        changes: LocalChanges(
+          idOf: (food) => food.id,
+          toJson: (food) => food.toJson(),
+          apply: (_, item) =>
+              item.isDelete ? null : RegisteredFood.fromJson(item.payload),
+        ),
       );
 
   /// 서버 목록을 받아 기기 목록을 바꾼다. 아직 보내지 않은 등록과 삭제는 남긴다.
   Future<List<RegisteredFood>> refresh() => local.refresh(
-        unsent: {
-          for (final item in SyncService.instance.getPendingItems(
-            SyncService.registeredFoodType,
-            SyncService.noPet,
-          ))
-            item.entityId,
-        },
+        unsent: () => SyncService.instance.getPendingItems(
+          SyncService.registeredFoodType,
+          SyncService.noPet,
+        ),
         fetch: () async => [
           for (final json in await _api.get('/registered-foods/') as List)
             RegisteredFood.fromJson(json as Map<String, dynamic>),

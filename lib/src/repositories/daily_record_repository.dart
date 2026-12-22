@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:uuid/uuid.dart';
 
@@ -6,6 +7,8 @@ import '../models/daily_record.dart';
 import '../models/day_progress.dart';
 import '../services/daily_record/daily_record_service.dart';
 import '../services/daily_record/day_progress_storage.dart';
+import '../services/records/month_cache.dart';
+import '../services/sync/local_changes.dart';
 import '../services/sync/sync_service.dart';
 
 /// 하루 기록(기운, 메모) Repository.
@@ -20,7 +23,7 @@ abstract class DailyRecordRepository {
   Future<List<DailyRecord>> getByMonth(String petId, int year, int month);
 
   /// 기운과 메모 중 [note]에 담긴 것만 저장한다. 그날의 나머지 항목은 그대로다.
-  /// 기기에 남으면 돌아오고, 서버 전송은 기다리지 않는다.
+  /// 기기에 남으면 돌아오고, 서버 전송은 기다리지 않는다. 지우는 것도 이것으로 한다.
   Future<void> saveNote(DailyNote note);
 
   /// 이 새는 [day]에 [step]을 건너뛴다.
@@ -60,17 +63,9 @@ class DailyRecordRepositoryImpl implements DailyRecordRepository {
       ...unsent,
       ..._unsent(petId, date),
       // 받아 오는 동안 저장하고 이미 보낸 것
-      if (after?.updatedAt case final savedAt?
-          when savedAt != before?.updatedAt)
-        DailyNote(
-          petId: petId,
-          date: date,
-          editedAt: savedAt,
-          mood: Mood.fromValue(after!.mood),
-          notes: after.notes,
-        ),
+      if (jsonEncode(after) != jsonEncode(before)) ...?after?.edits,
     ]) {
-      record = _withNote(record, note);
+      record = DailyRecord.adding(note, to: record);
     }
     await _keepNote(petId, date, record);
     return record;
@@ -90,13 +85,18 @@ class DailyRecordRepositoryImpl implements DailyRecordRepository {
         r.recordedDate: r,
     };
     for (final note in unsent) {
-      records[note.date] = _withNote(records[note.date], note);
+      records[note.date] = DailyRecord.adding(note, to: records[note.date]);
     }
     return records.values.toList();
   }
 
   @override
-  Future<void> saveNote(DailyNote note) async {
+  Future<void> saveNote(DailyNote written) async {
+    final seen = (await _storage.load(written.petId, written.date)).note ??
+        MonthCache.instance.of(written.petId, written.date)?.notes[written.date];
+    final note = written.at(
+      changeTimeAfter(seen?.updatedAt, written.editedAt),
+    );
     // 큐에 먼저 넣는다. 로컬만 저장하고 앱이 꺼지면 서버로 갈 길이 없다.
     await _sync.enqueue(
       SyncItem(
@@ -112,10 +112,11 @@ class DailyRecordRepositoryImpl implements DailyRecordRepository {
       note.petId,
       note.date,
       (day) => DayProgress(
-        note: _withNote(day.note, note),
+        note: DailyRecord.adding(note, to: day.note),
         skipped: day.skipped,
       ),
     );
+    MonthCache.instance.addNote(note);
     unawaited(_sync.processQueue());
   }
 
@@ -174,8 +175,4 @@ class DailyRecordRepositoryImpl implements DailyRecordRepository {
         day,
         (day) => DayProgress(note: note, skipped: day.skipped),
       );
-
-  static DailyRecord _withNote(DailyRecord? record, DailyNote note) =>
-      (record ?? DailyRecord(petId: note.petId, recordedDate: note.date))
-          .withNote(note);
 }

@@ -17,6 +17,7 @@ typedef WeightInput = ({double weight, DateTime date, TimeOfDay? time});
 ///
 /// [startLabel]은 다이얼 가운데 값의 설명이다. [date]가 오늘이면 시각은 저장하는
 /// 순간이고, 지난 날이면 [time]이나 사용자가 고른 시각이다. 고르지 않으면 모름이다.
+/// 이미 있는 기록을 고칠 때([editing])는 오늘이어도 [time]을 그대로 둔다.
 Future<WeightInput?> showWeightSheet(
   BuildContext context, {
   required String title,
@@ -24,6 +25,7 @@ Future<WeightInput?> showWeightSheet(
   required String startLabel,
   required DateTime date,
   TimeOfDay? time,
+  bool editing = false,
 }) {
   return showPerchBottomSheet<WeightInput>(
     context,
@@ -33,6 +35,7 @@ Future<WeightInput?> showWeightSheet(
       startLabel: startLabel,
       date: date,
       time: time,
+      editing: editing,
     ),
   );
 }
@@ -44,6 +47,7 @@ class _WeightSheet extends StatefulWidget {
     required this.startLabel,
     required this.date,
     required this.time,
+    required this.editing,
   });
 
   final String title;
@@ -51,6 +55,7 @@ class _WeightSheet extends StatefulWidget {
   final String startLabel;
   final DateTime date;
   final TimeOfDay? time;
+  final bool editing;
 
   @override
   State<_WeightSheet> createState() => _WeightSheetState();
@@ -65,10 +70,8 @@ class _WeightSheetState extends State<_WeightSheet> {
   late TimeOfDay? _time = widget.time;
 
   /// 오늘 기록을 열었고 시각을 바꾸지 않았으면 저장하는 순간의 시각을 쓴다.
-  late final bool _startedToday = DateUtils.isSameDay(
-    widget.date,
-    DateTime.now(),
-  );
+  late final bool _startedToday =
+      !widget.editing && DateUtils.isSameDay(widget.date, DateTime.now());
 
   final _typed = TextEditingController();
   final _typedFocus = FocusNode();
@@ -145,7 +148,10 @@ class _WeightSheetState extends State<_WeightSheet> {
     final now = DateTime.now();
     final useNow = _time == null && _startedToday;
     Navigator.of(context).pop<WeightInput>((
-      weight: _tenths / 10,
+      // 시각만 고쳤으면 0.1g보다 작은 자리도 그대로 둔다.
+      weight: _tenths == _center && widget.editing
+          ? widget.start
+          : _tenths / 10,
       date: useNow ? now : widget.date,
       time: useNow ? TimeOfDay.fromDateTime(now) : _time,
     ));

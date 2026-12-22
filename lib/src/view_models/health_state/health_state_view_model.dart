@@ -25,6 +25,15 @@ class HealthStateViewModel extends AsyncNotifier<HealthState?> {
     return petId == null ? null : _fetch(petId);
   }
 
+  /// 기록을 고치거나 지웠다. 앞선 기록으로 한 판정을 내리고 다시 받는다. 아직 서버에
+  /// 없으면 도착했을 때 다시 받는다.
+  Future<void> recordsChanged() async {
+    _requestId++;
+    await future;
+    state = const AsyncData(null);
+    await refresh();
+  }
+
   /// 기록이 바뀌었을 때 다시 받는다. 실패하면 보던 상태를 그대로 둔다.
   Future<void> refresh() async {
     final request = ++_requestId;

@@ -12,7 +12,8 @@ from fastapi import HTTPException, status
 from app.models.pet import Pet
 from app.models.weight_measurement import MANUAL, SHELTER, WeightMeasurement
 from app.models.weight_record import WeightRecord
-from app.schemas.weight import WeightMeasurementCreate, WeightRecordCreate
+from app.schemas.weight import WeightMeasurementCreate, WeightMeasurementEdit, WeightRecordCreate
+from app.services import deleted_record_service
 
 
 async def get_all_records(db: AsyncSession, pet_id: UUID) -> list[WeightRecord]:
@@ -108,11 +109,18 @@ async def refresh_daily(db: AsyncSession, pet_id: UUID, recorded_date: date) -> 
 
 
 async def add_measurement(db: AsyncSession, pet: Pet, data: WeightMeasurementCreate) -> WeightMeasurement:
-    """직접 잰 값을 더한다. 이미 받은 ID면 저장된 측정을 그대로 돌려준다."""
+    """직접 잰 값을 더한다. 이미 받은 ID면 저장된 측정을 돌려준다.
+
+    앱은 보내기 전에 고친 측정을 한 번에 보낸다. 앞선 요청이 이미 도착했으면 고친 값으로 바꾼다.
+    """
     await lock_weights(db, pet.id)
+    await deleted_record_service.refuse_deleted(db, pet.user_id, data.id)
+    values = data.model_dump()
+    if data.edited_at:
+        values["edited_at"] = min(data.edited_at, datetime.now(timezone.utc))
     added = await db.execute(
         insert(WeightMeasurement)
-        .values(pet_id=pet.id, source=MANUAL, **data.model_dump())
+        .values(pet_id=pet.id, source=MANUAL, **values)
         .on_conflict_do_nothing(index_elements=["id"])
     )
     if added.rowcount:
@@ -125,7 +133,70 @@ async def add_measurement(db: AsyncSession, pet: Pet, data: WeightMeasurementCre
     measurement = result.scalar_one_or_none()
     if measurement is None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Measurement id already in use")
+    if data.edited_at and not added.rowcount and measurement.pet_id == pet.id:
+        await _apply_edit(db, measurement, data.weight, data.measured_time, data.edited_at)
     return measurement
+
+
+async def _find(db: AsyncSession, pet_id: UUID, measurement_id: UUID) -> WeightMeasurement | None:
+    return await db.scalar(
+        select(WeightMeasurement)
+        .where(WeightMeasurement.id == measurement_id, WeightMeasurement.pet_id == pet_id)
+        .execution_options(populate_existing=True)
+    )
+
+
+async def edit_measurement(
+    db: AsyncSession, pet: Pet, measurement_id: UUID, data: WeightMeasurementEdit
+) -> WeightMeasurement:
+    """체중과 시각을 고친다. 그사이 더 나중에 고친 값이 있으면 그 값을 남기고 돌려준다.
+
+    입력한 순간(entered_at, utc_offset_minutes)은 그대로라 연속 기록이 바뀌지 않는다.
+    """
+    await lock_weights(db, pet.id)
+    measurement = await _find(db, pet.id, measurement_id)
+    if measurement is None or measurement.excluded_at is not None:
+        await deleted_record_service.refuse_deleted(db, pet.user_id, measurement_id)
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Measurement not found")
+    if measurement.source != MANUAL:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Shelter readings cannot be edited")
+    await _apply_edit(db, measurement, data.weight, data.measured_time, data.edited_at)
+    return measurement
+
+
+async def _apply_edit(
+    db: AsyncSession, measurement: WeightMeasurement, weight: float, measured_time: time | None, edited_at: datetime
+) -> None:
+    edited_at = min(edited_at, datetime.now(timezone.utc))
+    if edited_at < measurement.updated_at:
+        return
+    measurement.weight = weight
+    measurement.measured_time = measured_time
+    measurement.edited_at = edited_at
+    await db.flush()
+    await refresh_daily(db, measurement.pet_id, measurement.recorded_date)
+
+
+async def delete_measurement(db: AsyncSession, pet_id: UUID, measurement_id: UUID, deleted_at: datetime) -> None:
+    """측정을 지운다. 쉼터 측정은 지우지 않고 뺀다. 같은 요청을 다시 보내도 된다.
+
+    [deleted_at]보다 나중에 다른 기기에서 고친 측정은 지우지 않는다.
+    """
+    await lock_weights(db, pet_id)
+    now = datetime.now(timezone.utc)
+    measurement = await _find(db, pet_id, measurement_id)
+    if measurement is not None and measurement.source == SHELTER:
+        measurement.excluded_at = measurement.excluded_at or now
+        await db.flush()
+        await refresh_daily(db, pet_id, measurement.recorded_date)
+        return
+    if measurement is not None:
+        if min(deleted_at, now) < measurement.updated_at:
+            return
+        await db.delete(measurement)
+        await db.flush()
+        await refresh_daily(db, pet_id, measurement.recorded_date)
+    await deleted_record_service.mark(db, pet_id, [measurement_id])
 
 
 async def list_measurements(
@@ -167,7 +238,7 @@ async def upsert_record(db: AsyncSession, pet_id: UUID, data: WeightRecordCreate
             WeightMeasurement.source == MANUAL,
             WeightMeasurement.entered_at.is_(None),
         )
-        .values(weight=data.weight, memo=data.memo, created_at=now)
+        .values(weight=data.weight, memo=data.memo, created_at=now, edited_at=None)
     )
     if replaced.rowcount == 0:
         db.add(WeightMeasurement(
@@ -187,7 +258,9 @@ async def delete_record_by_date(db: AsyncSession, pet_id: UUID, recorded_date: d
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Weight record not found")
     await lock_weights(db, pet_id)
     of_day = (WeightMeasurement.pet_id == pet_id, WeightMeasurement.recorded_date == recorded_date)
-    await db.execute(delete(WeightMeasurement).where(*of_day, WeightMeasurement.source == MANUAL))
+    deleted = await db.scalars(
+        delete(WeightMeasurement).where(*of_day, WeightMeasurement.source == MANUAL).returning(WeightMeasurement.id))
+    await deleted_record_service.mark(db, pet_id, list(deleted))
     await db.execute(
         update(WeightMeasurement)
         .where(*of_day, WeightMeasurement.source == SHELTER, WeightMeasurement.excluded_at.is_(None))

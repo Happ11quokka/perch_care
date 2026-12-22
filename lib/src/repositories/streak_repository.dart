@@ -17,7 +17,16 @@ abstract class StreakRepository {
   Future<Streak?> local();
 
   /// 서버가 다시 센 값. 로그인하지 않았거나 그사이 사용자가 바뀌었으면 null이다.
+  /// 지운 체중을 서버가 아직 모를 때도 null이다. 지운 날까지 센 답이 오기 때문이다.
   Future<Streak?> fetch();
+
+  /// 이 새의 [day] 체중을 모두 지웠다고 기기의 값에 남긴다. [someoneWeighed]는 다른
+  /// 새의 그날 체중이 남아 있는지다.
+  Future<void> forgetDay(
+    String petId,
+    DateTime day, {
+    required bool someoneWeighed,
+  });
 }
 
 class StreakRepositoryImpl implements StreakRepository {
@@ -51,6 +60,20 @@ class StreakRepositoryImpl implements StreakRepository {
   }
 
   @override
+  Future<void> forgetDay(
+    String petId,
+    DateTime day, {
+    required bool someoneWeighed,
+  }) async {
+    final streak = await local();
+    final user = _tokens.userId;
+    if (streak == null || user == null) return;
+    final next = streak.without(petId, day, someoneWeighed: someoneWeighed);
+    (await SharedPreferences.getInstance())
+        .setString(_key(user), jsonEncode(next.toJson()));
+  }
+
+  @override
   Future<Streak?> fetch() async {
     final prefs = await SharedPreferences.getInstance();
     final user = _tokens.userId;
@@ -59,6 +82,7 @@ class StreakRepositoryImpl implements StreakRepository {
     final before = _unsent();
     final response = await _api.get('/users/me/streak');
     if (_tokens.userId != user) return null;
+    if ([...before, ..._unsent()].any((i) => i.isDelete)) return null;
     final streak = _withUnsent(
       Streak.fromJson(response as Map<String, dynamic>),
       [...before, ..._unsent()],
@@ -71,7 +95,9 @@ class StreakRepositoryImpl implements StreakRepository {
       _sync.getPendingItems(SyncService.weightMeasurementType);
 
   static Streak _withUnsent(Streak streak, List<SyncItem> items) {
-    final byDay = [...items]..sort((a, b) => a.date.compareTo(b.date));
+    // 고친 것은 날짜와 입력한 순간이 그대로라 세는 값이 바뀌지 않는다.
+    final byDay = [...items.where((i) => !i.isEdit && !i.isDelete)]
+      ..sort((a, b) => a.date.compareTo(b.date));
     return byDay.fold(
       streak,
       (streak, item) => streak.add(

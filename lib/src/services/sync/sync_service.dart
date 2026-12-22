@@ -30,11 +30,13 @@ class SyncService with WidgetsBindingObserver {
   static const _maxTotalRetries = 20; // 전체 세션 합산 최대 재시도
   static const defaultEntityId = 'default';
 
-  /// 체중 측정 저장. payload는 `POST /pets/{id}/weight-measurements/`의 본문이고
-  /// entityId는 측정 ID다.
+  /// 체중 측정의 저장, 수정, 삭제. entityId는 측정 ID이고 한 측정은 큐에 한 항목만 있다.
+  /// 저장이면 payload는 `POST /pets/{id}/weight-measurements/`의 본문이다. [editedKey]가
+  /// 있으면 PATCH의 본문이고, [deletedKey]가 있으면 `deleted_at`만 있는 삭제다.
   static const weightMeasurementType = 'weight_measurement';
 
-  /// 사료 기록 하나. payload는 `POST /pets/{id}/meals/`의 본문이고 entityId는 기록 ID다.
+  /// 끼니의 저장, 수정, 삭제. [weightMeasurementType]과 같은 방식이고 주소는
+  /// `/pets/{id}/meals/`다.
   static const mealType = 'meal';
 
   /// 하루 기록의 기운과 메모. payload는 `PATCH /pets/{id}/daily-records/by-date/{date}`의
@@ -45,6 +47,7 @@ class SyncService with WidgetsBindingObserver {
   /// 삭제다. 새에 딸리지 않아 petId는 [noPet], 날짜는 [noDate]다.
   static const registeredFoodType = 'registered_food';
   static const deletedKey = 'deleted';
+  static const editedKey = 'edited';
   static const noPet = '';
   static const noDate = '';
 
@@ -165,6 +168,12 @@ class SyncService with WidgetsBindingObserver {
         .toList();
   }
 
+  /// 이 기록의 저장이 아직 큐에 있으면 그 항목. 고칠 때 새 값을 여기에 합쳐 한 번에 보낸다.
+  SyncItem? unsentCreate(String type, String petId, String entityId) =>
+      getPendingItems(type, petId)
+          .where((i) => i.entityId == entityId && !i.isEdit && !i.isDelete)
+          .firstOrNull;
+
   /// 직접 서버 저장이 성공한 항목은 큐에서 제거해 stale payload 재전송을 막는다.
   Future<void> markMutationSynced({
     required String type,
@@ -197,16 +206,16 @@ class SyncService with WidgetsBindingObserver {
   /// 큐에 아이템 추가
   Future<void> enqueue(SyncItem item) async {
     item.userId ??= TokenService.instance.userId;
-    // 같은 type+petId+date+entityId 조합이 있으면 최신 것으로 교체
+    // 같은 type+petId+date+entityId 조합이 있으면 그 자리에서 최신 것으로 교체
     // 체중은 같은 날 여러 건이 있으므로 entityId(측정 ID)로 구분
-    _queue.removeWhere(
+    final at = _queue.indexWhere(
       (existing) =>
           existing.type == item.type &&
           existing.petId == item.petId &&
           existing.date == item.date &&
           existing.entityId == item.entityId,
     );
-    _queue.add(item);
+    at < 0 ? _queue.add(item) : _queue[at] = item;
     await _persist();
     _scheduleRetry();
     if (kDebugMode) {
@@ -471,7 +480,7 @@ class SyncService with WidgetsBindingObserver {
   Future<_Sent> _send(SyncItem item, String user) async {
     if (item.type == registeredFoodType) {
       final foods = RegisteredFoodService.instance;
-      if (item.payload[deletedKey] == true) {
+      if (item.isDelete) {
         await foods.delete(item.entityId);
       } else {
         await foods.post(item.payload);
@@ -517,10 +526,10 @@ class SyncService with WidgetsBindingObserver {
         );
         break;
       case weightMeasurementType:
-        await WeightService.instance.postMeasurement(item.petId, item.payload);
+        await _unlessGone(item, () => WeightService.instance.send(item));
         break;
       case mealType:
-        await MealService.instance.post(item.petId, item.payload);
+        await _unlessGone(item, () => MealService.instance.send(item));
         break;
       case dailyNoteType:
         await DailyRecordService.instance
@@ -539,6 +548,17 @@ class SyncService with WidgetsBindingObserver {
         throw StateError('Unknown sync type: ${item.type}');
     }
     return _Sent.ok;
+  }
+
+  /// 이미 지운 기록에 늦게 도착한 저장이나 수정은 할 일이 없다. 되살리지 않는다.
+  Future<void> _unlessGone(SyncItem item, Future<void> Function() send) async {
+    try {
+      await send();
+    } on ApiException catch (e) {
+      final gone = e.statusCode == 410 ||
+          (e.statusCode == 404 && (item.isEdit || item.isDelete));
+      if (!gone) rethrow;
+    }
   }
 
   Future<void> _persist() async {
@@ -595,6 +615,9 @@ class SyncItem {
   }) : entityId = entityId ?? SyncService.defaultEntityId,
        createdAt = createdAt ?? DateTime.now(),
        notOwnedBy = notOwnedBy ?? {};
+
+  bool get isDelete => payload[SyncService.deletedKey] == true;
+  bool get isEdit => payload[SyncService.editedKey] == true;
 
   factory SyncItem.fromJson(Map<String, dynamic> json) {
     return SyncItem(

@@ -27,5 +27,7 @@ class DailyRecordResponse(BaseModel):
     activity_level: int | None = None
     created_at: datetime
     updated_at: datetime
+    mood_edited_at: datetime | None = None
+    notes_edited_at: datetime | None = None
 
     model_config = {"from_attributes": True}

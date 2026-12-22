@@ -128,6 +128,35 @@ class Streak {
   bool weighedOn(String petId, DateTime day) =>
       !(_lastWeighed[petId]?.isBefore(_dateOnly(day)) ?? true);
 
+  /// 이 새의 [day] 체중을 모두 지운 뒤의 값. 서버가 다시 세기 전까지만 쓴다.
+  ///
+  /// [someoneWeighed]는 다른 새의 그날 체중이 남아 있는지다. 앞날의 기록은 모르므로
+  /// 마지막 날을 지울 때만 하루를 뺀다. 가장 길었던 일수는 그대로 둔다.
+  Streak without(String petId, DateTime day, {required bool someoneWeighed}) {
+    final last = _last;
+    final dayBefore = _dateOnly(day).subtract(const Duration(days: 1));
+    final losesDay = !someoneWeighed && last?.day == _dateOnly(day);
+    return Streak._(
+      best: best,
+      hasUncountedHistory: hasUncountedHistory,
+      run: losesDay ? _run - 1 : _run,
+      last: !losesDay
+          ? last
+          : _run <= 1
+          ? null
+          : StreakEntry(
+              day: dayBefore,
+              at: last!.at.subtract(const Duration(days: 1)),
+              offset: last.offset,
+            ),
+      days: losesDay ? _days.difference({_dateOnly(day)}) : _days,
+      lastWeighed: {
+        ..._lastWeighed,
+        if (_lastWeighed[petId] == _dateOnly(day)) petId: dayBefore,
+      },
+    );
+  }
+
   /// 아직 서버가 모르는 체중을 더한다. [day]는 측정 날짜이고 [entry]는 제때 기록한
   /// 것일 때만 있다.
   Streak add(String petId, DateTime day, StreakEntry? entry) {
