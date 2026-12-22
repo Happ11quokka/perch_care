@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.ai_health_check import AiHealthCheck
+from app.models.pet import Pet
 
 logger = logging.getLogger(__name__)
 
@@ -21,20 +22,20 @@ async def cleanup_expired_health_check_images(db: AsyncSession) -> int:
 
     cutoff = datetime.now(timezone.utc) - timedelta(days=HEALTH_CHECK_IMAGE_RETENTION_DAYS)
     result = await db.execute(
-        select(AiHealthCheck).where(
+        select(AiHealthCheck, Pet.user_id).join(Pet, Pet.id == AiHealthCheck.pet_id).where(
             AiHealthCheck.image_url != None,  # noqa: E711
             AiHealthCheck.checked_at < cutoff,
         )
     )
-    checks = list(result.scalars().all())
+    checks = result.all()
     if not checks:
         return 0
 
     deleted = 0
     skipped = 0
-    for check in checks:
+    for check, owner_id in checks:
         try:
-            file_deleted = delete_upload_file(check.image_url)
+            file_deleted = delete_upload_file(check.image_url, str(owner_id))
             if not file_deleted:
                 logger.debug(
                     f"File not found or invalid URL, clearing image_url: {check.image_url}"

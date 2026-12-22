@@ -12,7 +12,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, verify_pet_ownership
+from app.models.pet import Pet
 from app.models.user import User
 from app.services.report_service import generate_health_html, generate_vet_summary_html
 from app.utils.security import decode_token
@@ -89,6 +90,7 @@ async def share_health_report(
     request: Request,
     date_from: date = Query(...),
     date_to: date = Query(...),
+    pet: Pet = Depends(verify_pet_ownership),
     current_user: User = Depends(get_current_user),
 ):
     """건강 리포트 공유 링크 생성."""
@@ -125,6 +127,7 @@ async def share_health_report(
 async def share_vet_summary(
     pet_id: UUID,
     request: Request,
+    pet: Pet = Depends(verify_pet_ownership),
     current_user: User = Depends(get_current_user),
 ):
     """병원 방문 요약 공유 링크 생성."""
