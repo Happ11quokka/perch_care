@@ -3,6 +3,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../services/auth/auth_service.dart';
 import '../services/api/token_service.dart';
+import 'streak_repository.dart';
 
 /// 로그인 결과 — 이메일/소셜 공통. hasPets를 결과에 실어 라우팅 재조회를 없앤다.
 sealed class LoginOutcome {}
@@ -265,7 +266,11 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> signOut() => _service.signOut();
 
   @override
-  Future<void> deleteAccount() => _service.deleteAccount();
+  Future<void> deleteAccount() async {
+    final user = _tokenService.userId;
+    await _service.deleteAccount();
+    if (user != null) await StreakRepositoryImpl.forget(user);
+  }
 
   @override
   Future<void> resetPassword(String email) => _service.resetPassword(email);

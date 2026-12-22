@@ -8,8 +8,10 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:perch_care/src/models/pet.dart';
+import 'package:perch_care/src/models/streak.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
+import 'package:perch_care/src/repositories/streak_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/router/app_shell.dart';
 import 'package:perch_care/src/router/app_tab.dart';
@@ -27,6 +29,43 @@ class _MockWeightRepository extends Mock implements WeightRepository {}
 class _PetList extends PetListViewModel {
   @override
   Future<List<Pet>> build() async => [testPet('p1')];
+}
+
+/// 어제까지 [days]일째이고, 기기에 저장한 체중을 더해 돌려준다.
+class _Streaks implements StreakRepository {
+  _Streaks(this.days, this.saved);
+
+  final int days;
+  final List<WeightRecord> Function() saved;
+
+  @override
+  final Listenable changes = ChangeNotifier();
+
+  @override
+  Future<Streak?> local() async {
+    final now = DateTime.now();
+    final yesterday = DateTime(now.year, now.month, now.day - 1, 12);
+    String key(DateTime d) => d.toIso8601String().split('T').first;
+    final streak = Streak.fromJson({
+      'best': 12,
+      'has_uncounted_history': false,
+      'last_run': {
+        'length': days,
+        'day': key(yesterday),
+        'entered_at': yesterday.toUtc().toIso8601String(),
+        'utc_offset_minutes': yesterday.timeZoneOffset.inMinutes,
+      },
+      'recent_days': [key(yesterday)],
+      'last_weighed': <String, dynamic>{},
+    });
+    return saved().where((r) => r.id!.startsWith('m')).fold<Streak>(
+          streak,
+          (s, r) => s.add(r.petId, r.date, StreakEntry.now(now)),
+        );
+  }
+
+  @override
+  Future<Streak?> fetch() => local();
 }
 
 /// 네 단계를 마치고 완료 화면에 있는 새 등록.
@@ -76,12 +115,14 @@ void main() {
     );
   }
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(WidgetTester tester, {int streak = 3}) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);
     addTearDown(tester.view.reset);
     final container = ProviderContainer(overrides: [
       weightRepositoryProvider.overrideWithValue(repo),
+      streakRepositoryProvider
+          .overrideWithValue(_Streaks(streak, () => records)),
       activePetViewModelProvider
           .overrideWith(() => ControllableActivePet(initial: testPet('p1'))),
       petListViewModelProvider.overrideWith(_PetList.new),
@@ -168,6 +209,63 @@ void main() {
 
     final saved = await save(tester);
     expect((saved.recordedHour, saved.recordedMinute), (0, 0));
+  });
+
+  testWidgets('그날 첫 체중을 저장하면 배지가 하루 늘고, 두 번째에는 늘지 않는다', (tester) async {
+    await open(tester, streak: 3);
+    expect(find.text('3일째 · 오늘 1마리 중 0마리 기록'), findsOneWidget);
+
+    await openSheet(tester);
+    await save(tester);
+    expect(find.text('4일째 +1 · 오늘 1마리 중 1마리 기록'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('최고 기록 12일'), findsNothing);
+
+    await openSheet(tester);
+    await save(tester);
+    expect(find.text('4일째 · 오늘 1마리 중 1마리 기록'), findsOneWidget);
+
+    await tester.tap(find.textContaining('4일째'));
+    await tester.pumpAndSettle();
+    expect(find.text('최고 기록 12일'), findsOneWidget);
+    expect(find.textContaining('지난 날짜를 나중에 채우면'), findsOneWidget);
+  });
+
+  testWidgets('7일이 되면 연속 기록 시트가 저절로 한 번 열린다', (tester) async {
+    await open(tester, streak: 6);
+    await openSheet(tester);
+    await save(tester);
+    const praise = '7일 연속 기록했어요! 일주일이 쌓였어요';
+    expect(find.text(praise), findsNothing);
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text(praise), findsOneWidget);
+
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    await openSheet(tester);
+    await save(tester);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text(praise), findsNothing);
+  });
+
+  testWidgets('다른 시트를 열어 두었으면 축하 시트를 겹쳐 열지 않는다', (tester) async {
+    await open(tester, streak: 6);
+    await openSheet(tester);
+    await save(tester);
+    await openSheet(tester);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('일주일이 쌓였어요'), findsNothing);
+
+    // 그 시트를 닫으면 그때 연다.
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('일주일이 쌓였어요'), findsOneWidget);
   });
 
   group('새 등록을 마친 뒤', () {
