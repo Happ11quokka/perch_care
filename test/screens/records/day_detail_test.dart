@@ -41,6 +41,7 @@ import '../support/record_screen_harness.dart';
 
 /// 기기에만 저장하는 기록 전부. 저장소마다 이 하나를 읽고 고친다.
 class _Store {
+  List<String> birds = ['p1'];
   List<WeightRecord> weights = [];
   List<Meal> meals = [];
   final notes = <DateTime, DailyRecord>{};
@@ -59,7 +60,7 @@ class _Weights extends Fake implements WeightRepository {
 
   @override
   Future<List<WeightRecord>> fetchLocal({required String petId}) async =>
-      [...store.weights];
+      [...store.weights.where((r) => r.petId == petId)];
   @override
   Future<List<WeightRecord>> fetchAll({required String petId}) async =>
       [...store.weights];
@@ -234,8 +235,11 @@ class _Foods extends Fake implements RegisteredFoodRepository {
 class _Photos extends Mock implements HealthCheckRepository {}
 
 class _PetList extends PetListViewModel {
+  _PetList(this.store);
+  final _Store store;
+
   @override
-  Future<List<Pet>> build() async => [testPet('p1')];
+  Future<List<Pet>> build() async => store.birds.map(testPet).toList();
 }
 
 void main() {
@@ -303,7 +307,7 @@ void main() {
       healthCheckRepositoryProvider.overrideWithValue(photos),
       activePetViewModelProvider
           .overrideWith(() => ControllableActivePet(initial: testPet('p1'))),
-      petListViewModelProvider.overrideWith(_PetList.new),
+      petListViewModelProvider.overrideWith(() => _PetList(store)),
     ]);
     addTearDown(container.dispose);
     final router = GoRouter(
@@ -532,6 +536,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('${AppTab.start.name} 화면').hitTestable(),
         AppTab.start == AppTab.records ? findsNothing : findsOneWidget);
+  });
+
+  testWidgets('다른 새의 체중을 이 휴대폰에서 모르면 그날을 연속 기록에서 빼지 않는다', (tester) async {
+    store.birds = ['p1', 'p2'];
+    await openToday(tester);
+    await more(tester, '38.9g');
+    await tapText(tester, '삭제');
+    await tapText(tester, '지우기');
+    expect(store.forgotten, [(today, true)]);
+  });
+
+  testWidgets('다른 새의 체중을 알고 그날 재지 않았으면 뺀다', (tester) async {
+    store
+      ..birds = ['p1', 'p2']
+      ..weights.add(weight('o', past(10), 90).copyWith(petId: 'p2'));
+    await openToday(tester);
+    await more(tester, '38.9g');
+    await tapText(tester, '삭제');
+    await tapText(tester, '지우기');
+    expect(store.forgotten, [(today, false)]);
   });
 
   testWidgets('끼니를 고치고 지운다', (tester) async {

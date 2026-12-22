@@ -21,6 +21,7 @@ import 'package:perch_care/src/models/registered_food.dart';
 import 'package:perch_care/src/models/streak.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
+import 'package:perch_care/src/providers/today_provider.dart';
 import 'package:perch_care/src/repositories/daily_record_repository.dart';
 import 'package:perch_care/src/repositories/food_label_repository.dart';
 import 'package:perch_care/src/repositories/health_state_repository.dart';
@@ -250,6 +251,8 @@ void main() {
     registerFallbackValue(DateTime(2026));
   });
 
+  late DateTime Function() now;
+
   setUp(() {
     friends = FakeFriends();
     SharedPreferences.setMockInitialValues({});
@@ -260,6 +263,7 @@ void main() {
     foods = _Foods();
     notes = _Notes();
     birds = ['p1'];
+    now = DateTime.now;
     Future<List<WeightRecord>> recordsOf(Invocation i) async => [
           ...records.where((r) => r.petId == i.namedArguments[#petId]),
         ];
@@ -305,6 +309,7 @@ void main() {
         dailyRecordRepositoryProvider.overrideWithValue(notes),
         activePetViewModelProvider.overrideWith(_ActivePet.new),
         petListViewModelProvider.overrideWith(() => _PetList(birds)),
+        clockProvider.overrideWithValue(() => now()),
       ];
 
   Future<void> open(WidgetTester tester, {int streak = 3}) async {
@@ -355,6 +360,32 @@ void main() {
     expect(saved.weight, 38.6);
     expect(saved.hasTime, isTrue);
     expect(find.text('오늘 38.6g · 어제보다 0.3g 줄었어요'), findsOneWidget);
+  });
+
+  testWidgets('숫자를 지운 채 저장하면 닫지 않고 전 값을 다시 보여 준다', (tester) async {
+    records = [record(1, 38.9)];
+    await open(tester);
+    await openSheet(tester);
+    await tester.tap(find.text('38.9'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), '');
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+    verifyNever(() => repo.saveRecord(any()));
+    expect(find.text('38.9'), findsOneWidget);
+    expect((await save(tester)).weight, 38.9);
+  });
+
+  testWidgets('시트를 열어 둔 채 자정이 지나면 연 날의 기록으로 저장한다', (tester) async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    now = () => today.add(const Duration(hours: 23, minutes: 59));
+    records = [record(1, 38.9)];
+    await open(tester);
+    await openSheet(tester);
+    now = () => today.add(const Duration(days: 1, minutes: 1));
+    final weight = await save(tester);
+    expect((weight.date, weight.recordedHour, weight.recordedMinute),
+        (today, 23, 59));
   });
 
   testWidgets('저장한 체중이 서버에 도착하면 건강 상태로 바뀐다', (tester) async {

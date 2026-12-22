@@ -8,6 +8,7 @@ import '../../models/meal.dart';
 import '../../models/pet.dart';
 import '../../models/weight_history.dart';
 import '../../models/weight_record.dart';
+import '../../providers/today_provider.dart';
 import '../../theme/durations.dart';
 import '../../view_models/daily_record/daily_note_view_model.dart';
 import '../../view_models/food/meal_add_view_model.dart';
@@ -120,6 +121,7 @@ class DayRecordActions {
       );
 
   Future<void> addMeal(MealHistory history) async {
+    final opened = ref.read(clockProvider)();
     final result = await showFoodSheet(
       context,
       title: _l10n.dayDetail_foodTitle(_date),
@@ -128,15 +130,20 @@ class DayRecordActions {
       canSkip: false,
     );
     if (result is! FoodPicked) return;
-    final now = DateTime.now();
+    // 지난 날에 먹은 시각은 모른다. 오늘은 열어 둔 채 자정이 지났으면 연 시각이다.
+    final now = ref.read(clockProvider)();
+    final at = !detail.isToday
+        ? null
+        : DateUtils.isSameDay(now, detail.day)
+            ? now
+            : opened;
     await _save(
       () => ref.read(mealAddViewModelProvider.notifier).save(
             Meal(
               petId: pet.id,
               date: detail.day,
-              // 지난 날에 먹은 시각은 모른다.
-              hour: detail.isToday ? now.hour : null,
-              minute: detail.isToday ? now.minute : null,
+              hour: at?.hour,
+              minute: at?.minute,
               foodId: result.foodId,
               foodName: result.foodName,
               grams: result.grams,
