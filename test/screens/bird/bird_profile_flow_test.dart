@@ -361,6 +361,7 @@ void main() {
       expect(find.text('사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.'), findsOneWidget);
 
       await tap(tester, '지난 사진 결과 모두 보기');
+      expect(find.text('위급해요'), findsOneWidget);
       expect(find.textContaining('30일 동안 보관해요'), findsOneWidget);
       expect(find.textContaining('배설물이 묽어 보여요'), findsOneWidget);
 

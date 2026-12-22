@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../models/ai_quota.dart';
 import '../../models/pet.dart';
+import '../../providers/repository_providers.dart';
 import '../../router/chat_navigation.dart';
 import '../../router/hospital_navigation.dart';
 import '../../router/photo_check_navigation.dart';
@@ -24,6 +25,7 @@ import '../../view_models/angbaksa/greeting.dart';
 import '../../view_models/pet/active_pet_view_model.dart';
 import '../../view_models/records/records_home_view_model.dart';
 import '../../widgets/perch/perch.dart';
+import '../hospital/emergency_sheet.dart';
 import 'greeting_card.dart';
 
 /// 앵박사 탭 첫 화면 (A0, 한도에 도달하면 A7).
@@ -45,6 +47,8 @@ class _AngbaksaHomeScreenState extends ConsumerState<AngbaksaHomeScreen> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _reload);
+    // 급할 때 인터넷이 없어도 병원 전화번호를 볼 수 있게 미리 받아 둔다.
+    unawaited(ref.read(hospitalRepositoryProvider).prepareForOffline());
   }
 
   @override
@@ -288,7 +292,7 @@ class _Header extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsetsDirectional.only(
           start: AppSpacing.lg,
-          end: AppSpacing.sm,
+          end: AppSpacing.lg,
         ),
         child: Row(
           children: [
@@ -308,7 +312,8 @@ class _Header extends StatelessWidget {
               onPressed: onPastChats,
               icon: const PerchIcon(PerchIconData.history),
             ),
-            // 자리: "위급해요" 버튼(#41). 한도에 도달해도 보여야 한다.
+            // 한도에 도달해도 보인다.
+            const EmergencyButton(),
           ],
         ),
       ),

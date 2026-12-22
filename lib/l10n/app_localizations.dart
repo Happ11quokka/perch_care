@@ -8410,12 +8410,6 @@ abstract class AppLocalizations {
   /// **'{date}에 병원에 확인했어요'**
   String hospital_confirmedOn(String date);
 
-  /// No description provided for @hospital_nightConfirmed.
-  ///
-  /// In ko, this message translates to:
-  /// **'야간 조류 진료 확인됨'**
-  String get hospital_nightConfirmed;
-
   /// No description provided for @hospital_nightUnknown.
   ///
   /// In ko, this message translates to:
@@ -9579,6 +9573,150 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'함께 연속 기록 포함'**
   String get deleteAccount_friendsTogether;
+
+  /// No description provided for @emergency_button.
+  ///
+  /// In ko, this message translates to:
+  /// **'위급해요'**
+  String get emergency_button;
+
+  /// No description provided for @emergency_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'위급한 증상인가요?'**
+  String get emergency_title;
+
+  /// No description provided for @emergency_body.
+  ///
+  /// In ko, this message translates to:
+  /// **'새가 위급해 보이면 앵박사의 답을 기다리지 말고 바로 조류 병원에 전화해 주세요.'**
+  String get emergency_body;
+
+  /// No description provided for @emergency_callBefore.
+  ///
+  /// In ko, this message translates to:
+  /// **'문을 연 병원이라도 새를 보지 않을 수 있어요. 가기 전에 전화해서 지금 새를 볼 수 있는지 꼭 물어보세요.'**
+  String get emergency_callBefore;
+
+  /// No description provided for @hospital_emergency.
+  ///
+  /// In ko, this message translates to:
+  /// **'응급 진료'**
+  String get hospital_emergency;
+
+  /// No description provided for @hospital_emergencyCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'야간 조류 진료가 확인된 곳만 · {count}곳'**
+  String hospital_emergencyCount(int count);
+
+  /// No description provided for @hospital_emergencyNoneTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'밤에 새를 진료한다고 확인된 병원이 아직 없어요'**
+  String get hospital_emergencyNoneTitle;
+
+  /// No description provided for @hospital_emergencyNoneHereTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'여기에는 밤에 새를 진료한다고 확인된 병원이 없어요'**
+  String get hospital_emergencyNoneHereTitle;
+
+  /// No description provided for @hospital_emergencyNoneBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'아래 병원에 먼저 전화해서 지금 새를 볼 수 있는지 물어보세요. 이름에 \'24시\'가 있어도 밤에 새를 보는지는 확인되지 않았어요.'**
+  String get hospital_emergencyNoneBody;
+
+  /// No description provided for @hospital_emergencyNoPhones.
+  ///
+  /// In ko, this message translates to:
+  /// **'전화번호를 아는 병원도 아직 없어요. 전체 목록에서 지도로 찾아 전화해 보세요.'**
+  String get hospital_emergencyNoPhones;
+
+  /// No description provided for @hospital_emergencySeeConfirmed.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인된 {count}곳 전국에서 보기'**
+  String hospital_emergencySeeConfirmed(int count);
+
+  /// No description provided for @hospital_callFirstTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'먼저 전화해 볼 병원 · {count}곳'**
+  String hospital_callFirstTitle(int count);
+
+  /// No description provided for @hospital_callFirstElsewhere.
+  ///
+  /// In ko, this message translates to:
+  /// **'찾는 곳에는 전화번호를 아는 병원이 없어요. 다른 지역의 병원을 가까운 순으로 보여 드려요.'**
+  String get hospital_callFirstElsewhere;
+
+  /// No description provided for @hospital_showAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'전체 병원 목록 보기'**
+  String get hospital_showAll;
+
+  /// No description provided for @hospital_hospitalOpenOnly.
+  ///
+  /// In ko, this message translates to:
+  /// **'병원은 진료 시간이에요 · 새를 보는지는 전화로 확인'**
+  String get hospital_hospitalOpenOnly;
+
+  /// No description provided for @hospital_nightConfirmedOn.
+  ///
+  /// In ko, this message translates to:
+  /// **'야간 조류 진료 확인됨 · {date}'**
+  String hospital_nightConfirmedOn(String date);
+
+  /// No description provided for @hospital_nightOutdated.
+  ///
+  /// In ko, this message translates to:
+  /// **'야간 조류 진료는 {date}에 확인해서 다시 확인이 필요해요'**
+  String hospital_nightOutdated(String date);
+
+  /// No description provided for @hospital_listFrom.
+  ///
+  /// In ko, this message translates to:
+  /// **'{time}에 받은 목록'**
+  String hospital_listFrom(String time);
+
+  /// No description provided for @hospital_listRefreshing.
+  ///
+  /// In ko, this message translates to:
+  /// **'{time}에 받은 목록 · 새로 받는 중'**
+  String hospital_listRefreshing(String time);
+
+  /// No description provided for @hospital_listOutdated.
+  ///
+  /// In ko, this message translates to:
+  /// **'{time}에 받은 목록이에요. 새로 받지 못해서 전화번호나 시간이 바뀌었을 수 있어요.'**
+  String hospital_listOutdated(String time);
+
+  /// No description provided for @hospital_outdated.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인한 지 오래됐어요 · 전화로 확인하세요 ({date} 확인)'**
+  String hospital_outdated(String date);
+
+  /// No description provided for @hospital_outdatedBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 진료, 전화번호, 진료 시간이 그사이 바뀌었을 수 있어요. 새를 진료하는지 전화로 확인한 뒤 방문해 주세요.'**
+  String get hospital_outdatedBody;
+
+  /// No description provided for @hospital_hoursOutdated.
+  ///
+  /// In ko, this message translates to:
+  /// **'전에 확인한 시간이라 바뀌었을 수 있어요'**
+  String get hospital_hoursOutdated;
+
+  /// No description provided for @hospital_phoneOutdated.
+  ///
+  /// In ko, this message translates to:
+  /// **'전에 확인한 번호라 바뀌었을 수 있어요'**
+  String get hospital_phoneOutdated;
 }
 
 class _AppLocalizationsDelegate

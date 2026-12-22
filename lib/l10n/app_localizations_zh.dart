@@ -4653,9 +4653,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get hospital_nightConfirmed => '已确认夜间诊疗鸟类';
-
-  @override
   String get hospital_nightUnknown => '夜间是否诊疗鸟类未确认';
 
   @override
@@ -5310,4 +5307,96 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get deleteAccount_friendsTogether => '包括一起连续记录';
+
+  @override
+  String get emergency_button => '紧急';
+
+  @override
+  String get emergency_title => '情况紧急吗？';
+
+  @override
+  String get emergency_body => '如果您的鸟看起来情况紧急，请不要等待这里的回答，立即致电鸟类医院。';
+
+  @override
+  String get emergency_callBefore => '即使医院在营业，也可能不接诊鸟类。出发前请先致电，确认现在能否接诊您的鸟。';
+
+  @override
+  String get hospital_emergency => '急诊';
+
+  @override
+  String hospital_emergencyCount(int count) {
+    return '仅显示已确认夜间诊疗鸟类的医院 · $count家';
+  }
+
+  @override
+  String get hospital_emergencyNoneTitle => '目前还没有已确认夜间诊疗鸟类的医院';
+
+  @override
+  String get hospital_emergencyNoneHereTitle => '这里没有已确认夜间诊疗鸟类的医院';
+
+  @override
+  String get hospital_emergencyNoneBody =>
+      '请先致电下面的医院，确认现在能否接诊您的鸟。即使名称中有“24”，也未确认夜间诊疗鸟类。';
+
+  @override
+  String get hospital_emergencyNoPhones => '目前也没有已知电话的医院。请查看全部医院，并通过地图查找电话。';
+
+  @override
+  String hospital_emergencySeeConfirmed(int count) {
+    return '查看全国已确认的$count家';
+  }
+
+  @override
+  String hospital_callFirstTitle(int count) {
+    return '建议先致电的医院 · $count家';
+  }
+
+  @override
+  String get hospital_callFirstElsewhere =>
+      '该地区没有已知电话的医院，以下是其他地区的医院，按距离由近到远排列。';
+
+  @override
+  String get hospital_showAll => '查看全部医院';
+
+  @override
+  String get hospital_hospitalOpenOnly => '医院营业中 · 是否接诊鸟类请致电确认';
+
+  @override
+  String hospital_nightConfirmedOn(String date) {
+    return '已确认夜间诊疗鸟类 · $date';
+  }
+
+  @override
+  String hospital_nightOutdated(String date) {
+    return '夜间诊疗鸟类的确认日期为$date，需要重新确认';
+  }
+
+  @override
+  String hospital_listFrom(String time) {
+    return '列表获取于$time';
+  }
+
+  @override
+  String hospital_listRefreshing(String time) {
+    return '列表获取于$time · 正在更新';
+  }
+
+  @override
+  String hospital_listOutdated(String time) {
+    return '列表获取于$time。未能更新，电话或时间可能已变更。';
+  }
+
+  @override
+  String hospital_outdated(String date) {
+    return '确认时间已久 · 请致电核实（$date确认）';
+  }
+
+  @override
+  String get hospital_outdatedBody => '鸟类诊疗、电话或营业时间可能已变更。请先致电确认是否诊疗鸟类再前往。';
+
+  @override
+  String get hospital_hoursOutdated => '这是以前确认的时间，可能已变更';
+
+  @override
+  String get hospital_phoneOutdated => '这是以前确认的电话，可能已变更';
 }

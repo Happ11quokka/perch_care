@@ -4718,9 +4718,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get hospital_nightConfirmed => '야간 조류 진료 확인됨';
-
-  @override
   String get hospital_nightUnknown => '야간 조류 진료는 확인 안 됨';
 
   @override
@@ -5383,4 +5380,99 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get deleteAccount_friendsTogether => '함께 연속 기록 포함';
+
+  @override
+  String get emergency_button => '위급해요';
+
+  @override
+  String get emergency_title => '위급한 증상인가요?';
+
+  @override
+  String get emergency_body => '새가 위급해 보이면 앵박사의 답을 기다리지 말고 바로 조류 병원에 전화해 주세요.';
+
+  @override
+  String get emergency_callBefore =>
+      '문을 연 병원이라도 새를 보지 않을 수 있어요. 가기 전에 전화해서 지금 새를 볼 수 있는지 꼭 물어보세요.';
+
+  @override
+  String get hospital_emergency => '응급 진료';
+
+  @override
+  String hospital_emergencyCount(int count) {
+    return '야간 조류 진료가 확인된 곳만 · $count곳';
+  }
+
+  @override
+  String get hospital_emergencyNoneTitle => '밤에 새를 진료한다고 확인된 병원이 아직 없어요';
+
+  @override
+  String get hospital_emergencyNoneHereTitle => '여기에는 밤에 새를 진료한다고 확인된 병원이 없어요';
+
+  @override
+  String get hospital_emergencyNoneBody =>
+      '아래 병원에 먼저 전화해서 지금 새를 볼 수 있는지 물어보세요. 이름에 \'24시\'가 있어도 밤에 새를 보는지는 확인되지 않았어요.';
+
+  @override
+  String get hospital_emergencyNoPhones =>
+      '전화번호를 아는 병원도 아직 없어요. 전체 목록에서 지도로 찾아 전화해 보세요.';
+
+  @override
+  String hospital_emergencySeeConfirmed(int count) {
+    return '확인된 $count곳 전국에서 보기';
+  }
+
+  @override
+  String hospital_callFirstTitle(int count) {
+    return '먼저 전화해 볼 병원 · $count곳';
+  }
+
+  @override
+  String get hospital_callFirstElsewhere =>
+      '찾는 곳에는 전화번호를 아는 병원이 없어요. 다른 지역의 병원을 가까운 순으로 보여 드려요.';
+
+  @override
+  String get hospital_showAll => '전체 병원 목록 보기';
+
+  @override
+  String get hospital_hospitalOpenOnly => '병원은 진료 시간이에요 · 새를 보는지는 전화로 확인';
+
+  @override
+  String hospital_nightConfirmedOn(String date) {
+    return '야간 조류 진료 확인됨 · $date';
+  }
+
+  @override
+  String hospital_nightOutdated(String date) {
+    return '야간 조류 진료는 $date에 확인해서 다시 확인이 필요해요';
+  }
+
+  @override
+  String hospital_listFrom(String time) {
+    return '$time에 받은 목록';
+  }
+
+  @override
+  String hospital_listRefreshing(String time) {
+    return '$time에 받은 목록 · 새로 받는 중';
+  }
+
+  @override
+  String hospital_listOutdated(String time) {
+    return '$time에 받은 목록이에요. 새로 받지 못해서 전화번호나 시간이 바뀌었을 수 있어요.';
+  }
+
+  @override
+  String hospital_outdated(String date) {
+    return '확인한 지 오래됐어요 · 전화로 확인하세요 ($date 확인)';
+  }
+
+  @override
+  String get hospital_outdatedBody =>
+      '새 진료, 전화번호, 진료 시간이 그사이 바뀌었을 수 있어요. 새를 진료하는지 전화로 확인한 뒤 방문해 주세요.';
+
+  @override
+  String get hospital_hoursOutdated => '전에 확인한 시간이라 바뀌었을 수 있어요';
+
+  @override
+  String get hospital_phoneOutdated => '전에 확인한 번호라 바뀌었을 수 있어요';
 }
