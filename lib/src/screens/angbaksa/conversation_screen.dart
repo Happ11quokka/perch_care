@@ -16,6 +16,7 @@ import '../../router/visit_summary_navigation.dart';
 import '../../services/analytics/analytics_service.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
+import '../../theme/large_text.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
@@ -30,6 +31,7 @@ import '../profile/bird_age_text.dart';
 import '../records/accuracy_gauge.dart';
 import 'answer_bubble.dart';
 import 'ask_bar.dart';
+import 'conversation_bird_name.dart';
 import 'judgment_card.dart';
 import 'late_answer.dart';
 import 'pick_bird.dart';
@@ -283,7 +285,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       for (final bird in birds)
         if (bird.id case final id?) (id: id, name: bird.name),
     ];
-    final names = birds.map((bird) => bird.name).join(' · ');
+    final names = birds.map((bird) => bird.displayName(l10n)).join(' · ');
 
     final quota = ref.watch(currentQuotaProvider);
     final waiting = state?.waiting ?? false;
@@ -532,56 +534,44 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-        child: Row(
-          children: [
-            IconButton(
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-              onPressed: () => Navigator.of(context).maybePop(),
-              icon: const PerchIcon(PerchIconData.back),
-            ),
-            Expanded(
-              child: Semantics(
-                header: true,
+    return PerchTopBar(
+      padding: const EdgeInsetsDirectional.only(
+        start: AppSpacing.sm,
+        end: AppSpacing.lg,
+      ),
+      leading: IconButton(
+        tooltip: l10n.a11y_goBack,
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        onPressed: () => Navigator.of(context).maybePop(),
+        icon: const PerchIcon(PerchIconData.back),
+      ),
+      title: l10n.bottomNav_angbaksa,
+      actions: [
+        if (onDelete != null)
+          PopupMenuButton<void>(
+            tooltip: l10n.friend_more,
+            color: AppColors.surfaceCard,
+            icon: const PerchIcon(PerchIconData.more),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                onTap: onDelete,
                 child: Text(
-                  l10n.bottomNav_angbaksa,
+                  l10n.angbaksa_delete,
                   style:
-                      PerchText.titleS.copyWith(color: AppColors.textPrimary),
+                      PerchText.bodyS.copyWith(color: AppColors.textPrimary),
                 ),
               ),
-            ),
-            if (onDelete != null)
-              PopupMenuButton<void>(
-                tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-                color: AppColors.surfaceCard,
-                icon: const PerchIcon(PerchIconData.more),
-                itemBuilder: (_) => [
-                  PopupMenuItem(
-                    onTap: onDelete,
-                    child: Text(
-                      l10n.angbaksa_delete,
-                      style: PerchText.bodyS
-                          .copyWith(color: AppColors.textPrimary),
-                    ),
-                  ),
-                ],
-              ),
-            IconButton(
-              tooltip: l10n.angbaksa_pastChats,
-              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-              onPressed: () => leaveChatForPastChats(context),
-              icon: const PerchIcon(PerchIconData.history),
-            ),
-            // 한도에 도달해도, 답을 기다리는 동안에도 보인다.
-            const EmergencyButton(),
-            const SizedBox(width: AppSpacing.sm),
-          ],
+            ],
+          ),
+        IconButton(
+          tooltip: l10n.angbaksa_pastChats,
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          onPressed: () => leaveChatForPastChats(context),
+          icon: const PerchIcon(PerchIconData.history),
         ),
-      ),
+        // 한도에 도달해도, 답을 기다리는 동안에도 보인다.
+        const EmergencyButton(),
+      ],
     );
   }
 }
@@ -595,7 +585,7 @@ class _SideBySide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (children.length == 1) return children.single;
-    if (MediaQuery.textScalerOf(context).scale(14) > 18 ||
+    if (usesLargeText(context) ||
         MediaQuery.sizeOf(context).width < 340) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -635,7 +625,7 @@ class _BirdCard extends ConsumerWidget {
             .latest
             ?.weight;
     final about = bird.id == null
-        ? l10n.angbaksa_birdDeleted
+        ? (bird.name.isEmpty ? '' : l10n.angbaksa_birdDeleted)
         : [
             ?pet?.breed,
             ?birdAgeText(l10n, pet?.birth, ref.watch(todayProvider)),
@@ -665,7 +655,7 @@ class _BirdCard extends ConsumerWidget {
                 ),
                 Expanded(
                   child: Text(
-                    bird.name,
+                    bird.displayName(l10n),
                     style:
                         PerchText.label.copyWith(color: AppColors.textPrimary),
                   ),

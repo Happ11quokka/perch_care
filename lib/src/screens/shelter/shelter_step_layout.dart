@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../theme/colors.dart';
+import '../../theme/large_text.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
@@ -266,10 +267,12 @@ class ShelterRow extends StatelessWidget {
                     ),
                     if (subtitle case final subtitle?)
                       ShelterStepNote(subtitle),
+                    if (value case final value? when usesLargeText(context))
+                      ShelterStepNote(value),
                   ],
                 ),
               ),
-              if (value case final value?)
+              if (value case final value? when !usesLargeText(context))
                 Expanded(child: ShelterStepNote(value, align: TextAlign.end)),
               if (checked case final checked?)
                 PerchCheckCircle(selected: checked)
@@ -304,14 +307,7 @@ class ShelterHeader extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style: PerchText.titleS.copyWith(color: AppColors.textPrimary),
-            ),
-          ),
+          child: PerchBarTitle(title, textAlign: TextAlign.center),
         ),
         const SizedBox(width: 44),
       ],

@@ -200,7 +200,7 @@ class _LockCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.md,
           children: [
-            const PerchIcon(PerchIconData.lock, color: AppColors.textTertiary),
+            const PerchIcon(PerchIconData.lock, color: AppColors.textSecondary),
             Text(
               l10n.calendar_lockedMessage(name),
               textAlign: TextAlign.center,

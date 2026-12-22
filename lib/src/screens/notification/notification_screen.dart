@@ -12,6 +12,7 @@ import '../../router/notification_navigation.dart';
 import '../../router/route_paths.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
+import '../../theme/large_text.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
@@ -67,53 +68,52 @@ class NotificationScreen extends ConsumerWidget {
       );
     }
 
+    final back = SizedBox.square(
+      dimension: 44,
+      child: IconButton(
+        tooltip: l10n.a11y_goBack,
+        onPressed: () => context.popOrGo(RoutePaths.records),
+        icon: const PerchIcon(PerchIconData.back),
+      ),
+    );
+    final markAllRead = ref.watch(hasUnreadNotificationsProvider)
+        ? PerchButton.text(
+            label: l10n.notification_markAllRead,
+            onPressed: () => _markAllAsRead(context, ref),
+          )
+        : null;
+
     return Scaffold(
       backgroundColor: AppColors.surfacePage,
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
-            SizedBox(
-              height: 56,
-              child: Padding(
+            if (usesLargeText(context))
+              PerchTopBar(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                child: NavigationToolbar(
-                  leading: Center(
-                    widthFactor: 1,
-                    child: SizedBox.square(
-                      dimension: 44,
-                      child: IconButton(
-                        tooltip: l10n.a11y_goBack,
-                        onPressed: () => context.popOrGo(RoutePaths.records),
-                        icon: const PerchIcon(PerchIconData.back),
-                      ),
-                    ),
+                leading: back,
+                title: l10n.notification_title,
+                actions: [?markAllRead],
+              )
+            else
+              SizedBox(
+                height: 56,
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                  child: NavigationToolbar(
+                    leading: Center(widthFactor: 1, child: back),
+                    middle: PerchBarTitle(l10n.notification_title),
+                    trailing: markAllRead == null
+                        ? null
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [markAllRead],
+                          ),
                   ),
-                  middle: Semantics(
-                    header: true,
-                    child: Text(
-                      l10n.notification_title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: PerchText.titleS.copyWith(
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                  trailing: ref.watch(hasUnreadNotificationsProvider)
-                      ? Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            PerchButton.text(
-                              label: l10n.notification_markAllRead,
-                              onPressed: () => _markAllAsRead(context, ref),
-                            ),
-                          ],
-                        )
-                      : null,
                 ),
               ),
-            ),
             Expanded(
               child: RefreshIndicator.adaptive(
                 color: AppColors.brandPrimary,

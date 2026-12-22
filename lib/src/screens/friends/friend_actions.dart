@@ -6,6 +6,7 @@ import '../../models/friend.dart';
 import '../../repositories/friend_repository.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
+import '../../theme/large_text.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
@@ -205,7 +206,7 @@ class _FriendActionsState extends ConsumerState<FriendActions>
             ),
           );
     // 글자가 커지면 세 버튼이 한 줄에 들어가지 않는다.
-    final stacked = MediaQuery.textScalerOf(context).scale(14) > 18;
+    final stacked = usesLargeText(context);
     final notes = [
       if (friend.recordedToday)
         l10n.friend_recordedToday(personName(l10n, friend.name)),

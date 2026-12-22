@@ -299,6 +299,9 @@ class _Fold extends StatelessWidget {
     child: Material(
       type: MaterialType.transparency,
       child: ExpansionTile(
+        expansionAnimationStyle: AnimationStyle(
+          duration: AppDurations.of(context, AppDurations.quick),
+        ),
         shape: const Border(),
         collapsedShape: const Border(),
         iconColor: AppColors.textPrimary,
@@ -331,16 +334,14 @@ class _Info extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
     child: MergeSemantics(
-      child: Row(
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
         spacing: AppSpacing.md,
         children: [
           ShelterStepNote(label),
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
-            ),
+          Text(
+            value,
+            style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
           ),
         ],
       ),

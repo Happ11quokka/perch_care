@@ -5,6 +5,7 @@ import '../../data/terms_content.dart';
 import '../../router/navigation_extensions.dart';
 import '../../router/route_paths.dart';
 import '../../theme/colors.dart';
+import '../../widgets/perch/perch.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// 약관 상세 화면
@@ -31,6 +32,7 @@ class TermsDetailScreen extends ConsumerWidget {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
+          tooltip: l10n.a11y_goBack,
           icon: const Icon(Icons.arrow_back, color: AppColors.nearBlack),
           onPressed: () {
             // 공개 라우트(/terms/detail)와 프로필 하위 라우트(/profile/terms/detail)를
@@ -44,14 +46,7 @@ class TermsDetailScreen extends ConsumerWidget {
           },
         ),
         centerTitle: true,
-        title: Text(
-          title,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w500,
-            color: AppColors.nearBlack,
-          ),
-        ),
+        title: PerchBarTitle(title, textAlign: TextAlign.center),
       ),
       body: SafeArea(
         child: SingleChildScrollView(

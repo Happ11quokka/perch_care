@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
 import '../../theme/colors.dart';
@@ -133,11 +134,11 @@ class PerchTextField extends StatelessWidget {
         hintText: hint,
         // Figma는 text/tertiary지만 안내 글은 대비 규칙대로 textSecondary를 쓴다.
         hintStyle: PerchText.body.copyWith(color: AppColors.textSecondary),
-        hintMaxLines: _multiline ? null : 1,
+        hintMaxLines: _multiline ? null : 3,
         errorText: errorText,
         errorStyle:
             PerchText.caption.copyWith(color: AppColors.statusDangerText),
-        errorMaxLines: 3,
+        errorMaxLines: 8,
         border: resting,
         enabledBorder: resting,
         disabledBorder: resting,
@@ -146,20 +147,55 @@ class PerchTextField extends StatelessWidget {
         focusedErrorBorder: _border(AppColors.statusDanger, 1.5),
       ),
     );
-    if (label == null) return field;
-    return MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label!,
-            style: PerchText.label.copyWith(color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          field,
-        ],
+    if (label == null) return _SpokenError(errorText, child: field);
+    return _SpokenError(
+      errorText,
+      child: MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label!,
+              style: PerchText.label.copyWith(color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            field,
+          ],
+        ),
       ),
     );
   }
+}
+
+/// 새로 나타난 오류를 화면 읽기로 읽는다.
+///
+/// iOS에서는 [Form] 밖의 오류 글을 Flutter가 알리지 않는다. 알릴 수 없는 기기에서는
+/// 오류 글이 스스로 읽힌다.
+class _SpokenError extends StatefulWidget {
+  const _SpokenError(this.errorText, {required this.child});
+
+  final String? errorText;
+  final Widget child;
+
+  @override
+  State<_SpokenError> createState() => _SpokenErrorState();
+}
+
+class _SpokenErrorState extends State<_SpokenError> {
+  @override
+  void didUpdateWidget(_SpokenError old) {
+    super.didUpdateWidget(old);
+    final error = widget.errorText;
+    if (error == null || error == old.errorText) return;
+    if (!MediaQuery.supportsAnnounceOf(context)) return;
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      error,
+      Directionality.of(context),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

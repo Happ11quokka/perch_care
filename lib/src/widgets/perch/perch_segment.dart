@@ -161,6 +161,7 @@ class PerchSegment<T> extends StatelessWidget {
             duration: AppDurations.of(context, AppDurations.quick),
             curve: Curves.easeOut,
             constraints: BoxConstraints(
+              minWidth: 44 - style.inset,
               minHeight: style.minHeight - style.inset * 2,
             ),
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),

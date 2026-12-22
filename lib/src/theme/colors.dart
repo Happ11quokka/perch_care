@@ -171,7 +171,8 @@ class AppColors {
   static const Color textDisabled = lightGray; // #BDBDBD
 
   /// 상태색은 점·글자·테두리에만 쓰고 면을 칠하지 않는다.
-  static const Color statusCaution = Color(0xFF8F6D0B);
+  /// 디자인의 #8F6D0B는 [surfaceSunken] 위에서 4.26:1이라 조금 어둡게 했다.
+  static const Color statusCaution = Color(0xFF87670A);
   static const Color statusDanger = danger; // #E53935
 
   /// 위험을 뜻하는 **글자**(지우기, 오류 문구).

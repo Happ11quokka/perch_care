@@ -15,6 +15,7 @@ import '../../router/routes/bird_routes.dart';
 import '../../router/routes/friend_routes.dart';
 import '../../router/routes/settings_routes.dart';
 import '../../theme/colors.dart';
+import '../../theme/large_text.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/account/account_view_model.dart';
@@ -133,22 +134,17 @@ class _ProfileCard extends ConsumerWidget {
         children: [
           _Name(account),
           const _Streak(),
-          Row(
-            spacing: AppSpacing.sm,
+          PerchEqualRow(
             children: [
-              Expanded(
-                child: PerchButton.secondary(
-                  label: l10n.profileEdit_title,
-                  size: PerchButtonSize.small,
-                  onPressed: () => context.pushNamed(RouteNames.profileSetup),
-                ),
+              PerchButton.secondary(
+                label: l10n.profileEdit_title,
+                size: PerchButtonSize.small,
+                onPressed: () => context.pushNamed(RouteNames.profileSetup),
               ),
-              Expanded(
-                child: PerchButton.secondary(
-                  label: l10n.friend_add,
-                  size: PerchButtonSize.small,
-                  onPressed: () => context.pushNamed(FriendRouteNames.find),
-                ),
+              PerchButton.secondary(
+                label: l10n.friend_add,
+                size: PerchButtonSize.small,
+                onPressed: () => context.pushNamed(FriendRouteNames.find),
               ),
             ],
           ),
@@ -168,6 +164,21 @@ class _Name extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final name = account.nickname?.trim() ?? '';
     final code = ref.watch(friendCodeViewModelProvider).valueOrNull;
+    final copy = code == null
+        ? null
+        : Semantics(
+            label: l10n.friend_copyCode,
+            excludeSemantics: true,
+            button: true,
+            onTap: () => copyFriendCode(context, code),
+            child: PerchButton.secondary(
+              label: l10n.friend_copy,
+              size: PerchButtonSize.small,
+              onPressed: () => copyFriendCode(context, code),
+            ),
+          );
+    // 큰 글씨에서는 이름이 끊기지 않게 버튼을 이름 아래에 둔다.
+    final below = usesLargeText(context);
     return Row(
       spacing: AppSpacing.md,
       children: [
@@ -186,21 +197,11 @@ class _Name extends ConsumerWidget {
                   style: PerchText.caption
                       .copyWith(color: AppColors.textSecondary),
                 ),
+              if (below) ?copy,
             ],
           ),
         ),
-        if (code != null)
-          Semantics(
-            label: l10n.friend_copyCode,
-            excludeSemantics: true,
-            button: true,
-            onTap: () => copyFriendCode(context, code),
-            child: PerchButton.secondary(
-              label: l10n.friend_copy,
-              size: PerchButtonSize.small,
-              onPressed: () => copyFriendCode(context, code),
-            ),
-          ),
+        if (!below) ?copy,
       ],
     );
   }

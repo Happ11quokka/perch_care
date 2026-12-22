@@ -233,16 +233,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pet_genderUnknown => '모름';
 
   @override
-  String get error_loginRetry => '로그인 중 오류가 발생했습니다. 다시 시도해주세요.';
+  String get error_loginRetry => '로그인하지 못했어요. 다시 시도해 주세요.';
 
   @override
   String get error_invalidCode => '코드가 맞지 않거나 시간이 지났어요';
 
   @override
-  String get error_unexpected => '예상치 못한 오류가 발생했습니다. 다시 시도해 주세요.';
+  String get error_unexpected => '예상하지 못한 문제가 생겼어요. 다시 시도해 주세요.';
 
   @override
-  String get error_loadPet => '펫 정보를 불러오는데 실패했습니다.';
+  String get error_loadPet => '새 정보를 불러오지 못했어요.';
 
   @override
   String get snackbar_codeResent => '코드를 다시 보냈어요';
@@ -260,7 +260,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get validation_enterPassword => '비밀번호를 입력해 주세요.';
 
   @override
-  String get validation_passwordMismatch => '비밀번호가 일치하지 않습니다.';
+  String get validation_passwordMismatch => '비밀번호가 서로 달라요.';
 
   @override
   String get profile_languageSelect => '언어 선택';
@@ -329,47 +329,47 @@ class AppLocalizationsKo extends AppLocalizations {
   String get error_network => '네트워크 연결을 확인해 주세요.';
 
   @override
-  String get error_server => '서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+  String get error_server => '서버에 잠시 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.';
 
   @override
-  String get error_authRequired => '로그인이 필요합니다.';
+  String get error_authRequired => '로그인이 필요해요.';
 
   @override
-  String get error_conflict => '이미 등록된 정보가 있습니다.';
+  String get error_conflict => '이미 등록된 정보예요.';
 
   @override
   String get error_invalidData => '입력 정보를 다시 확인해 주세요.';
 
   @override
-  String get error_notFound => '요청하신 정보를 찾을 수 없습니다.';
+  String get error_notFound => '요청한 정보를 찾을 수 없어요.';
 
   @override
-  String get error_savePetFailed => '펫 정보 저장에 실패했습니다. 다시 시도해 주세요.';
+  String get error_savePetFailed => '새 정보를 저장하지 못했어요. 다시 시도해 주세요.';
 
   @override
-  String get error_saveWeightFailed => '체중 기록 저장에 실패했습니다. 다시 시도해 주세요.';
+  String get error_saveWeightFailed => '체중 기록을 저장하지 못했어요. 다시 시도해 주세요.';
 
   @override
   String get error_loginInvalidCredentials =>
       '이메일 또는 비밀번호가 맞지 않아요. Apple이나 Google로 가입했다면 그 방법으로 로그인해 주세요.';
 
   @override
-  String get error_loginUserNotFound => '등록되지 않은 이메일입니다.';
+  String get error_loginUserNotFound => '등록되지 않은 이메일이에요.';
 
   @override
-  String get error_signupEmailExists => '이미 가입된 이메일입니다. 로그인해 주세요.';
+  String get error_signupEmailExists => '이미 가입된 이메일이에요. 로그인해 주세요.';
 
   @override
   String get error_signupInvalidData => '입력 정보를 다시 확인해 주세요. (비밀번호는 8자 이상)';
 
   @override
-  String get error_forgotPasswordUserNotFound => '해당 이메일로 가입된 계정이 없습니다.';
+  String get error_forgotPasswordUserNotFound => '이 이메일로 가입한 계정이 없어요.';
 
   @override
-  String get error_tooManyRequests => '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.';
+  String get error_tooManyRequests => '요청이 너무 많아요. 잠시 뒤 다시 시도해 주세요.';
 
   @override
-  String get error_socialAccountConflict => '이미 다른 계정에 연동된 소셜 계정입니다.';
+  String get error_socialAccountConflict => '이미 다른 계정에 연결된 소셜 계정이에요.';
 
   @override
   String get faq_title => '자주 묻는 질문';
@@ -378,7 +378,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hc_retry => '다시 시도';
 
   @override
-  String get report_shareFailed => '공유 링크 생성에 실패했습니다.';
+  String get report_shareFailed => '공유 링크를 만들지 못했어요.';
 
   @override
   String get report_vetSummary => '병원 방문 요약';
@@ -997,6 +997,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get angbaksa_inputHintNoBird => '무엇이든 물어보세요';
 
   @override
+  String get a11y_questionField => '질문 쓰는 칸';
+
+  @override
   String angbaksa_talkingAbout(String names) {
     return '$names에 대해 이야기 중';
   }
@@ -1011,7 +1014,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get angbaksa_visitSummaryWhich => '어느 새의 요약을 볼까요?';
 
   @override
-  String get angbaksa_birdDeleted => '지운 새예요';
+  String get angbaksa_birdDeleted => '지운 새';
 
   @override
   String angbaksa_recordsTitle(String name, int days) {
@@ -3806,12 +3809,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String graph_foodAverage(int days, String grams) {
-    return '먹은 양을 적은 $days일의 하루 평균 ${grams}g';
+    return '먹은 양을 적은 $days일 평균 ${grams}g';
   }
 
   @override
   String graph_foodUnknown(int days) {
-    return '먹은 양을 모르는 $days일은 평균에서 뺐어요';
+    return '모르는 $days일 제외';
   }
 
   @override
@@ -3915,5 +3918,5 @@ class AppLocalizationsKo extends AppLocalizations {
   String get accuracy_waiting => '지금 기록이 서버에 전해지면 계산해서 보여 드려요';
 
   @override
-  String get graph_weekly => '선은 한 주마다 기록한 날의 평균이에요';
+  String get graph_weekly => '선은 주 평균';
 }

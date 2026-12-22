@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../models/friend.dart';
 import '../../theme/colors.dart';
+import '../../theme/large_text.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/friend/friends_view_model.dart';
@@ -93,6 +94,26 @@ class _Detail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final streak = _Value(
+      l10n.friend_streak,
+      FriendStreak(friend.streak, style: PerchText.titleS),
+    );
+    final state = _Value(
+      l10n.friend_state,
+      switch (friend.state) {
+        FriendState.changed => const FriendChanged(style: PerchText.titleS),
+        FriendState.stable => _text(
+            l10n.friend_stateStable,
+            PerchText.titleS,
+            AppColors.textPrimary,
+          ),
+        null => _text(
+            l10n.friend_stateUnknown,
+            PerchText.bodyS,
+            AppColors.textSecondary,
+          ),
+      },
+    );
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -111,38 +132,25 @@ class _Detail extends StatelessWidget {
                 thickness: 1,
                 color: AppColors.surfaceDivider,
               ),
-              IntrinsicHeight(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _Value(
-                        l10n.friend_streak,
-                        FriendStreak(friend.streak, style: PerchText.titleS),
+              if (usesLargeText(context)) ...[
+                streak,
+                state,
+              ] else
+                IntrinsicHeight(
+                  child: Row(
+                    children: [
+                      Expanded(child: streak),
+                      const VerticalDivider(
+                        width: 1,
+                        thickness: 1,
+                        indent: AppSpacing.md,
+                        endIndent: AppSpacing.md,
+                        color: AppColors.surfaceDivider,
                       ),
-                    ),
-                    const VerticalDivider(
-                      width: 1,
-                      thickness: 1,
-                      indent: AppSpacing.md,
-                      endIndent: AppSpacing.md,
-                      color: AppColors.surfaceDivider,
-                    ),
-                    Expanded(
-                      child: _Value(
-                        l10n.friend_state,
-                        switch (friend.state) {
-                          FriendState.changed =>
-                            const FriendChanged(style: PerchText.titleS),
-                          FriendState.stable => _text(l10n.friend_stateStable,
-                              PerchText.titleS, AppColors.textPrimary),
-                          null => _text(l10n.friend_stateUnknown,
-                              PerchText.bodyS, AppColors.textSecondary),
-                        },
-                      ),
-                    ),
-                  ],
+                      Expanded(child: state),
+                    ],
+                  ),
                 ),
-              ),
             ],
           ),
         ),

@@ -109,13 +109,7 @@ class _TitleRow extends StatelessWidget {
             icon: const PerchIcon(PerchIconData.back, size: 20),
           ),
           Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                l10n.hospital_title,
-                style: PerchText.titleS.copyWith(color: AppColors.textPrimary),
-              ),
-            ),
+            child: PerchBarTitle(l10n.hospital_title),
           ),
           // 자리: 지도·목록 전환 (#40)
           const SizedBox(width: AppSpacing.lg),

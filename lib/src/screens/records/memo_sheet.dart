@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../models/daily_record.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
+import '../../theme/large_text.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../widgets/perch/perch.dart';
@@ -102,6 +103,13 @@ class _MemoSheetState extends State<_MemoSheet> {
     );
   }
 
+  Widget _choice(Mood mood) => _MoodChoice(
+        mood: mood,
+        selected: mood == _mood,
+        // 다시 누르면 고르지 않은 것으로 돌아간다.
+        onTap: () => setState(() => _mood = mood == _mood ? null : mood),
+      );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -131,22 +139,26 @@ class _MemoSheetState extends State<_MemoSheet> {
             style: PerchText.label.copyWith(color: AppColors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final mood in Mood.values)
-                Expanded(
-                  child: _MoodChoice(
-                    mood: mood,
-                    selected: mood == _mood,
-                    // 다시 누르면 고르지 않은 것으로 돌아간다.
-                    onTap: () => setState(
-                      () => _mood = mood == _mood ? null : mood,
+          if (usesLargeText(context))
+            LayoutBuilder(
+              builder: (context, constraints) => Wrap(
+                runSpacing: AppSpacing.sm,
+                children: [
+                  for (final mood in Mood.values)
+                    SizedBox(
+                      width: constraints.maxWidth / 3,
+                      child: _choice(mood),
                     ),
-                  ),
-                ),
-            ],
-          ),
+                ],
+              ),
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final mood in Mood.values) Expanded(child: _choice(mood)),
+              ],
+            ),
           if (_mood == Mood.sick) ...[
             const SizedBox(height: AppSpacing.sm),
             _AskAngbaksa(onTap: () => _save(askAngbaksa: true)),

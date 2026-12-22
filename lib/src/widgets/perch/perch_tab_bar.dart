@@ -97,12 +97,15 @@ class _TabItem extends StatelessWidget {
                   ),
                 },
                 const SizedBox(height: AppSpacing.xs),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: (selected ? PerchText.label : PerchText.caption)
-                      .copyWith(color: color),
+                // 칸이 좁아 줄을 바꿀 수 없다. 잘리지 않게 줄인다.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: (selected ? PerchText.label : PerchText.caption)
+                        .copyWith(color: color),
+                  ),
                 ),
               ],
             ),

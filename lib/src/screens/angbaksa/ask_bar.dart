@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../theme/colors.dart';
+import '../../theme/large_text.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
@@ -45,28 +46,35 @@ class AskBar extends StatelessWidget {
               onPressed: onPhoto,
             ),
             Expanded(
-              child: TextField(
-                controller: controller,
-                minLines: 1,
-                maxLines: 4,
-                textInputAction: TextInputAction.send,
-                onSubmitted: (_) => onSend(),
-                style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
-                decoration: InputDecoration(
-                  isDense: true,
-                  filled: true,
-                  fillColor: AppColors.surfaceSunken,
-                  hintText: hint,
-                  hintMaxLines: 1,
-                  hintStyle: PerchText.bodyS
-                      .copyWith(color: AppColors.textSecondary),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: AppSpacing.md,
+              // 글을 쓰면 안내 글이 사라져 무엇을 쓰는 칸인지 알 수 없다.
+              child: Semantics(
+                label: l10n.a11y_questionField,
+                child: TextField(
+                  controller: controller,
+                  minLines: 1,
+                  maxLines: 4,
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: (_) => onSend(),
+                  style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    filled: true,
+                    fillColor: AppColors.surfaceSunken,
+                    // 큰 글씨에서는 긴 안내가 대화를 가린다.
+                    hintText: usesLargeText(context)
+                        ? l10n.angbaksa_inputHintNoBird
+                        : hint,
+                    hintMaxLines: 4,
+                    hintStyle: PerchText.bodyS
+                        .copyWith(color: AppColors.textSecondary),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.md,
+                    ),
+                    border: _border,
+                    enabledBorder: _border,
+                    focusedBorder: _border,
                   ),
-                  border: _border,
-                  enabledBorder: _border,
-                  focusedBorder: _border,
                 ),
               ),
             ),

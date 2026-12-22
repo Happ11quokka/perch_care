@@ -269,36 +269,19 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.only(
-          start: AppSpacing.lg,
-          end: AppSpacing.lg,
+    return PerchTopBar(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      title: l10n.bottomNav_angbaksa,
+      actions: [
+        IconButton(
+          tooltip: l10n.angbaksa_pastChats,
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          onPressed: onPastChats,
+          icon: const PerchIcon(PerchIconData.history),
         ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  l10n.bottomNav_angbaksa,
-                  style: PerchText.titleS
-                      .copyWith(color: AppColors.textPrimary),
-                ),
-              ),
-            ),
-            IconButton(
-              tooltip: l10n.angbaksa_pastChats,
-              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-              onPressed: onPastChats,
-              icon: const PerchIcon(PerchIconData.history),
-            ),
-            // 한도에 도달해도 보인다.
-            const EmergencyButton(),
-          ],
-        ),
-      ),
+        // 한도에 도달해도 보인다.
+        const EmergencyButton(),
+      ],
     );
   }
 }

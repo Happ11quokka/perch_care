@@ -166,7 +166,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get login_apple => 'Sign in with Apple';
 
   @override
-  String get login_button => 'Login';
+  String get login_button => 'Log in';
 
   @override
   String get input_email => 'Email';
@@ -244,7 +244,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_unexpected => 'Unexpected error. Please try again.';
 
   @override
-  String get error_loadPet => 'Failed to load pet info.';
+  String get error_loadPet => 'Failed to load your bird\'s info.';
 
   @override
   String get snackbar_codeResent => 'We sent the code again';
@@ -336,7 +336,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'A temporary server issue occurred. Please try again later.';
 
   @override
-  String get error_authRequired => 'Login is required.';
+  String get error_authRequired => 'Please log in first.';
 
   @override
   String get error_conflict => 'This information is already registered.';
@@ -349,7 +349,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_savePetFailed =>
-      'Failed to save pet info. Please try again.';
+      'Failed to save your bird\'s info. Please try again.';
 
   @override
   String get error_saveWeightFailed =>
@@ -456,7 +456,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationSettings_togetherStreak => 'Shared streaks';
 
   @override
-  String get notificationSettings_answerArrived => 'Answers from Parrot Doctor';
+  String get notificationSettings_answerArrived => 'Answers from Dr. Parrot';
 
   @override
   String get notificationSettings_weeklySummary => 'Weekly summary';
@@ -1059,6 +1059,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get angbaksa_inputHintNoBird => 'Ask anything';
 
   @override
+  String get a11y_questionField => 'Your question';
+
+  @override
   String angbaksa_talkingAbout(String names) {
     return 'Talking about $names';
   }
@@ -1085,7 +1088,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String angbaksa_recordsWeight(String grams) {
-    return 'Weight ${grams}g';
+    return 'Weight $grams g';
   }
 
   @override
@@ -1095,7 +1098,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String angbaksa_recordsNotes(int count) {
-    return 'Energy and memos ${count}d';
+    return 'Energy and notes ${count}d';
   }
 
   @override
@@ -1611,7 +1614,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dayDetail_food => 'Food';
 
   @override
-  String get dayDetail_memo => 'Energy and note';
+  String get dayDetail_memo => 'Energy and notes';
 
   @override
   String get dayDetail_photos => 'Photo checks';
@@ -2279,7 +2282,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nickname_note => 'You can change it later';
 
   @override
-  String get shelterAsk_title => 'Do you have a Lopi shelter?';
+  String get shelterAsk_title => 'Do you have a Lopi Shelter?';
 
   @override
   String get shelterAsk_body =>
@@ -3437,7 +3440,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String birdProfile_weekChange(String change) {
-    return 'Last 7 days ${change}g';
+    return 'Last 7 days $change g';
   }
 
   @override
@@ -4141,8 +4144,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'Daily average ${grams}g over the $days days with an eaten amount',
-      one: '${grams}g on the 1 day with an eaten amount',
+      other: '$grams g a day over $days recorded days',
+      one: '$grams g on 1 recorded day',
     );
     return '$_temp0';
   }
@@ -4152,8 +4155,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days days with an unknown eaten amount are left out',
-      one: '1 day with an unknown eaten amount is left out',
+      other: '$days unknown days left out',
+      one: '1 unknown day left out',
     );
     return '$_temp0';
   }
@@ -4273,5 +4276,5 @@ class AppLocalizationsEn extends AppLocalizations {
       'Shown once your latest records reach the server';
 
   @override
-  String get graph_weekly => 'The line shows weekly averages of recorded days';
+  String get graph_weekly => 'Line: weekly averages';
 }

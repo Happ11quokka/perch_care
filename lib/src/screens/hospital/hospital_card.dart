@@ -97,26 +97,20 @@ class HospitalCard extends ConsumerWidget {
               else if (!hospital.phoneConfirmed)
                 Text(l10n.hospital_phoneUnconfirmed, style: quiet),
               const SizedBox(height: AppSpacing.xs),
-              Row(
-                spacing: AppSpacing.sm,
+              PerchEqualRow(
                 children: [
                   if (hospital.phone != null)
-                    Expanded(
-                      child: _CardAction(
-                        icon: PerchIconData.phone,
-                        label: l10n.hospital_call,
-                        onSunken: closed,
-                        onTap: () => callHospital(context, ref, hospital),
-                      ),
-                    ),
-                  Expanded(
-                    child: _CardAction(
-                      icon: PerchIconData.directions,
-                      label: l10n.hospital_directions,
+                    _CardAction(
+                      icon: PerchIconData.phone,
+                      label: l10n.hospital_call,
                       onSunken: closed,
-                      onTap: () =>
-                          showHospitalDirections(context, ref, hospital),
+                      onTap: () => callHospital(context, ref, hospital),
                     ),
+                  _CardAction(
+                    icon: PerchIconData.directions,
+                    label: l10n.hospital_directions,
+                    onSunken: closed,
+                    onTap: () => showHospitalDirections(context, ref, hospital),
                   ),
                 ],
               ),

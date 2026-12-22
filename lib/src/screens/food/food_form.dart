@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../models/registered_food.dart';
 import '../../theme/colors.dart';
+import '../../theme/large_text.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
@@ -129,6 +130,7 @@ class _FoodFormState extends State<FoodForm> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return GestureDetector(
+      excludeFromSemantics: true,
       onTap: () => FocusScope.of(context).unfocus(),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
@@ -208,12 +210,14 @@ class _FoodFormState extends State<FoodForm> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          _columns(
-            name: Text(l10n.foodForm_columnNutrient, style: caption),
-            label: Text(l10n.foodForm_columnLabel, style: caption),
-            perGram: Text(l10n.foodForm_columnPerGram, style: caption),
-          ),
-          const SizedBox(height: AppSpacing.sm),
+          if (!usesLargeText(context)) ...[
+            _columns(
+              name: Text(l10n.foodForm_columnNutrient, style: caption),
+              label: Text(l10n.foodForm_columnLabel, style: caption),
+              perGram: Text(l10n.foodForm_columnPerGram, style: caption),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
           const Divider(height: 1, color: AppColors.surfaceDivider),
           const SizedBox(height: AppSpacing.xs),
           for (final nutrient in Nutrient.values) _buildRow(l10n, nutrient),
@@ -256,7 +260,7 @@ class _FoodFormState extends State<FoodForm> {
                   : nutrientPerGram(nutrient, amount),
               style: PerchText.bodyS.copyWith(
                 color: amount == null || wrong
-                    ? AppColors.textTertiary
+                    ? AppColors.textSecondary
                     : AppColors.textPrimary,
               ),
             ),
@@ -265,10 +269,13 @@ class _FoodFormState extends State<FoodForm> {
         if (wrong)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: Text(
-              _wrongMessage(l10n, nutrient),
-              style: PerchText.caption.copyWith(
-                color: AppColors.statusDangerText,
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                _wrongMessage(l10n, nutrient),
+                style: PerchText.caption.copyWith(
+                  color: AppColors.statusDangerText,
+                ),
               ),
             ),
           ),
@@ -277,11 +284,36 @@ class _FoodFormState extends State<FoodForm> {
   }
 
   /// 성분 · 표기 · 1g당. 디자인의 폭 96 · 126 · 88을 화면에 맞춰 나눈다.
+  /// 큰 글씨에서는 세 칸에 들어가지 않아 위아래로 쌓는다.
   Widget _columns({
     required Widget name,
     required Widget label,
     required Widget perGram,
   }) {
+    if (usesLargeText(context)) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.xs,
+          children: [
+            name,
+            label,
+            Wrap(
+              spacing: AppSpacing.sm,
+              children: [
+                Text(
+                  AppLocalizations.of(context).foodForm_columnPerGram,
+                  style: PerchText.bodyS
+                      .copyWith(color: AppColors.textSecondary),
+                ),
+                perGram,
+              ],
+            ),
+          ],
+        ),
+      );
+    }
     return Row(
       spacing: AppSpacing.sm,
       children: [
@@ -407,10 +439,13 @@ class _LabelValueFieldState extends State<_LabelValueField> {
           fillColor: AppColors.surfaceSunken,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 10,
-            vertical: AppSpacing.sm,
+            vertical: 11.5,
           ),
-          hintText: widget.emptyHint ??
-              l10n.foodForm_example(
+          // 쓰는 동안은 이상·이하 버튼이 자리를 차지해 숫자만 보여 준다.
+          hintText: _focus.hasFocus
+              ? trimmedNumber(_examples[widget.nutrient]!, 3)
+              : widget.emptyHint ??
+                  l10n.foodForm_example(
                 l10n.nutrientLabel(
                   widget.nutrient,
                   NutrientAmount(
@@ -420,7 +455,7 @@ class _LabelValueFieldState extends State<_LabelValueField> {
                 ),
               ),
           hintStyle: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
-          hintMaxLines: 1,
+          hintMaxLines: 2,
           suffixIconConstraints:
               const BoxConstraints(minWidth: 44, minHeight: 44),
           suffixIcon: _focus.hasFocus ? _buildBound(l10n) : null,

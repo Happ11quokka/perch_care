@@ -7,7 +7,6 @@ import '../../models/registered_food.dart';
 import '../../router/app_tab.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
-import '../../theme/typography.dart';
 import '../../view_models/food/registered_foods_view_model.dart';
 import '../../widgets/perch/perch.dart';
 
@@ -50,15 +49,7 @@ class FoodRegisterPage extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        title,
-                        style: PerchText.titleS.copyWith(
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
+                    child: PerchBarTitle(title),
                   ),
                   const SizedBox(width: AppSpacing.lg),
                 ],

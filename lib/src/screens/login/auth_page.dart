@@ -60,6 +60,7 @@ class AuthPage extends StatelessWidget {
             ),
             Expanded(
               child: GestureDetector(
+                excludeFromSemantics: true,
                 onTap: () => FocusScope.of(context).unfocus(),
                 child: CustomScrollView(
                   slivers: [

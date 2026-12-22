@@ -16,6 +16,7 @@ import '../../router/route_names.dart';
 import '../../router/visit_summary_navigation.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
+import '../../theme/large_text.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
@@ -578,27 +579,30 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final stacked = usesLargeText(context);
+    final name = Text(
+      label,
+      style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
+    );
+    final text = Text(
+      value,
+      textAlign: stacked ? TextAlign.start : TextAlign.end,
+      style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
+    );
     return MergeSemantics(
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
-        child: Row(
-          spacing: AppSpacing.md,
-          children: [
-            Text(
-              label,
-              style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: Text(
-                  value,
-                  textAlign: TextAlign.end,
-                  style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: stacked
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [name, text],
+                )
+              : Row(
+                  spacing: AppSpacing.md,
+                  children: [name, Expanded(child: text)],
                 ),
-              ),
-            ),
-          ],
         ),
       ),
     );

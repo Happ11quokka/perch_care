@@ -83,14 +83,7 @@ class _Header extends StatelessWidget {
             icon: const PerchIcon(PerchIconData.back),
           ),
           Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                l10n.hospital_detailTitle,
-                textAlign: TextAlign.center,
-                style: PerchText.titleS.copyWith(color: AppColors.textPrimary),
-              ),
-            ),
+            child: PerchBarTitle(l10n.hospital_detailTitle, textAlign: TextAlign.center),
           ),
           const SizedBox(width: 48 + AppSpacing.lg),
         ],
@@ -204,24 +197,18 @@ class _Detail extends ConsumerWidget {
             Text(l10n.hospital_pendingBody, style: _quietStyle),
           ],
           if (!hasPhone) Text(l10n.hospital_noPhoneBody, style: _quietStyle),
-          Row(
-            spacing: AppSpacing.sm,
+          PerchEqualRow(
             children: [
               if (hasPhone)
-                Expanded(
-                  child: PerchButton(
-                    label: l10n.hospital_callAction,
-                    size: PerchButtonSize.medium,
-                    onPressed: () => callHospital(context, ref, hospital),
-                  ),
-                ),
-              Expanded(
-                child: PerchButton.secondary(
-                  label: l10n.hospital_directions,
+                PerchButton(
+                  label: l10n.hospital_callAction,
                   size: PerchButtonSize.medium,
-                  onPressed: () =>
-                      showHospitalDirections(context, ref, hospital),
+                  onPressed: () => callHospital(context, ref, hospital),
                 ),
+              PerchButton.secondary(
+                label: l10n.hospital_directions,
+                size: PerchButtonSize.medium,
+                onPressed: () => showHospitalDirections(context, ref, hospital),
               ),
             ],
           ),
