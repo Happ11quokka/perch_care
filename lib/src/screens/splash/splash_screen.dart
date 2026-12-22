@@ -17,8 +17,10 @@ import '../../services/sync/sync_service.dart';
 import '../../router/route_paths.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
+import '../../theme/typography.dart';
+import '../../view_models/auth/start_destination.dart';
 
-/// 스플래시 스크린
+/// 스플래시 (Figma O1): 흰 바탕에 로고. 그동안 서비스를 초기화한다.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
@@ -29,10 +31,7 @@ class SplashScreen extends ConsumerStatefulWidget {
 class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  late Animation<double> _innerCircleScale;
-  late Animation<double> _middleCircleScale;
-  late Animation<double> _outerCircleScale;
-  late Animation<double> _logoOpacity;
+  late final Animation<double> _logoOpacity;
 
   bool _animationCompleted = false;
   bool _servicesInitialized = false;
@@ -49,37 +48,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       vsync: this,
     );
 
-    // 중앙 원 - 가장 먼저 시작 (0.0 ~ 0.4초)
-    _innerCircleScale = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.4, curve: Curves.easeOut),
-      ),
-    );
-
-    // 중간 원 - 약간 지연 (0.15 ~ 0.6초)
-    _middleCircleScale = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.15, 0.6, curve: Curves.easeOut),
-      ),
-    );
-
-    // 바깥 원 - 가장 늦게 시작 (0.3 ~ 0.8초)
-    _outerCircleScale = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.3, 0.8, curve: Curves.easeOut),
-      ),
-    );
-
-    // 로고 - 원들이 확장된 후 나타남 (0.6 ~ 1.0초)
-    // 진입 요소이므로 ease-out 사용 (감속하며 등장).
-    _logoOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.6, 1.0, curve: Curves.easeOut),
-      ),
+    _logoOpacity = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0, 0.4, curve: AppCurves.enter),
     );
 
     // 애니메이션 완료 후 플래그 설정
@@ -241,123 +212,29 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     super.dispose();
   }
 
-  /// 화면 크기 기반 원의 크기 계산
-  ({double inner, double middle, double outer}) _calculateCircleSizes(
-    Size screenSize,
-  ) {
-    final width = screenSize.width;
-
-    return (
-      inner: width * 0.52, // 기준 원
-      middle: width * 0.89, // 내부 원보다 약 1.7배
-      outer: width * 1.35, // 중간 원보다 약 1.5배 (화면 밖으로 약간 넘침)
-    );
-  }
-
-  /// 원형 위젯 생성 헬퍼 메서드
-  Widget _buildCircle({
-    required double size,
-    required double scale,
-    required double opacity,
-    bool useOverflow = false,
-  }) {
-    final circle = Transform.scale(
-      scale: scale,
-      child: Opacity(
-        opacity: opacity,
-        child: SvgPicture.asset(
-          'assets/images/ellipse-67.svg',
-          width: size,
-          height: size,
-          colorFilter: ColorFilter.mode(
-            Colors.white.withValues(alpha: opacity),
-            BlendMode.srcIn,
-          ),
-        ),
-      ),
-    );
-
-    if (useOverflow) {
-      return OverflowBox(
-        maxWidth: size * 1.5,
-        maxHeight: size * 1.5,
-        alignment: Alignment.center,
-        child: circle,
-      );
-    }
-
-    return circle;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final screenSize = MediaQuery.of(context).size;
-    final sizes = _calculateCircleSizes(screenSize);
-
     return Scaffold(
-      backgroundColor: AppColors.brandPrimary,
-      body: SafeArea(
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            return Stack(
-              clipBehavior: Clip.none,
-              children: [
-                // 배경 원형 링들 (바깥쪽) - 애니메이션 (화면을 벗어남)
-                Center(
-                  child: _buildCircle(
-                    size: sizes.outer,
-                    scale: _outerCircleScale.value,
-                    opacity: _outerCircleScale.value * 0.25,
-                    useOverflow: true,
-                  ),
-                ),
-
-                // 중간 원형 링 - 애니메이션
-                Center(
-                  child: _buildCircle(
-                    size: sizes.middle,
-                    scale: _middleCircleScale.value,
-                    opacity: _middleCircleScale.value * 0.5,
-                    useOverflow: true,
-                  ),
-                ),
-
-                // 중앙 원형 + 브랜드 로고 - 애니메이션
-                Center(
-                  child: Transform.scale(
-                    scale: _innerCircleScale.value,
-                    child: SizedBox(
-                      width: sizes.inner,
-                      height: sizes.inner,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          SvgPicture.asset(
-                            'assets/images/ellipse-67.svg',
-                            width: sizes.inner,
-                            height: sizes.inner,
-                            colorFilter: const ColorFilter.mode(
-                              Colors.white,
-                              BlendMode.srcIn,
-                            ),
-                          ),
-                          Opacity(
-                            opacity: _logoOpacity.value,
-                            child: SvgPicture.asset(
-                              'assets/images/brand.svg',
-                              width: sizes.inner * 0.92, // 로고는 원의 92% 크기
-                              height: sizes.inner * 0.92,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
+      backgroundColor: AppColors.surfaceCard,
+      body: Center(
+        child: FadeTransition(
+          opacity: _logoOpacity,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SvgPicture.asset(
+                'assets/images/logo_perch.svg',
+                width: 104,
+                height: 104,
+                excludeFromSemantics: true,
+              ),
+              const SizedBox(height: 18),
+              Text(
+                'PERCH',
+                style: PerchText.titleM.copyWith(color: AppColors.brandPrimary),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -366,16 +243,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   Future<void> _navigateToInitialRoute() async {
     final isLoggedIn = TokenService.instance.isLoggedIn;
 
-    String targetRoute;
-    if (isLoggedIn) {
-      targetRoute = RoutePaths.home;
-    } else {
-      final prefs = await SharedPreferences.getInstance();
-      final hasCompletedOnboarding =
-          prefs.getBool('has_completed_onboarding') ?? false;
-      targetRoute =
-          hasCompletedOnboarding ? RoutePaths.login : RoutePaths.onboarding;
-    }
+    final prefs = await SharedPreferences.getInstance();
+    final targetRoute = switch (startDestination(
+      isLoggedIn: isLoggedIn,
+      hasSeenIntro: prefs.getBool('has_completed_onboarding') ?? false,
+    )) {
+      StartDestination.home => RoutePaths.home,
+      StartDestination.login => RoutePaths.login,
+      StartDestination.intro => RoutePaths.onboarding,
+    };
 
     debugPrint(
       '[Splash] Navigating to: $targetRoute (isLoggedIn: $isLoggedIn)',

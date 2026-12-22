@@ -39,7 +39,7 @@ class AppDurations {
   static const Duration gauge = Duration(milliseconds: 500);
 
   // Feature Animations
-  static const Duration splash = Duration(milliseconds: 2000);
+  static const Duration splash = Duration(milliseconds: 1200);
   static const Duration analyzing = Duration(milliseconds: 1200);
 
   /// OS의 '동작 줄이기(Reduce Motion)' 설정을 존중해 duration을 반환한다.
