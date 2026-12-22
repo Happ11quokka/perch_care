@@ -15,7 +15,9 @@ final List<RouteBase> hospitalRoutes = [
     path: 'hospitals',
     name: hospitalSearchRouteName,
     parentNavigatorKey: rootNavigatorKey,
-    builder: (context, state) => const HospitalSearchScreen(),
+    builder: (context, state) => HospitalSearchScreen(
+      emergency: state.uri.queryParameters['emergency'] == 'true',
+    ),
     routes: [
       GoRoute(
         path: ':hospitalId',

@@ -12,6 +12,7 @@ import '../../theme/typography.dart';
 import '../../view_models/health_check/bird_photo_checks_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/perch/perch.dart';
+import '../hospital/emergency_sheet.dart';
 import '../settings/settings_page.dart';
 import 'bird_page.dart';
 import 'photo_check_details.dart';
@@ -63,6 +64,10 @@ class BirdPhotosScreen extends ConsumerWidget {
 
     return BirdPage(
       title: l10n.birdPhotos_title,
+      trailing: const Padding(
+        padding: EdgeInsetsDirectional.only(end: AppSpacing.md),
+        child: EmergencyButton(),
+      ),
       child: records == null
           ? state.hasError
                 ? SettingsLoadFailed(

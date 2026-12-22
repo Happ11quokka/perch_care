@@ -49,7 +49,9 @@ class LateAnswer extends StatelessWidget {
           body: l10n.angbaksa_urgentBody,
           button: PerchButton(
             label: l10n.angbaksa_findHospital,
-            onPressed: () => unawaited(openHospitalSearch(context)),
+            onPressed: () => unawaited(
+              openHospitalSearch(context, emergency: true),
+            ),
           ),
         ),
       ],

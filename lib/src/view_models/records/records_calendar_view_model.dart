@@ -139,3 +139,14 @@ final monthRecordsProvider = AsyncNotifierProvider.autoDispose
     .family<MonthRecordsViewModel, Map<DateTime, DayRecord>, PetMonth>(
   MonthRecordsViewModel.new,
 );
+
+/// 새의 ID마다, 처음부터 지금까지 하루에 먹은 양. 사료 기록을 바꾸면 무효화한다.
+/// 값의 뜻은 `CalendarRepository.fetchFoodTotals`와 같다.
+final foodTotalsProvider = FutureProvider.autoDispose
+    .family<Map<DateTime, double?>, String>((ref, petId) async {
+  final totals = await ref
+      .watch(calendarRepositoryProvider)
+      .fetchFoodTotals(petId: petId);
+  ref.keepAlive();
+  return totals;
+});

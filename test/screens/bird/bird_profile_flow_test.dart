@@ -19,6 +19,7 @@ import 'package:perch_care/src/models/streak.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/providers/service_providers.dart';
+import 'package:perch_care/src/repositories/calendar_repository.dart';
 import 'package:perch_care/src/repositories/daily_record_repository.dart';
 import 'package:perch_care/src/repositories/health_check_repository.dart';
 import 'package:perch_care/src/repositories/health_state_repository.dart';
@@ -33,6 +34,7 @@ import 'package:perch_care/src/router/routes/bird_routes.dart';
 import 'package:perch_care/src/router/routes/chat_routes.dart';
 import 'package:perch_care/src/services/storage/health_check_storage_service.dart';
 import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
+import 'package:perch_care/src/view_models/records/records_calendar_view_model.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 
 import '../support/record_screen_harness.dart';
@@ -48,6 +50,8 @@ class _Foods extends Mock implements RegisteredFoodRepository {}
 class _Notes extends Mock implements DailyRecordRepository {}
 
 class _Images extends Mock implements LocalImageStorageService {}
+
+class _Calendar extends Mock implements CalendarRepository {}
 
 class _Health extends Fake implements HealthStateRepository {
   HealthState? state;
@@ -111,6 +115,7 @@ void main() {
   late _Notes notes;
   late _Health health;
   late _Streaks streaks;
+  late _Calendar calendar;
   late List<Pet> birds;
   late List<HealthCheckRecord> photos;
   late List<RegisteredFood> pantry;
@@ -135,6 +140,7 @@ void main() {
     notes = _Notes();
     health = _Health();
     streaks = _Streaks();
+    calendar = _Calendar();
     photos = [];
     pantry = [];
     // 앱은 토리(a)를 보고 있고, 프로필은 콩이(b)의 것을 연다.
@@ -209,6 +215,7 @@ void main() {
         dailyRecordRepositoryProvider.overrideWithValue(notes),
         healthStateRepositoryProvider.overrideWithValue(health),
         streakRepositoryProvider.overrideWithValue(streaks),
+        calendarRepositoryProvider.overrideWithValue(calendar),
         localImageStorageServiceProvider.overrideWithValue(images),
       ],
     );
@@ -361,6 +368,7 @@ void main() {
       expect(find.text('사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.'), findsOneWidget);
 
       await tap(tester, '지난 사진 결과 모두 보기');
+      expect(find.text('위급해요'), findsOneWidget);
       expect(find.textContaining('30일 동안 보관해요'), findsOneWidget);
       expect(find.textContaining('배설물이 묽어 보여요'), findsOneWidget);
 
@@ -529,6 +537,36 @@ void main() {
       expect(find.text('콩이를 삭제했어요'), findsOneWidget);
       expect(find.text('기록 탭'), findsOneWidget);
       expect(active(), '토리');
+      await letToastGo(tester);
+    });
+
+    testWidgets('지운 새의 달력과 사료 합계를 들고 있지 않는다', (tester) async {
+      final month = DateTime(2026, 12);
+      when(() => calendar.fetchMonth(petId: 'b', month: month))
+          .thenAnswer((_) async => {});
+      when(() => calendar.fetchFoodTotals(petId: 'b'))
+          .thenAnswer((_) async => {});
+      when(
+        () => pets.deletePet('b'),
+      ).thenAnswer((_) async => birds = [birds.first]);
+      await open(tester);
+      Future<void> read() async {
+        await container.read(
+          monthRecordsProvider((petId: 'b', month: month)).future,
+        );
+        await container.read(foodTotalsProvider('b').future);
+      }
+
+      await read();
+      await read();
+      verify(() => calendar.fetchMonth(petId: 'b', month: month)).called(1);
+      verify(() => calendar.fetchFoodTotals(petId: 'b')).called(1);
+
+      await askToDelete(tester);
+      await tap(tester, '삭제');
+      await read();
+      verify(() => calendar.fetchMonth(petId: 'b', month: month)).called(1);
+      verify(() => calendar.fetchFoodTotals(petId: 'b')).called(1);
       await letToastGo(tester);
     });
 

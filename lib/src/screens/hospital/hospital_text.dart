@@ -37,6 +37,24 @@ extension HospitalText on AppLocalizations {
         HospitalOpenState.unknown => hospital_hoursUnknown,
       };
 
+  /// 급할 때의 진료 상태. 병원이 문을 연 것과 새를 보는 것을 구분한다.
+  String hospitalEmergencyStatus(HospitalStatus status, DateTime now) =>
+      status.state == HospitalOpenState.open && !status.birdHours
+          ? hospital_hospitalOpenOnly
+          : hospitalStatus(status, now);
+
+  /// 목록을 언제 받았는지. 알 수 없으면 null.
+  String? hospitalListAge(HospitalSearchState state) {
+    final receivedAt = state.directory.receivedAt?.toLocal();
+    if (receivedAt == null) return null;
+    final time = DateFormat.MMMd(localeName).add_jm().format(receivedAt);
+    return switch (state.freshness) {
+      HospitalListFreshness.current => hospital_listFrom(time),
+      HospitalListFreshness.refreshing => hospital_listRefreshing(time),
+      HospitalListFreshness.outdated => hospital_listOutdated(time),
+    };
+  }
+
   /// "진료 종료 · 내일 오전 9:00부터"
   String hospitalStatus(HospitalStatus status, DateTime now) {
     final opens = status.nextOpenAt;
@@ -84,9 +102,28 @@ extension HospitalText on AppLocalizations {
     return DateFormat.jm(localeName).format(DateTime.utc(2000, 1, 1, hour, minute));
   }
 
+  /// 확인한 적은 있지만 오래됐으면 그날과 함께 알린다. 아니면 null.
+  String? hospitalOutdated(Hospital hospital, DateTime now) =>
+      hospital.confirmationOutdatedAt(now)
+          ? hospital_outdated(switch (hospital.verifiedOn) {
+              final day? => DateFormat.yMMMd(localeName).format(day),
+              null => '-',
+            })
+          : null;
+
   /// 밤에 새를 보는지. 볼 것처럼 보이지도 않고 아는 것도 없으면 null.
-  String? hospitalNightCare(Hospital hospital) {
-    if (hospital.nightCareConfirmed) return hospital_nightConfirmed;
+  String? hospitalNightCare(Hospital hospital, DateTime now) {
+    if (hospital.confirmationOutdatedAt(now)) {
+      // 오래됐다는 말은 [hospitalOutdated]가 병원 전체에 한 번 한다.
+      return hospital.looksOpenAtNight ? hospital_nightUnknown : null;
+    }
+    if (hospital.nightBirdCareVerifiedOn case final verifiedOn?
+        when hospital.nightBirdCareValidUntil != null) {
+      final date = DateFormat.yMMMd(localeName).format(verifiedOn);
+      return hospital.nightCareConfirmedAt(now)
+          ? hospital_nightConfirmedOn(date)
+          : hospital_nightOutdated(date);
+    }
     if (hospital.nightBirdCare == false) return hospital_nightNo;
     return hospital.looksOpenAtNight ? hospital_nightUnknown : null;
   }

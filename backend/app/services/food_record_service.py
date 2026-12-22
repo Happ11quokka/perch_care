@@ -12,7 +12,7 @@ from collections import Counter
 from dataclasses import dataclass
 from uuid import UUID, uuid4, uuid5
 from datetime import date, datetime, time, timezone
-from sqlalchemy import select, delete
+from sqlalchemy import Row, case, select, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.dialects.postgresql import insert
 from fastapi import HTTPException, status
@@ -121,7 +121,7 @@ class _ReleasedDay:
         self.count = max(self.count, len(self.entries))
 
 
-def _released_day(day: FoodRecord | FoodRecordCreate | None) -> _ReleasedDay:
+def _released_day(day: FoodRecord | FoodRecordCreate | Row | None) -> _ReleasedDay:
     if day is None:
         return _ReleasedDay([])
     try:
@@ -429,14 +429,34 @@ async def list_meals(db: AsyncSession, pet_id: UUID, start: date | None, end: da
     return sorted(found, key=lambda m: (m.recorded_date, m.recorded_time or time.min, m.recorded_time is not None))
 
 
+async def food_by_day(
+    db: AsyncSession, pet_id: UUID, start: date = date.min, end: date = date.max
+) -> dict[date, float | None]:
+    """사료 기록이 있는 날과 그날 먹은 양(g). 먹은 양을 모르는 날(배식만 적은 날)은 None이다.
+
+    몇 년치를 읽어도 가볍도록, 항목은 합계만으로 알 수 없는 0g인 날의 것만 읽는다.
+    """
+    rows = await db.execute(
+        select(FoodRecord.recorded_date, FoodRecord.total_grams, FoodRecord.target_grams, FoodRecord.count,
+               case((FoodRecord.total_grams > 0, None), else_=FoodRecord.entries_json).label("entries_json"))
+        .where(FoodRecord.pet_id == pet_id, FoodRecord.recorded_date >= start, FoodRecord.recorded_date <= end)
+        .order_by(FoodRecord.recorded_date)
+    )
+    result = {}
+    for day in rows:
+        released = _released_day(day)
+        entries = released.readable_entries()
+        if released.had_meals or any(e.type == "eating" for e in entries):
+            result[day.recorded_date] = day.total_grams
+        elif entries:  # 다 지운 날은 줄이 남아 있어도 기록이 없는 날이다
+            result[day.recorded_date] = None
+    return result
+
+
 async def eaten_by_day(db: AsyncSession, pet_id: UUID, start: date, end: date) -> dict[date, float]:
     """그날 먹은 양(g). 먹은 양을 모르는 날(배식만 적은 날)은 넣지 않는다."""
-    result = {}
-    for day in await get_records_by_range(db, pet_id, start, end):
-        released = _released_day(day)
-        if released.had_meals or any(e.type == "eating" for e in released.readable_entries()):
-            result[day.recorded_date] = day.total_grams
-    return result
+    days = await food_by_day(db, pet_id, start, end)
+    return {day: grams for day, grams in days.items() if grams is not None}
 
 
 # ── 출시된 앱이 쓰는 하루치 API ────────────────────────────────────────

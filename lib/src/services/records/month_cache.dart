@@ -27,7 +27,19 @@ class MonthCache {
   void put(String petId, DateTime month, MonthRecords records) =>
       _months[_key(petId, month)] = records;
 
-  void clear() => _months.clear();
+  /// 받아 둔 [petId]의 달. 1일로 나타낸다.
+  Iterable<DateTime> monthsOf(String petId) => [
+        for (final (id, year, month) in _months.keys)
+          if (id == petId) DateTime(year, month),
+      ];
+
+  /// 마지막으로 받은 하루치 합계. 키는 새의 ID다. 그 뒤의 변경은 들어 있지 않다.
+  final foodTotals = <String, Map<DateTime, double?>>{};
+
+  void clear() {
+    _months.clear();
+    foodTotals.clear();
+  }
 
   void putMeal(Meal meal) => _changeMeals(meal, (meals) {
         final at = meals.indexWhere((m) => m.id == meal.id);

@@ -22,6 +22,7 @@ import '../../view_models/angbaksa/bird_today_view_model.dart';
 import '../../view_models/angbaksa/consult_birds_view_model.dart';
 import '../../view_models/angbaksa/conversation_view_model.dart';
 import '../../widgets/perch/perch.dart';
+import '../hospital/emergency_sheet.dart';
 import '../profile/bird_age_text.dart';
 import 'answer_bubble.dart';
 import 'ask_bar.dart';
@@ -422,7 +423,9 @@ class _TopBar extends StatelessWidget {
                   ),
                 ],
               ),
-            // 자리: "위급해요" 버튼 `EmergencyButton`(#41). 한도에 도달해도, 답을 기다리는 동안에도 보여야 한다.
+            // 한도에 도달해도, 답을 기다리는 동안에도 보인다.
+            const EmergencyButton(),
+            const SizedBox(width: AppSpacing.sm),
           ],
         ),
       ),

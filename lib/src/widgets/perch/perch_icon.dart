@@ -37,6 +37,7 @@ enum PerchIconData {
   shelter('shelter', 24),
   wifi('wifi', 18),
   share('share', 18),
+  download('download', 24),
   search('search', 18),
   addFriend('add_friend', 16),
   poke('poke', 15),
@@ -44,6 +45,10 @@ enum PerchIconData {
   greeting('greeting', 15),
   phone('phone', 16),
   directions('directions', 16),
+
+  /// "위급해요" 버튼의 느낌표.
+  emergency('emergency', 14),
+  map('map', 24),
   angbaksaFace('angbaksa_face', 16.2857);
 
   const PerchIconData(this._file, this._size);
