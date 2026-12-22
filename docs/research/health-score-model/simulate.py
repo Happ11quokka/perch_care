@@ -1,0 +1,85 @@
+"""가상 기록으로 새 모델과 단순 배점식을 비교한다: python3 simulate.py [반복수]"""
+import math, os, random, sys, time
+from multiprocessing import Pool
+from model import evaluate
+
+N = int(sys.argv[1]) if len(sys.argv) > 1 else 100
+BREED = (70, 80, 110, 125)                  # 왕관앵무
+FREQ = {"매일": 1.0, "주 3회쯤": 0.43, "주 1회쯤": 0.15}
+START = 45                                  # 이 날부터 변화가 시작된다
+HEALTHY = (("변동 2%", .02, {}), ("변동 3%", .03, {}), ("변동 2%+튀는 값 5%", .02, {"heavy": True}),
+           ("변동 2%+오타 1번", .02, {"typo": True}))
+CHANGE = (("7일간 -10%", -.10, 7), ("30일간 -10%", -.10, 30), ("7일간 -15%", -.15, 7), ("7일간 -5%", -.05, 7))
+
+
+def series(rng, freq, total, days, noise, typo=False, heavy=False):
+    lvl, out = math.log(rng.uniform(85, 105)), []
+    for t in range(START + 31):
+        lvl += rng.gauss(0, 0.004)
+        if rng.random() > freq:
+            continue
+        ch = math.log(1 + total) * min(max((t - START) / days, 0), 1) if days else 0
+        e = rng.gauss(0, noise) * (3 if heavy and rng.random() < 0.05 else 1)
+        out.append((t, round(math.exp(lvl + ch + e))))
+    if typo and out:
+        i = rng.randrange(len(out) // 2, len(out))
+        out[i] = (out[i][0], round(out[i][1] * rng.choice((0.8, 1.25))))
+    return out
+
+
+def simple(ws, today):
+    """앞서 제안한 배점식: 체중 40 + 체형 30을 100점으로 환산, 80점 미만 또는 -10%."""
+    w = ws[-1][1]
+    prev = [(abs(t - (today - 7)), x) for t, x in ws if abs(t - (today - 7)) <= 3 and t < today]
+    lo, a, b, hi = BREED
+    body = 1 if a <= w <= b else max(0, (w - lo) / (a - lo)) if w < a else max(0, (hi - w) / (hi - b))
+    if not prev:
+        return "changed" if body < 0.8 else ""
+    d = w / min(prev)[1] - 1
+    return "changed" if (40 * (1 - min(abs(d) / 0.10, 1)) + 30 * body) / 70 < 0.8 or d <= -0.10 else ""
+
+
+def model(ws, today):
+    r = evaluate(ws, today, breed=BREED)
+    return "" if r.status == "stable" else "reweigh" if r.reweigh else "changed"
+
+
+def job(a):
+    """한 조건의 결과: 기록당 알림률, 새당 확정/재측정 비율, 발견율, 걸린 날."""
+    freq, total, days, noise, kw, rule, seed = a
+    fire = ev = conf = rew = 0
+    delay = []
+    for i in range(N):
+        s = series(random.Random(seed * 100003 + i), freq, total, days, noise, **kw)
+        seen, first = set(), None
+        for k, (t, _) in enumerate(s):
+            if t < 21 or (total and t <= START):
+                continue
+            f = globals()[rule](s[:k + 1], t)
+            ev += 1
+            fire += bool(f)
+            seen.add(f)
+            if f and first is None:
+                first = t - START
+        conf += "changed" in seen
+        rew += "reweigh" in seen
+        if first is not None:
+            delay.append(first)
+    delay.sort()
+    return fire / max(ev, 1), conf / N, rew / N, len(delay) / N, delay[len(delay) // 2] if delay else None
+
+
+if __name__ == "__main__":
+    t0 = time.time()
+    H = [(l, f, r, (fr, 0, 0, n, kw, r, 1)) for l, n, kw in HEALTHY for f, fr in FREQ.items() for r in ("simple", "model")]
+    C = [(l, f, r, (fr, tot, d, .02, {}, r, 2)) for l, tot, d in CHANGE for f, fr in FREQ.items() for r in ("simple", "model")]
+    with Pool(max(1, (os.cpu_count() or 2) // 2)) as pool:
+        res = pool.map(job, [x[3] for x in H + C], chunksize=1)
+    print("## 건강한 새 (약 8주): 배점식 = 헛알림 받은 새 / 모델 = '변화 있음' 받은 새, '다시 재기' 받은 새, 기록당 알림")
+    for (l, f, *_), s, m in zip(H[::2], res[0:len(H):2], res[1:len(H):2]):
+        print(f"{l:18}{f:8} 배점식 {s[1]:4.0%}   모델 {m[1]:4.0%}, {m[2]:4.0%}, {m[0]:5.1%}")
+    print("\n## 실제 변화 (시작 후 30일): 찾은 비율 / 걸린 날(중앙값)")
+    R = res[len(H):]
+    for (l, f, *_), s, m in zip(C[::2], R[::2], R[1::2]):
+        print(f"{l:14}{f:8} 배점식 {s[3]:4.0%} / {s[4]}일   모델 {m[3]:4.0%} / {m[4]}일")
+    print(f"\n{time.time() - t0:.0f}초, 조건마다 {N}마리")
