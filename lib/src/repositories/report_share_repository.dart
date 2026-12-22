@@ -87,7 +87,11 @@ class ReportShareRepositoryImpl implements ReportShareRepository {
   // 자리: 기운과 메모의 큐(#12)가 생기면 그 종류를 더한다.
   @override
   int unsentCount(String petId) => [
-        for (final type in const ['weight', SyncService.weightMeasurementType])
+        for (final type in const [
+          'weight',
+          SyncService.weightMeasurementType,
+          SyncService.dailyNoteType,
+        ])
           ..._sync.getPendingItems(type, petId),
       ].length;
 

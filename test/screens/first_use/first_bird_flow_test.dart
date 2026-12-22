@@ -223,10 +223,6 @@ void main() {
     expect(settings.log, isEmpty);
 
     await tap(tester, '저장');
-    // 이어서 열린 사료 시트를 쓰는 동안에는 기다린다.
-    await waitForPrompt(tester);
-    expect(find.text('내일도 잊지 않게 알려 드릴까요?'), findsNothing);
-    await tap(tester, '건너뛰기');
     expect(find.text('오늘 50.0g'), findsOneWidget);
     expect(find.text('내일도 잊지 않게 알려 드릴까요?'), findsNothing);
     await waitForPrompt(tester);
@@ -286,9 +282,14 @@ void main() {
     await waitForPrompt(tester);
     expect(find.text('내일도 잊지 않게 알려 드릴까요?'), findsNothing);
 
+    // 시트를 그냥 닫은 것은 기록이 아니다.
+    await tap(tester, '체중 기록하기');
+    await tester.tapAt(const Offset(10, 10));
+    await waitForPrompt(tester);
+    expect(find.text('내일도 잊지 않게 알려 드릴까요?'), findsNothing);
+
     await tap(tester, '체중 기록하기');
     await tap(tester, '저장');
-    await tap(tester, '건너뛰기');
     await waitForPrompt(tester);
     await tap(tester, '나중에');
     expect(settings.log, isEmpty);

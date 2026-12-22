@@ -25,12 +25,12 @@ Future<void> showBodyShapeSheet(BuildContext context, Pet pet) {
       title: pet.name,
       child: Consumer(
         builder: (_, ref, _) {
-          final state = ref.watch(recordsHomeViewModelProvider).valueOrNull;
+          final home = ref.watch(recordsHomeViewModelProvider).valueOrNull;
+          final state = home?.pet?.id == pet.id ? home : null;
           return BodyShapePanel(
             pet: pet,
-            weights: state?.pet?.id == pet.id
-                ? state!.weights
-                : const WeightHistory(),
+            weights: state?.weights ?? const WeightHistory(),
+            todayMood: state?.progress.note?.mood,
             health: ref.watch(healthStateViewModelProvider).valueOrNull,
           );
         },
@@ -49,10 +49,14 @@ class BodyShapePanel extends StatefulWidget {
     required this.pet,
     required this.weights,
     required this.health,
+    this.todayMood,
   });
 
   final Pet pet;
   final WeightHistory weights;
+
+  /// 오늘 고른 기운. 아직 이것을 넣고 계산하지 않은 상태는 보여 주지 않는다.
+  final String? todayMood;
 
   /// 받은 그대로 준다. 다른 새나 앞선 기록의 상태인지는 여기서 가린다.
   final HealthState? health;
@@ -76,7 +80,9 @@ class _BodyShapePanelState extends State<BodyShapePanel> {
     final text = healthText(
       context,
       weights,
-      health != null && health.includes(weights) ? health : null,
+      health != null && health.includes(weights, todayMood: widget.todayMood)
+          ? health
+          : null,
     );
     final reason = switch (health?.bodyShape.unavailable) {
       BodyShapeUnavailable.growing => l10n.bodyShape_growing,

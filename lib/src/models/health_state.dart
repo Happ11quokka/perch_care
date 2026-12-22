@@ -29,6 +29,7 @@ class HealthState {
     this.lastWeight,
     this.lastWeightDate,
     this.bodyShape = const BodyShape(),
+    this.recentMood,
   });
 
   factory HealthState.fromJson(String petId, Map<String, dynamic> json) {
@@ -42,6 +43,7 @@ class HealthState {
       lastWeight: (json['last_weight'] as num?)?.toDouble(),
       lastWeightDate: date == null ? null : DateTime.parse(date),
       bodyShape: BodyShape.fromJson(json['body_shape'] as Map<String, dynamic>),
+      recentMood: json['recent_mood'] as String?,
     );
   }
 
@@ -58,11 +60,15 @@ class HealthState {
   /// 체형. [message]와는 별개다. 늘 통통한 새는 "평소와 비슷해요"이면서 5단계다.
   final BodyShape bodyShape;
 
-  /// 화면에 보이는 체중까지 넣고 계산한 상태인지.
+  /// 서버가 계산에 쓴 마지막 기운.
+  final String? recentMood;
+
+  /// 화면에 보이는 체중과 오늘 고른 기운까지 넣고 계산한 상태인지.
   ///
-  /// 방금 저장한 체중이 아직 서버에 없으면 false다. 그때 이 상태를 보여 주면 새 체중
-  /// 옆에 그 전의 판정이 붙는다.
-  bool includes(WeightHistory weights) {
+  /// 방금 저장한 것이 아직 서버에 없으면 false다. 그때 이 상태를 보여 주면 새 체중
+  /// 옆에 그 전의 판정이 붙고, 기운이 없다고 적었는데도 평소와 비슷하다고 말한다.
+  bool includes(WeightHistory weights, {String? todayMood}) {
+    if (todayMood != null && todayMood != recentMood) return false;
     final latest = weights.latest;
     final date = lastWeightDate;
     if (latest == null || date == null) return latest == null && date == null;

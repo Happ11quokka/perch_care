@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../models/daily_record.dart';
 import '../../models/day_record.dart';
 import '../../models/pet.dart';
 import '../../models/weight_history.dart';
@@ -17,6 +16,7 @@ import '../../theme/typography.dart';
 import '../../view_models/records/records_calendar_view_model.dart';
 import '../../widgets/perch/perch.dart';
 import 'month_calendar.dart';
+import 'mood_text.dart';
 
 /// 기록 탭의 캘린더 (R1). [pet]이 오늘 체중을 재기 전에는 잠겨 있다 (R0).
 ///
@@ -304,7 +304,7 @@ class _DaySummary extends StatelessWidget {
                       'assets/images/mood/${mood.value}.png',
                       width: 24,
                       height: 24,
-                      semanticLabel: _moodLabel(l10n, mood),
+                      semanticLabel: l10n.mood_ofDay(l10n.moodLabel(mood)),
                     ),
                 ],
               ),
@@ -385,14 +385,4 @@ class _DaySummary extends StatelessWidget {
         if (record.memo case final memo?)
           l10n.calendar_memo(memo.replaceAll('\n', ' ')),
       ].join(' · ');
-
-  /// 자리: 기운의 새 이름(쌩쌩해요~없어요)은 #12가 만든다. 그때 이것도 바꾼다.
-  static String _moodLabel(AppLocalizations l10n, Mood mood) =>
-      '${l10n.dailyRecord_mood}: ${switch (mood) {
-        Mood.great => l10n.dailyRecord_moodGreat,
-        Mood.good => l10n.dailyRecord_moodGood,
-        Mood.normal => l10n.dailyRecord_moodNormal,
-        Mood.bad => l10n.dailyRecord_moodBad,
-        Mood.sick => l10n.dailyRecord_moodSick,
-      }}';
 }

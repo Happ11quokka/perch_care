@@ -7,12 +7,14 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:perch_care/src/models/daily_record.dart';
+import 'package:perch_care/src/models/day_progress.dart';
 import 'package:perch_care/src/models/day_record.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/providers/today_provider.dart';
 import 'package:perch_care/src/repositories/calendar_repository.dart';
+import 'package:perch_care/src/repositories/daily_record_repository.dart';
 import 'package:perch_care/src/repositories/meal_repository.dart';
 import 'package:perch_care/src/repositories/registered_food_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
@@ -33,6 +35,15 @@ class _MockCalendarRepository extends Mock implements CalendarRepository {}
 class _MockMealRepository extends Mock implements MealRepository {}
 
 class _MockFoodRepository extends Mock implements RegisteredFoodRepository {}
+
+class _NoNotes extends Fake implements DailyRecordRepository {
+  @override
+  Future<DayProgress> fetchLocal(String petId, DateTime day) async =>
+      const DayProgress();
+
+  @override
+  Future<DailyRecord?> getByDate(String petId, DateTime date) async => null;
+}
 
 class _PetList extends PetListViewModel {
   @override
@@ -111,6 +122,7 @@ void main() {
       weightRepositoryProvider.overrideWithValue(weightRepo),
       calendarRepositoryProvider.overrideWithValue(calendarRepo),
       mealRepositoryProvider.overrideWithValue(mealRepo),
+      dailyRecordRepositoryProvider.overrideWithValue(_NoNotes()),
       registeredFoodRepositoryProvider.overrideWithValue(foodRepo),
       activePetViewModelProvider
           .overrideWith(() => ControllableActivePet(initial: testPet('p1'))),
@@ -156,8 +168,6 @@ void main() {
     await tester.tap(find.text('체중 재기'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('저장'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('건너뛰기')); // 사료
     await tester.pumpAndSettle();
   }
 

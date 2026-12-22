@@ -2717,6 +2717,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get records_recordWeight => 'Record weight';
 
   @override
+  String get records_recordFood => 'Record food';
+
+  @override
+  String get records_writeMemo => 'Leave a note';
+
+  @override
+  String records_recordNextBird(String name) {
+    return 'Record $name too';
+  }
+
+  @override
+  String records_doneToday(String name) {
+    return '$name is done for today';
+  }
+
+  @override
   String records_weightToday(String weight) {
     return 'Today $weight g';
   }
@@ -2979,6 +2995,42 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get memoSheet_title => 'Today\'s note';
+
+  @override
+  String get memoSheet_mood => 'Energy today';
+
+  @override
+  String get memoSheet_notes => 'Note';
+
+  @override
+  String get memoSheet_hint => 'Write down anything you noticed today';
+
+  @override
+  String get memoSheet_askAngbaksa =>
+      'If low-energy days continue, ask Dr. Parrot';
+
+  @override
+  String get mood_great => 'Lively';
+
+  @override
+  String get mood_good => 'Good';
+
+  @override
+  String get mood_normal => 'Normal';
+
+  @override
+  String get mood_bad => 'Low';
+
+  @override
+  String get mood_sick => 'None';
+
+  @override
+  String mood_ofDay(String mood) {
+    return 'Energy: $mood';
+  }
+
+  @override
   String get foodForm_manualTitle => 'Enter manually';
 
   @override
@@ -3078,6 +3130,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_saveFoodFailed =>
       'Couldn\'t save the food record. Please try again';
+
+  @override
+  String get error_saveMemoFailed =>
+      'Couldn\'t save the note. Please try again';
 
   @override
   String get a11y_foodWheel => 'Food amount';
@@ -3735,8 +3791,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count weights have not been sent yet.',
-      one: '1 weight has not been sent yet.',
+      other: '$count records have not been sent yet.',
+      one: '1 record has not been sent yet.',
     );
     return '$_temp0 The link will include everything once you are online.';
   }

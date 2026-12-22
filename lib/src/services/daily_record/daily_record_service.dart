@@ -57,6 +57,14 @@ class DailyRecordService {
     return DailyRecord.fromJson(response);
   }
 
+  /// 큐에 쌓인 [DailyNote]를 보낸다. 담긴 항목만 바뀐다.
+  Future<void> patchNote(
+    String petId,
+    String date,
+    Map<String, dynamic> body,
+  ) =>
+      _api.patch('/pets/$petId/daily-records/by-date/$date', body: body);
+
   /// 일일 기록 삭제
   Future<void> deleteDailyRecord(String petId, String recordId) async {
     await _api.delete('/pets/$petId/daily-records/$recordId');

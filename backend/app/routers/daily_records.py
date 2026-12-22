@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.dependencies import verify_pet_ownership
 from app.models.pet import Pet
-from app.schemas.daily_record import DailyRecordCreate, DailyRecordResponse
+from app.schemas.daily_record import DailyRecordCreate, DailyRecordEdit, DailyRecordResponse
 from app.services import daily_record_service
 
 router = APIRouter(prefix="/pets/{pet_id}/daily-records", tags=["daily-records"])
@@ -60,6 +60,17 @@ async def upsert_daily_record(
     db: AsyncSession = Depends(get_db),
 ):
     return await daily_record_service.upsert_record(db, pet_id, request)
+
+
+@router.patch("/by-date/{recorded_date}", response_model=DailyRecordResponse)
+async def edit_daily_record(
+    pet_id: UUID,
+    recorded_date: date,
+    request: DailyRecordEdit,
+    pet: Pet = Depends(verify_pet_ownership),
+    db: AsyncSession = Depends(get_db),
+):
+    return await daily_record_service.edit_record(db, pet_id, recorded_date, request)
 
 
 @router.delete("/{record_id}", status_code=204)
