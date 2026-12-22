@@ -17,6 +17,8 @@ class AiChatMessage(Base):
     role: Mapped[str] = mapped_column(String(20), nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
     metadata_: Mapped[dict | None] = mapped_column("metadata", JSONB, nullable=True)
+    # 답이면 어느 질문의 답인지. 질문 하나에 답은 하나다. 출시된 앱이 저장한 글에는 없다.
+    reply_to_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("ai_chat_messages.id", ondelete="CASCADE"), nullable=True, unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     session = relationship("AiChatSession", back_populates="messages")

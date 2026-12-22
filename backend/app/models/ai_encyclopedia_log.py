@@ -20,3 +20,5 @@ class AiEncyclopediaLog(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)
     # 어느 달의 한도에서 뺐는지(그 달 1일). 사용자 시간대로 정하고 나중에 바꾸지 않는다.
     quota_month: Mapped[date] = mapped_column(Date, nullable=False, server_default=text("date_trunc('month', now() AT TIME ZONE 'UTC')::date"))
+    # 앵박사 대화의 질문(ai_chat_messages.id). 대화를 지워도 쓴 횟수는 남아야 해서 외래 키가 아니다.
+    question_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True, unique=True)

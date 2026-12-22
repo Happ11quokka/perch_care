@@ -82,5 +82,6 @@ async def generate_hypothetical_document(
         )
         return query
     except Exception as e:
-        logger.warning(f"HyDE generation failed, falling back to original query: {e}")
+        # 오류 글에 질문이 섞일 수 있어 종류만 남긴다.
+        logger.warning("HyDE generation failed, falling back to original query: %s", type(e).__name__)
         return query

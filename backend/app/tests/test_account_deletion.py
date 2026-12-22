@@ -67,6 +67,7 @@ class Account:
         fakes.ai_reply = "따뜻하게 해 주세요."
         ok(api.post("/ai/encyclopedia", json={"query": "추워요", "pet_id": self.pet}))
         ok(api.post("/chat/sessions", json={"first_message": "안녕", "pet_id": self.pet}))
+        ok(api.post("/consultations/questions", json={"id": str(uuid4()), "text": "안녕", "bird_ids": [self.pet]}))
         ok(api.post("/users/me/first-use/terms", json={"agreements": [
             {"kind": kind, "version": "2026-03-07", "agreed": True} for kind in ("terms", "privacy", "marketing")]}))
         ok(api.post("/users/me/device-token", json={"token": f"fcm-{self.id}", "platform": "ios", "language": "ko"}))
@@ -120,7 +121,7 @@ def test_nothing_about_the_person_is_left(two, client, sql):
     assert before.keys() >= {
         "users", "pets", "weight_measurements", "weight_records", "food_meals", "food_records", "registered_foods",
         "water_records", "daily_records", "schedules", "ai_health_checks", "ai_vision_logs", "ai_encyclopedia_logs",
-        "ai_chat_sessions", "terms_agreements", "first_use_steps", "notification_settings", "device_tokens",
+        "ai_chat_sessions", "ai_chat_session_birds", "terms_agreements", "first_use_steps", "notification_settings", "device_tokens",
         "social_accounts", "password_reset_codes", "signup_codes", "feature_testers", "shelters", "shelter_birds",
         "shelter_readings", "notifications", "push_outbox", "friend_codes", "friendships",
     }
