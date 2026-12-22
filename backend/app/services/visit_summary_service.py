@@ -97,8 +97,8 @@ async def get_visit_summary(
         start=start,
         end=end,
         weights=await _weights(db, pet_id, start, end),
-        photo_checks=await _photo_checks(db, pet_id, start, end, ZoneInfo(zone_name or OLD_APP_TIMEZONE), language),
-        memos=await _memos(db, pet_id, start, end, words),
+        photo_checks=await photo_checks(db, pet_id, start, end, ZoneInfo(zone_name or OLD_APP_TIMEZONE), language),
+        memos=await memos(db, pet_id, start, end, language),
     )
 
 
@@ -117,9 +117,10 @@ async def _weights(db: AsyncSession, pet_id: UUID, start: date, end: date) -> li
     return [VisitWeightDay(date=d.recorded_date, weight=d.weight, measurements=measured[d.recorded_date]) for d in days]
 
 
-async def _photo_checks(
+async def photo_checks(
     db: AsyncSession, pet_id: UUID, start: date, end: date, zone: ZoneInfo, language: str
 ) -> list[VisitPhotoCheck]:
+    """사진마다 부위와 보이는 점. 최근 순. 기록 내보내기도 쓴다."""
     checks = await health_check_service.get_checks_by_date_range(
         db, pet_id, datetime.combine(start, time.min, zone), datetime.combine(end, time.max, zone))
     words = _TEXT[language]
@@ -157,11 +158,13 @@ def _observed(check: AiHealthCheck, target: str | None, language: str) -> list[s
     return [finding["observation"] for finding in findings]
 
 
-async def _memos(db: AsyncSession, pet_id: UUID, start: date, end: date, words: dict) -> list[VisitMemo]:
+async def memos(db: AsyncSession, pet_id: UUID, start: date, end: date, language: str) -> list[VisitMemo]:
+    """기운이나 메모가 있는 날. 최근 순. 기록 내보내기도 쓴다."""
+    moods = _TEXT[language]["mood"]
     days = await daily_record_service.get_records_by_range(db, pet_id, start, end)
-    memos = [VisitMemo(date=d.recorded_date, mood=words["mood"].get(d.mood), memo=(d.notes or "").strip() or None)
+    found = [VisitMemo(date=d.recorded_date, mood=moods.get(d.mood), memo=(d.notes or "").strip() or None)
              for d in reversed(days)]
-    return [m for m in memos if m.mood or m.memo]
+    return [m for m in found if m.mood or m.memo]
 
 
 # ── 새 정보 ──────────────────────────────────────────────────────────

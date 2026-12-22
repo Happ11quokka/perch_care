@@ -231,6 +231,32 @@ void main() {
     expect(find.byType(TextField), findsNothing);
   });
 
+  testWidgets('답을 기다릴 때도, 한도에 도달해도 위급 안내를 연다', (tester) async {
+    Future<void> openEmergency() async {
+      await tester.tap(find.text('위급해요'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('위급한 증상인가요?'), findsOneWidget);
+      await tester.tap(find.text('닫기'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    final reply = Completer<Map<String, dynamic>>();
+    server.answer = (_, _) => reply.future;
+    await open(tester, birds: ['a'], question: null);
+    await tester.enterText(find.byType(TextField), '재채기를 해요');
+    await tester.tap(find.bySemanticsLabel('메시지 보내기'));
+    await tester.pump();
+    expect(server.asked, hasLength(1));
+    await openEmergency();
+
+    reply.complete(limitReachedJson);
+    await tester.pumpAndSettle();
+    expect(find.text('이번 달 질문 30번을 다 썼어요'), findsOneWidget);
+    await openEmergency();
+  });
+
   testWidgets('대화에서 병원에 보여줄 요약을 연다', (tester) async {
     server.answer = answerTwo;
     await open(tester);

@@ -19,8 +19,8 @@ class FaqScreen extends StatelessWidget {
       (l10n.faq_weightQ, l10n.faq_weightA),
       (l10n.faq_photoLimitQ, l10n.faq_photoLimitA),
       (l10n.faq_answerQ, l10n.faq_answerA),
-      // 자리: 기록을 고치거나 지우려면 (#18), 기록을 파일로 (#21).
-      // 그 기능이 앱에 있을 때 넣는다.
+      (l10n.faq_editQ, l10n.faq_editA),
+      (l10n.faq_exportQ, l10n.faq_exportA),
       (l10n.faq_friendQ, l10n.faq_friendA),
       (l10n.faq_deleteBirdQ, l10n.faq_deleteBirdA),
       (l10n.faq_deleteAccountQ, l10n.faq_deleteAccountA),

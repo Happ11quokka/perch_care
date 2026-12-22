@@ -12,6 +12,7 @@ import '../../providers/pet_providers.dart';
 import '../../providers/repository_providers.dart';
 import '../../services/api/api_client.dart';
 import '../../services/api/token_service.dart';
+import '../../services/export/export_file_store.dart';
 import '../../services/push/push_notification_service.dart';
 import '../../services/storage/local_image_storage_service.dart';
 import '../../services/sync/sync_service.dart';
@@ -115,6 +116,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     } catch (e) {
       debugPrint('[Splash] 5. SyncService init error: $e');
     }
+
+    // 지난번에 공유하다 앱이 꺼졌으면 내보낸 파일이 남아 있다.
+    unawaited(ExportFileStore.instance.clear());
 
     // 기능 스위치를 미리 받아 둔다. 기다리지 않는다.
     ref.read(featureSwitchViewModelProvider);
