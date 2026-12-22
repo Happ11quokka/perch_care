@@ -1,4 +1,4 @@
-// 프로필 탭과 설정의 흐름: 이름·언어 바꾸기, 로그인 방법, 로그아웃, 탈퇴.
+// 프로필 탭과 설정의 흐름: 이름·언어 바꾸기, 친구, 로그인 방법, 로그아웃, 탈퇴.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:perch_care/l10n/app_localizations.dart';
 import 'package:perch_care/src/models/account.dart';
 import 'package:perch_care/src/models/app_feature.dart';
+import 'package:perch_care/src/models/friend.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/models/pet_birth.dart';
 import 'package:perch_care/src/models/streak.dart';
@@ -22,9 +23,12 @@ import 'package:perch_care/src/repositories/pet_repository.dart';
 import 'package:perch_care/src/repositories/streak_repository.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/route_paths.dart';
+import 'package:perch_care/src/router/routes/friend_routes.dart';
 import 'package:perch_care/src/router/routes/settings_routes.dart';
 import 'package:perch_care/src/screens/profile/profile_screen.dart';
 import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
+
+import '../../support/fake_friends.dart';
 
 class _MockAuth extends Mock implements AuthRepository {}
 
@@ -95,6 +99,7 @@ void main() {
   late Account account;
   late List<Pet> birds;
   late Streak? streak;
+  late FakeFriends friends;
 
   setUpAll(() => registerFallbackValue(_google));
 
@@ -109,6 +114,7 @@ void main() {
       linked: [_google],
     );
     birds = [_pet('토리')];
+    friends = FakeFriends();
     streak = _streak(best: 21, length: 12);
     auth = _MockAuth();
     when(() => auth.localAccount()).thenAnswer((_) async => null);
@@ -145,7 +151,7 @@ void main() {
         GoRoute(
           path: RoutePaths.profile,
           builder: (_, _) => const ProfileScreen(),
-          routes: settingsRoutes,
+          routes: [...settingsRoutes, ...friendRoutes],
         ),
       ],
     );
@@ -156,6 +162,8 @@ void main() {
           authRepositoryProvider.overrideWithValue(auth),
           petRepositoryProvider.overrideWithValue(pets),
           streakRepositoryProvider.overrideWithValue(_Streaks(streak)),
+          friendRepositoryProvider.overrideWithValue(friends),
+          notificationRepositoryProvider.overrideWithValue(EmptyInbox()),
           featureSwitchRepositoryProvider.overrideWithValue(_NoSwitches()),
           localImageStorageServiceProvider.overrideWithValue(images),
           appVersionProvider.overrideWith((_) async => '1.2.3'),
@@ -232,6 +240,142 @@ void main() {
       expect(find.byType(ProfileScreen), findsOneWidget);
       expect(find.text('로피집사'), findsOneWidget);
       await letToastGo(tester);
+    });
+  });
+
+  group('친구', () {
+    const mina = Friend(id: 'mina', name: '미나', streak: 21);
+    const juno = Friend(
+      id: 'juno',
+      name: '준호',
+      streak: 3,
+      state: FriendState.changed,
+    );
+
+    testWidgets('친구가 없으면 초대가 보이고 코드로 찾기가 열린다', (tester) async {
+      await open(tester);
+      expect(find.text('친구 코드 PERCH-7K2Q'), findsOneWidget);
+      expect(find.text('같이 기록할 친구를 불러보세요'), findsOneWidget);
+      expect(find.text('친구 초대하기'), findsOneWidget);
+
+      await tap(tester, '친구 코드로 찾기');
+      expect(find.text('내 친구 코드 · PERCH-7K2Q'), findsOneWidget);
+    });
+
+    testWidgets('못 받았으면 친구가 없다고 하지 않고, 다시 받을 수 있다', (tester) async {
+      friends
+        ..now = const Friends(friends: [mina])
+        ..error = Exception('offline');
+      await open(tester);
+      expect(find.text('같이 기록할 친구를 불러보세요'), findsNothing);
+      expect(find.text('친구를 불러오지 못했어요'), findsOneWidget);
+
+      friends.error = null;
+      await tap(tester, '친구를 불러오지 못했어요');
+      expect(find.text('미나'), findsOneWidget);
+    });
+
+    testWidgets('친구를 누르면 연속 기록과 대략적인 상태가 보인다', (tester) async {
+      friends.now = const Friends(friends: [mina, juno]);
+      await open(tester);
+      expect(find.text('친구 2명'), findsOneWidget);
+      expect(find.text('21일'), findsOneWidget);
+      expect(find.text('변화 있음'), findsOneWidget);
+
+      await tap(tester, '준호');
+      expect(find.text('3일'), findsOneWidget);
+      expect(find.text('변화 있음'), findsOneWidget);
+      expect(find.text('친구에게는 연속 기록과 대략적인 상태만 공유돼요'), findsOneWidget);
+    });
+
+    testWidgets('상태를 모르면 안정이라고 하지 않고, 친구가 아니면 알려 준다', (tester) async {
+      friends.now = const Friends(friends: [mina]);
+      await open(tester, '/friends/mina');
+      expect(find.text('안정'), findsNothing);
+      expect(find.text('아직 알 수 없어요'), findsOneWidget);
+
+      await open(tester, '/friends/gone');
+      expect(find.text('친구 목록에 없는 사람이에요'), findsOneWidget);
+    });
+
+    testWidgets('받은 요청을 수락하면 친구 목록에 보인다', (tester) async {
+      friends
+        ..now = const Friends(requests: [PersonName(id: 'r1', name: '미나')])
+        ..accepted = mina;
+      await open(tester);
+      expect(find.text('미나님이 친구 요청을 보냈어요'), findsOneWidget);
+
+      await tap(tester, '수락');
+      expect(find.text('미나님이 친구 요청을 보냈어요'), findsNothing);
+      expect(find.text('친구 1명'), findsOneWidget);
+      expect(find.text('미나님과 친구가 됐어요'), findsOneWidget);
+      await letToastGo(tester);
+    });
+
+    testWidgets('차단은 확인을 받고, 차단한 사람은 코드 화면에서 푼다', (tester) async {
+      friends.now = const Friends(requests: [PersonName(id: 'r1', name: '미나')]);
+      await open(tester);
+      await tap(tester, '차단');
+      expect(friends.now.blocked, isEmpty);
+      await tester.tap(find.text('차단').last);
+      await letToastGo(tester);
+      expect(find.text('미나님이 친구 요청을 보냈어요'), findsNothing);
+
+      await tap(tester, '친구 코드로 찾기');
+      await tap(tester, '차단한 사람 1명');
+      await tap(tester, '차단 해제');
+      expect(friends.now.blocked, isEmpty);
+      expect(find.text('차단한 사람 1명'), findsNothing);
+    });
+
+    testWidgets('코드를 다 적으면 찾아서 요청을 보낸다', (tester) async {
+      friends.codes['7K3M'] =
+          const FoundPerson(name: '준호', relation: FriendRelation.none);
+      await open(tester, '/friends/find');
+      await tester.enterText(find.byType(EditableText), 'perch-7k3');
+      await tester.pumpAndSettle();
+      expect(friends.searched, isEmpty);
+
+      await tester.enterText(find.byType(EditableText), 'perch-7k3m');
+      await tester.pumpAndSettle();
+      expect(find.text('준호'), findsOneWidget);
+      await tap(tester, '친구 추가');
+      expect(find.text('요청 보냄'), findsOneWidget);
+      expect(find.text('준호님에게 친구 요청을 보냈어요'), findsOneWidget);
+      await letToastGo(tester);
+
+      await tester.enterText(find.byType(EditableText), '2222');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('이 코드로는 찾을 수 없어요'), findsOneWidget);
+    });
+
+    testWidgets('긴 이름과 큰 글씨에도 넘치지 않는다', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      const long = '아주아주아주아주긴이름을가진보호자입니다';
+      friends
+        ..now = const Friends(
+          friends: [
+            Friend(
+              id: 'a',
+              name: long,
+              streak: 1234,
+              state: FriendState.changed,
+            ),
+          ],
+          requests: [PersonName(id: 'r1', name: long)],
+        )
+        ..codes['7K3M'] = const FoundPerson(
+          name: long,
+          relation: FriendRelation.received,
+          requestId: 'r1',
+        );
+      await open(tester);
+      await open(tester, '/friends/a');
+      await open(tester, '/friends/find');
+      await tester.enterText(find.byType(EditableText), '7K3M');
+      await tester.pumpAndSettle();
+      expect(find.text('수락'), findsOneWidget);
     });
   });
 
@@ -332,8 +476,12 @@ void main() {
     const confirm = '모두 지워지고 되돌릴 수 없다는 걸 확인했어요';
 
     testWidgets('지워지는 것을 보여 주고, 확인해야 탈퇴할 수 있다', (tester) async {
+      friends.now = const Friends(
+        friends: [Friend(id: 'mina', name: '미나', streak: 1)],
+      );
       await open(tester, '/settings/delete-account');
       expect(find.text('새 1마리와 모든 기록'), findsOneWidget);
+      expect(find.text('친구 1명과의 연결'), findsOneWidget);
       expect(find.text('최고 21일'), findsOneWidget);
 
       await tap(tester, '탈퇴하기');

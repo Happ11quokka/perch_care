@@ -4954,4 +4954,246 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hospital_sourceModified => 'Modified';
+
+  @override
+  String get friend_section => 'Friends';
+
+  @override
+  String friend_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count friends',
+      one: '1 friend',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friend_noName => 'Someone without a name';
+
+  @override
+  String get friend_loadFailed => 'Couldn\'t load your friends';
+
+  @override
+  String get friend_emptyTitle => 'Invite a friend to record together';
+
+  @override
+  String get friend_emptyBody =>
+      'Cheer on each other\'s streaks and keep recording every day';
+
+  @override
+  String get friend_invite => 'Invite a friend';
+
+  @override
+  String friend_inviteText(String code) {
+    return 'Join me on Perch Care! In the app, open the Profile tab, tap \"Add friend\" and enter my friend code: $code';
+  }
+
+  @override
+  String get friend_find => 'Find by friend code';
+
+  @override
+  String get friend_add => 'Add friend';
+
+  @override
+  String friend_myCode(String code) {
+    return 'Friend code $code';
+  }
+
+  @override
+  String friend_myCodeBar(String code) {
+    return 'My friend code · $code';
+  }
+
+  @override
+  String get friend_copy => 'Copy';
+
+  @override
+  String get friend_copyCode => 'Copy friend code';
+
+  @override
+  String get friend_codeCopied => 'Friend code copied';
+
+  @override
+  String get friend_codeLoadFailed => 'Couldn\'t load your friend code';
+
+  @override
+  String get friend_changeCode => 'Change my code';
+
+  @override
+  String get friend_changeCodeTitle => 'Change your friend code?';
+
+  @override
+  String get friend_changeCodeBody =>
+      'People can no longer find you with the current code. Your friends stay as they are.';
+
+  @override
+  String get friend_changeCodeConfirm => 'Change';
+
+  @override
+  String get friend_codeChanged => 'Your friend code has changed';
+
+  @override
+  String get friend_changeCodeLimit =>
+      'You can\'t change it again today. Please try tomorrow';
+
+  @override
+  String get friend_codeLabel => 'Friend code';
+
+  @override
+  String get friend_codeHint => 'Enter the 4 letters or numbers after PERCH-';
+
+  @override
+  String get friend_clear => 'Clear';
+
+  @override
+  String get friend_searchResult => 'Result';
+
+  @override
+  String get friend_notFound =>
+      'No one was found with this code. Please check it again';
+
+  @override
+  String get friend_searchLimit => 'Too many searches. Please try again later';
+
+  @override
+  String get friend_searchFailed =>
+      'Couldn\'t search. Check your connection and try again';
+
+  @override
+  String get friend_searchSelf => 'This is your own code';
+
+  @override
+  String get friend_searchAlready => 'You are already friends';
+
+  @override
+  String get friend_requested => 'Request sent';
+
+  @override
+  String friend_requestSent(String name) {
+    return 'Friend request sent to $name';
+  }
+
+  @override
+  String friend_requestReceived(String name) {
+    return '$name sent you a friend request';
+  }
+
+  @override
+  String get friend_requests => 'Friend requests';
+
+  @override
+  String get friend_accept => 'Accept';
+
+  @override
+  String get friend_decline => 'Decline';
+
+  @override
+  String friend_accepted(String name) {
+    return 'You and $name are now friends';
+  }
+
+  @override
+  String get friend_declined => 'Request declined';
+
+  @override
+  String get friend_requestGone =>
+      'This request was already answered or is gone';
+
+  @override
+  String get friend_limit => 'One of you can\'t add more friends';
+
+  @override
+  String get friend_actionFailed => 'That didn\'t go through. Please try again';
+
+  @override
+  String get friend_block => 'Block';
+
+  @override
+  String friend_blockTitle(String name) {
+    return 'Block $name?';
+  }
+
+  @override
+  String get friend_blockBody =>
+      'The request is declined, and neither of you can find or add the other. They won\'t be told.';
+
+  @override
+  String get friend_blocked => 'Blocked';
+
+  @override
+  String friend_blockedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count blocked people',
+      one: '1 blocked person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friend_blockedTitle => 'Blocked people';
+
+  @override
+  String get friend_unblock => 'Unblock';
+
+  @override
+  String get friend_streak => 'Streak';
+
+  @override
+  String friend_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friend_state => 'Status';
+
+  @override
+  String get friend_stateStable => 'Stable';
+
+  @override
+  String get friend_stateChanged => 'Changed';
+
+  @override
+  String get friend_stateUnknown => 'Not known yet';
+
+  @override
+  String get friend_shareNotice =>
+      'Friends only see your streak and general status';
+
+  @override
+  String get friend_acceptNotice =>
+      'If you accept, you will see each other\'s streak and general status';
+
+  @override
+  String get friend_gone => 'This person isn\'t in your friends list';
+
+  @override
+  String get faq_friendQ => 'What can my friends see?';
+
+  @override
+  String get faq_friendA =>
+      'Only your name, your streak and a general status (stable or changed). They can\'t see your birds\' names, weights, photos, notes or chats.';
+
+  @override
+  String deleteAccount_friends(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count friends',
+      one: '1 friend',
+    );
+    return 'Connection with $_temp0';
+  }
+
+  @override
+  String get deleteAccount_friendsDetail => 'Friend code included';
 }

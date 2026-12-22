@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../models/notification.dart';
+import '../../view_models/friend/friends_view_model.dart';
 
 /// 알림함 안에서 바로 하는 동작. 수락, 거절 같은 버튼 하나.
 class NotificationAction {
@@ -36,4 +37,22 @@ List<NotificationAction> notificationActions(
   AppLocalizations l10n,
   WidgetRef ref,
   AppNotification notification,
-) => const [];
+) =>
+    switch (notification.data) {
+      {'type': 'friend_request', 'request_id': final String requestId} => [
+          NotificationAction(
+            label: l10n.friend_accept,
+            primary: true,
+            run: () => ref
+                .read(friendsViewModelProvider.notifier)
+                .accept(requestId),
+          ),
+          NotificationAction(
+            label: l10n.friend_decline,
+            run: () => ref
+                .read(friendsViewModelProvider.notifier)
+                .decline(requestId),
+          ),
+        ],
+      _ => const [],
+    };

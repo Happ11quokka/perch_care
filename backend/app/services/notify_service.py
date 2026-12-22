@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from enum import Enum
 from uuid import UUID, uuid4
 
-from sqlalchemy import delete, func, insert, select
+from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -22,7 +22,7 @@ from app.models.notification_settings import NotificationSettings
 from app.models.push_outbox import PushOutbox
 from app.models.user import User
 from app.services import push_service
-from app.services.notification_settings_service import DEFAULT_LANGUAGE, DEFAULTS, language_of_user
+from app.services.notification_settings_service import DEFAULT_LANGUAGE, DEFAULTS, get_language, language_of_user
 
 logger = logging.getLogger(__name__)
 
@@ -102,6 +102,29 @@ async def notify(
     except Exception:
         logger.exception("Failed to save %s notification", kind.value)
         return set()
+
+
+def _caused_by(user_id: UUID, type: str, actor_id: UUID):
+    return (Notification.user_id == user_id, Notification.type == type, Notification.actor_id == actor_id)
+
+
+async def forget(db: AsyncSession, user_id: UUID, type: str, *, actor_id: UUID) -> None:
+    """답이 끝나 더 볼 일이 없는 알림을 [user_id]의 알림함에서 지운다. commit은 부른 쪽이 한다."""
+    await db.execute(delete(Notification).where(*_caused_by(user_id, type, actor_id)))
+
+
+async def rewrite(
+    db: AsyncSession, user_id: UUID, type: str, *, actor_id: UUID,
+    new_type: str, texts: Mapping[str, Mapping[str, str]],
+) -> None:
+    """답한 알림을 결과로 바꾸고 읽음으로 둔다. 알림이 없으면 만들지 않는다. commit은 부른 쪽이 한다."""
+    text = texts[await get_language(db, user_id)]
+    await db.execute(
+        update(Notification).where(*_caused_by(user_id, type, actor_id)).values(
+            type=new_type, title=text["title"], message=text["body"], is_read=True,
+            data={"type": new_type, "actor_id": str(actor_id)},
+        )
+    )
 
 
 async def deliver_pending() -> None:

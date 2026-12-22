@@ -11,6 +11,7 @@ import '../repositories/feature_switch_repository.dart';
 import '../repositories/first_use_repository.dart';
 import '../repositories/food_label_repository.dart';
 import '../repositories/food_repository.dart';
+import '../repositories/friend_repository.dart';
 import '../repositories/health_check_repository.dart';
 import '../repositories/health_state_repository.dart';
 import '../repositories/home_repository.dart';
@@ -128,6 +129,10 @@ final notificationSettingsRepositoryProvider =
 
 final shelterRepositoryProvider = Provider<ShelterRepository>(
   (ref) => ShelterRepositoryImpl(),
+);
+
+final friendRepositoryProvider = Provider<FriendRepository>(
+  (ref) => FriendRepositoryImpl(),
 );
 
 final hospitalRepositoryProvider = Provider<HospitalRepository>(

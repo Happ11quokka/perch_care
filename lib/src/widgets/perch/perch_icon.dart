@@ -37,6 +37,8 @@ enum PerchIconData {
   shelter('shelter', 24),
   wifi('wifi', 18),
   share('share', 18),
+  search('search', 18),
+  addFriend('add_friend', 16),
   phone('phone', 16),
   directions('directions', 16),
   angbaksaFace('angbaksa_face', 16.2857);

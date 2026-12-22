@@ -11,7 +11,7 @@ import os
 
 from sqlalchemy import text
 from app.config import get_settings
-from app.routers import auth, users, pets, weights, weight_measurements, daily_records, food_records, meals, registered_foods, water_records, health_checks, schedules, notifications, bhi, ai, breed_standards, chat, reports, demo, premium_compat, feature_switches, hospitals, health_state, photo_checks, shelters, first_use, food_labels
+from app.routers import auth, users, pets, weights, weight_measurements, daily_records, food_records, meals, registered_foods, water_records, health_checks, schedules, notifications, bhi, ai, breed_standards, chat, reports, demo, premium_compat, feature_switches, hospitals, health_state, photo_checks, shelters, first_use, food_labels, friends
 
 settings = get_settings()
 
@@ -89,6 +89,7 @@ app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads"
 app.include_router(auth.router, prefix=settings.api_v1_prefix)
 app.include_router(users.router, prefix=settings.api_v1_prefix)
 app.include_router(first_use.router, prefix=settings.api_v1_prefix)
+app.include_router(friends.router, prefix=settings.api_v1_prefix)
 app.include_router(pets.router, prefix=settings.api_v1_prefix)
 app.include_router(weights.router, prefix=settings.api_v1_prefix)
 app.include_router(weight_measurements.router, prefix=settings.api_v1_prefix)
