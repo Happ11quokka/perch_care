@@ -27,6 +27,7 @@ import '../../view_models/weight/weight_add_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../widgets/perch/perch.dart';
+import '../notification/notification_bell.dart';
 import 'records_calendar.dart';
 import 'weight_sheet.dart';
 
@@ -212,32 +213,39 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
         children: [
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 56),
-            // 자리: 오른쪽에 알림 버튼 44(#29)가 온다.
-            child: Center(
-              heightFactor: 1,
-              child: PerchSegment(
-                selected: _section,
-                onChanged: (section) => setState(() => _section = section),
-                items: [
-                  PerchSegmentItem(
-                    value: _Section.record,
-                    label: l10n.records_title,
+            child: Row(
+              children: [
+                const SizedBox(width: NotificationBell.size),
+                Expanded(
+                  child: Center(
+                    heightFactor: 1,
+                    child: PerchSegment(
+                      selected: _section,
+                      onChanged: (section) => setState(() => _section = section),
+                      items: [
+                        PerchSegmentItem(
+                          value: _Section.record,
+                          label: l10n.records_title,
+                        ),
+                        PerchSegmentItem(
+                          value: _Section.calendar,
+                          label: l10n.calendar_title,
+                          trailing: ref.watch(calendarUnlockedProvider) == false
+                              ? Semantics(
+                                  label: l10n.calendar_locked,
+                                  child: const PerchIcon(
+                                    PerchIconData.lockSmall,
+                                    color: AppColors.textTertiary,
+                                  ),
+                                )
+                              : null,
+                        ),
+                      ],
+                    ),
                   ),
-                  PerchSegmentItem(
-                    value: _Section.calendar,
-                    label: l10n.calendar_title,
-                    trailing: ref.watch(calendarUnlockedProvider) == false
-                        ? Semantics(
-                            label: l10n.calendar_locked,
-                            child: const PerchIcon(
-                              PerchIconData.lockSmall,
-                              color: AppColors.textTertiary,
-                            ),
-                          )
-                        : null,
-                  ),
-                ],
-              ),
+                ),
+                const NotificationBell(),
+              ],
             ),
           ),
           if (pet != null)

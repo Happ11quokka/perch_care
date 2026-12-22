@@ -2335,14 +2335,74 @@ abstract class AppLocalizations {
   /// No description provided for @notification_empty.
   ///
   /// In ko, this message translates to:
-  /// **'알림이 없습니다'**
+  /// **'아직 알림이 없어요'**
   String get notification_empty;
 
   /// No description provided for @notification_deleteError.
   ///
   /// In ko, this message translates to:
-  /// **'삭제 중 오류가 발생했습니다.'**
+  /// **'알림을 지우지 못했어요'**
   String get notification_deleteError;
+
+  /// No description provided for @notification_emptyHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 소식이 오면 여기에서 볼 수 있어요'**
+  String get notification_emptyHint;
+
+  /// No description provided for @notification_loadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'알림을 불러오지 못했어요'**
+  String get notification_loadFailed;
+
+  /// No description provided for @notification_markReadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'읽음으로 바꾸지 못했어요'**
+  String get notification_markReadFailed;
+
+  /// No description provided for @notification_actionFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'처리하지 못했어요. 다시 시도해 주세요'**
+  String get notification_actionFailed;
+
+  /// No description provided for @notification_today.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘'**
+  String get notification_today;
+
+  /// No description provided for @notification_yesterday.
+  ///
+  /// In ko, this message translates to:
+  /// **'어제'**
+  String get notification_yesterday;
+
+  /// No description provided for @notification_earlier.
+  ///
+  /// In ko, this message translates to:
+  /// **'이전'**
+  String get notification_earlier;
+
+  /// No description provided for @notification_yesterdayAt.
+  ///
+  /// In ko, this message translates to:
+  /// **'어제 {time}'**
+  String notification_yesterdayAt(String time);
+
+  /// No description provided for @notification_unread.
+  ///
+  /// In ko, this message translates to:
+  /// **'읽지 않음'**
+  String get notification_unread;
+
+  /// No description provided for @notification_openUnread.
+  ///
+  /// In ko, this message translates to:
+  /// **'알림, 읽지 않은 알림 있음'**
+  String get notification_openUnread;
 
   /// No description provided for @notification_justNow.
   ///
@@ -2361,12 +2421,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{hours}시간 전'**
   String notification_hoursAgo(int hours);
-
-  /// No description provided for @notification_daysAgo.
-  ///
-  /// In ko, this message translates to:
-  /// **'{days}일 전'**
-  String notification_daysAgo(int days);
 
   /// No description provided for @schedule_saveError.
   ///

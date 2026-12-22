@@ -1244,10 +1244,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notification_markAllRead => 'Mark All Read';
 
   @override
-  String get notification_empty => 'No notifications';
+  String get notification_empty => 'No notifications yet';
 
   @override
-  String get notification_deleteError => 'Error while deleting.';
+  String get notification_deleteError => 'Couldn\'t delete the notification';
+
+  @override
+  String get notification_emptyHint => 'You\'ll see new updates here';
+
+  @override
+  String get notification_loadFailed => 'Couldn\'t load notifications';
+
+  @override
+  String get notification_markReadFailed => 'Couldn\'t mark as read';
+
+  @override
+  String get notification_actionFailed =>
+      'That didn\'t go through. Please try again';
+
+  @override
+  String get notification_today => 'Today';
+
+  @override
+  String get notification_yesterday => 'Yesterday';
+
+  @override
+  String get notification_earlier => 'Earlier';
+
+  @override
+  String notification_yesterdayAt(String time) {
+    return 'Yesterday, $time';
+  }
+
+  @override
+  String get notification_unread => 'Unread';
+
+  @override
+  String get notification_openUnread => 'Notifications, unread';
 
   @override
   String get notification_justNow => 'Just now';
@@ -1260,11 +1293,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String notification_hoursAgo(int hours) {
     return '${hours}h ago';
-  }
-
-  @override
-  String notification_daysAgo(int days) {
-    return '${days}d ago';
   }
 
   @override

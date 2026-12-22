@@ -1220,10 +1220,42 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notification_markAllRead => '모두 읽음';
 
   @override
-  String get notification_empty => '알림이 없습니다';
+  String get notification_empty => '아직 알림이 없어요';
 
   @override
-  String get notification_deleteError => '삭제 중 오류가 발생했습니다.';
+  String get notification_deleteError => '알림을 지우지 못했어요';
+
+  @override
+  String get notification_emptyHint => '새 소식이 오면 여기에서 볼 수 있어요';
+
+  @override
+  String get notification_loadFailed => '알림을 불러오지 못했어요';
+
+  @override
+  String get notification_markReadFailed => '읽음으로 바꾸지 못했어요';
+
+  @override
+  String get notification_actionFailed => '처리하지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get notification_today => '오늘';
+
+  @override
+  String get notification_yesterday => '어제';
+
+  @override
+  String get notification_earlier => '이전';
+
+  @override
+  String notification_yesterdayAt(String time) {
+    return '어제 $time';
+  }
+
+  @override
+  String get notification_unread => '읽지 않음';
+
+  @override
+  String get notification_openUnread => '알림, 읽지 않은 알림 있음';
 
   @override
   String get notification_justNow => '방금 전';
@@ -1236,11 +1268,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String notification_hoursAgo(int hours) {
     return '$hours시간 전';
-  }
-
-  @override
-  String notification_daysAgo(int days) {
-    return '$days일 전';
   }
 
   @override

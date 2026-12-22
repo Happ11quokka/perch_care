@@ -6,7 +6,6 @@ import 'package:perch_care/src/services/notification/notification_service.dart';
 AppNotification _notif(String id, {bool isRead = false}) => AppNotification(
       id: id,
       userId: 'u1',
-      type: NotificationType.system,
       title: 'title-$id',
       message: 'message-$id',
       timestamp: DateTime(2026, 1, 1),
