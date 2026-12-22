@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import '../../theme/colors.dart';
-import '../../router/route_names.dart';
+import '../../router/app_tab.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// 프로필 설정 완료 화면
@@ -199,12 +199,12 @@ class ProfileSetupCompleteScreen extends ConsumerWidget {
   }
 
   void _handleSkip(BuildContext context) {
-    // 다음에 - 홈으로 이동
-    context.goNamed(RouteNames.home);
+    // 다음에 - 시작 탭으로 이동
+    context.go(AppTab.start.path);
   }
 
   void _handleStart(BuildContext context) {
-    // 기록 시작 - 홈으로 이동
-    context.goNamed(RouteNames.home);
+    // 기록 시작 - 시작 탭으로 이동
+    context.go(AppTab.start.path);
   }
 }

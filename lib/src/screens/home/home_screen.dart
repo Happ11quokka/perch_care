@@ -20,7 +20,6 @@ import '../../theme/durations.dart';
 import '../../view_models/home/home_state.dart';
 import '../../view_models/home/home_view_model.dart';
 import '../../widgets/app_loading.dart';
-import '../../widgets/bottom_nav_bar.dart';
 import '../../widgets/coach_mark_overlay.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../../l10n/app_localizations.dart';
@@ -45,7 +44,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   BhiResult? _bhiResult;
   bool _hasWeightData = false;
   bool _hasFoodData = false;
-  bool _hasWaterData = false;
   int _wciLevel = 0;
   bool _isBhiLoading = false;
   bool _isBhiOffline = false;
@@ -58,7 +56,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   final _aiHealthCheckKey = GlobalKey();
   final _insightsSectionKey = GlobalKey();
   final _weightCardKey = GlobalKey();
-  final _waterCardKey = GlobalKey();
+  final _recordsViewCardKey = GlobalKey();
   final _foodCardKey = GlobalKey();
   final _healthSignalCardKey = GlobalKey();
 
@@ -115,7 +113,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     // 홈 화면이 실제로 보이는 상태인지 확인 (자식 라우트가 위에 없을 때만)
     final currentPath = GoRouterState.of(context).uri.path;
-    if (currentPath != RoutePaths.home) {
+    if (currentPath != RoutePaths.records) {
       _pendingCoachMark = true;
       return;
     }
@@ -157,31 +155,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           title: l10n.coach_foodCard_title,
           body: l10n.coach_foodCard_body,
         ),
-        // 6. 수분 카드
+        // 6. 지난 기록 카드
         CoachMarkStep(
-          targetKey: _waterCardKey,
-          title: l10n.coach_waterCard_title,
-          body: l10n.coach_waterCard_body,
+          targetKey: _recordsViewCardKey,
+          title: l10n.coach_recordsView_title,
+          body: l10n.coach_recordsView_body,
         ),
         // 7. 건강 신호 카드
         CoachMarkStep(
           targetKey: _healthSignalCardKey,
           title: l10n.coach_healthSignalCard_title,
           body: l10n.coach_healthSignalCard_body,
-        ),
-        // 8. 기록 탭 (하단 네비게이션)
-        CoachMarkStep(
-          targetKey: BottomNavBar.recordsTabKey,
-          title: l10n.coach_recordsTab_title,
-          body: l10n.coach_recordsTab_body,
-          isScrollable: false,
-        ),
-        // 9. 앵박사 탭 (하단 네비게이션)
-        CoachMarkStep(
-          targetKey: BottomNavBar.chatbotTabKey,
-          title: l10n.coach_chatbotTab_title,
-          body: l10n.coach_chatbotTab_body,
-          isScrollable: false,
         ),
       ],
       nextLabel: l10n.coach_next,
@@ -239,7 +223,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     _wciLevel = state.wciLevel;
     _hasWeightData = state.hasWeight;
     _hasFoodData = state.hasFood;
-    _hasWaterData = state.hasWater;
     _isBhiLoading = state.isBhiLoading;
     _isBhiOffline = state.isBhiOffline;
     _lastUpdateText = _formatLastUpdateTime(l10n, state.lastBhiFetchTime);
@@ -389,9 +372,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     button: true,
                     label: AppLocalizations.of(context).a11y_selectPet,
                     child: PressableScale(
-                    onTap: () {
-                      context.pushNamed(RouteNames.profile);
-                    },
+                    onTap: () => context.goNamed(RouteNames.profile),
                     child: Container(
                       padding: const EdgeInsets.only(
                         left: 4,
@@ -1198,8 +1179,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: _buildDataCard(
                   title: l10n.home_weight,
                   subtitle: l10n.home_weightHint,
-                  iconPath: 'assets/images/home_vector/weight.svg',
-                  hasData: _hasWeightData,
+                  icon: _buildDataIcon(
+                    'assets/images/home_vector/weight.svg',
+                    hasData: _hasWeightData,
+                  ),
                   onTap: () async {
                     await context.pushNamed(RouteNames.weightRecord);
                     ref.read(homeViewModelProvider.notifier).refreshBhi();
@@ -1214,8 +1197,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: _buildDataCard(
                   title: l10n.home_food,
                   subtitle: l10n.home_foodHint,
-                  iconPath: 'assets/images/home_vector/eat.svg',
-                  hasData: _hasFoodData,
+                  icon: _buildDataIcon(
+                    'assets/images/home_vector/eat.svg',
+                    hasData: _hasFoodData,
+                  ),
                   onTap: () async {
                     await context.pushNamed(RouteNames.foodRecord);
                     ref.read(homeViewModelProvider.notifier).refreshBhi();
@@ -1227,21 +1212,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         ),
         const SizedBox(height: 6),
-        // 두 번째 행: 수분, 오늘의 건강 신호
+        // 두 번째 행: 지난 기록, 오늘의 건강 신호
         IntrinsicHeight(
           child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
               child: Container(
-                key: _waterCardKey,
+                key: _recordsViewCardKey,
                 child: _buildDataCard(
-                  title: l10n.home_water,
-                  subtitle: l10n.home_waterHint,
-                  iconPath: 'assets/images/home_vector/water.svg',
-                  hasData: _hasWaterData,
+                  title: l10n.home_recordsView,
+                  subtitle: l10n.home_recordsViewHint,
+                  icon: _buildCalendarIcon(),
                   onTap: () async {
-                    await context.pushNamed(RouteNames.waterRecord);
+                    await context.pushNamed(RouteNames.weightDetail);
                     ref.read(homeViewModelProvider.notifier).refreshBhi();
                   },
                 ),
@@ -1264,8 +1248,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildDataCard({
     required String title,
     required String subtitle,
-    required String iconPath,
-    required bool hasData,
+    required Widget icon,
     required VoidCallback onTap,
   }) {
     return Semantics(
@@ -1316,25 +1299,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               overflow: TextOverflow.ellipsis,
             ),
             const Spacer(),
-            // 아이콘 (SVG에 이미 원형 테두리가 포함되어 있음)
-            Align(
-              alignment: Alignment.bottomRight,
-              child: SvgPicture.asset(
-                iconPath,
-                width: 60,
-                height: 60,
-                colorFilter: hasData
-                    ? const ColorFilter.mode(
-                        AppColors.brandPrimary,
-                        BlendMode.srcIn,
-                      )
-                    : null,
-              ),
-            ),
+            Align(alignment: Alignment.bottomRight, child: icon),
           ],
         ),
       ),
     ),
+    );
+  }
+
+  /// 기록 카드 아이콘. SVG에 원형 테두리가 들어 있다.
+  Widget _buildDataIcon(String path, {required bool hasData}) {
+    return SvgPicture.asset(
+      path,
+      width: 60,
+      height: 60,
+      colorFilter: hasData
+          ? const ColorFilter.mode(AppColors.brandPrimary, BlendMode.srcIn)
+          : null,
+    );
+  }
+
+  Widget _buildCalendarIcon() {
+    return Container(
+      width: 60,
+      height: 60,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        color: AppColors.gray150,
+        shape: BoxShape.circle,
+      ),
+      child: SvgPicture.asset('assets/images/calender.svg'),
     );
   }
 

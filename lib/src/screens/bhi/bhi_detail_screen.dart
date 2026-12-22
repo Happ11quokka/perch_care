@@ -78,7 +78,7 @@ class _BhiDetailScreenState extends ConsumerState<BhiDetailScreen> {
             if (context.canPop()) {
               context.pop();
             } else {
-              context.goNamed(RouteNames.home);
+              context.goNamed(RouteNames.records);
             }
           },
         ),

@@ -370,7 +370,7 @@ class _WeightRecordScreenState extends ConsumerState<WeightRecordScreen> {
       context.pop();
       return;
     }
-    context.goNamed(RouteNames.home);
+    context.goNamed(RouteNames.records);
   }
 
   @override

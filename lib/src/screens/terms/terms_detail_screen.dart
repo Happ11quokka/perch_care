@@ -33,12 +33,12 @@ class TermsDetailScreen extends ConsumerWidget {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: AppColors.nearBlack),
           onPressed: () {
-            // 공개 라우트(/terms/detail)와 홈 하위 라우트(/home/terms/detail)를
+            // 공개 라우트(/terms/detail)와 프로필 하위 라우트(/profile/terms/detail)를
             // 공유하므로 직접 진입 시 폴백은 현재 위치로 판단한다.
             final location = GoRouterState.of(context).matchedLocation;
             context.popOrGo(
-              location.startsWith(RoutePaths.home)
-                  ? RoutePaths.home
+              location.startsWith(RoutePaths.profile)
+                  ? RoutePaths.profile
                   : RoutePaths.login,
             );
           },

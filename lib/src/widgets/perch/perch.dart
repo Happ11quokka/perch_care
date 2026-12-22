@@ -9,6 +9,7 @@ export 'perch_chip.dart';
 export 'perch_confirm_dialog.dart';
 export 'perch_icon.dart';
 export 'perch_segment.dart';
+export 'perch_tab_bar.dart';
 export 'perch_text_field.dart';
 export 'perch_toast.dart';
 export 'perch_toggle.dart';

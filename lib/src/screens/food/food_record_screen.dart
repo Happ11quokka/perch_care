@@ -696,7 +696,7 @@ class _FoodRecordScreenState extends ConsumerState<FoodRecordScreen> {
       context.pop();
       return;
     }
-    context.goNamed(RouteNames.home);
+    context.goNamed(RouteNames.records);
   }
 
   // ── 헬퍼 ──────────────────────────────────────────────────────────────────
