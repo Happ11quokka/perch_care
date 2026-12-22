@@ -1,0 +1,617 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../models/pet.dart';
+import '../../models/registered_food.dart';
+import '../../models/weight_history.dart';
+import '../../providers/today_provider.dart';
+import '../../router/bird_navigation.dart';
+import '../../router/chat_navigation.dart';
+import '../../router/route_names.dart';
+import '../../router/visit_summary_navigation.dart';
+import '../../theme/colors.dart';
+import '../../theme/durations.dart';
+import '../../theme/radius.dart';
+import '../../theme/spacing.dart';
+import '../../theme/typography.dart';
+import '../../utils/korean_particle.dart';
+import '../../view_models/angbaksa/bird_today_view_model.dart';
+import '../../view_models/food/registered_foods_view_model.dart';
+import '../../view_models/health_check/bird_photo_checks_view_model.dart';
+import '../../view_models/pet/bird_profile_view_model.dart';
+import '../../view_models/pet/pet_list_view_model.dart';
+import '../../widgets/app_loading.dart';
+import '../../widgets/perch/perch.dart';
+import '../food/nutrient_text.dart';
+import '../pet/registration/birth_answers.dart';
+import '../profile/bird_age_text.dart';
+import '../records/body_shape_panel.dart';
+import '../settings/settings_page.dart';
+import 'bird_avatar.dart';
+import 'bird_page.dart';
+import 'photo_check_details.dart';
+import 'recent_weight_chart.dart';
+
+/// 새 프로필 (Figma B1). `openBirdProfile`로 연다.
+///
+/// [petId]의 새만 보여 주고, 앱이 보고 있는 새는 바꾸지 않는다.
+class BirdProfileScreen extends ConsumerStatefulWidget {
+  const BirdProfileScreen({super.key, required this.petId});
+
+  final String petId;
+
+  @override
+  ConsumerState<BirdProfileScreen> createState() => _BirdProfileScreenState();
+}
+
+class _BirdProfileScreenState extends ConsumerState<BirdProfileScreen> {
+  /// 지우는 중인 새. 목록에서 먼저 빠져도 화면이 바뀔 때까지 그대로 보여 준다.
+  Pet? _deleting;
+
+  Future<void> _openMenu(Pet bird) async {
+    final choice = await showPerchBottomSheet<VoidCallback>(
+      context,
+      builder: (sheet) {
+        final l10n = AppLocalizations.of(sheet);
+        return PerchBottomSheet(
+          title: bird.name,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.sm,
+            children: [
+              PerchButton.secondary(
+                label: l10n.birdProfile_edit,
+                onPressed: () => Navigator.of(
+                  sheet,
+                ).pop(() => unawaited(openBirdEdit(context, bird.id))),
+              ),
+              PerchButton.secondary(
+                label: l10n.birdProfile_delete,
+                destructive: true,
+                onPressed: () =>
+                    Navigator.of(sheet).pop(() => unawaited(_delete(bird))),
+              ),
+              PerchButton.text(
+                label: l10n.common_cancel,
+                onPressed: () => Navigator.of(sheet).pop(),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (mounted) choice?.call();
+  }
+
+  Future<void> _delete(Pet bird) async {
+    final l10n = AppLocalizations.of(context);
+    final name = _withObjectParticle(l10n, bird.name);
+    final confirmed = await showPerchConfirmDialog(
+      context,
+      title: l10n.birdDelete_title(name),
+      message: [
+        l10n.birdDelete_message,
+        l10n.birdDelete_streak,
+        l10n.birdDelete_kept,
+      ].join('\n\n'),
+      confirmLabel: l10n.common_delete,
+    );
+    if (!confirmed || !mounted) return;
+    setState(() => _deleting = bird);
+    try {
+      await ref.read(birdProfileViewModelProvider(bird.id).notifier).delete();
+      if (!mounted) return;
+      PerchToast.show(context, l10n.birdDelete_done(name));
+      context.goNamed(RouteNames.records);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _deleting = null);
+      PerchToast.show(
+        context,
+        l10n.birdDelete_failed,
+        duration: AppDurations.snackBarDisplay,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final birds = ref.watch(petListViewModelProvider);
+    final bird =
+        _deleting ??
+        birds.valueOrNull?.where((b) => b.id == widget.petId).firstOrNull;
+    final busy = _deleting != null;
+
+    return BirdPage(
+      title: bird?.name ?? '',
+      canLeave: !busy,
+      trailing: bird == null
+          ? null
+          : IconButton(
+              tooltip: l10n.birdProfile_more,
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              onPressed: busy ? null : () => _openMenu(bird),
+              icon: const PerchIcon(PerchIconData.more),
+            ),
+      child: busy || (bird == null && birds.isLoading)
+          ? AppLoading.fullPage()
+          : bird == null
+          ? SettingsLoadFailed(
+              message: birds.hasError
+                  ? l10n.birdProfile_loadFailed
+                  : l10n.birdProfile_noBird,
+              onRetry: () => ref.invalidate(petListViewModelProvider),
+            )
+          : _Profile(
+              bird: bird,
+              sharesFoods: (birds.valueOrNull?.length ?? 0) > 1,
+            ),
+    );
+  }
+}
+
+String _withObjectParticle(AppLocalizations l10n, String name) =>
+    l10n.localeName == 'ko' ? withParticle(name, '을', '를') : name;
+
+class _Profile extends ConsumerWidget {
+  const _Profile({required this.bird, required this.sharesFoods});
+
+  final Pet bird;
+  final bool sharesFoods;
+
+  Future<void> _deleteFood(
+    BuildContext context,
+    WidgetRef ref,
+    RegisteredFood food,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showPerchConfirmDialog(
+      context,
+      title: l10n.foodDelete_title(_withObjectParticle(l10n, food.name)),
+      message: l10n.foodDelete_message,
+      confirmLabel: l10n.common_delete,
+    );
+    if (!confirmed || !context.mounted) return;
+    try {
+      await ref.read(registeredFoodsViewModelProvider.notifier).delete(food.id);
+      if (context.mounted) PerchToast.show(context, l10n.foodDelete_done);
+    } catch (_) {
+      if (!context.mounted) return;
+      PerchToast.show(
+        context,
+        l10n.foodDelete_failed,
+        duration: AppDurations.snackBarDisplay,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final records = ref.watch(birdTodayViewModelProvider(bird.id)).valueOrNull;
+    final weights = records?.weights ?? const WeightHistory();
+    final foods = ref.watch(registeredFoodsViewModelProvider).valueOrNull;
+    final adopted = bird.adoptionDate;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.huge,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xl,
+        children: [
+          _Head(bird),
+          if (records != null)
+            PerchCard(
+              child: BodyShapePanel(
+                pet: bird,
+                weights: weights,
+                health: records.health,
+                todayMood: ref
+                    .watch(birdMoodTodayProvider(bird.id))
+                    .valueOrNull,
+              ),
+            ),
+          BirdSection(
+            title: l10n.birdProfile_records,
+            rows: [
+              if (records != null) ...[
+                _Weight(petId: bird.id, weights: weights),
+                _MonthDays(weights),
+              ],
+              _PhotoRow(bird.id),
+              BirdLinkRow(
+                label: l10n.report_vetSummary,
+                onTap: () => openVisitSummary(context, petId: bird.id),
+              ),
+              BirdLinkRow(
+                label: l10n.birdProfile_ask(bird.name),
+                leading: const _AngbaksaFace(),
+                onTap: () => openChat(context, birdIds: [bird.id]),
+              ),
+            ],
+          ),
+          if (foods != null && foods.isNotEmpty)
+            BirdSection(
+              title: l10n.birdProfile_foods,
+              note: sharesFoods ? l10n.birdProfile_foodsShared : null,
+              rows: [
+                for (final food in foods)
+                  _FoodRow(
+                    food,
+                    key: ValueKey(food.id),
+                    onDelete: () => _deleteFood(context, ref, food),
+                  ),
+              ],
+            ),
+          BirdSection(
+            title: l10n.birdProfile_info,
+            rows: [
+              _InfoRow(
+                l10n.birdRegister_birthLabel,
+                birthText(l10n, bird.birth) ??
+                    birdAgeText(l10n, bird.birth, ref.watch(todayProvider)) ??
+                    l10n.birdEdit_unknown,
+              ),
+              _InfoRow(
+                l10n.birdRegister_adoptionTitle,
+                adopted == null
+                    ? l10n.birdRegister_adoptionNone
+                    : DateFormat.yMMMMd(l10n.localeName).format(adopted),
+              ),
+            ],
+          ),
+          PerchButton.secondary(
+            label: l10n.birdProfile_edit,
+            onPressed: () => openBirdEdit(context, bird.id),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 사진, 이름, 종 · 나이 · 성장 단계, 성별.
+class _Head extends ConsumerWidget {
+  const _Head(this.bird);
+
+  final Pet bird;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final facts = [
+      switch (BirdInfo.of(bird).species.fields.breed) {
+        final breed? when breed.isNotEmpty => breed,
+        _ => null,
+      },
+      birdAgeText(l10n, bird.birth, ref.watch(todayProvider)),
+      switch (l10n.birdProfile_stage(bird.currentGrowthStage ?? '')) {
+        '' => null,
+        final stage => stage,
+      },
+    ].nonNulls;
+    return Row(
+      spacing: AppSpacing.lg,
+      children: [
+        BirdAvatar(bird: bird),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                bird.name,
+                style: PerchText.titleL.copyWith(color: AppColors.textPrimary),
+              ),
+              if (facts.isNotEmpty)
+                Text(
+                  facts.join(' · '),
+                  style: PerchText.bodyS.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              Text(
+                switch (bird.gender) {
+                  'male' => l10n.pet_genderMale,
+                  'female' => l10n.pet_genderFemale,
+                  _ => l10n.birdProfile_genderUnknown,
+                },
+                style: PerchText.caption.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 가장 최근 체중과 최근 7일의 변화. 좋고 나쁨은 말하지 않는다.
+class _Weight extends ConsumerWidget {
+  const _Weight({required this.petId, required this.weights});
+
+  final String petId;
+  final WeightHistory weights;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final today = ref.watch(todayProvider);
+    final latest = weights.latest;
+    final week = [
+      for (var ago = 7; ago >= 0; ago--)
+        if (weights.on(DateTime(today.year, today.month, today.day - ago))
+            case final record?)
+          (day: 7 - ago, weight: record.weight),
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.sm,
+        children: [
+          if (latest == null)
+            Text(
+              l10n.records_weightNone,
+              style: PerchText.body.copyWith(color: AppColors.textPrimary),
+            )
+          else
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.sm,
+              children: [
+                Text(
+                  '${latest.weight.toStringAsFixed(1)}g',
+                  style: PerchText.titleL.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                Text(
+                  week.length > 1
+                      ? _change(l10n, week.first.weight, week.last.weight)
+                      : DateFormat.MMMd(l10n.localeName).format(latest.date),
+                  style: PerchText.bodyS.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          if (week.length > 1) RecentWeightChart(week),
+          Center(
+            child: InlineAction(
+              label: l10n.birdProfile_openRecords,
+              onTap: () => openBirdRecords(context, petId),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 화면에 보이는 0.1g 단위로 빼야 숫자가 어긋나지 않는다.
+  static String _change(AppLocalizations l10n, double from, double to) {
+    final tenths = (to * 10).round() - (from * 10).round();
+    if (tenths == 0) return l10n.birdProfile_weekSame;
+    final sign = tenths > 0 ? '+' : '−';
+    return l10n.birdProfile_weekChange(
+      '$sign${(tenths.abs() / 10).toStringAsFixed(1)}',
+    );
+  }
+}
+
+/// 이번 달에 이 새의 체중을 잰 날 수.
+///
+/// 연속 기록은 새마다가 아니라 보호자의 것이라 여기 두지 않는다.
+class _MonthDays extends ConsumerWidget {
+  const _MonthDays(this.weights);
+
+  final WeightHistory weights;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final today = ref.watch(todayProvider);
+    final days = {
+      for (final record in weights.records)
+        if (record.date.year == today.year && record.date.month == today.month)
+          record.date.day,
+    };
+    return _TextRow(
+      AppLocalizations.of(context).birdProfile_monthDays(days.length),
+    );
+  }
+}
+
+/// 최근 사진 결과 하나와 지난 결과로 가는 길.
+class _PhotoRow extends ConsumerWidget {
+  const _PhotoRow(this.petId);
+
+  final String petId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final checks = ref.watch(birdPhotoChecksViewModelProvider(petId));
+    final latest = checks.valueOrNull?.firstOrNull;
+    if (latest == null) {
+      // 못 받았으면 없다고 말하지 않는다. 목록 화면에서 다시 받을 수 있다.
+      return checks.hasError
+          ? BirdLinkRow(
+              label: l10n.birdPhotos_title,
+              onTap: () => openBirdPhotos(context, petId),
+            )
+          : _TextRow(
+              l10n.birdProfile_photo,
+              note: checks.hasValue ? l10n.birdProfile_photoNone : null,
+            );
+    }
+    return ExpandableRow(
+      title: l10n.birdProfile_photo,
+      subtitle: photoCheckSummary(l10n, latest, ref.watch(todayProvider)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PhotoCheckDetails(
+            record: latest,
+            // 자리: 이 사진 결과를 대화에 붙인다(#26).
+            onAsk: () => openChat(context, birdIds: [petId]),
+          ),
+          InlineAction(
+            label: l10n.birdProfile_photoAll,
+            onTap: () => openBirdPhotos(context, petId, checkId: latest.id),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FoodRow extends StatelessWidget {
+  const _FoodRow(this.food, {super.key, required this.onDelete});
+
+  final RegisteredFood food;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final protein = food.nutrients[Nutrient.protein];
+    return ExpandableRow(
+      title: food.name,
+      subtitle: protein == null
+          ? l10n.foodKind(food.kind)
+          : l10n.birdProfile_perGram(
+              l10n.nutrient(Nutrient.protein),
+              nutrientPerGram(Nutrient.protein, protein),
+            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xs,
+        children: [
+          for (final MapEntry(key: nutrient, value: amount)
+              in food.nutrients.entries)
+            Text(
+              l10n.birdProfile_nutrientLine(
+                l10n.nutrient(nutrient),
+                l10n.nutrientLabel(nutrient, amount),
+                nutrientPerGram(nutrient, amount),
+              ),
+              style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
+            ),
+          if (food.nutrients.isEmpty)
+            Text(
+              l10n.birdProfile_noNutrients,
+              style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
+            ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: InlineAction(
+              label: l10n.common_delete,
+              destructive: true,
+              onTap: onDelete,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TextRow extends StatelessWidget {
+  const _TextRow(this.text, {this.note});
+
+  final String text;
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      alignment: Alignment.centerLeft,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            text,
+            style: PerchText.body.copyWith(color: AppColors.textPrimary),
+          ),
+          if (note case final note?)
+            Text(
+              note,
+              style: PerchText.caption.copyWith(color: AppColors.textSecondary),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return MergeSemantics(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Row(
+          spacing: AppSpacing.md,
+          children: [
+            Text(
+              label,
+              style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                child: Text(
+                  value,
+                  textAlign: TextAlign.end,
+                  style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AngbaksaFace extends StatelessWidget {
+  const _AngbaksaFace();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 20,
+      height: 20,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        borderRadius: AppRadius.radiusFull,
+        gradient: AppColors.brandGradient,
+      ),
+      child: const PerchIcon(
+        PerchIconData.angbaksaFace,
+        size: 14,
+        color: AppColors.onBrandPrimary,
+      ),
+    );
+  }
+}

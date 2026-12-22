@@ -137,7 +137,7 @@ async def delete_health_check(
     pet: Pet = Depends(verify_pet_ownership),
     db: AsyncSession = Depends(get_db),
 ):
-    await health_check_service.delete_check(db, pet_id, check_id)
+    await health_check_service.delete_check(db, pet_id, check_id, pet.user_id)
 
 
 @router.post("/upload-image")

@@ -11,14 +11,14 @@ import '../../models/meal.dart';
 import '../../models/photo_check.dart';
 import '../../models/weight_record.dart';
 import '../../router/app_tab.dart';
+import '../../router/bird_navigation.dart';
 import '../../router/photo_check_navigation.dart';
-import '../../router/route_names.dart';
 import '../../services/storage/health_check_storage_service.dart';
 import '../../theme/colors.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
-import '../../view_models/health_check/health_check_history_view_model.dart';
+import '../../view_models/health_check/bird_photo_checks_view_model.dart';
 import '../../view_models/records/day_detail_view_model.dart';
 import '../../view_models/records/records_home_view_model.dart';
 import '../../view_models/shelter/shelter_readings_view_model.dart';
@@ -264,7 +264,8 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
         _RecordCard(
           title: l10n.dayDetail_photos,
           children: [
-            for (final photo in photos) _PhotoRow(photo),
+            for (final photo in photos)
+              _PhotoRow(photo, petId: _actions.pet.id),
             if (_detail.isToday)
               _AddRow(
                 label: l10n.dayDetail_addPhoto,
@@ -327,7 +328,9 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
 
   List<HealthCheckRecord> _photosOfDay() => [
         for (final record
-            in ref.watch(healthCheckHistoryViewModelProvider).valueOrNull ??
+            in ref
+                    .watch(birdPhotoChecksViewModelProvider(_actions.pet.id))
+                    .valueOrNull ??
                 const <HealthCheckRecord>[])
           if (DateUtils.isSameDay(record.checkedAt.toLocal(), _detail.day))
             record,
@@ -335,9 +338,7 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
 
   Future<void> _addPhoto() async {
     final done = await openPhotoCheck(context, petId: _actions.pet.id);
-    if (!mounted) return;
-    ref.invalidate(healthCheckHistoryViewModelProvider);
-    if (done?.askAngbaksa ?? false) _askAngbaksa();
+    if (mounted && (done?.askAngbaksa ?? false)) _askAngbaksa();
   }
 
   Future<void> _writeNote() async {
@@ -818,14 +819,17 @@ class _AddRow extends StatelessWidget {
 
 /// 그날의 사진 확인 하나. 누르면 결과를 연다.
 class _PhotoRow extends StatelessWidget {
-  const _PhotoRow(this.record);
+  const _PhotoRow(this.record, {required this.petId});
 
   final HealthCheckRecord record;
+  final String petId;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final (color, _, status) = photoStatusStyle(l10n, record.status);
+    // 예전 AI의 판정은 검토되지 않아 보여 주지 않는다.
+    final reviewed = PhotoResultText.isReviewed(record.result);
     const noImage = SizedBox.square(
       dimension: 56,
       child: ColoredBox(
@@ -842,15 +846,7 @@ class _PhotoRow extends StatelessWidget {
       container: true,
       button: true,
       child: PressableScale(
-        onTap: () => context.pushNamed(
-          RouteNames.healthCheckResult,
-          extra: {
-            'mode': record.mode,
-            'result': record.result,
-            'isFromHistory': true,
-            if (record.imageUrl != null) 'imageUrl': record.imageUrl,
-          },
-        ),
+        onTap: () => openBirdPhotos(context, petId, checkId: record.id),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
           child: Row(
@@ -884,10 +880,11 @@ class _PhotoRow extends StatelessWidget {
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    Text(
-                      status,
-                      style: PerchText.caption.copyWith(color: color),
-                    ),
+                    if (reviewed)
+                      Text(
+                        status,
+                        style: PerchText.caption.copyWith(color: color),
+                      ),
                   ],
                 ),
               ),

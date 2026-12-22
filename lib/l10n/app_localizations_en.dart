@@ -2778,9 +2778,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get records_openPhotoCheck => 'Photo check';
 
   @override
-  String get records_openSummary => 'Health summary';
-
-  @override
   String get health_stable => 'Similar to usual';
 
   @override
@@ -2917,9 +2914,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bodyShape_firstWeight =>
       'Record the first weight to see body shape';
-
-  @override
-  String get a11y_openBodyShape => 'See body shape';
 
   @override
   String get angbaksa_pastChats => 'Past chats';
@@ -5185,6 +5179,202 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hospital_sourceModified => 'Modified';
+
+  @override
+  String get birdProfile_more => 'Bird options';
+
+  @override
+  String get birdProfile_noBird => 'This bird could not be found';
+
+  @override
+  String get birdProfile_loadFailed => 'Couldn\'t load your bird';
+
+  @override
+  String get birdProfile_genderUnknown => 'Sex unknown';
+
+  @override
+  String birdProfile_stage(String stage) {
+    String _temp0 = intl.Intl.selectLogic(stage, {
+      'adult': 'Adult',
+      'post_growth': 'Post growth',
+      'rapid_growth': 'Rapid growth',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get birdProfile_records => 'Records · Health';
+
+  @override
+  String birdProfile_weekChange(String change) {
+    return 'Last 7 days ${change}g';
+  }
+
+  @override
+  String get birdProfile_weekSame => 'No change in 7 days';
+
+  @override
+  String get birdProfile_openRecords => 'See details in Records';
+
+  @override
+  String birdProfile_monthDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days recorded this month',
+      one: '1 day recorded this month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get birdProfile_photo => 'Photo check';
+
+  @override
+  String get birdProfile_photoNone => 'No photo checks yet';
+
+  @override
+  String get birdProfile_photoAll => 'See all past photo results';
+
+  @override
+  String birdProfile_ask(String name) {
+    return 'Ask Dr. Parrot about $name';
+  }
+
+  @override
+  String get birdProfile_foods => 'Food';
+
+  @override
+  String get birdProfile_foodsShared =>
+      'Saved foods are shared by all your birds';
+
+  @override
+  String birdProfile_perGram(String nutrient, String amount) {
+    return '$nutrient $amount per 1g';
+  }
+
+  @override
+  String birdProfile_nutrientLine(
+    String nutrient,
+    String label,
+    String amount,
+  ) {
+    return '$nutrient $label · $amount per 1g';
+  }
+
+  @override
+  String get birdProfile_noNutrients => 'No nutrients saved';
+
+  @override
+  String get birdProfile_info => 'Basic info';
+
+  @override
+  String get birdProfile_species => 'Species';
+
+  @override
+  String get birdProfile_gender => 'Sex';
+
+  @override
+  String get birdProfile_edit => 'Edit info';
+
+  @override
+  String get birdProfile_delete => 'Delete bird';
+
+  @override
+  String foodDelete_title(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get foodDelete_message =>
+      'Past records stay even if you delete this food.';
+
+  @override
+  String get foodDelete_done => 'Food deleted';
+
+  @override
+  String get foodDelete_failed => 'Couldn\'t delete the food. Please try again';
+
+  @override
+  String get birdPhotos_title => 'Past photo results';
+
+  @override
+  String get birdPhotos_retention =>
+      'Photos are kept for 30 days after the check. After that the photo is deleted and only the result stays.';
+
+  @override
+  String get birdPhotos_expired =>
+      'The photo has expired. Only the result is left';
+
+  @override
+  String get birdPhotos_notStored => 'No photo was saved';
+
+  @override
+  String get birdPhotos_imageFailed => 'Couldn\'t load the photo';
+
+  @override
+  String get birdPhotos_oldResult =>
+      'This check used an older method, so only the date and body part are shown';
+
+  @override
+  String get birdPhotos_listFailed => 'Couldn\'t load past results';
+
+  @override
+  String get birdPhotos_ask => 'Ask Dr. Parrot';
+
+  @override
+  String get birdPhotos_deleteTitle => 'Delete this result?';
+
+  @override
+  String get birdPhotos_deleteMessage =>
+      'The photo and its result will be deleted. This can\'t be undone.';
+
+  @override
+  String get birdPhotos_deleted => 'Result deleted';
+
+  @override
+  String get birdPhotos_deleteFailed =>
+      'Couldn\'t delete the result. Please try again';
+
+  @override
+  String get birdEdit_name => 'Name';
+
+  @override
+  String get birdEdit_unknown => 'Unknown';
+
+  @override
+  String get birdEdit_stageNote =>
+      'Growth stage is worked out from the birthday';
+
+  @override
+  String birdDelete_title(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get birdDelete_message =>
+      'All weights, meals, notes, moods, photos and photo results will be deleted. This can\'t be undone. Vet summary links you shared will stop working.';
+
+  @override
+  String get birdDelete_streak =>
+      'Days when you recorded only this bird will drop out of your streak.';
+
+  @override
+  String get birdDelete_kept =>
+      'Saved foods and your chats with Dr. Parrot stay.';
+
+  @override
+  String birdDelete_done(String name) {
+    return '$name deleted';
+  }
+
+  @override
+  String get birdDelete_failed =>
+      'Couldn\'t delete. Check your connection and try again';
+
+  @override
+  String get a11y_openBirdProfile => 'See bird profile';
 
   @override
   String get friend_section => 'Friends';

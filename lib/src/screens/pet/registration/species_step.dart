@@ -13,12 +13,49 @@ import '../../../widgets/perch/perch.dart';
 import '../../../widgets/pressable_scale.dart';
 import 'option_tile.dart';
 
-/// 종 고르기 (Figma N2, O7). 표에 없는 종은 적은 이름 그대로 쓸 수 있다.
+/// 종 고르기 (Figma N2, O7).
 class SpeciesStep extends ConsumerWidget {
   const SpeciesStep({super.key, required this.query});
 
   /// 검색어. 단계를 오가도 남도록 화면이 갖는다.
   final TextEditingController query;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final state = ref.watch(birdRegistrationViewModelProvider);
+    final name = state.trimmedName;
+    return QuestionBody(
+      title: l10n.birdRegister_speciesTitle(
+        l10n.localeName == 'ko' ? withParticle(name, '은', '는') : name,
+      ),
+      children: [
+        SpeciesPicker(
+          query: query,
+          selected: state.species,
+          onSelect: ref
+              .read(birdRegistrationViewModelProvider.notifier)
+              .selectSpecies,
+        ),
+      ],
+    );
+  }
+}
+
+/// 검색란과 종 목록. 표에 없는 종은 적은 이름 그대로 쓸 수 있다.
+class SpeciesPicker extends ConsumerWidget {
+  const SpeciesPicker({
+    super.key,
+    required this.query,
+    required this.selected,
+    required this.onSelect,
+    this.onSheet = false,
+  });
+
+  final TextEditingController query;
+  final SpeciesAnswer? selected;
+  final ValueChanged<SpeciesAnswer> onSelect;
+  final bool onSheet;
 
   static String _label(BreedStandard breed, AppLocalizations l10n) =>
       switch (breed.breedVariant) {
@@ -30,30 +67,26 @@ class SpeciesStep extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final state = ref.watch(birdRegistrationViewModelProvider);
     final breeds = ref.watch(breedListProvider);
-    final name = state.trimmedName;
 
     _SpeciesRow row(String label, SpeciesAnswer answer) => _SpeciesRow(
           label: label,
-          selected: state.species == answer,
+          selected: selected == answer,
           onTap: () {
             FocusScope.of(context).unfocus();
-            ref
-                .read(birdRegistrationViewModelProvider.notifier)
-                .selectSpecies(answer);
+            onSelect(answer);
           },
         );
 
-    return QuestionBody(
-      title: l10n.birdRegister_speciesTitle(
-        l10n.localeName == 'ko' ? withParticle(name, '은', '는') : name,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.lg,
       children: [
         PerchTextField(
           controller: query,
           hint: l10n.birdRegister_speciesSearch,
           maxLength: 50,
+          onSheet: onSheet,
           textInputAction: TextInputAction.search,
         ),
         ValueListenableBuilder(
@@ -62,9 +95,9 @@ class SpeciesStep extends ConsumerWidget {
             final typed = value.text.trim();
             final known = breeds.valueOrNull ?? const <BreedStandard>[];
             return PerchCard(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
+              padding: EdgeInsets.symmetric(
+                horizontal: onSheet ? 0 : AppSpacing.md,
+                vertical: onSheet ? 0 : AppSpacing.sm,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

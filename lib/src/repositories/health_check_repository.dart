@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../models/photo_check.dart';
+import '../services/api/api_client.dart';
 import '../services/health_check/health_check_service.dart';
 import '../services/photo/photo_picker.dart';
 import '../services/storage/health_check_storage_service.dart';
@@ -11,7 +12,7 @@ import '../services/storage/local_image_storage_service.dart';
 /// ViewModel/Screen은 이 인터페이스만 보고 `HealthCheckService` /
 /// `HealthCheckStorageService` / `LocalImageStorageService`를 직접 호출하지 않는다.
 /// 기존 화면 코드(health_check_history_screen.dart, health_check_result_screen.dart)에
-/// 흩어져 있던 "서버우선 조회+로컬 폴백", "로컬+이미지+서버 삭제(best-effort)",
+/// 흩어져 있던 "서버우선 조회+로컬 폴백", "서버+로컬+이미지 삭제",
 /// "로컬 미러 저장(레코드+이미지)" 오케스트레이션을 캡슐화한다.
 abstract class HealthCheckRepository {
   /// 카메라나 앨범에서 사진 한 장을 받는다. 취소하면 null, 권한이 없으면
@@ -49,7 +50,8 @@ abstract class HealthCheckRepository {
   /// 서버 우선 조회 + 로컬 캐시 갱신. 서버 실패 시 로컬 캐시로 폴백.
   Future<List<HealthCheckRecord>> loadHistory(String petId);
 
-  /// 로컬 레코드 + 로컬 이미지 삭제 + 서버 삭제(best-effort, 실패해도 무시).
+  /// 결과와 사진을 서버와 이 휴대폰에서 지운다. 서버가 지우지 못했으면 예외를 던지고
+  /// 휴대폰의 것도 남긴다.
   Future<void> delete(HealthCheckRecord record);
 
   /// 분석 결과를 로컬에 미러링 저장 (레코드 + 이미지).
@@ -155,20 +157,19 @@ class HealthCheckRepositoryImpl implements HealthCheckRepository {
 
   @override
   Future<void> delete(HealthCheckRecord record) async {
-    await _storage.deleteRecord(record.petId, record.id);
-    await _imageStorage.deleteImage(
-      ownerType: ImageOwnerType.healthCheck,
-      ownerId: record.id,
-    );
-    // 서버 삭제는 best-effort — 실패해도 로컬 삭제는 이미 완료된 상태이므로 무시.
     final petId = record.petId;
     if (petId != null) {
       try {
         await _service.deleteHealthCheck(record.id, petId: petId);
-      } catch (_) {
-        // 기존 화면(health_check_history_screen.dart L164-171)과 동일하게 무시.
+      } on ApiException catch (e) {
+        if (e.statusCode != 404) rethrow; // 404면 이미 지운 것이다
       }
     }
+    await _storage.deleteRecord(petId, record.id);
+    await _imageStorage.deleteImage(
+      ownerType: ImageOwnerType.healthCheck,
+      ownerId: record.id,
+    );
   }
 
   @override

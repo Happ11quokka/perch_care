@@ -200,10 +200,12 @@ class PetService {
     String? breedId,
     bool updateBreedFields = false,
     DateTime? birthDate,
+    PetBirth? birth,
     String? gender,
     String? growthStage,
     double? weight,
     DateTime? adoptionDate,
+    bool clearAdoptionDate = false,
     String? profileImageUrl,
   }) async {
     final updates = <String, dynamic>{};
@@ -219,11 +221,14 @@ class PetService {
     if (birthDate != null) {
       updates['birth_date'] = birthDate.toIso8601String().split('T').first;
     }
+    if (birth != null) updates.addAll(birth.toJson());
     if (gender != null) updates['gender'] = gender;
     if (growthStage != null) updates['growth_stage'] = growthStage;
     if (weight != null) updates['weight'] = weight;
     if (adoptionDate != null) {
       updates['adoption_date'] = adoptionDate.toIso8601String().split('T').first;
+    } else if (clearAdoptionDate) {
+      updates['adoption_date'] = null;
     }
     if (profileImageUrl != null) updates['profile_image_url'] = profileImageUrl;
 
@@ -233,9 +238,13 @@ class PetService {
     return pet;
   }
 
-  /// 반려동물 삭제
+  /// 반려동물 삭제. 서버에 이미 없으면 지운 것으로 본다.
   Future<void> deletePet(String petId) async {
-    await _api.delete('/pets/$petId');
+    try {
+      await _api.delete('/pets/$petId');
+    } on ApiException catch (e) {
+      if (e.statusCode != 404) rethrow;
+    }
     invalidateCache();
   }
 

@@ -2646,9 +2646,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get records_openPhotoCheck => '照片检查';
 
   @override
-  String get records_openSummary => '健康摘要';
-
-  @override
   String get health_stable => '和平时差不多';
 
   @override
@@ -2764,9 +2761,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get bodyShape_firstWeight => '记录第一次体重后就能看到体型';
-
-  @override
-  String get a11y_openBodyShape => '查看体型';
 
   @override
   String get angbaksa_pastChats => '以前的对话';
@@ -4821,6 +4815,185 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hospital_sourceModified => '内容经修改';
+
+  @override
+  String get birdProfile_more => '管理菜单';
+
+  @override
+  String get birdProfile_noBird => '找不到这只鸟';
+
+  @override
+  String get birdProfile_loadFailed => '无法加载鸟的信息';
+
+  @override
+  String get birdProfile_genderUnknown => '性别未知';
+
+  @override
+  String birdProfile_stage(String stage) {
+    String _temp0 = intl.Intl.selectLogic(stage, {
+      'adult': '成年期',
+      'post_growth': '后续成长期',
+      'rapid_growth': '快速成长期',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get birdProfile_records => '记录 · 健康';
+
+  @override
+  String birdProfile_weekChange(String change) {
+    return '最近7天 ${change}g';
+  }
+
+  @override
+  String get birdProfile_weekSame => '最近7天没有变化';
+
+  @override
+  String get birdProfile_openRecords => '在记录中查看详情';
+
+  @override
+  String birdProfile_monthDays(int days) {
+    return '本月记录 $days 天';
+  }
+
+  @override
+  String get birdProfile_photo => '照片查看';
+
+  @override
+  String get birdProfile_photoNone => '还没有用照片查看过';
+
+  @override
+  String get birdProfile_photoAll => '查看全部照片结果';
+
+  @override
+  String birdProfile_ask(String name) {
+    return '向鹦鹉博士询问$name';
+  }
+
+  @override
+  String get birdProfile_foods => '饲料';
+
+  @override
+  String get birdProfile_foodsShared => '已登记的饲料由所有鸟共用';
+
+  @override
+  String birdProfile_perGram(String nutrient, String amount) {
+    return '每1g$nutrient $amount';
+  }
+
+  @override
+  String birdProfile_nutrientLine(
+    String nutrient,
+    String label,
+    String amount,
+  ) {
+    return '$nutrient $label · 每1g $amount';
+  }
+
+  @override
+  String get birdProfile_noNutrients => '没有记录成分';
+
+  @override
+  String get birdProfile_info => '基本信息';
+
+  @override
+  String get birdProfile_species => '品种';
+
+  @override
+  String get birdProfile_gender => '性别';
+
+  @override
+  String get birdProfile_edit => '修改信息';
+
+  @override
+  String get birdProfile_delete => '删除鸟';
+
+  @override
+  String foodDelete_title(String name) {
+    return '删除$name吗？';
+  }
+
+  @override
+  String get foodDelete_message => '删除此饲料后，过去的记录仍会保留。';
+
+  @override
+  String get foodDelete_done => '已删除饲料';
+
+  @override
+  String get foodDelete_failed => '未能删除饲料，请重试';
+
+  @override
+  String get birdPhotos_title => '过去的照片结果';
+
+  @override
+  String get birdPhotos_retention => '照片自查看之日起保存30天。之后照片会被删除，只保留结果。';
+
+  @override
+  String get birdPhotos_expired => '照片已过保存期，只保留结果';
+
+  @override
+  String get birdPhotos_notStored => '没有保存的照片';
+
+  @override
+  String get birdPhotos_imageFailed => '无法加载照片';
+
+  @override
+  String get birdPhotos_oldResult => '这是用旧方式查看的结果，只显示日期和部位';
+
+  @override
+  String get birdPhotos_listFailed => '无法加载过去的结果';
+
+  @override
+  String get birdPhotos_ask => '询问鹦鹉博士';
+
+  @override
+  String get birdPhotos_deleteTitle => '删除此结果吗？';
+
+  @override
+  String get birdPhotos_deleteMessage => '照片和查看结果将被删除，且无法恢复。';
+
+  @override
+  String get birdPhotos_deleted => '已删除结果';
+
+  @override
+  String get birdPhotos_deleteFailed => '未能删除结果，请重试';
+
+  @override
+  String get birdEdit_name => '名字';
+
+  @override
+  String get birdEdit_unknown => '未知';
+
+  @override
+  String get birdEdit_stageNote => '成长阶段会根据生日自动计算';
+
+  @override
+  String birdDelete_title(String name) {
+    return '删除$name吗？';
+  }
+
+  @override
+  String get birdDelete_message =>
+      '体重、饲料记录、备忘和状态、照片及查看结果都会被删除，且无法恢复。已分享的就诊摘要链接也将无法打开。';
+
+  @override
+  String get birdDelete_streak => '只记录了这只鸟的日子将不再计入连续记录。';
+
+  @override
+  String get birdDelete_kept => '已登记的饲料和与鹦鹉博士的对话会保留。';
+
+  @override
+  String birdDelete_done(String name) {
+    return '已删除$name';
+  }
+
+  @override
+  String get birdDelete_failed => '未能删除。请检查网络连接后重试';
+
+  @override
+  String get a11y_openBirdProfile => '查看鸟的资料';
 
   @override
   String get friend_section => '好友';

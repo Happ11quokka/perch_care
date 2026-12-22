@@ -241,84 +241,68 @@ void main() {
       );
     });
 
-    test('deletePet: 서버+캐시 삭제 후 남은 펫으로 전환', () async {
-      when(() => repo.getActivePet(forceRefresh: false))
-          .thenAnswer((_) async => _pet('p1'));
-      when(() => repo.deletePet(any())).thenAnswer((_) async {});
-      when(() => repo.removeLocalCache(any())).thenAnswer((_) async {});
-      when(() => repo.getMyPets(forceRefresh: any(named: 'forceRefresh')))
-          .thenAnswer((_) async => [_pet('p2')]);
-      when(() => repo.setActivePet(any())).thenAnswer((_) async {});
-      when(() => repo.getActivePet(forceRefresh: true))
-          .thenAnswer((_) async => _pet('p2'));
+    group('deletePet', () {
+      late ProviderContainer container;
 
-      final container = _container(repo);
-      await container.read(activePetViewModelProvider.future); // 초기 로드 p1
+      Future<void> delete(String id, {required List<Pet>? remaining}) async {
+        when(() => repo.getActivePet(forceRefresh: false))
+            .thenAnswer((_) async => _pet('p1'));
+        when(() => repo.deletePet(any())).thenAnswer((_) async {});
+        when(() => repo.removeLocalCache(any())).thenAnswer((_) async {});
+        when(() => repo.upsertLocalCache(any())).thenAnswer((_) async {});
+        when(() => repo.getMyPets(forceRefresh: any(named: 'forceRefresh')))
+            .thenAnswer((_) async => remaining ?? (throw Exception('network')));
+        when(() => repo.getLocalPets()).thenAnswer((_) async => [_pet('p4')]);
+        container = _container(repo);
+        await container.read(activePetViewModelProvider.future);
+        await container.read(activePetViewModelProvider.notifier).deletePet(id);
+      }
 
-      await container
-          .read(activePetViewModelProvider.notifier)
-          .deletePet('p1');
+      String? active() =>
+          container.read(activePetViewModelProvider).valueOrNull?.id;
 
-      verify(() => repo.deletePet('p1')).called(1);
-      verify(() => repo.removeLocalCache('p1')).called(1);
-      verify(() => repo.setActivePet('p2')).called(1);
+      test('보던 새를 지우면 서버가 활성으로 바꾼 새로 간다', () async {
+        await delete(
+          'p1',
+          remaining: [_pet('p2').copyWith(isActive: false), _pet('p3')],
+        );
+        verify(() => repo.deletePet('p1')).called(1);
+        verify(() => repo.removeLocalCache('p1')).called(1);
+        expect(active(), 'p3');
+        // 서버가 이미 바꿨으므로 다시 부탁하지 않는다.
+        verifyNever(() => repo.setActivePet(any()));
+      });
 
-      final pet = container.read(activePetViewModelProvider).valueOrNull;
-      expect(pet?.id, 'p2');
-    });
+      test('보고 있지 않은 새를 지우면 보던 새 그대로다', () async {
+        await delete('p2', remaining: [_pet('p3'), _pet('p1')]);
+        verify(() => repo.removeLocalCache('p2')).called(1);
+        expect(active(), 'p1');
+      });
 
-    test('deletePet: 남은 펫이 없으면 clear()로 상태를 비운다', () async {
-      when(() => repo.getActivePet(forceRefresh: false))
-          .thenAnswer((_) async => _pet('p1'));
-      when(() => repo.deletePet(any())).thenAnswer((_) async {});
-      when(() => repo.removeLocalCache(any())).thenAnswer((_) async {});
-      when(() => repo.getMyPets(forceRefresh: any(named: 'forceRefresh')))
-          .thenAnswer((_) async => <Pet>[]);
+      test('마지막 새를 지우면 보는 새가 없다', () async {
+        await delete('p1', remaining: []);
+        expect(container.read(activePetViewModelProvider).hasValue, isTrue);
+        expect(active(), isNull);
+      });
 
-      final container = _container(repo);
-      await container.read(activePetViewModelProvider.future); // 초기 로드 p1
+      test('지운 뒤 목록을 받지 못하면 기기에 있는 새로 간다', () async {
+        await delete('p1', remaining: null);
+        expect(active(), 'p4');
+      });
 
-      await container
-          .read(activePetViewModelProvider.notifier)
-          .deletePet('p1');
-
-      verify(() => repo.deletePet('p1')).called(1);
-      verify(() => repo.removeLocalCache('p1')).called(1);
-      verifyNever(() => repo.setActivePet(any()));
-
-      final pet = container.read(activePetViewModelProvider).valueOrNull;
-      expect(pet, isNull);
-    });
-
-    test('deletePet: getMyPets 실패 시 getLocalPets()로 폴백하여 남은 펫으로 전환',
-        () async {
-      when(() => repo.getActivePet(forceRefresh: false))
-          .thenAnswer((_) async => _pet('p1'));
-      when(() => repo.deletePet(any())).thenAnswer((_) async {});
-      when(() => repo.removeLocalCache(any())).thenAnswer((_) async {});
-      when(() => repo.getMyPets(forceRefresh: any(named: 'forceRefresh')))
-          .thenThrow(Exception('network error'));
-      when(() => repo.getLocalPets()).thenAnswer((_) async => [_pet('p3')]);
-      when(() => repo.setActivePet(any())).thenAnswer((_) async {});
-      when(() => repo.getActivePet(forceRefresh: true))
-          .thenAnswer((_) async => _pet('p3'));
-
-      final container = _container(repo);
-      await container.read(activePetViewModelProvider.future); // 초기 로드 p1
-
-      await container
-          .read(activePetViewModelProvider.notifier)
-          .deletePet('p1');
-
-      verify(() => repo.deletePet('p1')).called(1);
-      verify(() => repo.removeLocalCache('p1')).called(1);
-      verify(() => repo.getMyPets(forceRefresh: true)).called(1);
-      // deletePet 폴백 1회 + switchPet 낙관적 업데이트의 로컬 캐시 조회 1회
-      verify(() => repo.getLocalPets()).called(2);
-      verify(() => repo.setActivePet('p3')).called(1);
-
-      final pet = container.read(activePetViewModelProvider).valueOrNull;
-      expect(pet?.id, 'p3');
+      test('서버가 지우지 못하면 아무것도 바뀌지 않는다', () async {
+        when(() => repo.getActivePet(forceRefresh: false))
+            .thenAnswer((_) async => _pet('p1'));
+        when(() => repo.deletePet(any())).thenThrow(Exception('offline'));
+        container = _container(repo);
+        await container.read(activePetViewModelProvider.future);
+        await expectLater(
+          container.read(activePetViewModelProvider.notifier).deletePet('p1'),
+          throwsException,
+        );
+        expect(active(), 'p1');
+        verifyNever(() => repo.removeLocalCache(any()));
+      });
     });
   });
 }

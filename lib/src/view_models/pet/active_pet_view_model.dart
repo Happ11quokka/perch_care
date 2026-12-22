@@ -105,24 +105,31 @@ class ActivePetViewModel extends AsyncViewModel<Pet?> {
     state = const AsyncData(null);
   }
 
-  /// 펫 삭제 — 서버+로컬 캐시 제거 후, 남은 펫이 있으면 첫 펫으로 전환, 없으면 clear.
+  /// 새 삭제. 서버가 지우지 못했으면 예외를 던지고 아무것도 바꾸지 않는다.
+  ///
+  /// 다른 새를 보고 있었으면 그 새 그대로다. 보던 새를 지웠으면 서버가 활성으로 바꾼
+  /// 새로 가고, 남은 새가 없으면 null이 된다.
   Future<void> deletePet(String petId) async {
-    final repo = ref.read(petRepositoryProvider);
-    await repo.deletePet(petId);
-    await repo.removeLocalCache(petId);
-    // 서버 기준 남은 펫 (실패 시 로컬 캐시 폴백)
+    await _repo.deletePet(petId);
+    await _repo.removeLocalCache(petId);
     List<Pet> remaining;
     try {
-      remaining = await repo.getMyPets(forceRefresh: true);
+      remaining = await _repo.getMyPets(forceRefresh: true);
     } catch (_) {
-      remaining = await repo.getLocalPets();
+      remaining = await _repo.getLocalPets();
     }
     ref.invalidate(petListViewModelProvider);
-    if (remaining.isNotEmpty) {
-      await switchPet(remaining.first.id);
-    } else {
+
+    final active = state.valueOrNull;
+    if (active != null && active.id != petId) return;
+    if (remaining.isEmpty) {
       clear();
+      return;
     }
+    final next =
+        remaining.firstWhere((p) => p.isActive, orElse: () => remaining.first);
+    await _repo.upsertLocalCache(next);
+    state = AsyncData(next);
   }
 }
 

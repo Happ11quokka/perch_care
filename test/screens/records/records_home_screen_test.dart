@@ -495,59 +495,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(art(tester).step, BodyStep.slightlyPlump);
     });
-
-    testWidgets('새를 누르면 단계와 계산 방법을 본다', (tester) async {
-      records = [record(0, 50)];
-      health.state = withShape(plump);
-      await open(tester);
-      await tester.tap(find.bySemanticsLabel('체형 보기'));
-      await tester.pumpAndSettle();
-      expect(find.text('체형 4단계 · 조금 통통함'), findsOneWidget);
-      expect(find.text('1단계 · 마름'), findsNothing);
-
-      await tester.tap(find.text('단계와 계산 방법 보기'));
-      await tester.pumpAndSettle();
-      for (final row in [
-        ('1단계 · 마름', '35g 미만'),
-        ('2단계 · 조금 가벼움', '35~42g'),
-        ('3단계 · 알맞음', '42~58g'),
-        ('4단계 · 조금 통통함', '58~65g'),
-        ('5단계 · 과체중', '65g 초과'),
-      ]) {
-        expect(find.text(row.$1), findsOneWidget);
-        expect(find.text(row.$2), findsOneWidget);
-      }
-      expect(find.text('최근 체중 61.0g은 알맞은 범위보다 5% 무거워요'), findsOneWidget);
-      expect(find.textContaining('마지막으로 잰 5일의 가운데 값'), findsOneWidget);
-      expect(find.textContaining('월령'), findsNothing);
-    });
-
-    testWidgets('단계를 모르는 새는 추이와 까닭만 보인다', (tester) async {
-      records = [record(1, 52), record(0, 50)];
-      health.state = withShape(
-        const BodyShape(unavailable: BodyShapeUnavailable.growing),
-      );
-      await open(tester);
-      expect((art(tester).faint, art(tester).step), (false, null));
-      await tester.tap(find.bySemanticsLabel('체형 보기'));
-      await tester.pumpAndSettle();
-      expect(find.text('체중 추이'), findsOneWidget);
-      expect(find.text('오늘 50.0g · 어제보다 2.0g 줄었어요'), findsOneWidget);
-      expect(find.text('자라는 시기라 체형 단계 대신 체중 추이를 보여 드려요'), findsOneWidget);
-      expect(find.textContaining('단계 ·'), findsNothing);
-      expect(find.text('단계와 계산 방법 보기'), findsNothing);
-
-      health.state = withShape(
-        const BodyShape(unavailable: BodyShapeUnavailable.referenceUnderReview),
-      );
-      health.recordsArrived.value++;
-      await tester.pumpAndSettle();
-      expect(
-        find.text('이 품종의 체중 기준을 확인하고 있어요. 지금은 체중 추이만 보여 드려요'),
-        findsOneWidget,
-      );
-      expect(find.textContaining('단계 ·'), findsNothing);
-    });
   });
 
   group('체중 다음 사료', () {
@@ -895,9 +842,6 @@ void main() {
     await tap(tester, '메모 남기기');
     await tap(tester, '없어요');
     await tap(tester, '저장');
-    expect(find.textContaining('평소와 비슷해요'), findsNothing);
-    await tester.tap(find.bySemanticsLabel('체형 보기'));
-    await tester.pumpAndSettle();
     expect(find.textContaining('평소와 비슷해요'), findsNothing);
   });
 

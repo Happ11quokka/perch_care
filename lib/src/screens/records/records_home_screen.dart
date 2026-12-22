@@ -16,9 +16,10 @@ import '../../models/weight_history.dart';
 import '../../models/weight_record.dart';
 import '../../providers/pet_providers.dart';
 import '../../router/app_tab.dart';
-import '../../router/route_names.dart';
+import '../../router/bird_navigation.dart';
+import '../../router/chat_navigation.dart';
+import '../../router/photo_check_navigation.dart';
 import '../../router/routes/bird_routes.dart';
-import '../../router/routes/health_routes.dart';
 import '../../router/routes/shelter_routes.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
@@ -28,7 +29,6 @@ import '../../view_models/daily_record/daily_note_view_model.dart';
 import '../../view_models/food/meal_add_view_model.dart';
 import '../../view_models/first_use/reminder_prompt_view_model.dart';
 import '../../view_models/health_state/health_state_view_model.dart';
-import '../../view_models/home/home_view_model.dart';
 import '../../view_models/records/daily_flow.dart';
 import '../../view_models/records/records_calendar_view_model.dart';
 import '../../view_models/records/records_home_view_model.dart';
@@ -44,7 +44,6 @@ import '../../widgets/pressable_scale.dart';
 import '../notification/notification_bell.dart';
 import '../shelter/shelter_day_sheet.dart';
 import '../shelter/shelter_hint_line.dart';
-import 'body_shape_panel.dart';
 import 'food_sheet.dart';
 import 'health_text.dart';
 import 'memo_sheet.dart';
@@ -312,12 +311,6 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
     setState(() => _section = _Section.calendar);
   }
 
-  void _openSummary() {
-    // 체중을 저장한 뒤일 수 있으니 점수를 새로 읽는다.
-    ref.invalidate(homeViewModelProvider);
-    context.pushNamed(healthSummaryRoute);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -500,8 +493,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                           // 체중 한 번으로는 잘 바뀌지 않아서 그림이 깜박이지 않는다.
                           step: health?.bodyShape.step,
                           faint: state.weights.isEmpty,
-                          // 새 프로필(B1, #31)이 생기면 그 화면으로 간다.
-                          onTap: () => showBodyShapeSheet(context, state.pet!),
+                          onTap: () => openBirdProfile(context, state.pet!.id),
                           celebrating: celebrating,
                         ),
                       ),
@@ -514,9 +506,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                                 )
                             ? health
                             : null,
-                        // 새 프로필(B1). 지금은 기존 화면이고 #31이 바꾼다.
-                        onTap: () =>
-                            context.pushNamed(RouteNames.petProfileDetail),
+                        onTap: () => openBirdProfile(context, state.pet!.id),
                         // 오늘 체중이 있으면 기록 버튼은 이미 다음 단계다.
                         onReweigh: () => _record(RecordStep.weight, state),
                       ),
@@ -528,7 +518,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                           hint,
                           onTap: () => _openShelterHint(hint, state),
                         ),
-                      _Shortcuts(onOpenSummary: _openSummary),
+                      _Shortcuts(state.pet!.id),
                       if (ref.watch(dailyFlowProvider) case final flow?)
                         RecordButton(
                           pet: state.pet!,
@@ -587,7 +577,7 @@ class _StageLight extends StatelessWidget {
 }
 
 /// 가운데 새 그림. 남은 높이에 맞춰 줄어들고, 체중을 저장하면 반짝인다.
-/// 누르면 체형을 자세히 본다.
+/// 누르면 새 프로필을 연다.
 class _BirdStage extends StatelessWidget {
   const _BirdStage({
     required this.breedKey,
@@ -615,7 +605,7 @@ class _BirdStage extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Semantics(
                 button: true,
-                label: AppLocalizations.of(context).a11y_openBodyShape,
+                label: AppLocalizations.of(context).a11y_openBirdProfile,
                 child: PressableScale(
                   onTap: onTap,
                   child: Stack(
@@ -737,31 +727,26 @@ class _HealthLine extends StatelessWidget {
   }
 }
 
-/// 개편 화면이 다 만들어지기 전까지 기존 화면으로 가는 길. 디자인에는 없다.
-///
-/// 사진(#25)이 자리를 잡으면 뺀다. 건강 요약에는 주간 인사이트가 아직 있어 남겼다.
-/// 남은 것은 #44가 정리한다.
+/// 디자인에 없는 사진 확인의 지름길. 앵박사 탭이 사진을 받게 되면(#26) 뺀다.
 class _Shortcuts extends StatelessWidget {
-  const _Shortcuts({required this.onOpenSummary});
+  const _Shortcuts(this.petId);
 
-  final VoidCallback onOpenSummary;
+  final String petId;
+
+  Future<void> _checkPhoto(BuildContext context) async {
+    final result = await openPhotoCheck(context, petId: petId);
+    if (result == null || !result.askAngbaksa || !context.mounted) return;
+    await openChat(context, birdIds: [petId]);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    void open(String route) => context.pushNamed(route);
-
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        spacing: 6,
-        children: [
-          for (final (label, onTap) in [
-            (l10n.records_openPhotoCheck, () => open(RouteNames.healthCheck)),
-            (l10n.records_openSummary, onOpenSummary),
-          ])
-            PerchChip(label: label, selected: false, onTap: onTap),
-        ],
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: PerchChip(
+        label: AppLocalizations.of(context).records_openPhotoCheck,
+        selected: false,
+        onTap: () => _checkPhoto(context),
       ),
     );
   }
