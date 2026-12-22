@@ -2687,9 +2687,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get records_noBird => '새를 등록하면 기록을 시작할 수 있어요';
 
   @override
-  String get records_openPhotoCheck => '사진 확인';
-
-  @override
   String get health_stable => '평소와 비슷해요';
 
   @override
@@ -2813,6 +2810,53 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get angbaksa_photo => '사진으로 확인하기';
+
+  @override
+  String get angbaksa_detach => '붙인 것 빼기';
+
+  @override
+  String angbaksa_aboutDay(String date) {
+    return '$date 기록에 대해';
+  }
+
+  @override
+  String get angbaksa_photoDeleted => '지운 사진 결과예요';
+
+  @override
+  String get angbaksa_photoCannotAttach =>
+      '이 결과는 대화에 붙일 수 없어요. 궁금한 점을 글로 물어보세요';
+
+  @override
+  String get angbaksa_photoGone =>
+      '붙인 사진 결과가 없어 질문을 보내지 않았어요. 사진 없이 다시 보낼 수 있어요';
+
+  @override
+  String angbaksa_recordsDay(String date) {
+    return '$date 기록도 봤어요';
+  }
+
+  @override
+  String angbaksa_recordsDayNone(String date) {
+    return '$date에는 기록이 없었어요';
+  }
+
+  @override
+  String angbaksa_judgmentOwner(String lines) {
+    return '알려 주신 것: $lines';
+  }
+
+  @override
+  String angbaksa_judgmentPhoto(String lines) {
+    return '사진에서 본 것: $lines';
+  }
+
+  @override
+  String angbaksa_judgmentRecords(String lines) {
+    return '기록에서 본 것: $lines';
+  }
+
+  @override
+  String get angbaksa_nearbyHospital => '가까운 조류 병원';
 
   @override
   String get angbaksa_photoWhich => '어느 새의 사진인가요?';

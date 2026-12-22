@@ -15,10 +15,8 @@ import '../../models/pet.dart';
 import '../../models/weight_history.dart';
 import '../../models/weight_record.dart';
 import '../../providers/pet_providers.dart';
-import '../../router/app_tab.dart';
 import '../../router/bird_navigation.dart';
 import '../../router/chat_navigation.dart';
-import '../../router/photo_check_navigation.dart';
 import '../../router/routes/bird_routes.dart';
 import '../../router/routes/shelter_routes.dart';
 import '../../theme/colors.dart';
@@ -249,7 +247,11 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                   notes: notes,
                 ),
               );
-          if (askAngbaksa && mounted) context.go(AppTab.angbaksa.path);
+          if (askAngbaksa && mounted) {
+            unawaited(
+              openChat(context, birdIds: [state.pet!.id], day: state.today),
+            );
+          }
           return true;
       }
     } catch (_) {
@@ -519,7 +521,6 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                           hint,
                           onTap: () => _openShelterHint(hint, state),
                         ),
-                      _Shortcuts(state.pet!.id),
                       if (ref.watch(dailyFlowProvider) case final flow?)
                         RecordButton(
                           pet: state.pet!,
@@ -723,31 +724,6 @@ class _HealthLine extends StatelessWidget {
             color: AppColors.textSecondary,
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// 디자인에 없는 사진 확인의 지름길. 앵박사 탭이 사진을 받게 되면(#26) 뺀다.
-class _Shortcuts extends StatelessWidget {
-  const _Shortcuts(this.petId);
-
-  final String petId;
-
-  Future<void> _checkPhoto(BuildContext context) async {
-    final result = await openPhotoCheck(context, petId: petId);
-    if (result == null || !result.askAngbaksa || !context.mounted) return;
-    await openChat(context, birdIds: [petId]);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: PerchChip(
-        label: AppLocalizations.of(context).records_openPhotoCheck,
-        selected: false,
-        onTap: () => _checkPhoto(context),
       ),
     );
   }

@@ -264,11 +264,14 @@ def test_without_the_switch_only_reviewed_sentences_come_out(send, ai):
     assert not {"vet_reason", "possible_conditions", "vet_visit_needed"} & set(check["result"])
 
 
-def test_switch_turns_on_the_full_analysis_and_off_again(send, ai, operator):
-    ai.target = "eye"
+def test_switch_turns_on_the_full_analysis_and_off_again(send, ai, operator, user, pet):
+    ai.target, ai.signs = "eye", ["eye_swollen"]
     switch = "/admin/feature-switches/assertive_medical_text"
     assert operator.put(switch, json={"state": "on"}).is_success
     assert ok(send())["check"]["result"]["vet_reason"] == "감염입니다"
+    # 방문 요약과 앵박사에게는 켜져 있어도 관찰 문장만 간다.
+    summary = user.get(f"/reports/vet-summary/{pet['id']}", headers={"Accept-Language": "ko"}).json()
+    assert [c["lines"] for c in summary["photo_checks"]] == [["눈 주위가 부어 보여요"]]
 
     assert operator.put(switch, json={"state": "off"}).is_success
     after = json.dumps(ok(send())["check"], ensure_ascii=False)

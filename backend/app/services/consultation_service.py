@@ -11,6 +11,7 @@ import time
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException, status
 from sqlalchemy import select, tuple_, update
@@ -20,13 +21,20 @@ from app.config import get_settings
 from app.database import async_session_factory
 from app.models.ai_chat_message import AiChatMessage
 from app.models.ai_chat_session import AiChatSession, AiChatSessionBird
+from app.models.ai_health_check import AiHealthCheck
 from app.models.pet import Pet
+from app.models.user import User
 from app.schemas.consultation import (
-    AskResponse, Conversation, ConversationBird, ConversationMessage, ConversationSummary, PhoneConversation,
-    PhoneMessage, QuestionCreate,
+    AskResponse, AttachedPhoto, Conversation, ConversationBird, ConversationMessage, ConversationSummary,
+    PhoneConversation, PhoneMessage, QuestionCreate,
 )
-from app.services import chat_service, consultation_answer, pending_answer_service, pet_service, quota_service
+from app.services import (
+    chat_service, consultation_answer, judgment_signs, pending_answer_service, pet_service, photo_signs, quota_service,
+)
+from app.services.consultation_answer import Earlier
 from app.services.consultation_records import recent_records
+from app.services.feature_switch_service import Feature, enabled_features
+from app.services.record_reminder_service import OLD_APP_TIMEZONE
 
 logger = logging.getLogger(__name__)
 
@@ -61,6 +69,12 @@ async def ask(user_id: UUID, body: QuestionCreate, language: str) -> AskResponse
         attempt = await pending_answer_service.take(db, body.id, language) if question is not None else None
         if question is not None and attempt is None:
             raise HTTPException(status.HTTP_409_CONFLICT, "Still answering this question")
+        photo = None
+        if question is None and body.photo_check_id:
+            of = birds if session is None else (await _birds_of(db, [session]))[session.id]
+            photo = await _read_photo(db, [bird.id for bird in of if bird.id], body.photo_check_id, user_id, language)
+            if photo is None:
+                return AskResponse(outcome="photo_unavailable")
         # 한도를 보기 전에 정한다. 뒤에 정하면 그사이 달이 바뀌어 한 달 뒤를 알려 줄 수 있다.
         resets_at = await quota_service.next_reset_at(db, user_id)
         text = question.content if question is not None else body.text
@@ -73,7 +87,10 @@ async def ask(user_id: UUID, body: QuestionCreate, language: str) -> AskResponse
         if session is None:
             session = await _start(db, user_id, body.conversation_id, birds, text)
         if question is None:
-            db.add(AiChatMessage(id=body.id, session_id=session.id, role="user", content=text))
+            db.add(AiChatMessage(
+                id=body.id, session_id=session.id, role="user", content=text, about_date=body.about_date,
+                photo_check_id=body.photo_check_id,
+                metadata_={"photo": photo.model_dump(mode="json")} if photo else None))
             await _touch(db, session.id)
             await db.flush()
             attempt = await pending_answer_service.take(db, body.id, language)
@@ -133,11 +150,25 @@ async def _answer(user_id: UUID, question_id: UUID, attempt: int, language: str)
                 session = await chat_service.get_session_by_id(db, question.session_id, user_id)
                 bird_ids = [bird.id for bird in (await _birds_of(db, [session]))[session.id] if bird.id]
                 earlier = await _earlier(db, session.id)
-                read = [await recent_records(db, user_id, bird_id, language) for bird_id in bird_ids]
+                photo = (await _photos(db, [question])).get(question.id)
+                judging = Feature.JUDGMENT_CARD in await enabled_features(db, user_id)
+                read = [await recent_records(db, user_id, bird_id, language, question.about_date)
+                        for bird_id in bird_ids]
             records = [bird for bird in read if bird is not None]
-            written = await consultation_answer.write(question.content, records, earlier, language)
+            seen = photo if photo and not photo.deleted else None
+            written = await consultation_answer.write(
+                question.content, records, earlier, language, photo=seen, ask_signs=judging)
         elapsed_ms = int((time.monotonic() - started) * 1000)
-        response = await _save(user_id, session.id, question_id, attempt, written, records, elapsed_ms)
+        details = {
+            "answer": written.answer.model_dump(mode="json") if written.answer else None,
+            "basis": written.basis.model_dump(mode="json"),
+            "records": [bird.model_dump(mode="json") for bird in records],
+            "suggest_photo": written.photo_would_help and photo is None and bool(records),
+        }
+        if judging:
+            details["judgment"] = {
+                "signs": written.signs + (seen.signs if seen else []), "language": written.language}
+        response = await _save(user_id, session.id, question_id, attempt, written, details, elapsed_ms)
     except asyncio.CancelledError:
         await asyncio.shield(pending_answer_service.hand_over(question_id, attempt))
         raise
@@ -178,7 +209,40 @@ async def _touch(db: AsyncSession, session_id: UUID) -> bool:
     return result.rowcount == 1
 
 
-async def _earlier(db: AsyncSession, session_id: UUID) -> list[tuple[str, str]]:
+async def _read_photo(
+    db: AsyncSession, bird_ids: list[UUID], check_id: UUID, user_id: UUID, language: str,
+) -> AttachedPhoto | None:
+    """붙인 사진 확인 결과. [bird_ids]의 결과가 아니거나, 지웠거나, 정해 둔 관찰 문장이 없으면 None."""
+    check = await db.scalar(
+        select(AiHealthCheck).where(AiHealthCheck.id == check_id, AiHealthCheck.pet_id.in_(bird_ids)))
+    seen = photo_signs.codes_of(check.result or {}) if check else None
+    if seen is None:
+        return None
+    target, signs = seen
+    zone = ZoneInfo(await db.scalar(select(User.timezone).where(User.id == user_id)) or OLD_APP_TIMEZONE)
+    return AttachedPhoto(
+        check_id=check.id, bird_id=check.pet_id, bird_name=await db.scalar(select(Pet.name).where(Pet.id == check.pet_id)),
+        date=check.checked_at.astimezone(zone).date(), target=target, signs=signs,
+        lines=photo_signs.observations(target, signs, language), image_url=check.image_url)
+
+
+async def _photos(db: AsyncSession, messages: list[AiChatMessage]) -> dict[UUID, AttachedPhoto]:
+    """질문마다 붙인 사진. 내용은 물었을 때의 것이고, 지웠는지와 사진이 남아 있는지는 지금 것이다."""
+    attached = [message for message in messages if message.photo_check_id]
+    if not attached:
+        return {}
+    images = dict((await db.execute(select(AiHealthCheck.id, AiHealthCheck.image_url).where(
+        AiHealthCheck.id.in_([message.photo_check_id for message in attached])))).tuples().all())
+    return {
+        message.id: AttachedPhoto.model_validate(
+            message.metadata_["photo"] | {"image_url": images[message.photo_check_id]})
+        if message.photo_check_id in images and message.metadata_
+        else AttachedPhoto(check_id=message.photo_check_id, deleted=True)
+        for message in attached
+    }
+
+
+async def _earlier(db: AsyncSession, session_id: UUID) -> list[Earlier]:
     """여기서 답한 최근 질문과 답, 오래된 순.
 
     출시된 앱에서 받은 답은 넣지 않는다. 검토 전에 쓰지 않는 표현이 들어 있고, 앱이 저장한 글이라
@@ -188,12 +252,13 @@ async def _earlier(db: AsyncSession, session_id: UUID) -> list[tuple[str, str]]:
         select(AiChatMessage).where(AiChatMessage.session_id == session_id, AiChatMessage.reply_to_id.is_not(None))
         .order_by(AiChatMessage.created_at.desc()).limit(_EARLIER_QUESTIONS)
     )).all()
-    questions = {q.id: q.content for q in await db.scalars(
+    questions = {q.id: q for q in await db.scalars(
         select(AiChatMessage).where(AiChatMessage.id.in_([a.reply_to_id for a in answers])))}
-    return [(questions[a.reply_to_id], a.content) for a in reversed(answers)]
+    photos = {id: photo for id, photo in (await _photos(db, list(questions.values()))).items() if not photo.deleted}
+    return [Earlier(questions[a.reply_to_id].content, photos.get(a.reply_to_id), a.content) for a in reversed(answers)]
 
 
-async def _save(user_id, session_id, question_id, attempt, written, records, elapsed_ms) -> AskResponse:
+async def _save(user_id, session_id, question_id, attempt, written, details, elapsed_ms) -> AskResponse:
     async with async_session_factory() as db:
         if not await _touch(db, session_id):
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Chat session not found")
@@ -202,11 +267,7 @@ async def _save(user_id, session_id, question_id, attempt, written, records, ela
             raise HTTPException(status.HTTP_409_CONFLICT, "Still answering this question")
         answer = AiChatMessage(
             session_id=session_id, created_at=now, role="assistant", content=written.content, reply_to_id=question_id,
-            metadata_={
-                "answer": written.answer.model_dump(mode="json") if written.answer else None,
-                "records": [bird.model_dump(mode="json") for bird in records],
-            },
-        )
+            metadata_=details)
         db.add(answer)
         tokens = [n for n in (written.prompt_tokens, written.completion_tokens) if n is not None]
         await quota_service.complete_question(
@@ -267,13 +328,15 @@ async def _shown(
     replies = {m.reply_to_id: m for m in await db.scalars(
         select(AiChatMessage).where(AiChatMessage.reply_to_id.in_([m.id for m in messages])))}
     waiting = await pending_answer_service.answering(db, [m.id for m in messages if m.id not in replies])
+    photos = await _photos(db, messages)
+    judging = Feature.JUDGMENT_CARD in await enabled_features(db, session.user_id)
     shown = []
     for message in messages:
         reply = replies.get(message.id)
         state = "answered" if reply else "answering" if message.id in waiting else "unanswered"
-        shown.append(_message(message, state if message.role == "user" else None))
+        shown.append(_message(message, state if message.role == "user" else None, photo=photos.get(message.id)))
         if reply:
-            shown.append(_message(reply))
+            shown.append(_message(reply, judging=judging))
     return shown
 
 
@@ -344,8 +407,8 @@ async def _answered(
     return AskResponse(
         outcome="answered",
         conversation=_summary(session, (await _birds_of(db, [session]))[session.id]),
-        question=_message(question, "answered"),
-        answer=_message(answer),
+        question=_message(question, "answered", photo=(await _photos(db, [question])).get(question.id)),
+        answer=_message(answer, judging=Feature.JUDGMENT_CARD in await enabled_features(db, session.user_id)),
     )
 
 
@@ -356,9 +419,15 @@ def _summary(session: AiChatSession, birds: list[ConversationBird]) -> Conversat
         can_continue=not session.from_released_app)
 
 
-def _message(message: AiChatMessage, state: str | None = None) -> ConversationMessage:
+def _message(
+    message: AiChatMessage, state: str | None = None, *, photo: AttachedPhoto | None = None, judging: bool = False,
+) -> ConversationMessage:
+    """[judging]은 판단 카드가 지금 켜져 있는지. 꺼져 있으면 켜져 있을 때 저장한 것도 보내지 않는다."""
     # metadata는 출시된 앱도 보낼 수 있다. 서버가 쓴 답의 것만 믿는다.
     details = (message.metadata_ or {}) if message.reply_to_id else {}
     return ConversationMessage(
         id=message.id, role=message.role, content=message.content, created_at=message.created_at, state=state,
-        answer=details.get("answer"), records=details.get("records"))
+        photo=photo, about_date=message.about_date,
+        answer=details.get("answer"), records=details.get("records"), basis=details.get("basis"),
+        suggest_photo=details.get("suggest_photo", False),
+        judgment=judgment_signs.card(**details["judgment"]) if judging and details.get("judgment") else None)

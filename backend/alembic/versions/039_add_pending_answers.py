@@ -1,6 +1,6 @@
 """Add pending_answers for answers that finish after the app is gone
 
-Revision ID: 040
+Revision ID: 039
 Revises: 038
 Create Date: 2026-12-23
 """
@@ -10,7 +10,7 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import UUID
 
-revision: str = '040'
+revision: str = '039'
 down_revision: Union[str, None] = '038'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None

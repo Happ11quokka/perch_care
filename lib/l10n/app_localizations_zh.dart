@@ -2643,9 +2643,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get records_noBird => '添加鹦鹉后即可开始记录';
 
   @override
-  String get records_openPhotoCheck => '照片检查';
-
-  @override
   String get health_stable => '和平时差不多';
 
   @override
@@ -2767,6 +2764,51 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get angbaksa_photo => '用照片查看';
+
+  @override
+  String get angbaksa_detach => '移除附加内容';
+
+  @override
+  String angbaksa_aboutDay(String date) {
+    return '关于 $date 的记录';
+  }
+
+  @override
+  String get angbaksa_photoDeleted => '这个照片结果已删除';
+
+  @override
+  String get angbaksa_photoCannotAttach => '这个结果无法附加到对话。请用文字提问';
+
+  @override
+  String get angbaksa_photoGone => '附加的照片结果已不存在，问题没有发送。可以不带照片重新发送';
+
+  @override
+  String angbaksa_recordsDay(String date) {
+    return '也查看了 $date 的记录';
+  }
+
+  @override
+  String angbaksa_recordsDayNone(String date) {
+    return '$date 没有记录';
+  }
+
+  @override
+  String angbaksa_judgmentOwner(String lines) {
+    return '您告诉我们的：$lines';
+  }
+
+  @override
+  String angbaksa_judgmentPhoto(String lines) {
+    return '照片中看到的：$lines';
+  }
+
+  @override
+  String angbaksa_judgmentRecords(String lines) {
+    return '记录中看到的：$lines';
+  }
+
+  @override
+  String get angbaksa_nearbyHospital => '附近的鸟类医院';
 
   @override
   String get angbaksa_photoWhich => '是哪只鸟的照片？';

@@ -9,6 +9,7 @@ import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../widgets/perch/perch.dart';
+import 'question_attachments.dart';
 
 /// 답에 붙인 한 마리의 기록 (A3). AI에 실제로 보낸 것만 보여 준다.
 class RecordsCard extends StatelessWidget {
@@ -52,7 +53,14 @@ class RecordsCard extends StatelessWidget {
               l10n.angbaksa_recordsTitle(records.name, records.days),
               style: PerchText.label.copyWith(color: AppColors.textPrimary),
             ),
-            if (records.isEmpty) _caption(l10n.angbaksa_recordsNone),
+            if (records.isEmpty && records.askedDay == null)
+              _caption(l10n.angbaksa_recordsNone),
+            if (records.askedDay case final day?)
+              _caption(
+                day.hasRecords
+                    ? l10n.angbaksa_recordsDay(attachedDay(l10n, day.date))
+                    : l10n.angbaksa_recordsDayNone(attachedDay(l10n, day.date)),
+              ),
             if (change != null) ...[
               _caption(
                 l10n.angbaksa_recordsWeight(

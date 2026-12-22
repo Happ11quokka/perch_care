@@ -18,6 +18,7 @@ import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/routes/chat_routes.dart';
 import 'package:perch_care/src/screens/angbaksa/ask_bar.dart';
 import 'package:perch_care/src/view_models/angbaksa/consult_birds_view_model.dart';
+import 'package:perch_care/src/view_models/angbaksa/conversation_view_model.dart';
 import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
 import 'package:perch_care/src/widgets/perch/perch.dart';
 
@@ -135,6 +136,42 @@ void main() {
     await tester.tap(find.byTooltip('뒤로 가기'));
     await tester.pumpAndSettle();
     expect(find.text('첫 화면'), findsOneWidget);
+  });
+
+  testWidgets('붙인 사진 결과와 답이 없는 질문도 보이고, 답을 기다리는 대화도 지운다', (tester) async {
+    server.stored.add(
+      conversationJson(
+        'c',
+        {'a': '콩이'},
+        title: '사진 대화',
+        messages: [
+          questionJson('q1', '지난 사진', photo: photoJson('p1')..['date'] = '2025-01-05'),
+          answerJson('r1'),
+          questionJson('q2', '지운 사진', photo: {'check_id': 'p2', 'deleted': true, 'lines': <String>[]}),
+          answerJson('r2'),
+          questionJson('q3', '답 없는 질문', state: 'unanswered'),
+          questionJson('q4', '답하는 중인 질문', state: 'answering'),
+        ],
+      ),
+    );
+    await open(tester);
+    await tester.tap(find.text('사진 대화'));
+    await tester.pumpAndSettle();
+    expect(find.text('보관 기간이 지나 결과만 남았어요'), findsOneWidget);
+    expect(find.text('변이 노란색으로 보여요'), findsOneWidget);
+    expect(find.text('지운 사진 결과예요'), findsOneWidget);
+    expect(find.text('답을 받지 못했어요. 이 질문은 횟수에 세지 않았어요'), findsOneWidget);
+    expect(find.text('답이 늦어지고 있어요'), findsOneWidget);
+
+    await tester.tap(find.byType(PopupMenuButton<void>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('대화 지우기'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('삭제'));
+    await tester.pumpAndSettle();
+    expect(server.stored, isEmpty);
+    expect(find.text('아직 나눈 대화가 없어요'), findsOneWidget);
+    await tester.pump(answerCheckEvery); // 답을 확인하던 일이 끝난다.
   });
 
   testWidgets('대화를 지우면 목록에서 빠지고, 없을 때는 빈 화면이다', (tester) async {
