@@ -102,6 +102,67 @@ class FakeFriends implements FriendRepository {
     );
   }
 
+  Friend _set(String friendId, Friend? Function(Friend) change) {
+    _check();
+    final friend = now.friend(friendId);
+    if (friend == null) throw const FriendNotFound();
+    final after = change(friend);
+    now = Friends(
+      friends: [
+        for (final f in now.friends)
+          if (f.id != friendId) f else ?after,
+      ],
+      requests: now.requests,
+      blocked: now.blocked,
+    );
+    onAnswer();
+    return after ?? friend;
+  }
+
+  @override
+  Future<Friend> startTogether(String friendId) async => _set(
+        friendId,
+        (f) => changed(
+          f,
+          together: f.together == FriendTogether.received
+              ? FriendTogether.on
+              : FriendTogether.requested,
+        ),
+      );
+
+  @override
+  Future<Friend> declineTogether(String friendId) async =>
+      _set(friendId, (f) => changed(f, together: FriendTogether.none));
+
+  @override
+  Future<Friend> poke(String friendId) async => _set(
+        friendId,
+        (f) => f.poked || f.recordedToday
+            ? throw const AlreadySentToday()
+            : changed(f, poked: true),
+      );
+
+  @override
+  Future<Friend> cheer(String friendId) async => _set(
+        friendId,
+        (f) => f.cheered
+            ? throw const AlreadySentToday()
+            : changed(f, cheered: true),
+      );
+
+  @override
+  Future<void> unfriend(String friendId) async => _set(friendId, (_) => null);
+
+  @override
+  Future<void> blockFriend(String friendId) async {
+    final friend = _set(friendId, (_) => null);
+    now = Friends(
+      friends: now.friends,
+      requests: now.requests,
+      blocked: [...now.blocked, PersonName(id: friend.id, name: friend.name)],
+    );
+  }
+
   @override
   Future<void> unblock(String userId) async {
     _check();
@@ -115,6 +176,27 @@ class FakeFriends implements FriendRepository {
     );
   }
 }
+
+/// 바뀐 칸만 다른 친구.
+Friend changed(
+  Friend friend, {
+  FriendTogether? together,
+  int? togetherDays,
+  bool? poked,
+  bool? cheered,
+  bool? recordedToday,
+}) =>
+    Friend(
+      id: friend.id,
+      name: friend.name,
+      streak: friend.streak,
+      state: friend.state,
+      recordedToday: recordedToday ?? friend.recordedToday,
+      together: together ?? friend.together,
+      togetherDays: togetherDays ?? friend.togetherDays,
+      poked: poked ?? friend.poked,
+      cheered: cheered ?? friend.cheered,
+    );
 
 /// 알림이 없는 알림함.
 class EmptyInbox implements NotificationRepository {

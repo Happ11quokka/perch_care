@@ -10,8 +10,9 @@ from collections.abc import Collection, Mapping
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
 
-from sqlalchemy import delete, func, insert, select, update
+from sqlalchemy import delete, func, insert, or_, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -29,6 +30,8 @@ logger = logging.getLogger(__name__)
 # 서버가 멈췄다 켜졌을 때 이보다 오래된 푸시는 보내지 않는다. 앱 안 알림은 남아 있다.
 PUSH_EXPIRES_AFTER = timedelta(hours=1)
 KEEP_SENT_FOR = timedelta(days=30)
+# 받는 사람의 현지 시각으로 이 사이에는 다른 사용자가 보낸 푸시로 휴대폰을 울리지 않는다.
+NIGHT_STARTS, NIGHT_ENDS = 22, 8
 _BATCH = 100
 _PARALLEL_SENDS = 8
 
@@ -44,6 +47,18 @@ class NotificationKind(str, Enum):
     MARKETING = "marketing"  # 기본이 꺼짐이라 동의한 사람에게만 간다
 
 
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _is_night(zone: str | None) -> bool:
+    """시간대를 모르면 밤인지 알 수 없으므로 보낸다."""
+    if zone is None:
+        return False
+    hour = _now().astimezone(ZoneInfo(zone)).hour
+    return hour >= NIGHT_STARTS or hour < NIGHT_ENDS
+
+
 async def notify(
     db: AsyncSession,
     user_ids: Collection[UUID],
@@ -55,6 +70,7 @@ async def notify(
     pet_id: UUID | None = None,
     actor_id: UUID | None = None,
     once: str | None = None,
+    quiet_at_night: bool = False,
 ) -> set[UUID]:
     """이 종류를 켜 둔 사용자에게 알림을 저장하고, 저장된 사용자를 돌려준다. commit은 부른 쪽이 한다.
 
@@ -64,6 +80,7 @@ async def notify(
     data:  누르면 열 화면에 필요한 값. 푸시와 앱 안 알림에 똑같이 담긴다.
     actor_id: 알림을 일으킨 다른 사용자. data["actor_id"]로도 담기고, 탈퇴하면 앱 안 알림이 지워진다.
     once:  같은 사용자·종류에 같은 값이면 한 번만 저장한다(예: 날짜). 겹쳐 실행돼도 지켜진다.
+    quiet_at_night: 받는 사람이 밤이면 푸시 없이 앱 안 알림만 남긴다.
     실패해도 예외를 내지 않는다. 부른 쪽의 저장은 그대로 남는다.
     """
     try:
@@ -72,7 +89,7 @@ async def notify(
                 func.coalesce(getattr(NotificationSettings, kind.value), DEFAULTS[kind.value])
             ]
             recipients = (await db.execute(
-                select(User.id, language_of_user())
+                select(User.id, language_of_user(), User.timezone)
                 .outerjoin(NotificationSettings, NotificationSettings.user_id == User.id)
                 .where(User.id.in_(user_ids), *wanted)
             )).all()
@@ -85,19 +102,20 @@ async def notify(
                 "texts": {language: dict(text) for language, text in texts.items()},
             }
             # 푸시를 누르면 앱이 같은 앱 안 알림을 읽음으로 바꿀 수 있게 id를 함께 보낸다.
-            ids = {user_id: uuid4() for user_id, _ in recipients}
+            ids = {user_id: uuid4() for user_id, _, _ in recipients}
             saved = set((await db.scalars(
                 pg_insert(PushOutbox)
                 .on_conflict_do_nothing(index_elements=[PushOutbox.user_id, PushOutbox.once_key])
                 .returning(PushOutbox.user_id),
-                [{"user_id": user_id, **push, "data": {**opens, "notification_id": str(ids[user_id])}}
-                 for user_id, _ in recipients],
+                [{"user_id": user_id, **push, "data": {**opens, "notification_id": str(ids[user_id])},
+                  "taken_at": _now() if quiet_at_night and _is_night(zone) else None}
+                 for user_id, _, zone in recipients],
             )).all())
             inbox = [
                 {"id": ids[user_id], "user_id": user_id, "pet_id": pet_id, "actor_id": actor_id,
                  "type": type, "data": opens,
                  "title": texts[language]["title"], "message": texts[language]["body"]}
-                for user_id, language in recipients if user_id in saved
+                for user_id, language, _ in recipients if user_id in saved
             ]
             if inbox:
                 await db.execute(insert(Notification), inbox)
@@ -114,6 +132,13 @@ def _caused_by(user_id: UUID, type: str, actor_id: UUID):
 async def forget(db: AsyncSession, user_id: UUID, type: str, *, actor_id: UUID) -> None:
     """답이 끝나 더 볼 일이 없는 알림을 [user_id]의 알림함에서 지운다. commit은 부른 쪽이 한다."""
     await db.execute(delete(Notification).where(*_caused_by(user_id, type, actor_id)))
+
+
+async def forget_between(db: AsyncSession, one: UUID, other: UUID) -> None:
+    """두 사람이 서로에게 일으킨 알림을 모두 지운다. commit은 부른 쪽이 한다."""
+    n = Notification
+    await db.execute(delete(n).where(or_(
+        (n.user_id == one) & (n.actor_id == other), (n.user_id == other) & (n.actor_id == one))))
 
 
 async def rewrite(

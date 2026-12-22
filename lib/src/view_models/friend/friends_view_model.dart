@@ -75,6 +75,65 @@ class FriendsViewModel extends AsyncNotifier<Friends> {
         ));
   }
 
+  /// 함께 연속 기록을 하자고 하거나, 친구의 요청을 수락한다. 바뀐 친구를 돌려준다.
+  ///
+  /// 아래 넷 모두 그사이 친구가 아니게 됐으면 목록에서 빼고 null이다.
+  Future<Friend?> startTogether(String friendId) =>
+      _act(friendId, _repo.startTogether);
+
+  Future<Friend?> declineTogether(String friendId) =>
+      _act(friendId, _repo.declineTogether);
+
+  /// 콕 찌른다. 이미 보냈거나 친구가 기록했으면 [AlreadySentToday].
+  Future<Friend?> poke(String friendId) => _act(friendId, _repo.poke);
+
+  Future<Friend?> cheer(String friendId) => _act(friendId, _repo.cheer);
+
+  /// 친구를 끊는다. 이미 끊겼어도 결과는 같다.
+  Future<void> unfriend(String friendId) =>
+      _act(friendId, (id) async {
+        await _repo.unfriend(id);
+        return null;
+      });
+
+  /// 끊고 차단한다. 그 사이 친구가 아니게 돼 차단하지 못했으면 false.
+  Future<bool> blockFriend(String friendId) async {
+    var blocked = false;
+    await _act(friendId, (id) async {
+      await _repo.blockFriend(id);
+      blocked = true;
+      return null;
+    });
+    return blocked;
+  }
+
+  /// [send]가 돌려준 친구로 바꾼다. null이면 목록에서 뺀다.
+  Future<Friend?> _act(
+    String friendId,
+    Future<Friend?> Function(String friendId) send,
+  ) async {
+    Friend? result;
+    try {
+      result = await send(friendId);
+    } on FriendNotFound {
+      // 친구가 끊었거나 탈퇴했다.
+    } on AlreadySentToday {
+      unawaited(refresh()); // 왜 보낼 수 없는지 화면에 보이게 한다
+      rethrow;
+    }
+    _change((now) => Friends(
+          friends: [
+            for (final friend in now.friends)
+              if (friend.id != friendId) friend else ?result,
+          ],
+          requests: now.requests,
+          blocked: now.blocked,
+        ));
+    // 서버가 알림함의 요청도 결과로 바꾸거나 지웠다.
+    unawaited(ref.read(notificationViewModelProvider.notifier).refresh());
+    return result;
+  }
+
   Future<T?> _answer<T>(
     String requestId,
     Future<T> Function() send, [

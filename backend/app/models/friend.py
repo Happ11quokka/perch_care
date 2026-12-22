@@ -1,7 +1,7 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, UniqueConstraint
+from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, String, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -55,6 +55,12 @@ class Friendship(Base):
     user_a_id: Mapped[uuid.UUID] = _user(nullable=False)
     user_b_id: Mapped[uuid.UUID] = _user(nullable=False, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now)
+    # 함께 연속 기록. 날짜부터 두 사람이 함께 센다. 일수는 저장하지 않고 측정에서 계산한다.
+    together_since: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # 시작하기 전의 요청. 거절한 요청도 남겨, 보낸 사람에게는 답이 없는 것과 같아 보인다.
+    together_asked_by: Mapped[uuid.UUID | None] = _user(nullable=True)
+    together_asked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    together_declined: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("false"))
 
 
 class FriendBlock(Base):
@@ -64,3 +70,16 @@ class FriendBlock(Base):
     user_id: Mapped[uuid.UUID] = _user(primary_key=True)
     blocked_id: Mapped[uuid.UUID] = _user(primary_key=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now)
+
+
+class FriendNudge(Base):
+    """마지막으로 콕 찌르거나 응원한 날. `day`는 받는 사람의 날짜다.
+
+    친구 관계가 아니라 두 사람에 붙여, 끊었다가 다시 친구가 되어도 하루 한 번이다.
+    """
+    __tablename__ = "friend_nudges"
+
+    sender_id: Mapped[uuid.UUID] = _user(primary_key=True)
+    receiver_id: Mapped[uuid.UUID] = _user(primary_key=True, index=True)
+    kind: Mapped[str] = mapped_column(String(10), primary_key=True)  # poke, cheer
+    day: Mapped[date] = mapped_column(Date, nullable=False)

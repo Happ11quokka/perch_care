@@ -21,7 +21,11 @@ String? notificationLocation(Map<String, dynamic> data) =>
       'weekly_insight' || 'insight' => healthSummaryPath,
       // 받은 요청은 프로필의 친구 묶음에 있다.
       'friend_request' => AppTab.profile.path,
-      'friend_accepted' when data['actor_id'] is String =>
+      'friend_accepted' ||
+      'friend_poke' ||
+      'friend_cheer' ||
+      'together_request' ||
+      'together_started' when data['actor_id'] is String =>
         friendPath(data['actor_id'] as String),
       // 꺼진 기능이면 라우터가 시작 탭으로 돌려보낸다.
       'shelter_question' => _shelter(data, shelterReadingsPath),

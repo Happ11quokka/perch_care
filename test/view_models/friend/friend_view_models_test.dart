@@ -1,4 +1,4 @@
-// 친구 목록과 요청에 답하기, 코드로 찾기.
+// 친구 목록과 요청에 답하기, 함께 기록·콕 찌르기·끊기, 코드로 찾기.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -92,6 +92,56 @@ void main() {
       repo.fetches.first.complete(before);
       await pumpEventQueue();
       expect(shown().requests, isEmpty);
+    });
+  });
+
+  group('친구 한 사람', () {
+    setUp(() => repo.now = const Friends(friends: [_mina]));
+
+    test('함께하자고 하면 기다리는 중이 되고, 친구의 요청이면 바로 시작한다', () async {
+      await load();
+      await friends().startTogether('mina');
+      expect(shown().friends.single.together, FriendTogether.requested);
+      expect(shown().togetherCount, 0);
+
+      repo.now = Friends(
+        friends: [changed(_mina, together: FriendTogether.received)],
+      );
+      await friends().refresh();
+      await friends().startTogether('mina');
+      expect(shown().togetherCount, 1);
+    });
+
+    test('그사이 친구가 기록했으면 까닭이 보이게 다시 받는다', () async {
+      await load();
+      repo.now = Friends(friends: [changed(_mina, recordedToday: true)]);
+      await expectLater(
+        friends().poke('mina'),
+        throwsA(isA<AlreadySentToday>()),
+      );
+      await pumpEventQueue();
+      expect(shown().friends.single.recordedToday, isTrue);
+      expect((await friends().cheer('mina'))!.cheered, isTrue);
+    });
+
+    test('친구가 먼저 끊었으면 목록에서 사라진다', () async {
+      await load();
+      repo.now = const Friends();
+      expect(await friends().cheer('mina'), isNull);
+      expect(shown().friends, isEmpty);
+      await friends().unfriend('mina');
+      expect(await friends().blockFriend('mina'), isFalse);
+    });
+
+    test('끊으면 바로 사라지고, 실패하면 남는다', () async {
+      await load();
+      repo.error = Exception('offline');
+      await expectLater(friends().unfriend('mina'), throwsException);
+      expect(shown().friends, hasLength(1));
+
+      repo.error = null;
+      await friends().unfriend('mina');
+      expect(shown().friends, isEmpty);
     });
   });
 

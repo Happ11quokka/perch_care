@@ -6,6 +6,7 @@ import '../../theme/colors.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../view_models/friend/friends_view_model.dart';
 import '../../view_models/streak/streak_view_model.dart';
 import '../../widgets/perch/perch.dart';
 
@@ -20,6 +21,8 @@ class _StreakSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final streak = ref.watch(streakViewModelProvider).valueOrNull;
+    final together =
+        ref.watch(friendsViewModelProvider).valueOrNull?.togetherCount ?? 0;
     final secondary = PerchText.bodyS.copyWith(color: AppColors.textSecondary);
     final note = PerchText.caption.copyWith(color: AppColors.textSecondary);
 
@@ -55,9 +58,14 @@ class _StreakSheet extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
             ],
-            // 자리: ` · 함께하는 친구 N명`(#36)
-            if (streak.best > 0)
-              Text(l10n.streak_best(streak.best), style: secondary),
+            if (streak.best > 0 || together > 0)
+              Text(
+                [
+                  if (streak.best > 0) l10n.streak_best(streak.best),
+                  if (together > 0) l10n.streak_togetherFriends(together),
+                ].join(' · '),
+                style: secondary,
+              ),
             const SizedBox(height: AppSpacing.lg),
             _ThisWeek(streak),
             const SizedBox(height: AppSpacing.lg),

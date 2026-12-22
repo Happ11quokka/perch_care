@@ -54,5 +54,20 @@ List<NotificationAction> notificationActions(
                 .decline(requestId),
           ),
         ],
+      {'type': 'together_request', 'actor_id': final String friendId} => [
+          NotificationAction(
+            label: l10n.friend_accept,
+            primary: true,
+            run: () => ref
+                .read(friendsViewModelProvider.notifier)
+                .startTogether(friendId),
+          ),
+          NotificationAction(
+            label: l10n.friend_decline,
+            run: () => ref
+                .read(friendsViewModelProvider.notifier)
+                .declineTogether(friendId),
+          ),
+        ],
       _ => const [],
     };

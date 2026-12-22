@@ -105,7 +105,12 @@ class _FriendsSectionState extends ConsumerState<FriendsSection> {
               const _Invite()
             else
               SettingsGroup(
-                title: l10n.friend_count(all.friends.length),
+                title: all.togetherCount == 0
+                    ? l10n.friend_count(all.friends.length)
+                    : l10n.friend_countTogether(
+                        all.friends.length,
+                        all.togetherCount,
+                      ),
                 rows: [for (final friend in all.friends) _FriendRow(friend)],
               ),
           ],
@@ -123,6 +128,13 @@ class _FriendRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final together = switch (friend) {
+      Friend(together: FriendTogether.received) =>
+        l10n.friend_togetherReceivedShort,
+      Friend(togetherDays: > 0) =>
+        l10n.friend_togetherDays(friend.togetherDays),
+      _ => null,
+    };
     return Semantics(
       container: true,
       button: true,
@@ -154,7 +166,12 @@ class _FriendRow extends StatelessWidget {
                       style: PerchText.label
                           .copyWith(color: AppColors.textPrimary),
                     ),
-                    // 자리: `함께 5일`(#36).
+                    if (together != null)
+                      Text(
+                        together,
+                        style: PerchText.caption
+                            .copyWith(color: AppColors.textSecondary),
+                      ),
                     // 안정은 표시하지 않는다. 알 수 없을 때도 같다.
                     if (friend.state == FriendState.changed)
                       const FriendChanged(),

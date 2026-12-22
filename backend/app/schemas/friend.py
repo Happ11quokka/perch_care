@@ -20,6 +20,12 @@ class FriendResponse(BaseModel):
     streak: int  # 지금 이어지는 일수
     # 안정, 변화 있음. 기록이 모자라거나 오래돼 말할 수 없으면 null
     state: Literal["stable", "changed"] | None
+    recorded_today: bool  # 친구의 오늘에 체중을 기록했는지. 기록한 친구는 콕 찌르지 않는다
+    # 함께 연속 기록. none: 시작할 수 있음, requested: 내가 요청함, received: 친구가 요청함, on: 함께하는 중
+    together: Literal["none", "requested", "received", "on"]
+    together_days: int  # on일 때 함께 이어 온 일수
+    poked: bool  # 내가 오늘 콕 찔렀는지
+    cheered: bool  # 내가 오늘 응원했는지
 
 
 class FriendRequestResponse(BaseModel):

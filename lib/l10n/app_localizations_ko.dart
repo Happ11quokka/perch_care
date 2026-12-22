@@ -5078,10 +5078,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get friend_stateUnknown => '아직 알 수 없어요';
 
   @override
-  String get friend_shareNotice => '친구에게는 연속 기록과 대략적인 상태만 공유돼요';
+  String get friend_shareNotice => '친구에게는 연속 기록, 오늘 기록했는지, 대략적인 상태만 공유돼요';
 
   @override
-  String get friend_acceptNotice => '수락하면 서로의 연속 기록과 대략적인 상태가 보여요';
+  String get friend_acceptNotice => '수락하면 서로의 연속 기록, 오늘 기록했는지, 대략적인 상태가 보여요';
 
   @override
   String get friend_gone => '친구 목록에 없는 사람이에요';
@@ -5091,7 +5091,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get faq_friendA =>
-      '내 이름, 연속 기록 일수, 대략적인 상태(안정·변화 있음)만 보여요. 새 이름, 체중 수치, 사진, 메모, 상담 내용은 보이지 않아요.';
+      '내 이름, 연속 기록 일수, 오늘 기록했는지, 대략적인 상태(안정·변화 있음)만 보여요. 새 이름, 체중 수치, 사진, 메모, 상담 내용은 보이지 않아요.';
 
   @override
   String deleteAccount_friends(int count) {
@@ -5100,4 +5100,113 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get deleteAccount_friendsDetail => '친구 코드 포함';
+
+  @override
+  String friend_countTogether(int count, int together) {
+    return '친구 $count명 · 함께 기록 $together명';
+  }
+
+  @override
+  String get friend_togetherStart => '함께 연속 기록 시작하기';
+
+  @override
+  String get friend_togetherRule => '둘 다 기록한 날만 함께 연속 기록이 쌓여요';
+
+  @override
+  String friend_togetherAsked(String name) {
+    return '$name님에게 함께하기를 요청했어요';
+  }
+
+  @override
+  String get friend_togetherWaiting => '요청 보냄 · 수락 대기 중';
+
+  @override
+  String friend_togetherReceived(String name) {
+    return '$name님이 함께 연속 기록을 하자고 해요';
+  }
+
+  @override
+  String get friend_togetherReceivedShort => '함께 연속 기록을 하자고 해요';
+
+  @override
+  String friend_togetherStarted(String name) {
+    return '$name님과 함께 연속 기록을 시작했어요';
+  }
+
+  @override
+  String get friend_togetherOn => '함께 연속 기록 중';
+
+  @override
+  String friend_togetherDay(int count) {
+    return '함께 $count일째';
+  }
+
+  @override
+  String friend_togetherDays(int count) {
+    return '함께 $count일';
+  }
+
+  @override
+  String get friend_poke => '콕 찌르기';
+
+  @override
+  String get friend_cheer => '응원';
+
+  @override
+  String friend_poked(String name) {
+    return '$name님에게 콕! 보냈어요';
+  }
+
+  @override
+  String get friend_cheered => '응원을 보냈어요';
+
+  @override
+  String get friend_oncePerDay => '콕 찌르기와 응원은 하루에 한 번씩 보낼 수 있어요';
+
+  @override
+  String friend_recordedToday(String name) {
+    return '$name님은 오늘 기록을 마쳤어요';
+  }
+
+  @override
+  String get friend_greeting => '안부 보내기';
+
+  @override
+  String get friend_greetingText => '요즘 어떻게 지내요? 새도 잘 지내는지 궁금해서 연락했어요.';
+
+  @override
+  String get friend_more => '더보기';
+
+  @override
+  String get friend_unfriend => '친구 끊기';
+
+  @override
+  String friend_unfriendTitle(String name) {
+    return '$name님과 친구를 끊을까요?';
+  }
+
+  @override
+  String get friend_unfriendBody => '서로의 연속 기록이 더 이상 보이지 않아요.';
+
+  @override
+  String get friend_unfriendBodyTogether =>
+      '서로의 연속 기록이 더 이상 보이지 않고, 함께 연속 기록도 끝나요.';
+
+  @override
+  String get friend_unfriendConfirm => '끊기';
+
+  @override
+  String get friend_unfriended => '친구를 끊었어요';
+
+  @override
+  String get friend_blockFriendBody =>
+      '친구가 끊기고, 앞으로 서로 찾거나 요청할 수 없어요. 상대에게는 알리지 않아요.';
+
+  @override
+  String streak_togetherFriends(int count) {
+    return '함께하는 친구 $count명';
+  }
+
+  @override
+  String get deleteAccount_friendsTogether => '함께 연속 기록 포함';
 }

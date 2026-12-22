@@ -109,6 +109,9 @@ def two(new_user, client, fakes, sql, new_device):  # noqa: F811
     ok(leaving.api.post("/friends/requests", json={"code": code}))
     [request] = ok(staying.api.get("/friends/"))["requests"]
     ok(staying.api.post(f"/friends/requests/{request['id']}/accept"))
+    for one, other in ((leaving, staying), (staying, leaving)):
+        ok(one.api.post(f"/friends/{other.id}/cheer"))
+        ok(one.api.post(f"/friends/{other.id}/together"))
     return leaving, staying
 
 
@@ -122,7 +125,7 @@ def test_nothing_about_the_person_is_left(two, client, sql):
         "water_records", "daily_records", "schedules", "ai_health_checks", "ai_vision_logs", "ai_encyclopedia_logs",
         "ai_chat_sessions", "terms_agreements", "first_use_steps", "notification_settings", "device_tokens",
         "social_accounts", "password_reset_codes", "signup_codes", "feature_testers", "shelters", "shelter_birds",
-        "shelter_readings", "notifications", "push_outbox", "friend_codes", "friendships",
+        "shelter_readings", "notifications", "push_outbox", "friend_codes", "friendships", "friend_nudges",
     }
     assert files_of(leaving.id) and files_of(staying.id)
     messages = len(sql("SELECT id FROM ai_chat_messages"))
@@ -139,7 +142,7 @@ def test_nothing_about_the_person_is_left(two, client, sql):
     # 남은 사람은 떠난 사람과 주고받은 알림과 그 사람과의 연결만 잃는다.
     after = rows_about(sql, *about_staying)
     lost = {t: n - after.get(t, 0) for t, n in kept.items() if n != after.get(t, 0)}
-    assert lost == {"notifications": 4, "push_outbox": 4, "friendships": 1}
+    assert lost == {"notifications": 8, "push_outbox": 8, "friendships": 1, "friend_nudges": 2}
     assert files_of(staying.id)
     assert ok(staying.api.get("/pets/"))[0]["id"] == staying.pet
     assert staying.device.send(staying.device.reading(40.5)).json()["results"] == ["saved"]
