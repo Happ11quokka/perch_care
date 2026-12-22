@@ -117,7 +117,7 @@ async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: 
                 "provider_email": None,
             }
         # Apple/Google should always provide email, but fallback just in case
-        email = f"{provider}_{provider_id[:16]}@oauth.placeholder"
+        email = f"{provider}_{provider_id}@oauth.placeholder"
 
     # Check if user with this email already exists
     result = await db.execute(select(User).where(User.email == email))

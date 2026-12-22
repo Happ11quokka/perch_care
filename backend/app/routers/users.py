@@ -9,7 +9,7 @@ from app.schemas.user import ProfileResponse, ProfileUpdateRequest, SocialAccoun
 from app.schemas.device_token import DeviceTokenCreate, DeviceTokenDelete
 from app.models.device_token import DeviceToken
 from app.services import user_service
-from app.utils.security import verify_google_id_token, verify_kakao_access_token
+from app.utils.security import verify_social_identity
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -42,31 +42,19 @@ async def link_social_account(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    provider_id = request.provider_id
-    provider_email = request.provider_email
-
-    if request.provider == "google" and request.id_token:
-        google_info = verify_google_id_token(request.id_token)
-        if not google_info:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid Google ID token")
-        provider_id = google_info["sub"]
-        provider_email = provider_email or google_info.get("email")
-    elif request.provider == "kakao" and request.access_token:
-        kakao_info = verify_kakao_access_token(request.access_token)
-        if not kakao_info:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid Kakao access token")
-        provider_id = kakao_info["sub"]
-        provider_email = provider_email or kakao_info.get("email")
-
-    if not provider_id:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Missing provider_id or id_token")
+    try:
+        identity = verify_social_identity(request.provider, request.id_token, request.access_token)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    if identity is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=f"Invalid {request.provider} token")
 
     return await user_service.link_social_account(
         db,
         user_id=current_user.id,
         provider=request.provider,
-        provider_id=provider_id,
-        provider_email=provider_email,
+        provider_id=identity["sub"],
+        provider_email=identity["email"],
     )
 
 

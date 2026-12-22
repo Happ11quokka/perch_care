@@ -55,6 +55,7 @@ def verify_kakao_access_token(token: str) -> dict | None:
     """Verify Kakao access token by calling Kakao user info API.
 
     Returns dict with 'sub' (user id) and 'email' on success, None on failure.
+    카카오가 인증하지 않은 이메일은 본인 것이라는 보장이 없어 None으로 돌려준다.
     """
     try:
         resp = httpx.get(
@@ -70,7 +71,11 @@ def verify_kakao_access_token(token: str) -> dict | None:
             return None
         email = None
         kakao_account = data.get("kakao_account")
-        if kakao_account and kakao_account.get("has_email"):
+        if (
+            kakao_account
+            and kakao_account.get("is_email_valid") is True
+            and kakao_account.get("is_email_verified") is True
+        ):
             email = kakao_account.get("email")
         return {"sub": user_id, "email": email}
     except Exception:
@@ -126,7 +131,11 @@ def verify_apple_id_token(token: str) -> dict | None:
             return None
 
         logger.info(f"Apple ID token verified successfully for sub: {sub[:8]}...")
-        return {"sub": sub, "email": payload.get("email")}
+        return {
+            "sub": sub,
+            "email": payload.get("email"),
+            "email_verified": payload.get("email_verified", True),
+        }
     except jwt.ExpiredSignatureError:
         logger.warning("Apple ID token has expired")
         return None
@@ -149,3 +158,28 @@ def verify_google_id_token(token: str) -> dict | None:
         return idinfo
     except Exception:
         return None
+
+
+def verify_social_identity(provider: str, id_token: str | None, access_token: str | None) -> dict | None:
+    """소셜 토큰을 검증해 신원(sub, email, name)을 돌려준다. 검증 실패면 None.
+
+    email은 제공자가 인증한 값만 담는다. 계정 매칭에는 반드시 이 값을 쓰고,
+    요청 본문의 email / provider_id는 쓰지 않는다 (본문은 누구나 바꿀 수 있다).
+    지원하지 않는 제공자이거나 토큰이 없으면 ValueError.
+    """
+    if provider == "google" and id_token:
+        info = verify_google_id_token(id_token)
+    elif provider == "apple" and id_token:
+        info = verify_apple_id_token(id_token)
+    elif provider == "kakao" and access_token:
+        info = verify_kakao_access_token(access_token)
+    else:
+        raise ValueError("Unsupported provider or missing credentials")
+
+    if not info or not info.get("sub"):
+        return None
+    email = info.get("email")
+    # Google은 bool, Apple은 bool 또는 문자열로 준다. 명시적으로 미인증이면 버린다.
+    if str(info.get("email_verified", True)).lower() != "true":
+        email = None
+    return {"sub": str(info["sub"]), "email": email, "name": info.get("name")}
