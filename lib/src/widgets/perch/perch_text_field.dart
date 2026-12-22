@@ -31,6 +31,9 @@ class PerchTextField extends StatelessWidget {
     this.onChanged,
     this.onSubmitted,
     this.onTap,
+    this.leading,
+    this.trailing,
+    this.code = false,
   });
 
   final TextEditingController? controller;
@@ -51,6 +54,15 @@ class PerchTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final VoidCallback? onTap;
+
+  /// 입력란 안 왼쪽의 아이콘.
+  final Widget? leading;
+
+  /// 입력란 안 오른쪽의 버튼 (44x44).
+  final Widget? trailing;
+
+  /// 대문자와 숫자로 된 코드. 자동 고침이 바꾸지 않게 한다.
+  final bool code;
 
   bool get _multiline => maxLines != 1;
 
@@ -78,6 +90,11 @@ class PerchTextField extends StatelessWidget {
       obscureText: obscureText,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
+      textCapitalization: code
+          ? TextCapitalization.characters
+          : TextCapitalization.none,
+      autocorrect: !code,
+      enableSuggestions: !code,
       autofillHints: autofillHints,
       onChanged: onChanged,
       onSubmitted: onSubmitted,
@@ -101,6 +118,18 @@ class PerchTextField extends StatelessWidget {
                 horizontal: AppSpacing.lg,
                 vertical: AppSpacing.md,
               ),
+        prefixIcon: leading == null
+            ? null
+            : Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: AppSpacing.lg,
+                  end: AppSpacing.sm,
+                ),
+                child: leading,
+              ),
+        prefixIconConstraints: const BoxConstraints(),
+        suffixIcon: trailing,
+        suffixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 44),
         hintText: hint,
         // Figma는 text/tertiary지만 안내 글은 대비 규칙대로 textSecondary를 쓴다.
         hintStyle: PerchText.body.copyWith(color: AppColors.textSecondary),

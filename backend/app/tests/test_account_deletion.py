@@ -97,13 +97,18 @@ class Account:
 
 @pytest.fixture
 def two(new_user, client, fakes, sql, new_device):  # noqa: F811
-    """떠날 사람과 남을 사람. 둘 다 같은 것을 모두 썼고 서로 알림을 보냈다."""
+    """떠날 사람과 남을 사람. 둘 다 같은 것을 모두 썼고, 서로 알림을 보냈고, 친구다."""
     accounts = [Account(new_user(email), email) for email in ("leaving@example.com", "staying@example.com")]
     for account in accounts:
         account.use_everything(fakes, client, sql, new_device)
     leaving, staying = accounts
     leaving.notify(staying)
     staying.notify(leaving)
+    code = ok(staying.api.get("/friends/code"))["code"]
+    ok(leaving.api.get("/friends/code"))
+    ok(leaving.api.post("/friends/requests", json={"code": code}))
+    [request] = ok(staying.api.get("/friends/"))["requests"]
+    ok(staying.api.post(f"/friends/requests/{request['id']}/accept"))
     return leaving, staying
 
 
@@ -117,7 +122,7 @@ def test_nothing_about_the_person_is_left(two, client, sql):
         "water_records", "daily_records", "schedules", "ai_health_checks", "ai_vision_logs", "ai_encyclopedia_logs",
         "ai_chat_sessions", "terms_agreements", "first_use_steps", "notification_settings", "device_tokens",
         "social_accounts", "password_reset_codes", "signup_codes", "feature_testers", "shelters", "shelter_birds",
-        "shelter_readings", "notifications", "push_outbox",
+        "shelter_readings", "notifications", "push_outbox", "friend_codes", "friendships",
     }
     assert files_of(leaving.id) and files_of(staying.id)
     messages = len(sql("SELECT id FROM ai_chat_messages"))
@@ -131,10 +136,10 @@ def test_nothing_about_the_person_is_left(two, client, sql):
     assert files_of(leaving.id) == []
     assert len(sql("SELECT id FROM ai_chat_messages")) == messages / 2
 
-    # 남은 사람은 떠난 사람이 보낸 알림만 잃는다.
+    # 남은 사람은 떠난 사람과 주고받은 알림과 그 사람과의 연결만 잃는다.
     after = rows_about(sql, *about_staying)
     lost = {t: n - after.get(t, 0) for t, n in kept.items() if n != after.get(t, 0)}
-    assert lost == {"notifications": 2, "push_outbox": 2}
+    assert lost == {"notifications": 4, "push_outbox": 4, "friendships": 1}
     assert files_of(staying.id)
     assert ok(staying.api.get("/pets/"))[0]["id"] == staying.pet
     assert staying.device.send(staying.device.reading(40.5)).json()["results"] == ["saved"]

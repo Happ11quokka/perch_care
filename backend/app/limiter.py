@@ -34,28 +34,35 @@ def client_ip(request: Request) -> str:
 limiter = Limiter(key_func=client_ip)
 
 
-class EmailLimit:
-    """이메일 주소별 호출 제한. 어느 IP에서 보내든 함께 센다. 가입하지 않은 주소도 똑같이 센다."""
+class KeyLimit:
+    """이메일이나 사용자처럼 IP가 아닌 것마다 세는 호출 제한."""
 
     def __init__(self, action: str, limits: str):
         self._action = action
         self._limits = parse_many(limits)
 
-    def _key(self, email: str) -> tuple[str, str]:
-        return self._action, email.strip().lower()[:255]
+    def _key(self, key: str) -> tuple[str, str]:
+        return self._action, key
 
-    def hit(self, email: str) -> None:
+    def hit(self, key: str) -> None:
         """한 번 센다. 한도를 넘었으면 429."""
-        key = self._key(email)
+        parts = self._key(key)
         # 막힌 요청은 세지 않는다. 한 시간 한도에 걸린 동안 다시 눌러도 하루 한도가 줄지 않는다.
-        if not all(limiter.limiter.test(limit, *key) for limit in self._limits):
+        if not all(limiter.limiter.test(limit, *parts) for limit in self._limits):
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                 detail="Too many requests. Please try again later.",
             )
         for limit in self._limits:
-            limiter.limiter.hit(limit, *key)
+            limiter.limiter.hit(limit, *parts)
 
-    def clear(self, email: str) -> None:
+    def clear(self, key: str) -> None:
         for limit in self._limits:
-            limiter.limiter.clear(limit, *self._key(email))
+            limiter.limiter.clear(limit, *self._key(key))
+
+
+class EmailLimit(KeyLimit):
+    """이메일 주소별 호출 제한. 어느 IP에서 보내든 함께 센다. 가입하지 않은 주소도 똑같이 센다."""
+
+    def _key(self, email: str) -> tuple[str, str]:
+        return super()._key(email.strip().lower()[:255])

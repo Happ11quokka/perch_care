@@ -4793,4 +4793,213 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get a11y_openBirdProfile => '查看鸟的资料';
+
+  @override
+  String get friend_section => '好友';
+
+  @override
+  String friend_count(int count) {
+    return '$count 位好友';
+  }
+
+  @override
+  String get friend_noName => '未设置名字的用户';
+
+  @override
+  String get friend_loadFailed => '好友加载失败';
+
+  @override
+  String get friend_emptyTitle => '邀请朋友一起记录吧';
+
+  @override
+  String get friend_emptyBody => '互相为连续记录加油，每天坚持记录';
+
+  @override
+  String get friend_invite => '邀请朋友';
+
+  @override
+  String friend_inviteText(String code) {
+    return '来 Perch Care 和我一起记录吧！在应用的“个人资料”页点击“添加好友”，输入我的好友码 $code。';
+  }
+
+  @override
+  String get friend_find => '用好友码查找';
+
+  @override
+  String get friend_add => '添加好友';
+
+  @override
+  String friend_myCode(String code) {
+    return '好友码 $code';
+  }
+
+  @override
+  String friend_myCodeBar(String code) {
+    return '我的好友码 · $code';
+  }
+
+  @override
+  String get friend_copy => '复制';
+
+  @override
+  String get friend_copyCode => '复制好友码';
+
+  @override
+  String get friend_codeCopied => '已复制好友码';
+
+  @override
+  String get friend_codeLoadFailed => '好友码加载失败';
+
+  @override
+  String get friend_changeCode => '更换我的好友码';
+
+  @override
+  String get friend_changeCodeTitle => '要更换好友码吗？';
+
+  @override
+  String get friend_changeCodeBody => '别人将无法再用现在的好友码找到你。已有的好友不受影响。';
+
+  @override
+  String get friend_changeCodeConfirm => '更换';
+
+  @override
+  String get friend_codeChanged => '好友码已更换';
+
+  @override
+  String get friend_changeCodeLimit => '今天无法再更换，请明天再试';
+
+  @override
+  String get friend_codeLabel => '好友码';
+
+  @override
+  String get friend_codeHint => '请输入 PERCH- 后的 4 位字母或数字';
+
+  @override
+  String get friend_clear => '清除';
+
+  @override
+  String get friend_searchResult => '查找结果';
+
+  @override
+  String get friend_notFound => '用这个好友码找不到人，请再确认一下';
+
+  @override
+  String get friend_searchLimit => '查找次数过多，请稍后再试';
+
+  @override
+  String get friend_searchFailed => '查找失败。请检查网络后重试';
+
+  @override
+  String get friend_searchSelf => '这是你自己的好友码';
+
+  @override
+  String get friend_searchAlready => '你们已经是好友了';
+
+  @override
+  String get friend_requested => '已发送申请';
+
+  @override
+  String friend_requestSent(String name) {
+    return '已向 $name 发送好友申请';
+  }
+
+  @override
+  String friend_requestReceived(String name) {
+    return '$name 想加你为好友';
+  }
+
+  @override
+  String get friend_requests => '收到的好友申请';
+
+  @override
+  String get friend_accept => '接受';
+
+  @override
+  String get friend_decline => '拒绝';
+
+  @override
+  String friend_accepted(String name) {
+    return '你和 $name 成为好友了';
+  }
+
+  @override
+  String get friend_declined => '已拒绝申请';
+
+  @override
+  String get friend_requestGone => '该申请已处理或已不存在';
+
+  @override
+  String get friend_limit => '其中一方的好友已满';
+
+  @override
+  String get friend_actionFailed => '操作未成功，请重试';
+
+  @override
+  String get friend_block => '拉黑';
+
+  @override
+  String friend_blockTitle(String name) {
+    return '要拉黑 $name 吗？';
+  }
+
+  @override
+  String get friend_blockBody => '将拒绝该申请，今后双方都无法查找或添加对方。不会通知对方。';
+
+  @override
+  String get friend_blocked => '已拉黑';
+
+  @override
+  String friend_blockedCount(int count) {
+    return '已拉黑 $count 人';
+  }
+
+  @override
+  String get friend_blockedTitle => '已拉黑的人';
+
+  @override
+  String get friend_unblock => '取消拉黑';
+
+  @override
+  String get friend_streak => '连续记录';
+
+  @override
+  String friend_days(int count) {
+    return '$count 天';
+  }
+
+  @override
+  String get friend_state => '状态';
+
+  @override
+  String get friend_stateStable => '稳定';
+
+  @override
+  String get friend_stateChanged => '有变化';
+
+  @override
+  String get friend_stateUnknown => '暂时无法判断';
+
+  @override
+  String get friend_shareNotice => '好友只能看到连续记录和大致状态';
+
+  @override
+  String get friend_acceptNotice => '接受后，你们可以看到彼此的连续记录和大致状态';
+
+  @override
+  String get friend_gone => '该用户不在你的好友列表中';
+
+  @override
+  String get faq_friendQ => '好友能看到什么？';
+
+  @override
+  String get faq_friendA =>
+      '只能看到你的名字、连续记录天数和大致状态（稳定或有变化）。看不到鸟的名字、体重数值、照片、备注和咨询内容。';
+
+  @override
+  String deleteAccount_friends(int count) {
+    return '与 $count 位好友的联系';
+  }
+
+  @override
+  String get deleteAccount_friendsDetail => '包括好友码';
 }
