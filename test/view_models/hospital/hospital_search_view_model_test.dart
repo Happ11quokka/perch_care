@@ -1,0 +1,282 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import 'package:perch_care/src/models/hospital.dart';
+import 'package:perch_care/src/providers/repository_providers.dart';
+import 'package:perch_care/src/providers/today_provider.dart';
+import 'package:perch_care/src/repositories/hospital_repository.dart';
+import 'package:perch_care/src/repositories/location_repository.dart';
+import 'package:perch_care/src/services/api/api_client.dart';
+import 'package:perch_care/src/view_models/hospital/hospital_search_view_model.dart';
+
+class _MockHospitals extends Mock implements HospitalRepository {}
+
+class _MockLocation extends Mock implements LocationRepository {}
+
+const _cityHall = DevicePosition(GeoPoint(37.5665, 126.9780));
+
+/// 서버 응답의 병원 하나.
+Map<String, dynamic> _json(
+  String name, {
+  String? region = 'seoul',
+  (double, double)? at,
+  Map<String, dynamic> status = const {'state': 'unknown'},
+}) =>
+    {
+      'id': name,
+      'name': name,
+      'region': region,
+      'address': null,
+      'address_complete': false,
+      'latitude': at?.$1,
+      'longitude': at?.$2,
+      'night_bird_care': 'unknown',
+      'verification_status': 'pending',
+      'status': status,
+    };
+
+final _list = [
+  _json('가 부산', region: 'busan', at: (35.18, 129.07)),
+  _json('나 서울 좌표 없음'),
+  _json('다 서울 먼 곳', at: (37.49, 127.12)),
+  _json('라 서울 가까운 곳', at: (37.55, 126.95)),
+  _json('마 대구 좌표 없음', region: 'daegu'),
+  _json('바 지역 모름', region: null),
+];
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late _MockHospitals hospitals;
+  late _MockLocation location;
+  late ProviderContainer container;
+  late DateTime now;
+
+  HospitalDirectory directory(List<Map<String, dynamic>> list) =>
+      HospitalDirectory.fromJson(
+        {'hospitals': list, 'attributions': const []},
+        receivedAt: now,
+      );
+
+  setUpAll(() {
+    registerFallbackValue(HospitalReportKind.phone);
+    registerFallbackValue(LocationProblem.off);
+  });
+
+  setUp(() {
+    now = DateTime.utc(2027, 1, 4, 1); // 한국 월요일 오전 10시
+    hospitals = _MockHospitals();
+    location = _MockLocation();
+    when(() => hospitals.fetchAll()).thenAnswer((_) async => directory(_list));
+    when(() => location.isAllowed()).thenAnswer((_) async => false);
+    when(() => location.current()).thenAnswer((_) async => _cityHall);
+    container = ProviderContainer(overrides: [
+      hospitalRepositoryProvider.overrideWithValue(hospitals),
+      locationRepositoryProvider.overrideWithValue(location),
+      clockProvider.overrideWithValue(() => now),
+    ]);
+    addTearDown(container.dispose);
+  });
+
+  HospitalSearchState state() =>
+      container.read(hospitalSearchViewModelProvider).requireValue;
+  HospitalSearchViewModel viewModel() =>
+      container.read(hospitalSearchViewModelProvider.notifier);
+  List<String> names() => [for (final r in state().results) r.hospital.name];
+
+  /// 화면을 열고, 저절로 위치를 찾는 일까지 끝나기를 기다린다.
+  Future<void> open() async {
+    container.listen(hospitalSearchViewModelProvider, (_, _) {});
+    await container.read(hospitalSearchViewModelProvider.future);
+    await pumpEventQueue();
+  }
+
+  group('위치', () {
+    test('화면을 열 때는 묻지 않고 전국 목록을 이름순으로 보여 준다', () async {
+      await open();
+      verifyNever(() => location.current());
+      expect(names(), [for (final h in _list) h['name']]);
+      expect(state().results.map((r) => r.meters), everyElement(isNull));
+    });
+
+    test('전에 허용했으면 바로 가까운 순으로 보여 준다', () async {
+      when(() => location.isAllowed()).thenAnswer((_) async => true);
+      await open();
+      expect(state().nearby, isTrue);
+      expect(names().first, '라 서울 가까운 곳');
+    });
+
+    test('내 주변은 가까운 순이고, 좌표를 모르면 가까운 지역만 뒤에 붙인다', () async {
+      await open();
+      await viewModel().showNearby();
+      // 부산은 50km 밖이다.
+      expect(names(), ['라 서울 가까운 곳', '다 서울 먼 곳', '나 서울 좌표 없음']);
+      expect(state().results.last.meters, isNull);
+      expect(state().results.first.meters, closeTo(3080, 50));
+      expect(state().hiddenUnlocatedCount, 2);
+      expect(state().regions.first.region, HospitalRegion.seoul);
+    });
+
+    test('주변에 병원이 없으면 먼 병원으로 채우지 않는다', () async {
+      when(() => location.current()).thenAnswer(
+        (_) async => const DevicePosition(GeoPoint(35.87, 128.60)), // 대구
+      );
+      await open();
+      await viewModel().showNearby();
+      expect(state().nearby, isTrue);
+      // 대구 병원은 좌표를 모르니 거리 없이 보여 준다.
+      expect(names(), ['마 대구 좌표 없음']);
+      expect(state().results.single.meters, isNull);
+    });
+
+    for (final problem in LocationProblem.values) {
+      test('위치를 못 얻으면(${problem.name}) 까닭을 알리고 지역으로 찾는다', () async {
+        when(() => location.current()).thenThrow(LocationException(problem));
+        await open();
+        await viewModel().showNearby();
+        expect(state().locationProblem, problem);
+        expect(state().locating, isFalse);
+        expect(state().nearby, isFalse);
+        expect(names(), hasLength(_list.length));
+
+        viewModel().selectRegion(HospitalRegion.seoul);
+        expect(state().locationProblem, isNull);
+        expect(names(), ['나 서울 좌표 없음', '다 서울 먼 곳', '라 서울 가까운 곳']);
+      });
+    }
+
+    test('늦게 온 위치가 그사이 고른 지역을 바꾸지 않는다', () async {
+      final slow = Completer<DevicePosition>();
+      when(() => location.current()).thenAnswer((_) => slow.future);
+      await open();
+      final searching = viewModel().showNearby();
+      expect(state().locating, isTrue);
+      viewModel().selectRegion(HospitalRegion.seoul);
+      slow.complete(_cityHall);
+      await searching;
+      expect((state().nearby, state().region), (false, HospitalRegion.seoul));
+      // 거리를 알게 된 병원이 가까운 순으로 앞에 오고, 모르는 곳은 뒤에 남는다.
+      expect(names(), ['라 서울 가까운 곳', '다 서울 먼 곳', '나 서울 좌표 없음']);
+      expect(state().results.last.meters, isNull);
+    });
+
+    test('휴대폰 설정에서 위치를 켜고 돌아오면 다시 누르지 않아도 찾는다', () async {
+      when(() => location.current())
+          .thenThrow(const LocationException(LocationProblem.off));
+      await open();
+      await viewModel().showNearby();
+
+      when(() => location.isAllowed()).thenAnswer((_) async => true);
+      when(() => location.current()).thenAnswer((_) async => _cityHall);
+      final binding = TestWidgetsFlutterBinding.instance;
+      for (final s in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        binding.handleAppLifecycleStateChanged(s);
+      }
+      await pumpEventQueue();
+      expect(state().nearby, isTrue);
+      expect(state().locationProblem, isNull);
+    });
+  });
+
+  group('진료 상태', () {
+    final open9to13 = {
+      'state': 'open',
+      'basis': 'hospital',
+      'today': {
+        'closed': false,
+        'open': '09:00',
+        'close': '18:00',
+        'breaks': [
+          {'start': '13:00', 'end': '14:00'},
+        ],
+      },
+      'today_holiday': null,
+      'next_change_at': '2027-01-04T13:00:00+09:00',
+      'next_open_at': null,
+    };
+
+    HospitalOpenState shown() =>
+        state().results.single.hospital.status.at(now).state;
+
+    testWidgets('상태가 바뀔 때 다시 받고, 받지 못하면 진료 중이라고 하지 않는다', (tester) async {
+      when(() => hospitals.fetchAll())
+          .thenAnswer((_) async => directory([_json('가', status: open9to13)]));
+      container.listen(hospitalSearchViewModelProvider, (_, _) {});
+      await tester.pump();
+      expect(shown(), HospitalOpenState.open);
+
+      when(() => hospitals.fetchAll()).thenThrow(Exception('offline'));
+      now = DateTime.utc(2027, 1, 4, 4, 0, 5); // 한국 오후 1시 5초
+      await tester.pump(const Duration(hours: 3, seconds: 5));
+      expect(shown(), HospitalOpenState.unknown);
+
+      when(() => hospitals.fetchAll()).thenAnswer((_) async => directory([
+            _json('가', status: {
+              ...open9to13,
+              'state': 'break',
+              'next_change_at': '2027-01-04T14:00:00+09:00',
+              'next_open_at': '2027-01-04T14:00:00+09:00',
+            }),
+          ]));
+      await tester.pump(const Duration(minutes: 1));
+      expect(shown(), HospitalOpenState.onBreak);
+      container.dispose();
+    });
+
+    test('오늘 시간은 한국 자정이 지나면 쓰지 않는다', () async {
+      final status = HospitalStatus.fromJson(
+        {...open9to13, 'state': 'closed', 'next_change_at': '2027-01-06T09:00:00+09:00'},
+        receivedAt: DateTime.utc(2027, 1, 4, 10),
+      );
+      final midnight = DateTime.utc(2027, 1, 4, 15);
+      expect(
+        status.at(midnight.subtract(const Duration(seconds: 1))).state,
+        HospitalOpenState.closed,
+      );
+      expect(status.at(midnight).state, HospitalOpenState.unknown);
+    });
+  });
+
+  test('새로 받지 못하면 알리고 보던 목록은 남긴다', () async {
+    await open();
+    when(() => hospitals.fetchAll()).thenThrow(Exception('offline'));
+    expect(await viewModel().refresh(), isFalse);
+    expect(names(), hasLength(_list.length));
+  });
+
+  test('신고의 하루 한도와 실패를 구분해 알린다', () async {
+    await open();
+    Future<HospitalReportOutcome> report() => viewModel().report(
+          hospitalId: 'h1',
+          kind: HospitalReportKind.phone,
+          detail: '없는 번호',
+        );
+    when(() => hospitals.report(
+          hospitalId: 'h1',
+          kind: HospitalReportKind.phone,
+          detail: '없는 번호',
+        )).thenAnswer((_) async {});
+    expect(await report(), HospitalReportOutcome.sent);
+
+    void fail(Object error) => when(() => hospitals.report(
+          hospitalId: any(named: 'hospitalId'),
+          kind: any(named: 'kind'),
+          detail: any(named: 'detail'),
+        )).thenThrow(error);
+    fail(ApiException(statusCode: 429, message: ''));
+    expect(await report(), HospitalReportOutcome.dailyLimit);
+    fail(TimeoutException(''));
+    expect(await report(), HospitalReportOutcome.failed);
+  });
+}

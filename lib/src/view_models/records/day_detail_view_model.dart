@@ -7,6 +7,7 @@ import '../../models/meal.dart';
 import '../../models/weight_history.dart';
 import '../../models/weight_record.dart';
 import '../../providers/repository_providers.dart';
+import '../angbaksa/bird_today_view_model.dart';
 import '../health_state/health_state_view_model.dart';
 import '../pet/pet_list_view_model.dart';
 import '../streak/streak_view_model.dart';
@@ -152,6 +153,7 @@ class DayEditViewModel extends AsyncNotifier<void> {
       ref.invalidate(recordsHomeViewModelProvider);
       ref.invalidate(monthRecordsProvider);
       ref.invalidate(weightDetailViewModelProvider);
+      ref.invalidate(birdTodayViewModelProvider);
       unawaited(
         ref.read(healthStateViewModelProvider.notifier).recordsChanged(),
       );

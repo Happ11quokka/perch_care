@@ -4,8 +4,10 @@ import '../../models/first_use.dart';
 import '../../providers/pet_providers.dart';
 import '../../providers/repository_providers.dart';
 import '../../repositories/auth_repository.dart';
+import '../account/account_view_model.dart';
 import '../first_use/first_use_view_model.dart';
 import '../first_use/reminder_prompt_view_model.dart';
+import '../angbaksa/ai_quota_view_model.dart';
 import '../notification/notification_view_model.dart';
 
 /// 인증 액션(로그인/로그아웃) ViewModel — 로그인 화면들이 공유한다.
@@ -138,19 +140,20 @@ class AuthViewModel extends AsyncNotifier<void> {
     }
   }
 
+  /// 아직 서버에 없는 기록을 보내 보고, 그래도 남은 수를 돌려준다. 로그아웃하기 전에 알린다.
+  Future<int> sendUnsentRecords() => _repo.sendUnsentRecords();
+
   /// 로그아웃 — 세션 정리 후 사용자 종속 ViewModel 상태를 무효화하여 다음 watch 시 재조회되게 한다.
-  /// (BHI provider는 Stage 3에서 제거되어 invalidate 대상이 아니다.)
-  Future<void> logout() async {
-    state = const AsyncLoading<void>();
-    try {
-      await _repo.signOut();
-      _invalidateSessionProviders();
-      state = const AsyncData(null);
-    } catch (e, st) {
-      state = AsyncError<void>(e, st);
-      rethrow;
-    }
-  }
+  Future<void> logout() => _run(() async {
+        await _repo.signOut();
+        _invalidateSessionProviders();
+      });
+
+  /// 회원 탈퇴. 실패하면 로그인한 채로 남고 아무것도 지워지지 않는다.
+  Future<void> deleteAccount() => _run(() async {
+        await _repo.deleteAccount();
+        _invalidateSessionProviders();
+      });
 
   /// 로그인 결과가 '인증 성공'일 때만 세션 provider를 갱신한다.
   ///
@@ -186,6 +189,8 @@ class AuthViewModel extends AsyncNotifier<void> {
     _refreshNow(activePetViewModelProvider);
     _refreshNow(petListViewModelProvider);
     ref.invalidate(notificationViewModelProvider);
+    ref.invalidate(aiQuotaViewModelProvider);
+    ref.invalidate(accountViewModelProvider);
   }
 
   /// 로그아웃 — 사용자 종속 provider를 **lazy**로 무효화한다.
@@ -197,8 +202,10 @@ class AuthViewModel extends AsyncNotifier<void> {
     ref.invalidate(activePetViewModelProvider);
     ref.invalidate(petListViewModelProvider);
     ref.invalidate(notificationViewModelProvider);
+    ref.invalidate(accountViewModelProvider);
     ref.invalidate(firstUseViewModelProvider);
     ref.invalidate(reminderPromptViewModelProvider);
+    ref.invalidate(aiQuotaViewModelProvider);
   }
 
   /// `ref.refresh`와 동일(invalidate + read)하되 반환값을 쓰지 않는다 — 재빌드를

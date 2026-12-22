@@ -296,7 +296,7 @@ void main() {
     await repo.saveRecord(_weight(38.6));
     await sync.processQueue();
 
-    await sync.discardCurrentUser();
+    await sync.discardUser('user-a', petIds: {'pet-a'});
     expect(sync.pendingCount, 0);
 
     await _logout();

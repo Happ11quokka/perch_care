@@ -249,6 +249,9 @@ class ApiClient {
         )
         .timeout(_refreshTimeout);
 
+    // 기다리는 동안 로그아웃했거나 다른 계정으로 로그인했으면 그 세션을 건드리지 않는다.
+    if (_tokenService.refreshToken != refreshToken) return false;
+
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       await _tokenService.saveTokens(

@@ -296,6 +296,73 @@ def test_emergency_filter_shows_only_phone_verified_night_bird_care(operator, us
     assert user.get("/hospitals/", params={"emergency": True}).json()["hospitals"] == []
 
 
+# ── 틀린 정보 신고 ──────────────────────────────────────────────────────
+
+def test_reports_reach_the_operator_without_changing_the_hospital(operator, user, at):
+    hospital = add(operator, phone="02-111-2222")
+    url = f"/hospitals/{hospital['id']}/reports"
+    before = user.get(f"/hospitals/{hospital['id']}").json()
+    assert user.post(url, json={"kind": "phone", "detail": "  없는 번호예요 "}).status_code == 204
+    at("2027-01-04 10:01")
+    assert user.post(url, json={"kind": "no_birds"}).status_code == 204
+    assert user.get(f"/hospitals/{hospital['id']}").json() == before
+
+    phone_report, birds = operator.get("/admin/hospital-reports").json()
+    assert (phone_report["hospital_id"], phone_report["hospital_name"], phone_report["kind"], phone_report["detail"]) == (
+        hospital["id"], "새 병원", "phone", "없는 번호예요")
+    assert birds["detail"] is None
+    assert set(phone_report) == {"id", "hospital_id", "hospital_name", "kind", "detail", "reported_at"}  # 보낸 사람은 없다
+
+    assert operator.post(f"/admin/hospital-reports/{phone_report['id']}/resolve").status_code == 204
+    assert [r["kind"] for r in operator.get("/admin/hospital-reports").json()] == ["no_birds"]
+
+
+def test_same_report_twice_is_updated_until_resolved(operator, user, new_user, at):
+    url = f"/hospitals/{add(operator)['id']}/reports"
+    user.post(url, json={"kind": "hours", "detail": "월요일 휴진"})
+    user.post(url, json={"kind": "hours", "detail": "월요일과 화요일 휴진"})
+    [report] = operator.get("/admin/hospital-reports").json()
+    assert report["detail"] == "월요일과 화요일 휴진"
+    at("2027-01-04 10:01")
+    new_user().post(url, json={"kind": "hours"})
+    assert len(operator.get("/admin/hospital-reports").json()) == 2
+
+    operator.post(f"/admin/hospital-reports/{report['id']}/resolve")
+    at("2027-01-04 10:02")
+    assert user.post(url, json={"kind": "hours", "detail": "아직 달라요"}).status_code == 204
+    assert [r["detail"] for r in operator.get("/admin/hospital-reports").json()] == [None, "아직 달라요"]
+
+
+def test_reports_are_limited_per_user_and_day(operator, user, new_user, at):
+    hospitals = [add(operator, name=f"병원 {i}") for i in range(hospital_service.REPORTS_PER_DAY + 1)]
+    sent = [user.post(f"/hospitals/{h['id']}/reports", json={"kind": "phone"}).status_code for h in hospitals]
+    assert sent == [204] * hospital_service.REPORTS_PER_DAY + [429]
+    last = f"/hospitals/{hospitals[-1]['id']}/reports"
+    # 이미 보낸 신고는 한도에 걸려도 고칠 수 있고, 다른 사람은 보낼 수 있다
+    assert user.post(f"/hospitals/{hospitals[0]['id']}/reports", json={"kind": "phone", "detail": "결번"}).status_code == 204
+    assert new_user().post(last, json={"kind": "phone"}).status_code == 204
+    at("2027-01-05 10:01")
+    assert user.post(last, json={"kind": "phone"}).status_code == 204
+
+
+def test_bad_reports_are_rejected(operator, user, client, at):
+    hospital = add(operator)
+    url = f"/hospitals/{hospital['id']}/reports"
+    for body in ({"kind": "unknown"}, {"kind": "other"}, {"kind": "other", "detail": "  "}, {"kind": "phone", "detail": "가" * 501}):
+        assert user.post(url, json=body).status_code == 422
+    assert client.post(url, json={"kind": "phone"}).status_code in (401, 403)
+    assert user.get("/admin/hospital-reports").status_code == 403
+    operator.patch(f"/admin/hospitals/{hospital['id']}", json={"is_active": False})
+    assert user.post(url, json={"kind": "phone"}).status_code == 404
+    assert operator.get("/admin/hospital-reports").json() == []
+
+
+def test_deleting_the_account_removes_its_reports(operator, user, at):
+    user.post(f"/hospitals/{add(operator)['id']}/reports", json={"kind": "other", "detail": "간판이 달라요"})
+    assert user.delete("/users/me").status_code in (200, 204)
+    assert operator.get("/admin/hospital-reports").json() == []
+
+
 # ── 진료 중 ───────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("time,state,next_change,next_open", [

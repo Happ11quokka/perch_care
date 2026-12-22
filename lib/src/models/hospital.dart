@@ -1,0 +1,316 @@
+import 'dart:math' as math;
+
+/// 위도와 경도.
+class GeoPoint {
+  const GeoPoint(this.latitude, this.longitude);
+
+  final double latitude;
+  final double longitude;
+
+  /// 두 점 사이의 직선거리(m).
+  double metersTo(GeoPoint other) {
+    const earthRadius = 6371000.0;
+    double rad(double degrees) => degrees * math.pi / 180;
+    final dLat = rad(other.latitude - latitude);
+    final dLng = rad(other.longitude - longitude);
+    final a =
+        math.pow(math.sin(dLat / 2), 2) +
+        math.cos(rad(latitude)) *
+            math.cos(rad(other.latitude)) *
+            math.pow(math.sin(dLng / 2), 2);
+    return 2 * earthRadius * math.asin(math.min(1, math.sqrt(a)));
+  }
+}
+
+/// 서버가 쓰는 지역 코드(이름이 곧 코드다).
+enum HospitalRegion {
+  seoul(GeoPoint(37.55, 126.99)),
+  gyeonggi(GeoPoint(37.40, 127.20)),
+  incheon(GeoPoint(37.47, 126.65)),
+  gangwon(GeoPoint(37.75, 128.20)),
+  chungbuk(GeoPoint(36.75, 127.75)),
+  chungnam(GeoPoint(36.55, 126.85)),
+  daejeon(GeoPoint(36.35, 127.39)),
+  sejong(GeoPoint(36.56, 127.26)),
+  jeonbuk(GeoPoint(35.72, 127.15)),
+  jeonnam(GeoPoint(34.95, 126.95)),
+  gwangju(GeoPoint(35.16, 126.85)),
+  gyeongbuk(GeoPoint(36.35, 128.75)),
+  gyeongnam(GeoPoint(35.35, 128.25)),
+  daegu(GeoPoint(35.87, 128.60)),
+  ulsan(GeoPoint(35.55, 129.26)),
+  busan(GeoPoint(35.18, 129.05)),
+  jeju(GeoPoint(33.39, 126.55));
+
+  const HospitalRegion(this.center);
+
+  /// 지역의 대략 가운데. 가까운 지역을 고르는 데만 쓴다. 병원 거리에는 쓰지 않는다.
+  final GeoPoint center;
+}
+
+enum HospitalOpenState { open, onBreak, closed, unknown }
+
+/// 하루의 진료 시간. 시각은 `09:00` 꼴이다. [close]가 [open]보다 이르면 다음 날
+/// 새벽이고 `24:00`은 자정이다.
+class HospitalDayHours {
+  const HospitalDayHours({this.open, this.close, this.breaks = const []});
+
+  factory HospitalDayHours.fromJson(Map<String, dynamic> json) =>
+      HospitalDayHours(
+        open: json['open'] as String?,
+        close: json['close'] as String?,
+        breaks: [
+          for (final b in (json['breaks'] as List?) ?? const [])
+            (start: b['start'] as String, end: b['end'] as String),
+        ],
+      );
+
+  /// 둘 다 null이면 휴진이다.
+  final String? open;
+  final String? close;
+  final List<({String start, String end})> breaks;
+
+  bool get closed => open == null || close == null;
+  bool get allDay => open == '00:00' && close == '24:00';
+  bool get closesNextDay =>
+      !closed && close != '24:00' && close!.compareTo(open!) < 0;
+}
+
+/// 서버가 병원 시간대로 계산한 지금의 진료 상태.
+class HospitalStatus {
+  const HospitalStatus({
+    required this.state,
+    this.birdHours = false,
+    this.today,
+    this.isHoliday = false,
+    this.nextOpenAt,
+    this.validUntil,
+  });
+
+  factory HospitalStatus.fromJson(
+    Map<String, dynamic> json, {
+    required DateTime receivedAt,
+  }) {
+    DateTime? instant(String key) =>
+        json[key] == null ? null : DateTime.parse(json[key] as String);
+    final today = json['today'] as Map<String, dynamic>?;
+    final change = instant('next_change_at');
+    final midnight = _hospitalMidnightAfter(receivedAt);
+    return HospitalStatus(
+      state: switch (json['state']) {
+        'open' => HospitalOpenState.open,
+        'break' => HospitalOpenState.onBreak,
+        'closed' => HospitalOpenState.closed,
+        _ => HospitalOpenState.unknown,
+      },
+      birdHours: json['basis'] == 'bird',
+      today: today == null ? null : HospitalDayHours.fromJson(today),
+      isHoliday: json['today_holiday'] != null,
+      nextOpenAt: instant('next_open_at'),
+      validUntil:
+          change != null && change.isBefore(midnight) ? change : midnight,
+    );
+  }
+
+  static const unknown = HospitalStatus(state: HospitalOpenState.unknown);
+
+  /// 병원 시간대. 목록이 한국 병원뿐이고 한국은 서머타임이 없다.
+  static const _zone = Duration(hours: 9);
+
+  final HospitalOpenState state;
+
+  /// 새를 보는 시간으로 계산했으면 true, 병원 전체 시간이면 false.
+  final bool birdHours;
+
+  /// null이면 오늘 시간을 모른다.
+  final HospitalDayHours? today;
+  final bool isHoliday;
+  final DateTime? nextOpenAt;
+
+  /// 이 시각이 지나면 다시 받아야 한다.
+  final DateTime? validUntil;
+
+  /// [now]에 믿을 수 있는 상태. 새로 받지 못한 채 시간이 지났으면 모름이다.
+  HospitalStatus at(DateTime now) =>
+      validUntil == null || now.isBefore(validUntil!) ? this : unknown;
+
+  /// 병원이 있는 곳의 벽시계로 옮긴 시각. 화면에 적을 때만 쓴다.
+  static DateTime hospitalClock(DateTime instant) =>
+      instant.toUtc().add(_zone);
+
+  static DateTime _hospitalMidnightAfter(DateTime instant) {
+    final local = hospitalClock(instant);
+    return DateTime.utc(local.year, local.month, local.day + 1).subtract(_zone);
+  }
+}
+
+class Hospital {
+  const Hospital({
+    required this.id,
+    required this.name,
+    this.region,
+    this.address,
+    this.addressComplete = false,
+    this.location,
+    this.phone,
+    this.phoneConfirmed = false,
+    this.status = HospitalStatus.unknown,
+    this.hoursText,
+    this.open24h = false,
+    this.nightBirdCare,
+    this.nightBirdCareVerifiedOn,
+    this.confirmed = false,
+    this.verifiedOn,
+  });
+
+  factory Hospital.fromJson(
+    Map<String, dynamic> json, {
+    required DateTime receivedAt,
+  }) {
+    DateTime? day(String key) =>
+        json[key] == null ? null : DateTime.parse(json[key] as String);
+    final latitude = json['latitude'] as num?;
+    final longitude = json['longitude'] as num?;
+    return Hospital(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      region: HospitalRegion.values.asNameMap()[json['region']],
+      address: json['address'] as String?,
+      addressComplete: json['address_complete'] as bool,
+      location: latitude == null || longitude == null
+          ? null
+          : GeoPoint(latitude.toDouble(), longitude.toDouble()),
+      phone: json['phone'] as String?,
+      phoneConfirmed: json['phone_confirmed'] == true,
+      status: HospitalStatus.fromJson(
+        json['status'] as Map<String, dynamic>,
+        receivedAt: receivedAt,
+      ),
+      hoursText: json['hours_text'] as String?,
+      open24h: json['open_24h'] == true,
+      nightBirdCare: switch (json['night_bird_care']) {
+        'yes' => true,
+        'no' => false,
+        _ => null,
+      },
+      nightBirdCareVerifiedOn: day('night_bird_care_verified_on'),
+      confirmed: json['verification_status'] == 'confirmed',
+      verifiedOn: day('verified_on'),
+    );
+  }
+
+  final String id;
+
+  /// 한국어 이름과 주소. 번역하지 않는다.
+  final String name;
+  final HospitalRegion? region;
+  final String? address;
+
+  /// 번지나 건물 번호까지 있다. 아니면 시 이름뿐이거나 주소가 없다.
+  final bool addressComplete;
+
+  /// 모르면 null. 이때는 거리도 모른다.
+  final GeoPoint? location;
+
+  final String? phone;
+
+  /// false면 공공 자료에서 옮긴 번호라 다를 수 있다.
+  final bool phoneConfirmed;
+  final HospitalStatus status;
+
+  /// 병원이 적어 둔 진료 시간(한국어).
+  final String? hoursText;
+
+  /// 병원 운영일 뿐이다. 밤에 새를 보는지는 [nightCareConfirmed]로만 안다.
+  final bool open24h;
+
+  /// 밤에 새를 보는지. 모르면 null.
+  final bool? nightBirdCare;
+  final DateTime? nightBirdCareVerifiedOn;
+
+  /// 운영자가 병원에 확인했다. 아니면 "확인 예정"이다.
+  final bool confirmed;
+  final DateTime? verifiedOn;
+
+  /// 전화로 확인한 야간 조류 진료. 서버의 응급 필터와 같은 조건이다.
+  bool get nightCareConfirmed =>
+      nightBirdCare == true && nightBirdCareVerifiedOn != null && confirmed;
+
+  /// 이름이나 운영 시간 때문에 밤에도 새를 볼 것처럼 보인다.
+  bool get looksOpenAtNight => open24h || name.contains('24');
+}
+
+/// 목록에 쓴 자료의 출처. 라이선스가 요구하는 표시라 줄이지 않고 보여 준다.
+class HospitalAttribution {
+  const HospitalAttribution({
+    required this.name,
+    required this.url,
+    required this.license,
+    this.licenseUrl,
+    this.modified = false,
+    this.usedFor = const [],
+  });
+
+  factory HospitalAttribution.fromJson(Map<String, dynamic> json) =>
+      HospitalAttribution(
+        name: json['name'] as String,
+        url: json['url'] as String,
+        license: json['license'] as String,
+        licenseUrl: json['license_url'] as String?,
+        modified: json['modified'] as bool,
+        usedFor: (json['used_for'] as List).cast<String>(),
+      );
+
+  final String name;
+  final String url;
+  final String license;
+  final String? licenseUrl;
+  final bool modified;
+
+  /// `list`, `coordinates`, `phone`.
+  final List<String> usedFor;
+}
+
+/// 병원 전체 목록. 백여 곳이라 한 번에 받고, 지역과 거리는 앱에서 거른다.
+class HospitalDirectory {
+  const HospitalDirectory({
+    required this.hospitals,
+    this.attributions = const [],
+  });
+
+  factory HospitalDirectory.fromJson(
+    Map<String, dynamic> json, {
+    required DateTime receivedAt,
+  }) =>
+      HospitalDirectory(
+        hospitals: [
+          for (final h in json['hospitals'] as List)
+            Hospital.fromJson(
+              h as Map<String, dynamic>,
+              receivedAt: receivedAt,
+            ),
+        ],
+        attributions: [
+          for (final a in json['attributions'] as List)
+            HospitalAttribution.fromJson(a as Map<String, dynamic>),
+        ],
+      );
+
+  /// 이름순.
+  final List<Hospital> hospitals;
+  final List<HospitalAttribution> attributions;
+}
+
+/// 틀린 정보의 종류.
+enum HospitalReportKind {
+  phone('phone'),
+  hours('hours'),
+  address('address'),
+  noBirds('no_birds'),
+  closed('closed'),
+  other('other');
+
+  const HospitalReportKind(this.code);
+
+  final String code;
+}

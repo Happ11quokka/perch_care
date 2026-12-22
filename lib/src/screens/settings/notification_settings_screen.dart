@@ -6,8 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../models/notification_settings.dart';
 import '../../repositories/notification_settings_repository.dart';
-import '../../router/navigation_extensions.dart';
-import '../../router/route_paths.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
@@ -15,6 +13,7 @@ import '../../view_models/notification/notification_settings_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/perch/perch.dart';
 import 'reminder_time_sheet.dart';
+import 'settings_page.dart';
 
 /// 알림 설정 (Figma P3).
 class NotificationSettingsScreen extends ConsumerWidget {
@@ -24,51 +23,16 @@ class NotificationSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(notificationSettingsViewModelProvider);
-    return Scaffold(
-      backgroundColor: AppColors.surfacePage,
-      body: SafeArea(
-        child: Column(
-          children: [
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 56),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                child: Row(
-                  children: [
-                    SizedBox.square(
-                      dimension: 44,
-                      child: IconButton(
-                        tooltip: l10n.a11y_goBack,
-                        onPressed: () => context.popOrGo(RoutePaths.profile),
-                        icon: const PerchIcon(PerchIconData.back),
-                      ),
-                    ),
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          l10n.notificationSettings_title,
-                          textAlign: TextAlign.center,
-                          style: PerchText.titleS
-                              .copyWith(color: AppColors.textPrimary),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 44),
-                  ],
-                ),
-              ),
-            ),
-            Expanded(
-              child: settings.when(
-                skipLoadingOnRefresh: false,
-                loading: AppLoading.fullPage,
-                error: (_, __) => const _LoadFailed(),
-                data: (settings) => _Settings(settings),
-              ),
-            ),
-          ],
+    return SettingsPage(
+      title: l10n.notificationSettings_title,
+      child: settings.when(
+        skipLoadingOnRefresh: false,
+        loading: AppLoading.fullPage,
+        error: (_, __) => SettingsLoadFailed(
+          message: l10n.notificationSettings_loadFailed,
+          onRetry: () => ref.invalidate(notificationSettingsViewModelProvider),
         ),
+        data: _Settings.new,
       ),
     );
   }
@@ -138,7 +102,7 @@ class _Settings extends ConsumerWidget {
       ),
       children: [
         const _PermissionGuide(),
-        _Group([
+        SettingsGroup(rows: [
           toggle(
             NotificationToggle.recordReminder,
             l10n.notificationSettings_recordReminder,
@@ -150,7 +114,7 @@ class _Settings extends ConsumerWidget {
           ),
         ]),
         const SizedBox(height: 14),
-        _Group([
+        SettingsGroup(rows: [
           toggle(
             NotificationToggle.friendNews,
             l10n.notificationSettings_friendNews,
@@ -171,7 +135,7 @@ class _Settings extends ConsumerWidget {
           ),
         ]),
         const SizedBox(height: 14),
-        _Group([
+        SettingsGroup(rows: [
           toggle(
             NotificationToggle.marketing,
             l10n.notificationSettings_marketing,
@@ -225,62 +189,6 @@ class _PermissionGuide extends ConsumerWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _LoadFailed extends ConsumerWidget {
-  const _LoadFailed();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          children: [
-            Text(
-              l10n.notificationSettings_loadFailed,
-              textAlign: TextAlign.center,
-              style: PerchText.body.copyWith(color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            PerchButton.secondary(
-              label: l10n.hc_retry,
-              size: PerchButtonSize.small,
-              onPressed: () =>
-                  ref.invalidate(notificationSettingsViewModelProvider),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Group extends StatelessWidget {
-  const _Group(this.rows);
-
-  final List<Widget> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    return PerchCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          for (final (i, row) in rows.indexed) ...[
-            if (i > 0)
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: AppColors.surfaceDivider,
-              ),
-            row,
-          ],
-        ],
       ),
     );
   }

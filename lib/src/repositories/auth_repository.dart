@@ -1,10 +1,15 @@
+import 'dart:convert';
+
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
+import '../models/account.dart';
 import '../models/first_use.dart';
-import '../services/auth/auth_service.dart';
 import '../services/api/token_service.dart';
-import 'streak_repository.dart';
+import '../services/auth/account_local_data.dart';
+import '../services/auth/auth_service.dart';
+import '../services/sync/sync_service.dart';
 
 /// 로그인 결과 — 이메일/소셜 공통.
 sealed class LoginOutcome {}
@@ -86,9 +91,14 @@ abstract class AuthRepository {
   /// 사용자가 로그인을 취소하면 예외 대신 `null`을 반환한다.
   Future<LoginOutcome?> loginWithApple();
 
+  /// 로그아웃. 보내지 않은 기록은 이 계정의 것으로 휴대폰에 남는다.
   Future<void> signOut();
 
+  /// 회원 탈퇴. 서버와 이 휴대폰에서 계정의 데이터를 모두 지운다. 실패하면 아무것도 지우지 않는다.
   Future<void> deleteAccount();
+
+  /// 보내지 않은 기록을 보내 보고, 그래도 남은 수를 돌려준다. 오래 기다리지 않는다.
+  Future<int> sendUnsentRecords();
 
   Future<void> resetPassword(String email);
 
@@ -107,21 +117,20 @@ abstract class AuthRepository {
     String method = 'email',
   });
 
-  Future<Map<String, dynamic>?> getProfile();
+  /// 로그인한 사용자. 로그인하지 않았거나 그사이 사용자가 바뀌었으면 null이다.
+  Future<Account?> fetchAccount();
 
-  Future<void> updateProfile({String? nickname, String? avatarUrl});
+  /// 네트워크 없이 아는 값. 이 휴대폰에서 받은 적이 없으면 null이다.
+  Future<Account?> localAccount();
 
-  Future<void> linkSocialAccount({
-    required String provider,
-    String? idToken,
-    String? accessToken,
-    String? providerId,
-    String? providerEmail,
-  });
+  Future<void> updateNickname(String nickname);
 
-  Future<List<LinkedSocialAccount>> getSocialAccounts();
+  /// 소셜 로그인 창을 띄우고 그 계정을 연결한다. 사용자가 창을 닫으면 null.
+  /// 이미 연결된 계정이면(내 계정이든 다른 사람의 것이든) 409를 던진다.
+  Future<LinkedAccount?> link(SocialProvider provider);
 
-  Future<void> unlinkSocialAccount(String provider);
+  /// 연결을 끊는다. 마지막 로그인 방법이면 서버가 409로 거절한다.
+  Future<void> unlink(LinkedAccount account);
 }
 
 /// 기본 구현 — 기존 `AuthService` + `TokenService`를 래핑한다.
@@ -198,21 +207,47 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<LoginOutcome?> loginWithGoogle() async {
+    final idToken = await _googleIdToken();
+    return idToken == null ? null : signInWithGoogle(idToken: idToken);
+  }
+
+  @override
+  Future<LoginOutcome?> loginWithApple() async {
+    final credential = await _appleCredential();
+    if (credential == null) return null;
+
+    // fullName 조합 (Apple은 최초 로그인 시에만 이름 제공)
+    String? fullName;
+    if (credential.givenName != null || credential.familyName != null) {
+      fullName = '${credential.givenName ?? ''} ${credential.familyName ?? ''}'
+          .trim();
+      if (fullName.isEmpty) fullName = null;
+    }
+
+    return signInWithApple(
+      idToken: credential.identityToken!,
+      userIdentifier: credential.userIdentifier,
+      fullName: fullName,
+      email: credential.email,
+    );
+  }
+
+  /// 구글 로그인 창을 띄운다. 사용자가 닫으면 null.
+  Future<String?> _googleIdToken() async {
     final GoogleSignInAccount account;
     try {
-      final signIn = GoogleSignIn.instance;
-      account = await signIn.authenticate();
+      account = await GoogleSignIn.instance.authenticate();
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) return null;
       rethrow;
     }
     final idToken = account.authentication.idToken;
     if (idToken == null) throw Exception('idToken is null');
-    return signInWithGoogle(idToken: idToken);
+    return idToken;
   }
 
-  @override
-  Future<LoginOutcome?> loginWithApple() async {
+  /// 애플 로그인 창을 띄운다. 사용자가 닫으면 null. `identityToken`은 늘 있다.
+  Future<AuthorizationCredentialAppleID?> _appleCredential() async {
     final AuthorizationCredentialAppleID credential;
     try {
       credential = await SignInWithApple.getAppleIDCredential(
@@ -225,23 +260,10 @@ class AuthRepositoryImpl implements AuthRepository {
       if (e.code == AuthorizationErrorCode.canceled) return null;
       rethrow;
     }
-    final idToken = credential.identityToken;
-    if (idToken == null) throw Exception('identityToken is null');
-
-    // fullName 조합 (Apple은 최초 로그인 시에만 이름 제공)
-    String? fullName;
-    if (credential.givenName != null || credential.familyName != null) {
-      fullName = '${credential.givenName ?? ''} ${credential.familyName ?? ''}'
-          .trim();
-      if (fullName.isEmpty) fullName = null;
+    if (credential.identityToken == null) {
+      throw Exception('identityToken is null');
     }
-
-    return signInWithApple(
-      idToken: idToken,
-      userIdentifier: credential.userIdentifier,
-      fullName: fullName,
-      email: credential.email,
-    );
+    return credential;
   }
 
   LoginOutcome _mapSocialResult(SocialLoginResult result) {
@@ -267,10 +289,17 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> signOut() => _service.signOut();
 
   @override
-  Future<void> deleteAccount() async {
-    final user = _tokenService.userId;
-    await _service.deleteAccount();
-    if (user != null) await StreakRepositoryImpl.forget(user);
+  Future<void> deleteAccount() => _service.deleteAccount();
+
+  static const _sendTimeout = Duration(seconds: 4);
+
+  @override
+  Future<int> sendUnsentRecords() async {
+    final sync = SyncService.instance;
+    if (sync.pendingCount > 0) {
+      await sync.processQueue().timeout(_sendTimeout, onTimeout: () {});
+    }
+    return sync.pendingCount;
   }
 
   @override
@@ -304,36 +333,52 @@ class AuthRepositoryImpl implements AuthRepository {
     );
   }
 
-  @override
-  Future<Map<String, dynamic>?> getProfile() => _service.getProfile();
+  // 키에 사용자 ID가 들어 있어 로그아웃과 탈퇴 때 지워진다 (AccountLocalData).
+  static String _accountKey(String user) =>
+      '${AccountLocalData.accountKeyPrefix}$user';
 
   @override
-  Future<void> updateProfile({String? nickname, String? avatarUrl}) {
-    return _service.updateProfile(nickname: nickname, avatarUrl: avatarUrl);
+  Future<Account?> fetchAccount() async {
+    final user = _tokenService.userId;
+    if (user == null) return null;
+    final account = await _service.getAccount();
+    if (_tokenService.userId != user) return null;
+    await _saveLocal(account);
+    return account;
   }
 
   @override
-  Future<void> linkSocialAccount({
-    required String provider,
-    String? idToken,
-    String? accessToken,
-    String? providerId,
-    String? providerEmail,
-  }) {
-    return _service.linkSocialAccount(
-      provider: provider,
-      idToken: idToken,
-      accessToken: accessToken,
-      providerId: providerId,
-      providerEmail: providerEmail,
-    );
+  Future<Account?> localAccount() async {
+    final prefs = await SharedPreferences.getInstance();
+    final user = _tokenService.userId;
+    if (user == null) return null;
+    final saved = prefs.getString(_accountKey(user));
+    return saved == null
+        ? null
+        : Account.fromJson(jsonDecode(saved) as Map<String, dynamic>);
+  }
+
+  Future<void> _saveLocal(Account account) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_accountKey(account.id), jsonEncode(account.toJson()));
   }
 
   @override
-  Future<List<LinkedSocialAccount>> getSocialAccounts() =>
-      _service.getSocialAccounts();
+  Future<void> updateNickname(String nickname) =>
+      _service.updateNickname(nickname);
 
   @override
-  Future<void> unlinkSocialAccount(String provider) =>
-      _service.unlinkSocialAccount(provider);
+  Future<LinkedAccount?> link(SocialProvider provider) async {
+    final idToken = switch (provider) {
+      SocialProvider.google => await _googleIdToken(),
+      SocialProvider.apple => (await _appleCredential())?.identityToken,
+    };
+    return idToken == null
+        ? null
+        : _service.linkSocialAccount(provider, idToken: idToken);
+  }
+
+  @override
+  Future<void> unlink(LinkedAccount account) =>
+      _service.unlinkSocialAccount(account);
 }

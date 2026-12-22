@@ -1748,7 +1748,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faq_a1 =>
-      'Yes — Perch Care is free to use. AI features like the AI Encyclopedia (30 uses/month) and AI Vision Health Check (10 uses/month) are also free, and your usage limit resets every month.';
+      'Yes — Perch Care is free to use. Questions to Dr. Parrot and photo checks are free too, with a monthly limit that resets on the 1st. You can see how many questions are left this month in the Dr. Parrot tab.';
 
   @override
   String get faq_q2 => 'How accurate is the AI health analysis?';
@@ -2922,6 +2922,174 @@ class AppLocalizationsEn extends AppLocalizations {
   String get a11y_openBodyShape => 'See body shape';
 
   @override
+  String get angbaksa_pastChats => 'Past chats';
+
+  @override
+  String get angbaksa_photo => 'Check with a photo';
+
+  @override
+  String get angbaksa_photoWhich => 'Which bird is in the photo?';
+
+  @override
+  String get angbaksa_twoBirdsMax =>
+      'You can ask about up to two birds at once';
+
+  @override
+  String angbaksa_notWeighed(String name) {
+    return '$name: no weight recorded today yet. Shall we record it together?';
+  }
+
+  @override
+  String angbaksa_firstWeight(String name) {
+    return '$name: no weight records yet. Shall we take the first one?';
+  }
+
+  @override
+  String angbaksa_lastWeightDiffers(String name) {
+    return '$name: the latest weight is different from usual. Shall we weigh today too?';
+  }
+
+  @override
+  String angbaksa_lastRecordsDiffer(String name) {
+    return '$name: recent records are different from usual. Shall we weigh today too?';
+  }
+
+  @override
+  String angbaksa_noEnergyWeigh(String name) {
+    return '$name: you recently recorded low energy. Shall we weigh today too?';
+  }
+
+  @override
+  String angbaksa_noEnergyAsk(String name) {
+    return '$name: you recently recorded low energy. Shall we take a look together?';
+  }
+
+  @override
+  String angbaksa_reweigh(String name, String weight) {
+    return '$name: today\'s weight, $weight g, is different from usual. Weigh once more?';
+  }
+
+  @override
+  String angbaksa_weightLess(String name, int days, String grams) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$name: weight is different from usual, down $grams g in $_temp0. Shall we take a look together?';
+  }
+
+  @override
+  String angbaksa_weightMore(String name, int days, String grams) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$name: weight is different from usual, up $grams g in $_temp0. Shall we take a look together?';
+  }
+
+  @override
+  String angbaksa_weightDiffers(String name) {
+    return '$name: weight is different from usual. Shall we take a look together?';
+  }
+
+  @override
+  String angbaksa_recordsDiffer(String name) {
+    return '$name: recent records are different from usual. Shall we take a look together?';
+  }
+
+  @override
+  String angbaksa_weighedToday(String name, String weight) {
+    return '$name: $weight g today.';
+  }
+
+  @override
+  String angbaksa_bothWeighed(String names) {
+    return '$names: both weighed today.';
+  }
+
+  @override
+  String get angbaksa_goRecord => 'Go to record';
+
+  @override
+  String get angbaksa_weighAgain => 'Weigh again';
+
+  @override
+  String get angbaksa_viewRecords => 'See records';
+
+  @override
+  String get angbaksa_lookTogether => 'Look together';
+
+  @override
+  String get angbaksa_lookQuestion =>
+      'Please look at how recent records differ from usual';
+
+  @override
+  String get angbaksa_quickTitle => 'Common questions';
+
+  @override
+  String get angbaksa_quickPlucking => 'Plucking feathers';
+
+  @override
+  String get angbaksa_quickDroppings => 'Droppings look odd';
+
+  @override
+  String get angbaksa_quickNoEnergy => 'Low energy';
+
+  @override
+  String get angbaksa_quickWeightNormal => 'Is this weight normal?';
+
+  @override
+  String get angbaksa_quickWeightLess => 'Weight went down';
+
+  @override
+  String get angbaksa_quickWeightMore => 'Weight went up';
+
+  @override
+  String get angbaksa_quickRecordsDiffer =>
+      'Recent records are different from usual';
+
+  @override
+  String get angbaksa_quickGrowing => 'How does weight change at this age?';
+
+  @override
+  String get angbaksa_quickHowToWeigh => 'When and how should I weigh?';
+
+  @override
+  String angbaksa_remaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions',
+      one: '1 question',
+    );
+    return '$_temp0 left this month';
+  }
+
+  @override
+  String angbaksa_limitTitle(int count) {
+    return 'You have used all $count questions this month';
+  }
+
+  @override
+  String get angbaksa_findHospital => 'Find a bird clinic nearby';
+
+  @override
+  String angbaksa_inputHint(String name) {
+    return 'Ask anything about $name';
+  }
+
+  @override
+  String get angbaksa_inputHintNoBird => 'Ask anything';
+
+  @override
+  String get angbaksa_switchFailed =>
+      'Couldn\'t switch birds. Please try again';
+
+  @override
   String weightSheet_title(String name) {
     return '$name\'s weight';
   }
@@ -3126,6 +3294,101 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get foodForm_saveFailed => 'Couldn\'t add the food. Please try again';
+
+  @override
+  String get foodForm_boundMin => 'min';
+
+  @override
+  String get foodForm_boundMax => 'max';
+
+  @override
+  String get foodForm_boundNone => 'none';
+
+  @override
+  String get foodForm_changeBound => 'Change min or max';
+
+  @override
+  String get foodLabel_heading =>
+      'Take a photo of the label\non the back of the bag';
+
+  @override
+  String get foodLabel_exampleTitle => 'Guaranteed Analysis';
+
+  @override
+  String get foodLabel_exampleNote =>
+      'The table titled \"Guaranteed Analysis\"';
+
+  @override
+  String get foodLabel_aiNote => 'AI reads it and saves the nutrition per 1 g';
+
+  @override
+  String foodLabel_remaining(int limit, int count) {
+    return '$count of $limit left today';
+  }
+
+  @override
+  String get foodLabel_take => 'Take a photo of the label';
+
+  @override
+  String get foodLabel_frameGuide => 'Fill the photo with the text';
+
+  @override
+  String get foodLabel_badge => 'Fit the label inside the frame';
+
+  @override
+  String get foodLabel_runningTitle => 'Reading the label';
+
+  @override
+  String get foodLabel_runningHeading => 'Reading the label';
+
+  @override
+  String get foodLabel_runningBody => 'Sorting out the nutrients';
+
+  @override
+  String get foodLabel_confirmTitle => 'Check the label';
+
+  @override
+  String get foodLabel_readValues => 'Values read from the label';
+
+  @override
+  String get foodLabel_someMissing =>
+      'Nutrients that were unreadable or not printed are left blank';
+
+  @override
+  String get foodLabel_notRead => 'Not read';
+
+  @override
+  String get foodLabel_canEdit => 'Tap a value to correct it';
+
+  @override
+  String get foodLabel_compare =>
+      'AI read these values. Please compare them with the bag';
+
+  @override
+  String get foodLabel_unreadableTitle => 'The label text is hard to see';
+
+  @override
+  String get foodLabel_unreadableBody =>
+      'Take it in a bright place and fill the photo with the text';
+
+  @override
+  String foodLabel_limitTitle(int count) {
+    return 'You have used all $count\nlabel readings today';
+  }
+
+  @override
+  String get foodLabel_failuresTitle => 'No more label readings today';
+
+  @override
+  String get foodLabel_failuresBody =>
+      'Too many photos could not be read. You can try again tomorrow.\nUntil then, you can enter the values manually';
+
+  @override
+  String get foodLabel_limitBody =>
+      'You can take another photo tomorrow.\nUntil then, you can enter the values manually';
+
+  @override
+  String get foodLabel_errorTitle => 'Could not read the label';
 
   @override
   String get error_saveFoodFailed =>
@@ -3907,6 +4170,323 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your time is saved. To get reminders, turn on notifications in your phone\'s settings';
 
   @override
+  String profile_streak(int current, int best) {
+    return '$current-day streak · best $best';
+  }
+
+  @override
+  String get profile_birds => 'My birds';
+
+  @override
+  String get profile_addBird => 'Add a bird';
+
+  @override
+  String get profile_birdsLoadFailed => 'Couldn\'t load your birds';
+
+  @override
+  String get profile_accountLoadFailed => 'Couldn\'t load your account';
+
+  @override
+  String get profile_noNickname => 'Add your name';
+
+  @override
+  String birdAge_days(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days old',
+      one: '1 day old',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get birdAge_underMonth => 'Under 1 month';
+
+  @override
+  String birdAge_months(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String birdAge_years(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String birdAge_yearsUpTo(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years',
+      one: '1 year',
+    );
+    return 'Up to $_temp0';
+  }
+
+  @override
+  String birdAge_yearsBetween(int from, int to) {
+    return '$from–$to years';
+  }
+
+  @override
+  String birdAge_yearsOrMore(int years) {
+    return '$years+ years';
+  }
+
+  @override
+  String get profileEdit_title => 'Edit profile';
+
+  @override
+  String get profileEdit_photo => 'Photo';
+
+  @override
+  String get profileEdit_changePhoto => 'Change photo';
+
+  @override
+  String get profileEdit_photoNote => 'The photo stays on this phone only';
+
+  @override
+  String get profileEdit_photoFailed => 'Couldn\'t save the photo';
+
+  @override
+  String get profileEdit_name => 'Name';
+
+  @override
+  String get profileEdit_saved => 'Saved';
+
+  @override
+  String get settings_title => 'Settings';
+
+  @override
+  String get settings_groupAccount => 'Account';
+
+  @override
+  String get settings_groupNotifications => 'Notifications';
+
+  @override
+  String get settings_groupApp => 'App';
+
+  @override
+  String get settings_groupHelp => 'Help';
+
+  @override
+  String get settings_groupLegal => 'Legal';
+
+  @override
+  String get settings_language => 'Language';
+
+  @override
+  String get settings_languageDevice => 'Use device language';
+
+  @override
+  String get settings_contact => 'Contact us';
+
+  @override
+  String settings_contactCopied(String email) {
+    return 'Couldn\'t open a mail app, so the address was copied\n$email';
+  }
+
+  @override
+  String get settings_version => 'Version';
+
+  @override
+  String get logout_title => 'Log out?';
+
+  @override
+  String get logout_message =>
+      'Your records will be back when you log in again.';
+
+  @override
+  String logout_unsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count records haven\'t been sent yet. They stay on this phone and are sent when you log in to this account again. If you delete the app before that, they will be lost.',
+      one:
+          '1 record hasn\'t been sent yet. It stays on this phone and is sent when you log in to this account again. If you delete the app before that, it will be lost.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get logout_noWayBack =>
+      'If you log out now, there is no way to log in to this account again in this app. Link Apple or Google in ‘Linked accounts’ first.';
+
+  @override
+  String get linkedAccounts_title => 'Linked accounts';
+
+  @override
+  String get linkedAccounts_email => 'Email';
+
+  @override
+  String get linkedAccounts_linked => 'Linked';
+
+  @override
+  String get linkedAccounts_link => 'Link';
+
+  @override
+  String get linkedAccounts_unlink => 'Unlink';
+
+  @override
+  String get linkedAccounts_lastMethod =>
+      'You can\'t unlink your only way to log in';
+
+  @override
+  String get linkedAccounts_none =>
+      'You currently have no way to log in to this app again. Please link Apple or Google.';
+
+  @override
+  String linkedAccounts_linkDone(String provider) {
+    return '$provider account linked';
+  }
+
+  @override
+  String linkedAccounts_unlinkTitle(String provider) {
+    return 'Unlink $provider?';
+  }
+
+  @override
+  String linkedAccounts_unlinkMessage(String provider) {
+    return 'You won\'t be able to log in with this $provider account anymore. Your records stay.';
+  }
+
+  @override
+  String linkedAccounts_unlinkDone(String provider) {
+    return '$provider unlinked';
+  }
+
+  @override
+  String linkedAccounts_otherUser(String provider) {
+    return 'This $provider account is already linked to another user';
+  }
+
+  @override
+  String get faq_weightQ => 'Where do I record weight?';
+
+  @override
+  String get faq_weightA =>
+      'Tap the weight button in the Records tab to enter it right away. You can switch birds at the top.';
+
+  @override
+  String get faq_photoLimitQ => 'How many photo checks can I use a month?';
+
+  @override
+  String get faq_photoLimitA =>
+      'You can use up to 10 photo checks a month. The count resets on the 1st of each month.';
+
+  @override
+  String get faq_answerQ => 'How accurate are Dr. Parrot\'s answers?';
+
+  @override
+  String get faq_answerA =>
+      'Dr. Parrot\'s answers are for reference and don\'t replace a diagnosis. If you\'re worried about your bird\'s health, please see a vet.';
+
+  @override
+  String get faq_deleteBirdQ => 'What happens to records when I delete a bird?';
+
+  @override
+  String get faq_deleteBirdA =>
+      'All of that bird\'s weight, food and photo records are deleted with it, and this can\'t be undone.';
+
+  @override
+  String get faq_deleteAccountQ =>
+      'What happens to my records when I delete my account?';
+
+  @override
+  String get faq_deleteAccountA =>
+      'Your information and all your birds\' records are deleted from the server and this phone, and this can\'t be undone. You can do it at the bottom of Settings.';
+
+  @override
+  String get deleteAccount_heading => 'What will be deleted';
+
+  @override
+  String deleteAccount_records(int birds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      birds,
+      locale: localeName,
+      other: '$birds birds and all records',
+      one: '1 bird and all records',
+      zero: 'All records',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAccount_recordsDetail => 'Weight · food · notes · photos';
+
+  @override
+  String get deleteAccount_chats => 'Chats with Dr. Parrot';
+
+  @override
+  String get deleteAccount_chatsDetail => 'All saved chats';
+
+  @override
+  String get deleteAccount_streak => 'Streak';
+
+  @override
+  String deleteAccount_streakDetail(int best) {
+    String _temp0 = intl.Intl.pluralLogic(
+      best,
+      locale: localeName,
+      other: '$best days',
+      one: '1 day',
+    );
+    return 'Best $_temp0';
+  }
+
+  @override
+  String get deleteAccount_account => 'My information and settings';
+
+  @override
+  String get deleteAccount_accountDetail => 'Login · consents · notifications';
+
+  @override
+  String get deleteAccount_shelter => 'Shelter connection';
+
+  @override
+  String deleteAccount_shelterDetail(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count devices',
+      one: '1 device',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAccount_note =>
+      'Everything is deleted from the server and this phone. Records that haven\'t been sent yet are lost too, and links you shared with a vet stop working.';
+
+  @override
+  String get deleteAccount_confirm =>
+      'I understand everything is deleted and can\'t be restored';
+
+  @override
+  String get deleteAccount_action => 'Delete account';
+
+  @override
+  String get deleteAccount_done => 'Your account was deleted';
+
+  @override
+  String get deleteAccount_failed =>
+      'Couldn\'t delete your account. Check your connection and try again';
+
+  @override
   String visitSummary_period(String date) {
     return 'Last 30 days · as of $date';
   }
@@ -4222,4 +4802,387 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shelter_virtualNotSent => 'Couldn\'t send the status';
+
+  @override
+  String get hospital_title => 'Bird clinics';
+
+  @override
+  String get hospital_nearMe => 'Near me';
+
+  @override
+  String get hospital_regionAll => 'All regions';
+
+  @override
+  String hospital_region(String region) {
+    String _temp0 = intl.Intl.selectLogic(region, {
+      'seoul': 'Seoul',
+      'gyeonggi': 'Gyeonggi',
+      'incheon': 'Incheon',
+      'gangwon': 'Gangwon',
+      'chungbuk': 'Chungbuk',
+      'chungnam': 'Chungnam',
+      'daejeon': 'Daejeon',
+      'sejong': 'Sejong',
+      'jeonbuk': 'Jeonbuk',
+      'jeonnam': 'Jeonnam',
+      'gwangju': 'Gwangju',
+      'gyeongbuk': 'Gyeongbuk',
+      'gyeongnam': 'Gyeongnam',
+      'daegu': 'Daegu',
+      'ulsan': 'Ulsan',
+      'busan': 'Busan',
+      'jeju': 'Jeju',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String hospital_regionChip(String region) {
+    return 'Region: $region';
+  }
+
+  @override
+  String get hospital_regionTitle => 'Which region?';
+
+  @override
+  String hospital_regionCount(String region, String count) {
+    return '$region $count';
+  }
+
+  @override
+  String hospital_sortDistance(int count) {
+    return 'Nearest first · $count';
+  }
+
+  @override
+  String hospital_sortName(int count) {
+    return 'By name · $count';
+  }
+
+  @override
+  String get hospital_locationTitle => 'See the closest clinics first?';
+
+  @override
+  String get hospital_locationReason =>
+      'Your location is only used to work out the distance to each clinic. It is not saved or sent to our server.';
+
+  @override
+  String get hospital_locationUse => 'Use my location';
+
+  @override
+  String get hospital_locating => 'Finding your location…';
+
+  @override
+  String get hospital_locationDenied => 'You can still search by region';
+
+  @override
+  String get hospital_locationBlocked =>
+      'Location access is off. Choose a region, or turn it on in your phone\'s settings';
+
+  @override
+  String get hospital_locationOff =>
+      'Your phone\'s location is turned off. Choose a region, or turn it on';
+
+  @override
+  String get hospital_locationNotFound =>
+      'We couldn\'t find your location. Choose a region instead';
+
+  @override
+  String get hospital_openSettings => 'Open settings';
+
+  @override
+  String get hospital_nearbyEmptyTitle => 'No clinics found within 50 km';
+
+  @override
+  String get hospital_nearbyEmptyBody =>
+      'None of the clinics with a known location are close to you.';
+
+  @override
+  String get hospital_nearRegions =>
+      'In a nearby region, exact location unknown';
+
+  @override
+  String hospital_unlocated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more clinics',
+      one: '1 more clinic',
+    );
+    return '$_temp0 in other regions have no exact location yet. Check by region.';
+  }
+
+  @override
+  String get hospital_regionEmpty =>
+      'We don\'t know of any bird clinics in this region';
+
+  @override
+  String get hospital_listEmpty => 'No clinics have been added yet';
+
+  @override
+  String get hospital_loadFailed => 'Couldn\'t load the clinics';
+
+  @override
+  String get hospital_refreshFailed =>
+      'Couldn\'t refresh. Please try again in a moment';
+
+  @override
+  String hospital_distanceMeters(String value) {
+    return '$value m';
+  }
+
+  @override
+  String hospital_distanceKm(String value) {
+    return '$value km';
+  }
+
+  @override
+  String hospital_distanceAbout(String distance) {
+    return 'About $distance';
+  }
+
+  @override
+  String get hospital_distanceUnder => 'Under 1 km';
+
+  @override
+  String get hospital_distanceUnknown => 'Distance unknown';
+
+  @override
+  String get hospital_distanceNote =>
+      'Distances are in a straight line. The actual route may be longer.';
+
+  @override
+  String get hospital_open => 'Open now';
+
+  @override
+  String get hospital_onBreak => 'On a break';
+
+  @override
+  String get hospital_closed => 'Closed now';
+
+  @override
+  String get hospital_closedToday => 'Closed today';
+
+  @override
+  String get hospital_hoursUnknown => 'Hours not confirmed';
+
+  @override
+  String hospital_opensAt(String time) {
+    return 'opens $time';
+  }
+
+  @override
+  String hospital_tomorrowAt(String time) {
+    return 'tomorrow $time';
+  }
+
+  @override
+  String hospital_range(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String hospital_nextDay(String time) {
+    return '$time the next day';
+  }
+
+  @override
+  String get hospital_midnight => 'midnight';
+
+  @override
+  String get hospital_allDay => '24 hours';
+
+  @override
+  String hospital_breakRange(String range) {
+    return 'Break $range';
+  }
+
+  @override
+  String get hospital_holiday => 'Today is a public holiday in Korea';
+
+  @override
+  String get hospital_pending => 'Not confirmed yet · call before you go';
+
+  @override
+  String get hospital_pendingBody =>
+      'This comes from public listings and may be out of date. Call to check that they treat birds before you go.';
+
+  @override
+  String hospital_confirmedOn(String date) {
+    return 'Confirmed with the clinic on $date';
+  }
+
+  @override
+  String get hospital_nightConfirmed => 'Night bird care confirmed';
+
+  @override
+  String get hospital_nightUnknown => 'Night bird care not confirmed';
+
+  @override
+  String get hospital_nightNo => 'Does not treat birds at night';
+
+  @override
+  String get hospital_noPhone => 'No phone number yet';
+
+  @override
+  String get hospital_noPhoneBody =>
+      'We don\'t have a phone number yet. Look the clinic up on the map and call before you go.';
+
+  @override
+  String get hospital_phoneUnconfirmed => 'Phone number not confirmed';
+
+  @override
+  String get hospital_phoneUnconfirmedBody =>
+      'From public records, so it may have changed';
+
+  @override
+  String get hospital_call => 'Call';
+
+  @override
+  String get hospital_callAction => 'Call';
+
+  @override
+  String get hospital_directions => 'Directions';
+
+  @override
+  String hospital_callFailed(String phone) {
+    return 'Couldn\'t open the phone app. The number is $phone';
+  }
+
+  @override
+  String get hospital_detailTitle => 'Clinic details';
+
+  @override
+  String get hospital_detailMissing => 'This clinic is no longer listed';
+
+  @override
+  String get hospital_todayHours => 'Today\'s hours (Korea time)';
+
+  @override
+  String get hospital_hoursUnknownBody =>
+      'We don\'t know the hours yet. Please call before you go.';
+
+  @override
+  String get hospital_hoursHospitalOnly =>
+      'These are the clinic\'s general hours. Hours for birds may differ.';
+
+  @override
+  String get hospital_hoursBird => 'These are the hours for birds';
+
+  @override
+  String get hospital_address => 'Address';
+
+  @override
+  String get hospital_addressUnknown => 'We don\'t have the address yet';
+
+  @override
+  String get hospital_addressPartial => 'We don\'t have the full address yet';
+
+  @override
+  String get hospital_copy => 'Copy';
+
+  @override
+  String get hospital_copied => 'Korean name and address copied';
+
+  @override
+  String get hospital_phone => 'Phone';
+
+  @override
+  String get hospital_showDriver => 'Show the Korean address to a driver';
+
+  @override
+  String get hospital_showDriverBody =>
+      'This is the clinic\'s name and address in Korean. Show this screen to your taxi driver.';
+
+  @override
+  String get hospital_visitSummary => 'Show the vet visit summary';
+
+  @override
+  String get hospital_mapTitle => 'Which map should we open?';
+
+  @override
+  String get hospital_mapKakao => 'Open in KakaoMap';
+
+  @override
+  String get hospital_mapNaver => 'Open in Naver Map';
+
+  @override
+  String get hospital_mapKakaoWeb => 'Open KakaoMap on the web';
+
+  @override
+  String get hospital_mapNaverWeb => 'Open Naver Map on the web';
+
+  @override
+  String get hospital_mapSearchNote =>
+      'We don\'t have the exact location, so the map will search by name and address. Please check it\'s the right place.';
+
+  @override
+  String get hospital_mapFailed => 'Couldn\'t open the map';
+
+  @override
+  String get hospital_linkFailed => 'Couldn\'t open the link';
+
+  @override
+  String get hospital_report => 'Report wrong information';
+
+  @override
+  String get hospital_reportTitle => 'What\'s wrong?';
+
+  @override
+  String get hospital_reportPhone => 'Phone number';
+
+  @override
+  String get hospital_reportHours => 'Hours';
+
+  @override
+  String get hospital_reportAddress => 'Address';
+
+  @override
+  String get hospital_reportNoBirds => 'Doesn\'t treat birds';
+
+  @override
+  String get hospital_reportClosed => 'Closed or moved';
+
+  @override
+  String get hospital_reportOther => 'Something else';
+
+  @override
+  String get hospital_reportDetail => 'Tell us what you know (optional)';
+
+  @override
+  String get hospital_reportDetailRequired => 'Tell us what is wrong';
+
+  @override
+  String get hospital_reportNote =>
+      'We check with the clinic before changing anything. Please don\'t include personal details such as names or phone numbers of people.';
+
+  @override
+  String get hospital_reportSend => 'Send';
+
+  @override
+  String get hospital_reportSent => 'Thank you. We\'ll check and update it';
+
+  @override
+  String get hospital_reportLimit =>
+      'You\'ve reached today\'s limit. Please try again tomorrow';
+
+  @override
+  String get hospital_reportFailed =>
+      'Couldn\'t send it. Please try again in a moment';
+
+  @override
+  String get hospital_sources => 'Where this information comes from';
+
+  @override
+  String get hospital_sourceList => 'Clinic list';
+
+  @override
+  String get hospital_sourceCoordinates => 'Locations';
+
+  @override
+  String get hospital_sourcePhone => 'Phone numbers';
+
+  @override
+  String get hospital_sourceModified => 'Modified';
 }

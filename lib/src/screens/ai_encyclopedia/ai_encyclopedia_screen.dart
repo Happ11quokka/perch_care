@@ -24,9 +24,18 @@ import '../../theme/durations.dart';
 import '../../services/api/api_client.dart';
 import '../../providers/pet_providers.dart';
 import '../../providers/repository_providers.dart';
+import '../../repositories/chat_repository.dart';
+import '../../view_models/angbaksa/ai_quota_view_model.dart';
 
+/// 앵박사 대화. `openChat`으로 연다. #23이 두 마리와 기록 기반 답변으로 바꾼다.
 class AIEncyclopediaScreen extends ConsumerStatefulWidget {
-  const AIEncyclopediaScreen({super.key});
+  const AIEncyclopediaScreen({super.key, required this.birdIds, this.question});
+
+  /// 이야기할 새 한두 마리. 등록한 새가 없으면 비어 있다.
+  final List<String> birdIds;
+
+  /// 대화를 불러온 뒤 바로 보낼 질문.
+  final String? question;
 
   @override
   ConsumerState<AIEncyclopediaScreen> createState() =>
@@ -38,12 +47,22 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _inputController = TextEditingController();
   final List<ChatMessage> _messages = [];
-  Pet? _activePet;
+  late final ChatRepository _chat; // 화면을 닫을 때도 쓴다.
+  List<Pet> _birds = const [];
   String? _currentSessionId;
 
-  /// 활성 펫 세대 카운터. 펫이 바뀔 때마다 증가하며, 이전 펫으로 시작한
-  /// 비동기 작업(대화 로드·스트리밍·폴백 응답)은 완료 시점에 세대가 다르면 결과를 버린다.
-  int _petEpoch = 0;
+  /// 서버 요청에 붙이는 새. 두 마리면 비운다: 한 마리만 보내면 서버가 그 새의
+  /// 기록으로 둘 다에게 답한다.
+  String? get _petId => widget.birdIds.length == 1 ? widget.birdIds.single : null;
+
+  /// 대화를 저장하는 키. 두 마리 대화는 고른 순서와 상관없이 하나다.
+  String? get _conversationKey => widget.birdIds.isEmpty
+      ? null
+      : ([...widget.birdIds]..sort()).join('+');
+
+  /// 두 마리 대화는 #23이 서버 형식을 정할 때까지 기기에만 남긴다.
+  bool get _savesToServer => widget.birdIds.length < 2;
+
   StreamSubscription<String>? _streamSubscription;
   int? _assistantPlaceholderIndex; // 스트리밍 중 assistant 메시지 인덱스 고정
   int _receivedTokenCount = 0; // P1: fallback 판단용 수신 토큰 수
@@ -79,6 +98,7 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
   @override
   void initState() {
     super.initState();
+    _chat = ref.read(chatRepositoryProvider);
     _initializeChat();
 
     // 부드럽게 위아래로 떠다니는 애니메이션 (무한 반복 — 시작은 didChangeDependencies에서 reduced-motion 존중)
@@ -129,11 +149,16 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
     }
   }
 
-  /// 채팅 초기화: 펫 로드 후 해당 펫의 대화 내역 로드
   Future<void> _initializeChat() async {
-    await _loadActivePet();
-    await _loadMessages();
-    _maybeShowCoachMarks();
+    await Future.wait([_loadBirds(), _loadMessages()]);
+    if (!mounted) return;
+    final question = widget.question;
+    if (question == null) {
+      unawaited(_maybeShowCoachMarks());
+    } else {
+      _inputController.text = question;
+      _handleSend();
+    }
   }
 
   Future<void> _maybeShowCoachMarks() async {
@@ -183,6 +208,7 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
 
   @override
   void dispose() {
+    _keepUnfinishedAnswer();
     _streamSubscription?.cancel();
     _throttleTimer?.cancel();
     _inputController.removeListener(_onInputChanged);
@@ -194,6 +220,20 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
     super.dispose();
   }
 
+  /// 답을 받는 중에 나가면 거기까지 저장한다.
+  /// 자리: 나간 뒤에도 답을 마저 받는 일(#28)
+  void _keepUnfinishedAnswer() {
+    if (!_isSending) return;
+    unawaited(
+      _chat.saveLocal(_conversationKey, [
+        for (final (i, message) in _messages.indexed)
+          if (i != _assistantPlaceholderIndex || _receivedTokenCount > 0)
+            message,
+      ]),
+    );
+    if (_receivedTokenCount > 0) unawaited(_saveAssistantMessageToServer());
+  }
+
   void _handleSend() async {
     if (_isSending) return;
     final text = _inputController.text.trim();
@@ -202,9 +242,8 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
     AnalyticsService.instance.logAiChatSent();
 
     final history = _buildCleanHistory();
-    final petId = _activePet?.id;
+    final petId = _petId;
     final petProfileContext = _buildPetProfileContext();
-    final epoch = _petEpoch;
 
     setState(() {
       _isSending = true;
@@ -235,25 +274,27 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
     _scrollToBottom();
 
     // 서버 세션 생성 또는 메시지 저장
-    final repo = ref.read(chatRepositoryProvider);
-    if (_currentSessionId == null) {
+    if (!_savesToServer) {
+      // 세션 없이 진행한다.
+    } else if (_currentSessionId == null) {
       // createSession 실패 시 null 반환(Repository가 무음 처리) → 세션 없이 대화 진행
-      final session = await repo.createSession(
+      final session = await _chat.createSession(
         petId: petId,
         firstMessage: text,
       );
-      if (epoch != _petEpoch) return; // 펫 전환됨 — 이전 펫 세션 폐기
       if (session != null) {
         _currentSessionId = session.id;
       }
     } else {
       // saveMessageToServer는 fire-and-forget(실패 삼킴)
-      await repo.saveMessageToServer(
+      await _chat.saveMessageToServer(
         sessionId: _currentSessionId!,
         role: 'user',
         content: text,
       );
     }
+
+    if (!mounted) return;
 
     try {
       // SSE 스트리밍 시도
@@ -264,13 +305,15 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
         petProfileContext: petProfileContext,
       );
     } catch (e) {
-      if (!mounted || epoch != _petEpoch) return;
+      if (!mounted) return;
       // 서버 쿼터 초과(429) → 중립 한도 안내 메시지 표시
       if (e is ApiException && e.statusCode == 429) {
         debugPrint('[AIEncyclopedia] Quota exceeded (429)');
+        final message = await _tooManyRequestsMessage();
+        if (!mounted) return;
         setState(() {
           _updateAssistantMessage(
-            text: AppLocalizations.of(context).quota_limitReachedMessage,
+            text: message,
             timestamp: DateTime.now(),
           );
           _isSending = false;
@@ -286,7 +329,6 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
           history: history,
           petId: petId,
           petProfileContext: petProfileContext,
-          epoch: epoch,
         );
       } else {
         // 일부 토큰 수신 후 실패 → 연결 끊김 처리
@@ -296,6 +338,16 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
         _finishStreaming();
       }
     }
+  }
+
+  /// 429는 월 한도이거나 짧은 시간에 너무 많이 물은 것이다. 남은 수를 보고 가른다.
+  Future<String> _tooManyRequestsMessage() async {
+    final l10n = AppLocalizations.of(context);
+    final quota = await ref.read(aiQuotaViewModelProvider.notifier).refresh();
+    if (quota == null) return l10n.quota_limitReachedMessage;
+    if (quota.questions.remaining > 0) return l10n.chatbot_aiError;
+    return '${l10n.angbaksa_limitTitle(quota.questions.limit)}\n\n'
+        '${l10n.photo_limitBody(quota.resetsAt)}';
   }
 
   /// P1: assistant placeholder 인덱스가 유효한지 확인하고 메시지를 업데이트.
@@ -320,6 +372,7 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
       });
       _saveMessages();
       _saveAssistantMessageToServer(); // placeholder 인덱스 초기화 전에 호출
+      ref.read(aiQuotaViewModelProvider.notifier).refresh();
       _scrollToBottom();
     }
     _assistantPlaceholderIndex = null;
@@ -333,7 +386,7 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
     final msg = _messages[idx];
     if (msg.role != MessageRole.assistant || msg.text.isEmpty) return;
     // fire-and-forget(Repository가 실패 삼킴). placeholder 인덱스 초기화 전 호출됨(_finishStreaming).
-    await ref.read(chatRepositoryProvider).saveMessageToServer(
+    await _chat.saveMessageToServer(
           sessionId: _currentSessionId!,
           role: 'assistant',
           content: msg.text,
@@ -351,8 +404,7 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
     // P2: 토큰 버퍼 (쓰로틀링용)
     final tokenBuffer = StringBuffer();
 
-    _streamSubscription = ref
-        .read(chatRepositoryProvider)
+    _streamSubscription = _chat
         .streamAnswer(
           query: query,
           history: history,
@@ -428,9 +480,8 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
     required List<Map<String, String>> history,
     String? petId,
     String? petProfileContext,
-    required int epoch,
   }) async {
-    if (!mounted || epoch != _petEpoch) return;
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context);
 
     // placeholder를 "준비 중..."으로 변경
@@ -439,28 +490,32 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
     });
 
     try {
-      final answer = await ref.read(chatRepositoryProvider).askAnswer(
+      final answer = await _chat.askAnswer(
             query: query,
             history: history,
             petId: petId,
             petProfileContext: petProfileContext,
           );
 
-      if (!mounted || epoch != _petEpoch) return; // 펫 전환됨 — 이전 펫 응답 폐기
+      if (!mounted) return;
       setState(() {
         _updateAssistantMessage(text: answer, timestamp: DateTime.now());
       });
       await _saveMessages();
       await _saveAssistantMessageToServer();
+      if (!mounted) return;
+      unawaited(ref.read(aiQuotaViewModelProvider.notifier).refresh());
     } catch (e) {
-      if (!mounted || epoch != _petEpoch) return;
+      if (!mounted) return;
       final l10nErr = AppLocalizations.of(context);
       // 서버 쿼터 초과(429) → 중립 한도 안내 메시지 표시
       if (e is ApiException && e.statusCode == 429) {
         debugPrint('[AIEncyclopedia] Fallback quota exceeded (429)');
+        final message = await _tooManyRequestsMessage();
+        if (!mounted) return;
         setState(() {
           _updateAssistantMessage(
-            text: l10nErr.quota_limitReachedMessage,
+            text: message,
             timestamp: DateTime.now(),
           );
         });
@@ -478,68 +533,40 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
         message: l10nErr.chatbot_aiCallFailed(e.toString()),
       );
     } finally {
-      // 펫 전환으로 상태가 이미 리셋된 경우 새 펫의 진행 상태를 건드리지 않는다.
-      if (epoch == _petEpoch) {
-        if (mounted) {
-          setState(() {
-            _isSending = false;
-          });
-        }
-        _assistantPlaceholderIndex = null;
+      if (mounted) {
+        setState(() {
+          _isSending = false;
+        });
         _scrollToBottom();
       }
+      _assistantPlaceholderIndex = null;
     }
   }
 
-  Future<void> _loadActivePet() async {
+  Future<void> _loadBirds() async {
+    List<Pet> pets;
     try {
-      final pet = ref.read(activePetProvider).valueOrNull;
-      if (!mounted) return;
-      setState(() {
-        _activePet = pet;
-      });
+      pets = await ref.read(petListViewModelProvider.future);
     } catch (_) {
-      // ignore load failures and allow AI to work without personalization
+      // 목록을 못 읽어도 새 정보 없이 대화할 수 있다.
+      final active = ref.read(activePetViewModelProvider).valueOrNull;
+      pets = [if (active != null) active];
     }
-  }
-
-  /// 활성 펫 전환(또는 초기 로딩 완료) 시 호출. 이 화면은 유지되는 탭 브랜치라
-  /// initState가 다시 실행되지 않으므로 여기서 대화/세션을 새 펫으로 교체한다.
-  /// 이전 펫 기준으로 진행 중이던 스트리밍·폴백 응답은 취소/폐기한다.
-  void _onActivePetChanged(Pet? pet) {
-    _petEpoch++;
-    _streamSubscription?.cancel();
-    _streamSubscription = null;
-    _throttleTimer?.cancel();
-    _throttleTimer = null;
-    _assistantPlaceholderIndex = null;
+    if (!mounted) return;
     setState(() {
-      _activePet = pet;
-      _currentSessionId = null;
-      _isSending = false;
-      _messages.clear();
-      _animateFromIndex = 0;
-      _shownBubbles.clear();
+      _birds = [
+        for (final pet in pets)
+          if (widget.birdIds.contains(pet.id)) pet,
+      ];
     });
-    _loadMessages();
   }
 
   /// 저장된 대화 내역 로드 (서버 우선, 로컬 폴백)
   Future<void> _loadMessages() async {
-    final epoch = _petEpoch;
-    setState(() {
-      _isLoadingMessages = true;
-    });
-
-    // 서버 우선/로컬 폴백 병합 정책은 ChatRepository로 이동 — View는 결과만 반영.
     try {
-      final load = await ref
-          .read(chatRepositoryProvider)
-          .loadConversation(_activePet?.id);
-      // 로드 중 펫이 바뀌었으면 이전 펫의 결과는 버린다 (새 펫 로드가 이미 진행 중).
-      if (!mounted || epoch != _petEpoch) return;
+      final load = await _chat.loadConversation(_conversationKey);
+      if (!mounted) return;
       setState(() {
-        _messages.clear();
         _messages.addAll(load.messages);
         _currentSessionId = load.sessionId;
         _isLoadingMessages = false;
@@ -548,7 +575,7 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
       });
       _scrollToBottom();
     } catch (_) {
-      if (mounted && epoch == _petEpoch) {
+      if (mounted) {
         setState(() {
           _isLoadingMessages = false;
         });
@@ -558,7 +585,7 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
 
   /// 대화 내역 저장
   Future<void> _saveMessages() async {
-    await ref.read(chatRepositoryProvider).saveLocal(_activePet?.id, _messages);
+    await _chat.saveLocal(_conversationKey, _messages);
   }
 
   /// 대화 내역 삭제 (P1: 스트리밍 중에는 비활성화)
@@ -586,8 +613,8 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
 
     if (confirmed == true) {
       // 로컬 clear + (세션 있으면) 서버 세션 삭제 — 병합 정책은 Repository가 캡슐화.
-      await ref.read(chatRepositoryProvider).clearConversation(
-            petId: _activePet?.id,
+      await _chat.clearConversation(
+            petId: _conversationKey,
             sessionId: _currentSessionId,
           );
       _currentSessionId = null;
@@ -607,15 +634,8 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    // 활성 펫 id 구독 — 유지되는 탭이라 initState의 1회 읽기만으로는 펫 전환을
-    // 놓친다(F04). id가 바뀌면 새 펫의 대화/세션으로 교체하고 이전 작업은 폐기.
-    ref.listen<String?>(
-      activePetViewModelProvider.select((a) => a.valueOrNull?.id),
-      (previous, next) {
-        if (next == _activePet?.id) return;
-        _onActivePetChanged(ref.read(activePetViewModelProvider).valueOrNull);
-      },
-    );
+    // 보낸 뒤 남은 수를 다시 받으려면 대화하는 동안 살아 있어야 한다.
+    ref.listen(aiQuotaViewModelProvider, (_, _) {});
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -796,7 +816,7 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
   // ── Small user avatar for message bubbles ──────────────────────────
 
   Widget _buildSmallUserAvatar() {
-    final pet = _activePet;
+    final pet = _birds.firstOrNull;
     if (pet != null) {
       return LocalImageAvatar(
         ownerType: ImageOwnerType.petProfile,
@@ -1111,30 +1131,29 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
   // ── Helpers ───────────────────────────────────────────────────────
 
   String? _buildPetProfileContext() {
-    final pet = _activePet;
-    if (pet == null) return null;
+    if (_birds.isEmpty) return null;
 
     final l10n = AppLocalizations.of(context);
+    final details = <String>[];
+    for (final pet in _birds) {
+      details.add('- ${l10n.ai_petInfoPrefix}: ${pet.name}');
 
-    final details = <String>['- ${l10n.ai_petInfoPrefix}: ${pet.name}'];
+      final breed = pet.breed?.trim();
+      if (breed != null && breed.isNotEmpty) {
+        details.add('- ${l10n.ai_breedPrefix}: $breed');
+      }
 
-    final breed = pet.breed?.trim();
-    if (breed != null && breed.isNotEmpty) {
-      details.add('- ${l10n.ai_breedPrefix}: $breed');
+      if (pet.birthDate != null) {
+        details.add(
+          '- ${l10n.ai_agePrefix}: ${_formatAge(pet.birthDate!)} (${l10n.ai_birthdayPrefix} ${pet.birthDate!.toIso8601String().split('T').first})',
+        );
+      }
+
+      final gender = _mapGender(pet.gender);
+      if (gender != null) {
+        details.add('- $gender');
+      }
     }
-
-    if (pet.birthDate != null) {
-      details.add(
-        '- ${l10n.ai_agePrefix}: ${_formatAge(pet.birthDate!)} (${l10n.ai_birthdayPrefix} ${pet.birthDate!.toIso8601String().split('T').first})',
-      );
-    }
-
-    final gender = _mapGender(pet.gender);
-    if (gender != null) {
-      details.add('- $gender');
-    }
-
-    if (details.isEmpty) return null;
 
     return [
       l10n.ai_petContextInstruction,

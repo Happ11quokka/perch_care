@@ -136,3 +136,74 @@ def test_released_app_still_links_by_email(client, fakes, provider):
     body = ok(client.post(f"/auth/oauth/{provider}", json={"id_token": "s1"}))
     assert body["status"] == "authenticated"
     assert me(client, body)["id"] == me(client, tokens)["id"]
+
+
+# ── 연결 끊기 ─────────────────────────────────────────────────────────
+
+LINKS = "/users/me/social-accounts"
+
+
+def signed_in(client, tokens):
+    client.headers["Authorization"] = f"Bearer {tokens['access_token']}"
+    return client
+
+
+def link(api, fakes, provider, sub):
+    fakes.social[sub] = {"sub": sub, "email": f"{sub}@example.com", "email_verified": True}
+    credential = "access_token" if provider == "kakao" else "id_token"
+    return ok(api.post(LINKS, json={"provider": provider, credential: sub}))
+
+
+def methods(api):
+    profile = ok(api.get("/users/me/profile"))
+    return profile["has_password"], sorted(a["provider"] for a in profile["social_accounts"])
+
+
+def test_the_last_login_method_cannot_be_unlinked(client, fakes):
+    api = signed_in(client, social(client, fakes, "google", "g1"))
+    assert methods(api) == (False, ["google"])
+    assert api.delete(f"{LINKS}/google").status_code == 409
+
+    link(api, fakes, "apple", "a1")
+    assert api.delete(f"{LINKS}/google").status_code == 204
+    assert api.delete(f"{LINKS}/apple").status_code == 409
+    assert methods(api) == (False, ["apple"])
+
+
+def test_a_password_is_a_login_method(client, fakes):
+    api = signed_in(client, signup(client))
+    link(api, fakes, "google", "g1")
+    assert methods(api) == (True, ["google"])
+    assert api.delete(f"{LINKS}/google").status_code == 204
+    assert api.delete(f"{LINKS}/google").status_code == 404
+    assert methods(api) == (True, [])
+    # 끊은 계정으로는 이 계정에 들어올 수 없다
+    assert social(client, fakes, "google", "g1")["status"] == "account_exists"
+
+
+def test_kakao_alone_is_not_enough_for_the_new_app(client, fakes):
+    api = signed_in(client, social(client, fakes, "google", "g1"))
+    link(api, fakes, "kakao", "k1")
+    assert api.delete(f"{LINKS}/google").status_code == 409
+    assert api.delete(f"{LINKS}/kakao").status_code == 204
+
+
+def test_two_accounts_of_one_provider(client, fakes):
+    """출시된 앱은 같은 제공자의 계정을 둘 이상 연결할 수 있다."""
+    api = signed_in(client, social(client, fakes, "google", "g1"))
+    second = link(api, fakes, "google", "g2")
+    assert api.delete(f"{LINKS}/google").status_code == 409  # 둘 다 끊으면 남는 방법이 없다
+    assert api.delete(f"{LINKS}/apple", params={"account_id": second["id"]}).status_code == 404
+    assert api.delete(f"{LINKS}/google", params={"account_id": second["id"]}).status_code == 204
+    [left] = ok(api.get(LINKS))
+    assert left["provider_email"] == "me@example.com"
+    assert api.delete(f"{LINKS}/google", params={"account_id": left["id"]}).status_code == 409
+
+
+def test_someone_elses_link_cannot_be_unlinked(client, new_user, fakes):
+    other = new_user()
+    theirs = link(other, fakes, "google", "g1")
+    me_ = new_user()
+    link(me_, fakes, "google", "g2")
+    assert me_.delete(f"{LINKS}/google", params={"account_id": theirs["id"]}).status_code == 404
+    assert len(ok(other.get(LINKS))) == 1

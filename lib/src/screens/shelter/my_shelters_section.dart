@@ -14,6 +14,8 @@ import '../../widgets/perch/perch.dart';
 import 'shelter_step_layout.dart';
 
 /// 프로필의 "내 기기" 묶음 (Figma P1 "DeviceRow"). 쉼터 스위치가 꺼지면 통째로 숨는다.
+///
+/// 보일 때만 위쪽에 묶음 사이 간격을 둔다. 좌우 여백은 프로필 화면이 준다.
 class MySheltersSection extends ConsumerWidget {
   const MySheltersSection({super.key});
 
@@ -28,7 +30,7 @@ class MySheltersSection extends ConsumerWidget {
     if (shelters == null) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 20, 32, 0),
+      padding: const EdgeInsets.only(top: AppSpacing.xxl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
@@ -37,7 +39,7 @@ class MySheltersSection extends ConsumerWidget {
             header: true,
             child: Text(
               l10n.shelter_myDevices,
-              style: PerchText.titleS.copyWith(color: AppColors.textPrimary),
+              style: PerchText.label.copyWith(color: AppColors.textSecondary),
             ),
           ),
           if (shelters.isEmpty)
@@ -89,7 +91,6 @@ class _DeviceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PerchCard(
-    outlined: true,
     onTap: onTap,
     child: Row(
       spacing: AppSpacing.md,

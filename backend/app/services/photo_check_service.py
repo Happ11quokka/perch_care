@@ -69,13 +69,15 @@ async def check_photo(user_id: UUID, pet_id: UUID, data: bytes, target: str | No
                 return PhotoCheckResponse(outcome="checked", check=saved)
             target = wanted
 
+        # 한도를 보기 전에 정한다. 뒤에 정하면 그사이 달이 바뀌어 한 달 뒤를 알려 줄 수 있다.
+        resets_at = await quota_service.next_reset_at(db, user_id)
         log = await quota_service.reserve_photo(db, user_id, pet_id, sha256, len(data))
         await db.commit()
         if log is None:
             return PhotoCheckResponse(
                 outcome="limit_reached",
                 monthly_limit=get_settings().free_vision_monthly_limit,
-                resets_at=quota_service.next_reset_at(),
+                resets_at=resets_at,
             )
         already_judged = log.overall_status is not None
 

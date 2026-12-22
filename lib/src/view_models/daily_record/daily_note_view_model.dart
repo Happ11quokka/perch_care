@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/daily_record.dart';
 import '../../providers/repository_providers.dart';
 import '../../providers/today_provider.dart';
+import '../angbaksa/bird_today_view_model.dart';
 import '../health_state/health_state_view_model.dart';
 import '../records/records_calendar_view_model.dart';
 import '../records/records_home_view_model.dart';
@@ -29,6 +30,7 @@ class DailyNoteViewModel extends AsyncNotifier<void> {
           ref.read(healthStateViewModelProvider.notifier).recordsChanged(),
         );
       }
+      ref.invalidate(birdTodayViewModelProvider);
       state = const AsyncData(null);
     } catch (e, st) {
       state = AsyncError<void>(e, st);

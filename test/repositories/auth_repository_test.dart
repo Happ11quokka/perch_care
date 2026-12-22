@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:perch_care/src/models/account.dart';
 import 'package:perch_care/src/models/first_use.dart';
 import 'package:perch_care/src/repositories/auth_repository.dart';
 import 'package:perch_care/src/services/auth/auth_service.dart';
@@ -231,61 +233,49 @@ void main() {
           )).called(1);
     });
 
-    test('getProfile', () async {
-      when(() => service.getProfile())
-          .thenAnswer((_) async => {'nickname': 'n'});
-      final result = await repo.getProfile();
-      expect(result, {'nickname': 'n'});
+  });
+
+  group('계정', () {
+    final fromServer = {
+      'id': 'user-a',
+      'nickname': '앵집사',
+      'email': 'kakao_1@oauth.placeholder',
+      'has_password': false,
+      'social_accounts': [
+        {'id': 's1', 'provider': 'kakao', 'provider_email': null},
+        {'id': 's2', 'provider': 'google', 'provider_email': 'a@b.com'},
+      ],
+    };
+
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    test('카카오와 자리만 채운 이메일은 보이지 않고, 받은 값은 기기에 남는다', () async {
+      when(() => tokenService.userId).thenReturn('user-a');
+      when(() => service.getAccount())
+          .thenAnswer((_) async => Account.fromJson(fromServer));
+
+      expect(await repo.localAccount(), isNull);
+      await repo.fetchAccount();
+
+      final account = (await repo.localAccount())!;
+      expect(account.nickname, '앵집사');
+      expect(account.email, isNull);
+      expect(account.linked.single.provider, SocialProvider.google);
+      expect(account.canUnlink, isFalse);
+
+      when(() => tokenService.userId).thenReturn('user-b');
+      expect(await repo.localAccount(), isNull);
     });
 
-    test('updateProfile', () async {
-      when(() => service.updateProfile(
-            nickname: any(named: 'nickname'),
-            avatarUrl: any(named: 'avatarUrl'),
-          )).thenAnswer((_) async {});
+    test('받는 동안 사용자가 바뀌면 앞 사용자의 답을 버린다', () async {
+      when(() => tokenService.userId).thenReturn('user-a');
+      when(() => service.getAccount()).thenAnswer((_) async {
+        when(() => tokenService.userId).thenReturn('user-b');
+        return Account.fromJson(fromServer);
+      });
 
-      await repo.updateProfile(nickname: 'nick', avatarUrl: 'url');
-
-      verify(() => service.updateProfile(nickname: 'nick', avatarUrl: 'url'))
-          .called(1);
-    });
-
-    test('linkSocialAccount', () async {
-      when(() => service.linkSocialAccount(
-            provider: any(named: 'provider'),
-            idToken: any(named: 'idToken'),
-            accessToken: any(named: 'accessToken'),
-            providerId: any(named: 'providerId'),
-            providerEmail: any(named: 'providerEmail'),
-          )).thenAnswer((_) async {});
-
-      await repo.linkSocialAccount(provider: 'google', idToken: 'tok');
-
-      verify(() => service.linkSocialAccount(
-            provider: 'google',
-            idToken: 'tok',
-            accessToken: null,
-            providerId: null,
-            providerEmail: null,
-          )).called(1);
-    });
-
-    test('getSocialAccounts', () async {
-      final accounts = [
-        LinkedSocialAccount(
-            provider: 'google', providerEmail: 'g@x.com', createdAt: 'now')
-      ];
-      when(() => service.getSocialAccounts()).thenAnswer((_) async => accounts);
-
-      final result = await repo.getSocialAccounts();
-
-      expect(result, accounts);
-    });
-
-    test('unlinkSocialAccount', () async {
-      when(() => service.unlinkSocialAccount(any())).thenAnswer((_) async {});
-      await repo.unlinkSocialAccount('google');
-      verify(() => service.unlinkSocialAccount('google')).called(1);
+      expect(await repo.fetchAccount(), isNull);
+      expect(await repo.localAccount(), isNull);
     });
   });
 }

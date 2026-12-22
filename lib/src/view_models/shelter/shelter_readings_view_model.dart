@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/app_feature.dart';
 import '../../models/shelter_reading.dart';
 import '../../providers/repository_providers.dart';
+import '../angbaksa/bird_today_view_model.dart';
 import '../feature_switch/feature_switch_view_model.dart';
 import '../health_state/health_state_view_model.dart';
 import '../records/records_home_view_model.dart';
@@ -79,6 +80,7 @@ class ShelterReadingsViewModel extends Notifier<void> {
     ]);
     ref.invalidate(recordsHomeViewModelProvider);
     ref.invalidate(weightDetailViewModelProvider);
+    ref.invalidate(birdTodayViewModelProvider);
     ref.invalidate(sheltersViewModelProvider);
     ref.invalidate(shelterQuestionsProvider);
     ref.invalidate(shelterReadingsProvider);

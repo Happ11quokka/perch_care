@@ -14,6 +14,7 @@ enum PerchIconData {
   more('more', 24),
   clock('clock', 12),
   bell('bell', 22),
+  settings('settings', 22),
   back('back', 24),
   close('close', 20),
   chevronRight('chevron_right', 16),
@@ -28,9 +29,16 @@ enum PerchIconData {
   birdThumb('bird_thumb', 28),
   profile('profile', 24),
   camera('camera', 24),
+  history('history', 20),
+  send('send', 16),
+
+  /// 질문 한도 안내의 달력.
+  limit('limit', 40),
   shelter('shelter', 24),
   wifi('wifi', 18),
   share('share', 18),
+  phone('phone', 16),
+  directions('directions', 16),
   angbaksaFace('angbaksa_face', 16.2857);
 
   const PerchIconData(this._file, this._size);

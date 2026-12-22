@@ -55,8 +55,9 @@ class SyncService with WidgetsBindingObserver {
       date.toIso8601String().split('T').first;
 
   /// 펫별 초기 동기화 완료 키
-  String _initialSyncKey(String petId) => 'sync_initial_done_$petId';
-  static const _defaultMigratedKey = 'sync_default_migrated';
+  static const uploadedKeyPrefix = 'sync_initial_done_';
+  String _initialSyncKey(String petId) => '$uploadedKeyPrefix$petId';
+  static const defaultMigratedKey = 'sync_default_migrated';
 
   List<SyncItem> _queue = [];
   List<SyncItem> _deadLetter = [];
@@ -224,12 +225,14 @@ class SyncService with WidgetsBindingObserver {
     }
   }
 
-  /// 회원 탈퇴 때 이 사용자의 보내지 않은 기록을 지운다.
-  Future<void> discardCurrentUser() async {
-    final user = TokenService.instance.userId;
-    if (user == null) return;
-    _queue.removeWhere((item) => item.userId == user);
-    _deadLetter.removeWhere((item) => item.userId == user);
+  /// 회원 탈퇴 때 이 사용자의 보내지 않은 기록을 지운다. 누가 기록했는지 모르는 옛 항목은
+  /// 이 사용자의 새([petIds])의 것만 지운다.
+  Future<void> discardUser(String user, {required Set<String> petIds}) async {
+    bool theirs(SyncItem item) =>
+        item.userId == user ||
+        (item.userId == null && petIds.contains(item.petId));
+    _queue.removeWhere(theirs);
+    _deadLetter.removeWhere(theirs);
     await _persist();
     await _persistDeadLetter();
   }
@@ -332,7 +335,7 @@ class SyncService with WidgetsBindingObserver {
     if (prefs.getBool(_initialSyncKey(petId)) == true) return;
 
     // default 키는 1회만 처리 (여러 펫 순회 시 중복 방지)
-    final defaultAlreadyMigrated = prefs.getBool(_defaultMigratedKey) == true;
+    final defaultAlreadyMigrated = prefs.getBool(defaultMigratedKey) == true;
 
     if (kDebugMode) {
       debugPrint(
@@ -464,7 +467,7 @@ class SyncService with WidgetsBindingObserver {
       await prefs.setBool(_initialSyncKey(petId), true);
       // default 키도 처리 완료 마킹 (첫 번째 펫 순회 시)
       if (!defaultAlreadyMigrated) {
-        await prefs.setBool(_defaultMigratedKey, true);
+        await prefs.setBool(defaultMigratedKey, true);
       }
       if (kDebugMode) {
         debugPrint(

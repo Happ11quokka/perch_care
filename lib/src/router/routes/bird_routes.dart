@@ -34,7 +34,7 @@ final List<RouteBase> birdRoutes = [
   ),
 ];
 
-/// 방금 등록한 [bird]의 첫 체중을 기록하러 간다. [bird]는 이미 활성 새다.
+/// [bird]의 체중을 기록하러 간다. [bird]는 이미 활성 새다.
 ///
 /// 기록 탭으로 가고, 기록 탭이 이 새를 불러오면 체중 시트를 연다.
 void openFirstWeight(BuildContext context, Pet bird) {
