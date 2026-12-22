@@ -2,6 +2,7 @@ import logging
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
+from apscheduler.triggers.interval import IntervalTrigger
 
 logger = logging.getLogger(__name__)
 
@@ -22,16 +23,70 @@ async def daily_image_cleanup_job():
         logger.error(f"Health check image cleanup failed: {e}", exc_info=True)
 
 
+async def record_reminder_job():
+    """1분마다 실행: 지금이 알림 시각이고 그날 기록이 없는 사용자의 알림을 저장한다."""
+    from app.services.record_reminder_service import queue_due_reminders
+
+    try:
+        await queue_due_reminders()
+    except Exception:
+        logger.exception("Record reminder job failed")
+
+
+async def push_delivery_job():
+    """5초마다 실행: 저장된 푸시를 보낸다."""
+    from app.services.notify_service import deliver_pending
+
+    try:
+        await deliver_pending()
+    except Exception:
+        logger.exception("Push delivery job failed")
+
+
+async def daily_push_purge_job():
+    from app.services.notify_service import purge_old_pushes
+
+    try:
+        await purge_old_pushes()
+    except Exception:
+        logger.exception("Push purge job failed")
+
+
 def start_scheduler():
     """스케줄러 시작."""
+    from app.services import push_service
+
     scheduler.add_job(
         daily_image_cleanup_job,
         trigger=CronTrigger(hour=3, minute=0),  # 매일 03:00 UTC
         id="daily_image_cleanup",
         replace_existing=True,
     )
+    scheduler.add_job(
+        record_reminder_job,
+        trigger=CronTrigger(second=0),  # 매분 0초
+        id="record_reminder",
+        replace_existing=True,
+        misfire_grace_time=30,
+    )
+    scheduler.add_job(
+        push_delivery_job,
+        trigger=IntervalTrigger(seconds=5),
+        id="push_delivery",
+        replace_existing=True,
+        max_instances=3,  # 많은 알림을 보내는 동안에도 새 알림이 기다리지 않게
+        coalesce=True,
+    )
+    scheduler.add_job(
+        daily_push_purge_job,
+        trigger=CronTrigger(hour=3, minute=10),
+        id="daily_push_purge",
+        replace_existing=True,
+    )
     scheduler.start()
-    logger.info("Scheduler started with daily image cleanup (03:00 UTC)")
+    logger.info("Scheduler started: image cleanup, record reminders, push delivery")
+    if not push_service.is_configured():
+        logger.warning("FIREBASE_CREDENTIALS_JSON not set — this process saves notifications but sends no push")
 
 
 def stop_scheduler():

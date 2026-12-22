@@ -9,7 +9,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import async_session_factory, get_db
 from app.dependencies import get_current_user, get_current_user_id
-from app.models.device_token import DeviceToken
 from app.models.user import User
 from app.schemas.pet import PetCreate, PetUpdate, PetResponse
 from app.schemas.health_summary import HealthSummaryResponse
@@ -17,20 +16,11 @@ from app.schemas.pet_insight import PetInsightResponse
 from app.services import pet_service
 from app.services.health_summary_service import get_health_summary
 from app.services.insights_service import generate_weekly_insight, get_latest_insight
+from app.services.notification_settings_service import get_language
 
 logger = logging.getLogger(__name__)
 
-_INSIGHT_DEFAULT_LANG = "zh"
-_INSIGHT_SUPPORTED_LANGS = ("ko", "en", "zh")
 _pending_insight_keys: set[tuple[UUID, str]] = set()
-
-
-async def _resolve_user_insight_language(db: AsyncSession, user_id: UUID) -> str:
-    result = await db.execute(
-        select(DeviceToken.language).where(DeviceToken.user_id == user_id).limit(1)
-    )
-    lang = result.scalar_one_or_none() or _INSIGHT_DEFAULT_LANG
-    return lang if lang in _INSIGHT_SUPPORTED_LANGS else _INSIGHT_DEFAULT_LANG
 
 
 async def _generate_insight_in_background(
@@ -158,7 +148,7 @@ async def get_pet_insights(
     key = (pet_id, type)
     if key not in _pending_insight_keys:
         _pending_insight_keys.add(key)
-        language = await _resolve_user_insight_language(db, current_user.id)
+        language = await get_language(db, current_user.id)
         asyncio.create_task(
             _generate_insight_in_background(pet_id, current_user.id, language, type)
         )

@@ -13,6 +13,7 @@ import '../../providers/pet_providers.dart';
 import '../../providers/repository_providers.dart';
 import '../../view_models/auth/auth_view_model.dart';
 import '../../router/route_paths.dart';
+import '../../router/routes/settings_routes.dart';
 import '../../data/terms_content.dart';
 import '../../widgets/dashed_border.dart';
 import '../../widgets/local_image_avatar.dart';
@@ -379,6 +380,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
                     // 언어 설정 섹션
                     _buildLanguageSection(l10n),
+
+                    // 구분선
+                    Container(
+                      height: 1,
+                      margin: const EdgeInsets.symmetric(vertical: 20),
+                      color: AppColors.gray150,
+                    ),
+
+                    // 알림 섹션
+                    _buildNotificationSection(l10n),
 
                     // 구분선
                     Container(
@@ -1252,6 +1263,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       if (!mounted) return;
       AppSnackBar.error(context, message: l10n.error_deleteAccount);
     }
+  }
+
+  /// 알림 섹션
+  Widget _buildNotificationSection(AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: _buildTermsRow(
+        label: l10n.notificationSettings_title,
+        onTap: () => context.pushNamed(notificationSettingsRoute),
+      ),
+    );
   }
 
   /// 앱 지원 섹션

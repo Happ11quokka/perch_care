@@ -6,6 +6,9 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import '../api/api_client.dart';
 import '../firebase/firebase_init.dart';
 
+/// 휴대폰의 알림 권한. 안드로이드는 물은 적이 없어도 [denied]로 알려 준다.
+enum PushPermission { granted, denied, notAsked }
+
 /// FCM 푸시 알림 서비스
 class PushNotificationService {
   static PushNotificationService? _instance;
@@ -80,6 +83,18 @@ class PushNotificationService {
     } catch (e) {
       if (kDebugMode) debugPrint('[Push] Failed to read launch notification: $e');
     }
+  }
+
+  /// 이 휴대폰의 알림 권한. 묻지 않고 확인만 한다.
+  Future<PushPermission> permission() async {
+    // Firebase가 없는 환경에서는 안내해도 켤 수 없으므로 켜진 것으로 본다.
+    if (!FirebaseInit.isAvailable) return PushPermission.granted;
+    final settings = await _messaging.getNotificationSettings();
+    return switch (settings.authorizationStatus) {
+      AuthorizationStatus.denied => PushPermission.denied,
+      AuthorizationStatus.notDetermined => PushPermission.notAsked,
+      _ => PushPermission.granted,
+    };
   }
 
   /// 스트림 구독 해제

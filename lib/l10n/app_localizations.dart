@@ -4671,6 +4671,162 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'오늘 기록함'**
   String get a11y_recordedToday;
+
+  /// No description provided for @notificationSettings_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'알림 설정'**
+  String get notificationSettings_title;
+
+  /// No description provided for @notificationSettings_recordReminder.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 알림'**
+  String get notificationSettings_recordReminder;
+
+  /// No description provided for @notificationSettings_recordReminderHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'잊지 않게 매일 알려 드려요'**
+  String get notificationSettings_recordReminderHint;
+
+  /// No description provided for @notificationSettings_reminderTime.
+  ///
+  /// In ko, this message translates to:
+  /// **'알림 시간'**
+  String get notificationSettings_reminderTime;
+
+  /// No description provided for @notificationSettings_everyDayAt.
+  ///
+  /// In ko, this message translates to:
+  /// **'매일 {time}'**
+  String notificationSettings_everyDayAt(String time);
+
+  /// No description provided for @notificationSettings_friendNews.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 소식'**
+  String get notificationSettings_friendNews;
+
+  /// No description provided for @notificationSettings_friendNewsHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'콕 찌르기 · 응원 · 친구 요청'**
+  String get notificationSettings_friendNewsHint;
+
+  /// No description provided for @notificationSettings_togetherStreak.
+  ///
+  /// In ko, this message translates to:
+  /// **'함께 연속 기록'**
+  String get notificationSettings_togetherStreak;
+
+  /// No description provided for @notificationSettings_answerArrived.
+  ///
+  /// In ko, this message translates to:
+  /// **'앵박사 답 도착'**
+  String get notificationSettings_answerArrived;
+
+  /// No description provided for @notificationSettings_weeklySummary.
+  ///
+  /// In ko, this message translates to:
+  /// **'주간 요약'**
+  String get notificationSettings_weeklySummary;
+
+  /// No description provided for @notificationSettings_weeklySummaryHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 주의 기록을 정리해 알려 드려요'**
+  String get notificationSettings_weeklySummaryHint;
+
+  /// No description provided for @notificationSettings_marketing.
+  ///
+  /// In ko, this message translates to:
+  /// **'소식 · 혜택 알림'**
+  String get notificationSettings_marketing;
+
+  /// No description provided for @notificationSettings_loadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'알림 설정을 불러오지 못했어요'**
+  String get notificationSettings_loadFailed;
+
+  /// No description provided for @notificationSettings_saveFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾸지 못했어요. 다시 시도해 주세요'**
+  String get notificationSettings_saveFailed;
+
+  /// No description provided for @notificationPermission_deniedTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'휴대폰에서 알림이 꺼져 있어요'**
+  String get notificationPermission_deniedTitle;
+
+  /// No description provided for @notificationPermission_deniedBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'휴대폰 설정에서 알림을 켜야 받을 수 있어요'**
+  String get notificationPermission_deniedBody;
+
+  /// No description provided for @notificationPermission_openSettings.
+  ///
+  /// In ko, this message translates to:
+  /// **'휴대폰 설정 열기'**
+  String get notificationPermission_openSettings;
+
+  /// No description provided for @notificationPermission_notAskedTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 알림을 받지 않고 있어요'**
+  String get notificationPermission_notAskedTitle;
+
+  /// No description provided for @notificationPermission_notAskedBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'알림을 허용하면 정한 시간에 알려 드려요'**
+  String get notificationPermission_notAskedBody;
+
+  /// No description provided for @notificationPermission_allow.
+  ///
+  /// In ko, this message translates to:
+  /// **'알림 받기'**
+  String get notificationPermission_allow;
+
+  /// No description provided for @reminderSheet_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'언제 알려 드릴까요?'**
+  String get reminderSheet_title;
+
+  /// No description provided for @reminderSheet_message.
+  ///
+  /// In ko, this message translates to:
+  /// **'매일 같은 시간에 1분만 기록해요'**
+  String get reminderSheet_message;
+
+  /// No description provided for @reminderSheet_morning.
+  ///
+  /// In ko, this message translates to:
+  /// **'오전 9시'**
+  String get reminderSheet_morning;
+
+  /// No description provided for @reminderSheet_evening.
+  ///
+  /// In ko, this message translates to:
+  /// **'오후 8시'**
+  String get reminderSheet_evening;
+
+  /// No description provided for @reminderSheet_custom.
+  ///
+  /// In ko, this message translates to:
+  /// **'직접 고르기'**
+  String get reminderSheet_custom;
+
+  /// No description provided for @reminderSheet_saved.
+  ///
+  /// In ko, this message translates to:
+  /// **'매일 {time}에 알려 드릴게요'**
+  String reminderSheet_saved(String time);
 }
 
 class _AppLocalizationsDelegate

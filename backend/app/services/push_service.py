@@ -14,6 +14,11 @@ _credentials = None
 _project_id = None
 
 
+def is_configured() -> bool:
+    """이 프로세스가 푸시를 보낼 수 있는지."""
+    return bool(get_settings().firebase_credentials_json)
+
+
 def _get_access_token() -> str | None:
     """Obtain a fresh OAuth2 access token for FCM."""
     global _credentials, _project_id

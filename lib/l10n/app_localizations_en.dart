@@ -2535,4 +2535,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get a11y_recordedToday => 'Recorded today';
+
+  @override
+  String get notificationSettings_title => 'Notifications';
+
+  @override
+  String get notificationSettings_recordReminder => 'Record reminder';
+
+  @override
+  String get notificationSettings_recordReminderHint =>
+      'A daily nudge so you don\'t forget';
+
+  @override
+  String get notificationSettings_reminderTime => 'Reminder time';
+
+  @override
+  String notificationSettings_everyDayAt(String time) {
+    return 'Every day at $time';
+  }
+
+  @override
+  String get notificationSettings_friendNews => 'Friend updates';
+
+  @override
+  String get notificationSettings_friendNewsHint =>
+      'Pokes, cheers and friend requests';
+
+  @override
+  String get notificationSettings_togetherStreak => 'Shared streaks';
+
+  @override
+  String get notificationSettings_answerArrived => 'Answers from Parrot Doctor';
+
+  @override
+  String get notificationSettings_weeklySummary => 'Weekly summary';
+
+  @override
+  String get notificationSettings_weeklySummaryHint =>
+      'A recap of the week\'s records';
+
+  @override
+  String get notificationSettings_marketing => 'News and offers';
+
+  @override
+  String get notificationSettings_loadFailed =>
+      'Couldn\'t load your notification settings';
+
+  @override
+  String get notificationSettings_saveFailed =>
+      'Couldn\'t save the change. Please try again';
+
+  @override
+  String get notificationPermission_deniedTitle =>
+      'Notifications are off on this phone';
+
+  @override
+  String get notificationPermission_deniedBody =>
+      'Turn them on in your phone\'s settings to receive them';
+
+  @override
+  String get notificationPermission_openSettings => 'Open phone settings';
+
+  @override
+  String get notificationPermission_notAskedTitle =>
+      'Notifications aren\'t on yet';
+
+  @override
+  String get notificationPermission_notAskedBody =>
+      'Allow notifications and we\'ll remind you on time';
+
+  @override
+  String get notificationPermission_allow => 'Turn on notifications';
+
+  @override
+  String get reminderSheet_title => 'When should we remind you?';
+
+  @override
+  String get reminderSheet_message =>
+      'Record for just a minute at the same time each day';
+
+  @override
+  String get reminderSheet_morning => '9 AM';
+
+  @override
+  String get reminderSheet_evening => '8 PM';
+
+  @override
+  String get reminderSheet_custom => 'Pick a time';
+
+  @override
+  String reminderSheet_saved(String time) {
+    return 'We\'ll remind you every day at $time';
+  }
 }

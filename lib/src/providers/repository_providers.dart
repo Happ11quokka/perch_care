@@ -8,6 +8,7 @@ import '../repositories/food_repository.dart';
 import '../repositories/health_check_repository.dart';
 import '../repositories/home_repository.dart';
 import '../repositories/notification_repository.dart';
+import '../repositories/notification_settings_repository.dart';
 import '../repositories/pet_repository.dart';
 import '../repositories/report_share_repository.dart';
 import '../repositories/schedule_repository.dart';
@@ -69,4 +70,9 @@ final chatRepositoryProvider = Provider<ChatRepository>(
 
 final featureSwitchRepositoryProvider = Provider<FeatureSwitchRepository>(
   (ref) => FeatureSwitchRepositoryImpl(),
+);
+
+final notificationSettingsRepositoryProvider =
+    Provider<NotificationSettingsRepository>(
+  (ref) => NotificationSettingsRepositoryImpl(),
 );

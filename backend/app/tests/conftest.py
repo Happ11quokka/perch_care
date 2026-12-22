@@ -66,7 +66,7 @@ from sqlalchemy.pool import NullPool  # noqa: E402
 from app.database import async_session_factory  # noqa: E402
 from app.limiter import limiter  # noqa: E402
 from app.main import app  # noqa: E402
-from app.services import push_service  # noqa: E402
+from app.services import notify_service, push_service  # noqa: E402
 from app.utils import email, security  # noqa: E402
 
 # TestClient는 요청마다 이벤트 루프가 달라서 커넥션을 재사용할 수 없다.
@@ -164,6 +164,7 @@ def fakes(monkeypatch):
         return f.push_result
 
     monkeypatch.setattr(AsyncCompletions, "create", ai)
+    monkeypatch.setattr(push_service, "is_configured", lambda: True)
     monkeypatch.setattr(push_service, "_get_access_token", lambda: "test")
     monkeypatch.setattr(push_service, "_send_single", push)
     monkeypatch.setattr(email, "send_reset_code_email",
@@ -171,6 +172,12 @@ def fakes(monkeypatch):
     for verify in ("verify_google_id_token", "verify_apple_id_token", "verify_kakao_access_token"):
         monkeypatch.setattr(security, verify, f.social.get)
     return f
+
+
+@pytest.fixture
+def send_pushes(database, fakes):
+    """요청이 저장해 둔 푸시를 보낸다. 운영에서는 스케줄러가 5초마다 한다. 결과는 fakes.pushes에 있다."""
+    return lambda: asyncio.run(notify_service.deliver_pending())
 
 
 async def _ai_stream(reply: str):

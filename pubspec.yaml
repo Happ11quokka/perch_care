@@ -39,6 +39,8 @@ dependencies:
   google_fonts: ^6.3.2
   flutter_markdown: ^0.7.6
   url_launcher: ^6.3.1
+  flutter_timezone: ^5.1.1
+  app_settings: ^7.0.0 # 8부터 CocoaPods를 지원하지 않는다
 
 dev_dependencies:
   flutter_test:
