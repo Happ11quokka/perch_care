@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:perch_care/src/models/body_shape.dart';
 import 'package:perch_care/src/models/health_state.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/models/weight_record.dart';
@@ -21,6 +22,7 @@ import 'package:perch_care/src/screens/records/records_home_screen.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 import 'package:perch_care/src/view_models/pet/bird_registration_view_model.dart';
 import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
+import 'package:perch_care/src/widgets/bird_art.dart';
 
 import '../support/record_screen_harness.dart';
 
@@ -224,6 +226,90 @@ void main() {
 
     final saved = await save(tester);
     expect((saved.recordedHour, saved.recordedMinute), (0, 0));
+  });
+
+  group('체형', () {
+    BirdArt art(WidgetTester tester) =>
+        tester.widget<BirdArt>(find.byType(BirdArt).first);
+
+    HealthState withShape(BodyShape shape, {double weight = 50}) => HealthState(
+          petId: 'p1',
+          message: HealthMessage.stable,
+          lastWeight: weight,
+          lastWeightDate: DateUtils.dateOnly(DateTime.now()),
+          bodyShape: shape,
+        );
+
+    const plump = BodyShape(
+      step: BodyStep.slightlyPlump,
+      weight: 61,
+      weightsUsed: 5,
+      reference: (min: 35, idealMin: 42, idealMax: 58, max: 65),
+    );
+
+    testWidgets('첫 기록 전에는 흐린 새, 기록하면 바로 또렷한 새, 단계를 받으면 그 단계의 새', (tester) async {
+      health.state = const HealthState(
+        petId: 'p1',
+        message: HealthMessage.needRecords,
+        recordsNeeded: 4,
+        bodyShape:
+            BodyShape(unavailable: BodyShapeUnavailable.noRecentWeight),
+      );
+      await open(tester);
+      expect(art(tester).faint, isTrue);
+      expect(find.text('첫 체중을 기록하면 체형을 알려 드려요'), findsOneWidget);
+
+      await openSheet(tester);
+      await save(tester);
+      expect((art(tester).faint, art(tester).step), (false, null));
+
+      health.state = withShape(plump);
+      health.recordsArrived.value++;
+      await tester.pumpAndSettle();
+      expect(art(tester).step, BodyStep.slightlyPlump);
+    });
+
+    testWidgets('새를 누르면 단계와 계산 방법을 본다', (tester) async {
+      records = [record(0, 50)];
+      health.state = withShape(plump);
+      await open(tester);
+      await tester.tap(find.bySemanticsLabel('체형 보기'));
+      await tester.pumpAndSettle();
+      expect(find.text('체형 4단계 · 조금 통통함'), findsOneWidget);
+      expect(find.text('1단계 · 마름'), findsNothing);
+
+      await tester.tap(find.text('단계와 계산 방법 보기'));
+      await tester.pumpAndSettle();
+      for (final row in [
+        ('1단계 · 마름', '35g 미만'),
+        ('2단계 · 조금 가벼움', '35~42g'),
+        ('3단계 · 알맞음', '42~58g'),
+        ('4단계 · 조금 통통함', '58~65g'),
+        ('5단계 · 과체중', '65g 초과'),
+      ]) {
+        expect(find.text(row.$1), findsOneWidget);
+        expect(find.text(row.$2), findsOneWidget);
+      }
+      expect(find.text('최근 체중 61.0g은 알맞은 범위보다 5% 무거워요'), findsOneWidget);
+      expect(find.textContaining('마지막으로 잰 5일의 가운데 값'), findsOneWidget);
+      expect(find.textContaining('월령'), findsNothing);
+    });
+
+    testWidgets('단계를 모르는 새는 추이와 까닭만 보인다', (tester) async {
+      records = [record(1, 52), record(0, 50)];
+      health.state = withShape(
+        const BodyShape(unavailable: BodyShapeUnavailable.growing),
+      );
+      await open(tester);
+      expect((art(tester).faint, art(tester).step), (false, null));
+      await tester.tap(find.bySemanticsLabel('체형 보기'));
+      await tester.pumpAndSettle();
+      expect(find.text('체중 추이'), findsOneWidget);
+      expect(find.text('오늘 50.0g · 어제보다 2.0g 줄었어요'), findsOneWidget);
+      expect(find.text('자라는 시기라 체형 단계 대신 체중 추이를 보여 드려요'), findsOneWidget);
+      expect(find.textContaining('단계 ·'), findsNothing);
+      expect(find.text('단계와 계산 방법 보기'), findsNothing);
+    });
   });
 
   group('새 등록을 마친 뒤', () {

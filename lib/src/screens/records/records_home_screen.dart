@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../models/body_shape.dart';
 import '../../models/health_state.dart';
 import '../../models/pet.dart';
 import '../../models/weight_history.dart';
@@ -25,8 +25,12 @@ import '../../view_models/records/records_calendar_view_model.dart';
 import '../../view_models/records/records_home_view_model.dart';
 import '../../view_models/weight/weight_add_view_model.dart';
 import '../../widgets/app_loading.dart';
+import '../../widgets/bird_art.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../widgets/perch/perch.dart';
+import '../../widgets/pressable_scale.dart';
+import 'body_shape_panel.dart';
+import 'health_text.dart';
 import 'records_calendar.dart';
 import 'weight_sheet.dart';
 
@@ -276,7 +280,8 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   }
 
   Widget _buildBody(AppLocalizations l10n, RecordsHomeState state) {
-    final health = ref.watch(healthStateViewModelProvider).valueOrNull;
+    final received = ref.watch(healthStateViewModelProvider).valueOrNull;
+    final health = received?.petId == state.pet!.id ? received : null;
     return Stack(
       children: [
         const Positioned.fill(child: _StageLight()),
@@ -301,15 +306,20 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                     children: [
                       // 자리: 연속 기록 배지(#14)
                       Expanded(
-                        // 자리: 체형 단계 그림(#16). 지금은 디자인 H1의 그림이다.
                         child: _BirdStage(
+                          breedKey: state.pet!.breedKey,
+                          // 방금 잰 체중이 서버에 닿기 전에도 앞선 단계를 그대로 둔다.
+                          // 체중 한 번으로는 잘 바뀌지 않아서 그림이 깜박이지 않는다.
+                          step: health?.bodyShape.step,
+                          faint: state.weights.isEmpty,
+                          // 새 프로필(B1, #31)이 생기면 그 화면으로 간다.
+                          onTap: () => showBodyShapeSheet(context, state.pet!),
                           celebrating: _celebratedPetId == state.pet!.id,
                         ),
                       ),
                       _HealthLine(
                         weights: state.weights,
                         health: health != null &&
-                                health.petId == state.pet!.id &&
                                 health.includes(state.weights)
                             ? health
                             : null,
@@ -368,10 +378,21 @@ class _StageLight extends StatelessWidget {
 }
 
 /// 가운데 새 그림. 남은 높이에 맞춰 줄어들고, 체중을 저장하면 반짝인다.
+/// 누르면 체형을 자세히 본다.
 class _BirdStage extends StatelessWidget {
-  const _BirdStage({required this.celebrating});
+  const _BirdStage({
+    required this.breedKey,
+    required this.step,
+    required this.faint,
+    required this.celebrating,
+    required this.onTap,
+  });
 
+  final String? breedKey;
+  final BodyStep? step;
+  final bool faint;
   final bool celebrating;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -383,36 +404,36 @@ class _BirdStage extends StatelessWidget {
           Positioned.fill(
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: SizedBox(
-                width: 244,
-                height: 317,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    _MultiplyBlend(
-                      child: Image.asset(
-                        'assets/images/home_vector/lv2.png',
-                        height: 280,
-                        fit: BoxFit.contain,
-                        excludeFromSemantics: true,
+              child: Semantics(
+                button: true,
+                label: AppLocalizations.of(context).a11y_openBodyShape,
+                child: PressableScale(
+                  onTap: onTap,
+                  child: Stack(
+                    children: [
+                      BirdArt(
+                        breedKey: breedKey,
+                        step: step,
+                        faint: faint,
+                        width: 244,
                       ),
-                    ),
-                    Positioned.fill(
-                      child: AnimatedScale(
-                        scale: celebrating ? 1 : 0.8,
-                        duration: duration,
-                        curve: AppCurves.enter,
-                        child: AnimatedOpacity(
-                          opacity: celebrating ? 1 : 0,
+                      Positioned.fill(
+                        child: AnimatedScale(
+                          scale: celebrating ? 1 : 0.8,
                           duration: duration,
-                          child: SvgPicture.asset(
-                            'assets/images/home_vector/bird_sparkle.svg',
-                            excludeFromSemantics: true,
+                          curve: AppCurves.enter,
+                          child: AnimatedOpacity(
+                            opacity: celebrating ? 1 : 0,
+                            duration: duration,
+                            child: SvgPicture.asset(
+                              'assets/images/home_vector/bird_sparkle.svg',
+                              excludeFromSemantics: true,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -420,27 +441,6 @@ class _BirdStage extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-/// 뒤 색에 곱해서 그린다. 새 그림 파일의 불투명한 흰 배경이 네모로 보이지 않는다.
-class _MultiplyBlend extends SingleChildRenderObjectWidget {
-  const _MultiplyBlend({required Widget super.child});
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderMultiplyBlend();
-}
-
-class _RenderMultiplyBlend extends RenderProxyBox {
-  @override
-  void paint(PaintingContext context, Offset offset) {
-    context.canvas.saveLayer(
-      offset & size,
-      Paint()..blendMode = BlendMode.multiply,
-    );
-    super.paint(context, offset);
-    context.canvas.restore();
   }
 }
 
@@ -461,23 +461,9 @@ class _HealthLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final message = health?.message;
-    final attention = message?.needsAttention ?? false;
-
-    final status = switch (message) {
-      HealthMessage.stable => l10n.health_stable,
-      HealthMessage.changed => l10n.health_changed,
-      HealthMessage.reweigh => l10n.health_reweigh,
-      HealthMessage.tracking || HealthMessage.needRecords || null => null,
-    };
-    final note = switch (message) {
-      HealthMessage.tracking => l10n.health_trackingOnly,
-      HealthMessage.needRecords =>
-        l10n.health_needRecords(health!.recordsNeeded),
-      null => null,
-      _ => l10n.health_notDiagnosis,
-    };
+    final attention = health?.message.needsAttention ?? false;
+    final text = healthText(context, weights, health);
+    final note = text.note;
 
     return PerchCard(
       padding: const EdgeInsets.symmetric(
@@ -510,11 +496,9 @@ class _HealthLine extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    status == null
-                        ? _weightChange(context)
-                        : '$status · ${_weight(context)}',
+                    text.line,
                     style: PerchText.bodyS.copyWith(
-                      color: attention || status == null
+                      color: attention || text.status == null
                           ? AppColors.textPrimary
                           : AppColors.textSecondary,
                     ),
@@ -538,56 +522,12 @@ class _HealthLine extends StatelessWidget {
       ),
     );
   }
-
-  /// 오늘 체중, 없으면 지난 체중과 그 날짜.
-  String _weight(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final now = DateTime.now();
-    final today = weights.on(now);
-    if (today != null) {
-      return l10n.records_weightToday(today.weight.toStringAsFixed(1));
-    }
-    final last = weights.before(now);
-    return last == null
-        ? l10n.records_weightNone
-        : l10n.records_weightLast(
-            last.weight.toStringAsFixed(1),
-            MaterialLocalizations.of(context).formatShortMonthDay(last.date),
-          );
-  }
-
-  /// [_weight]에 앞선 기록과의 차이를 더한 말.
-  String _weightChange(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final now = DateTime.now();
-    final text = _weight(context);
-    final today = weights.on(now);
-    final last = weights.before(now);
-    if (today == null || last == null) return text;
-
-    // 화면에 보이는 0.1g 단위로 비교해야 숫자와 말이 어긋나지 않는다.
-    final tenths = (today.weight * 10).round() - (last.weight * 10).round();
-    final diff = (tenths.abs() / 10).toStringAsFixed(1);
-    final fromYesterday = WeightHistory.isDayBefore(last.date, now);
-    final change = switch (tenths.sign) {
-      0 => fromYesterday
-          ? l10n.records_sameAsYesterday
-          : l10n.records_sameAsLast,
-      1 => fromYesterday
-          ? l10n.records_moreThanYesterday(diff)
-          : l10n.records_moreThanLast(diff),
-      _ => fromYesterday
-          ? l10n.records_lessThanYesterday(diff)
-          : l10n.records_lessThanLast(diff),
-    };
-    return '$text · $change';
-  }
 }
 
 /// 개편 화면이 다 만들어지기 전까지 기존 화면으로 가는 길. 디자인에는 없다.
 ///
-/// 사료(#11), 사진(#25)과 체형(#16)이 자리를 잡으면 하나씩 빼고,
-/// 남은 것은 #44가 정리한다.
+/// 사료(#11)와 사진(#25)이 자리를 잡으면 하나씩 뺀다. 건강 요약에는 주간 인사이트가
+/// 아직 있어 남겼다. 남은 것은 #44가 정리한다.
 class _Shortcuts extends StatelessWidget {
   const _Shortcuts({required this.onOpenSummary});
 

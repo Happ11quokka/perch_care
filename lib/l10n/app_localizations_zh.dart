@@ -2695,6 +2695,103 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String bodyShape_step(int number, String name) {
+    return '体型第$number级 · $name';
+  }
+
+  @override
+  String bodyShape_row(int number, String name) {
+    return '第$number级 · $name';
+  }
+
+  @override
+  String get bodyShape_thin => '偏瘦';
+
+  @override
+  String get bodyShape_slightlyLight => '稍轻';
+
+  @override
+  String get bodyShape_justRight => '合适';
+
+  @override
+  String get bodyShape_slightlyPlump => '稍胖';
+
+  @override
+  String get bodyShape_overweight => '超重';
+
+  @override
+  String bodyShape_below(String grams) {
+    return '低于${grams}g';
+  }
+
+  @override
+  String bodyShape_range(String low, String high) {
+    return '$low~${high}g';
+  }
+
+  @override
+  String bodyShape_above(String grams) {
+    return '超过${grams}g';
+  }
+
+  @override
+  String get bodyShape_trend => '体重趋势';
+
+  @override
+  String get bodyShape_howTo => '查看分级和计算方法';
+
+  @override
+  String bodyShape_similar(String weight) {
+    return '最近体重${weight}g，与合适范围相近';
+  }
+
+  @override
+  String bodyShape_lighter(String weight, int percent) {
+    return '最近体重${weight}g，比合适范围轻$percent%';
+  }
+
+  @override
+  String bodyShape_heavier(String weight, int percent) {
+    return '最近体重${weight}g，比合适范围重$percent%';
+  }
+
+  @override
+  String bodyShape_edge(String weight) {
+    return '最近体重${weight}g，接近合适范围的边缘';
+  }
+
+  @override
+  String get bodyShape_method => '计算方法：将最近体重与同品种成鸟的参考体重范围比较。不考虑性别和天生体格的差异。';
+
+  @override
+  String bodyShape_median(int count) {
+    return '最近体重取最后$count天称重的中间值。偶尔一次偏重或输错不容易改变分级，在分界附近要明显超过才会变化。';
+  }
+
+  @override
+  String bodyShape_fewWeights(int count) {
+    return '目前只根据$count天的记录判断，继续称重后可能会变化。';
+  }
+
+  @override
+  String get bodyShape_growing => '还在成长期，因此显示体重趋势而不是体型分级';
+
+  @override
+  String get bodyShape_noReference => '没有可参考的品种体重，因此只显示体重趋势';
+
+  @override
+  String get bodyShape_ageUnknown => '填写生日或大致年龄后也能看到体型';
+
+  @override
+  String get bodyShape_noRecentWeight => '最近没有称重。重新称重后会显示体型';
+
+  @override
+  String get bodyShape_firstWeight => '记录第一次体重后就能看到体型';
+
+  @override
+  String get a11y_openBodyShape => '查看体型';
+
+  @override
   String weightSheet_title(String name) {
     return '$name的体重';
   }
