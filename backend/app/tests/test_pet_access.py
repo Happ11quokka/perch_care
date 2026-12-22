@@ -1,8 +1,10 @@
 """새의 기록은 주인만 보고 바꿀 수 있다. 주인이 아니면 404를 준다."""
 import asyncio
+from io import BytesIO
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 from app.config import get_settings
 from app.database import async_session_factory
@@ -107,7 +109,10 @@ def test_only_the_owner_can_share_a_report(user, pet, stranger, path):
 # ── 오래된 사진 정리 ──────────────────────────────────────────────────
 
 def upload(owner, pet) -> tuple[str, Path]:
-    r = owner.post(f"/pets/{pet['id']}/health-checks/upload-image", files={"file": ("a.jpg", b"photo", "image/jpeg")})
+    photo = BytesIO()
+    Image.new("RGB", (8, 8)).save(photo, "JPEG")
+    r = owner.post(f"/pets/{pet['id']}/health-checks/upload-image",
+                   files={"file": ("a.jpg", photo.getvalue(), "image/jpeg")})
     url = r.json()["image_url"]
     return url, Path(get_settings().upload_dir) / url.removeprefix("/uploads/")
 

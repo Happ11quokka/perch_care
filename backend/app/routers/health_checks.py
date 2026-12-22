@@ -1,11 +1,10 @@
 import base64
 import logging
-import os
 import time
 from uuid import UUID
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request, UploadFile, File, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from slowapi import Limiter
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -25,13 +24,12 @@ from app.schemas.health_check import (
     VisionPart,
 )
 from app.services import ai_service, health_check_service
-from app.utils.file_storage import save_upload_file, save_image_bytes
+from app.utils.file_storage import save_image_bytes
+from app.utils.photo import read_photo_form, to_clean_jpeg
 from app.utils.security import decode_token
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
-
-_ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/webp"}
 
 
 def _get_user_rate_limit_key(request: Request) -> str:
@@ -143,11 +141,15 @@ async def delete_health_check(
 @router.post("/upload-image")
 async def upload_image(
     pet_id: UUID,
-    file: UploadFile = File(...),
+    request: Request,
     pet: Pet = Depends(verify_pet_ownership),
     current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
 ):
-    url = await save_upload_file(file, str(current_user.id))
+    """멀티파트 file(필수)."""
+    await db.commit()  # 사진을 받는 동안 DB 연결을 쥐지 않는다
+    data, _ = await read_photo_form(request, settings.max_upload_size, field="file")
+    url = await save_image_bytes(await to_clean_jpeg(data), str(current_user.id))
     return {"image_url": url}
 
 
@@ -156,15 +158,13 @@ async def upload_image(
 async def analyze_health_check_vision(
     pet_id: UUID,
     request: Request,
-    mode: str = Form(...),
-    part: str | None = Form(None),
-    notes: str | None = Form(None),
-    language: str | None = Form(None),
-    image: UploadFile = File(...),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """GPT-4o Vision으로 이미지를 분석하여 건강 상태를 반환한다."""
+    """GPT-4o Vision으로 이미지를 분석하여 건강 상태를 반환한다.
+
+    멀티파트 image(필수), mode(필수), part, notes, language.
+    """
     # 1. Pet 소유권 검증 (IDOR 방지) — 쿼터 체크 전에 수행
     pet_result = await db.execute(
         select(Pet).where(Pet.id == pet_id, Pet.user_id == current_user.id)
@@ -174,6 +174,10 @@ async def analyze_health_check_vision(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="해당 펫을 찾을 수 없습니다",
         )
+    await db.commit()  # 사진을 받는 동안 DB 연결을 쥐지 않는다
+
+    data, form = await read_photo_form(request, settings.max_upload_size)
+    mode, part, notes, language = (form.get(name) or None for name in ("mode", "part", "notes", "language"))
 
     # 2. mode 유효성 검증
     valid_modes = {m.value for m in VisionMode}
@@ -192,26 +196,8 @@ async def analyze_health_check_vision(
                 detail=f"part_specific 모드에서는 part가 {', '.join(valid_parts)} 중 하나여야 합니다",
             )
 
-    # 4. 이미지 검증
-    content_type = image.content_type or ""
-    if content_type not in _ALLOWED_MIME_TYPES:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"지원하지 않는 이미지 형식입니다. {', '.join(_ALLOWED_MIME_TYPES)}만 허용됩니다",
-        )
-
-    image_bytes = await image.read()
-    if len(image_bytes) > settings.max_upload_size:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"이미지 크기가 {settings.max_upload_size // (1024 * 1024)}MB를 초과합니다",
-        )
-
-    if len(image_bytes) == 0:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="빈 이미지 파일입니다",
-        )
+    # 4. 이미지 검증 — 앱이 말한 형식이 아니라 실제 내용으로 본다
+    image_bytes = await to_clean_jpeg(data)
 
     # 5. 쿼터 체크 + 슬롯 예약 (advisory lock으로 동시 요청 방지)
     vis, reservation = await check_and_reserve_vision(
@@ -234,7 +220,7 @@ async def analyze_health_check_vision(
             pet_id=str(pet_id),
             user_id=current_user.id,
             image_base64=image_base64,
-            mime_type=content_type,
+            mime_type="image/jpeg",
             mode=mode,
             part=part,
             notes=notes,
@@ -248,9 +234,8 @@ async def analyze_health_check_vision(
         )
 
     # 8. 이미지를 디스크에 저장 (30일 보관)
-    ext = os.path.splitext(image.filename or "photo.jpg")[1] or ".jpg"
     try:
-        image_url = await save_image_bytes(image_bytes, str(current_user.id), ext)
+        image_url = await save_image_bytes(image_bytes, str(current_user.id))
     except Exception as e:
         logger.warning("Image save failed (analysis still succeeds): %s", e)
         image_url = None
