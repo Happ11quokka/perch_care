@@ -145,7 +145,7 @@ def test_new_accounts_on_one_address_do_not_get_more_guesses(new_user, monkeypat
 
 def test_search_shows_only_the_name(mina, juno, new_pet):
     new_pet(juno.api, name="하늘")
-    assert mina.search(juno.code) == {"name": "준호", "relation": "none", "request_id": None, "friend_id": None}
+    assert mina.search(juno.code) == {"name": "준호", "relation": "none", "request_id": None}
 
 
 def test_unknown_blocked_and_deleted_look_the_same(mina, juno, new_person):
@@ -186,8 +186,7 @@ def test_request_then_accept(mina, juno, fakes, send_pushes):
     assert push["title"] == "민아님이 친구 요청을 보냈어요"
     assert push["data"]["type"] == "friend_request" and push["data"]["request_id"] == request["id"]
     # 수락하기 전에는 서로 볼 수 없다.
-    assert mina.api.get(f"/friends/{juno.id}").status_code == 404
-    assert juno.api.get(f"/friends/{mina.id}").status_code == 404
+    assert mina.friends() == juno.friends() == []
 
     assert juno.answer("accept")["name"] == "민아"
     assert juno.friends() == ["민아"] and mina.friends() == ["준호"]
@@ -392,10 +391,9 @@ def weigh(new_pet):
 
 
 def seen(me, friend):
-    """목록과 상세는 같은 것을 보여 준다."""
-    [listed] = me.all()["friends"]
-    assert ok(me.api.get(f"/friends/{friend.id}")) == listed
-    return listed
+    [shown] = me.all()["friends"]
+    assert shown["id"] == friend.id
+    return shown
 
 
 def test_friend_sees_name_streak_and_state_and_nothing_else(friends, weigh):
@@ -408,9 +406,8 @@ def test_friend_sees_name_streak_and_state_and_nothing_else(friends, weigh):
     ok(juno.api.post("/chat/sessions", json={"first_message": "비밀대화", "pet_id": pet["id"]}), 201)
 
     shown = {"id": juno.id, "name": "준호", "streak": 0, "state": "stable"}
-    assert ok(mina.api.get(f"/friends/{juno.id}")) == shown
     assert mina.all() == {"friends": [shown], "requests": [], "blocked": []}
-    assert mina.search(juno.code) == {"name": "준호", "relation": "friend", "request_id": None, "friend_id": juno.id}
+    assert mina.search(juno.code) == {"name": "준호", "relation": "friend", "request_id": None}
     assert "비밀" not in mina.api.get("/notifications/").text
     # 친구가 되어도 새의 기록에는 다가갈 수 없다.
     for path in ("weights/", "health-state/", "daily-records/", "health-checks/"):

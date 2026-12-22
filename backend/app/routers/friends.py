@@ -67,8 +67,3 @@ async def block(request_id: UUID, user: User = Depends(get_current_user), db: As
 @router.delete("/blocked/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def unblock(user_id: UUID, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     await service.unblock(db, user, user_id)
-
-
-@router.get("/{friend_id}", response_model=FriendResponse)
-async def get_friend(friend_id: UUID, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    return await service.get_friend(db, user, friend_id)

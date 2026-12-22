@@ -11,13 +11,17 @@ import '../../providers/pet_providers.dart';
 import '../../providers/today_provider.dart';
 import '../../router/route_names.dart';
 import '../../router/routes/bird_routes.dart';
+import '../../router/routes/friend_routes.dart';
 import '../../router/routes/settings_routes.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/account/account_view_model.dart';
+import '../../view_models/friend/friends_view_model.dart';
 import '../../view_models/streak/streak_view_model.dart';
 import '../../widgets/perch/perch.dart';
+import '../friends/friend_code.dart';
+import '../friends/friends_section.dart';
 import '../settings/settings_page.dart';
 import '../shelter/my_shelters_section.dart';
 import 'bird_age_text.dart';
@@ -27,11 +31,15 @@ import 'profile_avatar.dart';
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
-  Future<void> _refresh(WidgetRef ref) => Future.wait([
-        ref.read(accountViewModelProvider.notifier).refresh(),
-        ref.read(petListViewModelProvider.notifier).refresh(),
-        ref.read(streakViewModelProvider.notifier).refresh(),
-      ]);
+  Future<void> _refresh(WidgetRef ref) {
+    ref.read(friendCodeViewModelProvider.notifier).retryIfFailed();
+    return Future.wait([
+      ref.read(accountViewModelProvider.notifier).refresh(),
+      ref.read(petListViewModelProvider.notifier).refresh(),
+      ref.read(streakViewModelProvider.notifier).refresh(),
+      ref.read(friendsViewModelProvider.notifier).refresh(),
+    ]);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -86,8 +94,7 @@ class ProfileScreen extends ConsumerWidget {
                     SizedBox(height: AppSpacing.xxl),
                     _Birds(),
                     MySheltersSection(),
-                    // 자리: 친구 묶음 (#35). MySheltersSection처럼 보일 때만 위에
-                    // AppSpacing.xxl을 둔다.
+                    FriendsSection(),
                   ],
                 ),
               ),
@@ -135,7 +142,13 @@ class _ProfileCard extends ConsumerWidget {
                   onPressed: () => context.pushNamed(RouteNames.profileSetup),
                 ),
               ),
-              // 자리: "친구 추가" 버튼. Expanded로 넣으면 반씩 나뉜다 (#35).
+              Expanded(
+                child: PerchButton.secondary(
+                  label: l10n.friend_add,
+                  size: PerchButtonSize.small,
+                  onPressed: () => context.pushNamed(FriendRouteNames.find),
+                ),
+              ),
             ],
           ),
         ],
@@ -144,14 +157,16 @@ class _ProfileCard extends ConsumerWidget {
   }
 }
 
-class _Name extends StatelessWidget {
+class _Name extends ConsumerWidget {
   const _Name(this.account);
 
   final Account account;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final name = account.nickname?.trim() ?? '';
+    final code = ref.watch(friendCodeViewModelProvider).valueOrNull;
     return Row(
       spacing: AppSpacing.md,
       children: [
@@ -161,15 +176,30 @@ class _Name extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                name.isEmpty
-                    ? AppLocalizations.of(context).profile_noNickname
-                    : name,
+                name.isEmpty ? l10n.profile_noNickname : name,
                 style: PerchText.titleM.copyWith(color: AppColors.textPrimary),
               ),
-              // 자리: 친구 코드 (#35). "복사" 버튼은 이 Row의 끝에 넣는다.
+              if (code != null)
+                Text(
+                  l10n.friend_myCode(code),
+                  style: PerchText.caption
+                      .copyWith(color: AppColors.textSecondary),
+                ),
             ],
           ),
         ),
+        if (code != null)
+          Semantics(
+            label: l10n.friend_copyCode,
+            excludeSemantics: true,
+            button: true,
+            onTap: () => copyFriendCode(context, code),
+            child: PerchButton.secondary(
+              label: l10n.friend_copy,
+              size: PerchButtonSize.small,
+              onPressed: () => copyFriendCode(context, code),
+            ),
+          ),
       ],
     );
   }

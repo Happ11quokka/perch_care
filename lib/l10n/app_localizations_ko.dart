@@ -3750,4 +3750,215 @@ class AppLocalizationsKo extends AppLocalizations {
   String visitSummary_shareText(String name) {
     return '$name 병원 방문 요약 · 7일 동안 열려요';
   }
+
+  @override
+  String get friend_section => '친구';
+
+  @override
+  String friend_count(int count) {
+    return '친구 $count명';
+  }
+
+  @override
+  String get friend_noName => '이름 없는 보호자';
+
+  @override
+  String get friend_loadFailed => '친구를 불러오지 못했어요';
+
+  @override
+  String get friend_emptyTitle => '같이 기록할 친구를 불러보세요';
+
+  @override
+  String get friend_emptyBody => '서로의 연속 기록을 응원하며 매일 꾸준히 기록해요';
+
+  @override
+  String get friend_invite => '친구 초대하기';
+
+  @override
+  String friend_inviteText(String code) {
+    return 'Perch Care에서 같이 기록해요! 앱의 프로필 탭에서 ‘친구 추가’를 누르고 내 친구 코드 $code를 입력해 주세요.';
+  }
+
+  @override
+  String get friend_find => '친구 코드로 찾기';
+
+  @override
+  String get friend_add => '친구 추가';
+
+  @override
+  String friend_myCode(String code) {
+    return '친구 코드 $code';
+  }
+
+  @override
+  String friend_myCodeBar(String code) {
+    return '내 친구 코드 · $code';
+  }
+
+  @override
+  String get friend_copy => '복사';
+
+  @override
+  String get friend_copyCode => '친구 코드 복사';
+
+  @override
+  String get friend_codeCopied => '친구 코드를 복사했어요';
+
+  @override
+  String get friend_codeLoadFailed => '친구 코드를 불러오지 못했어요';
+
+  @override
+  String get friend_changeCode => '내 코드 바꾸기';
+
+  @override
+  String get friend_changeCodeTitle => '친구 코드를 바꿀까요?';
+
+  @override
+  String get friend_changeCodeBody =>
+      '지금 코드로는 더 이상 나를 찾을 수 없어요. 이미 친구인 사람은 그대로예요.';
+
+  @override
+  String get friend_changeCodeConfirm => '바꾸기';
+
+  @override
+  String get friend_codeChanged => '새 친구 코드로 바꿨어요';
+
+  @override
+  String get friend_changeCodeLimit => '오늘은 더 바꿀 수 없어요. 내일 다시 시도해 주세요';
+
+  @override
+  String get friend_codeLabel => '친구 코드';
+
+  @override
+  String get friend_codeHint => 'PERCH- 뒤 4자리(영문·숫자)를 입력해 주세요';
+
+  @override
+  String get friend_clear => '지우기';
+
+  @override
+  String get friend_searchResult => '검색 결과';
+
+  @override
+  String get friend_notFound => '이 코드로는 찾을 수 없어요. 코드를 다시 확인해 주세요';
+
+  @override
+  String get friend_searchLimit => '너무 많이 찾아봤어요. 잠시 뒤에 다시 시도해 주세요';
+
+  @override
+  String get friend_searchFailed => '찾지 못했어요. 연결을 확인하고 다시 시도해 주세요';
+
+  @override
+  String get friend_searchSelf => '내 친구 코드예요';
+
+  @override
+  String get friend_searchAlready => '이미 친구예요';
+
+  @override
+  String get friend_requested => '요청 보냄';
+
+  @override
+  String friend_requestSent(String name) {
+    return '$name님에게 친구 요청을 보냈어요';
+  }
+
+  @override
+  String friend_requestReceived(String name) {
+    return '$name님이 친구 요청을 보냈어요';
+  }
+
+  @override
+  String get friend_requests => '받은 친구 요청';
+
+  @override
+  String get friend_accept => '수락';
+
+  @override
+  String get friend_decline => '거절';
+
+  @override
+  String friend_accepted(String name) {
+    return '$name님과 친구가 됐어요';
+  }
+
+  @override
+  String get friend_declined => '요청을 거절했어요';
+
+  @override
+  String get friend_requestGone => '이미 답했거나 사라진 요청이에요';
+
+  @override
+  String get friend_limit => '두 사람 중 한 명의 친구가 가득 찼어요';
+
+  @override
+  String get friend_actionFailed => '처리하지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get friend_block => '차단';
+
+  @override
+  String friend_blockTitle(String name) {
+    return '$name님을 차단할까요?';
+  }
+
+  @override
+  String get friend_blockBody =>
+      '요청을 거절하고, 앞으로 서로 찾거나 요청할 수 없어요. 상대에게는 알리지 않아요.';
+
+  @override
+  String get friend_blocked => '차단했어요';
+
+  @override
+  String friend_blockedCount(int count) {
+    return '차단한 사람 $count명';
+  }
+
+  @override
+  String get friend_blockedTitle => '차단한 사람';
+
+  @override
+  String get friend_unblock => '차단 해제';
+
+  @override
+  String get friend_streak => '연속 기록';
+
+  @override
+  String friend_days(int count) {
+    return '$count일';
+  }
+
+  @override
+  String get friend_state => '상태';
+
+  @override
+  String get friend_stateStable => '안정';
+
+  @override
+  String get friend_stateChanged => '변화 있음';
+
+  @override
+  String get friend_stateUnknown => '아직 알 수 없어요';
+
+  @override
+  String get friend_shareNotice => '친구에게는 연속 기록과 대략적인 상태만 공유돼요';
+
+  @override
+  String get friend_acceptNotice => '수락하면 서로의 연속 기록과 대략적인 상태가 보여요';
+
+  @override
+  String get friend_gone => '친구 목록에 없는 사람이에요';
+
+  @override
+  String get faq_friendQ => '친구에게 무엇이 보여요?';
+
+  @override
+  String get faq_friendA =>
+      '내 이름, 연속 기록 일수, 대략적인 상태(안정·변화 있음)만 보여요. 새 이름, 체중 수치, 사진, 메모, 상담 내용은 보이지 않아요.';
+
+  @override
+  String deleteAccount_friends(int count) {
+    return '친구 $count명과의 연결';
+  }
+
+  @override
+  String get deleteAccount_friendsDetail => '친구 코드 포함';
 }

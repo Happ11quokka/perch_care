@@ -44,7 +44,6 @@ class FriendSearchResponse(BaseModel):
     # self: 내 코드, none: 요청할 수 있음, requested: 내가 보냄, received: 상대가 보냄, friend: 이미 친구
     relation: Literal["self", "none", "requested", "received", "friend"]
     request_id: UUID | None = None  # received일 때 답할 요청
-    friend_id: UUID | None = None  # friend일 때
 
 
 class FriendRequestSentResponse(BaseModel):

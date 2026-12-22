@@ -122,7 +122,7 @@ async def search(db: AsyncSession, me: User, text: str, address: str) -> FriendS
     if found.id == me.id:
         return FriendSearchResponse(name=display_name(me.nickname), relation="self")
     if await _friendship_id(db, me.id, found.id):
-        return FriendSearchResponse(name=display_name(found.nickname), relation="friend", friend_id=found.id)
+        return FriendSearchResponse(name=display_name(found.nickname), relation="friend")
     received = await _request(db, sender=found.id, receiver=me.id)
     if received and received.declined_at is None:
         return FriendSearchResponse(
@@ -305,15 +305,6 @@ async def overview(db: AsyncSession, me: User) -> FriendsResponse:
     )
 
 
-async def get_friend(db: AsyncSession, me: User, friend_id: UUID) -> FriendResponse:
-    if await _friendship_id(db, me.id, friend_id) is None:
-        raise _not_found()
-    friend = await db.scalar(select(User).where(User.id == friend_id))
-    if friend is None:
-        raise _not_found()
-    return await _describe(db, friend)
-
-
 async def _describe(db: AsyncSession, friend: User) -> FriendResponse:
     """친구에게 보이는 전부. 연속 기록과 상태의 "오늘"은 그 친구의 시간대다."""
     return FriendResponse(
@@ -349,7 +340,7 @@ def _request_texts(sender: User) -> dict[str, dict[str, str]]:
                "body": "수락하면 서로의 연속 기록과 대략적인 상태가 보여요"},
         "en": {"title": f"{name} sent you a friend request" if name else "You have a friend request",
                "body": "If you accept, you will see each other's streak and general status"},
-        "zh": {"title": f"{name} 想加你为好友" if name else "你收到了好友请求",
+        "zh": {"title": f"{name} 想加你为好友" if name else "你收到了好友申请",
                "body": "接受后，你们可以看到彼此的连续记录和大致状态"},
     }
 

@@ -7,6 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:perch_care/src/models/friend.dart';
 import 'package:perch_care/src/models/notification.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/repositories/auth_repository.dart';
@@ -15,6 +16,7 @@ import 'package:perch_care/src/router/app_tab.dart';
 import 'package:perch_care/src/router/notification_navigation.dart';
 import 'package:perch_care/src/router/route_names.dart';
 import 'package:perch_care/src/router/route_paths.dart';
+import 'package:perch_care/src/router/routes/friend_routes.dart';
 import 'package:perch_care/src/router/routes/health_routes.dart';
 import 'package:perch_care/src/screens/login/auth_page.dart';
 import 'package:perch_care/src/screens/notification/notification_actions.dart';
@@ -22,6 +24,7 @@ import 'package:perch_care/src/screens/notification/notification_bell.dart';
 import 'package:perch_care/src/screens/notification/notification_screen.dart';
 import 'package:perch_care/src/services/api/token_service.dart';
 
+import '../../support/fake_friends.dart';
 import '../support/record_screen_harness.dart';
 
 /// 서버처럼 목록을 들고 있다.
@@ -74,10 +77,12 @@ String _token() =>
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late _FakeRepository repo;
+  late FakeFriends friends;
   late GoRouter router;
 
   setUp(() async {
     repo = _FakeRepository();
+    friends = FakeFriends();
     FlutterSecureStorage.setMockInitialValues({});
     await TokenService.instance.init();
     await TokenService.instance
@@ -109,6 +114,8 @@ void main() {
         page('/records', const NotificationBell(), name: RouteNames.records),
         page(healthSummaryPath, const Text('건강 요약')),
         page(AppTab.start.path, const Text('시작 탭')),
+        page(AppTab.profile.path, const Text('프로필 탭')),
+        page(friendPath('mina'), const Text('친구 상세')),
         page(RoutePaths.splash, const Text('스플래시')),
         page(
           RoutePaths.login,
@@ -130,6 +137,7 @@ void main() {
     addTearDown(router.dispose);
     final container = ProviderContainer(overrides: [
       notificationRepositoryProvider.overrideWithValue(repo),
+      friendRepositoryProvider.overrideWithValue(friends),
     ]);
     addTearDown(container.dispose);
     await tester.pumpWidget(
@@ -175,6 +183,11 @@ void main() {
         {'type': 'weekly_insight'},
         {'type': 'weekly_insight', 'notification_id': '1'},
         healthSummaryPath,
+      ),
+      (
+        {'type': 'friend_accepted', 'actor_id': 'mina'},
+        {'type': 'friend_accepted', 'actor_id': 'mina'},
+        friendPath('mina'),
       ),
     ]) {
       repo.server = [_notif('알림', DateTime.now(), data: inboxData)];
@@ -264,6 +277,35 @@ void main() {
     expect(find.text('친구가 됐어요'), findsOneWidget);
     expect(find.text('수락'), findsNothing);
     expect(find.text('거절'), findsNothing);
+  });
+
+  testWidgets('친구 요청은 알림함에서 수락하고, 푸시로 누르면 프로필이 열린다', (tester) async {
+    const data = {
+      'type': 'friend_request',
+      'request_id': 'r1',
+      'actor_id': 'mina',
+    };
+    repo.server = [_notif('친구 요청', DateTime.now(), data: data)];
+    friends
+      ..now = const Friends(requests: [PersonName(id: 'r1', name: '미나')])
+      ..accepted = const Friend(id: 'mina', name: '미나', streak: 3);
+    friends.onAnswer = () => repo.server = [
+          _notif('친구가 됐어요', DateTime.now(),
+              data: {'type': 'friend_accepted', 'actor_id': 'mina'},
+              isRead: true),
+        ];
+    await open(tester);
+    await openInbox(tester);
+    await tester.tap(find.text('수락'));
+    await tester.pumpAndSettle();
+    expect(friends.now.requests, isEmpty);
+    expect(friends.now.friends.single.id, 'mina');
+    expect(find.text('친구가 됐어요'), findsOneWidget);
+    expect(find.text('수락'), findsNothing);
+
+    NotificationNavigation.open(router, data);
+    await tester.pumpAndSettle();
+    expect(location(), AppTab.profile.path);
   });
 
   testWidgets('알림이 없으면 없다고 알린다', (tester) async {

@@ -14,6 +14,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/auth/auth_view_model.dart';
 import '../../view_models/feature_switch/feature_switch_view_model.dart';
+import '../../view_models/friend/friends_view_model.dart';
 import '../../view_models/shelter/shelters_view_model.dart';
 import '../../view_models/streak/streak_view_model.dart';
 import '../../widgets/perch/perch.dart';
@@ -141,6 +142,8 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
   List<Widget> _whatIsDeleted(AppLocalizations l10n) {
     final birds = ref.watch(petListViewModelProvider).valueOrNull?.length ?? 0;
     final best = ref.watch(streakViewModelProvider).valueOrNull?.best ?? 0;
+    final friends =
+        ref.watch(friendsViewModelProvider).valueOrNull?.friends.length ?? 0;
     final shelters = ref.watch(featureEnabledProvider(AppFeature.shelter))
         ? ref.watch(sheltersViewModelProvider).valueOrNull?.length ?? 0
         : 0;
@@ -149,7 +152,11 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         label: l10n.deleteAccount_records(birds),
         value: l10n.deleteAccount_recordsDetail,
       ),
-      // 자리: 친구와의 연결 (#35).
+      if (friends > 0)
+        SettingsRow(
+          label: l10n.deleteAccount_friends(friends),
+          value: l10n.deleteAccount_friendsDetail,
+        ),
       SettingsRow(
         label: l10n.deleteAccount_chats,
         value: l10n.deleteAccount_chatsDetail,

@@ -4,6 +4,7 @@ import '../services/api/token_service.dart';
 import 'app_tab.dart';
 import 'route_paths.dart';
 import 'routes/auth_routes.dart';
+import 'routes/friend_routes.dart';
 import 'routes/health_routes.dart';
 
 /// 알림의 `data`로 열 위치를 정한다. 푸시와 알림함이 함께 쓴다.
@@ -17,6 +18,10 @@ String? notificationLocation(Map<String, dynamic> data) =>
       // 'reminder'와 'insight'는 data가 저장되기 전 알림의 종류다.
       'daily_reminder' || 'reminder' => AppTab.records.path,
       'weekly_insight' || 'insight' => healthSummaryPath,
+      // 받은 요청은 프로필의 친구 묶음에 있다.
+      'friend_request' => AppTab.profile.path,
+      'friend_accepted' when data['actor_id'] is String =>
+        friendPath(data['actor_id'] as String),
       _ => null,
     };
 

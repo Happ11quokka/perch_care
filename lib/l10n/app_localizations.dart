@@ -6849,6 +6849,378 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{name} 병원 방문 요약 · 7일 동안 열려요'**
   String visitSummary_shareText(String name);
+
+  /// No description provided for @friend_section.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구'**
+  String get friend_section;
+
+  /// No description provided for @friend_count.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 {count}명'**
+  String friend_count(int count);
+
+  /// No description provided for @friend_noName.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 없는 보호자'**
+  String get friend_noName;
+
+  /// No description provided for @friend_loadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구를 불러오지 못했어요'**
+  String get friend_loadFailed;
+
+  /// No description provided for @friend_emptyTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'같이 기록할 친구를 불러보세요'**
+  String get friend_emptyTitle;
+
+  /// No description provided for @friend_emptyBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'서로의 연속 기록을 응원하며 매일 꾸준히 기록해요'**
+  String get friend_emptyBody;
+
+  /// No description provided for @friend_invite.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 초대하기'**
+  String get friend_invite;
+
+  /// No description provided for @friend_inviteText.
+  ///
+  /// In ko, this message translates to:
+  /// **'Perch Care에서 같이 기록해요! 앱의 프로필 탭에서 ‘친구 추가’를 누르고 내 친구 코드 {code}를 입력해 주세요.'**
+  String friend_inviteText(String code);
+
+  /// No description provided for @friend_find.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 코드로 찾기'**
+  String get friend_find;
+
+  /// No description provided for @friend_add.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 추가'**
+  String get friend_add;
+
+  /// No description provided for @friend_myCode.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 코드 {code}'**
+  String friend_myCode(String code);
+
+  /// No description provided for @friend_myCodeBar.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 친구 코드 · {code}'**
+  String friend_myCodeBar(String code);
+
+  /// No description provided for @friend_copy.
+  ///
+  /// In ko, this message translates to:
+  /// **'복사'**
+  String get friend_copy;
+
+  /// No description provided for @friend_copyCode.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 코드 복사'**
+  String get friend_copyCode;
+
+  /// No description provided for @friend_codeCopied.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 코드를 복사했어요'**
+  String get friend_codeCopied;
+
+  /// No description provided for @friend_codeLoadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 코드를 불러오지 못했어요'**
+  String get friend_codeLoadFailed;
+
+  /// No description provided for @friend_changeCode.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 코드 바꾸기'**
+  String get friend_changeCode;
+
+  /// No description provided for @friend_changeCodeTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 코드를 바꿀까요?'**
+  String get friend_changeCodeTitle;
+
+  /// No description provided for @friend_changeCodeBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 코드로는 더 이상 나를 찾을 수 없어요. 이미 친구인 사람은 그대로예요.'**
+  String get friend_changeCodeBody;
+
+  /// No description provided for @friend_changeCodeConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾸기'**
+  String get friend_changeCodeConfirm;
+
+  /// No description provided for @friend_codeChanged.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 친구 코드로 바꿨어요'**
+  String get friend_codeChanged;
+
+  /// No description provided for @friend_changeCodeLimit.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘은 더 바꿀 수 없어요. 내일 다시 시도해 주세요'**
+  String get friend_changeCodeLimit;
+
+  /// No description provided for @friend_codeLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 코드'**
+  String get friend_codeLabel;
+
+  /// No description provided for @friend_codeHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'PERCH- 뒤 4자리(영문·숫자)를 입력해 주세요'**
+  String get friend_codeHint;
+
+  /// No description provided for @friend_clear.
+  ///
+  /// In ko, this message translates to:
+  /// **'지우기'**
+  String get friend_clear;
+
+  /// No description provided for @friend_searchResult.
+  ///
+  /// In ko, this message translates to:
+  /// **'검색 결과'**
+  String get friend_searchResult;
+
+  /// No description provided for @friend_notFound.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 코드로는 찾을 수 없어요. 코드를 다시 확인해 주세요'**
+  String get friend_notFound;
+
+  /// No description provided for @friend_searchLimit.
+  ///
+  /// In ko, this message translates to:
+  /// **'너무 많이 찾아봤어요. 잠시 뒤에 다시 시도해 주세요'**
+  String get friend_searchLimit;
+
+  /// No description provided for @friend_searchFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'찾지 못했어요. 연결을 확인하고 다시 시도해 주세요'**
+  String get friend_searchFailed;
+
+  /// No description provided for @friend_searchSelf.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 친구 코드예요'**
+  String get friend_searchSelf;
+
+  /// No description provided for @friend_searchAlready.
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 친구예요'**
+  String get friend_searchAlready;
+
+  /// No description provided for @friend_requested.
+  ///
+  /// In ko, this message translates to:
+  /// **'요청 보냄'**
+  String get friend_requested;
+
+  /// No description provided for @friend_requestSent.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님에게 친구 요청을 보냈어요'**
+  String friend_requestSent(String name);
+
+  /// No description provided for @friend_requestReceived.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님이 친구 요청을 보냈어요'**
+  String friend_requestReceived(String name);
+
+  /// No description provided for @friend_requests.
+  ///
+  /// In ko, this message translates to:
+  /// **'받은 친구 요청'**
+  String get friend_requests;
+
+  /// No description provided for @friend_accept.
+  ///
+  /// In ko, this message translates to:
+  /// **'수락'**
+  String get friend_accept;
+
+  /// No description provided for @friend_decline.
+  ///
+  /// In ko, this message translates to:
+  /// **'거절'**
+  String get friend_decline;
+
+  /// No description provided for @friend_accepted.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님과 친구가 됐어요'**
+  String friend_accepted(String name);
+
+  /// No description provided for @friend_declined.
+  ///
+  /// In ko, this message translates to:
+  /// **'요청을 거절했어요'**
+  String get friend_declined;
+
+  /// No description provided for @friend_requestGone.
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 답했거나 사라진 요청이에요'**
+  String get friend_requestGone;
+
+  /// No description provided for @friend_limit.
+  ///
+  /// In ko, this message translates to:
+  /// **'두 사람 중 한 명의 친구가 가득 찼어요'**
+  String get friend_limit;
+
+  /// No description provided for @friend_actionFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'처리하지 못했어요. 다시 시도해 주세요'**
+  String get friend_actionFailed;
+
+  /// No description provided for @friend_block.
+  ///
+  /// In ko, this message translates to:
+  /// **'차단'**
+  String get friend_block;
+
+  /// No description provided for @friend_blockTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님을 차단할까요?'**
+  String friend_blockTitle(String name);
+
+  /// No description provided for @friend_blockBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'요청을 거절하고, 앞으로 서로 찾거나 요청할 수 없어요. 상대에게는 알리지 않아요.'**
+  String get friend_blockBody;
+
+  /// No description provided for @friend_blocked.
+  ///
+  /// In ko, this message translates to:
+  /// **'차단했어요'**
+  String get friend_blocked;
+
+  /// No description provided for @friend_blockedCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'차단한 사람 {count}명'**
+  String friend_blockedCount(int count);
+
+  /// No description provided for @friend_blockedTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'차단한 사람'**
+  String get friend_blockedTitle;
+
+  /// No description provided for @friend_unblock.
+  ///
+  /// In ko, this message translates to:
+  /// **'차단 해제'**
+  String get friend_unblock;
+
+  /// No description provided for @friend_streak.
+  ///
+  /// In ko, this message translates to:
+  /// **'연속 기록'**
+  String get friend_streak;
+
+  /// No description provided for @friend_days.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}일'**
+  String friend_days(int count);
+
+  /// No description provided for @friend_state.
+  ///
+  /// In ko, this message translates to:
+  /// **'상태'**
+  String get friend_state;
+
+  /// No description provided for @friend_stateStable.
+  ///
+  /// In ko, this message translates to:
+  /// **'안정'**
+  String get friend_stateStable;
+
+  /// No description provided for @friend_stateChanged.
+  ///
+  /// In ko, this message translates to:
+  /// **'변화 있음'**
+  String get friend_stateChanged;
+
+  /// No description provided for @friend_stateUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 알 수 없어요'**
+  String get friend_stateUnknown;
+
+  /// No description provided for @friend_shareNotice.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구에게는 연속 기록과 대략적인 상태만 공유돼요'**
+  String get friend_shareNotice;
+
+  /// No description provided for @friend_acceptNotice.
+  ///
+  /// In ko, this message translates to:
+  /// **'수락하면 서로의 연속 기록과 대략적인 상태가 보여요'**
+  String get friend_acceptNotice;
+
+  /// No description provided for @friend_gone.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 목록에 없는 사람이에요'**
+  String get friend_gone;
+
+  /// No description provided for @faq_friendQ.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구에게 무엇이 보여요?'**
+  String get faq_friendQ;
+
+  /// No description provided for @faq_friendA.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 이름, 연속 기록 일수, 대략적인 상태(안정·변화 있음)만 보여요. 새 이름, 체중 수치, 사진, 메모, 상담 내용은 보이지 않아요.'**
+  String get faq_friendA;
+
+  /// No description provided for @deleteAccount_friends.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 {count}명과의 연결'**
+  String deleteAccount_friends(int count);
+
+  /// No description provided for @deleteAccount_friendsDetail.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 코드 포함'**
+  String get deleteAccount_friendsDetail;
 }
 
 class _AppLocalizationsDelegate
