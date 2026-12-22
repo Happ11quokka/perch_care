@@ -10,6 +10,9 @@ class DietEntry {
   final int? recordedMinute; // 0-59
   final String? memo;
 
+  /// 새 기록 화면에서 저장한 끼니의 ID. 이 항목은 하루치 화면에서 고치거나 지우지 않는다.
+  final String? mealId;
+
   const DietEntry({
     required this.foodName,
     required this.type,
@@ -17,6 +20,7 @@ class DietEntry {
     this.recordedHour,
     this.recordedMinute,
     this.memo,
+    this.mealId,
   });
 
   /// 시간이 기록되었는지 여부
@@ -44,6 +48,7 @@ class DietEntry {
       recordedHour: json['recordedHour'] as int?,
       recordedMinute: json['recordedMinute'] as int?,
       memo: json['memo'] as String?,
+      mealId: json['id'] as String?,
     );
   }
 
@@ -67,6 +72,7 @@ class DietEntry {
       if (recordedHour != null) 'recordedHour': recordedHour,
       if (recordedMinute != null) 'recordedMinute': recordedMinute,
       if (memo != null) 'memo': memo,
+      if (mealId != null) 'id': mealId,
     };
   }
 
@@ -85,6 +91,7 @@ class DietEntry {
       recordedHour: recordedHour ?? this.recordedHour,
       recordedMinute: recordedMinute ?? this.recordedMinute,
       memo: memo ?? this.memo,
+      mealId: mealId,
     );
   }
 }

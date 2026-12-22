@@ -5098,12 +5098,6 @@ abstract class AppLocalizations {
   /// **'새를 등록하면 기록을 시작할 수 있어요'**
   String get records_noBird;
 
-  /// No description provided for @records_openFood.
-  ///
-  /// In ko, this message translates to:
-  /// **'사료 기록'**
-  String get records_openFood;
-
   /// No description provided for @records_openPhotoCheck.
   ///
   /// In ko, this message translates to:
@@ -5175,6 +5169,234 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'숫자로 입력하기'**
   String get a11y_typeWeight;
+
+  /// No description provided for @foodSheet_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 사료'**
+  String foodSheet_title(String name);
+
+  /// No description provided for @foodSheet_addFood.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료 등록'**
+  String get foodSheet_addFood;
+
+  /// No description provided for @foodSheet_empty.
+  ///
+  /// In ko, this message translates to:
+  /// **'먹는 사료를 등록하면 다음부터는 골라서 g만 기록해요'**
+  String get foodSheet_empty;
+
+  /// No description provided for @foodSheet_today.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 {grams}g · {food}'**
+  String foodSheet_today(String grams, String food);
+
+  /// No description provided for @foodSheet_yesterday.
+  ///
+  /// In ko, this message translates to:
+  /// **'어제 {grams}g · {food}'**
+  String foodSheet_yesterday(String grams, String food);
+
+  /// No description provided for @foodSheet_last.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} {grams}g · {food}'**
+  String foodSheet_last(String date, String grams, String food);
+
+  /// No description provided for @foodSheet_first.
+  ///
+  /// In ko, this message translates to:
+  /// **'{food} 첫 기록이에요'**
+  String foodSheet_first(String food);
+
+  /// No description provided for @foodForm_manualTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'직접 입력하기'**
+  String get foodForm_manualTitle;
+
+  /// No description provided for @foodForm_name.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료 이름'**
+  String get foodForm_name;
+
+  /// No description provided for @foodForm_nameHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'예: 소형 펠릿'**
+  String get foodForm_nameHint;
+
+  /// No description provided for @foodForm_nameRequired.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료 이름을 입력해 주세요'**
+  String get foodForm_nameRequired;
+
+  /// No description provided for @foodForm_kind.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료 종류'**
+  String get foodForm_kind;
+
+  /// No description provided for @foodForm_kindPellet.
+  ///
+  /// In ko, this message translates to:
+  /// **'펠릿'**
+  String get foodForm_kindPellet;
+
+  /// No description provided for @foodForm_kindSeed.
+  ///
+  /// In ko, this message translates to:
+  /// **'씨앗'**
+  String get foodForm_kindSeed;
+
+  /// No description provided for @foodForm_kindFormula.
+  ///
+  /// In ko, this message translates to:
+  /// **'이유식'**
+  String get foodForm_kindFormula;
+
+  /// No description provided for @foodForm_kindTreat.
+  ///
+  /// In ko, this message translates to:
+  /// **'간식'**
+  String get foodForm_kindTreat;
+
+  /// No description provided for @foodForm_nutrients.
+  ///
+  /// In ko, this message translates to:
+  /// **'성분표'**
+  String get foodForm_nutrients;
+
+  /// No description provided for @foodForm_nutrientsOptional.
+  ///
+  /// In ko, this message translates to:
+  /// **'모르는 성분은 비워 두세요'**
+  String get foodForm_nutrientsOptional;
+
+  /// No description provided for @foodForm_columnNutrient.
+  ///
+  /// In ko, this message translates to:
+  /// **'성분'**
+  String get foodForm_columnNutrient;
+
+  /// No description provided for @foodForm_columnLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'표기'**
+  String get foodForm_columnLabel;
+
+  /// No description provided for @foodForm_columnPerGram.
+  ///
+  /// In ko, this message translates to:
+  /// **'1g당'**
+  String get foodForm_columnPerGram;
+
+  /// No description provided for @foodForm_protein.
+  ///
+  /// In ko, this message translates to:
+  /// **'조단백질'**
+  String get foodForm_protein;
+
+  /// No description provided for @foodForm_fat.
+  ///
+  /// In ko, this message translates to:
+  /// **'조지방'**
+  String get foodForm_fat;
+
+  /// No description provided for @foodForm_fiber.
+  ///
+  /// In ko, this message translates to:
+  /// **'조섬유'**
+  String get foodForm_fiber;
+
+  /// No description provided for @foodForm_ash.
+  ///
+  /// In ko, this message translates to:
+  /// **'조회분'**
+  String get foodForm_ash;
+
+  /// No description provided for @foodForm_calcium.
+  ///
+  /// In ko, this message translates to:
+  /// **'칼슘'**
+  String get foodForm_calcium;
+
+  /// No description provided for @foodForm_phosphorus.
+  ///
+  /// In ko, this message translates to:
+  /// **'인'**
+  String get foodForm_phosphorus;
+
+  /// No description provided for @foodForm_moisture.
+  ///
+  /// In ko, this message translates to:
+  /// **'수분'**
+  String get foodForm_moisture;
+
+  /// No description provided for @foodForm_energy.
+  ///
+  /// In ko, this message translates to:
+  /// **'열량'**
+  String get foodForm_energy;
+
+  /// No description provided for @foodForm_atLeast.
+  ///
+  /// In ko, this message translates to:
+  /// **'{amount} 이상'**
+  String foodForm_atLeast(String amount);
+
+  /// No description provided for @foodForm_atMost.
+  ///
+  /// In ko, this message translates to:
+  /// **'{amount} 이하'**
+  String foodForm_atMost(String amount);
+
+  /// No description provided for @foodForm_example.
+  ///
+  /// In ko, this message translates to:
+  /// **'예: {amount}'**
+  String foodForm_example(String amount);
+
+  /// No description provided for @foodForm_percentTooBig.
+  ///
+  /// In ko, this message translates to:
+  /// **'{nutrient}: 100%를 넘을 수 없어요'**
+  String foodForm_percentTooBig(String nutrient);
+
+  /// No description provided for @foodForm_energyTooBig.
+  ///
+  /// In ko, this message translates to:
+  /// **'열량은 1g당 값이에요. kcal/kg이면 1000으로 나눠 주세요'**
+  String get foodForm_energyTooBig;
+
+  /// No description provided for @foodForm_saved.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료를 등록했어요'**
+  String get foodForm_saved;
+
+  /// No description provided for @foodForm_saveFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료를 등록하지 못했어요. 다시 시도해 주세요'**
+  String get foodForm_saveFailed;
+
+  /// No description provided for @error_saveFoodFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료 기록을 저장하지 못했어요. 다시 시도해 주세요'**
+  String get error_saveFoodFailed;
+
+  /// No description provided for @a11y_foodWheel.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료 양'**
+  String get a11y_foodWheel;
 }
 
 class _AppLocalizationsDelegate

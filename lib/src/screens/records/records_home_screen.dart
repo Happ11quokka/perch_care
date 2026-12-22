@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../models/meal.dart';
 import '../../models/pet.dart';
 import '../../models/weight_history.dart';
 import '../../models/weight_record.dart';
@@ -18,12 +19,14 @@ import '../../theme/colors.dart';
 import '../../theme/durations.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../view_models/food/meal_add_view_model.dart';
 import '../../view_models/home/home_view_model.dart';
 import '../../view_models/records/records_home_view_model.dart';
 import '../../view_models/weight/weight_add_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../widgets/perch/perch.dart';
+import 'food_sheet.dart';
 import 'weight_sheet.dart';
 
 /// 기록 탭 첫 화면 (H1).
@@ -101,15 +104,56 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
               recordedMinute: input.time?.minute,
             ),
           );
-      if (mounted) setState(() => _celebratedPetId = pet.id);
     } catch (_) {
-      if (!mounted) return;
-      PerchToast.show(
-        context,
-        l10n.error_saveWeightFailed,
-        duration: AppDurations.snackBarDisplay,
-      );
+      _showSaveError(l10n.error_saveWeightFailed);
+      return;
     }
+    if (!mounted) return;
+    setState(() => _celebratedPetId = pet.id);
+    await _recordFood(state);
+  }
+
+  /// 사료 시트를 열고 고른 것을 저장한다.
+  Future<void> _recordFood(RecordsHomeState state) async {
+    final l10n = AppLocalizations.of(context);
+    final pet = state.pet!;
+    final result = await showFoodSheet(
+      context,
+      title: l10n.foodSheet_title(pet.name),
+      history: state.meals,
+      date: DateTime.now(),
+    );
+    if (result == null || !mounted) return;
+
+    if (result case FoodPicked(:final food, :final grams)) {
+      final now = DateTime.now();
+      try {
+        await ref.read(mealAddViewModelProvider.notifier).save(
+              Meal(
+                petId: pet.id,
+                date: DateUtils.dateOnly(now),
+                hour: now.hour,
+                minute: now.minute,
+                foodId: food.id,
+                foodName: food.name,
+                grams: grams,
+              ),
+            );
+      } catch (_) {
+        _showSaveError(l10n.error_saveFoodFailed);
+        return;
+      }
+    }
+    // 자리: 메모 시트(#12). 저장했거나 건너뛰었을 때만 여기까지 온다.
+  }
+
+  void _showSaveError(String message) {
+    if (!mounted) return;
+    PerchToast.show(
+      context,
+      message,
+      duration: AppDurations.snackBarDisplay,
+    );
   }
 
   /// 다른 화면이 [petId]의 체중 시트를 부탁했으면 연다.
@@ -458,7 +502,7 @@ class _WeightLine extends StatelessWidget {
 
 /// 개편 화면이 다 만들어지기 전까지 기존 화면으로 가는 길. 디자인에는 없다.
 ///
-/// 사료(#11), 캘린더(#18), 사진(#25)과 건강 상태(#15)가 자리를 잡으면 하나씩
+/// 캘린더(#18), 사진(#25)과 건강 상태(#15)가 자리를 잡으면 하나씩
 /// 빼고, 남은 것은 #44가 정리한다.
 class _Shortcuts extends StatelessWidget {
   const _Shortcuts({required this.onOpenSummary});
@@ -476,7 +520,6 @@ class _Shortcuts extends StatelessWidget {
         spacing: 6,
         children: [
           for (final (label, onTap) in [
-            (l10n.records_openFood, () => open(RouteNames.foodRecord)),
             (l10n.home_recordsView, () => open(RouteNames.weightDetail)),
             (l10n.records_openPhotoCheck, () => open(RouteNames.healthCheck)),
             (l10n.records_openSummary, onOpenSummary),

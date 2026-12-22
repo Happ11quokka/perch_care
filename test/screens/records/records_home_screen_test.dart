@@ -1,5 +1,5 @@
-// 스펙의 "체중 → 사료 → 메모 → 다음 새 → 완료" 흐름 중 체중 부분 (H1 → S1 → H3).
-// 사료 뒤는 그 단계를 만드는 티켓이 이어서 붙인다.
+// 스펙의 "체중 → 사료 → 메모 → 다음 새 → 완료" 흐름 중 체중과 사료 부분 (H1 → S1 → S2a → H3b).
+// 메모 뒤는 그 단계를 만드는 티켓이 이어서 붙인다.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,14 +7,19 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:perch_care/src/models/meal.dart';
 import 'package:perch_care/src/models/pet.dart';
+import 'package:perch_care/src/models/registered_food.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
+import 'package:perch_care/src/repositories/meal_repository.dart';
+import 'package:perch_care/src/repositories/registered_food_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/router/app_shell.dart';
 import 'package:perch_care/src/router/app_tab.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/routes/bird_routes.dart';
+import 'package:perch_care/src/router/routes/food_routes.dart';
 import 'package:perch_care/src/screens/records/records_home_screen.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 import 'package:perch_care/src/view_models/pet/bird_registration_view_model.dart';
@@ -23,6 +28,53 @@ import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
 import '../support/record_screen_harness.dart';
 
 class _MockWeightRepository extends Mock implements WeightRepository {}
+
+/// 기기에만 저장하는 사료 기록.
+class _Meals implements MealRepository {
+  List<Meal> meals = [];
+  final saved = <Meal>[];
+
+  @override
+  Future<List<Meal>> fetchLocal({required String petId}) async => meals;
+
+  @override
+  Future<List<Meal>> fetchRecent({required String petId}) async => meals;
+
+  @override
+  Future<Meal> save(Meal meal) async {
+    final withId = meal.withId('meal-${meals.length}');
+    saved.add(withId);
+    meals = [...meals, withId];
+    return withId;
+  }
+}
+
+/// 기기에만 저장하는 등록 사료.
+class _Foods implements RegisteredFoodRepository {
+  List<RegisteredFood> foods = [];
+
+  @override
+  Future<List<RegisteredFood>> fetchLocal() async => foods;
+
+  @override
+  Future<List<RegisteredFood>> fetchAll() async => foods;
+
+  @override
+  Future<RegisteredFood> register(FoodDraft draft) async {
+    final food = RegisteredFood(
+      id: 'food-${foods.length}',
+      name: draft.name,
+      kind: draft.kind,
+      nutrients: draft.nutrients,
+    );
+    foods = [...foods, food];
+    return food;
+  }
+
+  @override
+  Future<void> delete(String id) async =>
+      foods = [...foods.where((f) => f.id != id)];
+}
 
 class _PetList extends PetListViewModel {
   @override
@@ -41,6 +93,8 @@ class _RegisteredBird extends BirdRegistrationViewModel {
 void main() {
   late _MockWeightRepository repo;
   late List<WeightRecord> records;
+  late _Meals meals;
+  late _Foods foods;
 
   setUpAll(() => registerFallbackValue(
       WeightRecord(petId: 'p', date: DateTime(2026), weight: 1)));
@@ -49,6 +103,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     repo = _MockWeightRepository();
     records = [];
+    meals = _Meals();
+    foods = _Foods();
     when(() => repo.fetchLocal(petId: 'p1')).thenAnswer((_) async => records);
     when(() => repo.fetchAll(petId: 'p1')).thenAnswer((_) async => records);
     when(() => repo.saveRecord(any())).thenAnswer((i) async {
@@ -82,6 +138,8 @@ void main() {
     addTearDown(tester.view.reset);
     final container = ProviderContainer(overrides: [
       weightRepositoryProvider.overrideWithValue(repo),
+      mealRepositoryProvider.overrideWithValue(meals),
+      registeredFoodRepositoryProvider.overrideWithValue(foods),
       activePetViewModelProvider
           .overrideWith(() => ControllableActivePet(initial: testPet('p1'))),
       petListViewModelProvider.overrideWith(_PetList.new),
@@ -170,6 +228,147 @@ void main() {
     expect((saved.recordedHour, saved.recordedMinute), (0, 0));
   });
 
+  group('체중 다음 사료', () {
+    const powder = RegisteredFood(
+        id: 'powder', name: '이유식 파우더', kind: FoodKind.formula);
+    const pellet =
+        RegisteredFood(id: 'pellet', name: '소형 펠릿', kind: FoodKind.pellet);
+
+    Meal meal(int daysAgo, RegisteredFood food, double grams) {
+      final now = DateTime.now();
+      return Meal(
+        id: 'old-$daysAgo-${food.id}',
+        petId: 'p1',
+        date: DateTime(now.year, now.month, now.day - daysAgo),
+        hour: 20,
+        minute: 0,
+        foodId: food.id,
+        foodName: food.name,
+        grams: grams,
+      );
+    }
+
+    Future<void> openWithRouter(WidgetTester tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
+      final container = ProviderContainer(overrides: [
+        weightRepositoryProvider.overrideWithValue(repo),
+        mealRepositoryProvider.overrideWithValue(meals),
+        registeredFoodRepositoryProvider.overrideWithValue(foods),
+        activePetViewModelProvider
+            .overrideWith(() => ControllableActivePet(initial: testPet('p1'))),
+        petListViewModelProvider.overrideWith(_PetList.new),
+      ]);
+      addTearDown(container.dispose);
+      final router = GoRouter(
+        navigatorKey: rootNavigatorKey,
+        initialLocation: AppTab.records.path,
+        routes: [
+          tabRootRoute(AppTab.records, const RecordsHomeScreen(),
+              routes: foodRoutes),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        recordTestRouterApp(container: container, routerConfig: router),
+      );
+      await pumpFrames(tester);
+    }
+
+    testWidgets('마지막 사료와 양에서 시작하고, 사료를 바꾸면 그 사료의 양이 된다',
+        (tester) async {
+      records = [record(1, 38.9)];
+      foods.foods = [pellet, powder];
+      meals.meals = [meal(3, pellet, 9), meal(1, powder, 6)];
+      await open(tester);
+      await openSheet(tester);
+      await save(tester);
+
+      expect(find.text('Bird p1 사료'), findsOneWidget);
+      expect(find.text('어제 6g · 이유식 파우더'), findsOneWidget);
+      final wheel = find.bySemanticsLabel('사료 양');
+      expect(tester.getSemantics(wheel), containsSemantics(value: '6g'));
+
+      await tester.tap(find.text('소형 펠릿'));
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(wheel), containsSemantics(value: '9g'));
+
+      // 가운데 아래 숫자를 누르면 1g 늘어난다.
+      await tester.tapAt(tester.getCenter(wheel) + const Offset(0, 40));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('저장'));
+      await tester.pumpAndSettle();
+
+      final saved = meals.saved.single;
+      expect((saved.petId, saved.foodId, saved.foodName, saved.grams),
+          ('p1', 'pellet', '소형 펠릿', 10.0));
+      expect(saved.date, DateUtils.dateOnly(DateTime.now()));
+      expect(saved.hour, isNotNull);
+      expect(find.text('Bird p1 사료'), findsNothing);
+    });
+
+    testWidgets('건너뛰면 사료 없이 체중만 남는다', (tester) async {
+      foods.foods = [powder];
+      await open(tester);
+      await openSheet(tester);
+      await save(tester);
+      expect(find.text('이유식 파우더 첫 기록이에요'), findsOneWidget);
+
+      await tester.tap(find.text('건너뛰기'));
+      await tester.pumpAndSettle();
+      expect(meals.saved, isEmpty);
+      expect(find.text('Bird p1 사료'), findsNothing);
+      expect(find.text('오늘 50.0g'), findsOneWidget);
+    });
+
+    testWidgets('등록한 사료가 없으면 성분을 적어 등록하고 바로 기록한다', (tester) async {
+      await openWithRouter(tester);
+      await openSheet(tester);
+      await save(tester);
+
+      await tester.tap(find.text('사료 등록'));
+      await tester.pumpAndSettle();
+      expect(find.text('직접 입력하기'), findsOneWidget);
+
+      // 이름이 없거나 성분이 말이 안 되면 등록하지 않는다.
+      final fields = find.byType(TextField);
+      await tester.enterText(fields.at(1), '180');
+      await tester.pump();
+      expect(find.text('조단백질: 100%를 넘을 수 없어요'), findsOneWidget);
+      await tester.ensureVisible(find.text('저장').last);
+      await tester.tap(find.text('저장').last);
+      await tester.pumpAndSettle();
+      expect(foods.foods, isEmpty);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(fields.at(0), ' 소형 펠릿 ');
+      await tester.enterText(fields.at(1), '18');
+      await tester.pump();
+      expect(find.text('0.18g'), findsOneWidget);
+      await tester.enterText(fields.at(5), '0.8');
+      await tester.pump();
+      expect(find.text('8mg'), findsOneWidget);
+      // 쓰기를 마친 칸은 봉지에 적힌 모양으로 보인다.
+      expect(find.text('18% 이상'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('저장').last);
+      await tester.tap(find.text('저장').last);
+      await tester.pumpAndSettle();
+      final food = foods.foods.single;
+      expect((food.name, food.kind), ('소형 펠릿', FoodKind.pellet));
+      expect(food.nutrients.keys, [Nutrient.protein, Nutrient.calcium]);
+      expect(find.text('소형 펠릿 첫 기록이에요'), findsOneWidget);
+
+      await tester.tap(find.text('저장'));
+      await tester.pumpAndSettle();
+      expect((meals.saved.single.foodId, meals.saved.single.grams),
+          (food.id, 5.0));
+      await tester.pump(const Duration(seconds: 2));
+    });
+  });
+
   group('새 등록을 마친 뒤', () {
     Future<void> openRegistered(WidgetTester tester) async {
       tester.view.devicePixelRatio = 1;
@@ -177,6 +376,8 @@ void main() {
       addTearDown(tester.view.reset);
       final container = ProviderContainer(overrides: [
         weightRepositoryProvider.overrideWithValue(repo),
+      mealRepositoryProvider.overrideWithValue(meals),
+      registeredFoodRepositoryProvider.overrideWithValue(foods),
         activePetViewModelProvider
             .overrideWith(() => ControllableActivePet(initial: testPet('p1'))),
         petListViewModelProvider.overrideWith(_PetList.new),

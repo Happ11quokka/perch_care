@@ -255,6 +255,11 @@ class _FoodRecordScreenState extends ConsumerState<FoodRecordScreen> {
 
   double get _totalEaten => _eatingEntries.fold(0.0, (sum, e) => sum + e.grams);
 
+  /// 이 화면에서 적은 취식량. 새 기록 화면의 끼니는 배식과 짝이 없어 견주지 않는다.
+  double get _eatenFromServed => _eatingEntries
+      .where((e) => e.mealId == null)
+      .fold(0.0, (sum, e) => sum + e.grams);
+
   int get _eatingRatePercent => _totalServed > 0
       ? ((_totalEaten / _totalServed) * 100).round().clamp(0, 999)
       : 0;
@@ -273,7 +278,7 @@ class _FoodRecordScreenState extends ConsumerState<FoodRecordScreen> {
 
   /// 취식량이 배식량을 초과하는지 검증. 초과 시 warning 스낵바 + false 반환
   bool _validateEatingAmount(double newGrams, {double excludeGrams = 0.0}) {
-    final currentEating = _totalEaten - excludeGrams;
+    final currentEating = _eatenFromServed - excludeGrams;
     final remaining = _totalServed - currentEating;
     if (newGrams > remaining + 0.01) {
       final l10n = AppLocalizations.of(context);
@@ -291,7 +296,7 @@ class _FoodRecordScreenState extends ConsumerState<FoodRecordScreen> {
   void _deleteEntry(DietEntry entry) {
     if (entry.type == DietType.serving) {
       final newTotalServed = _totalServed - entry.grams;
-      if (_totalEaten > newTotalServed + 0.01) {
+      if (_eatenFromServed > newTotalServed + 0.01) {
         final l10n = AppLocalizations.of(context);
         AppSnackBar.warning(
           context,
@@ -1088,11 +1093,14 @@ class _FoodRecordScreenState extends ConsumerState<FoodRecordScreen> {
   // ── 기록 카드 ──────────────────────────────────────────────────────────────
 
   Widget _buildEntryCard(DietEntry entry) {
+    final editable = entry.mealId == null;
     return Semantics(
-      button: true,
-      label: AppLocalizations.of(context).a11y_editFoodRecord,
+      button: editable,
+      label: editable
+          ? AppLocalizations.of(context).a11y_editFoodRecord
+          : null,
       child: GestureDetector(
-      onTap: () => _openEntryModal(existing: entry),
+      onTap: editable ? () => _openEntryModal(existing: entry) : null,
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -1166,7 +1174,8 @@ class _FoodRecordScreenState extends ConsumerState<FoodRecordScreen> {
               ),
             ),
             // 삭제 버튼
-            Semantics(
+            if (editable)
+              Semantics(
               button: true,
               label: AppLocalizations.of(context).a11y_deleteFoodRecord,
               child: GestureDetector(
