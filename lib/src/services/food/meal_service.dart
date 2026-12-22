@@ -74,6 +74,15 @@ class MealService {
           Meal.fromJson(json as Map<String, dynamic>, petId: petId),
       ];
 
+  /// 처음부터 지금까지 하루에 먹은 양. 끼니를 모두 받는 것보다 스무 배쯤 가볍다.
+  /// 먹은 양을 모르는 날은 null이다.
+  Future<Map<DateTime, double?>> fetchDailyTotals(String petId) async => {
+        for (final json
+            in await _api.get('/pets/$petId/food-records/daily-totals') as List)
+          DateTime.parse(json['recorded_date'] as String):
+              (json['eaten_grams'] as num?)?.toDouble(),
+      };
+
   /// 서버의 최근 기록으로 기기 기록을 바꾼다. 아직 보내지 않은 변경은 남긴다.
   Future<List<Meal>> refreshRecent(String petId) {
     final now = DateTime.now();

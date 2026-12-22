@@ -223,20 +223,20 @@ class _Details extends StatelessWidget {
           spacing: AppSpacing.xs,
           children: [
             for (final (s, grams) in [
-              (BodyStep.thin, l10n.bodyShape_below(_g(range.min))),
+              (BodyStep.thin, l10n.bodyShape_below(trimmedWeight(range.min))),
               (
                 BodyStep.slightlyLight,
-                l10n.bodyShape_range(_g(range.min), _g(range.idealMin)),
+                l10n.bodyShape_range(trimmedWeight(range.min), trimmedWeight(range.idealMin)),
               ),
               (
                 BodyStep.justRight,
-                l10n.bodyShape_range(_g(range.idealMin), _g(range.idealMax)),
+                l10n.bodyShape_range(trimmedWeight(range.idealMin), trimmedWeight(range.idealMax)),
               ),
               (
                 BodyStep.slightlyPlump,
-                l10n.bodyShape_range(_g(range.idealMax), _g(range.max)),
+                l10n.bodyShape_range(trimmedWeight(range.idealMax), trimmedWeight(range.max)),
               ),
-              (BodyStep.overweight, l10n.bodyShape_above(_g(range.max))),
+              (BodyStep.overweight, l10n.bodyShape_above(trimmedWeight(range.max))),
             ])
               _StepRow(
                 label: l10n.bodyShape_row(s.number, _name(l10n, s)),
@@ -278,7 +278,7 @@ class _Details extends StatelessWidget {
 }
 
 /// 30.0 → 30, 62.5 → 62.5
-String _g(double grams) =>
+String trimmedWeight(double grams) =>
     grams.toStringAsFixed(grams == grams.roundToDouble() ? 0 : 1);
 
 class _StepRow extends StatelessWidget {

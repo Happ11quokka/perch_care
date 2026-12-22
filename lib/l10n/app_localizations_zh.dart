@@ -5399,4 +5399,164 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hospital_phoneOutdated => '这是以前确认的电话，可能已变更';
+
+  @override
+  String get graph_periodLabel => '图表时段';
+
+  @override
+  String get graph_week => '周';
+
+  @override
+  String get graph_month => '月';
+
+  @override
+  String get graph_all => '全部';
+
+  @override
+  String graph_dates(String start, String end) {
+    return '$start~$end';
+  }
+
+  @override
+  String graph_datesSpoken(String start, String end) {
+    return '$start至$end';
+  }
+
+  @override
+  String graph_recorded(int total, int days) {
+    return '$total天中记录了$days天';
+  }
+
+  @override
+  String graph_weightTotal(String name, int count) {
+    return '$name的体重共记录了$count天';
+  }
+
+  @override
+  String graph_weightSpoken(
+    String dates,
+    String recorded,
+    String first,
+    String last,
+    String low,
+    String high,
+  ) {
+    return '体重图表，$dates，$recorded。最初 ${first}g，最后 ${last}g，最低 ${low}g，最高 ${high}g';
+  }
+
+  @override
+  String get graph_weightEmpty => '这段时间没有体重记录';
+
+  @override
+  String graph_foodAverage(int days, String grams) {
+    return '记录了进食量的$days天，日均 ${grams}g';
+  }
+
+  @override
+  String graph_foodUnknown(int days) {
+    return '进食量不明的$days天未计入平均';
+  }
+
+  @override
+  String get graph_foodOnlyUnknown => '这段时间只记录了喂食量，无法得知进食量';
+
+  @override
+  String get graph_foodEmpty => '这段时间没有饲料记录';
+
+  @override
+  String get graph_foodLoading => '正在加载饲料记录';
+
+  @override
+  String get graph_foodFailed => '未能加载全部饲料记录';
+
+  @override
+  String graph_foodSpoken(
+    String dates,
+    String summary,
+    String low,
+    String high,
+  ) {
+    return '饲料图表，$dates。$summary。最少的一天 ${low}g，最多的一天 ${high}g';
+  }
+
+  @override
+  String graph_foodSpokenShort(String dates, String summary) {
+    return '饲料图表，$dates。$summary';
+  }
+
+  @override
+  String graph_needForTrend(int count) {
+    return '再记录 $count 次，就能看到体重走势';
+  }
+
+  @override
+  String graph_left(int count) {
+    return '还差 $count 次 · 一天称多次也算 1 次';
+  }
+
+  @override
+  String graph_reference(String range) {
+    return '成鸟参考体重 $range';
+  }
+
+  @override
+  String graph_referenceTitle(String breed) {
+    return '什么是$breed的参考体重？';
+  }
+
+  @override
+  String get graph_thisBreed => '该品种';
+
+  @override
+  String graph_referenceBody(String range) {
+    return '这是同品种成鸟较合适的体重范围（$range）。数值来自 Perch Care 的品种体重表，尚未经过兽医审核。合适的体重会因性别和天生体格而不同，请结合兽医的建议参考。';
+  }
+
+  @override
+  String get graph_referenceGrowing => '成长期的鸟不与成鸟参考体重比较';
+
+  @override
+  String get graph_referenceNone => '品种未知或不在品种体重表中，因此不显示参考体重';
+
+  @override
+  String get graph_referenceReview => '该品种的参考体重正在核对，暂不显示';
+
+  @override
+  String get graph_referenceAge => '登记生日或大致年龄后，可显示成鸟的参考体重';
+
+  @override
+  String get accuracy_title => '分析准确度';
+
+  @override
+  String get accuracy_low => '低';
+
+  @override
+  String get accuracy_medium => '中';
+
+  @override
+  String get accuracy_high => '高';
+
+  @override
+  String get accuracy_veryHigh => '很高';
+
+  @override
+  String get accuracy_lowHint => '再记录几天体重就会提高';
+
+  @override
+  String get accuracy_mediumHint => '继续记录体重会进一步提高';
+
+  @override
+  String get accuracy_highHint => '最近的体重记录积累得不错';
+
+  @override
+  String get accuracy_veryHighHint => '基于充足的体重记录';
+
+  @override
+  String get accuracy_meaning => '表示记录是否充足，不代表健康程度';
+
+  @override
+  String get accuracy_waiting => '最新记录传到服务器后会计算并显示';
+
+  @override
+  String get graph_weekly => '曲线为每周有记录日子的平均值';
 }

@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'weight_record.dart';
 
 /// 다이얼의 시작값이 어디서 왔는지.
@@ -28,6 +30,18 @@ class WeightHistory {
   /// 그날의 대표값. 기록이 없으면 null.
   WeightRecord? on(DateTime day) =>
       representative(records.where((r) => _sameDay(r.date, day)));
+
+  /// 잰 날과 그날의 대표 체중. 날짜순이다.
+  Map<DateTime, double> get byDay {
+    final days = SplayTreeMap<DateTime, List<WeightRecord>>();
+    for (final r in records) {
+      (days[DateTime(r.date.year, r.date.month, r.date.day)] ??= []).add(r);
+    }
+    return {
+      for (final MapEntry(key: day, value: all) in days.entries)
+        day: representative(all)!.weight,
+    };
+  }
 
   /// 그날의 모든 측정. 시각 순이고 시각 모름은 맨 뒤다.
   List<WeightRecord> allOn(DateTime day) =>

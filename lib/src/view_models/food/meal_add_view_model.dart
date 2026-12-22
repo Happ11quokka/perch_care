@@ -23,6 +23,7 @@ class MealAddViewModel extends AsyncNotifier<void> {
       }
       ref.invalidate(recordsHomeViewModelProvider);
       ref.invalidate(monthRecordsProvider);
+      ref.invalidate(foodTotalsProvider);
       state = const AsyncData(null);
       return saved;
     } catch (e, st) {

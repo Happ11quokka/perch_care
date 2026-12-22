@@ -27,6 +27,11 @@ class FoodRecordResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class FoodDayTotal(BaseModel):
+    recorded_date: date
+    eaten_grams: float | None  # 준 양만 적어 먹은 양을 모르는 날은 null
+
+
 class MealCreate(BaseModel):
     id: UUID
     recorded_date: date
