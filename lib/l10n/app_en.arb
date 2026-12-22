@@ -13,8 +13,6 @@
   "common_loading": "Loading...",
   "common_saveSuccess": "Saved successfully.",
   "common_saveError": "Error while saving: {error}",
-  "common_updated": "Updated successfully.",
-  "common_registered": "Registered successfully.",
   "common_collapse": "Collapse",
   "common_showAll": "Show all ({count})",
   "@common_showAll": {
@@ -22,7 +20,6 @@
       "count": {"type": "int"}
     }
   },
-  "pet_loadError": "Failed to load pet information.",
 
   "onboarding_title": "Nice to meet you!",
   "onboarding_description": "Beyond simple records, understand your parrot's\ncondition more deeply with AI analysis.",
@@ -108,7 +105,7 @@
   "terms_agreeAll": "Agree to All",
   "terms_requiredTerms": "[Required] Terms of Service",
   "terms_requiredPrivacy": "[Required] Privacy Policy",
-  "terms_optionalMarketing": "[Optional] Marketing Communications",
+  "terms_optionalMarketing": "[Optional] News and offers",
   "terms_termsOfService": "Terms of Service",
   "terms_privacyPolicy": "Privacy Policy",
   "terms_marketing": "Marketing Communications",
@@ -208,10 +205,6 @@
     }
   },
 
-  "breed_selectTitle": "Select Breed",
-  "breed_searchHint": "Search breeds...",
-  "breed_noBreeds": "No breeds available",
-  "breed_notFound": "No breeds found",
 
   "weightDetail_title": "Records",
   "weightDetail_headerLine1": "Keep recording consistently",
@@ -279,15 +272,9 @@
   "pet_birthday_hint": "Birthday",
   "pet_adoptionDate_hint": "Adoption Date",
   "pet_species_hint": "Species",
-  "pet_growthStage_hint": "Select growth stage",
   "pet_genderMale": "Male",
   "pet_genderFemale": "Female",
   "pet_genderUnknown": "Unknown",
-  "pet_growthRapid": "Rapid Growth",
-  "pet_growthPost": "Post Growth",
-  "pet_growthAdult": "Adult",
-  "dialog_selectGender": "Select Gender",
-  "dialog_selectGrowthStage": "Select Growth Stage",
 
   "error_googleLogin": "Error during Google login.",
   "error_appleLogin": "Error during Apple login.",
@@ -885,9 +872,6 @@
   "profileSetup_emailNone": "No email registered",
   "profileSetup_complete": "Complete",
   "profileSetup_saveError": "Error saving profile.",
-  "profileSetup_doneTitle": "Setup Complete",
-  "profileSetup_doneMessage": "Setup is complete!",
-  "profileSetup_startRecording": "Start Recording!",
 
   "timePicker_title": "Select Time",
   "timePicker_confirm": "Confirm",
@@ -954,7 +938,6 @@
   "a11y_toggleInputSheet": "Expand or collapse input sheet",
   "a11y_selectPet": "Select pet",
   "a11y_wciHealthStatus": "WCI health status",
-  "a11y_editPetPhoto": "Edit pet photo",
   "a11y_selectLanguage": "Select language",
   "a11y_editProfile": "Edit profile",
   "a11y_editPetProfile": "Edit pet profile",
@@ -1116,5 +1099,15 @@
   "photo_statusNotable": "Something to look at",
   "photo_statusNothing": "Nothing stood out",
   "photo_statusUnclear": "Hard to tell",
-  "photo_disclaimer": "This is based on one photo only. It is not a diagnosis."
+  "photo_disclaimer": "This is based on one photo only. It is not a diagnosis.",
+  "terms_consentTitle": "Please agree to continue",
+  "terms_agreeAndContinue": "Agree and continue",
+  "nickname_title": "What name should\nfriends see?",
+  "nickname_note": "You can change it later",
+  "shelterAsk_title": "Do you have a Lopi shelter?",
+  "shelterAsk_body": "Hang it in the cage and it records\nyour bird's weight on every visit",
+  "shelterAsk_yes": "Yes, connect it now",
+  "shelterAsk_later": "Not now",
+  "reminderPrompt_title": "Want a reminder for tomorrow?",
+  "reminderPrompt_denied": "Your time is saved. To get reminders, turn on notifications in your phone's settings"
 }

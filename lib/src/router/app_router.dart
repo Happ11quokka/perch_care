@@ -13,6 +13,7 @@ import 'route_names.dart';
 import 'route_paths.dart';
 import 'routes/angbaksa_tab.dart';
 import 'routes/auth_routes.dart';
+import 'routes/first_use_routes.dart';
 import 'routes/profile_tab.dart';
 import 'routes/records_tab.dart';
 
@@ -65,6 +66,7 @@ class AppRouter {
         builder: (context, state) => const SplashScreen(),
       ),
       ...authRoutes,
+      ...firstUseRoutes,
       // 브랜치 순서는 AppTab과 같다. 화면은 routes/의 분야별 파일에 더한다.
       StatefulShellRoute(
         builder: (context, state, navigationShell) =>

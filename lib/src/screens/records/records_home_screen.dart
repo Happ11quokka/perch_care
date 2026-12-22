@@ -18,6 +18,7 @@ import '../../theme/colors.dart';
 import '../../theme/durations.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../view_models/first_use/reminder_prompt_view_model.dart';
 import '../../view_models/home/home_view_model.dart';
 import '../../view_models/records/records_home_view_model.dart';
 import '../../view_models/weight/weight_add_view_model.dart';
@@ -109,7 +110,12 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
         l10n.error_saveWeightFailed,
         duration: AppDurations.snackBarDisplay,
       );
+      return;
     }
+
+    if (!mounted) return;
+    // 기록 뒤에 이어지는 시트가 모두 끝난 마지막에 둔다.
+    await ref.read(reminderPromptViewModelProvider.notifier).afterRecord();
   }
 
   /// 다른 화면이 [petId]의 체중 시트를 부탁했으면 연다.
@@ -264,6 +270,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                       Expanded(
                         // 자리: 체형 단계 그림(#16). 지금은 디자인 H1의 그림이다.
                         child: _BirdStage(
+                          hasWeight: !state.weights.isEmpty,
                           celebrating: _celebratedPetId == state.pet!.id,
                         ),
                       ),
@@ -321,8 +328,10 @@ class _StageLight extends StatelessWidget {
 
 /// 가운데 새 그림. 남은 높이에 맞춰 줄어들고, 체중을 저장하면 반짝인다.
 class _BirdStage extends StatelessWidget {
-  const _BirdStage({required this.celebrating});
+  const _BirdStage({required this.hasWeight, required this.celebrating});
 
+  /// 첫 체중을 기록하기 전에는 흐린 새를 보여 준다 (Figma H0).
+  final bool hasWeight;
   final bool celebrating;
 
   @override
@@ -341,14 +350,20 @@ class _BirdStage extends StatelessWidget {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    _MultiplyBlend(
-                      child: Image.asset(
-                        'assets/images/home_vector/lv2.png',
-                        height: 280,
-                        fit: BoxFit.contain,
+                    if (hasWeight)
+                      _MultiplyBlend(
+                        child: Image.asset(
+                          'assets/images/home_vector/lv2.png',
+                          height: 280,
+                          fit: BoxFit.contain,
+                          excludeFromSemantics: true,
+                        ),
+                      )
+                    else
+                      SvgPicture.asset(
+                        'assets/images/bird/cockatiel_lv0.svg',
                         excludeFromSemantics: true,
                       ),
-                    ),
                     Positioned.fill(
                       child: AnimatedScale(
                         scale: celebrating ? 1 : 0.8,

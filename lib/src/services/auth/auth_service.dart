@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import '../../models/first_use.dart';
 import '../api/api_client.dart';
 import '../api/token_service.dart';
 import '../pet/pet_local_cache_service.dart';
@@ -26,8 +27,8 @@ class SocialLoginResult {
   /// (email, google, apple, …). 그 밖의 결과에서는 null.
   final List<String>? existingLoginMethods;
 
-  /// 서버가 알려준 펫 보유 여부. 인증 성공 시에만 의미 있음.
-  final bool hasPets;
+  /// 첫 사용 흐름에서 다음에 할 단계. 인증 성공 시에만 의미 있음.
+  final FirstUseStep? firstUseStep;
 
   const SocialLoginResult._({
     required this.success,
@@ -36,11 +37,11 @@ class SocialLoginResult {
     this.providerId,
     this.providerEmail,
     this.existingLoginMethods,
-    this.hasPets = false,
+    this.firstUseStep,
   });
 
-  factory SocialLoginResult.authenticated({bool hasPets = false}) =>
-      SocialLoginResult._(success: true, hasPets: hasPets);
+  factory SocialLoginResult.authenticated({FirstUseStep? firstUseStep}) =>
+      SocialLoginResult._(success: true, firstUseStep: firstUseStep);
 
   factory SocialLoginResult.signupNeeded({
     required String provider,
@@ -94,12 +95,6 @@ class AuthService {
   final _tokenService = TokenService.instance;
   final _petCache = PetLocalCacheService.instance;
 
-  /// 가장 최근 인증 응답에서 서버가 알려준 펫 보유 여부.
-  /// 신규 가입은 false, 기존 계정 로그인은 서버 DB 기준.
-  /// null = 응답에 필드가 없거나 아직 로그인 전.
-  bool? _lastHasPets;
-  bool? get lastHasPets => _lastHasPets;
-
   /// 현재 로그인 여부
   bool get isLoggedIn => _tokenService.isLoggedIn;
 
@@ -115,20 +110,18 @@ class AuthService {
     );
   }
 
-  /// 메일로 받은 코드로 회원가입
-  Future<void> signUpWithEmail({
+  /// 메일로 받은 코드로 회원가입. 첫 사용 흐름의 다음 단계를 돌려준다.
+  Future<FirstUseStep?> signUpWithEmail({
     required String email,
     required String password,
     required String code,
-    String? nickname,
-    bool marketingAgreed = false,
+    required TermsConsent consent,
   }) async {
     final body = <String, dynamic>{
       'email': email,
       'password': password,
       'code': code,
-      if (nickname != null) 'nickname': nickname,
-      'marketing_agreed': marketingAgreed,
+      'agreements': consent.toJson(),
     };
 
     final response = await _api.post(
@@ -140,9 +133,9 @@ class AuthService {
       accessToken: response['access_token'],
       refreshToken: response['refresh_token'],
     );
-    _lastHasPets = response['has_pets'] as bool? ?? false;
     await _initializeAuthenticatedServices();
     AnalyticsService.instance.logSignUp('email');
+    return FirstUseStep.fromServer(response['next_step']);
   }
 
   /// 이메일 가입 여부. 이메일 첫 화면이 로그인과 가입 중 어디로 갈지 정할 때 쓴다.
@@ -155,8 +148,8 @@ class AuthService {
     return response['registered'] as bool;
   }
 
-  /// 이메일 로그인
-  Future<void> signInWithEmailPassword({
+  /// 이메일 로그인. 첫 사용 흐름의 다음 단계를 돌려준다.
+  Future<FirstUseStep?> signInWithEmailPassword({
     required String email,
     required String password,
   }) async {
@@ -170,9 +163,9 @@ class AuthService {
       accessToken: response['access_token'],
       refreshToken: response['refresh_token'],
     );
-    _lastHasPets = response['has_pets'] as bool?;
     await _initializeAuthenticatedServices();
     AnalyticsService.instance.logLogin('email');
+    return FirstUseStep.fromServer(response['next_step']);
   }
 
   /// Google 로그인 (회원가입 필요 여부 확인)
@@ -238,10 +231,10 @@ class AuthService {
       accessToken: map['access_token'] as String,
       refreshToken: map['refresh_token'] as String,
     );
-    final hasPets = map['has_pets'] as bool? ?? false;
-    _lastHasPets = map['has_pets'] as bool?;
     await _initializeAuthenticatedServices();
-    return SocialLoginResult.authenticated(hasPets: hasPets);
+    return SocialLoginResult.authenticated(
+      firstUseStep: FirstUseStep.fromServer(map['next_step']),
+    );
   }
 
   Future<void> _initializeAuthenticatedServices() async {
@@ -273,7 +266,6 @@ class AuthService {
     await CoachMarkService.instance.clearAll();
     await PushNotificationService.instance.dispose();
     await _tokenService.clearTokens();
-    _lastHasPets = null;
   }
 
   /// 비밀번호 재설정 코드 전송 (이메일)
@@ -340,27 +332,6 @@ class AuthService {
 
     if (updates.isNotEmpty) {
       await _api.put('/users/me/profile', body: updates);
-    }
-  }
-
-  /// 펫 보유 여부 확인 (첫 로그인 판별용).
-  ///
-  /// 반환값 의미:
-  /// - true  : 확실히 펫이 있음
-  /// - false : 확실히 펫이 없음 (서버에서 빈 리스트 / has_pets=false 명시)
-  /// - null  : 확인 실패 (네트워크/타임아웃/서버 에러 등) — 호출자는 안전한 기본 분기로 가야 함
-  ///
-  /// 라우팅에서 false와 null을 같이 처리하면 기존 사용자가 잘못 onboarding으로 빠진다.
-  Future<bool?> hasPets() async {
-    // 직전 인증 응답에 서버가 has_pets를 실어줬다면 그 값을 신뢰 (네트워크 1회 절약 + race 방지)
-    final cached = _lastHasPets;
-    if (cached != null) return cached;
-    try {
-      final response = await _api.get('/pets/');
-      if (response is! List) return null;
-      return response.isNotEmpty;
-    } catch (_) {
-      return null;
     }
   }
 

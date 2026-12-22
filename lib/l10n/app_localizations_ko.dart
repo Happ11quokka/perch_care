@@ -47,21 +47,12 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get common_updated => '수정되었습니다.';
-
-  @override
-  String get common_registered => '등록되었습니다.';
-
-  @override
   String get common_collapse => '접기';
 
   @override
   String common_showAll(int count) {
     return '전체 보기 ($count건)';
   }
-
-  @override
-  String get pet_loadError => '펫 정보를 불러오는데 실패했습니다.';
 
   @override
   String get onboarding_title => '만나서 반가워요!';
@@ -265,13 +256,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get terms_agreeAll => '전체 동의';
 
   @override
-  String get terms_requiredTerms => '[필수] 이용약관 동의';
+  String get terms_requiredTerms => '[필수] 이용약관';
 
   @override
-  String get terms_requiredPrivacy => '[필수] 개인정보 수집 및 이용 동의';
+  String get terms_requiredPrivacy => '[필수] 개인정보 수집 · 이용';
 
   @override
-  String get terms_optionalMarketing => '[선택] 마케팅 정보 수신 동의';
+  String get terms_optionalMarketing => '[선택] 소식 · 혜택 알림';
 
   @override
   String get terms_termsOfService => '이용약관';
@@ -513,18 +504,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get breed_selectTitle => '품종 선택';
-
-  @override
-  String get breed_searchHint => '품종 검색...';
-
-  @override
-  String get breed_noBreeds => '등록된 품종이 없습니다';
-
-  @override
-  String get breed_notFound => '검색 결과가 없습니다';
-
-  @override
   String get weightDetail_title => '기록';
 
   @override
@@ -716,9 +695,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pet_species_hint => '종';
 
   @override
-  String get pet_growthStage_hint => '성장 단계를 선택해 주세요';
-
-  @override
   String get pet_genderMale => '수컷';
 
   @override
@@ -726,21 +702,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pet_genderUnknown => '모름';
-
-  @override
-  String get pet_growthRapid => '빠른성장';
-
-  @override
-  String get pet_growthPost => '후속성장';
-
-  @override
-  String get pet_growthAdult => '청년';
-
-  @override
-  String get dialog_selectGender => '성별 선택';
-
-  @override
-  String get dialog_selectGrowthStage => '성장 단계 선택';
 
   @override
   String get error_googleLogin => 'Google 로그인 중 오류가 발생했습니다.';
@@ -2320,15 +2281,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profileSetup_saveError => '프로필 저장 중 오류가 발생했습니다.';
 
   @override
-  String get profileSetup_doneTitle => '설정 완료';
-
-  @override
-  String get profileSetup_doneMessage => '설정이 완료되었습니다!';
-
-  @override
-  String get profileSetup_startRecording => '기록 시작!';
-
-  @override
   String get timePicker_title => '시간을 선택해주세요';
 
   @override
@@ -2441,9 +2393,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get a11y_wciHealthStatus => 'WCI 건강 상태';
-
-  @override
-  String get a11y_editPetPhoto => '펫 사진 수정';
 
   @override
   String get a11y_selectLanguage => '언어 선택';
@@ -2935,4 +2884,34 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get photo_disclaimer => '사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.';
+
+  @override
+  String get terms_consentTitle => '서비스 이용에 동의해 주세요';
+
+  @override
+  String get terms_agreeAndContinue => '동의하고 계속하기';
+
+  @override
+  String get nickname_title => '친구에게 보일\n이름을 정해 주세요';
+
+  @override
+  String get nickname_note => '나중에 바꿀 수 있어요';
+
+  @override
+  String get shelterAsk_title => 'Lopi 쉼터가 있나요?';
+
+  @override
+  String get shelterAsk_body => '새장에 걸어 두면 들어갈 때마다\n체중을 자동으로 기록해 드려요';
+
+  @override
+  String get shelterAsk_yes => '있어요 · 지금 연결하기';
+
+  @override
+  String get shelterAsk_later => '나중에 할게요';
+
+  @override
+  String get reminderPrompt_title => '내일도 잊지 않게 알려 드릴까요?';
+
+  @override
+  String get reminderPrompt_denied => '시간을 저장했어요. 알림을 받으려면 휴대폰 설정에서 알림을 켜 주세요';
 }

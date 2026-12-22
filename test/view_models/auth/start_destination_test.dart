@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:perch_care/src/models/first_use.dart';
 import 'package:perch_care/src/view_models/auth/start_destination.dart';
 
 void main() {
@@ -21,5 +22,24 @@ void main() {
       startDestination(isLoggedIn: false, hasSeenIntro: true),
       StartDestination.login,
     );
+  });
+
+  test('첫 사용 흐름은 남은 단계에서 이어지고, 새가 있으면 등록 전으로 가지 않는다', () {
+    StartDestination go(FirstUseStep step, {bool hasBird = false}) =>
+        startDestination(
+          isLoggedIn: true,
+          firstUseStep: step,
+          hasBird: hasBird,
+        );
+    for (final step in [
+      FirstUseStep.terms,
+      FirstUseStep.nickname,
+      FirstUseStep.bird,
+    ]) {
+      expect(go(step), StartDestination.firstUse);
+      expect(go(step, hasBird: true), StartDestination.records);
+    }
+    expect(go(FirstUseStep.weight), StartDestination.records);
+    expect(go(FirstUseStep.reminder), StartDestination.records);
   });
 }

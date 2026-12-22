@@ -6,14 +6,15 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:perch_care/l10n/app_localizations.dart';
+import 'package:perch_care/src/models/first_use.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/repositories/auth_repository.dart';
 import 'package:perch_care/src/repositories/notification_repository.dart';
 import 'package:perch_care/src/repositories/pet_repository.dart';
-import 'package:perch_care/src/router/route_names.dart';
 import 'package:perch_care/src/router/route_paths.dart';
 import 'package:perch_care/src/router/routes/auth_routes.dart';
+import 'package:perch_care/src/router/routes/first_use_routes.dart';
 import 'package:perch_care/src/services/api/api_client.dart';
 
 class _AuthMock extends Mock implements AuthRepository {}
@@ -22,8 +23,10 @@ class _PetMock extends Mock implements PetRepository {}
 
 class _NotificationMock extends Mock implements NotificationRepository {}
 
-/// 비밀번호·약관 → 메일 코드 → 가입 → 첫 설정. 코드가 맞기 전에는 가입되지 않는다.
+/// 비밀번호 → 약관 → 메일 코드 → 가입 → 이름. 필수 약관에 동의하지 않으면 코드를 보내지 않고, 코드가 맞기 전에는 가입되지 않는다.
 void main() {
+  setUpAll(() => registerFallbackValue(const TermsConsent(marketing: false)));
+
   testWidgets('메일로 받은 코드가 맞아야 가입된다', (tester) async {
     final auth = _AuthMock();
     final pets = _PetMock();
@@ -37,14 +40,16 @@ void main() {
         .thenAnswer((_) => const Stream.empty());
     when(() => auth.sendSignupCode(any(), language: any(named: 'language')))
         .thenAnswer((_) async {});
-    Future<void> signUp(String code) => auth.signUpWithEmail(
+    Future<LoginAuthenticated> signUp(String code) => auth.signUpWithEmail(
           email: 'new@example.com',
           password: 'password1',
           code: code,
+          consent: any(named: 'consent'),
         );
     when(() => signUp('000000'))
         .thenThrow(ApiException(statusCode: 400, message: 'invalid'));
-    when(() => signUp('123456')).thenAnswer((_) async {});
+    when(() => signUp('123456'))
+        .thenAnswer((_) async => LoginAuthenticated(FirstUseStep.nickname));
 
     final router = GoRouter(
       initialLocation: RoutePaths.signup,
@@ -52,9 +57,8 @@ void main() {
       routes: [
         ...authRoutes,
         GoRoute(
-          path: '/setup-placeholder',
-          name: RouteNames.profileSetup,
-          builder: (_, __) => const Scaffold(body: Text('setup')),
+          path: firstUsePath,
+          builder: (_, __) => const Scaffold(body: Text('first-use')),
         ),
       ],
     );
@@ -88,12 +92,26 @@ void main() {
     await tester.enterText(find.byType(TextField).at(0), 'password1');
     await tester.enterText(find.byType(TextField).at(1), 'password1');
     final l10n = await AppLocalizations.delegate.load(const Locale('ko'));
-    for (final item in [l10n.terms_requiredTerms, l10n.terms_requiredPrivacy]) {
-      await tester.ensureVisible(find.text(item));
-      await tester.tap(find.text(item));
-      await tester.pumpAndSettle();
-    }
     await submit();
+    expect(find.text(l10n.terms_consentTitle), findsOneWidget);
+
+    // 필수 하나만 동의하면 넘어가지 못한다. 글을 읽고 와도 고른 것은 남는다.
+    await tester.tap(find.text(l10n.terms_requiredTerms));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.terms_agreeAndContinue));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.terms_consentTitle), findsOneWidget);
+    await tester.tap(find.text(l10n.common_view).at(1));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.terms_consentTitle), findsNothing);
+    router.pop();
+    await tester.pumpAndSettle();
+    verifyNever(() => auth.sendSignupCode(any(), language: any(named: 'language')));
+
+    await tester.tap(find.text(l10n.terms_requiredPrivacy));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.terms_agreeAndContinue));
+    await tester.pumpAndSettle();
 
     verify(() => auth.sendSignupCode('new@example.com', language: 'ko'))
         .called(1);
@@ -103,10 +121,17 @@ void main() {
     await tester.enterText(find.byType(TextField).last, '000000');
     await submit();
     expect(find.text(l10n.error_invalidCode), findsOneWidget);
-    expect(find.text('setup'), findsNothing);
+    expect(find.text('first-use'), findsNothing);
 
     await tester.enterText(find.byType(TextField).last, '123456');
     await submit();
-    expect(find.text('setup'), findsOneWidget);
+    expect(find.text('first-use'), findsOneWidget);
+    final consent = verify(() => auth.signUpWithEmail(
+          email: any(named: 'email'),
+          password: any(named: 'password'),
+          code: '123456',
+          consent: captureAny(named: 'consent'),
+        )).captured.single as TermsConsent;
+    expect(consent.marketing, isFalse);
   });
 }

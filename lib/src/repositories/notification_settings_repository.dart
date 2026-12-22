@@ -75,10 +75,7 @@ class NotificationSettingsRepositoryImpl
   }
 
   @override
-  Future<PushPermission> requestPermission() async {
-    await _push.initialize();
-    return _push.permission();
-  }
+  Future<PushPermission> requestPermission() => _push.requestPermission();
 
   @override
   Future<void> openPhoneSettings() =>

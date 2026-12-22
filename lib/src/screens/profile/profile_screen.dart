@@ -742,7 +742,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             onTap: () async {
               await context.pushNamed(
                 RouteNames.profileSetup,
-                extra: {'isInitialSetup': false},
               );
               // 수정 화면에서 복귀 시 변경된 닉네임을 즉시 반영
               if (mounted) _loadUserProfile();

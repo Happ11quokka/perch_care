@@ -45,10 +45,7 @@ class _EmailPasswordScreenState extends ConsumerState<EmailPasswordScreen> {
           .read(authViewModelProvider.notifier)
           .signInWithEmail(email: widget.email, password: _password.text);
       if (!mounted) return;
-      goAfterLogin(
-        context,
-        outcome is LoginAuthenticated ? outcome.hasPets : null,
-      );
+      goAfterLogin(context, outcome);
     } catch (e) {
       if (!mounted) return;
       final message =

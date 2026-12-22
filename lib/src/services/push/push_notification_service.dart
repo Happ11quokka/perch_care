@@ -32,7 +32,7 @@ class PushNotificationService {
 
   bool _isInitialized = false;
 
-  /// 초기화: 권한 요청 + 토큰 등록 + 리스너 설정
+  /// 알림이 허용돼 있으면 토큰을 등록하고 리스너를 단다. 권한은 묻지 않는다.
   ///
   /// 앱 시작과 로그인 때마다 부른다. 이미 초기화했으면 이 기기만 지금
   /// 로그인한 사용자로 다시 등록한다.
@@ -47,15 +47,9 @@ class PushNotificationService {
       return;
     }
 
-    // 1. 알림 권한 요청
-    final settings = await _messaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
-
-    if (settings.authorizationStatus == AuthorizationStatus.denied) {
-      if (kDebugMode) debugPrint('[Push] Notification permission denied');
+    // 1. 권한 확인. 묻는 것은 이유를 설명한 화면이 requestPermission으로 한다.
+    if (await permission() != PushPermission.granted) {
+      if (kDebugMode) debugPrint('[Push] Notification permission not granted');
       return;
     }
 
@@ -102,6 +96,15 @@ class PushNotificationService {
       AuthorizationStatus.notDetermined => PushPermission.notAsked,
       _ => PushPermission.granted,
     };
+  }
+
+  /// 휴대폰의 권한 창을 띄우고, 허용하면 이 기기를 등록한다. 이미 거절했으면 창 없이 끝난다.
+  Future<PushPermission> requestPermission() async {
+    if (FirebaseInit.isAvailable) {
+      await _messaging.requestPermission(alert: true, badge: true, sound: true);
+      unawaited(initialize());
+    }
+    return permission();
   }
 
   /// 스트림 구독 해제

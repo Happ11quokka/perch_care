@@ -14,14 +14,13 @@ import '../../services/api/token_service.dart';
 import '../../services/push/push_notification_service.dart';
 import '../../services/storage/local_image_storage_service.dart';
 import '../../services/sync/sync_service.dart';
-import '../../router/app_tab.dart';
-import '../../router/notification_navigation.dart';
-import '../../router/route_paths.dart';
+import '../../router/start_location.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
 import '../../theme/typography.dart';
 import '../../view_models/auth/start_destination.dart';
 import '../../view_models/feature_switch/feature_switch_view_model.dart';
+import '../../view_models/first_use/first_use_view_model.dart';
 import '../../view_models/notification/user_locale_sync.dart';
 
 /// 스플래시 (Figma O1): 흰 바탕에 로고. 그동안 서비스를 초기화한다.
@@ -131,6 +130,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         await Future.wait([
           ref.read(activePetProvider.future),
           ref.read(petListProvider.future),
+          ref.read(firstUseViewModelProvider.notifier).resume(),
         ]);
         debugPrint('[Splash] Riverpod providers seeded');
       } catch (e) {
@@ -253,26 +253,23 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final isLoggedIn = TokenService.instance.isLoggedIn;
 
     final prefs = await SharedPreferences.getInstance();
-    final targetRoute = switch (startDestination(
+    if (!mounted || _disposed) return;
+    final targetRoute = startLocation(startDestination(
       isLoggedIn: isLoggedIn,
       hasSeenIntro: prefs.getBool('has_completed_onboarding') ?? false,
-    )) {
-      StartDestination.home =>
-        NotificationNavigation.takePendingLocation() ?? AppTab.start.path,
-      StartDestination.login => RoutePaths.login,
-      StartDestination.intro => RoutePaths.onboarding,
-    };
+      firstUseStep: ref.read(firstUseViewModelProvider),
+      hasBird: ref.read(activePetProvider).valueOrNull != null,
+    ));
 
     debugPrint(
       '[Splash] Navigating to: $targetRoute (isLoggedIn: $isLoggedIn)',
     );
 
-    // 로그인 상태면 FCM 푸시 토큰 등록
+    // 알림이 허용돼 있으면 이 기기를 등록한다. 권한은 여기서 묻지 않는다.
     if (isLoggedIn) {
       unawaited(PushNotificationService.instance.initialize());
     }
 
-    if (!mounted || _disposed) return;
     context.go(targetRoute);
     debugPrint('[Splash] Navigation called');
   }

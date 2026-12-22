@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../models/first_use.dart';
 import '../../providers/pet_providers.dart';
 import '../../providers/repository_providers.dart';
 import '../../repositories/auth_repository.dart';
+import '../first_use/first_use_view_model.dart';
+import '../first_use/reminder_prompt_view_model.dart';
 import '../notification/notification_view_model.dart';
 
 /// 인증 액션(로그인/로그아웃) ViewModel — 로그인 화면들이 공유한다.
@@ -24,7 +27,7 @@ class AuthViewModel extends AsyncNotifier<void> {
   Future<void> build() async {}
 
   /// 이메일/비밀번호 로그인. 성공/실패 여부와 무관하게 결과(또는 예외)를 그대로 호출자에게 전달한다.
-  Future<LoginOutcome> signInWithEmail({
+  Future<LoginAuthenticated> signInWithEmail({
     required String email,
     required String password,
   }) async {
@@ -58,20 +61,19 @@ class AuthViewModel extends AsyncNotifier<void> {
   ///
   /// 주소는 소문자로 저장한다. 나중에 대소문자를 다르게 적거나 소셜 로그인을 해도
   /// 같은 계정으로 알아보게 하기 위해서다.
-  Future<LoginOutcome> signUpWithEmail({
+  Future<LoginAuthenticated> signUpWithEmail({
     required String email,
     required String password,
     required String code,
-    bool marketingAgreed = false,
+    required TermsConsent consent,
   }) {
     return _run(() async {
-      await _repo.signUpWithEmail(
+      final outcome = await _repo.signUpWithEmail(
         email: email.trim().toLowerCase(),
         password: password,
         code: code,
-        marketingAgreed: marketingAgreed,
+        consent: consent,
       );
-      final outcome = LoginAuthenticated(false);
       _onLoginOutcome(outcome);
       return outcome;
     });
@@ -158,7 +160,9 @@ class AuthViewModel extends AsyncNotifier<void> {
   /// 결과가 확정된 뒤·호출자에게 반환하기 전에 호출해야, 호출자가 라우팅 직후
   /// watch하는 provider가 새 세션 기준으로 로드된다.
   void _onLoginOutcome(LoginOutcome? outcome) {
-    if (outcome is LoginAuthenticated) _refreshSessionProviders();
+    if (outcome is! LoginAuthenticated) return;
+    ref.read(firstUseViewModelProvider.notifier).start(outcome.firstUseStep);
+    _refreshSessionProviders();
   }
 
   /// 로그인 성공 — 사용자 종속 provider를 새 세션 기준으로 다시 로드한다.
@@ -193,6 +197,8 @@ class AuthViewModel extends AsyncNotifier<void> {
     ref.invalidate(activePetViewModelProvider);
     ref.invalidate(petListViewModelProvider);
     ref.invalidate(notificationViewModelProvider);
+    ref.invalidate(firstUseViewModelProvider);
+    ref.invalidate(reminderPromptViewModelProvider);
   }
 
   /// `ref.refresh`와 동일(invalidate + read)하되 반환값을 쓰지 않는다 — 재빌드를

@@ -1,20 +1,17 @@
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
+import '../models/first_use.dart';
 import '../services/auth/auth_service.dart';
 import '../services/api/token_service.dart';
 
-/// 로그인 결과 — 이메일/소셜 공통. hasPets를 결과에 실어 라우팅 재조회를 없앤다.
+/// 로그인 결과 — 이메일/소셜 공통.
 sealed class LoginOutcome {}
 
-/// 인증 성공. [hasPets]는 tri-state(true/false/null)를 그대로 보존한다.
-///
-/// - true  : 확실히 펫이 있음
-/// - false : 확실히 펫이 없음
-/// - null  : 확인 실패 — 호출자는 안전한 기본 분기로 가야 한다
+/// 인증 성공. [firstUseStep]은 첫 사용 흐름에서 다음에 할 단계다. 없으면 null.
 class LoginAuthenticated extends LoginOutcome {
-  LoginAuthenticated(this.hasPets);
-  final bool? hasPets;
+  LoginAuthenticated(this.firstUseStep);
+  final FirstUseStep? firstUseStep;
 }
 
 /// 소셜 로그인 시 서버가 회원가입이 필요하다고 응답한 경우.
@@ -50,7 +47,7 @@ abstract class AuthRepository {
   /// 이 이메일로 가입한 계정이 있는지. 가입한 방법은 알려 주지 않는다.
   Future<bool> isEmailRegistered(String email);
 
-  Future<LoginOutcome> signInWithEmail({
+  Future<LoginAuthenticated> signInWithEmail({
     required String email,
     required String password,
   });
@@ -58,13 +55,12 @@ abstract class AuthRepository {
   /// 가입할 이메일로 확인 코드를 보낸다. [language]는 메일 언어(ko, en, zh).
   Future<void> sendSignupCode(String email, {required String language});
 
-  /// 메일로 받은 [code]로 가입하고 로그인한다.
-  Future<void> signUpWithEmail({
+  /// 메일로 받은 [code]로 가입하고 로그인한다. [consent]도 함께 저장된다.
+  Future<LoginAuthenticated> signUpWithEmail({
     required String email,
     required String password,
     required String code,
-    String? nickname,
-    bool marketingAgreed = false,
+    required TermsConsent consent,
   });
 
   /// signup 화면 '나중에/확인' — 이미 저장된 토큰을 버린다.
@@ -114,9 +110,6 @@ abstract class AuthRepository {
 
   Future<void> updateProfile({String? nickname, String? avatarUrl});
 
-  /// 펫 보유 여부 확인 (첫 로그인 판별용). tri-state(true/false/null)를 그대로 전달한다.
-  Future<bool?> hasPets();
-
   Future<void> linkSocialAccount({
     required String provider,
     String? idToken,
@@ -147,13 +140,13 @@ class AuthRepositoryImpl implements AuthRepository {
       _service.isEmailRegistered(email);
 
   @override
-  Future<LoginOutcome> signInWithEmail({
+  Future<LoginAuthenticated> signInWithEmail({
     required String email,
     required String password,
   }) async {
-    await _service.signInWithEmailPassword(email: email, password: password);
-    final hasPets = await _service.hasPets();
-    return LoginAuthenticated(hasPets);
+    return LoginAuthenticated(
+      await _service.signInWithEmailPassword(email: email, password: password),
+    );
   }
 
   @override
@@ -161,19 +154,19 @@ class AuthRepositoryImpl implements AuthRepository {
       _service.sendSignupCode(email, language: language);
 
   @override
-  Future<void> signUpWithEmail({
+  Future<LoginAuthenticated> signUpWithEmail({
     required String email,
     required String password,
     required String code,
-    String? nickname,
-    bool marketingAgreed = false,
-  }) {
-    return _service.signUpWithEmail(
-      email: email,
-      password: password,
-      code: code,
-      nickname: nickname,
-      marketingAgreed: marketingAgreed,
+    required TermsConsent consent,
+  }) async {
+    return LoginAuthenticated(
+      await _service.signUpWithEmail(
+        email: email,
+        password: password,
+        code: code,
+        consent: consent,
+      ),
     );
   }
 
@@ -250,7 +243,7 @@ class AuthRepositoryImpl implements AuthRepository {
     );
   }
 
-  Future<LoginOutcome> _mapSocialResult(SocialLoginResult result) async {
+  LoginOutcome _mapSocialResult(SocialLoginResult result) {
     final existing = result.existingLoginMethods;
     if (existing != null) {
       final known = LoginMethod.values.asNameMap();
@@ -266,10 +259,7 @@ class AuthRepositoryImpl implements AuthRepository {
         providerEmail: result.providerEmail,
       );
     }
-    // result.hasPets는 서버가 has_pets를 생략하면 false로 디폴트되어 tri-state를
-    // 잃는다. service.hasPets()를 다시 거쳐 tri-state(null 시 GET /pets/ 폴백)를
-    // 보존한다 — signInWithEmail과 동일한 경로.
-    return LoginAuthenticated(await _service.hasPets());
+    return LoginAuthenticated(result.firstUseStep);
   }
 
   @override
@@ -316,9 +306,6 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> updateProfile({String? nickname, String? avatarUrl}) {
     return _service.updateProfile(nickname: nickname, avatarUrl: avatarUrl);
   }
-
-  @override
-  Future<bool?> hasPets() => _service.hasPets();
 
   @override
   Future<void> linkSocialAccount({

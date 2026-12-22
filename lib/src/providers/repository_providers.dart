@@ -5,6 +5,7 @@ import '../repositories/breed_repository.dart';
 import '../repositories/chat_repository.dart';
 import '../repositories/daily_record_repository.dart';
 import '../repositories/feature_switch_repository.dart';
+import '../repositories/first_use_repository.dart';
 import '../repositories/food_repository.dart';
 import '../repositories/health_check_repository.dart';
 import '../repositories/home_repository.dart';
@@ -75,6 +76,10 @@ final chatRepositoryProvider = Provider<ChatRepository>(
 
 final featureSwitchRepositoryProvider = Provider<FeatureSwitchRepository>(
   (ref) => FeatureSwitchRepositoryImpl(),
+);
+
+final firstUseRepositoryProvider = Provider<FirstUseRepository>(
+  (ref) => FirstUseRepositoryImpl(),
 );
 
 final notificationSettingsRepositoryProvider =
