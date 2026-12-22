@@ -6,6 +6,8 @@ from uuid import uuid4
 
 import pytest
 
+from app.services import shelter_service
+
 SEOUL = timezone(timedelta(hours=9))
 
 
@@ -125,6 +127,12 @@ def test_claiming_needs_the_device_itself(user, new_device):
     assert (known.status_code, known.json()) == (unknown.status_code, unknown.json())
     assert known.status_code == 403
     assert user.get("/shelters/").json() == []
+
+
+def test_proof_format_matches_the_app():
+    # 앱의 가상 기기 테스트(shelter_setup_view_model_test.dart)와 같은 값이다. 펌웨어도 이 값으로 확인한다.
+    assert shelter_service._proof(bytes(range(32)), "LV23456789AB", "challenge") == (
+        "0f0a7bbfdbaa7fa420ea41e80e9d628253431070467eee6844ceac1e2b408d28")
 
 
 def test_a_proof_works_only_for_the_user_who_asked(user, new_user, new_device):

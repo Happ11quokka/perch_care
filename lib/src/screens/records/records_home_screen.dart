@@ -20,10 +20,12 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/home/home_view_model.dart';
 import '../../view_models/records/records_home_view_model.dart';
+import '../../view_models/shelter/shelters_view_model.dart';
 import '../../view_models/weight/weight_add_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../widgets/perch/perch.dart';
+import '../shelter/shelter_hint_line.dart';
 import 'weight_sheet.dart';
 
 /// 기록 탭 첫 화면 (H1).
@@ -269,7 +271,11 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                       ),
                       // 자리: 건강 상태 한 줄(#15)이 이 줄을 대신한다.
                       _WeightLine(weights: state.weights),
-                      // 자리: 쉼터 안내 줄(#42)
+                      if (ref.watch(
+                        shelterHintProvider(_celebratedPetId == state.pet!.id),
+                      )
+                          case final hint?)
+                        ShelterHintLine(hint),
                       _Shortcuts(onOpenSummary: _openSummary),
                       // 자리: 다음 할 일로 바뀌는 기록 버튼(#12)
                       PerchButton(
