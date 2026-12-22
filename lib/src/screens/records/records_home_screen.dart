@@ -19,6 +19,7 @@ import '../../router/app_tab.dart';
 import '../../router/route_names.dart';
 import '../../router/routes/bird_routes.dart';
 import '../../router/routes/health_routes.dart';
+import '../../router/routes/shelter_routes.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
 import '../../theme/spacing.dart';
@@ -31,6 +32,7 @@ import '../../view_models/home/home_view_model.dart';
 import '../../view_models/records/daily_flow.dart';
 import '../../view_models/records/records_calendar_view_model.dart';
 import '../../view_models/records/records_home_view_model.dart';
+import '../../view_models/shelter/shelter_readings_view_model.dart';
 import '../../view_models/shelter/shelters_view_model.dart';
 import '../../view_models/streak/streak_view_model.dart';
 import '../../view_models/weight/weight_add_view_model.dart';
@@ -40,6 +42,7 @@ import '../../widgets/empty_state_widget.dart';
 import '../../widgets/perch/perch.dart';
 import '../../widgets/pressable_scale.dart';
 import '../notification/notification_bell.dart';
+import '../shelter/shelter_day_sheet.dart';
 import '../shelter/shelter_hint_line.dart';
 import 'body_shape_panel.dart';
 import 'food_sheet.dart';
@@ -50,6 +53,7 @@ import 'records_calendar.dart';
 import 'streak_badge.dart';
 import 'streak_sheet.dart';
 import 'weight_sheet.dart';
+import '../shelter/shelter_reading_flow.dart';
 
 enum _Section { record, calendar }
 
@@ -101,7 +105,11 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
     ];
     // 빌드 중에 불릴 수 있어 빌드가 끝난 뒤 무효화한다.
     await Future<void>.value();
-    if (mounted) ref.invalidate(monthRecordsProvider);
+    if (mounted) {
+      ref.invalidate(monthRecordsProvider);
+      ref.invalidate(sheltersViewModelProvider);
+      ref.invalidate(shelterQuestionsProvider);
+    }
     await Future.wait(reads);
   }
 
@@ -271,6 +279,32 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
     ref.read(weightSheetRequestProvider.notifier).state = null;
     setState(() => _section = _Section.record);
     unawaited(_record(RecordStep.weight, state!));
+  }
+
+  Future<void> _openShelterHint(ShelterHint hint, RecordsHomeState state) async {
+    switch (hint) {
+      case ShelterIntroHint():
+        await context.pushNamed(ShelterRouteNames.intro);
+      case ShelterQuestionHint(:final question):
+        await ShelterReadingFlow(context, ref).ask(question);
+      case ShelterLowBatteryHint(:final shelter) ||
+          ShelterDisconnectedHint(:final shelter):
+        await context.pushNamed(
+          ShelterRouteNames.device,
+          pathParameters: {'shelterId': shelter.id},
+        );
+      case ShelterMeasuredHint():
+        final action = await showShelterDaySheet(context, state.pet!);
+        if (!mounted) return;
+        switch (action) {
+          case ShelterDayAction.weighByHand:
+            await _record(RecordStep.weight, state);
+          case ShelterDayAction.openDay:
+            _openToday(state.today);
+          case null:
+        }
+      case ShelterNotYetHint():
+    }
   }
 
   void _openToday(DateTime today) {
@@ -490,7 +524,10 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                         shelterHintProvider(_celebratedPetId == state.pet!.id),
                       )
                           case final hint?)
-                        ShelterHintLine(hint),
+                        ShelterHintLine(
+                          hint,
+                          onTap: () => _openShelterHint(hint, state),
+                        ),
                       _Shortcuts(onOpenSummary: _openSummary),
                       if (ref.watch(dailyFlowProvider) case final flow?)
                         RecordButton(

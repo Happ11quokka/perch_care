@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:perch_care/src/models/app_feature.dart';
 import 'package:perch_care/src/models/shelter.dart';
+import 'package:perch_care/src/models/shelter_reading.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/repositories/feature_switch_repository.dart';
@@ -13,6 +14,7 @@ import 'package:perch_care/src/repositories/shelter_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 import 'package:perch_care/src/view_models/records/records_home_view_model.dart';
+import 'package:perch_care/src/view_models/shelter/shelter_readings_view_model.dart';
 import 'package:perch_care/src/view_models/shelter/shelters_view_model.dart';
 
 import '../../screens/support/record_screen_harness.dart';
@@ -65,7 +67,9 @@ void main() {
   Future<ProviderContainer> open({
     List<Shelter>? mine = const [], // null이면 서버가 답하지 않는다
     List<WeightRecord> today = const [],
+    List<ShelterQuestion> questions = const [],
   }) async {
+    when(() => shelters.getQuestions()).thenAnswer((_) async => questions);
     when(() => shelters.getMine()).thenAnswer((_) async => mine ?? (throw Exception('offline')));
     when(() => weights.fetchLocal(petId: 'p1')).thenAnswer((_) async => today);
     when(() => weights.fetchAll(petId: 'p1')).thenAnswer((_) async => today);
@@ -94,6 +98,7 @@ void main() {
     switches = _Switches({});
     final c = await open(mine: [used()], today: [_record(38.6, 7)]);
     verifyNever(() => shelters.getMine());
+    verifyNever(() => shelters.getQuestions());
     expect(c.read(shelterHintProvider(true)), isNull);
     expect(c.read(shelterHintProvider(false)), isNull);
   });
@@ -122,6 +127,64 @@ void main() {
     expect(c.read(shelterHintProvider(true)), isA<ShelterNotYetHint>());
     c = await open(mine: [used(['p2'])]);
     expect(c.read(shelterHintProvider(true)), isNull);
+  });
+
+  test('할 일이 있으면 측정보다 먼저 알린다: 물어보기, 끊김, 배터리', () async {
+    Shelter shelter({bool connected = true, bool low = false}) => Shelter(
+          id: 's1',
+          serial: 'LV7K2Q',
+          petIds: const ['p1'],
+          connected: connected,
+          batteryPercent: low ? 15 : 80,
+          lowBattery: low,
+        );
+    ShelterQuestion question(String shelterId) => ShelterQuestion(
+          shelterId: shelterId,
+          date: DateTime.now(),
+          readings: const [],
+          birds: const [],
+        );
+    final today = [_record(38.6, 7)];
+
+    var c = await open(
+      mine: [shelter(connected: false)],
+      today: today,
+      questions: [question('s1')],
+    );
+    expect(c.read(shelterHintProvider(false)), isA<ShelterQuestionHint>());
+    c = await open(
+      mine: [shelter(connected: false, low: true)],
+      today: today,
+      questions: [question('다른 새의 쉼터')],
+    );
+    expect(c.read(shelterHintProvider(false)), isA<ShelterDisconnectedHint>());
+    c = await open(mine: [shelter(low: true)], today: today);
+    expect(c.read(shelterHintProvider(false)), isA<ShelterLowBatteryHint>());
+    c = await open(mine: [shelter()], today: today);
+    expect(c.read(shelterHintProvider(false)), isA<ShelterMeasuredHint>());
+  });
+
+  test('옮기면 두 새의 체중과 질문을 모두 다시 받는다', () async {
+    final c = await open(mine: [used()], today: [_record(38.6, 7)]);
+    when(() => weights.fetchAll(petId: 'p2'))
+        .thenAnswer((_) async => throw Exception('끊김'));
+    when(
+      () => shelters.setReadingBird(['a'], from: 'p1', to: 'p2'),
+    ).thenAnswer((_) async => false);
+    clearInteractions(weights);
+    clearInteractions(shelters);
+    // 바뀐 뒤에 다시 읽지 못한 것은 실패가 아니다. 이미 정리된 측정이었다는 답은 전한다.
+    expect(
+      await c
+          .read(shelterReadingsViewModelProvider.notifier)
+          .move('a', from: 'p1', to: 'p2'),
+      isFalse,
+    );
+    await pumpEventQueue();
+    verify(() => weights.fetchAll(petId: 'p1')).called(greaterThan(0));
+    verify(() => weights.fetchAll(petId: 'p2')).called(1);
+    verify(() => shelters.getMine()).called(1);
+    verify(() => shelters.getQuestions()).called(1);
   });
 
   test('쉼터를 못 읽으면 없는 사람처럼 소개하지 않는다', () async {

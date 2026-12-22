@@ -6235,7 +6235,7 @@ abstract class AppLocalizations {
   /// No description provided for @dayDetail_excludeMessage.
   ///
   /// In ko, this message translates to:
-  /// **'쉼터가 잰 값은 고칠 수 없고 뺄 수만 있어요. 뺀 측정은 다시 넣을 수 없어요.'**
+  /// **'쉼터가 잰 값은 고칠 수 없고 뺄 수만 있어요. 뺀 측정은 쉼터가 연결되어 있는 동안 \'쉼터 측정\'에서 다시 넣을 수 있어요.'**
   String get dayDetail_excludeMessage;
 
   /// No description provided for @dayDetail_excludeAction.
@@ -7941,6 +7941,354 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'그래도 만들기'**
   String get export_unsentConfirm;
+
+  /// No description provided for @shelter_hintAsk.
+  ///
+  /// In ko, this message translates to:
+  /// **'쉼터에 오른 새가 누구였나요? · {what}'**
+  String shelter_hintAsk(String what);
+
+  /// No description provided for @shelter_hintBattery.
+  ///
+  /// In ko, this message translates to:
+  /// **'Lopi 쉼터 배터리 {percent}% · 충전해 주세요'**
+  String shelter_hintBattery(int percent);
+
+  /// No description provided for @shelter_hintDisconnected.
+  ///
+  /// In ko, this message translates to:
+  /// **'Lopi 쉼터와 연결이 끊겼어요'**
+  String get shelter_hintDisconnected;
+
+  /// No description provided for @shelter_today.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘'**
+  String get shelter_today;
+
+  /// No description provided for @shelter_askTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'쉼터에 오른 새가 누구였나요?'**
+  String get shelter_askTitle;
+
+  /// No description provided for @shelter_askCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} · {count}번 쟀어요'**
+  String shelter_askCount(String date, int count);
+
+  /// No description provided for @shelter_askPick.
+  ///
+  /// In ko, this message translates to:
+  /// **'여러 마리가 섞였으면 한 새의 것만 골라 나누어 답해 주세요'**
+  String get shelter_askPick;
+
+  /// No description provided for @shelter_usualWeight.
+  ///
+  /// In ko, this message translates to:
+  /// **'평소 {weight}g'**
+  String shelter_usualWeight(String weight);
+
+  /// No description provided for @shelter_noRecentWeight.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 체중 없음'**
+  String get shelter_noRecentWeight;
+
+  /// No description provided for @shelter_askNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 중에 없어요'**
+  String get shelter_askNone;
+
+  /// No description provided for @shelter_askNoneBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 측정에서 뺄게요'**
+  String get shelter_askNoneBody;
+
+  /// No description provided for @shelter_answered.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 기록에 넣었어요'**
+  String shelter_answered(String name);
+
+  /// No description provided for @shelter_moved.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 기록으로 옮겼어요'**
+  String shelter_moved(String name);
+
+  /// No description provided for @shelter_restored.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 측정을 다시 넣었어요'**
+  String get shelter_restored;
+
+  /// No description provided for @shelter_restoredAsk.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 넣었어요. 어느 새였는지 골라 주세요'**
+  String get shelter_restoredAsk;
+
+  /// No description provided for @shelter_alreadyChanged.
+  ///
+  /// In ko, this message translates to:
+  /// **'다른 곳에서 이미 정리한 측정이에요'**
+  String get shelter_alreadyChanged;
+
+  /// No description provided for @shelter_move.
+  ///
+  /// In ko, this message translates to:
+  /// **'다른 새로 옮기기'**
+  String get shelter_move;
+
+  /// No description provided for @shelter_moveTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'누구의 측정이었나요?'**
+  String get shelter_moveTitle;
+
+  /// No description provided for @shelter_restore.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 넣기'**
+  String get shelter_restore;
+
+  /// No description provided for @shelter_todayTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 쉼터 측정 · {name}'**
+  String shelter_todayTitle(String name);
+
+  /// No description provided for @shelter_mainShelter.
+  ///
+  /// In ko, this message translates to:
+  /// **'대표 · {time} 가장 먼저 잰 안정 값'**
+  String shelter_mainShelter(String time);
+
+  /// No description provided for @shelter_mainManual.
+  ///
+  /// In ko, this message translates to:
+  /// **'대표 · 직접 잰 값'**
+  String get shelter_mainManual;
+
+  /// No description provided for @shelter_todayWeight.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 체중'**
+  String get shelter_todayWeight;
+
+  /// No description provided for @shelter_excludedLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'뺀 측정'**
+  String get shelter_excludedLabel;
+
+  /// No description provided for @shelter_noneOfBirds.
+  ///
+  /// In ko, this message translates to:
+  /// **'어느 새도 아님'**
+  String get shelter_noneOfBirds;
+
+  /// No description provided for @shelter_weighAgain.
+  ///
+  /// In ko, this message translates to:
+  /// **'손으로 다시 재기'**
+  String get shelter_weighAgain;
+
+  /// No description provided for @shelter_openDay.
+  ///
+  /// In ko, this message translates to:
+  /// **'이날 기록 전체 보기'**
+  String get shelter_openDay;
+
+  /// No description provided for @shelter_readings.
+  ///
+  /// In ko, this message translates to:
+  /// **'쉼터 측정'**
+  String get shelter_readings;
+
+  /// No description provided for @shelter_readingsWaiting.
+  ///
+  /// In ko, this message translates to:
+  /// **'물어볼 측정 {count}건'**
+  String shelter_readingsWaiting(int count);
+
+  /// No description provided for @shelter_readingsEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 30일 동안 잰 값이 없어요'**
+  String get shelter_readingsEmpty;
+
+  /// No description provided for @shelter_readingsFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'쉼터 측정을 불러오지 못했어요'**
+  String get shelter_readingsFailed;
+
+  /// No description provided for @shelter_connected.
+  ///
+  /// In ko, this message translates to:
+  /// **'연결됨'**
+  String get shelter_connected;
+
+  /// No description provided for @shelter_disconnected.
+  ///
+  /// In ko, this message translates to:
+  /// **'연결 끊김'**
+  String get shelter_disconnected;
+
+  /// No description provided for @shelter_battery.
+  ///
+  /// In ko, this message translates to:
+  /// **'배터리 {percent}%'**
+  String shelter_battery(int percent);
+
+  /// No description provided for @shelter_todayCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 {count}번 측정'**
+  String shelter_todayCount(int count);
+
+  /// No description provided for @shelter_lastSeen.
+  ///
+  /// In ko, this message translates to:
+  /// **'마지막 연락 {time}'**
+  String shelter_lastSeen(String time);
+
+  /// No description provided for @shelter_chargeSoon.
+  ///
+  /// In ko, this message translates to:
+  /// **'배터리가 부족해요. USB-C로 충전해 주세요'**
+  String get shelter_chargeSoon;
+
+  /// No description provided for @shelter_reconnectHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'허브의 전원과 배터리, 집 인터넷을 확인해 주세요. 쉼터가 가진 측정은 다시 연결되면 들어와요'**
+  String get shelter_reconnectHelp;
+
+  /// No description provided for @shelter_whichBirds.
+  ///
+  /// In ko, this message translates to:
+  /// **'어느 새가 쓰나요'**
+  String get shelter_whichBirds;
+
+  /// No description provided for @shelter_zeroAgain.
+  ///
+  /// In ko, this message translates to:
+  /// **'영점 다시 맞추기'**
+  String get shelter_zeroAgain;
+
+  /// No description provided for @shelter_alerts.
+  ///
+  /// In ko, this message translates to:
+  /// **'쉼터 알림'**
+  String get shelter_alerts;
+
+  /// No description provided for @shelter_alertsBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'누구인지 물어볼 때와 배터리가 부족할 때 알려요'**
+  String get shelter_alertsBody;
+
+  /// No description provided for @shelter_unlink.
+  ///
+  /// In ko, this message translates to:
+  /// **'연결 해제'**
+  String get shelter_unlink;
+
+  /// No description provided for @shelter_unlinkTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'쉼터 연결을 끊을까요?'**
+  String get shelter_unlinkTitle;
+
+  /// No description provided for @shelter_unlinkBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금까지의 체중 기록은 그대로 남아요.'**
+  String get shelter_unlinkBody;
+
+  /// No description provided for @shelter_unlinkWaiting.
+  ///
+  /// In ko, this message translates to:
+  /// **'누구인지 아직 고르지 않은 측정 {count}개는 기록에 들어가지 않아요.'**
+  String shelter_unlinkWaiting(int count);
+
+  /// No description provided for @shelter_unlinkAction.
+  ///
+  /// In ko, this message translates to:
+  /// **'끊기'**
+  String get shelter_unlinkAction;
+
+  /// No description provided for @shelter_unlinked.
+  ///
+  /// In ko, this message translates to:
+  /// **'쉼터 연결을 끊었어요'**
+  String get shelter_unlinked;
+
+  /// No description provided for @shelter_changeFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾸지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요'**
+  String get shelter_changeFailed;
+
+  /// No description provided for @shelter_carryTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'들고 나가도 괜찮나요?'**
+  String get shelter_carryTitle;
+
+  /// No description provided for @shelter_carryBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'입구를 닫고 그대로 들고 나가도 돼요. 이동하는 동안에는 무게가 흔들려 기록되지 않을 수 있어요. 다시 걸어 두면 영점을 맞춰 주세요.'**
+  String get shelter_carryBody;
+
+  /// No description provided for @shelter_info.
+  ///
+  /// In ko, this message translates to:
+  /// **'기기 정보'**
+  String get shelter_info;
+
+  /// No description provided for @shelter_infoSerial.
+  ///
+  /// In ko, this message translates to:
+  /// **'일련번호'**
+  String get shelter_infoSerial;
+
+  /// No description provided for @shelter_infoFirmware.
+  ///
+  /// In ko, this message translates to:
+  /// **'펌웨어'**
+  String get shelter_infoFirmware;
+
+  /// No description provided for @shelter_infoUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 몰라요'**
+  String get shelter_infoUnknown;
+
+  /// No description provided for @shelter_virtualBattery.
+  ///
+  /// In ko, this message translates to:
+  /// **'배터리 바꾸고 상태 보내기'**
+  String get shelter_virtualBattery;
+
+  /// No description provided for @shelter_virtualSent.
+  ///
+  /// In ko, this message translates to:
+  /// **'상태를 보냈어요'**
+  String get shelter_virtualSent;
+
+  /// No description provided for @shelter_virtualNotSent.
+  ///
+  /// In ko, this message translates to:
+  /// **'상태를 보내지 못했어요'**
+  String get shelter_virtualNotSent;
 
   /// No description provided for @hospital_title.
   ///

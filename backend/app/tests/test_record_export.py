@@ -11,6 +11,9 @@ from xml.etree import ElementTree
 
 import pytest
 
+from app.tests.test_shelter_readings import second, send  # noqa: F401  fixture도 함께 쓴다
+from app.tests.test_shelters import device, new_device, owned_for, switch  # noqa: F401
+
 TODAY = datetime.now(timezone.utc).date()
 HEADERS = ["날짜", "새 이름", "체중(g)", "사료(g)", "기운", "메모", "사진 확인 결과"]
 ALL = ["weight", "food", "memo", "photo"]
@@ -144,6 +147,13 @@ def test_excluded_measurements_stay_out(user, pet, record, sql):
                     params={"deleted_at": f"{datetime.now(timezone.utc).isoformat()}"})
     assert r.status_code == 204, r.text
     assert [row[2] for row in rows(export(user, pet))[1:]] == ["38.6"]
+
+
+def test_undecided_shelter_readings_stay_out(user, pet, second, device):
+    """어느 새인지 아직 모르는 측정은 누구의 기록도 아니다."""
+    assert send(device, 38.6, 900.0) == ["saved", "waiting"]
+    weights = [(row[1], row[2]) for row in rows(export(user, pet, second))[1:]]
+    assert ("코코", "38.6") in weights and "900.0" not in {weight for _, weight in weights}
 
 
 def test_photo_results_never_carry_ai_text(user, pet, record):

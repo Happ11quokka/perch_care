@@ -3340,7 +3340,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dayDetail_excludeConfirm => '要排除这次测量吗？';
 
   @override
-  String get dayDetail_excludeMessage => '休息屋测量的数值不能修改，只能排除。排除后无法恢复。';
+  String get dayDetail_excludeMessage =>
+      '休息屋测量的数值不能修改，只能排除。休息屋保持连接时，可以在“休息屋测量”中恢复。';
 
   @override
   String get dayDetail_excludeAction => '排除';
@@ -4350,6 +4351,206 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get export_unsentConfirm => '仍然生成';
+
+  @override
+  String shelter_hintAsk(String what) {
+    return '刚才进休息屋的是哪只鸟？· $what';
+  }
+
+  @override
+  String shelter_hintBattery(int percent) {
+    return 'Lopi 休息屋电量 $percent% · 请充电';
+  }
+
+  @override
+  String get shelter_hintDisconnected => 'Lopi 休息屋已断开连接';
+
+  @override
+  String get shelter_today => '今天';
+
+  @override
+  String get shelter_askTitle => '进休息屋的是哪只鸟？';
+
+  @override
+  String shelter_askCount(String date, int count) {
+    return '$date · 共 $count 次测量';
+  }
+
+  @override
+  String get shelter_askPick => '如果混有多只鸟，请分别选择每只鸟的测量';
+
+  @override
+  String shelter_usualWeight(String weight) {
+    return '平时 ${weight}g';
+  }
+
+  @override
+  String get shelter_noRecentWeight => '没有最近体重';
+
+  @override
+  String get shelter_askNone => '都不是';
+
+  @override
+  String get shelter_askNoneBody => '将不计入这次测量';
+
+  @override
+  String shelter_answered(String name) {
+    return '已计入$name的记录';
+  }
+
+  @override
+  String shelter_moved(String name) {
+    return '已移到$name的记录';
+  }
+
+  @override
+  String get shelter_restored => '已恢复这次测量';
+
+  @override
+  String get shelter_restoredAsk => '已恢复，请选择是哪只鸟';
+
+  @override
+  String get shelter_alreadyChanged => '这次测量已在别处处理';
+
+  @override
+  String get shelter_move => '移到另一只鸟';
+
+  @override
+  String get shelter_moveTitle => '这是哪只鸟的测量？';
+
+  @override
+  String get shelter_restore => '恢复';
+
+  @override
+  String shelter_todayTitle(String name) {
+    return '今日休息屋测量 · $name';
+  }
+
+  @override
+  String shelter_mainShelter(String time) {
+    return '代表值 · $time 首个稳定值';
+  }
+
+  @override
+  String get shelter_mainManual => '代表值 · 手动测量';
+
+  @override
+  String get shelter_todayWeight => '今日体重';
+
+  @override
+  String get shelter_excludedLabel => '已排除';
+
+  @override
+  String get shelter_noneOfBirds => '不是任何一只鸟';
+
+  @override
+  String get shelter_weighAgain => '手动重新称重';
+
+  @override
+  String get shelter_openDay => '查看当天全部记录';
+
+  @override
+  String get shelter_readings => '休息屋测量';
+
+  @override
+  String shelter_readingsWaiting(int count) {
+    return '$count 条待确认';
+  }
+
+  @override
+  String get shelter_readingsEmpty => '最近 30 天没有测量';
+
+  @override
+  String get shelter_readingsFailed => '无法加载休息屋测量';
+
+  @override
+  String get shelter_connected => '已连接';
+
+  @override
+  String get shelter_disconnected => '已断开';
+
+  @override
+  String shelter_battery(int percent) {
+    return '电量 $percent%';
+  }
+
+  @override
+  String shelter_todayCount(int count) {
+    return '今日测量 $count 次';
+  }
+
+  @override
+  String shelter_lastSeen(String time) {
+    return '上次连接 $time';
+  }
+
+  @override
+  String get shelter_chargeSoon => '电量不足，请用 USB-C 充电';
+
+  @override
+  String get shelter_reconnectHelp => '请检查主机的电源、电量和家里的网络。休息屋保存的测量会在重新连接后传来';
+
+  @override
+  String get shelter_whichBirds => '哪些鸟在用';
+
+  @override
+  String get shelter_zeroAgain => '重新归零';
+
+  @override
+  String get shelter_alerts => '休息屋通知';
+
+  @override
+  String get shelter_alertsBody => '需要确认是哪只鸟或电量不足时通知';
+
+  @override
+  String get shelter_unlink => '解除连接';
+
+  @override
+  String get shelter_unlinkTitle => '要解除休息屋的连接吗？';
+
+  @override
+  String get shelter_unlinkBody => '目前为止的体重记录会保留。';
+
+  @override
+  String shelter_unlinkWaiting(int count) {
+    return '尚未选择是哪只鸟的 $count 次测量不会计入记录。';
+  }
+
+  @override
+  String get shelter_unlinkAction => '解除';
+
+  @override
+  String get shelter_unlinked => '已解除休息屋的连接';
+
+  @override
+  String get shelter_changeFailed => '未能更改，请检查网络后重试';
+
+  @override
+  String get shelter_carryTitle => '可以带出门吗？';
+
+  @override
+  String get shelter_carryBody => '可以。关上入口直接带走即可。移动时重量不稳定，可能不会记录。重新挂好后请归零。';
+
+  @override
+  String get shelter_info => '设备信息';
+
+  @override
+  String get shelter_infoSerial => '序列号';
+
+  @override
+  String get shelter_infoFirmware => '固件';
+
+  @override
+  String get shelter_infoUnknown => '暂时未知';
+
+  @override
+  String get shelter_virtualBattery => '更改电量并发送状态';
+
+  @override
+  String get shelter_virtualSent => '已发送状态';
+
+  @override
+  String get shelter_virtualNotSent => '未能发送状态';
 
   @override
   String get hospital_title => '鸟类诊疗医院';

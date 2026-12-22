@@ -3531,7 +3531,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dayDetail_excludeMessage =>
-      'Shelter readings can\'t be edited, only left out. You can\'t add it back later.';
+      'Shelter readings can\'t be edited, only left out. While the shelter is connected, you can add it back from \"Shelter readings\".';
 
   @override
   String get dayDetail_excludeAction => 'Leave out';
@@ -4668,6 +4668,237 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get export_unsentConfirm => 'Create anyway';
+
+  @override
+  String shelter_hintAsk(String what) {
+    return 'Who was in the shelter? · $what';
+  }
+
+  @override
+  String shelter_hintBattery(int percent) {
+    return 'Lopi Shelter battery at $percent% · Please charge it';
+  }
+
+  @override
+  String get shelter_hintDisconnected => 'Lopi Shelter is disconnected';
+
+  @override
+  String get shelter_today => 'Today';
+
+  @override
+  String get shelter_askTitle => 'Who was in the shelter?';
+
+  @override
+  String shelter_askCount(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count readings',
+      one: '1 reading',
+    );
+    return '$date · $_temp0';
+  }
+
+  @override
+  String get shelter_askPick =>
+      'If more than one bird is mixed in, pick one bird\'s readings at a time';
+
+  @override
+  String shelter_usualWeight(String weight) {
+    return 'Usually $weight g';
+  }
+
+  @override
+  String get shelter_noRecentWeight => 'No recent weight';
+
+  @override
+  String get shelter_askNone => 'None of these';
+
+  @override
+  String get shelter_askNoneBody => 'We\'ll leave it out';
+
+  @override
+  String shelter_answered(String name) {
+    return 'Added to $name\'s records';
+  }
+
+  @override
+  String shelter_moved(String name) {
+    return 'Moved to $name\'s records';
+  }
+
+  @override
+  String get shelter_restored => 'Reading added back';
+
+  @override
+  String get shelter_restoredAsk => 'Added back. Now pick which bird it was';
+
+  @override
+  String get shelter_alreadyChanged =>
+      'This reading was already changed elsewhere';
+
+  @override
+  String get shelter_move => 'Move to another bird';
+
+  @override
+  String get shelter_moveTitle => 'Whose reading was it?';
+
+  @override
+  String get shelter_restore => 'Add back';
+
+  @override
+  String shelter_todayTitle(String name) {
+    return 'Today\'s shelter readings · $name';
+  }
+
+  @override
+  String shelter_mainShelter(String time) {
+    return 'Today\'s weight · first stable reading at $time';
+  }
+
+  @override
+  String get shelter_mainManual => 'Today\'s weight · weighed by hand';
+
+  @override
+  String get shelter_todayWeight => 'Today\'s weight';
+
+  @override
+  String get shelter_excludedLabel => 'Left out';
+
+  @override
+  String get shelter_noneOfBirds => 'Not one of your birds';
+
+  @override
+  String get shelter_weighAgain => 'Weigh by hand';
+
+  @override
+  String get shelter_openDay => 'See all records for this day';
+
+  @override
+  String get shelter_readings => 'Shelter readings';
+
+  @override
+  String shelter_readingsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions',
+      one: '1 question',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shelter_readingsEmpty => 'No readings in the last 30 days';
+
+  @override
+  String get shelter_readingsFailed => 'Couldn\'t load the shelter readings';
+
+  @override
+  String get shelter_connected => 'Connected';
+
+  @override
+  String get shelter_disconnected => 'Disconnected';
+
+  @override
+  String shelter_battery(int percent) {
+    return 'Battery $percent%';
+  }
+
+  @override
+  String shelter_todayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count readings',
+      one: '1 reading',
+    );
+    return '$_temp0 today';
+  }
+
+  @override
+  String shelter_lastSeen(String time) {
+    return 'Last seen $time';
+  }
+
+  @override
+  String get shelter_chargeSoon => 'The battery is low. Charge it over USB-C';
+
+  @override
+  String get shelter_reconnectHelp =>
+      'Check the hub\'s power and battery, and your home internet. Readings kept in the shelter arrive once it reconnects';
+
+  @override
+  String get shelter_whichBirds => 'Which birds use it';
+
+  @override
+  String get shelter_zeroAgain => 'Set to zero again';
+
+  @override
+  String get shelter_alerts => 'Shelter notifications';
+
+  @override
+  String get shelter_alertsBody =>
+      'When we need to ask which bird it was, and when the battery is low';
+
+  @override
+  String get shelter_unlink => 'Disconnect';
+
+  @override
+  String get shelter_unlinkTitle => 'Disconnect the shelter?';
+
+  @override
+  String get shelter_unlinkBody =>
+      'Weights recorded so far stay in your bird\'s records.';
+
+  @override
+  String shelter_unlinkWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count readings',
+      one: '1 reading',
+    );
+    return '$_temp0 without a bird won\'t be added to any records.';
+  }
+
+  @override
+  String get shelter_unlinkAction => 'Disconnect';
+
+  @override
+  String get shelter_unlinked => 'Shelter disconnected';
+
+  @override
+  String get shelter_changeFailed =>
+      'Couldn\'t make the change. Check your internet and try again';
+
+  @override
+  String get shelter_carryTitle => 'Can I carry it outside?';
+
+  @override
+  String get shelter_carryBody =>
+      'Yes. Close the opening and carry it as it is. Weights may not be recorded while it\'s moving. Set it to zero again after you hang it back up.';
+
+  @override
+  String get shelter_info => 'Device info';
+
+  @override
+  String get shelter_infoSerial => 'Serial number';
+
+  @override
+  String get shelter_infoFirmware => 'Firmware';
+
+  @override
+  String get shelter_infoUnknown => 'Not known yet';
+
+  @override
+  String get shelter_virtualBattery => 'Change the battery and send status';
+
+  @override
+  String get shelter_virtualSent => 'Status sent';
+
+  @override
+  String get shelter_virtualNotSent => 'Couldn\'t send the status';
 
   @override
   String get hospital_title => 'Bird clinics';
