@@ -28,7 +28,6 @@ class ApiClient {
 
   static const _requestTimeout = Duration(seconds: 10);
   static const _refreshTimeout = Duration(seconds: 5);
-  static const _uploadTimeout = Duration(seconds: 30);
   static const _aiTimeout = Duration(seconds: 60);
   static const _fileTimeout = Duration(seconds: 60);
 
@@ -121,18 +120,6 @@ class ApiClient {
     if (response.statusCode != 204 && response.statusCode != 200) {
       _handleError(response);
     }
-  }
-
-  /// 멀티파트 파일 업로드
-  Future<dynamic> uploadFile(String path, Uint8List fileBytes, String fileName) async {
-    final uri = Uri.parse('$_baseUrl$path');
-    final request = http.MultipartRequest('POST', uri);
-    request.headers['Authorization'] = 'Bearer ${_tokenService.accessToken}';
-    request.files.add(http.MultipartFile.fromBytes('file', fileBytes, filename: fileName));
-
-    final streamedResponse = await _httpClient.send(request).timeout(_uploadTimeout);
-    final response = await http.Response.fromStream(streamedResponse);
-    return _handleResponse(response);
   }
 
   /// 멀티파트 업로드 (여러 필드 + 파일)

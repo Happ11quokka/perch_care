@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/repository_providers.dart';
 import '../../services/storage/health_check_storage_service.dart';
-import 'health_check_history_view_model.dart';
 
 /// 새 하나의 지난 사진 결과. 최근 것이 앞이다. 활성 새가 아니어도 읽는다.
 class BirdPhotoChecksViewModel
@@ -18,7 +17,6 @@ class BirdPhotoChecksViewModel
       for (final r in state.valueOrNull ?? const <HealthCheckRecord>[])
         if (r.id != record.id) r,
     ]);
-    ref.invalidate(healthCheckHistoryViewModelProvider);
   }
 }
 

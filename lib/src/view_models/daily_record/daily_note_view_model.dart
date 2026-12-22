@@ -9,7 +9,6 @@ import '../angbaksa/bird_today_view_model.dart';
 import '../health_state/health_state_view_model.dart';
 import '../records/records_calendar_view_model.dart';
 import '../records/records_home_view_model.dart';
-import '../weight/weight_detail_view_model.dart';
 
 /// 하루의 기운과 메모 저장. 기기에 남으면 성공이고, 서버 전송은 Repository가 뒤에서 한다.
 class DailyNoteViewModel extends AsyncNotifier<void> {
@@ -22,7 +21,6 @@ class DailyNoteViewModel extends AsyncNotifier<void> {
       await ref.read(dailyRecordRepositoryProvider).saveNote(note);
       ref.invalidate(recordsHomeViewModelProvider);
       ref.invalidate(monthRecordsProvider);
-      ref.invalidate(weightDetailViewModelProvider);
       ref.invalidate(birdTodayViewModelProvider);
       // 오늘 새로 고른 기운은 화면이 앞선 판정과 어긋난 것을 알아본다.
       if (note.clearMood ||

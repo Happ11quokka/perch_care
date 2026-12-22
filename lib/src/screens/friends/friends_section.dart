@@ -344,7 +344,7 @@ class _Invite extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         SvgPicture.asset(
-          'assets/images/bird_cockatiel_lv3.svg',
+          'assets/images/bird/cockatiel_lv3.svg',
           height: 169,
           excludeFromSemantics: true,
         ),

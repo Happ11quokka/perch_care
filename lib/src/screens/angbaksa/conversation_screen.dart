@@ -39,7 +39,7 @@ import 'records_card.dart';
 
 /// 앵박사 대화 (A2, 두 마리 A2b, 붙인 기록 A3).
 ///
-/// 답과 붙인 기록은 서버에서 온 것만 보여 준다. 비워 둔 자리는 `자리:` 주석으로 표시했다.
+/// 답과 붙인 기록은 서버에서 온 것만 보여 준다.
 class ConversationScreen extends ConsumerStatefulWidget {
   const ConversationScreen({
     super.key,

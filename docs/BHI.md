@@ -2,6 +2,8 @@
 
 BHI is a proprietary composite health score designed to quantitatively assess companion bird health status.
 
+> Since the 2026-12 redesign the app no longer shows this score. The server still computes it for released apps (2.1.x).
+
 ## Overall Structure
 
 ```

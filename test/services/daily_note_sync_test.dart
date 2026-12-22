@@ -179,7 +179,6 @@ void main() {
     expect((month[_day]!.mood, month[_day]!.memo), (Mood.good, '먼저 적은 것'));
     final record = (await daily.getByDate(_petId, _day))!;
     expect((record.mood, record.notes), ('good', '먼저 적은 것'));
-    expect((await daily.getByMonth(_petId, 2026, 3)).single.mood, 'good');
   });
 
   test('받는 동안 저장한 것이 옛 답에 덮이지 않는다', () async {
@@ -206,19 +205,6 @@ void main() {
     await _login('user-a');
     await sync.processQueue();
     expect(server.patches.single['notes'], '메모');
-  });
-
-  test('옛 화면에서 하루 전체를 바꾸면 앞서 적어 둔 것은 보내지 않는다', () async {
-    server.online = false;
-    await daily.saveNote(_note(mood: Mood.bad, notes: '옛것'));
-    await sync.processQueue();
-    server.online = true;
-    await daily.save(
-        DailyRecord(petId: _petId, recordedDate: _day, mood: 'good'));
-    await sync.processQueue();
-
-    expect(server.patches, isEmpty);
-    expect(await local(), ('good', null));
   });
 
   test('건너뛴 단계는 그날만 남고, 지난 날을 적어도 오늘 것이 바뀌지 않는다', () async {

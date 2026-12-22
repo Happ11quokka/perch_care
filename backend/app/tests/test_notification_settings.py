@@ -342,8 +342,9 @@ def test_device_belongs_to_whoever_logged_in_last(user, new_user, fakes, send_pu
 
 def test_weekly_summary_respects_its_setting_and_comes_once(user, new_user, new_pet, fakes):
     off = new_user()
+    birds = {}
     for api, token in ((user, "on"), (off, "off")):
-        new_pet(api, name="콩이")
+        birds[token] = new_pet(api, name="콩이")["id"]
         add_device(api, token)
     configure(off, weekly_summary=False)
     fakes.ai_reply = '{"summary": "요약", "recommendations": []}'
@@ -353,4 +354,5 @@ def test_weekly_summary_respects_its_setting_and_comes_once(user, new_user, new_
     [push] = fakes.pushes
     assert (push["token"], push["data"]["type"]) == ("on", "weekly_insight")
     assert push["body"] == "콩이의 주간 건강 변화를 확인해보세요~"
+    assert push["data"]["pet_id"] == birds["on"]
     assert [n["type"] for n in inbox(user)] == ["insight"] and inbox(off) == []

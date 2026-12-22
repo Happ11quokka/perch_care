@@ -55,8 +55,6 @@ import '../shelter/shelter_reading_flow.dart';
 enum _Section { record, calendar }
 
 /// 기록 탭 첫 화면 (H1). 머리의 분할 버튼으로 캘린더([RecordsCalendar])와 바꿔 본다.
-///
-/// 아직 비워 둔 자리는 `자리:` 주석으로 표시했다.
 class RecordsHomeScreen extends ConsumerStatefulWidget {
   const RecordsHomeScreen({super.key});
 
@@ -273,15 +271,36 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
     );
   }
 
-  /// 다른 화면이 [petId]의 체중 시트를 부탁했으면 연다.
-  void _openRequestedSheet(String petId) {
-    if (!mounted || ref.read(weightSheetRequestProvider) != petId) return;
+  /// 다른 화면이 [petId]로 부탁한 일을 한다.
+  void _doRequested(String petId) {
+    final request = ref.read(recordsRequestProvider);
+    if (!mounted || request?.petId != petId) return;
     final state = ref.read(recordsHomeViewModelProvider).valueOrNull;
     if (state?.pet?.id != petId) return;
-    ref.read(weightSheetRequestProvider.notifier).state = null;
+
+    if (request!.task == RecordsTask.graph) {
+      // 잠겨 있으면 잠긴 까닭을 보여 주고, 오늘 체중을 재면 이어서 펼친다.
+      if (ref.read(calendarUnlockedProvider) != true) {
+        if (_section != _Section.calendar) {
+          setState(() => _section = _Section.calendar);
+        }
+        return;
+      }
+      _forgetRequest();
+      _openToday(state!.today);
+      return;
+    }
+
+    _forgetRequest();
     setState(() => _section = _Section.record);
-    unawaited(_record(RecordStep.weight, state!));
+    final step = request.task == RecordsTask.weigh
+        ? RecordStep.weight
+        : state!.nextStep;
+    if (step != null) unawaited(_record(step, state!));
   }
+
+  void _forgetRequest() =>
+      ref.read(recordsRequestProvider.notifier).state = null;
 
   Future<void> _openShelterHint(ShelterHint hint, RecordsHomeState state) async {
     switch (hint) {
@@ -354,10 +373,10 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
           ),
       };
       // 화면 이동이 끝나 이 탭이 보일 때 연다. 먼저 열면 이동하면서 시트가 닫힌다.
-      if (ref.watch(weightSheetRequestProvider) == pet.id &&
+      if (ref.watch(recordsRequestProvider)?.petId == pet.id &&
           TickerMode.valuesOf(context).enabled) {
         WidgetsBinding.instance.addPostFrameCallback(
-          (_) => _openRequestedSheet(pet.id),
+          (_) => _doRequested(pet.id),
         );
       }
     }
@@ -393,7 +412,10 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                     heightFactor: 1,
                     child: PerchSegment(
                       selected: _section,
-                      onChanged: (section) => setState(() => _section = section),
+                      onChanged: (section) {
+                        _forgetRequest();
+                        setState(() => _section = section);
+                      },
                       items: [
                         PerchSegmentItem(
                           value: _Section.record,
@@ -450,7 +472,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   }
 
   void _selectBird(Pet bird) {
-    ref.read(weightSheetRequestProvider.notifier).state = null;
+    _forgetRequest();
     setState(() => _celebratedPetId = null);
     ref.read(activePetViewModelProvider.notifier).switchPet(bird.id);
   }

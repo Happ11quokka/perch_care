@@ -12,9 +12,8 @@ import '../services/pet/pet_local_cache_service.dart';
 abstract class PetRepository {
   Future<List<Pet>> getMyPets({bool forceRefresh = false});
   Future<Pet?> getActivePet({bool forceRefresh = false});
-  Future<Pet?> getPetById(String petId);
 
-  /// 생일은 새 앱이면 [birth]로, 기존 화면이면 [birthDate]로 준다.
+  /// 생일은 [birth]로 준다.
   Future<Pet> createPet({
     required String name,
     required String species,
@@ -29,7 +28,7 @@ abstract class PetRepository {
     String? profileImageUrl,
   });
 
-  /// 준 값만 바꾼다. 생일은 새 앱이면 [birth]로 준다.
+  /// 준 값만 바꾼다. 생일은 [birth]로 준다.
   Future<Pet> updatePet({
     required String petId,
     String? name,
@@ -60,9 +59,6 @@ abstract class PetRepository {
 
   /// 로컬 캐시 펫 목록(삭제 후 남은 펫 판단 등에 사용).
   Future<List<Pet>> getLocalPets();
-
-  /// 로컬 캐시의 활성 펫 — 네트워크를 타지 않는 오프라인 폴백 전용.
-  Future<Pet?> getActivePetFromLocalCache();
 }
 
 /// 기본 구현 — 기존 `PetService` + `PetLocalCacheService`를 래핑한다.
@@ -83,9 +79,6 @@ class PetRepositoryImpl implements PetRepository {
   @override
   Future<Pet?> getActivePet({bool forceRefresh = false}) =>
       _service.getActivePet(forceRefresh: forceRefresh);
-
-  @override
-  Future<Pet?> getPetById(String petId) => _service.getPetById(petId);
 
   @override
   Future<Pet> createPet({
@@ -181,13 +174,6 @@ class PetRepositoryImpl implements PetRepository {
   Future<List<Pet>> getLocalPets() async {
     final cached = await _cache.getPets();
     return cached.map(_petFromCache).toList();
-  }
-
-  @override
-  Future<Pet?> getActivePetFromLocalCache() async {
-    final cached = await _cache.getActivePet();
-    if (cached == null) return null;
-    return _petFromCache(cached);
   }
 
   /// `PetProfileCache` → `Pet` 최소 매핑.

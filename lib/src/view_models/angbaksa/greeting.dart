@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../models/app_feature.dart';
 import '../../models/health_state.dart';
 import '../../models/pet.dart';
 import '../../models/weight_history.dart';
+import '../../models/weight_record.dart';
 import '../../providers/today_provider.dart';
+import '../feature_switch/feature_switch_view_model.dart';
 import 'bird_today_view_model.dart';
 import 'consult_birds_view_model.dart';
 
@@ -19,6 +22,7 @@ class Greeting {
     this.weightDate,
     this.recordsNeeded = 0,
     this.trend,
+    this.shelterRecord,
   });
 
   final GreetingTopic topic;
@@ -40,11 +44,15 @@ class Greeting {
   /// 판정한 방향과 같을 때만 있다.
   final WeightTrend? trend;
 
+  /// 쉼터가 잰 오늘 체중 ([GreetingTopic.shelterWeighed]).
+  final WeightRecord? shelterRecord;
+
   GreetingAction get action => switch (topic) {
         GreetingTopic.noBird => GreetingAction.register,
         // 오늘 이미 쟀어도 다시 잰다.
         GreetingTopic.reweigh => GreetingAction.recordWeight,
         _ when !weighedToday => GreetingAction.recordWeight,
+        GreetingTopic.shelterWeighed => GreetingAction.continueRecord,
         GreetingTopic.noEnergy ||
         GreetingTopic.weightLoss ||
         GreetingTopic.weightGain ||
@@ -69,6 +77,9 @@ enum GreetingTopic {
   /// 먹이나 기운 기록이 평소와 다르거나, 무엇이 달라졌는지 모른다.
   otherChange,
 
+  /// 오늘 체중을 쉼터가 쟀고 사료가 남았다.
+  shelterWeighed,
+
   /// 체중을 한 번도 안 쟀다.
   noWeight,
 
@@ -90,7 +101,7 @@ enum GreetingTopic {
       index >= noEnergy.index && index <= otherChange.index;
 }
 
-enum GreetingAction { register, recordWeight, viewRecords, ask }
+enum GreetingAction { register, recordWeight, continueRecord, viewRecords, ask }
 
 /// [days]일 전 기록보다 [grams]만큼 달라졌다. 줄었으면 음수.
 typedef WeightTrend = ({int days, double grams});
@@ -107,7 +118,12 @@ final greetingProvider = Provider.autoDispose<Greeting?>((ref) {
   final greetings = <Greeting>[];
   for (final bird in birds.selected) {
     final records = ref.watch(birdTodayViewModelProvider(bird.id)).valueOrNull;
-    final greeting = records == null ? null : greetingFor(bird, records, today);
+    // 쉼터 스위치가 꺼지면 쉼터가 잰 것도 다른 체중처럼 말한다.
+    final shelterOn = records?.shelterWeighedFoodLeft == true &&
+        ref.watch(featureEnabledProvider(AppFeature.shelter));
+    final greeting = records == null
+        ? null
+        : greetingFor(bird, records, today, shelterOn: shelterOn);
     if (greeting == null) return null;
     greetings.add(greeting);
   }
@@ -115,14 +131,26 @@ final greetingProvider = Provider.autoDispose<Greeting?>((ref) {
 });
 
 /// 한 마리에게 맞는 말. 오늘 쟀는지 아직 알 수 없으면 null이다.
-Greeting? greetingFor(Pet bird, BirdToday records, DateTime today) {
+Greeting? greetingFor(
+  Pet bird,
+  BirdToday records,
+  DateTime today, {
+  bool shelterOn = false,
+}) {
   final weights = records.weights;
   final weighed = weights.on(today);
   // 다른 기기나 쉼터에서 쟀을 수 있다. 확인하기 전에 "안 쟀어요"라고 하지 않는다.
   if (weighed == null && !records.checkedServer) return null;
 
   final health = records.health;
-  final topic = _topic(weights, health);
+  var topic = _topic(weights, health);
+  // 살펴볼 것이 있으면 그 말을 먼저 한다.
+  if (shelterOn &&
+      records.shelterWeighedFoodLeft &&
+      weighed?.source == 'shelter' &&
+      !topic._needsAttention) {
+    topic = GreetingTopic.shelterWeighed;
+  }
   final trend = weighed == null ? null : _trend(weights, today);
   final wanted = switch (topic) {
     GreetingTopic.weightLoss => -1,
@@ -138,6 +166,7 @@ Greeting? greetingFor(Pet bird, BirdToday records, DateTime today) {
     weightDate: last?.date,
     recordsNeeded: health?.recordsNeeded ?? 0,
     trend: wanted != 0 && trend?.grams.sign == wanted ? trend : null,
+    shelterRecord: topic == GreetingTopic.shelterWeighed ? weighed : null,
   );
 }
 
@@ -171,7 +200,7 @@ WeightTrend? _trend(WeightHistory weights, DateTime today) {
   return null;
 }
 
-/// 두 마리: 살펴볼 새 → 오늘 안 잰 새 → 둘 다 쟀다는 말.
+/// 두 마리: 살펴볼 새 → 오늘 안 잰 새 → 쉼터가 재고 사료가 남은 새 → 둘 다 쟀다는 말.
 Greeting _together(List<Greeting> greetings) {
   final byTopic = [...greetings]
     ..sort((a, b) => a.topic.index.compareTo(b.topic.index));
@@ -182,6 +211,7 @@ Greeting _together(List<Greeting> greetings) {
       if (!g.weighedToday) g,
   ];
   if (notWeighed.length == 1) return notWeighed.single;
+  if (byTopic.first.topic == GreetingTopic.shelterWeighed) return byTopic.first;
   return Greeting(
     topic: greetings.every((g) => g.topic == GreetingTopic.usual)
         ? GreetingTopic.usual

@@ -3,13 +3,12 @@ import 'dart:async';
 import 'package:uuid/uuid.dart';
 
 import '../models/meal.dart';
-import '../services/bhi/bhi_service.dart';
 import '../services/food/meal_service.dart';
 import '../services/records/month_cache.dart';
 import '../services/sync/local_changes.dart';
 import '../services/sync/sync_service.dart';
 
-/// 새 앱의 사료 기록. 옛 화면의 하루치 기록은 `FoodRepository`가 맡는다.
+/// 사료 기록. 끼니 하나가 기록 하나다.
 abstract class MealRepository {
   /// 기기에 있는 최근 기록 (네트워크 미사용).
   Future<List<Meal>> fetchLocal({required String petId});
@@ -37,14 +36,11 @@ class MealRepositoryImpl implements MealRepository {
   MealRepositoryImpl({
     MealService? service,
     SyncService? sync,
-    BhiService? bhi,
   })  : _service = service ?? MealService.instance,
-        _sync = sync ?? SyncService.instance,
-        _bhi = bhi ?? BhiService.instance;
+        _sync = sync ?? SyncService.instance;
 
   final MealService _service;
   final SyncService _sync;
-  final BhiService _bhi;
 
   @override
   Future<List<Meal>> fetchLocal({required String petId}) =>
@@ -121,7 +117,6 @@ class MealRepositoryImpl implements MealRepository {
   }
 
   void _sent() {
-    _bhi.invalidateCache();
     unawaited(_sync.processQueue());
   }
 }

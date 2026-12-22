@@ -11,7 +11,6 @@ import '../feature_switch/feature_switch_view_model.dart';
 import '../health_state/health_state_view_model.dart';
 import '../records/records_home_view_model.dart';
 import '../streak/streak_view_model.dart';
-import '../weight/weight_detail_view_model.dart';
 import 'shelters_view_model.dart';
 
 /// 어느 새인지 물어볼 측정. 스위치가 꺼져 있으면 서버에 묻지 않고 빈 목록이다.
@@ -79,7 +78,6 @@ class ShelterReadingsViewModel extends Notifier<void> {
         ),
     ]);
     ref.invalidate(recordsHomeViewModelProvider);
-    ref.invalidate(weightDetailViewModelProvider);
     ref.invalidate(birdTodayViewModelProvider);
     ref.invalidate(sheltersViewModelProvider);
     ref.invalidate(shelterQuestionsProvider);

@@ -73,18 +73,18 @@ async def run():
         for user, pets in user_pets:
             lang = await get_language(db, user.id)
 
-            pet_names = []
+            described = []
             for pet in pets:
                 try:
                     await generate_weekly_insight(db, pet.id, user.id, lang)
                     insights_count += 1
-                    pet_names.append(pet.name)
+                    described.append(pet)
                     logger.info(f"Generated insight for pet {pet.name} (user {user.id})")
                 except Exception as e:
                     logger.error(f"Failed to generate insight for pet {pet.id}: {e}")
 
-            if pet_names:
-                user_ids_notified.append((user.id, pet_names[0]))
+            if described:
+                user_ids_notified.append((user.id, described[0].id, described[0].name))
 
         await db.commit()
         logger.info(f"Generated {insights_count} insights total")
@@ -94,7 +94,7 @@ async def run():
         week = (today - timedelta(days=today.weekday())).isoformat()
         with_device = set((await db.scalars(select(DeviceToken.user_id).distinct())).all())
         notified = 0
-        for user_id, pet_name in user_ids_notified:
+        for user_id, pet_id, pet_name in user_ids_notified:
             if user_id not in with_device:
                 continue
             texts = {
@@ -103,7 +103,7 @@ async def run():
             }
             notified += len(await notify(
                 db, [user_id], NotificationKind.WEEKLY_SUMMARY, texts,
-                type="insight", data={"type": "weekly_insight"}, once=week,
+                type="insight", data={"type": "weekly_insight", "pet_id": str(pet_id)}, once=week,
             ))
         await db.commit()
         logger.info(f"Notified {notified} users")

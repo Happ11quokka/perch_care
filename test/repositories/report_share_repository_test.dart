@@ -16,27 +16,6 @@ void main() {
   });
 
   test(
-      'shareHealthReport posts to /reports/share/health/{petId} '
-      'with date_from/date_to query params and returns share_url', () async {
-    when(() => api.post(any()))
-        .thenAnswer((_) async => {'share_url': 'https://perchcare.app/s/abc'});
-
-    final result = await repo.shareHealthReport(
-      petId: 'pet-1',
-      from: DateTime(2026, 6, 6),
-      to: DateTime(2026, 7, 6),
-    );
-
-    expect(result, 'https://perchcare.app/s/abc');
-    final captured = verify(() => api.post(captureAny())).captured;
-    expect(captured, hasLength(1));
-    expect(
-      captured.single,
-      '/reports/share/health/pet-1?date_from=2026-06-06&date_to=2026-07-06',
-    );
-  });
-
-  test(
       'shareVetSummary posts to /reports/share/vet-summary/{petId} '
       'and returns share_url', () async {
     when(() => api.post(any()))
@@ -51,21 +30,6 @@ void main() {
     verify(() => api.post(
           '/reports/share/vet-summary/pet-1?until=2026-12-09',
         )).called(1);
-  });
-
-  test('shareHealthReport propagates ApiClient errors', () async {
-    when(() => api.post(any())).thenThrow(
-      ApiException(statusCode: 500, message: 'boom'),
-    );
-
-    await expectLater(
-      repo.shareHealthReport(
-        petId: 'pet-1',
-        from: DateTime(2026, 6, 6),
-        to: DateTime(2026, 7, 6),
-      ),
-      throwsA(isA<ApiException>()),
-    );
   });
 
   test('shareVetSummary propagates ApiClient errors', () async {

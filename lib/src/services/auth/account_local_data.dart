@@ -1,8 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../bhi/bhi_service.dart';
-import '../coach_mark/coach_mark_service.dart';
 import '../daily_record/day_progress_storage.dart';
 import '../export/export_file_store.dart';
 import '../food/meal_service.dart';
@@ -59,13 +57,11 @@ class AccountLocalData {
     () async {
       PetService.instance.invalidateCache();
       WeightService.instance.clearAllRecords();
-      BhiService.instance.invalidateCache();
       MonthCache.instance.clear();
     },
     () => PetLocalCacheService.instance.clearAll(),
     () => HealthCheckStorageService.instance.clearAll(),
     () => ChatStorageService.instance.clearAllMessages(),
-    () => CoachMarkService.instance.clearAll(),
     () => ExportFileStore.instance.clear(),
   ];
 

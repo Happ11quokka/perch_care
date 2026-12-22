@@ -4,18 +4,15 @@ import '../repositories/ai_quota_repository.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/breed_repository.dart';
 import '../repositories/calendar_repository.dart';
-import '../repositories/chat_repository.dart';
 import '../repositories/consultation_repository.dart';
 import '../repositories/daily_record_repository.dart';
 import '../repositories/external_app_repository.dart';
 import '../repositories/feature_switch_repository.dart';
 import '../repositories/first_use_repository.dart';
 import '../repositories/food_label_repository.dart';
-import '../repositories/food_repository.dart';
 import '../repositories/friend_repository.dart';
 import '../repositories/health_check_repository.dart';
 import '../repositories/health_state_repository.dart';
-import '../repositories/home_repository.dart';
 import '../repositories/hospital_repository.dart';
 import '../repositories/location_repository.dart';
 import '../repositories/meal_repository.dart';
@@ -25,10 +22,8 @@ import '../repositories/pet_repository.dart';
 import '../repositories/record_export_repository.dart';
 import '../repositories/registered_food_repository.dart';
 import '../repositories/report_share_repository.dart';
-import '../repositories/schedule_repository.dart';
 import '../repositories/shelter_repository.dart';
 import '../repositories/streak_repository.dart';
-import '../repositories/water_repository.dart';
 import '../repositories/weight_repository.dart';
 
 /// Repository 레이어 DI — ViewModel은 이 provider만 `ref.read()` 하여 데이터 접근.
@@ -48,16 +43,8 @@ final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepositoryImpl(),
 );
 
-final homeRepositoryProvider = Provider<HomeRepository>(
-  (ref) => HomeRepositoryImpl(),
-);
-
 final weightRepositoryProvider = Provider<WeightRepository>(
   (ref) => WeightRepositoryImpl(),
-);
-
-final foodRepositoryProvider = Provider<FoodRepository>(
-  (ref) => FoodRepositoryImpl(),
 );
 
 final foodLabelRepositoryProvider = Provider<FoodLabelRepository>(
@@ -78,14 +65,6 @@ final streakRepositoryProvider = Provider<StreakRepository>(
 
 final recordExportRepositoryProvider = Provider<RecordExportRepository>(
   (ref) => RecordExportRepositoryImpl(),
-);
-
-final waterRepositoryProvider = Provider<WaterRepository>(
-  (ref) => WaterRepositoryImpl(),
-);
-
-final scheduleRepositoryProvider = Provider<ScheduleRepository>(
-  (ref) => ScheduleRepositoryImpl(),
 );
 
 final dailyRecordRepositoryProvider = Provider<DailyRecordRepository>(
@@ -110,10 +89,6 @@ final healthCheckRepositoryProvider = Provider<HealthCheckRepository>(
 
 final healthStateRepositoryProvider = Provider<HealthStateRepository>(
   (ref) => HealthStateRepositoryImpl(),
-);
-
-final chatRepositoryProvider = Provider<ChatRepository>(
-  (ref) => ChatRepositoryImpl(),
 );
 
 final consultationRepositoryProvider = Provider<ConsultationRepository>(

@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../api/api_client.dart';
 import '../api/token_service.dart';
-import '../bhi/bhi_service.dart';
 import '../daily_record/daily_record_service.dart';
 import '../food/food_record_service.dart';
 import '../food/meal_service.dart';
@@ -117,6 +116,7 @@ class SyncService with WidgetsBindingObserver {
         })
         .whereType<SyncItem>()
         .toList();
+    await _restoreFromReleasedApp(prefs);
 
     if (!_listening) {
       _listening = true;
@@ -132,6 +132,48 @@ class SyncService with WidgetsBindingObserver {
     }
   }
 
+  /// 출시된 앱은 연결이 안 된 것까지 세어 스무 번이면 보관함으로 옮기고 다시 보내지
+  /// 않았다. 그런 기록을 큐로 되돌린다. 이 앱이 옮긴 것에는 사용자가 적혀 있다.
+  Future<void> _restoreFromReleasedApp(SharedPreferences prefs) async {
+    final unsent = _deadLetter
+        .where(
+          (item) =>
+              item.userId == null &&
+              const {'food', 'water', 'weight'}.contains(item.type) &&
+              !_queue.any(item._isSameRecordAs) &&
+              _isLatestOnPhone(prefs, item),
+        )
+        .toList();
+    if (unsent.isEmpty) return;
+    for (final item in unsent) {
+      item
+        ..retryCount = 0
+        ..totalRetryCount = 0;
+    }
+    _deadLetter.removeWhere(unsent.contains);
+    _queue.insertAll(0, unsent);
+    await _persist();
+    await _persistDeadLetter();
+  }
+
+  /// 사료와 물은 하루치를 통째로 바꾸므로, 그 뒤에 다시 적은 날이면 옛 값으로 덮지 않는다.
+  bool _isLatestOnPhone(SharedPreferences prefs, SyncItem item) {
+    final date = DateTime.tryParse(item.date);
+    if (item.type == 'weight' || date == null) return true;
+    final kept = prefs.getString(
+      '${item.type}_${item.petId}_${date.year}-${date.month}-${date.day}',
+    );
+    if (kept == null) return true;
+    if (item.type == 'food') return kept == item.payload['entriesJson'];
+    try {
+      final water = jsonDecode(kept) as Map<String, dynamic>;
+      return water['totalMl'] == item.payload['totalMl'] &&
+          water['count'] == item.payload['count'];
+    } catch (_) {
+      return true;
+    }
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
@@ -144,17 +186,6 @@ class SyncService with WidgetsBindingObserver {
 
   /// 지금 로그인한 사용자의 기록 중 아직 서버에 없는 것의 수.
   int get pendingCount => _queue.where(_isMine).length;
-
-  /// 특정 type+petId+date 조합에 대해 pending 항목이 있는지 확인
-  bool hasPending(String type, String petId, String date) {
-    return _queue.any(
-      (item) =>
-          item.type == type &&
-          item.petId == petId &&
-          item.date == date &&
-          _isMine(item),
-    );
-  }
 
   /// 특정 type+petId의 모든 pending 항목 반환. petId를 빼면 모든 새의 것이다.
   List<SyncItem> getPendingItems(String type, [String? petId]) {
@@ -174,47 +205,12 @@ class SyncService with WidgetsBindingObserver {
           .where((i) => i.entityId == entityId && !i.isEdit && !i.isDelete)
           .firstOrNull;
 
-  /// 직접 서버 저장이 성공한 항목은 큐에서 제거해 stale payload 재전송을 막는다.
-  Future<void> markMutationSynced({
-    required String type,
-    required String petId,
-    required String date,
-    String entityId = defaultEntityId,
-  }) async {
-    final before = _queue.length;
-    _queue.removeWhere(
-      (item) =>
-          item.type == type &&
-          item.petId == petId &&
-          item.date == date &&
-          item.entityId == entityId,
-    );
-    if (_queue.length == before) return;
-    await _persist();
-    if (kDebugMode) {
-      debugPrint(
-        '[SyncService] Cleared pending: $type $date (entity: $entityId)',
-      );
-    }
-  }
-
-  /// 서버 저장 성공 후 호출: 큐에 남은 항목이 있으면 백그라운드 드레인
-  Future<void> drainAfterSuccess() async {
-    if (_queue.isNotEmpty) await processQueue();
-  }
-
   /// 큐에 아이템 추가
   Future<void> enqueue(SyncItem item) async {
     item.userId ??= TokenService.instance.userId;
     // 같은 type+petId+date+entityId 조합이 있으면 그 자리에서 최신 것으로 교체
     // 체중은 같은 날 여러 건이 있으므로 entityId(측정 ID)로 구분
-    final at = _queue.indexWhere(
-      (existing) =>
-          existing.type == item.type &&
-          existing.petId == item.petId &&
-          existing.date == item.date &&
-          existing.entityId == item.entityId,
-    );
+    final at = _queue.indexWhere(item._isSameRecordAs);
     at < 0 ? _queue.add(item) : _queue[at] = item;
     await _persist();
     _scheduleRetry();
@@ -306,8 +302,6 @@ class SyncService with WidgetsBindingObserver {
 
     if (sent) {
       _retryDelay = _firstRetryDelay;
-      // 서버 데이터가 바뀌었으니 다음 BHI 조회는 새로 받는다.
-      BhiService.instance.invalidateCache();
       _recordsArrived.value++;
     }
     _scheduleRetry();
@@ -328,6 +322,7 @@ class SyncService with WidgetsBindingObserver {
       const {401, 408, 429, 502, 503, 504}.contains(status);
 
   Future<void> _moveToDeadLetter(SyncItem item) async {
+    item.userId ??= TokenService.instance.userId;
     _queue.remove(item);
     _deadLetter.add(item);
     await _persistDeadLetter();
@@ -623,6 +618,12 @@ class SyncItem {
   }) : entityId = entityId ?? SyncService.defaultEntityId,
        createdAt = createdAt ?? DateTime.now(),
        notOwnedBy = notOwnedBy ?? {};
+
+  bool _isSameRecordAs(SyncItem other) =>
+      type == other.type &&
+      petId == other.petId &&
+      date == other.date &&
+      entityId == other.entityId;
 
   bool get isDelete => payload[SyncService.deletedKey] == true;
   bool get isEdit => payload[SyncService.editedKey] == true;

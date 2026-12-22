@@ -1,4 +1,4 @@
-// 기록 화면(water/food/weight) 위젯 테스트 공용 하네스.
+// 위젯 테스트 공용 하네스.
 //
 // F04 회귀 가드용: 활성 펫 provider가 화면 마운트 *이후*에 확정되거나 전환되는
 // 시나리오를 재현하기 위해, build()를 pending Future로 두거나 state를 직접
@@ -42,12 +42,6 @@ class ControllableActivePet extends ActivePetViewModel {
 
   void setError(Object error) => state = AsyncError(error, StackTrace.empty);
 }
-
-/// 코치마크를 이미 본 것으로 표시 — 오버레이/지연 타이머가 테스트를 오염시키지 않게.
-Map<String, Object> coachMarksSeen() => {
-      for (final screen in ['food_record', 'water_record', 'weight_record'])
-        'coach_mark_seen_$screen': true,
-    };
 
 const _localizationsDelegates = [
   AppLocalizations.delegate,
@@ -95,7 +89,7 @@ Future<void> pumpFrames(WidgetTester tester, [int frames = 6]) async {
   }
 }
 
-/// AppSnackBar 자동 dismiss 타이머(3s)를 소진 — 테스트 종료 시 pending timer 방지.
+/// 안내 막대가 사라질 때까지 기다린다 — 테스트 종료 시 pending timer 방지.
 Future<void> drainSnackBars(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 4));
   await tester.pump(const Duration(seconds: 1));

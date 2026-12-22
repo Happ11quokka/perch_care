@@ -115,6 +115,20 @@ stateDiagram-v2
 - 답하던 서버가 꺼지면 다른 서버가 같은 예약으로 이어서 답한다(`pending_answers`). 세 번 안에 답하지 못하면 예약을 지운다.
 - 이어받을 서버도 없이 5분이 지난 예약은 세지 않는다.
 
+## 앱에 보이는 한도
+
+앱은 서버가 준 숫자를 알려 주기만 하고 한도를 스스로 계산하지 않는다.
+
+| 한도 | 남은 수 | 다 썼을 때 |
+|---|---|---|
+| 앵박사 질문 (월) | 앵박사 첫 화면. `GET /ai/quota` | 다시 쓸 수 있는 날을 알리고 병원 찾기와 기록 보기로 잇는다 |
+| 사진 확인 (월) | 보이지 않는다 | 사진을 보낸 답으로 알게 된다. 다시 쓸 수 있는 날을 알린다 |
+| 성분표 읽기 (하루) | 촬영 화면. `GET /food-label-readings/` | 직접 입력으로 잇는다 |
+
+- 남은 수를 받지 못했거나 `resets_at`이 지났으면 숫자를 보이지 않고 막지도 않는다. 보낸 요청은 서버가 판단한다.
+- 결제나 업그레이드를 권하지 않는다.
+- 출시된 앱(2.1.x)은 남은 수를 보이지 않고, 백과사전 429와 비전 403을 받았을 때만 알린다. 두 응답의 형태를 바꾸지 않는다.
+
 ## 성분표 읽기 (하루 한도)
 
 사료 성분표 읽기는 사진 확인의 월 한도와 따로 `food_label_readings`로 센다.
@@ -129,6 +143,7 @@ stateDiagram-v2
 - `backend/app/services/food_label_service.py` — 성분표 읽기와 하루 한도
 - `backend/app/services/quota_service.py` — `check_and_reserve_encyclopedia()` / `check_and_reserve_vision()`
 - `backend/app/services/consultation_service.py` — 앵박사 대화
+- `lib/src/view_models/angbaksa/ai_quota_view_model.dart` — 앱이 남은 질문 수를 받는 곳
 - `backend/app/routers/ai.py` — `/ai/encyclopedia[/stream]`, `/ai/vision/analyze`
 - `backend/app/models/ai_encyclopedia_log.py`, `ai_vision_log.py` — 카운터 + 분석 source
 

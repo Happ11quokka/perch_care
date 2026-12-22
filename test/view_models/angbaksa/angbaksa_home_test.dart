@@ -5,9 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:perch_care/src/models/ai_quota.dart';
+import 'package:perch_care/src/models/app_feature.dart';
 import 'package:perch_care/src/models/daily_record.dart';
 import 'package:perch_care/src/models/day_progress.dart';
 import 'package:perch_care/src/models/health_state.dart';
+import 'package:perch_care/src/models/meal.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
@@ -15,10 +17,12 @@ import 'package:perch_care/src/providers/today_provider.dart';
 import 'package:perch_care/src/repositories/ai_quota_repository.dart';
 import 'package:perch_care/src/repositories/daily_record_repository.dart';
 import 'package:perch_care/src/repositories/health_state_repository.dart';
+import 'package:perch_care/src/repositories/meal_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/view_models/angbaksa/ai_quota_view_model.dart';
 import 'package:perch_care/src/view_models/angbaksa/consult_birds_view_model.dart';
 import 'package:perch_care/src/view_models/angbaksa/greeting.dart';
+import 'package:perch_care/src/view_models/feature_switch/feature_switch_view_model.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
 
@@ -27,6 +31,19 @@ import '../../screens/support/record_screen_harness.dart';
 class _Weights extends Mock implements WeightRepository {}
 
 class _Daily extends Mock implements DailyRecordRepository {}
+
+class _Meals extends Fake implements MealRepository {
+  List<Meal> meals = [];
+  bool offline = false;
+
+  @override
+  Future<List<Meal>> fetchLocal({required String petId}) async =>
+      [...meals.where((m) => m.petId == petId)];
+
+  @override
+  Future<List<Meal>> fetchRecent({required String petId}) =>
+      offline ? throw Exception('offline') : fetchLocal(petId: petId);
+}
 
 class _Health implements HealthStateRepository {
   final answers = <String, Map<String, dynamic>>{};
@@ -99,6 +116,7 @@ void main() {
   late _Health health;
   late _Daily daily;
   late _Quota quota;
+  late _Meals meals;
   late DateTime now;
 
   setUpAll(() => registerFallbackValue(DateTime(2026)));
@@ -110,6 +128,7 @@ void main() {
     when(() => daily.fetchLocal(any(), any()))
         .thenAnswer((_) async => const DayProgress());
     quota = _Quota();
+    meals = _Meals();
     now = DateTime(2026, 12, 9, 20);
   });
 
@@ -123,12 +142,18 @@ void main() {
         .thenAnswer((_) async => server ?? local);
   }
 
-  ProviderContainer open({String? active = 'a', List<String>? pets}) {
+  ProviderContainer open({
+    String? active = 'a',
+    List<String>? pets,
+    bool shelterOn = false,
+  }) {
     final container = ProviderContainer(overrides: [
       weightRepositoryProvider.overrideWithValue(weights),
       healthStateRepositoryProvider.overrideWithValue(health),
       dailyRecordRepositoryProvider.overrideWithValue(daily),
       aiQuotaRepositoryProvider.overrideWithValue(quota),
+      mealRepositoryProvider.overrideWithValue(meals),
+      featureEnabledProvider(AppFeature.shelter).overrideWithValue(shelterOn),
       clockProvider.overrideWithValue(() => now),
       activePetViewModelProvider.overrideWith(
         () => ControllableActivePet(
@@ -147,10 +172,11 @@ void main() {
   Future<Greeting> greet(
     List<WeightRecord> local, [
     Map<String, dynamic>? state,
+    bool shelterOn = false,
   ]) async {
     records('a', local: local);
     if (state != null) health.answers['a'] = state;
-    final container = open(pets: ['a']);
+    final container = open(pets: ['a'], shelterOn: shelterOn);
     container.listen(greetingProvider, (_, _) {});
     await pumpEventQueue();
     return container.read(greetingProvider)!;
@@ -329,6 +355,81 @@ void main() {
 
       health.answers['a'] = _state('stable', measured);
       expect((await say()).topic, GreetingTopic.usual);
+    });
+  });
+
+  group('쉼터가 잰 날', () {
+    WeightRecord shelter(double grams) => WeightRecord(
+          petId: 'a',
+          date: DateTime(2026, 12, 9),
+          weight: grams,
+          recordedHour: 7,
+          recordedMinute: 42,
+          source: 'shelter',
+        );
+    Meal meal() => Meal(
+          petId: 'a',
+          date: DateTime(2026, 12, 9),
+          foodName: '펠렛',
+          grams: 5,
+        );
+
+    test('쉼터가 잰 체중과 시각을 말하고 남은 기록을 이어서 하게 한다', () async {
+      final w = [_weight(8, 38.7), shelter(38.6)];
+      final greeting = await greet(w, _state('stable', w), true);
+      expect(greeting.topic, GreetingTopic.shelterWeighed);
+      expect(greeting.action, GreetingAction.continueRecord);
+      final record = greeting.shelterRecord!;
+      expect(
+        (record.weight, record.recordedHour, record.recordedMinute),
+        (38.6, 7, 42),
+      );
+    });
+
+    test('스위치가 꺼져 있으면 다른 날과 같은 말을 한다', () async {
+      final w = [_weight(8, 38.7), shelter(38.6)];
+      final greeting = await greet(w, _state('stable', w));
+      expect(greeting.topic, GreetingTopic.usual);
+      expect(greeting.action, GreetingAction.viewRecords);
+      expect(greeting.shelterRecord, isNull);
+    });
+
+    test('사료를 적었거나 건너뛰었으면 나오지 않는다', () async {
+      final w = [_weight(8, 38.7), shelter(38.6)];
+      meals.meals = [meal()];
+      expect((await greet(w, _state('stable', w), true)).topic,
+          GreetingTopic.usual);
+      meals.offline = true;
+      expect((await greet(w, _state('stable', w), true)).topic,
+          GreetingTopic.usual);
+
+      meals
+        ..meals = []
+        ..offline = false;
+      when(() => daily.fetchLocal(any(), any())).thenAnswer(
+        (_) async => const DayProgress(skipped: {RecordStep.food}),
+      );
+      expect((await greet(w, _state('stable', w), true)).topic,
+          GreetingTopic.usual);
+    });
+
+    test('직접도 쟀거나 살펴볼 것이 있으면 그 말이 먼저다', () async {
+      final both = [
+        shelter(38.6),
+        WeightRecord(
+          petId: 'a',
+          date: DateTime(2026, 12, 9),
+          weight: 38.9,
+          recordedHour: 9,
+          recordedMinute: 0,
+        ),
+      ];
+      expect((await greet(both, _state('stable', [both.last]), true)).topic,
+          GreetingTopic.usual);
+
+      final less = [_weight(2, 40), shelter(38.6)];
+      expect((await greet(less, _state('changed', less, loss: 0.9), true)).topic,
+          GreetingTopic.weightLoss);
     });
   });
 

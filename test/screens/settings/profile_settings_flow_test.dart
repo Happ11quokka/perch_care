@@ -134,7 +134,6 @@ void main() {
     when(() => pets.getLocalPets()).thenAnswer((_) async => []);
     when(() => pets.getActivePet(forceRefresh: any(named: 'forceRefresh')))
         .thenAnswer((_) async => birds.firstOrNull);
-    when(() => pets.getActivePetFromLocalCache()).thenAnswer((_) async => null);
     final images = _MockImages();
     when(() => images.getImage(
           ownerType: any(named: 'ownerType'),

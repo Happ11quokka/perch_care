@@ -7,22 +7,9 @@
   "common_close": "关闭",
   "common_delete": "删除",
   "common_edit": "编辑",
-  "common_later": "稍后再说",
   "common_view": "查看",
-  "common_noData": "暂无数据",
-  "common_loading": "加载中...",
-  "common_saveSuccess": "已保存成功。",
-  "common_saveError": "保存时发生错误: {error}",
   "common_collapse": "收起",
-  "common_showAll": "查看全部 ({count})",
-  "@common_showAll": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
 
-  "onboarding_title": "很高兴认识你！",
-  "onboarding_description": "不仅仅是简单的记录，\n通过AI分析更深入地了解鹦鹉的状态。",
   "btn_start": "开始使用",
 
   "intro_skip": "跳过",
@@ -76,31 +63,17 @@
   "account_createPassword": "设置密码",
   "account_otherMethods": "查看其他方式",
 
-  "login_title": "登录",
   "login_google": "使用Google登录",
   "login_apple": "使用Apple登录",
-  "login_email": "使用邮箱登录",
   "login_button": "登录",
-  "login_notMember": "还不是会员？",
-  "login_signup": "注册",
-  "login_saveId": "记住账号",
-  "login_findIdPassword": "找回账号/密码",
 
   "input_email": "邮箱",
   "input_email_hint": "请输入邮箱",
   "input_password": "密码",
-  "input_password_hint": "请输入密码",
-  "input_name": "姓名",
   "input_name_hint": "请输入姓名",
-
-  "dialog_goSignup": "去注册",
 
   "signup_title": "注册",
   "signup_confirmEmail": "请验证邮箱",
-  "signup_button": "注册",
-  "signup_alreadyMember": "已有账号？",
-  "signup_completeTitle": "注册成功",
-  "signup_completeMessage": "注册成功！\n登录后即可使用服务。",
 
   "terms_agreeAll": "全部同意",
   "terms_requiredTerms": "[必选] 服务条款",
@@ -109,478 +82,35 @@
   "terms_termsOfService": "服务条款",
   "terms_privacyPolicy": "隐私政策",
   "terms_marketing": "营销信息接收同意",
-  "terms_sectionTitle": "条款与政策",
 
-  "forgot_title": "找回密码",
-  "forgot_description": "请输入注册时使用的邮箱。\n我们将发送密码重置验证码。",
-  "btn_sendCode": "发送验证码",
-  "forgot_codeTitle": "输入验证码",
-  "forgot_codeDescription": "验证码已发送给您。\n请在2分钟内输入收到的验证码。",
-  "forgot_codeSentTo": "验证码已发送至{destination}。",
-  "@forgot_codeSentTo": {
-    "placeholders": {
-      "destination": {"type": "String"}
-    }
-  },
-  "forgot_timeRemaining": "剩余时间：{time}",
-  "@forgot_timeRemaining": {
-    "placeholders": {
-      "time": {"type": "String"}
-    }
-  },
-  "btn_resendCode": "重新发送验证码",
-  "forgot_newPasswordTitle": "设置新密码",
-  "forgot_newPasswordDescription": "请输入新密码，\n不能使用之前使用过的密码。",
   "input_newPassword": "新密码",
-  "input_confirmPassword": "确认密码",
-  "password_strength_weak": "弱",
-  "password_strength_medium": "中等",
-  "password_strength_strong": "强",
-  "btn_resetComplete": "完成重置",
-
-  "home_monthlyUnit": "月度",
-  "home_weeklyUnit": "周度",
-  "home_wciHealthStatus": "WCI* 健康状态",
-  "home_updatedAgo": "{minutes}分钟前更新",
-  "@home_updatedAgo": {
-    "placeholders": {
-      "minutes": {"type": "int"}
-    }
-  },
-  "home_updatedHoursAgo": "{hours}小时前更新",
-  "@home_updatedHoursAgo": {
-    "placeholders": {
-      "hours": {"type": "int"}
-    }
-  },
-  "home_updatedOnDate": "{month}月{day}日更新",
-  "@home_updatedOnDate": {
-    "placeholders": {
-      "month": {"type": "int"},
-      "day": {"type": "int"}
-    }
-  },
-  "home_noUpdateData": "暂无数据",
-  "home_enterDataPrompt": "输入数据查看{petName}的",
-  "@home_enterDataPrompt": {
-    "placeholders": {
-      "petName": {"type": "String"}
-    }
-  },
-  "home_checkStatus": "健康状态。",
-  "home_level": "第{level}级",
-  "@home_level": {
-    "placeholders": {
-      "level": {"type": "int"}
-    }
-  },
-  "home_weight": "体重",
-  "home_weightHint": "请输入体重",
-  "home_food": "食物",
-  "home_foodHint": "请输入进食量",
-  "home_water": "饮水",
-  "home_waterHint": "请输入饮水量",
-  "home_recordsView": "历史记录",
-  "home_recordsViewHint": "查看日历和图表",
-  "home_todayHealthSignal": "今日",
-  "home_healthSignal": "健康信号",
-  "home_monthFormat": "{month}月",
-  "@home_monthFormat": {
-    "placeholders": {
-      "month": {"type": "int"}
-    }
-  },
-  "home_weekFormat": "第{week}周",
-  "@home_weekFormat": {
-    "placeholders": {
-      "week": {"type": "int"}
-    }
-  },
-
-  "wci_level1": "身体较轻且偏瘦。\n建议检查一下食量和身体状况。",
-  "wci_level2": "肋骨不可见，但轻触可感觉到。\n侧面看腹部略显凹陷。",
-  "wci_level3": "整体体型稳定。\n保持现有习惯并继续观察。",
-  "wci_level4": "身体整体看起来较圆润。\n建议检查一下食量和零食。",
-  "wci_level5": "整体看起来较重。\n建议调整饮食和活动量。",
-
-  "weight_title": "体重",
-  "weight_wciHealthStatus": "WCI 健康状态",
-  "weight_inputWeight": "输入体重",
-  "weight_inputHint": "例如: 58.3",
-  "weight_formula": "计算公式",
-  "weight_formulaText": "WCI(%) = (当前体重 - 基准体重) ÷ 基准体重 × 100",
-  "weight_calculation": "计算过程",
-  "weight_noData": "暂无数据。",
-  "weight_level0Title": "Level 0",
-  "weight_level0Desc": "请输入体重",
-  "weight_level1Title": "Level 1 | 偏轻",
-  "weight_level1Desc": "身体很轻。请检查食量和身体状况。",
-  "weight_level2Title": "Level 2 | 略轻",
-  "weight_level2Desc": "体型偏瘦。保持现有习惯并观察。",
-  "weight_level3Title": "Level 3 | 理想状态",
-  "weight_level3Desc": "体重处于最佳范围。建议保持当前状态。",
-  "weight_level4Title": "Level 4 | 略重",
-  "weight_level4Desc": "身体看起来有些沉重。请检查饮食平衡。",
-  "weight_level5Title": "Level 5 | 偏重",
-  "weight_level5Desc": "体重增加较多。需要调整饮食和活动。",
-  "weight_unitGram": "克",
-  "weight_breedRange": "品种体重范围",
-  "weight_breedRangeIdeal": "理想：{min}克 - {max}克",
-  "@weight_breedRangeIdeal": {
-    "placeholders": {
-      "min": {"type": "double"},
-      "max": {"type": "double"}
-    }
-  },
-  "weight_breedRangeFull": "范围：{min}克 - {max}克",
-  "@weight_breedRangeFull": {
-    "placeholders": {
-      "min": {"type": "double"},
-      "max": {"type": "double"}
-    }
-  },
-
-
-  "weightDetail_title": "记录",
-  "weightDetail_headerLine1": "坚持记录",
-  "weightDetail_headerLine2": "一眼查看{petName}的体重变化！",
-  "@weightDetail_headerLine2": {
-    "placeholders": {
-      "petName": {"type": "String"}
-    }
-  },
-  "weightDetail_subLine1": "立即记录，",
-  "weightDetail_subLine2": "轻松管理宝贝的健康状态。",
-  "weightDetail_toggleWeek": "周",
-  "weightDetail_toggleMonth": "月",
-  "weightDetail_recordSummary": "{petName}共记录{days}天体重",
-  "@weightDetail_recordSummary": {
-    "placeholders": {
-      "petName": {"type": "String"},
-      "days": {"type": "int"}
-    }
-  },
-  "weightDetail_yearMonth": "{year}年{month}月",
-  "@weightDetail_yearMonth": {
-    "placeholders": {
-      "year": {"type": "int"},
-      "month": {"type": "int"}
-    }
-  },
-  "weightDetail_monthChartLabel": "{month}月",
-  "@weightDetail_monthChartLabel": {
-    "placeholders": {
-      "month": {"type": "int"}
-    }
-  },
-  "schedule_dateDisplay": "{month}月{day}日（{weekday}）",
-  "@schedule_dateDisplay": {
-    "placeholders": {
-      "month": {"type": "int"},
-      "day": {"type": "int"},
-      "weekday": {"type": "String"}
-    }
-  },
-  "weightDetail_noPet": "暂无活跃的宠物。请先添加宠物。",
-  "weightDetail_noSchedule": "暂无日程",
-  "weightDetail_addScheduleHint": "点击下方按钮添加日程",
-  "weightDetail_monthSchedule": "本月日程",
-  "weightDetail_dateSchedule": "{month}月{day}日日程",
-  "@weightDetail_dateSchedule": {
-    "placeholders": {
-      "month": {"type": "int"},
-      "day": {"type": "int"}
-    }
-  },
-  "weightDetail_noScheduleOnDate": "此日暂无日程",
-  "weightDetail_noWeightRecord": "本月暂无体重记录",
-  "weightDetail_monthWeightRecord": "{month}月体重记录",
-  "@weightDetail_monthWeightRecord": {
-    "placeholders": {
-      "month": {"type": "int"}
-    }
-  },
-  "btn_addRecord": "添加记录",
-  "weightDetail_today": "今天",
 
   "profile_title": "个人中心",
-  "profile_myPets": "我的宠物",
-  "profile_addNewPet": "添加新宠物",
-  "pet_delete": "删除宠物",
-  "pet_deleteConfirmTitle": "删除宠物",
-  "pet_deleteConfirmMessage": "确定要删除这只宠物吗？所有相关数据（体重、饮食、饮水记录）将被永久删除。",
-  "pet_deleteConfirmButton": "删除",
-  "profile_socialAccounts": "社交账号绑定",
-  "profile_link": "绑定",
-  "profile_linked": "已绑定",
-  "profile_notLinked": "未绑定",
-  "profile_unlink": "解绑",
-  "profile_appSupport": "应用支持",
   "profile_rateApp": "评价应用",
-  "profile_accountManagement": "账号管理",
   "profile_logout": "退出登录",
   "profile_deleteAccount": "注销账号",
-  "profile_noSpecies": "无品种信息",
-  "profile_noAge": "无年龄信息",
-  "profile_ageFormat": "{years}年{months}月{days}天",
-  "@profile_ageFormat": {
-    "placeholders": {
-      "years": {"type": "int"},
-      "months": {"type": "int"},
-      "days": {"type": "int"}
-    }
-  },
 
-  "dialog_unlinkTitle": "解绑社交账号",
-  "dialog_unlinkContent": "确定要解绑{provider}账号吗？",
-  "@dialog_unlinkContent": {
-    "placeholders": {
-      "provider": {"type": "String"}
-    }
-  },
-  "dialog_logoutTitle": "退出登录",
-  "dialog_logoutContent": "确定要退出登录吗？",
-  "dialog_deleteAccountTitle": "注销账号",
-  "dialog_deleteAccountContent": "注销后体重、饲料、饮水、健康检查等所有记录数据将被永久删除且无法恢复。",
-  "dialog_deleteAccountFinalTitle": "确定要注销吗？",
-  "dialog_deleteAccountFinalContent": "此操作无法撤消。",
-  "dialog_delete": "注销",
-
-  "pet_profile": "宠物资料",
   "pet_name_hint": "请输入名字",
-  "pet_gender_hint": "请选择性别",
-  "pet_weight_hint": "体重",
-  "pet_birthday_hint": "生日",
-  "pet_adoptionDate_hint": "成为家人的日子",
-  "pet_species_hint": "品种",
   "pet_genderMale": "雄性",
   "pet_genderFemale": "雌性",
   "pet_genderUnknown": "未知",
 
-  "error_googleLogin": "Google登录时发生错误。",
-  "error_appleLogin": "Apple登录时发生错误。",
-  "error_login": "登录时发生错误。",
   "error_loginRetry": "登录时发生错误，请重试。",
-  "error_sendCode": "发送验证码时发生错误。",
   "error_invalidCode": "验证码不正确或已过期",
-  "error_passwordChange": "修改密码时发生错误。",
   "error_unexpected": "发生意外错误，请重试。",
-  "error_saveFailed": "保存时发生错误：{error}",
-  "@error_saveFailed": {
-    "placeholders": {
-      "error": {"type": "String"}
-    }
-  },
   "error_loadPet": "加载宠物信息失败。",
-  "error_deleteAccount": "注销失败，请重试。",
-  "error_linkGoogle": "绑定Google账号失败。",
-  "error_linkApple": "绑定Apple账号失败。",
-  "error_unlinkFailed": "解绑{provider}账号失败。",
-  "@error_unlinkFailed": {
-    "placeholders": {
-      "provider": {"type": "String"}
-    }
-  },
 
   "snackbar_codeResent": "验证码已重新发送",
   "snackbar_passwordChanged": "密码已修改",
-  "snackbar_saved": "已保存。",
-  "snackbar_updated": "已更新。",
-  "snackbar_registered": "已注册。",
-  "snackbar_deleted": "已删除。",
-  "snackbar_googleLinked": "Google账号已绑定。",
-  "snackbar_appleLinked": "Apple账号已绑定。",
-  "snackbar_unlinked": "{provider}账号已解绑。",
-  "@snackbar_unlinked": {
-    "placeholders": {
-      "provider": {"type": "String"}
-    }
-  },
 
   "validation_enterEmail": "请输入邮箱。",
   "validation_invalidEmail": "请输入正确的邮箱格式。",
   "validation_enterPassword": "请输入密码。",
-  "validation_passwordMin8": "密码至少需要8个字符",
-  "validation_enterName": "请输入姓名",
-  "validation_checkInput": "请检查输入信息",
-  "validation_enterNewPassword": "请输入新密码。",
-  "validation_confirmPassword": "请再次输入密码。",
   "validation_passwordMismatch": "密码不一致。",
 
-  "datetime_weekday_mon": "一",
-  "datetime_weekday_tue": "二",
-  "datetime_weekday_wed": "三",
-  "datetime_weekday_thu": "四",
-  "datetime_weekday_fri": "五",
-  "datetime_weekday_sat": "六",
-  "datetime_weekday_sun": "日",
-  "datetime_dateFormat": "{year}年{month}月{day}日（周{weekday}）",
-  "@datetime_dateFormat": {
-    "placeholders": {
-      "year": {"type": "int"},
-      "month": {"type": "int"},
-      "day": {"type": "int"},
-      "weekday": {"type": "String"}
-    }
-  },
-  "datetime_dateShort": "{month}/{day}（周{weekday}）",
-  "@datetime_dateShort": {
-    "placeholders": {
-      "month": {"type": "int"},
-      "day": {"type": "int"},
-      "weekday": {"type": "String"}
-    }
-  },
-
-  "social_google": "Google",
-  "social_apple": "Apple",
-
-  "profile_user": "用户",
-  "profile_userSuffix": "",
-  "profile_languageSettings": "语言设置",
   "profile_languageSelect": "选择语言",
-  "profile_deviceDefault": "设备默认",
-  "profile_deviceDefaultSubtitle": "跟随系统语言",
-  "profile_zeroDay": "0天",
 
-  "bhi_title": "健康分数",
-  "bhi_noDataTitle": "暂无健康数据",
-  "bhi_noDataSubtitle": "请输入体重和食物数据",
-  "bhi_scoreComposition": "分数构成",
-  "bhi_healthScore": "BHI 健康分数",
-  "bhi_scoreMax": "/100",
-  "bhi_noData": "无数据",
-  "bhi_wciLevel": "WCI 等级",
-  "bhi_growthStage": "成长阶段",
-  "bhi_stageNumber": "第{stage}阶段",
-  "bhi_accuracyHint": "记录时间越长，健康分数越准确。",
-  "bhi_baseDate": "基准日期: {date}",
-  "bhi_statusHealthy": "健康状态",
-  "bhi_statusStable": "稳定状态",
-  "bhi_statusCaution": "需要注意",
-  "bhi_statusManagement": "需要护理",
-  "bhi_statusInsufficient": "数据不足",
-  "bhi_descHealthy": "体重、食物、饮水都很好。\n请保持当前习惯。",
-  "bhi_descStable": "整体还可以，但\n请检查一些项目。",
-  "bhi_descCaution": "某些项目检测到变化。\n请检查数据。",
-  "bhi_descManagement": "健康指标偏低。\n请检查食物和饮水量。",
-  "bhi_descInsufficient": "输入数据后可查看健康分数。",
-  "bhi_growthAdult": "成年期",
-  "bhi_growthPostGrowth": "后续成长期",
-  "bhi_growthRapidGrowth": "快速成长期",
-
-  "food_title": "食物",
-  "food_addTitle": "添加食物",
-  "food_editTitle": "编辑食物",
-  "food_nameLabel": "食物名称",
-  "food_totalIntake": "总摄入量(g)",
-  "food_targetAmount": "目标量(g)",
-  "food_intakeCount": "摄入次数",
-  "food_routine": "喂食习惯",
-  "food_addFood": "登记正在吃的食物",
-  "food_dailyTarget": "每日目标",
-  "food_recommendedRange": "推荐: {min}~{max}g/天",
-  "food_dailyCount": "每日摄入次数",
-  "food_perMeal": "每次: {amount}g",
-  "food_timesCount": "{count}次",
-
-  "pet_defaultName": "鸟",
-
-  "wciIndex_title": "什么是WCI？",
-  "wciIndex_description": "一个健康指标，以百分比形式显示\n饮食习惯变化对体重的影响。",
-  "wciIndex_calculationMethod": "计算方法",
-  "wciIndex_levelCriteria": "WCI 5级标准",
-
-  "chatbot_title": "鹦鹉博士",
-  "chatbot_clearHistory": "清除聊天记录",
-  "chatbot_clearHistoryConfirm": "所有聊天记录将被删除。是否继续？",
-  "chatbot_historyCleared": "聊天记录已清除。",
-  "chatbot_welcomeTitle": "你好！我是鹦鹉博士！",
-  "chatbot_welcomeDescription": "如果您对鹦鹉有任何疑问，\n请随时问我！",
   "chatbot_preparingAnswer": "正在准备回答...",
-  "chatbot_aiError": "AI响应失败，请稍后重试。",
-  "chatbot_inputHint": "请输入您的问题",
-  "chatbot_suggestion1": "初期维生素摄入量",
-  "chatbot_suggestion2": "换羽期护理方法",
-  "chatbot_suggestion3": "健康检查频率",
-  "chatbot_suggestion4": "体重记录技巧",
-  "chatbot_aiCallFailed": "AI调用失败：{error}",
-  "@chatbot_aiCallFailed": {
-    "placeholders": {
-      "error": {"type": "String"}
-    }
-  },
-
-  "water_title": "饮水",
-  "water_inputTitle": "饮水量输入",
-  "water_totalIntake": "总饮水量(ml)",
-  "water_intakeCount": "饮水次数",
-  "water_routine": "饮水习惯",
-  "water_water": "水",
-  "water_dailyTarget": "每日饮水目标",
-  "water_recommendedRange": "推荐：{amount}ml/天",
-  "@water_recommendedRange": {
-    "placeholders": {
-      "amount": {"type": "String"}
-    }
-  },
-  "water_dailyCount": "每日饮水次数",
-  "water_perDrink": "每次：{amount}ml",
-  "@water_perDrink": {
-    "placeholders": {
-      "amount": {"type": "String"}
-    }
-  },
-  "water_timesCount": "{count}次",
-  "@water_timesCount": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
-  "water_tapToInput": "点击输入",
-  "water_tapToEdit": "点击修改",
-
-  "weight_bodyWeight": "体重*",
-  "weight_addStickerHint": "点击这里添加贴纸。",
-  "weight_inputLabel": "输入体重 (g)",
-  "weight_recordSuccess": "今日体重已记录！",
-  "weight_bcs1": "骨骼容易触摸到，侧面看非常瘦。\n请增加营养。",
-  "weight_bcs2": "肋骨容易触摸到，体型较瘦。\n体重偏低，建议增加食量。",
-  "weight_bcs3": "肋骨不可见但轻触可感觉到。\n侧面看腹部略显凹陷。",
-  "weight_bcs4": "可以摸到肋骨但有轻微脂肪层。\n侧面看起来较圆润，体重略有增加。",
-  "weight_bcs5": "肋骨难以触摸，侧面看起来圆润。\n请减少食量并增加活动量。",
-
-  "validation_enterWeight": "请输入体重。",
-  "validation_enterValidNumber": "请输入正确的数字。",
-  "validation_weightGreaterThanZero": "体重必须大于0。",
-  "error_noPetFound": "未找到活跃的宠物。",
-
-  "datetime_lunar": "农历{month}月{day}日",
-  "@datetime_lunar": {
-    "placeholders": {
-      "month": {"type": "int"},
-      "day": {"type": "int"}
-    }
-  },
-  "datetime_weekdayFull_sun": "星期日",
-  "datetime_weekdayFull_mon": "星期一",
-  "datetime_weekdayFull_tue": "星期二",
-  "datetime_weekdayFull_wed": "星期三",
-  "datetime_weekdayFull_thu": "星期四",
-  "datetime_weekdayFull_fri": "星期五",
-  "datetime_weekdayFull_sat": "星期六",
-  "datetime_minutes": "{minutes}分钟",
-  "@datetime_minutes": {
-    "placeholders": {
-      "minutes": {"type": "int"}
-    }
-  },
-  "datetime_seconds": "{seconds}秒",
-  "@datetime_seconds": {
-    "placeholders": {
-      "seconds": {"type": "int"}
-    }
-  },
 
   "notification_title": "通知",
   "notification_markAllRead": "全部已读",
@@ -610,19 +140,6 @@
     }
   },
 
-  "schedule_saveError": "保存日程时发生错误。",
-  "schedule_deleted": "日程已删除。",
-  "schedule_deleteError": "删除日程时发生错误。",
-  "schedule_reminderMinutes": "{minutes}分钟前",
-  "@schedule_reminderMinutes": {
-    "placeholders": {
-      "minutes": {"type": "int"}
-    }
-  },
-
-  "btn_save": "保存",
-  "btn_saveRecord": "保存记录",
-
   "error_network": "请检查网络连接。",
   "error_server": "服务器出现临时问题，请稍后重试。",
   "error_authRequired": "需要登录。",
@@ -638,476 +155,24 @@
   "error_forgotPasswordUserNotFound": "未找到该邮箱注册的账号。",
   "error_tooManyRequests": "请求过多，请稍后重试。",
   "error_socialAccountConflict": "该社交账号已绑定其他账号。",
-  "snackbar_savedOffline": "已离线保存，联网后自动同步。",
-
-  "coach_wciCard_title": "健康状态",
-  "coach_wciCard_body": "在这里查看WCI健康状态。\n数据越多越准确！",
-  "coach_weightCard_title": "体重记录",
-  "coach_weightCard_body": "在这里记录体重！\n每天记录可以追踪健康变化。",
-  "coach_foodCard_title": "食物记录",
-  "coach_foodCard_body": "在这里记录食物摄入量。\n有助于准确的健康分析。",
-  "coach_healthSignalCard_title": "今日健康信号",
-  "coach_healthSignalCard_body": "查看AI分析的健康信号。",
-  "coach_waterCard_title": "饮水记录",
-  "coach_waterCard_body": "在这里记录饮水量。\n水分摄入也是健康管理的重要因素。",
-  "coach_recordsView_title": "历史记录",
-  "coach_recordsView_body": "在这里一目了然地查看\n体重变化和每日记录。",
-  "coach_chatbotTab_title": "鹦鹉博士",
-  "coach_chatbotTab_body": "对鹦鹉有疑问？\n问问AI鹦鹉博士吧！",
-  "coach_aiHealthCheck_title": "AI健康检查",
-  "coach_aiHealthCheck_body": "一张照片即可让AI分析健康状况。\n点击立即开始！",
-  "coach_insights_title": "每周洞察",
-  "coach_insights_body": "在这里查看AI分析的健康洞察。\n数据越多越准确。",
-  "coach_recordToggle_title": "周期切换",
-  "coach_recordToggle_body": "点击周/月按钮查看不同时期的体重变化。",
-  "coach_recordChart_title": "体重图表",
-  "coach_recordChart_body": "在图表中一目了然地查看体重趋势。",
-  "coach_recordCalendar_title": "日历",
-  "coach_recordCalendar_body": "选择日期查看当天的记录。",
-  "coach_recordAddBtn_title": "添加记录",
-  "coach_recordAddBtn_body": "点击此按钮添加每日记录。",
-  "coach_recordSchedule_title": "日程管理",
-  "coach_recordSchedule_body": "查看和管理选定日期的日程。\n可以记录就诊、用药等安排。",
-  "coach_recordDailyRecord_title": "每日记录",
-  "coach_recordDailyRecord_body": "记录每天的状态和特殊情况。\n有助于发现健康规律。",
-  "coach_chatSuggestion_title": "推荐问题",
-  "coach_chatSuggestion_body": "点击主题即可向AI提问。",
-  "coach_chatInput_title": "输入问题",
-  "coach_chatInput_body": "直接输入问题向AI医生提问。",
-  "coach_next": "下一步",
-  "coach_gotIt": "知道了！",
-  "coach_skip": "跳过",
-
-  "coach_foodToggle_title": "饮食类型",
-  "coach_foodToggle_body": "切换配餐和进食，同时记录提供量和摄入量。",
-  "coach_foodAdd_title": "添加食物",
-  "coach_foodAdd_body": "点击这里添加食物名称、数量和时间。",
-  "coach_foodSave_title": "保存更改",
-  "coach_foodSave_body": "别忘了保存！在线时会自动同步。",
-
-  "coach_waterIcon_title": "记录饮水量",
-  "coach_waterIcon_body": "点击水图标增加饮水量。长按可手动输入数量。",
-  "coach_waterTarget_title": "每日目标",
-  "coach_waterTarget_body": "这里显示建议的每日饮水量。保持充足的水分很重要！",
-
-  "coach_weightGauge_title": "体重状况指数",
-  "coach_weightGauge_body": "该仪表显示您的鸟的体重是否在健康范围内。",
-  "coach_weightInput_title": "输入体重",
-  "coach_weightInput_body": "以克为单位输入。提示：早上称重更一致！",
-  "coach_weightTime_title": "记录时间",
-  "coach_weightTime_body": "选择称重的时间。每天可以记录多次。",
-  "coach_weightSave_title": "保存记录",
-  "coach_weightSave_body": "点击保存。数据有助于追踪成长和早期发现健康变化。",
-
-  "coach_hcHistory_title": "查看历史",
-  "coach_hcHistory_body": "在这里查看所有过去的健康检查。追踪随时间变化的模式。",
-  "coach_hcModes_title": "选择检查类型",
-  "coach_hcModes_body": "选择全身检查、部位检查、排泄物分析或食物分析。",
-
-  "coach_hcHistoryVet_title": "兽医报告",
-  "coach_hcHistoryVet_body": "获取为兽医准备的综合报告。",
-  "coach_hcHistoryShare_title": "分享报告",
-  "coach_hcHistoryShare_body": "通过邮件或消息应用分享您的鸟的健康报告。",
-  "coach_hcHistorySwipe_title": "滑动删除",
-  "coach_hcHistorySwipe_body": "向左滑动任何历史卡片即可删除。请注意，此操作不可撤销！",
-
-  "coach_hcResultConfidence_title": "置信度分数",
-  "coach_hcResultConfidence_body": "显示AI分析的置信度。越高越好，但有疑虑时请咨询兽医。",
-  "coach_hcResultFindings_title": "分析结果",
-  "coach_hcResultFindings_body": "AI健康检查的详细观察。点击卡片查看更多信息。",
-  "coach_hcResultRecheck_title": "随时复查",
-  "coach_hcResultRecheck_body": "不满意？可以拍另一张照片立即重新检查。",
-
-  "coach_bhiRing_title": "鸟类健康指数",
-  "coach_bhiRing_body": "基于体重、食物和饮水数据计算的100分满分健康评分。",
-  "coach_bhiBreakdown_title": "分数构成",
-  "coach_bhiBreakdown_body": "查看体重(60分)、食物(25分)和饮水(15分)如何贡献总分。",
-
-  "coach_profileAddPet_title": "添加宠物",
-  "coach_profileAddPet_body": "养多只鸟？在这里添加并轻松切换个人资料。",
-  "coach_profilePetCard_title": "选择活跃宠物",
-  "coach_profilePetCard_body": "点击任何宠物卡片切换。活跃宠物的数据将在整个应用中显示。",
-
-  "coach_petDetailImage_title": "添加宠物照片",
-  "coach_petDetailImage_body": "点击上传您的鸟的照片。有助于一目了然地识别！",
-  "coach_petDetailInfo_title": "基本信息",
-  "coach_petDetailInfo_body": "填写性别、出生日期和品种，获得更准确的健康建议。",
-  "coach_petDetailSave_title": "保存资料",
-  "coach_petDetailSave_body": "别忘了保存更改！所有设备都会同步。",
-
-  "weight_selectTime": "测量时间",
-  "weight_timeNotRecorded": "未记录时间",
-  "weight_dailyAverage": "日均",
-  "weight_multipleRecords": "{count}次测量",
-  "@weight_multipleRecords": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
-  "weight_addAnother": "再次记录",
-  "weight_deleteRecord": "确定删除此记录？",
-  "weight_deleteConfirm": "删除",
-  "weight_amPeriod": "上午",
-  "weight_pmPeriod": "下午",
-
-  "diet_serving": "投喂",
-  "diet_eating": "进食",
-  "diet_addServing": "添加投喂记录",
-  "diet_addEating": "添加进食记录",
-  "diet_addRecord": "添加记录",
-  "diet_editRecord": "编辑记录",
-  "diet_recentFoods": "最近食物",
-  "diet_totalServed": "总投喂量",
-  "diet_totalEaten": "总进食量",
-  "diet_eatingRate": "进食率",
-  "diet_eatingRateValue": "{rate}%",
-  "@diet_eatingRateValue": {
-    "placeholders": {
-      "rate": {"type": "int"}
-    }
-  },
-  "diet_selectTime": "投喂/进食时间",
-  "diet_servingSummary": "投喂 {count}次 · {grams}g",
-  "@diet_servingSummary": {
-    "placeholders": {
-      "count": {"type": "int"},
-      "grams": {"type": "String"}
-    }
-  },
-  "diet_eatingSummary": "进食 {count}次 · {grams}g",
-  "@diet_eatingSummary": {
-    "placeholders": {
-      "count": {"type": "int"},
-      "grams": {"type": "String"}
-    }
-  },
-  "diet_selectType": "记录类型",
-  "diet_foodName": "食物名称",
-  "diet_amount": "量(g)",
-  "diet_memo": "备注（选填）",
-  "diet_noServingExists": "没有投喂记录。请先添加投喂记录。",
-  "diet_eatingExceedsServing": "进食量不能超过投喂量。(剩余投喂量：{remaining}g)",
-  "@diet_eatingExceedsServing": {
-    "placeholders": {
-      "remaining": {"type": "String"}
-    }
-  },
 
   "faq_title": "常见问题",
-  "faq_categoryGeneral": "通用",
-  "faq_categoryUsage": "功能使用",
-  "faq_categoryAccount": "账户管理",
-  "faq_categoryPet": "宠物管理",
-  "faq_q1": "这个应用是免费的吗？",
-  "faq_a1": "是的，Perch Care 完全免费使用。向鹦鹉博士提问和照片查看也是免费的，每月可用次数会在每月 1 日重置。本月剩余的提问次数可以在鹦鹉博士标签页查看。",
-  "faq_q2": "AI 健康分析有多准确？",
-  "faq_a2": "AI 分析仅供参考，不能替代专业诊断。如果您的宠物有健康问题，请咨询兽医。",
-  "faq_q3": "我的数据安全吗？",
-  "faq_a3": "所有数据都经过加密并安全存储在服务器上。更换设备后登录即可恢复数据。",
-  "faq_q4": "如何记录体重？",
-  "faq_a4": "在记录标签页中点击体重卡片，选择日期并输入体重（克）。",
-  "faq_q5": "如何记录饮食？",
-  "faq_a5": "点击记录标签页中的饮食卡片，进入记录页面后添加并保存。",
-  "faq_q6": "什么是 BHI（健康指数）？",
-  "faq_a6": "BHI（Bird Health Index）是综合体重、饮食和饮水记录，以分数形式展示鸟类健康状况的指标。",
-  "faq_q7": "可以修改或删除记录吗？",
-  "faq_a7": "可以，点击饮食记录即可修改。左滑可删除。",
-  "faq_q8": "如何更改语言？",
-  "faq_a8": "在个人资料页面的\"语言设置\"中，可以选择韩语、英语或中文。",
-  "faq_q9": "如何关联或取消关联社交账户？",
-  "faq_a9": "在个人资料页面的\"社交账户关联\"中，可以管理 Google 和 Apple 账户。",
-  "faq_q10": "注销账户后数据会怎样？",
-  "faq_a10": "注销后，所有个人信息和宠物记录将被永久删除，无法恢复。",
-  "faq_q11": "如何添加或删除宠物？",
-  "faq_a11": "在个人资料页面的\"我的宠物\"中，使用（+）按钮添加，使用（X）按钮删除。",
-  "faq_q12": "支持哪些物种？",
-  "faq_a12": "目前支持鹦鹉类（虎皮鹦鹉、玄凤鹦鹉等），其他鸟类将在未来支持。",
-  "faq_q13": "支持 Android 或 HarmonyOS 吗？",
-  "faq_a13": "目前仅支持 iOS。Android 和 HarmonyOS 版本正在开发中，将在未来发布。",
-  "faq_q17": "如何使用 AI 视觉健康检查？",
-  "faq_a17": "点击记录标签页的\u201cAI 健康检查\u201d按钮，选择分析类型（全身外观/部位/粪便/食物），然后拍照或从相册选择。",
-  "faq_q18": "可以分析哪些部位？",
-  "faq_a18": "可以分别分析全身外观、眼睛、喙、羽毛和脚。也可以检查粪便状况和食物安全性。",
-  "faq_q19": "在哪里可以查看健康检查记录？",
-  "faq_a19": "点击 AI 健康检查页面顶部的\u201c记录\u201d按钮即可查看健康检查结果。",
-  "faq_q20": "如何使用 AI 百科（聊天机器人）？",
-  "faq_a20": "在鹦鹉博士标签页中即可提问有关鸟类的问题。打开应用后首先看到的就是该页面。",
-  "faq_q21": "聊天记录会保存吗？",
-  "faq_a21": "是的，聊天记录安全地存储在服务器上。注销后重新登录也可以查看之前的对话。",
-  "faq_q22": "在哪里可以查看品种标准体重？",
-  "faq_a22": "体重记录页面的图表中会显示品种标准体重范围。请在宠物档案中设置品种。",
 
-  "hc_title": "AI健康检查",
-  "hc_photoSubtitle": "一张照片即可确认健康状态",
-  "hc_selectTarget": "请选择分析对象",
-  "hc_analyze": "开始分析",
-
-  "hc_modeFullBody": "全身外观",
-  "hc_modeFullBodyDesc": "拍摄全身照片分析外观",
-  "hc_modePartSpecific": "部位检查",
-  "hc_modePartSpecificDesc": "分析眼睛、喙、羽毛、脚等特定部位",
-  "hc_modeDroppings": "粪便分析",
-  "hc_modeDroppingsDesc": "通过粪便照片检查健康状况",
-  "hc_modeFood": "食物安全",
-  "hc_modeFoodDesc": "通过食物照片检查喂食安全性",
-
-  "hc_partEye": "眼睛",
-  "hc_partBeak": "喙",
-  "hc_partFeather": "羽毛",
-  "hc_partFoot": "脚",
-
-  "hc_imageSizeExceeded": "图片大小超过10MB",
-  "hc_imagePickError": "选择图片时出错：{error}",
-  "@hc_imagePickError": {
-    "placeholders": {
-      "error": {"type": "String"}
-    }
-  },
-  "hc_takePhoto": "拍照",
-  "hc_selectFromAlbum": "从相册选择",
-  "hc_photoHint": "请拍照或\n从相册选择",
-
-  "hc_registerPetFirst": "请先注册您的宠物",
-  "hc_analysisError": "分析过程中出错。\n请重试。",
-  "hc_cancelAnalysis": "取消分析",
-  "hc_cancelAnalysisConfirm": "确定取消分析吗？",
-  "hc_continueAnalysis": "继续分析",
-  "hc_analyzing": "分析中...",
-  "hc_aiAnalyzing": "AI正在分析图片",
-  "hc_analysisErrorTitle": "分析过程中出错",
   "hc_retry": "重试",
-  "hc_goBack": "返回",
-
-  "hc_resultTitle": "分析结果",
-  "hc_analysisItems": "分析项目",
-  "hc_recommendations": "建议",
-  "hc_overallStatus": "综合状态",
-  "hc_confidence": "置信度",
-  "hc_vetVisitRecommended": "建议就医",
-  "hc_possibleCauses": "可能原因",
-  "hc_possibleCausesPrefix": "可能原因：",
-  "hc_nutritionBalance": "营养均衡",
-  "hc_goHome": "返回首页",
-  "hc_recheckButton": "重新检查",
-  "hc_colorTexture": "颜色：{color}，质地：{texture}",
-  "@hc_colorTexture": {
-    "placeholders": {
-      "color": {"type": "String"},
-      "texture": {"type": "String"}
-    }
-  },
-
-  "hc_severityNormal": "正常",
-  "hc_severityCaution": "注意",
-  "hc_severityWarning": "警告",
-  "hc_severityCritical": "危险",
-  "hc_severityUnknown": "需确认",
-
-  "hc_areaFeather": "羽毛状态",
-  "hc_areaPosture": "姿势/平衡",
-  "hc_areaEye": "眼睛状态",
-  "hc_areaBeak": "喙状态",
-  "hc_areaFoot": "脚/爪",
-  "hc_areaBodyShape": "体型",
-  "hc_areaFeces": "粪便",
-  "hc_areaUrates": "尿酸盐",
-  "hc_areaUrine": "尿液",
-  "hc_areaInjuryDetected": "检测到外伤",
-
-  "hc_aspectPlantarSurface": "脚掌状态",
-  "hc_aspectNailLength": "指甲长度",
-  "hc_aspectSwelling": "肿胀",
-  "hc_aspectSkinTexture": "皮肤质地",
-  "hc_aspectGripStrength": "抓握力",
-  "hc_aspectToeAlignment": "脚趾排列",
-  "hc_aspectBurns": "烧伤",
-  "hc_aspectLacerations": "撕裂伤",
-  "hc_aspectFractures": "骨折",
-  "hc_aspectBiteWounds": "咬伤",
-  "hc_aspectBandInjuries": "脚环损伤",
-
-  "hc_aspectDischarge": "分泌物",
-  "hc_aspectPupilResponse": "瞳孔反应",
-  "hc_aspectCornealClarity": "角膜透明度",
-  "hc_aspectPeriorbitalArea": "眼周区域",
-  "hc_aspectSymmetry": "对称性",
-  "hc_aspectCornealScratches": "角膜损伤",
-  "hc_aspectForeignBody": "异物",
-
-  "hc_aspectColor": "颜色",
-  "hc_aspectTexture": "质地",
-  "hc_aspectOvergrowth": "过度生长",
-  "hc_aspectCracks": "裂纹",
-  "hc_aspectPeeling": "脱皮",
-  "hc_aspectCereCondition": "蜡膜状态",
-  "hc_aspectAlignment": "排列状态",
-
-  "hc_aspectDensity": "密度",
-  "hc_aspectLuster": "光泽",
-  "hc_aspectDiscoloration": "变色",
-  "hc_aspectDamagePatterns": "损伤模式",
-  "hc_aspectPluckingSigns": "拔羽迹象",
-  "hc_aspectPinFeathers": "针羽",
-  "hc_aspectStressBars": "应激纹",
-  "hc_aspectMoltingStatus": "换羽状态",
-
-  "hc_firstAidTitle": "应急处理",
-  "hc_notesHint": "描述伤情或事故（选填）",
-  "hc_notesHintFullBody": "描述整体健康状况或异常情况（选填）",
-  "hc_notesHintDroppings": "描述粪便颜色、形状、频率等异常情况（选填）",
-  "hc_notesHintFood": "描述食物种类、进食量、食欲变化等（选填）",
-
-  "ai_petInfoPrefix": "名字",
-  "ai_breedPrefix": "品种",
-  "ai_agePrefix": "年龄",
-  "ai_birthdayPrefix": "生日",
-  "ai_genderMale": "雄性",
-  "ai_genderFemale": "雌性",
-  "ai_genderUnknown": "性别不详",
-  "ai_petContextInstruction": "请参考用户从多个档案中选择的鹦鹉信息。",
-  "ai_petContextAdvice": "请尽量根据上述鹦鹉条件（特别是品种）提供定制建议。",
-  "ai_ageYears": "{years}岁",
-  "@ai_ageYears": {
-    "placeholders": {
-      "years": {"type": "int"}
-    }
-  },
-  "ai_ageMonths": "{months}个月",
-  "@ai_ageMonths": {
-    "placeholders": {
-      "months": {"type": "int"}
-    }
-  },
-  "ai_ageLessThanMonth": "不到1个月",
-
-  "hc_history": "记录",
-  "hc_historyTitle": "健康检查记录",
-  "hc_historyEmpty": "还没有健康检查记录",
-  "hc_historyEmptyDesc": "通过AI健康检查确认鹦鹉的健康状态",
-  "hc_savedSuccessfully": "结果已保存",
-  "hc_deleteConfirm": "要删除此记录吗？",
-  "hc_deleteSuccess": "记录已删除",
-  "hc_dateToday": "今天",
-  "hc_dateYesterday": "昨天",
-  "hc_dateLast7Days": "最近7天",
-  "hc_dateEarlier": "更早",
 
   "report_shareFailed": "创建分享链接失败。",
-  "report_shareHealth": "分享健康报告",
   "report_vetSummary": "就诊摘要",
   "report_vetShareButton": "分享摘要链接",
-
-  "home_healthSummaryTitle": "健康变化摘要",
-  "home_healthSummaryWeightChange": "体重变化",
-  "home_healthSummaryAbnormal": "异常发现 (30天)",
-  "home_healthSummaryFoodConsistency": "喂食一致性",
-  "home_healthSummaryWaterConsistency": "饮水一致性",
-  "home_insightsTitle": "本周洞察",
-  "home_insightsEmpty": "暂无洞察",
-  "home_insightsRecommendations": "建议事项",
-
-  "dailyRecord_title": "每日记录",
-  "dailyRecord_mood": "心情",
-  "dailyRecord_activity": "活动量",
-  "dailyRecord_notes": "备注",
-  "dailyRecord_notesHint": "记录今天爱鸟的特殊情况",
-  "dailyRecord_moodGreat": "非常好",
-  "dailyRecord_moodGood": "好",
-  "dailyRecord_moodNormal": "一般",
-  "dailyRecord_moodBad": "差",
-  "dailyRecord_moodSick": "生病",
-  "dailyRecord_saved": "每日记录已保存",
-  "dailyRecord_deleted": "每日记录已删除",
-  "dailyRecord_saveError": "保存每日记录时出错",
-  "dailyRecord_deleteError": "删除每日记录时出错",
-  "weightDetail_monthDailyRecord": "本月每日记录",
-  "weightDetail_dateDailyRecord": "{month}月{day}日每日记录",
-  "@weightDetail_dateDailyRecord": {
-    "placeholders": {
-      "month": {"type": "int"},
-      "day": {"type": "int"}
-    }
-  },
-  "weightDetail_noDailyRecord": "暂无每日记录",
-  "weightDetail_noDailyRecordOnDate": "此日暂无每日记录",
-  "weightDetail_addDailyRecordHint": "点击下方按钮添加记录",
-  "btn_addSchedule": "添加日程",
-  "btn_addDailyRecord": "添加每日记录",
-
-  "profileSetup_title": "个人资料设置",
-  "profileSetup_emailNone": "未注册邮箱",
-  "profileSetup_complete": "完成",
-  "profileSetup_saveError": "保存个人资料时发生错误。",
-
-  "timePicker_title": "请选择时间",
-  "timePicker_confirm": "确认选择",
-
-
-  "datetime_am": "上午",
-  "datetime_pm": "下午",
-  "datetime_yearMonth": "{year}年{month}月",
-  "@datetime_yearMonth": {
-    "placeholders": {
-      "year": {"type": "int"},
-      "month": {"type": "int"}
-    }
-  },
-
-  "schedule_noPetInfo": "没有宠物信息。",
-  "schedule_noTitle": "无标题",
-  "schedule_endTimeAfterStart": "结束时间必须在开始时间之后。",
-  "schedule_titleHint": "标题",
 
   "bottomNav_angbaksa": "鹦鹉博士",
   "bottomNav_records": "记录",
   "bottomNav_profile": "我的",
 
-  "hc_analysisTimeout": "分析耗时过长。请检查网络后重试。",
-
-  "quota_limitReachedTitle": "已达使用上限",
-  "quota_limitReachedMessage": "本月使用次数已达上限，下月将重置。",
-
-  "common_defaultPetName": "宝贝",
-
-  "profile_ageYears": "{years}年",
-  "@profile_ageYears": {
-    "placeholders": {
-      "years": {"type": "int"}
-    }
-  },
-  "profile_ageMonths": "{months}个月",
-  "@profile_ageMonths": {
-    "placeholders": {
-      "months": {"type": "int"}
-    }
-  },
-  "profile_ageDays": "{days}天",
-  "@profile_ageDays": {
-    "placeholders": {
-      "days": {"type": "int"}
-    }
-  },
-
   "a11y_goBack": "返回",
   "a11y_close": "关闭",
-  "a11y_dismissKeyboard": "收起键盘",
   "a11y_previousMonth": "上个月",
   "a11y_nextMonth": "下个月",
-  "a11y_selectDate": "选择日期",
-  "a11y_selectColor": "选择颜色",
   "a11y_sendMessage": "发送消息",
-  "a11y_editFoodRecord": "编辑饲料记录",
-  "a11y_deleteFoodRecord": "删除饲料记录",
-  "a11y_editDailyRecord": "编辑每日记录",
-  "a11y_editProfilePhoto": "编辑个人资料照片",
-  "a11y_editPetProfilePhoto": "编辑宠物资料照片",
-  "a11y_toggleInputSheet": "展开或收起输入面板",
-  "a11y_selectPet": "选择宠物",
-  "a11y_wciHealthStatus": "WCI 健康状态",
-  "a11y_selectLanguage": "选择语言",
-  "a11y_editProfile": "编辑个人资料",
-  "a11y_editPetProfile": "编辑宠物资料",
-  "a11y_removeSelectedImage": "移除所选图片",
   "a11y_addBird": "添加鹦鹉",
   "a11y_recordedToday": "今天已记录",
 
@@ -1284,6 +349,9 @@
   "@angbaksa_weighedToday": {"placeholders": {"name": {"type": "String"}, "weight": {"type": "String"}}},
   "angbaksa_bothWeighed": "{names}今天都称过体重了。",
   "@angbaksa_bothWeighed": {"placeholders": {"names": {"type": "String"}}},
+  "angbaksa_shelterWeighed": "Lopi 休息屋在{time}称了{name}的体重：{weight} g。要继续记录食物吗？",
+  "@angbaksa_shelterWeighed": {"placeholders": {"time": {"type": "String"}, "name": {"type": "String"}, "weight": {"type": "String"}}},
+  "angbaksa_continueRecord": "继续记录",
   "angbaksa_goRecord": "去记录",
   "angbaksa_weighAgain": "再称一次",
   "angbaksa_viewRecords": "查看记录",
