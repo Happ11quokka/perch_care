@@ -241,7 +241,7 @@ def test_excel_keeps_dates_and_numbers_and_explains_itself(user, pet, record):
 
 @pytest.mark.parametrize("language, headers, mood", [
     ("en-US,en;q=0.9", ["Date", "Bird", "Weight (g)", "Food (g)", "Energy", "Note", "Photo check"], "Good"),
-    ("zh-Hans-CN", ["日期", "鸟的名字", "体重(g)", "食物(g)", "精神", "备注", "照片检查结果"], "不错"),
+    ("zh-Hans-CN", ["日期", "鸟的名字", "体重(g)", "食物(g)", "精神", "备注", "照片查看结果"], "不错"),
 ])
 def test_written_in_the_language_of_the_app(user, pet, record, language, headers, mood):
     record.note(TODAY, mood="good")

@@ -353,6 +353,6 @@ def test_weekly_summary_respects_its_setting_and_comes_once(user, new_user, new_
         asyncio.run(weekly_insights.run())
     [push] = fakes.pushes
     assert (push["token"], push["data"]["type"]) == ("on", "weekly_insight")
-    assert push["body"] == "콩이의 주간 건강 변화를 확인해보세요~"
+    assert push["body"] == "콩이의 한 주 기록을 확인해 보세요"
     assert push["data"]["pet_id"] == birds["on"]
     assert [n["type"] for n in inbox(user)] == ["insight"] and inbox(off) == []

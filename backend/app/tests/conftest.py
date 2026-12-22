@@ -169,7 +169,8 @@ def fakes(monkeypatch):
     monkeypatch.setattr(push_service, "_get_access_token", lambda: "test")
     monkeypatch.setattr(push_service, "_send_single", push)
     monkeypatch.setattr(email, "send_reset_code_email",
-                        lambda to_email, code: f.emails.append({"to": to_email, "code": code}))
+                        lambda to_email, code, language: f.emails.append(
+                            {"to": to_email, "code": code, "language": language}))
     monkeypatch.setattr(email, "send_signup_code_email",
                         lambda to_email, code, language: f.emails.append(
                             {"to": to_email, "code": code, "language": language}))

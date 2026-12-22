@@ -9,6 +9,7 @@ from app.schemas.auth import (
     ResetPasswordRequest, VerifyResetCodeRequest, UpdatePasswordRequest,
 )
 from app.services import auth_service
+from app.services.visit_summary_service import language_of
 from app.utils.security import verify_social_identity
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -78,7 +79,9 @@ async def oauth_login(provider: str, request: Request, body: OAuthRequest, db: A
 @router.post("/reset-password")
 @limiter.limit("3/minute")
 async def reset_password(request: Request, body: ResetPasswordRequest, db: AsyncSession = Depends(get_db)):
-    return await auth_service.request_password_reset(db, body.email)
+    # 헤더가 없으면 전과 같이 한국어로 보낸다.
+    language = language_of(request.headers.get("Accept-Language"), default="ko")
+    return await auth_service.request_password_reset(db, body.email, language)
 
 
 @router.post("/verify-reset-code")

@@ -4,13 +4,29 @@ from email.mime.multipart import MIMEMultipart
 from app.config import get_settings
 
 # subject, title, lead, valid, ignore
-_RESET_TEXT = (
-    "[Perch Care] 비밀번호 재설정 코드",
-    "비밀번호 재설정",
-    "아래 인증 코드를 앱에 입력해 주세요.",
-    "이 코드는 10분간 유효합니다.",
-    "본인이 요청하지 않았다면 이 이메일을 무시해 주세요.",
-)
+_RESET_TEXT = {
+    "ko": (
+        "[Perch Care] 비밀번호 재설정 코드",
+        "비밀번호 재설정",
+        "아래 코드를 앱에 입력하면 비밀번호를 다시 만들 수 있어요.",
+        "이 코드는 10분 동안 쓸 수 있어요.",
+        "직접 요청하지 않았다면 이 메일을 무시해 주세요.",
+    ),
+    "en": (
+        "[Perch Care] Your password reset code",
+        "Reset your password",
+        "Enter this code in the app to create a new password.",
+        "This code is valid for 10 minutes.",
+        "If you didn't request this, you can ignore this email.",
+    ),
+    "zh": (
+        "[Perch Care] 重置密码验证码",
+        "重置密码",
+        "请在应用中输入以下验证码以重新设置密码。",
+        "验证码10分钟内有效。",
+        "如非本人操作，请忽略此邮件。",
+    ),
+}
 _SIGNUP_TEXT = {
     "ko": (
         "[Perch Care] 가입 확인 코드",
@@ -36,9 +52,9 @@ _SIGNUP_TEXT = {
 }
 
 
-def send_reset_code_email(to_email: str, code: str) -> None:
-    """비밀번호 재설정 코드를 보낸다."""
-    _send_code(to_email, code, _RESET_TEXT)
+def send_reset_code_email(to_email: str, code: str, language: str) -> None:
+    """비밀번호 재설정 코드를 보낸다. 모르는 언어는 영어로 보낸다."""
+    _send_code(to_email, code, _RESET_TEXT.get(language, _RESET_TEXT["en"]))
 
 
 def send_signup_code_email(to_email: str, code: str, language: str) -> None:

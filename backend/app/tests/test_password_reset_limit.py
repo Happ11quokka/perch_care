@@ -133,3 +133,11 @@ def test_letter_case_of_the_email_shares_one_code_and_count(new_user, sql, fakes
         assert new_user().post(VERIFY, json=body).status_code == 400
     body = {"email": spellings[0], "code": code, "new_password": "changed22"}
     assert new_user().post(UPDATE, json=body).status_code == 429
+
+
+@pytest.mark.parametrize("header, language", [(None, "ko"), ("zh-Hans-CN", "zh"), ("en-US,en;q=0.9", "en")])
+def test_the_code_mail_is_in_the_language_of_the_app(new_user, fakes, header, language):
+    owner = new_user(EMAIL)
+    headers = {"Accept-Language": header} if header else {}
+    assert owner.post("/auth/reset-password", json={"email": EMAIL}, headers=headers).status_code == 200
+    assert fakes.emails[-1]["language"] == language
