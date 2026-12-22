@@ -2188,22 +2188,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get report_vetSummary => '병원 방문 요약';
 
   @override
-  String get report_vetSummaryTitle => '병원 방문 요약';
-
-  @override
-  String get report_vetSummaryDesc =>
-      '최근 30일간의 건강 데이터를 요약하여\n수의사에게 공유할 수 있는 링크를 생성합니다.';
-
-  @override
-  String get report_vetFeatureWeight => '체중 변화 추이';
-
-  @override
-  String get report_vetFeatureChecks => 'AI 건강 체크 결과 요약';
-
-  @override
-  String get report_vetFeatureNotes => '행동 메모 및 일상 기록';
-
-  @override
   String get report_vetShareButton => '요약 링크 공유하기';
 
   @override
@@ -3428,4 +3412,76 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get reminderPrompt_denied => '시간을 저장했어요. 알림을 받으려면 휴대폰 설정에서 알림을 켜 주세요';
+
+  @override
+  String visitSummary_period(String date) {
+    return '최근 30일 · $date 기준';
+  }
+
+  @override
+  String get visitSummary_weightTitle => '최근 30일 체중';
+
+  @override
+  String visitSummary_weightRange(String low, String high) {
+    return '최저 ${low}g · 최고 ${high}g';
+  }
+
+  @override
+  String visitSummary_weightChange(String date, String diff) {
+    return '$date보다 ${diff}g';
+  }
+
+  @override
+  String visitSummary_weightDays(int count) {
+    return '$count일 기록했어요';
+  }
+
+  @override
+  String get visitSummary_dailyRule =>
+      '하루에 여러 번 잰 날은 직접 잰 마지막 값이에요. 링크에는 잰 값이 모두 보여요.';
+
+  @override
+  String get visitSummary_weightNone => '최근 30일 동안 잰 체중이 없어요';
+
+  @override
+  String get visitSummary_photosTitle => '사진에서 보이는 점';
+
+  @override
+  String get visitSummary_photosNote => '사진은 링크에 들어가지 않아요. 진료받을 때 앱에서 보여 주세요.';
+
+  @override
+  String get visitSummary_photosNone => '최근 30일 동안 확인한 사진이 없어요';
+
+  @override
+  String get visitSummary_memosTitle => '최근 메모';
+
+  @override
+  String visitSummary_memosCount(int count) {
+    return '총 $count건';
+  }
+
+  @override
+  String get visitSummary_memosNone => '최근 30일 동안 남긴 메모가 없어요';
+
+  @override
+  String visitSummary_mood(String mood) {
+    return '기운: $mood';
+  }
+
+  @override
+  String visitSummary_unsent(int count) {
+    return '아직 전송하지 못한 체중 $count건이 빠져 있어요. 인터넷에 연결되면 링크에도 보여요.';
+  }
+
+  @override
+  String get visitSummary_loadFailed => '방문 요약을 불러오지 못했어요';
+
+  @override
+  String get visitSummary_shareNotice =>
+      '링크를 받은 사람은 누구나 7일 동안 새의 이름·종·나이·성별, 날짜별 체중, 사진 확인 결과, 메모를 볼 수 있어요. 메모는 적은 그대로 보이고 보호자 정보는 넣지 않아요. 보낸 링크는 취소할 수 없어요.';
+
+  @override
+  String visitSummary_shareText(String name) {
+    return '$name 병원 방문 요약 · 7일 동안 열려요';
+  }
 }

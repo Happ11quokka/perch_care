@@ -4150,36 +4150,6 @@ abstract class AppLocalizations {
   /// **'병원 방문 요약'**
   String get report_vetSummary;
 
-  /// No description provided for @report_vetSummaryTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'병원 방문 요약'**
-  String get report_vetSummaryTitle;
-
-  /// No description provided for @report_vetSummaryDesc.
-  ///
-  /// In ko, this message translates to:
-  /// **'최근 30일간의 건강 데이터를 요약하여\n수의사에게 공유할 수 있는 링크를 생성합니다.'**
-  String get report_vetSummaryDesc;
-
-  /// No description provided for @report_vetFeatureWeight.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중 변화 추이'**
-  String get report_vetFeatureWeight;
-
-  /// No description provided for @report_vetFeatureChecks.
-  ///
-  /// In ko, this message translates to:
-  /// **'AI 건강 체크 결과 요약'**
-  String get report_vetFeatureChecks;
-
-  /// No description provided for @report_vetFeatureNotes.
-  ///
-  /// In ko, this message translates to:
-  /// **'행동 메모 및 일상 기록'**
-  String get report_vetFeatureNotes;
-
   /// No description provided for @report_vetShareButton.
   ///
   /// In ko, this message translates to:
@@ -6333,6 +6303,114 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'시간을 저장했어요. 알림을 받으려면 휴대폰 설정에서 알림을 켜 주세요'**
   String get reminderPrompt_denied;
+
+  /// No description provided for @visitSummary_period.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 30일 · {date} 기준'**
+  String visitSummary_period(String date);
+
+  /// No description provided for @visitSummary_weightTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 30일 체중'**
+  String get visitSummary_weightTitle;
+
+  /// No description provided for @visitSummary_weightRange.
+  ///
+  /// In ko, this message translates to:
+  /// **'최저 {low}g · 최고 {high}g'**
+  String visitSummary_weightRange(String low, String high);
+
+  /// No description provided for @visitSummary_weightChange.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date}보다 {diff}g'**
+  String visitSummary_weightChange(String date, String diff);
+
+  /// No description provided for @visitSummary_weightDays.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}일 기록했어요'**
+  String visitSummary_weightDays(int count);
+
+  /// No description provided for @visitSummary_dailyRule.
+  ///
+  /// In ko, this message translates to:
+  /// **'하루에 여러 번 잰 날은 직접 잰 마지막 값이에요. 링크에는 잰 값이 모두 보여요.'**
+  String get visitSummary_dailyRule;
+
+  /// No description provided for @visitSummary_weightNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 30일 동안 잰 체중이 없어요'**
+  String get visitSummary_weightNone;
+
+  /// No description provided for @visitSummary_photosTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진에서 보이는 점'**
+  String get visitSummary_photosTitle;
+
+  /// No description provided for @visitSummary_photosNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진은 링크에 들어가지 않아요. 진료받을 때 앱에서 보여 주세요.'**
+  String get visitSummary_photosNote;
+
+  /// No description provided for @visitSummary_photosNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 30일 동안 확인한 사진이 없어요'**
+  String get visitSummary_photosNone;
+
+  /// No description provided for @visitSummary_memosTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 메모'**
+  String get visitSummary_memosTitle;
+
+  /// No description provided for @visitSummary_memosCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'총 {count}건'**
+  String visitSummary_memosCount(int count);
+
+  /// No description provided for @visitSummary_memosNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'최근 30일 동안 남긴 메모가 없어요'**
+  String get visitSummary_memosNone;
+
+  /// No description provided for @visitSummary_mood.
+  ///
+  /// In ko, this message translates to:
+  /// **'기운: {mood}'**
+  String visitSummary_mood(String mood);
+
+  /// No description provided for @visitSummary_unsent.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 전송하지 못한 체중 {count}건이 빠져 있어요. 인터넷에 연결되면 링크에도 보여요.'**
+  String visitSummary_unsent(int count);
+
+  /// No description provided for @visitSummary_loadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'방문 요약을 불러오지 못했어요'**
+  String get visitSummary_loadFailed;
+
+  /// No description provided for @visitSummary_shareNotice.
+  ///
+  /// In ko, this message translates to:
+  /// **'링크를 받은 사람은 누구나 7일 동안 새의 이름·종·나이·성별, 날짜별 체중, 사진 확인 결과, 메모를 볼 수 있어요. 메모는 적은 그대로 보이고 보호자 정보는 넣지 않아요. 보낸 링크는 취소할 수 없어요.'**
+  String get visitSummary_shareNotice;
+
+  /// No description provided for @visitSummary_shareText.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 병원 방문 요약 · 7일 동안 열려요'**
+  String visitSummary_shareText(String name);
 }
 
 class _AppLocalizationsDelegate
