@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:perch_care/src/models/friend.dart';
 import 'package:perch_care/src/models/body_shape.dart';
 import 'package:perch_care/src/models/daily_record.dart';
 import 'package:perch_care/src/models/day_progress.dart';
@@ -37,6 +38,7 @@ import 'package:perch_care/src/view_models/pet/bird_registration_view_model.dart
 import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
 import 'package:perch_care/src/widgets/bird_art.dart';
 
+import '../../support/fake_friends.dart';
 import '../support/record_screen_harness.dart';
 
 class _MockWeightRepository extends Mock implements WeightRepository {}
@@ -226,6 +228,7 @@ void main() {
   late _Notes notes;
   late List<String> birds;
   late _Labels labels;
+  late FakeFriends friends;
 
   setUpAll(() {
     registerFallbackValue(
@@ -234,6 +237,7 @@ void main() {
   });
 
   setUp(() {
+    friends = FakeFriends();
     SharedPreferences.setMockInitialValues({});
     repo = _MockWeightRepository();
     records = [];
@@ -279,6 +283,7 @@ void main() {
 
   List<Override> overrides({int streak = 3}) => [
         healthStateRepositoryProvider.overrideWithValue(health),
+        friendRepositoryProvider.overrideWithValue(friends),
         streakRepositoryProvider
             .overrideWithValue(_Streaks(streak, () => records)),
         weightRepositoryProvider.overrideWithValue(repo),
@@ -830,6 +835,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('최고 기록 12일'), findsOneWidget);
     expect(find.textContaining('지난 날짜를 나중에 채우면'), findsOneWidget);
+  });
+
+  testWidgets('연속 기록 시트에 함께하는 친구의 수가 보인다', (tester) async {
+    friends.now = const Friends(friends: [
+      Friend(id: 'a', streak: 3, together: FriendTogether.on),
+      Friend(id: 'b', streak: 3, together: FriendTogether.requested),
+    ]);
+    await open(tester, streak: 3);
+    await tap(tester, '3일째 · 오늘 1마리 중 0마리 기록');
+    expect(find.text('최고 기록 12일 · 함께하는 친구 1명'), findsOneWidget);
   });
 
   testWidgets('7일이 되면 연속 기록 시트가 저절로 한 번 열린다', (tester) async {

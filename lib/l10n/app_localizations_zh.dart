@@ -4627,10 +4627,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get friend_stateUnknown => '暂时无法判断';
 
   @override
-  String get friend_shareNotice => '好友只能看到连续记录和大致状态';
+  String get friend_shareNotice => '好友只能看到连续记录、今天是否已记录和大致状态';
 
   @override
-  String get friend_acceptNotice => '接受后，你们可以看到彼此的连续记录和大致状态';
+  String get friend_acceptNotice => '接受后，你们可以看到彼此的连续记录、今天是否已记录和大致状态';
 
   @override
   String get friend_gone => '该用户不在你的好友列表中';
@@ -4640,7 +4640,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get faq_friendA =>
-      '只能看到你的名字、连续记录天数和大致状态（稳定或有变化）。看不到鸟的名字、体重数值、照片、备注和咨询内容。';
+      '只能看到你的名字、连续记录天数、今天是否已记录和大致状态（稳定或有变化）。看不到鸟的名字、体重数值、照片、备注和咨询内容。';
 
   @override
   String deleteAccount_friends(int count) {
@@ -4649,4 +4649,111 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get deleteAccount_friendsDetail => '包括好友码';
+
+  @override
+  String friend_countTogether(int count, int together) {
+    return '$count 位好友 · 一起记录 $together 位';
+  }
+
+  @override
+  String get friend_togetherStart => '开始一起连续记录';
+
+  @override
+  String get friend_togetherRule => '只有两人都记录的日子才会累计';
+
+  @override
+  String friend_togetherAsked(String name) {
+    return '已邀请 $name 一起连续记录';
+  }
+
+  @override
+  String get friend_togetherWaiting => '已发送邀请 · 等待接受';
+
+  @override
+  String friend_togetherReceived(String name) {
+    return '$name 想和你一起连续记录';
+  }
+
+  @override
+  String get friend_togetherReceivedShort => '想和你一起连续记录';
+
+  @override
+  String friend_togetherStarted(String name) {
+    return '你和 $name 开始一起连续记录了';
+  }
+
+  @override
+  String get friend_togetherOn => '正在一起连续记录';
+
+  @override
+  String friend_togetherDay(int count) {
+    return '一起第 $count 天';
+  }
+
+  @override
+  String friend_togetherDays(int count) {
+    return '一起 $count 天';
+  }
+
+  @override
+  String get friend_poke => '戳一戳';
+
+  @override
+  String get friend_cheer => '加油';
+
+  @override
+  String friend_poked(String name) {
+    return '你戳了 $name 一下';
+  }
+
+  @override
+  String get friend_cheered => '已发送加油';
+
+  @override
+  String get friend_oncePerDay => '戳一戳和加油每天各可以发送一次';
+
+  @override
+  String friend_recordedToday(String name) {
+    return '$name 今天已经记录了';
+  }
+
+  @override
+  String get friend_greeting => '发送问候';
+
+  @override
+  String get friend_greetingText => '最近怎么样？想问问你和小鸟过得好不好。';
+
+  @override
+  String get friend_more => '更多';
+
+  @override
+  String get friend_unfriend => '删除好友';
+
+  @override
+  String friend_unfriendTitle(String name) {
+    return '要删除好友 $name 吗？';
+  }
+
+  @override
+  String get friend_unfriendBody => '你们将不再看到彼此的连续记录。';
+
+  @override
+  String get friend_unfriendBodyTogether => '你们将不再看到彼此的连续记录，一起连续记录也会结束。';
+
+  @override
+  String get friend_unfriendConfirm => '删除';
+
+  @override
+  String get friend_unfriended => '已删除好友';
+
+  @override
+  String get friend_blockFriendBody => '将删除好友，今后双方都无法查找或添加对方。不会通知对方。';
+
+  @override
+  String streak_togetherFriends(int count) {
+    return '一起记录的好友 $count 位';
+  }
+
+  @override
+  String get deleteAccount_friendsTogether => '包括一起连续记录';
 }

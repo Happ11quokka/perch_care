@@ -4984,11 +4984,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get friend_shareNotice =>
-      'Friends only see your streak and general status';
+      'Friends only see your streak, whether you recorded today and your general status';
 
   @override
   String get friend_acceptNotice =>
-      'If you accept, you will see each other\'s streak and general status';
+      'If you accept, you will see each other\'s streak, whether you recorded today and general status';
 
   @override
   String get friend_gone => 'This person isn\'t in your friends list';
@@ -4998,7 +4998,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faq_friendA =>
-      'Only your name, your streak and a general status (stable or changed). They can\'t see your birds\' names, weights, photos, notes or chats.';
+      'Only your name, your streak, whether you recorded today and a general status (stable or changed). They can\'t see your birds\' names, weights, photos, notes or chats.';
 
   @override
   String deleteAccount_friends(int count) {
@@ -5013,4 +5013,133 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccount_friendsDetail => 'Friend code included';
+
+  @override
+  String friend_countTogether(int count, int together) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count friends',
+      one: '1 friend',
+    );
+    return '$_temp0 · $together together';
+  }
+
+  @override
+  String get friend_togetherStart => 'Start a streak together';
+
+  @override
+  String get friend_togetherRule => 'It grows only on days you both record';
+
+  @override
+  String friend_togetherAsked(String name) {
+    return 'You asked $name to keep a streak together';
+  }
+
+  @override
+  String get friend_togetherWaiting => 'Request sent · Waiting for an answer';
+
+  @override
+  String friend_togetherReceived(String name) {
+    return '$name wants to keep a streak together';
+  }
+
+  @override
+  String get friend_togetherReceivedShort => 'Wants to keep a streak together';
+
+  @override
+  String friend_togetherStarted(String name) {
+    return 'You and $name started a streak together';
+  }
+
+  @override
+  String get friend_togetherOn => 'Keeping a streak together';
+
+  @override
+  String friend_togetherDay(int count) {
+    return 'Day $count together';
+  }
+
+  @override
+  String friend_togetherDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0 together';
+  }
+
+  @override
+  String get friend_poke => 'Poke';
+
+  @override
+  String get friend_cheer => 'Cheer';
+
+  @override
+  String friend_poked(String name) {
+    return 'You poked $name';
+  }
+
+  @override
+  String get friend_cheered => 'Cheer sent';
+
+  @override
+  String get friend_oncePerDay => 'You can poke and cheer once a day each';
+
+  @override
+  String friend_recordedToday(String name) {
+    return '$name already recorded today';
+  }
+
+  @override
+  String get friend_greeting => 'Say hello';
+
+  @override
+  String get friend_greetingText =>
+      'How have you been? I was wondering how you and your bird are doing.';
+
+  @override
+  String get friend_more => 'More';
+
+  @override
+  String get friend_unfriend => 'Remove friend';
+
+  @override
+  String friend_unfriendTitle(String name) {
+    return 'Remove $name from your friends?';
+  }
+
+  @override
+  String get friend_unfriendBody =>
+      'You will no longer see each other\'s streak.';
+
+  @override
+  String get friend_unfriendBodyTogether =>
+      'You will no longer see each other\'s streak, and your streak together ends.';
+
+  @override
+  String get friend_unfriendConfirm => 'Remove';
+
+  @override
+  String get friend_unfriended => 'Friend removed';
+
+  @override
+  String get friend_blockFriendBody =>
+      'They are removed from your friends, and neither of you can find or add the other. They won\'t be told.';
+
+  @override
+  String streak_togetherFriends(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count friends',
+      one: '1 friend',
+    );
+    return '$_temp0 together';
+  }
+
+  @override
+  String get deleteAccount_friendsTogether => 'Streaks together included';
 }

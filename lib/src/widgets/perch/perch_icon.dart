@@ -38,6 +38,10 @@ enum PerchIconData {
   share('share', 18),
   search('search', 18),
   addFriend('add_friend', 16),
+  more('more', 24),
+  poke('poke', 15),
+  cheer('cheer', 15),
+  greeting('greeting', 15),
   phone('phone', 16),
   directions('directions', 16),
   angbaksaFace('angbaksa_face', 16.2857);

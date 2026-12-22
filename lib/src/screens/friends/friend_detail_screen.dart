@@ -12,7 +12,9 @@ import '../../view_models/friend/friends_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/perch/perch.dart';
 import '../settings/settings_page.dart';
+import 'friend_actions.dart';
 import 'friend_code.dart';
+import 'friend_manage.dart';
 import 'friend_parts.dart';
 
 /// 친구 상세 (Figma F3). 알림에서 바로 열릴 수 있어 목록에 없을 때도 다룬다.
@@ -68,8 +70,14 @@ class _FriendDetailScreenState extends ConsumerState<FriendDetailScreen> {
         ),
       );
     }
-    // 자리: 더보기 버튼과 친구 끊기(#36).
     return SettingsPage(
+      action: friend == null
+          ? null
+          : IconButton(
+              tooltip: l10n.friend_more,
+              onPressed: () => manageFriend(context, ref, friend),
+              icon: const PerchIcon(PerchIconData.more),
+            ),
       title:
           friend == null ? l10n.friend_section : personName(l10n, friend.name),
       child: body,
@@ -138,7 +146,10 @@ class _Detail extends StatelessWidget {
             ],
           ),
         ),
-        // 자리: 함께 연속 기록 카드와 콕 찌르기·응원·안부 버튼(#36).
+        const SizedBox(height: AppSpacing.xl),
+        TogetherCard(friend),
+        const SizedBox(height: AppSpacing.xl),
+        FriendActions(friend),
         const SizedBox(height: AppSpacing.xl),
         Text(
           l10n.friend_shareNotice,

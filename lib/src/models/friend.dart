@@ -1,15 +1,44 @@
 /// 친구의 대략적인 상태. 어느 새인지, 왜인지는 서버가 알려 주지 않는다.
 enum FriendState { stable, changed }
 
+/// 함께 연속 기록.
+enum FriendTogether {
+  /// 시작하자고 할 수 있다. 앱이 모르는 값도 이것으로 본다.
+  none,
+
+  /// 내가 요청했다. 거절당했는지는 알 수 없다.
+  requested,
+
+  /// 친구가 요청했다. 답할 수 있다.
+  received,
+  on,
+}
+
 /// 친구. 서버가 보내는 것은 이것이 전부다.
 class Friend {
-  const Friend({required this.id, this.name, required this.streak, this.state});
+  const Friend({
+    required this.id,
+    this.name,
+    required this.streak,
+    this.state,
+    this.recordedToday = false,
+    this.together = FriendTogether.none,
+    this.togetherDays = 0,
+    this.poked = false,
+    this.cheered = false,
+  });
 
   factory Friend.fromJson(Map<String, dynamic> json) => Friend(
         id: json['id'] as String,
         name: json['name'] as String?,
         streak: json['streak'] as int,
         state: FriendState.values.asNameMap()[json['state']],
+        recordedToday: json['recorded_today'] as bool,
+        together: FriendTogether.values.asNameMap()[json['together']] ??
+            FriendTogether.none,
+        togetherDays: json['together_days'] as int,
+        poked: json['poked'] as bool,
+        cheered: json['cheered'] as bool,
       );
 
   /// 친구의 사용자 ID. 친구 알림의 `actor_id`와 같다.
@@ -23,6 +52,18 @@ class Friend {
 
   /// 기록이 모자라거나 오래돼 말할 수 없으면 null.
   final FriendState? state;
+
+  /// 친구의 오늘에 체중을 기록했는지. 기록한 친구는 콕 찌를 수 없다.
+  final bool recordedToday;
+
+  final FriendTogether together;
+
+  /// 둘 다 기록하며 이어 온 일수. 함께하는 중이 아니면 0.
+  final int togetherDays;
+
+  /// 내가 오늘 이미 보냈는지. 하루는 친구의 날짜로 센다.
+  final bool poked;
+  final bool cheered;
 }
 
 /// 받은 친구 요청이나 내가 차단한 사람. 이름만 안다.
@@ -59,6 +100,10 @@ class Friends {
   final List<Friend> friends;
   final List<PersonName> requests;
   final List<PersonName> blocked;
+
+  /// 함께 연속 기록을 하는 친구의 수.
+  int get togetherCount =>
+      friends.where((f) => f.together == FriendTogether.on).length;
 
   Friend? friend(String id) =>
       friends.where((friend) => friend.id == id).firstOrNull;

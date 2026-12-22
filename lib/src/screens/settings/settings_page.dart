@@ -15,6 +15,7 @@ class SettingsPage extends StatelessWidget {
     required this.title,
     required this.child,
     this.canLeave = true,
+    this.action,
   });
 
   final String title;
@@ -22,6 +23,9 @@ class SettingsPage extends StatelessWidget {
 
   /// 되돌릴 수 없는 일을 하는 동안에는 나가지 못하게 한다.
   final bool canLeave;
+
+  /// 제목 오른쪽의 버튼 (44x44).
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +63,7 @@ class SettingsPage extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 44),
+                      SizedBox(width: 44, child: action),
                     ],
                   ),
                 ),

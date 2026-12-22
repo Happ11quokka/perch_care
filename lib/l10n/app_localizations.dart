@@ -8443,13 +8443,13 @@ abstract class AppLocalizations {
   /// No description provided for @friend_shareNotice.
   ///
   /// In ko, this message translates to:
-  /// **'친구에게는 연속 기록과 대략적인 상태만 공유돼요'**
+  /// **'친구에게는 연속 기록, 오늘 기록했는지, 대략적인 상태만 공유돼요'**
   String get friend_shareNotice;
 
   /// No description provided for @friend_acceptNotice.
   ///
   /// In ko, this message translates to:
-  /// **'수락하면 서로의 연속 기록과 대략적인 상태가 보여요'**
+  /// **'수락하면 서로의 연속 기록, 오늘 기록했는지, 대략적인 상태가 보여요'**
   String get friend_acceptNotice;
 
   /// No description provided for @friend_gone.
@@ -8467,7 +8467,7 @@ abstract class AppLocalizations {
   /// No description provided for @faq_friendA.
   ///
   /// In ko, this message translates to:
-  /// **'내 이름, 연속 기록 일수, 대략적인 상태(안정·변화 있음)만 보여요. 새 이름, 체중 수치, 사진, 메모, 상담 내용은 보이지 않아요.'**
+  /// **'내 이름, 연속 기록 일수, 오늘 기록했는지, 대략적인 상태(안정·변화 있음)만 보여요. 새 이름, 체중 수치, 사진, 메모, 상담 내용은 보이지 않아요.'**
   String get faq_friendA;
 
   /// No description provided for @deleteAccount_friends.
@@ -8481,6 +8481,180 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'친구 코드 포함'**
   String get deleteAccount_friendsDetail;
+
+  /// No description provided for @friend_countTogether.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 {count}명 · 함께 기록 {together}명'**
+  String friend_countTogether(int count, int together);
+
+  /// No description provided for @friend_togetherStart.
+  ///
+  /// In ko, this message translates to:
+  /// **'함께 연속 기록 시작하기'**
+  String get friend_togetherStart;
+
+  /// No description provided for @friend_togetherRule.
+  ///
+  /// In ko, this message translates to:
+  /// **'둘 다 기록한 날만 함께 연속 기록이 쌓여요'**
+  String get friend_togetherRule;
+
+  /// No description provided for @friend_togetherAsked.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님에게 함께하기를 요청했어요'**
+  String friend_togetherAsked(String name);
+
+  /// No description provided for @friend_togetherWaiting.
+  ///
+  /// In ko, this message translates to:
+  /// **'요청 보냄 · 수락 대기 중'**
+  String get friend_togetherWaiting;
+
+  /// No description provided for @friend_togetherReceived.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님이 함께 연속 기록을 하자고 해요'**
+  String friend_togetherReceived(String name);
+
+  /// No description provided for @friend_togetherReceivedShort.
+  ///
+  /// In ko, this message translates to:
+  /// **'함께 연속 기록을 하자고 해요'**
+  String get friend_togetherReceivedShort;
+
+  /// No description provided for @friend_togetherStarted.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님과 함께 연속 기록을 시작했어요'**
+  String friend_togetherStarted(String name);
+
+  /// No description provided for @friend_togetherOn.
+  ///
+  /// In ko, this message translates to:
+  /// **'함께 연속 기록 중'**
+  String get friend_togetherOn;
+
+  /// No description provided for @friend_togetherDay.
+  ///
+  /// In ko, this message translates to:
+  /// **'함께 {count}일째'**
+  String friend_togetherDay(int count);
+
+  /// No description provided for @friend_togetherDays.
+  ///
+  /// In ko, this message translates to:
+  /// **'함께 {count}일'**
+  String friend_togetherDays(int count);
+
+  /// No description provided for @friend_poke.
+  ///
+  /// In ko, this message translates to:
+  /// **'콕 찌르기'**
+  String get friend_poke;
+
+  /// No description provided for @friend_cheer.
+  ///
+  /// In ko, this message translates to:
+  /// **'응원'**
+  String get friend_cheer;
+
+  /// No description provided for @friend_poked.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님에게 콕! 보냈어요'**
+  String friend_poked(String name);
+
+  /// No description provided for @friend_cheered.
+  ///
+  /// In ko, this message translates to:
+  /// **'응원을 보냈어요'**
+  String get friend_cheered;
+
+  /// No description provided for @friend_oncePerDay.
+  ///
+  /// In ko, this message translates to:
+  /// **'콕 찌르기와 응원은 하루에 한 번씩 보낼 수 있어요'**
+  String get friend_oncePerDay;
+
+  /// No description provided for @friend_recordedToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님은 오늘 기록을 마쳤어요'**
+  String friend_recordedToday(String name);
+
+  /// No description provided for @friend_greeting.
+  ///
+  /// In ko, this message translates to:
+  /// **'안부 보내기'**
+  String get friend_greeting;
+
+  /// No description provided for @friend_greetingText.
+  ///
+  /// In ko, this message translates to:
+  /// **'요즘 어떻게 지내요? 새도 잘 지내는지 궁금해서 연락했어요.'**
+  String get friend_greetingText;
+
+  /// No description provided for @friend_more.
+  ///
+  /// In ko, this message translates to:
+  /// **'더보기'**
+  String get friend_more;
+
+  /// No description provided for @friend_unfriend.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구 끊기'**
+  String get friend_unfriend;
+
+  /// No description provided for @friend_unfriendTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님과 친구를 끊을까요?'**
+  String friend_unfriendTitle(String name);
+
+  /// No description provided for @friend_unfriendBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'서로의 연속 기록이 더 이상 보이지 않아요.'**
+  String get friend_unfriendBody;
+
+  /// No description provided for @friend_unfriendBodyTogether.
+  ///
+  /// In ko, this message translates to:
+  /// **'서로의 연속 기록이 더 이상 보이지 않고, 함께 연속 기록도 끝나요.'**
+  String get friend_unfriendBodyTogether;
+
+  /// No description provided for @friend_unfriendConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'끊기'**
+  String get friend_unfriendConfirm;
+
+  /// No description provided for @friend_unfriended.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구를 끊었어요'**
+  String get friend_unfriended;
+
+  /// No description provided for @friend_blockFriendBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구가 끊기고, 앞으로 서로 찾거나 요청할 수 없어요. 상대에게는 알리지 않아요.'**
+  String get friend_blockFriendBody;
+
+  /// No description provided for @streak_togetherFriends.
+  ///
+  /// In ko, this message translates to:
+  /// **'함께하는 친구 {count}명'**
+  String streak_togetherFriends(int count);
+
+  /// No description provided for @deleteAccount_friendsTogether.
+  ///
+  /// In ko, this message translates to:
+  /// **'함께 연속 기록 포함'**
+  String get deleteAccount_friendsTogether;
 }
 
 class _AppLocalizationsDelegate

@@ -279,7 +279,7 @@ void main() {
       await tap(tester, '준호');
       expect(find.text('3일'), findsOneWidget);
       expect(find.text('변화 있음'), findsOneWidget);
-      expect(find.text('친구에게는 연속 기록과 대략적인 상태만 공유돼요'), findsOneWidget);
+      expect(find.text('친구에게는 연속 기록, 오늘 기록했는지, 대략적인 상태만 공유돼요'), findsOneWidget);
     });
 
     testWidgets('상태를 모르면 안정이라고 하지 않고, 친구가 아니면 알려 준다', (tester) async {
@@ -343,6 +343,98 @@ void main() {
       expect(find.textContaining('이 코드로는 찾을 수 없어요'), findsOneWidget);
     });
 
+    testWidgets('함께 기록을 요청하면 기다리는 중이 된다', (tester) async {
+      friends.now = const Friends(friends: [mina]);
+      await open(tester, '/friends/mina');
+      await tap(tester, '함께 연속 기록 시작하기');
+      expect(find.text('요청 보냄 · 수락 대기 중'), findsOneWidget);
+      expect(find.text('미나님에게 함께하기를 요청했어요'), findsOneWidget);
+      await letToastGo(tester);
+    });
+
+    testWidgets('친구의 함께 기록 요청을 수락하고, 목록에도 보인다', (tester) async {
+      friends.now = Friends(
+        friends: [
+          changed(mina, together: FriendTogether.received),
+          changed(juno, together: FriendTogether.on, togetherDays: 5),
+        ],
+      );
+      await open(tester);
+      expect(find.text('친구 2명 · 함께 기록 1명'), findsOneWidget);
+      expect(find.text('함께 5일'), findsOneWidget);
+
+      await tap(tester, '함께 연속 기록을 하자고 해요');
+      await tap(tester, '수락');
+      expect(find.text('함께 연속 기록 중'), findsOneWidget);
+      expect(find.text('미나님과 함께 연속 기록을 시작했어요'), findsOneWidget);
+      await letToastGo(tester);
+    });
+
+    testWidgets('콕 찌르기와 응원은 한 번 누르면 잠긴다', (tester) async {
+      friends.now = const Friends(friends: [mina]);
+      await open(tester, '/friends/mina');
+      expect(find.text('안부 보내기'), findsNothing);
+      await tap(tester, '콕 찌르기');
+      expect(find.text('미나님에게 콕! 보냈어요'), findsOneWidget);
+      expect(find.text('콕 찌르기와 응원은 하루에 한 번씩 보낼 수 있어요'), findsOneWidget);
+      await letToastGo(tester);
+
+      friends.error = Exception('눌리지 않아야 한다');
+      await tap(tester, '콕 찌르기');
+      expect(find.text('처리하지 못했어요. 다시 시도해 주세요'), findsNothing);
+      friends.error = null;
+      await tap(tester, '응원');
+      expect(find.text('응원을 보냈어요'), findsOneWidget);
+      await letToastGo(tester);
+    });
+
+    testWidgets('이미 기록한 친구는 콕 찌를 수 없고, 변화가 있으면 안부를 보낸다',
+        (tester) async {
+      friends.now = Friends(friends: [changed(juno, recordedToday: true)]);
+      await open(tester, '/friends/juno');
+      expect(find.text('준호님은 오늘 기록을 마쳤어요'), findsOneWidget);
+      expect(find.text('안부 보내기'), findsOneWidget);
+      await tap(tester, '콕 찌르기');
+      expect(friends.now.friends.single.poked, isFalse);
+    });
+
+    testWidgets('확인한 뒤에만 친구를 끊고 프로필로 돌아간다', (tester) async {
+      friends.now = Friends(
+        friends: [changed(mina, together: FriendTogether.on, togetherDays: 5)],
+      );
+      await open(tester);
+      await tap(tester, '미나');
+      await tester.tap(find.byTooltip('더보기'));
+      await tester.pumpAndSettle();
+      await tap(tester, '친구 끊기');
+      expect(find.textContaining('함께 연속 기록도 끝나요'), findsOneWidget);
+      await tap(tester, '취소');
+      expect(friends.now.friends, hasLength(1));
+
+      await tester.tap(find.byTooltip('더보기'));
+      await tester.pumpAndSettle();
+      await tap(tester, '친구 끊기');
+      await tester.tap(find.text('끊기'));
+      await letToastGo(tester);
+      expect(friends.now.friends, isEmpty);
+      expect(friends.now.blocked, isEmpty);
+      expect(find.text('같이 기록할 친구를 불러보세요'), findsOneWidget);
+    });
+
+    testWidgets('친구를 차단하면 끊기고 차단한 사람에 남는다', (tester) async {
+      friends.now = const Friends(friends: [mina]);
+      await open(tester, '/friends/mina');
+      await tester.tap(find.byTooltip('더보기'));
+      await tester.pumpAndSettle();
+      await tap(tester, '차단');
+      expect(friends.now.friends, hasLength(1));
+      await tester.tap(find.text('차단'));
+      await letToastGo(tester);
+      expect(friends.now.friends, isEmpty);
+      expect(friends.now.blocked.single.name, '미나');
+      expect(find.byType(ProfileScreen), findsOneWidget);
+    });
+
     testWidgets('긴 이름과 큰 글씨에도 넘치지 않는다', (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -355,6 +447,9 @@ void main() {
               name: long,
               streak: 1234,
               state: FriendState.changed,
+              recordedToday: true,
+              together: FriendTogether.received,
+              cheered: true,
             ),
           ],
           requests: [PersonName(id: 'r1', name: long)],
