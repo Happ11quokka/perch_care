@@ -1,1 +1,3 @@
 NSLocationWhenInUseUsageDescription = "仅用于计算您与附近鸟类诊疗医院的距离。不会保存您的位置，也不会发送到服务器。";
+NSCameraUsageDescription = "用于拍摄鹦鹉健康检查照片和读取饲料成分表。";
+NSPhotoLibraryUsageDescription = "用于选择鹦鹉照片和饲料成分表照片。";
