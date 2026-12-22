@@ -389,6 +389,30 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  geolocator_android:
+    dependency: "direct main"
+    description:
+      name: geolocator_android
+      sha256: e67583809a1fab5f4a2255902978e2bc095ace9451fde0d9624e54facd0a5c22
+      url: "https://pub.dev"
+    source: hosted
+    version: "5.2.1"
+  geolocator_apple:
+    dependency: "direct main"
+    description:
+      name: geolocator_apple
+      sha256: b19444110277c42f9783eb59bf475ab63758d8d4240710244905f545b957b2c5
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.4.4"
+  geolocator_platform_interface:
+    dependency: "direct main"
+    description:
+      name: geolocator_platform_interface
+      sha256: e012af6b7e2674e7500237ab11e44ac9119e87fd0105e7bb55cde1750e8e5d80
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.4.1"
   go_router:
     dependency: "direct main"
     description:

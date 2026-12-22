@@ -3432,4 +3432,359 @@ class AppLocalizationsZh extends AppLocalizations {
   String visitSummary_shareText(String name) {
     return '$name 就诊摘要 · 7天内可打开';
   }
+
+  @override
+  String get hospital_title => '鸟类诊疗医院';
+
+  @override
+  String get hospital_nearMe => '我附近';
+
+  @override
+  String get hospital_regionAll => '全国';
+
+  @override
+  String hospital_region(String region) {
+    String _temp0 = intl.Intl.selectLogic(region, {
+      'seoul': '首尔',
+      'gyeonggi': '京畿',
+      'incheon': '仁川',
+      'gangwon': '江原',
+      'chungbuk': '忠北',
+      'chungnam': '忠南',
+      'daejeon': '大田',
+      'sejong': '世宗',
+      'jeonbuk': '全北',
+      'jeonnam': '全南',
+      'gwangju': '光州',
+      'gyeongbuk': '庆北',
+      'gyeongnam': '庆南',
+      'daegu': '大邱',
+      'ulsan': '蔚山',
+      'busan': '釜山',
+      'jeju': '济州',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String hospital_regionChip(String region) {
+    return '地区：$region';
+  }
+
+  @override
+  String get hospital_regionTitle => '在哪个地区查找？';
+
+  @override
+  String hospital_regionCount(String region, String count) {
+    return '$region $count';
+  }
+
+  @override
+  String hospital_sortDistance(int count) {
+    return '由近到远 · $count 家';
+  }
+
+  @override
+  String hospital_sortName(int count) {
+    return '按名称 · $count 家';
+  }
+
+  @override
+  String get hospital_locationTitle => '先看离您近的医院？';
+
+  @override
+  String get hospital_locationReason => '您的位置仅用于计算到医院的距离，不会保存，也不会发送到服务器。';
+
+  @override
+  String get hospital_locationUse => '用我的位置查找';
+
+  @override
+  String get hospital_locating => '正在获取您的位置…';
+
+  @override
+  String get hospital_locationDenied => '不使用位置也可以按地区查找';
+
+  @override
+  String get hospital_locationBlocked => '位置权限已关闭。请选择地区，或在手机设置中开启';
+
+  @override
+  String get hospital_locationOff => '手机的定位功能已关闭。请选择地区，或打开定位';
+
+  @override
+  String get hospital_locationNotFound => '未能获取您的位置。请选择地区查找';
+
+  @override
+  String get hospital_openSettings => '打开设置';
+
+  @override
+  String get hospital_nearbyEmptyTitle => '50 公里内没有找到医院';
+
+  @override
+  String get hospital_nearbyEmptyBody => '已知位置的医院中，没有离您近的。';
+
+  @override
+  String hospital_unlocated(int count) {
+    return '还有 $count 家医院位置尚未确认，无法得知距离。请按地区查看。';
+  }
+
+  @override
+  String get hospital_regionEmpty => '该地区暂无已知的鸟类诊疗医院';
+
+  @override
+  String get hospital_listEmpty => '尚未收录医院';
+
+  @override
+  String get hospital_loadFailed => '无法加载医院列表';
+
+  @override
+  String get hospital_refreshFailed => '刷新失败，请稍后重试';
+
+  @override
+  String hospital_distanceMeters(String value) {
+    return '$value 米';
+  }
+
+  @override
+  String hospital_distanceKm(String value) {
+    return '$value 公里';
+  }
+
+  @override
+  String hospital_distanceAbout(String distance) {
+    return '约 $distance';
+  }
+
+  @override
+  String get hospital_distanceUnder => '1 公里以内';
+
+  @override
+  String get hospital_distanceUnknown => '距离未知';
+
+  @override
+  String get hospital_distanceNote => '距离为直线距离，实际路程可能更远。';
+
+  @override
+  String get hospital_open => '营业中';
+
+  @override
+  String get hospital_onBreak => '休息中';
+
+  @override
+  String get hospital_closed => '已停诊';
+
+  @override
+  String get hospital_closedToday => '今日休诊';
+
+  @override
+  String get hospital_hoursUnknown => '营业时间待确认';
+
+  @override
+  String hospital_opensAt(String time) {
+    return '$time 开始';
+  }
+
+  @override
+  String hospital_tomorrowAt(String time) {
+    return '明天 $time';
+  }
+
+  @override
+  String hospital_range(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String hospital_nextDay(String time) {
+    return '次日 $time';
+  }
+
+  @override
+  String get hospital_midnight => '午夜';
+
+  @override
+  String get hospital_allDay => '24 小时';
+
+  @override
+  String hospital_breakRange(String range) {
+    return '休息 $range';
+  }
+
+  @override
+  String get hospital_holiday => '今天是韩国公休日';
+
+  @override
+  String get hospital_pending => '待确认 · 请先致电再前往';
+
+  @override
+  String get hospital_pendingBody => '信息来自公开资料，可能与现状不同。请先致电确认是否诊疗鸟类再前往。';
+
+  @override
+  String hospital_confirmedOn(String date) {
+    return '已于 $date 向医院确认';
+  }
+
+  @override
+  String get hospital_nightConfirmed => '已确认夜间诊疗鸟类';
+
+  @override
+  String get hospital_nightUnknown => '夜间是否诊疗鸟类未确认';
+
+  @override
+  String get hospital_nightNo => '夜间不诊疗鸟类';
+
+  @override
+  String get hospital_noPhone => '暂无电话号码';
+
+  @override
+  String get hospital_noPhoneBody => '暂时没有电话号码。请在地图上找到医院，致电后再前往。';
+
+  @override
+  String get hospital_phoneUnconfirmed => '电话号码未确认';
+
+  @override
+  String get hospital_phoneUnconfirmedBody => '来自公共资料，可能有变化';
+
+  @override
+  String get hospital_call => '电话';
+
+  @override
+  String get hospital_callAction => '拨打电话';
+
+  @override
+  String get hospital_directions => '路线';
+
+  @override
+  String hospital_callFailed(String phone) {
+    return '无法打开电话应用。号码是 $phone';
+  }
+
+  @override
+  String get hospital_detailTitle => '医院信息';
+
+  @override
+  String get hospital_detailMissing => '该医院目前无法查看';
+
+  @override
+  String get hospital_todayHours => '今日营业时间（韩国时间）';
+
+  @override
+  String get hospital_hoursUnknownBody => '尚不清楚营业时间，前往前请致电确认。';
+
+  @override
+  String get hospital_hoursHospitalOnly => '这是医院整体的营业时间，鸟类诊疗时间可能不同。';
+
+  @override
+  String get hospital_hoursBird => '这是鸟类诊疗时间';
+
+  @override
+  String get hospital_address => '地址';
+
+  @override
+  String get hospital_addressUnknown => '暂无地址';
+
+  @override
+  String get hospital_addressPartial => '暂无详细地址';
+
+  @override
+  String get hospital_copy => '复制';
+
+  @override
+  String get hospital_copied => '已复制韩文名称和地址';
+
+  @override
+  String get hospital_phone => '电话';
+
+  @override
+  String get hospital_showDriver => '向司机出示韩文地址';
+
+  @override
+  String get hospital_showDriverBody => '这是医院的韩文名称和地址，请向出租车司机出示此画面。';
+
+  @override
+  String get hospital_visitSummary => '出示就诊摘要';
+
+  @override
+  String get hospital_mapTitle => '用哪个地图打开路线？';
+
+  @override
+  String get hospital_mapKakao => '用 KakaoMap 打开';
+
+  @override
+  String get hospital_mapNaver => '用 Naver Map 打开';
+
+  @override
+  String get hospital_mapKakaoWeb => '打开 KakaoMap 网页版';
+
+  @override
+  String get hospital_mapNaverWeb => '打开 Naver Map 网页版';
+
+  @override
+  String get hospital_mapSearchNote => '没有确切位置，将按名称和地址搜索。请确认结果是否正确。';
+
+  @override
+  String get hospital_mapFailed => '无法打开地图';
+
+  @override
+  String get hospital_linkFailed => '无法打开链接';
+
+  @override
+  String get hospital_report => '反馈错误信息';
+
+  @override
+  String get hospital_reportTitle => '哪里有误？';
+
+  @override
+  String get hospital_reportPhone => '电话号码';
+
+  @override
+  String get hospital_reportHours => '营业时间';
+
+  @override
+  String get hospital_reportAddress => '地址';
+
+  @override
+  String get hospital_reportNoBirds => '不诊疗鸟类';
+
+  @override
+  String get hospital_reportClosed => '已停业或搬迁';
+
+  @override
+  String get hospital_reportOther => '其他';
+
+  @override
+  String get hospital_reportDetail => '请填写您了解的情况（选填）';
+
+  @override
+  String get hospital_reportDetailRequired => '请说明哪里有误';
+
+  @override
+  String get hospital_reportNote => '我们会向医院核实后再修改。请勿填写姓名、联系方式等个人信息。';
+
+  @override
+  String get hospital_reportSend => '发送';
+
+  @override
+  String get hospital_reportSent => '感谢反馈，我们会核实后更新';
+
+  @override
+  String get hospital_reportLimit => '今天的反馈次数已用完，请明天再试';
+
+  @override
+  String get hospital_reportFailed => '发送失败，请稍后重试';
+
+  @override
+  String get hospital_sources => '医院信息来源';
+
+  @override
+  String get hospital_sourceList => '医院列表';
+
+  @override
+  String get hospital_sourceCoordinates => '位置';
+
+  @override
+  String get hospital_sourcePhone => '电话号码';
+
+  @override
+  String get hospital_sourceModified => '内容经修改';
 }

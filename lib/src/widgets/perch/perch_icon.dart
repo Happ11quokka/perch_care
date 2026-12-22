@@ -29,6 +29,8 @@ enum PerchIconData {
   shelter('shelter', 24),
   wifi('wifi', 18),
   share('share', 18),
+  phone('phone', 16),
+  directions('directions', 16),
   angbaksaFace('angbaksa_face', 16.2857);
 
   const PerchIconData(this._file, this._size);
