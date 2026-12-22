@@ -131,22 +131,24 @@ class _Detail extends ConsumerWidget {
         gap,
         // 한국어를 못 읽는 사용자가 택시 기사에게 보여 준다.
         if (l10n.localeName != 'ko') ...[
-          _LinkRow(
+          HospitalLinkRow(
             label: l10n.hospital_showDriver,
             onTap: () => _showToDriver(context, l10n),
           ),
           gap,
         ],
-        _LinkRow(
+        HospitalLinkRow(
           label: l10n.hospital_visitSummary,
           onTap: () => openVisitSummary(context),
         ),
         gap,
-        _LinkRow(
+        HospitalLinkRow(
           label: l10n.hospital_report,
           onTap: () => showHospitalReportSheet(context, hospital),
         ),
         const SizedBox(height: AppSpacing.xxl),
+        HospitalListAge(state),
+        const SizedBox(height: AppSpacing.lg),
         HospitalSources(state.directory.attributions),
       ],
     );
@@ -155,7 +157,8 @@ class _Detail extends ConsumerWidget {
   Widget _summary(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
     final distance = l10n.hospitalDistance(state, hospital);
     final region = hospital.region;
-    final night = l10n.hospitalNightCare(hospital) ?? l10n.hospital_nightUnknown;
+    final night = l10n.hospitalNightCare(hospital, ref.watch(clockProvider)()) ??
+        l10n.hospital_nightUnknown;
     final verifiedOn = hospital.verifiedOn;
     final hasPhone = hospital.phone != null;
     return PerchCard(
@@ -237,7 +240,10 @@ class _Detail extends ConsumerWidget {
         spacing: 10,
         children: [
           Text(l10n.hospital_todayHours, style: _labelStyle),
-          Text(l10n.hospitalStatus(status, now), style: _bodyStyle),
+          Text(
+            l10n.hospitalStatus(hospital.birdStatusAt(now), now),
+            style: _bodyStyle,
+          ),
           if (today != null)
             Text(
               [l10n.hospitalHours(today), ?breaks].join('\n'),
@@ -352,35 +358,6 @@ class _Detail extends ConsumerWidget {
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _LinkRow extends StatelessWidget {
-  const _LinkRow({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return PerchCard(
-      padding: const EdgeInsets.all(18),
-      onTap: onTap,
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: PerchText.label.copyWith(color: AppColors.textPrimary),
-            ),
-          ),
-          const PerchIcon(
-            PerchIconData.chevronRight,
-            color: AppColors.textSecondary,
-          ),
-        ],
       ),
     );
   }

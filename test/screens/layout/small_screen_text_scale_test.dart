@@ -241,6 +241,8 @@ List<Override> _overrides(
   when(() => reports.unsentCount(any())).thenReturn(2);
   final hospitals = _HospitalMock();
   when(() => hospitals.fetchAll()).thenAnswer((_) async => _hospitals);
+  when(() => hospitals.lastKnown()).thenAnswer((_) async => null);
+  when(() => hospitals.prepareForOffline()).thenAnswer((_) async {});
   final location = _LocationMock();
   when(() => location.isAllowed()).thenAnswer((_) async => true);
   when(() => location.current())
@@ -383,6 +385,10 @@ final _routes = <String, _Route>{
   'health-summary': (path: healthSummaryPath, extra: null),
   'bhi-detail': (path: RoutePaths.bhiDetail, extra: _bhi),
   'hospital-search': (path: '${RoutePaths.angbaksa}/hospitals', extra: null),
+  'hospital-emergency': (
+    path: '${RoutePaths.angbaksa}/hospitals?emergency=true',
+    extra: null,
+  ),
   'hospital-detail': (
     path: '${RoutePaths.angbaksa}/hospitals/h1',
     extra: null,

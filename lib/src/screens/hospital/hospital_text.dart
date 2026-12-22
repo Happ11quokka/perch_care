@@ -37,6 +37,24 @@ extension HospitalText on AppLocalizations {
         HospitalOpenState.unknown => hospital_hoursUnknown,
       };
 
+  /// 급할 때의 진료 상태. 병원이 문을 연 것과 새를 보는 것을 구분한다.
+  String hospitalEmergencyStatus(HospitalStatus status, DateTime now) =>
+      status.state == HospitalOpenState.open && !status.birdHours
+          ? hospital_hospitalOpenOnly
+          : hospitalStatus(status, now);
+
+  /// 목록을 언제 받았는지. 알 수 없으면 null.
+  String? hospitalListAge(HospitalSearchState state) {
+    final receivedAt = state.directory.receivedAt?.toLocal();
+    if (receivedAt == null) return null;
+    final time = DateFormat.MMMd(localeName).add_jm().format(receivedAt);
+    return switch (state.freshness) {
+      HospitalListFreshness.current => hospital_listFrom(time),
+      HospitalListFreshness.refreshing => hospital_listRefreshing(time),
+      HospitalListFreshness.outdated => hospital_listOutdated(time),
+    };
+  }
+
   /// "진료 종료 · 내일 오전 9:00부터"
   String hospitalStatus(HospitalStatus status, DateTime now) {
     final opens = status.nextOpenAt;
@@ -85,8 +103,14 @@ extension HospitalText on AppLocalizations {
   }
 
   /// 밤에 새를 보는지. 볼 것처럼 보이지도 않고 아는 것도 없으면 null.
-  String? hospitalNightCare(Hospital hospital) {
-    if (hospital.nightCareConfirmed) return hospital_nightConfirmed;
+  String? hospitalNightCare(Hospital hospital, DateTime now) {
+    if (hospital.nightBirdCareVerifiedOn case final verifiedOn?
+        when hospital.nightBirdCareValidUntil != null) {
+      final date = DateFormat.yMMMd(localeName).format(verifiedOn);
+      return hospital.nightCareConfirmedAt(now)
+          ? hospital_nightConfirmedOn(date)
+          : hospital_nightOutdated(date);
+    }
     if (hospital.nightBirdCare == false) return hospital_nightNo;
     return hospital.looksOpenAtNight ? hospital_nightUnknown : null;
   }

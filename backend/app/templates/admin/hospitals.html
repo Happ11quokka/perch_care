@@ -59,7 +59,7 @@
   <p class="hint">24시간은 00:00-24:00, 새벽까지면 18:00-02:00처럼 적습니다. 휴게 시간은 13:00-14:00, 여러 개면 쉼표로 나눕니다. 모르는 날은 '모름'으로 두세요. 앱에는 '시간 확인 필요'로 보입니다.</p>
   <table class="hours"><tbody id="hours"></tbody></table>
   <h3>조류 진료 시간</h3>
-  <p class="hint">병원 시간과 다를 때만 적습니다. 하루라도 적으면 앱의 '진료 중'은 이 시간만 봅니다.</p>
+  <p class="hint">병원 시간과 다를 때만 적습니다. 하루라도 적으면 앱의 '진료 중'은 이 시간만 봅니다. 밤에도 새를 보는 병원은 밤 시간까지 꼭 적습니다. 비워 두면 응급 목록에 '시간 확인 필요'로 나옵니다.</p>
   <table class="hours"><tbody id="bird_hours"></tbody></table>
   <h3>변경 내역</h3>
   <table><tbody id="changes"></tbody></table>
@@ -80,17 +80,21 @@ const FIELDS = {
   open_24h: ['병원 24시간 운영', 'select', { '': '모름', true: '예', false: '아니요' }],
   verification_status: ['확인 상태', 'select', { pending: '확인 예정', confirmed: '확인 완료' }], verified_on: ['확인일', 'date'],
   night_bird_care: ['야간 조류 진료', 'select', NIGHT],
-  night_bird_care_verified_on: ['야간 진료 전화 확인일', 'date', '병원에 전화해 밤에도 새를 본다고 들은 날. 24시간 병원이라는 것만으로는 적지 않습니다.'],
+  night_bird_care_verified_on: ['야간 진료 전화 확인일', 'date', '병원에 전화해 밤에도 새를 본다고 들은 날. 24시간 병원이라는 것만으로는 적지 않습니다. 오래되면 앱의 응급 목록에서 빠지니 다시 전화하고 날짜를 고칩니다.'],
   night_bird_care_note: ['야간·응급 메모', 'textarea', '앱에 보이지 않습니다.'], evidence: ['조류 진료 근거', 'textarea', '앱에 보이지 않습니다.'],
   source_url: ['출처 주소'], note: ['운영 메모', 'textarea', '앱에 보이지 않습니다.'],
   is_active: ['앱에 표시', 'select', { true: '표시', false: '숨김 (폐업, 조류 진료 안 함)' }],
 };
+// 확인한 지 오래되면 앱의 응급 목록에서 빠진다. 기간은 서버가 정한다.
+const nightExpired = (h) => h.night_bird_care_valid_until !== null
+  && h.night_bird_care_valid_until < new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
 const FILTERS = {
   all: ['전체', () => true], pending: ['확인 예정', (h) => h.verification_status === 'pending'],
   ...Object.fromEntries(Object.entries(MISSING).map(([k, t]) => [k, [`${t} 없음`, (h) => h.missing.includes(k)]])),
   phoneUnconfirmed: ['전화 확인 안 됨', (h) => h.phone_confirmed === false],
   after: ['원본 목록에 야간 표시, 확인 안 됨', (h) => h.listed_after_hours && h.night_bird_care === 'unknown'],
-  night: ['야간 조류 진료 가능', (h) => h.night_bird_care === 'yes'], hidden: ['숨김', (h) => !h.is_active],
+  night: ['야간 조류 진료 가능', (h) => h.night_bird_care === 'yes' && !nightExpired(h)],
+  nightExpired: ['야간 진료 다시 확인', (h) => nightExpired(h)], hidden: ['숨김', (h) => !h.is_active],
 };
 const REPORTS = { phone: '전화번호가 달라요', hours: '진료 시간이 달라요', address: '주소가 달라요', no_birds: '새를 진료하지 않아요', closed: '문을 닫았거나 옮겼어요', other: '기타' };
 let hospitals = [], reports = [], current = null, shown = null;
@@ -133,7 +137,7 @@ function draw() {
     .map((h) => row(
       button(h.name, () => open(h)), h.address || '',
       [h.is_active ? '' : '숨김', h.verification_status === 'confirmed' ? `확인 ${h.verified_on}` : '확인 예정',
-        h.night_bird_care === 'yes' ? '야간 조류 진료' : ''].filter(Boolean).join(' · '),
+        h.night_bird_care !== 'yes' ? '' : nightExpired(h) ? '야간 조류 진료 다시 확인 필요' : '야간 조류 진료'].filter(Boolean).join(' · '),
       h.missing.map((m) => MISSING[m]).join(', '))));
 }
 

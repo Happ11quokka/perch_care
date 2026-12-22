@@ -1,6 +1,6 @@
 """병원 목록: 초안 등록, 운영자 수정, 진료 중 계산, 응급 필터."""
 import shutil
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -294,6 +294,29 @@ def test_emergency_filter_shows_only_phone_verified_night_bird_care(operator, us
     r = operator.patch(f"/admin/hospitals/{night['id']}", json={"night_bird_care": "unknown"})
     assert r.json()["night_bird_care_verified_on"] is None
     assert user.get("/hospitals/", params={"emergency": True}).json()["hospitals"] == []
+
+
+def test_old_night_care_confirmation_leaves_the_emergency_filter(operator, user, at):
+    night = add(operator, name="야간 확인", **CONFIRMED, **NIGHT)
+    until = user.get(f"/hospitals/{night['id']}").json()["night_bird_care_valid_until"]
+
+    def emergency():
+        found = user.get("/hospitals/", params={"emergency": True}).json()
+        return len(found["hospitals"]), found["emergency_total"], found["regions"][0]["emergency_total"]
+    at(f"{until} 23:59")
+    assert emergency() == (1, 1, 1)
+    day_after = date.fromisoformat(until) + timedelta(days=1)
+    at(f"{day_after} 00:00")
+    assert emergency() == (0, 0, 0)
+    assert user.get("/hospitals/").json()["total"] == 1  # 전체 목록에는 남는다
+
+    renewed = operator.patch(f"/admin/hospitals/{night['id']}", json={"night_bird_care_verified_on": str(day_after)})
+    assert renewed.status_code == 200
+    assert emergency() == (1, 1, 1)
+
+
+def test_valid_until_is_only_for_phone_verified_night_care(operator, user, imported):
+    assert {h["night_bird_care_valid_until"] for h in user.get("/hospitals/").json()["hospitals"]} == {None}
 
 
 # ── 틀린 정보 신고 ──────────────────────────────────────────────────────

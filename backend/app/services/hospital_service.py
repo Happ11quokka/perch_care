@@ -61,6 +61,10 @@ PHONE = {"phone", "phone_source", "phone_as_of"}
 CONFIRMED_PHONE_SOURCES = {"official_channel", "operator"}
 
 
+# 야간 조류 진료를 전화로 확인한 뒤 응급 필터에 두는 기간. 지나면 다시 전화해 확인일을 고칠 때까지 빠진다.
+# 180일은 임시 값이다. 앱은 응답의 night_bird_care_valid_until을 쓰므로 여기만 고치면 된다.
+NIGHT_CARE_VALID_FOR = timedelta(days=180)
+
 REPORTS_PER_DAY = 10  # 한 사람이 24시간 동안 보낼 수 있는 틀린 정보 신고
 
 
@@ -308,6 +312,7 @@ def _response_fields(h: Hospital, calendar: HolidayCalendar, at: datetime) -> di
     bird_hours = WeekHours.model_validate(h.bird_hours) if h.bird_hours else None
     computed = dict(address_complete=_address_complete(h.address),
                     phone_confirmed=h.phone_source in CONFIRMED_PHONE_SOURCES if h.phone else None, hours=hours, bird_hours=bird_hours,
+                    night_bird_care_valid_until=night_care_valid_until(h),
                     status=open_status(hours, bird_hours, at, calendar))
     return computed | {f: getattr(h, f) for f in HospitalResponse.model_fields if f not in computed}
 
@@ -316,25 +321,33 @@ async def _calendar(db: AsyncSession) -> HolidayCalendar:
     return HolidayCalendar({o.day: (o.name, o.is_holiday) for o in await db.scalars(select(HolidayOverride))})
 
 
-def is_emergency(h: Hospital) -> bool:
-    """전화로 확인한 야간 조류 진료만 센다. 병원의 24시간 운영과 원본 목록의 야간 표시는 보지 않는다."""
-    return h.night_bird_care == "yes" and h.night_bird_care_verified_on is not None and h.verification_status == "confirmed"
+def night_care_valid_until(h: Hospital) -> date | None:
+    """전화로 확인한 야간 조류 진료만 본다. 병원의 24시간 운영과 원본 목록의 야간 표시는 보지 않는다."""
+    if h.night_bird_care != "yes" or h.night_bird_care_verified_on is None or h.verification_status != "confirmed":
+        return None
+    return h.night_bird_care_verified_on + NIGHT_CARE_VALID_FOR
+
+
+def is_emergency(h: Hospital, today: date) -> bool:
+    until = night_care_valid_until(h)
+    return until is not None and today <= until
 
 
 async def list_hospitals(db: AsyncSession, region: Region | None, emergency: bool) -> HospitalListResponse:
     hospitals = list(await db.scalars(select(Hospital).where(Hospital.is_active).order_by(Hospital.name, Hospital.id)))
     calendar, at = await _calendar(db), now()
+    emergency_ids = {h.id for h in hospitals if is_emergency(h, at.date())}
     sources = {"list": {h.source for h in hospitals}, "coordinates": {h.coordinate_source for h in hospitals},
                "phone": {h.phone_source for h in hospitals}}
     return HospitalListResponse(
         hospitals=[
             HospitalResponse(**_response_fields(h, calendar, at)) for h in hospitals
-            if (region is None or h.region == region) and (not emergency or is_emergency(h))
+            if (region is None or h.region == region) and (not emergency or h.id in emergency_ids)
         ],
         total=len(hospitals),
-        emergency_total=sum(map(is_emergency, hospitals)),
+        emergency_total=len(emergency_ids),
         regions=[
-            RegionCount(region=r, total=len(rows), emergency_total=sum(map(is_emergency, rows)))
+            RegionCount(region=r, total=len(rows), emergency_total=sum(h.id in emergency_ids for h in rows))
             for r in Region if (rows := [h for h in hospitals if h.region == r])
         ],
         attributions=[

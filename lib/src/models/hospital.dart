@@ -159,6 +159,7 @@ class Hospital {
     this.open24h = false,
     this.nightBirdCare,
     this.nightBirdCareVerifiedOn,
+    this.nightBirdCareValidUntil,
     this.confirmed = false,
     this.verifiedOn,
   });
@@ -194,6 +195,7 @@ class Hospital {
         _ => null,
       },
       nightBirdCareVerifiedOn: day('night_bird_care_verified_on'),
+      nightBirdCareValidUntil: day('night_bird_care_valid_until'),
       confirmed: json['verification_status'] == 'confirmed',
       verifiedOn: day('verified_on'),
     );
@@ -221,20 +223,37 @@ class Hospital {
   /// 병원이 적어 둔 진료 시간(한국어).
   final String? hoursText;
 
-  /// 병원 운영일 뿐이다. 밤에 새를 보는지는 [nightCareConfirmed]로만 안다.
+  /// 병원 운영일 뿐이다. 밤에 새를 보는지는 [nightCareConfirmedAt]으로만 안다.
   final bool open24h;
 
   /// 밤에 새를 보는지. 모르면 null.
   final bool? nightBirdCare;
   final DateTime? nightBirdCareVerifiedOn;
 
+  /// 확인을 믿는 마지막 날(한국 날짜). 전화로 확인하지 않았으면 null.
+  final DateTime? nightBirdCareValidUntil;
+
   /// 운영자가 병원에 확인했다. 아니면 "확인 예정"이다.
   final bool confirmed;
   final DateTime? verifiedOn;
 
-  /// 전화로 확인한 야간 조류 진료. 서버의 응급 필터와 같은 조건이다.
-  bool get nightCareConfirmed =>
-      nightBirdCare == true && nightBirdCareVerifiedOn != null && confirmed;
+  /// 전화로 확인했고 그 확인이 오래되지 않은 야간 조류 진료. 서버의 응급 필터와 같은
+  /// 조건이다. 기간은 서버가 정한다.
+  bool nightCareConfirmedAt(DateTime now) {
+    final until = nightBirdCareValidUntil;
+    if (nightBirdCare != true || !confirmed || until == null) return false;
+    return HospitalStatus.hospitalClock(now)
+        .isBefore(DateTime.utc(until.year, until.month, until.day + 1));
+  }
+
+  /// 지금 새를 보는지. 밤에도 새를 본다고 확인한 병원은 새를 보는 시간으로만 판단한다.
+  /// 그 시간을 모르면 병원 전체 시간으로 짐작하지 않고 모름으로 둔다.
+  HospitalStatus birdStatusAt(DateTime now) {
+    final current = status.at(now);
+    return current.birdHours || !nightCareConfirmedAt(now)
+        ? current
+        : HospitalStatus.unknown;
+  }
 
   /// 이름이나 운영 시간 때문에 밤에도 새를 볼 것처럼 보인다.
   bool get looksOpenAtNight => open24h || name.contains('24');
@@ -276,6 +295,7 @@ class HospitalDirectory {
   const HospitalDirectory({
     required this.hospitals,
     this.attributions = const [],
+    this.receivedAt,
   });
 
   factory HospitalDirectory.fromJson(
@@ -294,11 +314,15 @@ class HospitalDirectory {
           for (final a in json['attributions'] as List)
             HospitalAttribution.fromJson(a as Map<String, dynamic>),
         ],
+        receivedAt: receivedAt,
       );
 
   /// 이름순.
   final List<Hospital> hospitals;
   final List<HospitalAttribution> attributions;
+
+  /// 서버에서 받은 때.
+  final DateTime? receivedAt;
 }
 
 /// 틀린 정보의 종류.

@@ -4783,9 +4783,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get hospital_nightConfirmed => 'Night bird care confirmed';
-
-  @override
   String get hospital_nightUnknown => 'Night bird care not confirmed';
 
   @override
@@ -5196,4 +5193,94 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccount_friendsDetail => 'Friend code included';
+
+  @override
+  String get emergency_button => 'Emergency';
+
+  @override
+  String get emergency_title => 'Is this an emergency?';
+
+  @override
+  String get emergency_body =>
+      'If your bird seems to be in trouble, don\'t wait for an answer here. Call a bird clinic right away.';
+
+  @override
+  String get emergency_callBefore =>
+      'Even an open clinic may not see birds. Call before you go and ask if they can see your bird now.';
+
+  @override
+  String get hospital_emergency => 'Emergency';
+
+  @override
+  String hospital_emergencyCount(int count) {
+    return 'Confirmed night bird care only · $count';
+  }
+
+  @override
+  String get hospital_emergencyNoneTitle =>
+      'No clinic is confirmed to treat birds at night yet';
+
+  @override
+  String get hospital_emergencyNoneHereTitle =>
+      'No clinic here is confirmed to treat birds at night';
+
+  @override
+  String get hospital_emergencyNoneBody =>
+      'Call the clinics below first and ask if they can see your bird now. Even a clinic with \"24\" in its name is not confirmed to treat birds at night.';
+
+  @override
+  String get hospital_emergencyNoPhones =>
+      'We don\'t have any phone numbers yet either. See all clinics and look up their numbers on the map.';
+
+  @override
+  String hospital_emergencySeeConfirmed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'See all $count confirmed clinics',
+      one: 'See the 1 confirmed clinic',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hospital_callFirstTitle(int count) {
+    return 'Clinics to call first · $count';
+  }
+
+  @override
+  String get hospital_callFirstElsewhere =>
+      'We don\'t have phone numbers for clinics in this area. These are in other regions, nearest first.';
+
+  @override
+  String get hospital_showAll => 'See all clinics';
+
+  @override
+  String get hospital_hospitalOpenOnly =>
+      'Clinic is open · call to ask if they see birds';
+
+  @override
+  String hospital_nightConfirmedOn(String date) {
+    return 'Night bird care confirmed · $date';
+  }
+
+  @override
+  String hospital_nightOutdated(String date) {
+    return 'Night bird care was last confirmed $date and needs checking again';
+  }
+
+  @override
+  String hospital_listFrom(String time) {
+    return 'List from $time';
+  }
+
+  @override
+  String hospital_listRefreshing(String time) {
+    return 'List from $time · updating';
+  }
+
+  @override
+  String hospital_listOutdated(String time) {
+    return 'List from $time. We couldn\'t update it, so numbers or hours may have changed.';
+  }
 }
