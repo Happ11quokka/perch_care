@@ -1,0 +1,36 @@
+{% set t = {
+  "ko": {
+    "expired": ["링크가 만료되었어요", "공유 링크는 7일 동안만 열려요. 보내 준 분에게 새 링크를 부탁해 주세요."],
+    "invalid": ["열 수 없는 링크예요", "주소가 잘렸을 수 있어요. 받은 링크 전체를 다시 눌러 주세요."],
+    "not_found": ["기록을 찾을 수 없어요", "보낸 분이 이 새의 기록을 지웠을 수 있어요."],
+    "error": ["지금은 열 수 없어요", "잠시 뒤에 다시 열어 주세요."],
+  },
+  "en": {
+    "expired": ["This link has expired", "Shared links stay open for 7 days. Please ask the sender for a new one."],
+    "invalid": ["This link does not work", "Part of the address may be missing. Please open the full link you received."],
+    "not_found": ["The records are not available", "The sender may have deleted this bird's records."],
+    "error": ["This page cannot be opened right now", "Please try again in a moment."],
+  },
+  "zh": {
+    "expired": ["链接已过期", "分享链接有效期为7天。请让发送人重新分享。"],
+    "invalid": ["无法打开此链接", "网址可能不完整。请重新打开收到的完整链接。"],
+    "not_found": ["找不到记录", "发送人可能已删除这只鸟的记录。"],
+    "error": ["暂时无法打开", "请稍后再试。"],
+  },
+} -%}
+{% set title, message = t[lang][kind] -%}
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<style>
+  body { margin: 0; padding: 24px; min-height: 100vh; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: #F8F7F5; color: #1A1A1A; font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'PingFang SC', 'Noto Sans SC', sans-serif; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
+  main { max-width: 360px; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { font-size: 15px; line-height: 1.6; margin: 0; color: #706C64; }
+</style>
+</head>
+<body><main><h1>{{ title }}</h1><p>{{ message }}</p></main></body>
+</html>
