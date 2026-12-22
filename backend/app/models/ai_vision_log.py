@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import DateTime, Float, Integer, String, ForeignKey
+from sqlalchemy import DateTime, Float, Index, Integer, String, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 from app.models.base import Base
@@ -8,6 +8,7 @@ from app.models.base import Base
 
 class AiVisionLog(Base):
     __tablename__ = "ai_vision_logs"
+    __table_args__ = (Index("uq_ai_vision_logs_photo", "user_id", "image_sha256", unique=True),)
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
@@ -20,4 +21,8 @@ class AiVisionLog(Base):
     tier: Mapped[str] = mapped_column(String(10), nullable=False, server_default="free")
     confidence_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     overall_status: Mapped[str | None] = mapped_column(String(20), nullable=True)  # normal, warning, danger
+    # 사진 확인(photo_checks)만 쓴다. 서버가 받은 파일의 해시가 같으면 같은 사진이다.
+    # overall_status가 없으면 아직 결과를 한 번도 내지 못한 예약이다.
+    image_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    in_flight: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)

@@ -1,4 +1,4 @@
-"""병원 초안의 주소를 공공 인허가 자료의 좌표와 맞춰 app/data/hospitals/coordinates.csv를 만든다.
+"""병원 초안을 공공 자료와 맞춰 app/data/hospitals/의 coordinates.csv(좌표)와 phones.csv(전화)를 만든다.
 
 실행 (backend 폴더에서, 받은 파일을 형식별로 지정한다. 여러 개를 함께 줄 수 있다):
 
@@ -10,6 +10,8 @@
 
 - 지번이나 도로명 주소가 정확히 같을 때만 좌표를 쓴다. 이름만 같으면 쓰지 않는다.
 - 같은 주소인데 자료끼리 100m 넘게 다르면 비워 둔다.
+- 전화는 주소가 같고, 이름도 한쪽이 다른 쪽에 들어 있고, 영업 중인 곳의 것만 쓴다. 한 건물에 병원이 여럿일 수 있다.
+  번호가 둘 이상으로 갈리면 비워 둔다. 병원에 확인한 번호가 아니므로 서버는 '확인 안 됨'으로 다룬다.
 - 지도 서비스(카카오, 네이버, 구글)의 검색 결과는 저장할 수 없으므로 이 파일에 넣지 않는다.
 - 다른 지오코더를 쓰려면 같은 열로 coordinates.csv에 줄을 더하면 된다. 서버는 이 파일만 읽는다.
 """
@@ -38,24 +40,36 @@ def read(path: str) -> list[dict]:
     return [{k.strip().upper(): (v or "").strip() for k, v in row.items() if k} for row in csv.DictReader(text.splitlines())]
 
 
+def phone_number(raw: str, area: str | None = None) -> str | None:
+    """02-123-4567 형식으로 맞춘다. 알 수 없는 형식이면 None. area는 지역번호가 빠진 8자리 번호에 붙인다."""
+    digits = re.sub(r"\D", "", raw)
+    if area and re.fullmatch(r"[2-9]\d{7}", digits):
+        digits = area + digits
+    m = (re.fullmatch(r"(02)(\d{3,4})(\d{4})", digits) or re.fullmatch(r"(050\d)(\d{3,4})(\d{4})", digits)
+         or re.fullmatch(r"(0[3-7]\d)(\d{3,4})(\d{4})", digits))
+    return "-".join(m.groups()) if m else None
+
+
 def permits(path: str) -> list[dict]:
     """지방행정 인허가 '동물병원' CSV. 좌표는 EPSG:5174."""
     out = []
     for r in read(path):
         x, y = r["좌표정보(X)"], r["좌표정보(Y)"]
-        if x and y:
-            lng, lat = to_wgs84(float(x), float(y))
-            out.append({"name": r["사업장명"], "open": r["영업상태명"].startswith("영업"),
-                        "addresses": [r.get("지번주소") or r.get("소재지전체주소"), r.get("도로명주소") or r.get("도로명전체주소")],
-                        "point": (lat, lng)})
+        addresses = [r.get("지번주소") or r.get("소재지전체주소") or "", r.get("도로명주소") or r.get("도로명전체주소") or ""]
+        area = "02" if any(a.startswith("서울") for a in addresses) else None
+        out.append({"name": r["사업장명"], "open": r["영업상태명"].startswith("영업"), "addresses": addresses,
+                    "point": to_wgs84(float(x), float(y))[::-1] if x and y else None,
+                    "phone": phone_number(r.get("전화번호") or r.get("소재지전화번호") or "", area),
+                    "as_of": r["최종수정일자"][:10]})
     return out
 
 
 def agents(path: str) -> list[dict]:
     """전국동물등록대행기관표준데이터 CSV. 좌표는 WGS84."""
     return [{"name": r["사업장명"], "open": True, "addresses": [r["소재지지번주소"], r["소재지도로명주소"]],
-             "point": (float(r["위도"]), float(r["경도"]))}
-            for r in read(path) if r["위도"] and r["경도"]]
+             "point": (float(r["위도"]), float(r["경도"])) if r["위도"] and r["경도"] else None,
+             "phone": phone_number(r["전화번호"]), "as_of": r["데이터기준일자"]}
+            for r in read(path)]
 
 
 def address_key(address: str | None):
@@ -80,6 +94,31 @@ def plain(name: str) -> str:
     return re.sub(r"[\s().·]|동물|병원|의료|센터|메디컬", "", name)
 
 
+def same_business(a: str, b: str) -> bool:
+    a, b = plain(a), plain(b)
+    return min(len(a), len(b)) >= 2 and (a in b or b in a)
+
+
+def match_phone(hospital: dict, at_address: list[dict]) -> tuple[dict | None, str]:
+    """(쓸 줄, 못 쓴 이유)"""
+    same = [r for r in at_address if r["open"] and same_business(hospital["name"], r["name"])]
+    if not same:
+        return None, "같은 주소에 이름이 맞는 영업 중인 병원이 없음"
+    listed = [r for r in same if r["phone"]]
+    if not listed:
+        return None, "자료에 전화번호가 없거나 형식을 알 수 없음"
+    if len({r["phone"] for r in listed}) > 1:
+        return None, "번호가 둘 이상: " + ", ".join(sorted({r["phone"] for r in listed}))
+    return max(listed, key=lambda r: r["as_of"]), ""
+
+
+def write(name: str, rows: list[dict]) -> None:
+    with (DATA / name).open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, rows[0].keys(), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--permits", action="append", default=[], metavar="출처=파일")
@@ -94,12 +133,22 @@ def main() -> None:
                 keys = [k for k in map(address_key, row["addresses"]) if k]
                 rows.append({**row, "source": source, "keys": keys})
 
-    found, skipped = [], []
+    found, skipped, phones, no_phone = [], [], [], []
     with (DATA / "hospitals-draft.csv").open(encoding="utf-8-sig") as f:
         hospitals = list(csv.DictReader(f))
     for h in hospitals:
         key = address_key(h["address"])
-        at_address = [r for r in rows if any(same_place(key, k) for k in r["keys"])]
+        everyone = [r for r in rows if any(same_place(key, k) for k in r["keys"])]
+        if everyone:
+            row, why = match_phone(h, everyone)
+            if row:
+                phones.append({"id": h["id"], "address": h["address"], "phone": row["phone"], "source": row["source"],
+                               "as_of": row["as_of"], "matched_name": row["name"]})
+                if h["phone"] and h["phone"] != row["phone"]:
+                    print(f"전화 다름 {h['id']} {h['name']}: 공식 채널 {h['phone']}, 자료 {row['phone']}")
+            else:
+                no_phone.append((h, why))
+        at_address = [r for r in everyone if r["point"]]
         if not at_address:
             skipped.append((h, "주소에 번지가 없음" if key is None else "같은 주소가 자료에 없음"))
             continue
@@ -113,12 +162,13 @@ def main() -> None:
         found.append({"id": h["id"], "address": h["address"], "latitude": f"{best['point'][0]:.6f}",
                       "longitude": f"{best['point'][1]:.6f}", "source": best["source"], "matched_name": best["name"]})
 
-    with (DATA / "coordinates.csv").open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, ["id", "address", "latitude", "longitude", "source", "matched_name"], lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(found)
+    write("coordinates.csv", found)
+    write("phones.csv", phones)
     print(f"좌표 {len(found)}곳, 못 찾음 {len(skipped)}곳")
     for h, why in skipped:
+        print(f"  {h['id']} {h['name']}: {why}")
+    print(f"전화 {len(phones)}곳. 주소는 맞지만 전화를 못 쓴 곳 {len(no_phone)}곳")
+    for h, why in no_phone:
         print(f"  {h['id']} {h['name']}: {why}")
 
 

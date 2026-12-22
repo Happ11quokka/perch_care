@@ -1,7 +1,7 @@
 """Add registered foods and meals
 
-Revision ID: 024
-Revises: 023
+Revision ID: 026
+Revises: 025
 Create Date: 2026-12-23
 """
 from typing import Sequence, Union
@@ -10,8 +10,8 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
-revision: str = '024'
-down_revision: Union[str, None] = '023'
+revision: str = '026'
+down_revision: Union[str, None] = '025'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

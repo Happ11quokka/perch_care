@@ -232,6 +232,46 @@ def test_health_score(user, new_pet):
     check(ok(user.get(f"{url}/bhi/?target_date=2026-03-12")), {"bhi_score": 55.0, "target_date": TODAY})
 
 
+# ── 사진 진단 ─────────────────────────────────────────────────────────
+
+def analyze(user, pet, **fields):
+    return user.post(f"/pets/{pet['id']}/health-checks/analyze", data=fields,
+                     files={"image": ("photo.jpg", b"jpeg bytes", "image/jpeg")})
+
+
+@pytest.mark.parametrize("fields, mode", [
+    ({"mode": "part_specific", "part": "eye", "language": "ko"}, "part_specific"),
+    ({"mode": "full_body", "notes": "떨어졌어요"}, "full_body"),
+    ({"mode": "droppings"}, "droppings"),
+])
+def test_photo_analysis(user, pet, fakes, fields, mode):
+    answer = {"mode": mode, "findings": [{"aspect": "swelling", "observation": "부어 있어요", "severity": "caution",
+                                          "possible_causes": ["감염"]}],
+              "overall_status": "caution", "confidence_score": 70, "recommendations": ["지켜보세요"],
+              "vet_visit_needed": True, "vet_reason": "확인 필요"}
+    fakes.ai_reply = json.dumps(answer)
+    saved = ok(analyze(user, pet, **fields), 201)
+    check(saved, {"id": is_id, "pet_id": pet["id"], "check_type": mode, "status": "caution", "image_url": is_text,
+                  "confidence_score": 70.0, "checked_at": is_time, "created_at": is_time})
+    # 기능 스위치가 꺼져 있어도 이 앱이 받던 글은 그대로다.
+    check(saved["result"], answer)
+    # 같은 사진을 다시 보내도 지금처럼 매번 센다.
+    ok(analyze(user, pet, **fields), 201)
+    assert len(ok(user.get(f"/pets/{pet['id']}/health-checks/"))) == 2
+    check(ok(user.get("/ai/quota"))["vision"], {"monthly_limit": 10, "monthly_used": 2, "remaining": 8})
+
+
+def test_photo_analysis_errors(user, pet, fakes, sql):
+    assert analyze(user, pet, mode="part_specific").status_code == 422
+    fakes.ai_reply = RuntimeError("down")
+    assert analyze(user, pet, mode="full_body").status_code == 500
+    sql("""INSERT INTO ai_vision_logs (id, user_id, mode, image_size_bytes, response_time_ms, model, created_at)
+           SELECT gen_random_uuid(), users.id, 'full_body', 1, 1, 'test', now() FROM users, generate_series(1, 10)""")
+    r = analyze(user, pet, mode="full_body")
+    assert r.status_code == 403
+    assert is_text(r.json()["detail"])
+
+
 # ── 알림 ─────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("kind", ["reminder", "healthWarning", "system"])
