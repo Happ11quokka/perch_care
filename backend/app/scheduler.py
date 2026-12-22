@@ -12,7 +12,10 @@ scheduler = AsyncIOScheduler()
 async def daily_image_cleanup_job():
     """매일 03:00 UTC에 실행: 30일 초과 건강체크 이미지를 정리한다 (전체 사용자 동일 보존 정책)."""
     from app.database import async_session_factory
-    from app.services.image_cleanup_service import cleanup_expired_health_check_images
+    from app.services.image_cleanup_service import (
+        cleanup_expired_health_check_images,
+        delete_files_of_deleted_accounts,
+    )
 
     logger.info("Starting daily image cleanup job")
     try:
@@ -21,6 +24,12 @@ async def daily_image_cleanup_job():
             logger.info(f"Health check image cleanup completed: {expired} expired images deleted")
     except Exception as e:
         logger.error(f"Health check image cleanup failed: {e}", exc_info=True)
+
+    try:
+        async with async_session_factory() as db:
+            await delete_files_of_deleted_accounts(db)
+    except Exception:
+        logger.exception("Cleanup of deleted accounts' files failed")
 
 
 async def record_reminder_job():

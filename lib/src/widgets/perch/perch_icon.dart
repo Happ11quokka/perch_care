@@ -13,6 +13,7 @@ enum PerchIconData {
   plus('plus', 16),
   clock('clock', 12),
   bell('bell', 22),
+  settings('settings', 22),
   back('back', 24),
   close('close', 20),
   chevronRight('chevron_right', 16),

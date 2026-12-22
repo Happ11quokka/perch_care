@@ -1,10 +1,23 @@
+import logging
 from uuid import UUID
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from fastapi import HTTPException, status
-from app.models.user import User
+from fastapi.concurrency import run_in_threadpool
+from app.models.password_reset_code import PasswordResetCode
+from app.models.push_outbox import PushOutbox
+from app.models.shelter import Shelter
+from app.models.signup_code import SignupCode
 from app.models.social_account import SocialAccount
+from app.models.user import User
+from app.services import shelter_service
+from app.utils.file_storage import delete_user_files
+
+logger = logging.getLogger(__name__)
+
+# 새 앱에서 로그인할 수 있는 소셜 계정.
+LOGIN_PROVIDERS = ("apple", "google")
 
 
 async def get_profile(db: AsyncSession, user_id: UUID) -> User:
@@ -71,29 +84,63 @@ async def link_social_account(
 
 async def get_social_accounts(db: AsyncSession, user_id: UUID) -> list[SocialAccount]:
     result = await db.execute(
-        select(SocialAccount).where(SocialAccount.user_id == user_id)
+        select(SocialAccount).where(SocialAccount.user_id == user_id).order_by(SocialAccount.created_at)
     )
     return list(result.scalars().all())
 
 
 async def delete_user(db: AsyncSession, user_id: UUID) -> None:
+    """계정과 이 사용자의 데이터를 모두 지운다. 되돌릴 수 없다.
+
+    새 표는 users나 pets를 ON DELETE CASCADE로 가리키면 여기서 함께 지워진다. 아닌 것은 여기서 직접 지운다.
+    빠진 표가 있으면 test_account_deletion.py가 알려 준다.
+    """
     user = await get_profile(db, user_id)
-    await db.delete(user)
-    await db.flush()
 
-
-async def unlink_social_account(db: AsyncSession, user_id: UUID, provider: str) -> None:
-    result = await db.execute(
-        select(SocialAccount).where(
-            SocialAccount.user_id == user_id,
-            SocialAccount.provider == provider,
-        )
+    # 쉼터는 줄이 남는다. 토큰을 지워 측정을 끊고 다음 사람이 등록할 수 있게 한다.
+    shelters = await db.scalars(
+        select(Shelter).where(Shelter.owner_id == user_id).order_by(Shelter.id).with_for_update()
     )
-    social_account = result.scalar_one_or_none()
-    if not social_account:
+    for shelter in shelters.all():
+        await shelter_service.release(db, shelter)
+        shelter.timezone = shelter.last_seen_at = None
+
+    # 사용자가 아니라 이메일로 남는 표.
+    for codes in (SignupCode, PasswordResetCode):
+        await db.execute(delete(codes).where(func.lower(codes.email) == user.email.lower()))
+
+    # 이 사용자 때문에 다른 사람에게 갈 푸시. 앱 안 알림은 actor_id로 함께 지워진다.
+    await db.execute(delete(PushOutbox).where(PushOutbox.data["actor_id"].astext == str(user_id)))
+
+    await db.delete(user)
+    await db.commit()
+
+    # 지운 것이 확정된 뒤에 파일을 지운다. 실패하면 매일 도는 정리 작업이 다시 지운다.
+    try:
+        await run_in_threadpool(delete_user_files, str(user_id))
+    except OSError:
+        logger.exception("Could not delete uploaded files of a deleted account")
+
+
+async def unlink_social_account(
+    db: AsyncSession, user_id: UUID, provider: str, account_id: UUID | None = None
+) -> None:
+    """연결을 끊는다. account_id가 없으면 그 제공자의 계정을 모두 끊는다. 마지막 로그인 방법은 끊지 않는다."""
+    # 두 연결을 동시에 끊어 로그인 방법이 하나도 남지 않는 일이 없게 한 줄로 세운다.
+    has_password = await db.scalar(
+        select(User.hashed_password.is_not(None)).where(User.id == user_id).with_for_update()
+    )
+    accounts = await get_social_accounts(db, user_id)
+    removing = [a for a in accounts if a.provider == provider and account_id in (None, a.id)]
+    if not removing:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"No linked {provider} account found",
         )
-    await db.delete(social_account)
+    # 새 앱에는 카카오 로그인이 없어 카카오만 남으면 들어올 수 없다.
+    remaining = [a for a in accounts if a not in removing and a.provider in LOGIN_PROVIDERS]
+    if not has_password and not remaining:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Cannot unlink the last login method")
+    for account in removing:
+        await db.delete(account)
     await db.flush()

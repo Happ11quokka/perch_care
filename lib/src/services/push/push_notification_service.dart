@@ -121,12 +121,33 @@ class PushNotificationService {
     return permission();
   }
 
-  /// 스트림 구독 해제
-  Future<void> dispose() async {
+  /// 이 휴대폰으로 지금 계정의 알림이 더 오지 않게 한다. 로그인 토큰을 지우기 전에 부른다.
+  ///
+  /// 서버에 말하지 못해도 휴대폰의 토큰을 버리면 알림이 오지 않는다. 다음 로그인 때 새로 받는다.
+  /// 탈퇴처럼 서버가 이미 지웠으면 [tellServer]를 끈다.
+  Future<void> unregister({bool tellServer = true}) async {
     await _tokenRefreshSub?.cancel();
     await _foregroundMessageSub?.cancel();
     _isInitialized = false;
+    if (!FirebaseInit.isAvailable) return;
+    try {
+      final token = tellServer
+          ? await _messaging.getToken().timeout(_unregisterTimeout)
+          : null;
+      if (token != null) {
+        await _api.delete('/users/me/device-token', body: {'token': token});
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Push] Failed to unregister: $e');
+    }
+    try {
+      await _messaging.deleteToken().timeout(_unregisterTimeout);
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Push] Failed to delete token: $e');
+    }
   }
+
+  static const _unregisterTimeout = Duration(seconds: 5);
 
   /// 서버에 FCM 토큰 등록
   Future<void> _registerToken(String token) async {

@@ -1,22 +1,11 @@
 import 'dart:async';
-import 'package:firebase_messaging/firebase_messaging.dart';
+import '../../models/account.dart';
 import '../../models/first_use.dart';
 import '../api/api_client.dart';
 import '../api/token_service.dart';
-import '../daily_record/day_progress_storage.dart';
-import '../food/meal_service.dart';
-import '../food/registered_food_service.dart';
-import '../pet/pet_local_cache_service.dart';
-import '../pet/pet_service.dart';
-import '../sync/sync_service.dart';
-import '../weight/weight_service.dart';
-import '../storage/health_check_storage_service.dart';
-import '../storage/chat_storage_service.dart';
-import '../coach_mark/coach_mark_service.dart';
 import '../analytics/analytics_service.dart';
-import '../firebase/firebase_init.dart';
 import '../push/push_notification_service.dart';
-import '../storage/local_image_storage_service.dart';
+import 'account_local_data.dart';
 
 /// 소셜 로그인 결과
 class SocialLoginResult {
@@ -68,27 +57,6 @@ class SocialLoginResult {
   );
 }
 
-/// 연동된 소셜 계정 정보
-class LinkedSocialAccount {
-  final String provider;
-  final String? providerEmail;
-  final String createdAt;
-
-  const LinkedSocialAccount({
-    required this.provider,
-    this.providerEmail,
-    required this.createdAt,
-  });
-
-  factory LinkedSocialAccount.fromJson(Map<String, dynamic> json) {
-    return LinkedSocialAccount(
-      provider: json['provider'] as String,
-      providerEmail: json['provider_email'] as String?,
-      createdAt: json['created_at'] as String? ?? '',
-    );
-  }
-}
-
 /// FastAPI 기반 인증 서비스
 class AuthService {
   AuthService._();
@@ -96,7 +64,6 @@ class AuthService {
 
   final _api = ApiClient.instance;
   final _tokenService = TokenService.instance;
-  final _petCache = PetLocalCacheService.instance;
 
   /// 현재 로그인 여부
   bool get isLoggedIn => _tokenService.isLoggedIn;
@@ -244,30 +211,10 @@ class AuthService {
     unawaited(PushNotificationService.instance.initialize());
   }
 
-  /// 로그아웃
+  /// 로그아웃. 보내지 않은 기록과 이 휴대폰에만 있는 사진은 남는다.
   Future<void> signOut() async {
-    // FCM 디바이스 토큰 삭제 (서버에서 푸시 대상 제거)
-    try {
-      final fcmToken = FirebaseInit.isAvailable
-          ? await FirebaseMessaging.instance.getToken()
-          : null;
-      if (fcmToken != null) {
-        await _api.delete('/users/me/device-token', body: {'token': fcmToken});
-      }
-    } catch (_) {
-      // 토큰 삭제 실패해도 로그아웃은 진행
-    }
-    // 인메모리 캐시 무효화
-    PetService.instance.invalidateCache();
-    WeightService.instance.clearAllRecords();
-
-    // 로컬 스토리지 정리
-    await _petCache.clearAll();
-    await LocalImageStorageService.instance.clearAll();
-    await HealthCheckStorageService.instance.clearAll();
-    await ChatStorageService.instance.clearAllMessages();
-    await CoachMarkService.instance.clearAll();
-    await PushNotificationService.instance.dispose();
+    await PushNotificationService.instance.unregister();
+    await AccountLocalData.putAway(_tokenService.userId);
     await _tokenService.clearTokens();
   }
 
@@ -320,79 +267,49 @@ class AuthService {
     await _api.post('/auth/update-password', body: body, auth: false);
   }
 
-  /// 프로필 조회
-  Future<Map<String, dynamic>?> getProfile() async {
-    if (!isLoggedIn) return null;
-    final response = await _api.get('/users/me/profile');
-    return response as Map<String, dynamic>;
-  }
+  /// 로그인한 사용자
+  Future<Account> getAccount() async => Account.fromJson(
+        await _api.get('/users/me/profile') as Map<String, dynamic>,
+      );
 
-  /// 프로필 업데이트
-  Future<void> updateProfile({String? nickname, String? avatarUrl}) async {
-    final updates = <String, dynamic>{};
-    if (nickname != null) updates['nickname'] = nickname;
-    if (avatarUrl != null) updates['avatar_url'] = avatarUrl;
+  Future<void> updateNickname(String nickname) =>
+      _api.put('/users/me/profile', body: {'nickname': nickname});
 
-    if (updates.isNotEmpty) {
-      await _api.put('/users/me/profile', body: updates);
-    }
-  }
-
-  // --- 소셜 계정 연동 관리 ---
-
-  /// 회원 탈퇴
+  /// 회원 탈퇴. 서버가 지웠다고 답한 뒤에만 휴대폰의 데이터를 지운다.
   Future<void> deleteAccount() async {
-    AnalyticsService.instance.logAccountDeleted();
-    await _api.delete('/users/me');
-
-    // 인메모리 캐시 무효화
-    PetService.instance.invalidateCache();
-    WeightService.instance.clearAllRecords();
-
-    // 로컬 스토리지 정리
-    await SyncService.instance.discardCurrentUser();
-    await RegisteredFoodService.instance.local.clear();
-    await MealService.instance.clearLocal();
-    await DayProgressStorage.instance.clear();
-    await _petCache.clearAll();
-    await LocalImageStorageService.instance.clearAll();
-    await HealthCheckStorageService.instance.clearAll();
-    await ChatStorageService.instance.clearAllMessages();
-    await CoachMarkService.instance.clearAll();
+    final user = _tokenService.userId;
+    try {
+      await _api.delete('/users/me');
+    } on ApiException catch (e) {
+      // 앞선 요청이 답만 못 받고 성공했으면 서버에 이 사용자가 없다.
+      if (e.statusCode != 401 || e.message != 'User not found') rethrow;
+    }
+    unawaited(AnalyticsService.instance.logAccountDeleted());
+    // 없는 계정의 토큰으로 다른 요청이 나가지 않게 먼저 지운다.
     await _tokenService.clearTokens();
+    await PushNotificationService.instance.unregister(tellServer: false);
+    if (user != null) await AccountLocalData.erase(user);
   }
 
-  /// 소셜 계정 연동
-  Future<void> linkSocialAccount({
-    required String provider,
-    String? idToken,
-    String? accessToken,
-    String? providerId,
-    String? providerEmail,
+  /// 소셜 계정 연결
+  Future<LinkedAccount> linkSocialAccount(
+    SocialProvider provider, {
+    required String idToken,
   }) async {
-    await _api.post(
+    final json = await _api.post(
       '/users/me/social-accounts',
-      body: {
-        'provider': provider,
-        if (idToken != null) 'id_token': idToken,
-        if (accessToken != null) 'access_token': accessToken,
-        if (providerId != null) 'provider_id': providerId,
-        if (providerEmail != null) 'provider_email': providerEmail,
-      },
+      body: {'provider': provider.name, 'id_token': idToken},
+    ) as Map<String, dynamic>;
+    return LinkedAccount(
+      id: json['id'] as String,
+      provider: provider,
+      email: json['provider_email'] as String?,
     );
   }
 
-  /// 연동된 소셜 계정 목록 조회
-  Future<List<LinkedSocialAccount>> getSocialAccounts() async {
-    final response = await _api.get('/users/me/social-accounts');
-    final list = response as List<dynamic>;
-    return list
-        .map((e) => LinkedSocialAccount.fromJson(e as Map<String, dynamic>))
-        .toList();
-  }
-
-  /// 소셜 계정 연동 해제
-  Future<void> unlinkSocialAccount(String provider) async {
-    await _api.delete('/users/me/social-accounts/$provider');
-  }
+  /// 소셜 계정 연결 끊기
+  Future<void> unlinkSocialAccount(LinkedAccount account) => _api.delete(
+        '/users/me/social-accounts/${account.provider.name}'
+        '?account_id=${account.id}',
+      );
 }

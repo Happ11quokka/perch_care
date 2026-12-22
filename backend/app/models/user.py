@@ -30,3 +30,7 @@ class User(Base):
         "Notification", back_populates="user", foreign_keys="Notification.user_id", cascade="all, delete-orphan"
     )
     social_accounts = relationship("SocialAccount", back_populates="user", cascade="all, delete-orphan")
+
+    @property
+    def has_password(self) -> bool:
+        return self.hashed_password is not None
