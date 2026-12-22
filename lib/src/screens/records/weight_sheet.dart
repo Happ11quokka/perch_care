@@ -200,27 +200,30 @@ class _WeightSheetState extends State<_WeightSheet> {
         Flexible(
           child: _typing
               ? IntrinsicWidth(
-                  child: TextField(
-                    controller: _typed,
-                    focusNode: _typedFocus,
-                    style: style,
-                    textAlign: TextAlign.center,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(
-                        RegExp(r'^\d{0,4}([.,]\d?)?'),
+                  child: Semantics(
+                    label: l10n.dayDetail_weight,
+                    child: TextField(
+                      controller: _typed,
+                      focusNode: _typedFocus,
+                      style: style,
+                      textAlign: TextAlign.center,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
                       ),
-                    ],
-                    decoration: const InputDecoration(
-                      isCollapsed: true,
-                      filled: false,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(
+                          RegExp(r'^\d{0,4}([.,]\d?)?'),
+                        ),
+                      ],
+                      decoration: const InputDecoration(
+                        isCollapsed: true,
+                        filled: false,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                      ),
+                      onSubmitted: (_) => _typedFocus.unfocus(),
                     ),
-                    onSubmitted: (_) => _typedFocus.unfocus(),
                   ),
                 )
               : Semantics(

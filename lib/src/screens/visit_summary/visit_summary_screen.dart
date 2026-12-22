@@ -182,13 +182,7 @@ class _Header extends StatelessWidget {
             icon: const PerchIcon(PerchIconData.back),
           ),
           Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                l10n.report_vetSummary,
-                style: PerchText.titleS.copyWith(color: AppColors.textPrimary),
-              ),
-            ),
+            child: PerchBarTitle(l10n.report_vetSummary),
           ),
           IconButton(
             tooltip: l10n.export_title,

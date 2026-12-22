@@ -343,7 +343,7 @@ async def _check_code(db: AsyncSession, model: type, email: str, code: str):
     return stored
 
 
-async def request_password_reset(db: AsyncSession, email: str) -> dict:
+async def request_password_reset(db: AsyncSession, email: str, language: str) -> dict:
     """Generate a 6-digit reset code and store it in DB (10 min expiry)."""
     email = email.strip().lower()
     _reset_code_limit.hit(email)
@@ -356,7 +356,7 @@ async def request_password_reset(db: AsyncSession, email: str) -> dict:
 
     from app.utils.email import send_reset_code_email
     try:
-        send_reset_code_email(user.email, code)
+        send_reset_code_email(user.email, code, language)
     except Exception as e:
         print(f"[ERROR] Failed to send email to {email}: {e}")
 

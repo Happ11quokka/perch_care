@@ -298,21 +298,23 @@ class _StepRow extends StatelessWidget {
       child: Semantics(
         selected: current,
         child: Container(
+          width: double.infinity,
           constraints: const BoxConstraints(minHeight: 30),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
             color: current ? AppColors.surfaceSunken : null,
             borderRadius: AppRadius.radiusSm,
           ),
-          child: Row(
+          // 글자가 커서 한 줄에 들어가지 않으면 범위가 아래로 내려간다.
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             spacing: AppSpacing.sm,
             children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: PerchText.chartValue
-                      .copyWith(color: AppColors.textPrimary),
-                ),
+              Text(
+                label,
+                style: PerchText.chartValue
+                    .copyWith(color: AppColors.textPrimary),
               ),
               Text(
                 grams,

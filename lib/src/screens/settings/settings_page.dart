@@ -4,6 +4,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../router/navigation_extensions.dart';
 import '../../router/route_paths.dart';
 import '../../theme/colors.dart';
+import '../../theme/large_text.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../widgets/perch/perch.dart';
@@ -53,15 +54,7 @@ class SettingsPage extends StatelessWidget {
                         ),
                       ),
                       Expanded(
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            title,
-                            textAlign: TextAlign.center,
-                            style: PerchText.titleS
-                                .copyWith(color: AppColors.textPrimary),
-                          ),
-                        ),
+                        child: PerchBarTitle(title, textAlign: TextAlign.center),
                       ),
                       SizedBox(width: 44, child: action),
                     ],
@@ -155,7 +148,15 @@ class SettingsRow extends StatelessWidget {
                 PerchIconData.chevronRight,
                 color: AppColors.textSecondary,
               ));
-    final value = this.value;
+    // 큰 글씨에서는 값을 이름 아래로 내린다.
+    final stacked = usesLargeText(context);
+    final value = this.value == null
+        ? null
+        : Text(
+            this.value!,
+            textAlign: stacked ? TextAlign.start : TextAlign.end,
+            style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
+          );
     final row = Container(
       constraints: const BoxConstraints(minHeight: 56),
       padding: const EdgeInsets.symmetric(
@@ -184,21 +185,17 @@ class SettingsRow extends StatelessWidget {
                       style: PerchText.caption
                           .copyWith(color: AppColors.textSecondary),
                     ),
+                  if (stacked) ?value,
                 ],
               ),
             ),
-            if (value != null) ...[
+            if (value != null && !stacked) ...[
               const SizedBox(width: AppSpacing.md),
               ConstrainedBox(
-                // 큰 글씨에서도 이름이 보일 자리를 남긴다.
+                // 값이 길어도 이름이 보일 자리를 남긴다.
                 constraints:
                     BoxConstraints(maxWidth: constraints.maxWidth * 0.55),
-                child: Text(
-                  value,
-                  textAlign: TextAlign.end,
-                  style:
-                      PerchText.bodyS.copyWith(color: AppColors.textSecondary),
-                ),
+                child: value,
               ),
             ],
             if (trailing != null) ...[

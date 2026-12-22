@@ -23,16 +23,16 @@ logger = logging.getLogger(__name__)
 
 MESSAGES = {
     "zh": {
-        "title": "本周健康洞察已生成 🐦",
-        "body": "查看{pet_name}的每周健康变化分析吧～",
+        "title": "本周记录摘要来了 🐦",
+        "body": "看看{pet_name}这一周的记录吧",
     },
     "ko": {
-        "title": "이번 주 건강 인사이트가 도착했어요 🐦",
-        "body": "{pet_name}의 주간 건강 변화를 확인해보세요~",
+        "title": "이번 주 기록 요약이 도착했어요 🐦",
+        "body": "{pet_name}의 한 주 기록을 확인해 보세요",
     },
     "en": {
-        "title": "Weekly health insights ready 🐦",
-        "body": "Check {pet_name}'s weekly health analysis!",
+        "title": "Your weekly summary is ready 🐦",
+        "body": "See {pet_name}'s records for this week.",
     },
 }
 

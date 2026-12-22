@@ -76,18 +76,16 @@ class _WeightDialState extends State<WeightDial> {
     final offset = widget.value - widget.center;
     String grams(int tenths) => '${(tenths / 10).toStringAsFixed(1)}g';
 
-    // 좁은 화면에서는 통째로 줄인다. 눈금 안 글자는 그림의 일부라 키우지 않는다.
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: MediaQuery.withNoTextScaling(
-        child: SizedBox(
-          width: 326,
-          height: 150,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _button('−0.1', -1),
-              Semantics(
+    // 좁은 화면에서는 눈금만 줄이고 버튼은 44를 지킨다.
+    // 눈금 안 글자는 그림의 일부라 키우지 않는다.
+    return MediaQuery.withNoTextScaling(
+      child: Row(
+        children: [
+          _button('−0.1', -1),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Semantics(
                 container: true,
                 slider: true,
                 label: l10n.a11y_weightDial,
@@ -108,10 +106,10 @@ class _WeightDialState extends State<WeightDial> {
                   ),
                 ),
               ),
-              _button('+0.1', 1),
-            ],
+            ),
           ),
-        ),
+          _button('+0.1', 1),
+        ],
       ),
     );
   }

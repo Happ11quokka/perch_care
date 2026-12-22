@@ -128,6 +128,7 @@ class _BirdRegistrationScreenState
         ),
         Expanded(
           child: GestureDetector(
+            excludeFromSemantics: true,
             onTap: () => FocusScope.of(context).unfocus(),
             child: AnimatedSwitcher(
               duration: AppDurations.of(context, AppDurations.quick),

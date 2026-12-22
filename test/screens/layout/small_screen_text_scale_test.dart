@@ -4,366 +4,38 @@
 // 2026-09-09 감사에서 실제로 overflow가 재현된 7개 라우트를 실제 AppRouter 라우트 트리
 // (쉘 포함)로 띄운다. 외부 데이터/네이티브 서비스만 mock으로 대체한다.
 // ignore_for_file: invalid_use_of_visible_for_testing_member
-import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:firebase_core/firebase_core.dart';
 // ignore: depend_on_referenced_packages
-import 'package:firebase_core_platform_interface/test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:perch_care/l10n/app_localizations.dart';
-import 'package:perch_care/src/models/account.dart';
-import 'package:perch_care/src/models/ai_quota.dart';
+import 'package:perch_care/src/data/terms_content.dart';
+import 'package:perch_care/src/router/routes/shelter_routes.dart';
 import 'package:perch_care/src/models/first_use.dart';
-import 'package:perch_care/src/models/hospital.dart';
-import 'package:perch_care/src/models/notification_settings.dart';
-import 'package:perch_care/src/models/pet.dart';
-import 'package:perch_care/src/models/visit_summary.dart';
-import 'package:perch_care/src/providers/repository_providers.dart';
-import 'package:perch_care/src/providers/service_providers.dart';
-import 'package:perch_care/src/repositories/ai_quota_repository.dart';
-import 'package:perch_care/src/repositories/auth_repository.dart';
-import 'package:perch_care/src/repositories/health_check_repository.dart';
-import 'package:perch_care/src/repositories/hospital_repository.dart';
-import 'package:perch_care/src/repositories/location_repository.dart';
-import 'package:perch_care/src/repositories/notification_repository.dart';
-import 'package:perch_care/src/repositories/notification_settings_repository.dart';
-import 'package:perch_care/src/repositories/pet_repository.dart';
-import 'package:perch_care/src/repositories/report_share_repository.dart';
-import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/router/app_router.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/route_paths.dart';
 import 'package:perch_care/src/router/routes/auth_routes.dart';
 import 'package:perch_care/src/router/routes/first_use_routes.dart';
 import 'package:perch_care/src/screens/signup/signup_code_screen.dart';
-import 'package:perch_care/src/services/api/token_service.dart';
-import 'package:perch_care/src/services/firebase/firebase_init.dart';
-import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
-import 'package:perch_care/src/theme/app_theme.dart';
-import 'package:perch_care/src/view_models/first_use/first_use_view_model.dart';
-import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
-import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
 
-import '../../support/fake_consultations.dart';
-
-class _ImageMock extends Mock implements LocalImageStorageService {}
-
-class _AuthMock extends Mock implements AuthRepository {}
-
-class _PetMock extends Mock implements PetRepository {}
-
-class _WeightMock extends Mock implements WeightRepository {}
-
-class _HealthMock extends Mock implements HealthCheckRepository {}
-
-class _NotificationSettingsMock extends Mock
-    implements NotificationSettingsRepository {}
-
-class _ReportShareMock extends Mock implements ReportShareRepository {}
-
-class _HospitalMock extends Mock implements HospitalRepository {}
-
-class _LocationMock extends Mock implements LocationRepository {}
-
-class _NotificationMock extends Mock implements NotificationRepository {}
-
-final _pet = Pet(
-  id: 'layout-pet',
-  userId: 'layout-user',
-  name: 'Bird layout-pet',
-  species: 'bird',
-  createdAt: DateTime(2026),
-  updatedAt: DateTime(2026),
-);
-
-const _longLine = 'Weigh at the same time every morning before the first meal';
-
-final _consultations = FakeConsultations()
-  ..messagePage = 4
-  ..stored.add(
-    conversationJson(
-      'layout-old',
-      {'layout-pet': 'Bird layout-pet', null: 'Deleted bird'},
-      title: 'w' * 50,
-      messages: [
-        for (var i = 0; i < 6; i++) questionJson('old$i', _longLine),
-      ],
-      at: '2025-12-09T01:00:00Z',
-      canContinue: false,
-    ),
-  )
-  ..stored.add(
-    conversationJson(
-      'layout-chat',
-      {'layout-pet': 'Bird layout-pet'},
-      messages: [
-        questionJson('q1', 'Why did the weight change over the last few days?'),
-        answerJson(
-          'a1',
-          answer: {
-            'headline': 'The last weights are lower than the ones before',
-            'from_records': [
-              {
-                'bird_id': 'layout-pet',
-                'name': 'Bird layout-pet',
-                'lines': [_longLine],
-              },
-            ],
-            'care': [_longLine],
-            'see_vet': [_longLine],
-          },
-          records: [
-            recordsJson(
-              'layout-pet',
-              'Bird layout-pet',
-              weights: [1040.4, 1039.2, 1038.6],
-              mealDays: 5,
-              memo: 'memo',
-              compared: 'changed',
-            ),
-          ],
-        ),
-        questionJson('q2', 'w' * 60, state: 'unanswered'),
-      ],
-    ),
-  );
-
-final _visitSummary = VisitSummary(
-  birdName: 'Bird layout-pet',
-  birdFacts: const ['Green-cheeked Conure', 'Born 2024-10-18 (2 years old)', 'Male'],
-  start: DateTime(2026, 11, 10),
-  end: DateTime(2026, 12, 9),
-  weights: [
-    for (final (day, weight, count) in const [
-      (0, 1040.4, 1),
-      (12, 1040.1, 1),
-      (29, 1038.6, 3),
-    ])
-      VisitWeightDay(
-        date: DateTime(2026, 11, 10 + day),
-        weight: weight,
-        measurementCount: count,
-      ),
-  ],
-  photoChecks: [
-    VisitPhotoCheck(
-      date: DateTime(2026, 12, 9),
-      target: 'Droppings',
-      lines: const ['There are bits that look like food in the droppings'],
-    ),
-  ],
-  memos: [
-    VisitMemo(date: DateTime(2026, 12, 8), mood: 'Lively', memo: 'w' * 60),
-  ],
-);
-
-final _hospitals = HospitalDirectory(
-  hospitals: [
-    Hospital(
-      id: 'h1',
-      name: '24시 서울종합동물의료센터 영등포타임스퀘어점',
-      region: HospitalRegion.seoul,
-      address: '서울특별시 영등포구 영등포동4가 442 타임스퀘어 B1F B104호',
-      addressComplete: true,
-      location: const GeoPoint(37.517, 126.903),
-      phone: '02-0000-0000',
-      open24h: true,
-      hoursText: '월~금 09:00-19:00 / 토·일·공휴일 09:00-18:00 / 명절 휴무',
-      status: HospitalStatus(
-        state: HospitalOpenState.closed,
-        today: const HospitalDayHours(
-          open: '18:00',
-          close: '02:00',
-          breaks: [(start: '20:00', end: '21:00')],
-        ),
-        isHoliday: true,
-        nextOpenAt: DateTime.utc(2027, 1, 11),
-      ),
-    ),
-    const Hospital(id: 'h2', name: '이름만 아는 동물병원'),
-  ],
-  attributions: const [
-    HospitalAttribution(
-      name: '전국동물등록대행기관표준데이터',
-      url: 'https://example.com',
-      license: '공공데이터포털 이용정책',
-      licenseUrl: 'https://example.com/license',
-      modified: true,
-      usedFor: ['list', 'coordinates', 'phone'],
-    ),
-  ],
-);
-
-class _ActiveFixture extends ActivePetViewModel {
-  @override
-  Future<Pet?> build() => SynchronousFuture(_pet);
-}
-
-class _ListFixture extends PetListViewModel {
-  @override
-  Future<List<Pet>> build() => SynchronousFuture([_pet]);
-}
-
-class _FirstUseFixture extends FirstUseViewModel {
-  _FirstUseFixture(this.step);
-
-  final FirstUseStep? step;
-
-  @override
-  FirstUseStep? build() => step;
-
-  @override
-  Future<String?> suggestedNickname() async => 'Layout user';
-}
-
-class _QuotaFixture implements AiQuotaRepository {
-  _QuotaFixture(this.remaining);
-
-  final int remaining;
-
-  @override
-  Future<AiQuota> fetch() async => AiQuota(
-        questions: MonthlyLimit(limit: 30, remaining: remaining),
-        photos: const MonthlyLimit(limit: 10, remaining: 10),
-        resetsAt: DateTime(2100),
-      );
-}
-
-List<Override> _overrides(
-  FirstUseStep? firstUseStep, {
-  required int questionsLeft,
-}) {
-  final images = _ImageMock();
-  final auth = _AuthMock();
-  final pets = _PetMock();
-  final weight = _WeightMock();
-  final health = _HealthMock();
-  final notifications = _NotificationMock();
-  final reports = _ReportShareMock();
-  when(() => reports.fetchVetSummary(
-        petId: any(named: 'petId'),
-        until: any(named: 'until'),
-      )).thenAnswer((_) async => _visitSummary);
-  when(() => reports.unsentCount(any())).thenReturn(2);
-  final hospitals = _HospitalMock();
-  when(() => hospitals.fetchAll()).thenAnswer((_) async => _hospitals);
-  when(() => hospitals.lastKnown()).thenAnswer((_) async => null);
-  when(() => hospitals.prepareForOffline()).thenAnswer((_) async {});
-  final location = _LocationMock();
-  when(() => location.isAllowed()).thenAnswer((_) async => true);
-  when(() => location.current())
-      .thenThrow(const LocationException(LocationProblem.blocked));
-  final notificationSettings = _NotificationSettingsMock();
-  when(() => notificationSettings.fetch()).thenAnswer(
-    (_) async => NotificationSettings(
-      enabled: NotificationToggle.values.toSet(),
-      reminderTime: const TimeOfDay(hour: 20, minute: 0),
-    ),
-  );
-  when(() => notificationSettings.permission())
-      .thenAnswer((_) async => PushPermission.denied);
-  when(() => images.getImage(
-        ownerType: any(named: 'ownerType'),
-        ownerId: any(named: 'ownerId'),
-      )).thenAnswer((_) async => null);
-  const account = Account(
-    id: 'layout-user',
-    nickname: 'Layout user',
-    email: 'layout-user@example.com',
-    hasPassword: true,
-    linked: [
-      LinkedAccount(
-        id: 'layout-google',
-        provider: SocialProvider.google,
-        email: 'layout-user@example.com',
-      ),
-    ],
-  );
-  when(() => auth.fetchAccount()).thenAnswer((_) async => account);
-  when(() => auth.localAccount()).thenAnswer((_) async => account);
-  when(() => pets.getLocalPets()).thenAnswer((_) async => []);
-  when(() => weight.fetchLocal(petId: any(named: 'petId')))
-      .thenAnswer((_) async => []);
-  when(() => weight.fetchAll(petId: any(named: 'petId')))
-      .thenAnswer((_) async => []);
-  when(() => health.loadHistory(any())).thenAnswer((_) async => []);
-  when(() => notifications.fetch()).thenAnswer((_) async => []);
-  when(() => notifications.subscribe())
-      .thenAnswer((_) => const Stream.empty());
-  return [
-    localImageStorageServiceProvider.overrideWithValue(images),
-    authRepositoryProvider.overrideWithValue(auth),
-    petRepositoryProvider.overrideWithValue(pets),
-    weightRepositoryProvider.overrideWithValue(weight),
-    consultationRepositoryProvider.overrideWithValue(_consultations),
-    aiQuotaRepositoryProvider.overrideWithValue(_QuotaFixture(questionsLeft)),
-    healthCheckRepositoryProvider.overrideWithValue(health),
-    reportShareRepositoryProvider.overrideWithValue(reports),
-    hospitalRepositoryProvider.overrideWithValue(hospitals),
-    locationRepositoryProvider.overrideWithValue(location),
-    notificationRepositoryProvider.overrideWithValue(notifications),
-    notificationSettingsRepositoryProvider
-        .overrideWithValue(notificationSettings),
-    activePetViewModelProvider.overrideWith(_ActiveFixture.new),
-    petListViewModelProvider.overrideWith(_ListFixture.new),
-    firstUseViewModelProvider
-        .overrideWith(() => _FirstUseFixture(firstUseStep)),
-  ];
-}
-
-Widget _app(
-  GoRouter router, {
-  required String language,
-  required double scale,
-  required int questionsLeft,
-  FirstUseStep? firstUseStep,
-}) {
-  return ProviderScope(
-    overrides: _overrides(firstUseStep, questionsLeft: questionsLeft),
-    child: MaterialApp.router(
-      routerConfig: router,
-      theme: AppTheme.light,
-      locale: Locale(language),
-      supportedLocales: const [Locale('ko'), Locale('en'), Locale('zh')],
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: TextScaler.linear(scale),
-          disableAnimations: true,
-        ),
-        child: child!,
-      ),
-    ),
-  );
-}
-
-Future<void> _frames(WidgetTester tester, [int n = 8]) async {
-  for (var i = 0; i < n; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
+import '../../support/screen_checks.dart';
+import 'layout_harness.dart';
 
 typedef _Scenario = ({String label, String language, Size size, double scale});
 
-const _scenarios = <_Scenario>[
-  (label: 'en 320x568 @1.0x', language: 'en', size: Size(320, 568), scale: 1.0),
-  (label: 'ko 390x844 @2.0x', language: 'ko', size: Size(390, 844), scale: 2.0),
+final _scenarios = <_Scenario>[
+  for (final language in ['ko', 'en', 'zh'])
+    for (final size in const [Size(390, 844), Size(320, 568)])
+      for (final scale in [1.0, 2.0])
+        (
+          label: '$language ${size.width.toInt()}x${size.height.toInt()} @${scale}x',
+          language: language,
+          size: size,
+          scale: scale,
+        ),
 ];
 
 typedef _Route = ({String path, Object? extra});
@@ -430,74 +102,32 @@ final _routes = <String, _Route>{
   ),
   for (final step in ['terms', 'nickname', 'bird'])
     'first-use-$step': (path: firstUsePath, extra: null),
-  'first-use-shelter': (path: firstUseShelterPath, extra: _pet),
+  'terms': (path: RoutePaths.termsDetailPublic, extra: TermsType.termsOfService),
+  'terms-profile': (
+    path: '${RoutePaths.profile}/terms/detail',
+    extra: TermsType.privacyPolicy,
+  ),
+  'photo-check': (
+    path: '${RoutePaths.records}/photo-check?petId=layout-pet',
+    extra: null,
+  ),
+  'food-register': (path: '${RoutePaths.records}/food/new', extra: null),
+  'food-manual': (path: '${RoutePaths.records}/food/new/manual', extra: null),
+  'notification': (path: RoutePaths.notification, extra: null),
+  'friend-find': (path: '${RoutePaths.profile}/friends/find', extra: null),
+  'friend-detail': (path: '${RoutePaths.profile}/friends/juno', extra: null),
+  'friend-unknown': (path: '${RoutePaths.profile}/friends/gone', extra: null),
+  'shelter-intro': (path: '${RoutePaths.profile}/shelter', extra: null),
+  'shelter-connect': (path: '${RoutePaths.profile}/shelter/connect', extra: null),
+  'shelter-device': (path: shelterDevicePath('shelter'), extra: null),
+  'shelter-readings': (path: shelterReadingsPath('shelter'), extra: null),
+  'first-use-shelter': (path: firstUseShelterPath, extra: layoutPet),
 };
-
-/// flutter_test 기본 Ahem 폰트는 모든 글리프가 1em 정사각형이라 실제보다 훨씬
-/// 넓게 측정된다. 앱이 번들하는 Pretendard(assets/fonts)를 그대로 등록해 실기기와
-/// 같은 글자 폭으로 레이아웃을 잰다. 번들 자산을 읽지 못하면 macOS 시스템 폰트로
-/// 폴백한다.
-const _bundledFonts = [
-  'assets/fonts/Pretendard-Regular.otf',
-  'assets/fonts/Pretendard-Medium.otf',
-  'assets/fonts/Pretendard-SemiBold.otf',
-  'assets/fonts/Pretendard-Bold.otf',
-];
-
-const _systemFontCandidates = [
-  '/System/Library/Fonts/AppleSDGothicNeo.ttc',
-  '/System/Library/Fonts/Supplemental/AppleGothic.ttf',
-];
-
-bool _realFontLoaded = false;
-
-Future<void> _loadRealFont() async {
-  try {
-    final loader = FontLoader('Pretendard');
-    for (final asset in _bundledFonts) {
-      loader.addFont(rootBundle.load(asset));
-    }
-    await loader.load();
-    _realFontLoaded = true;
-    return;
-  } catch (_) {
-    // 번들 자산을 읽을 수 없는 환경 → 시스템 폰트 폴백
-  }
-  for (final path in _systemFontCandidates) {
-    final file = File(path);
-    if (!file.existsSync()) continue;
-    final bytes = await file.readAsBytes();
-    final loader = FontLoader('Pretendard')
-      ..addFont(Future.value(ByteData.sublistView(bytes)));
-    await loader.load();
-    _realFontLoaded = true;
-    return;
-  }
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() async {
-    registerFallbackValue(DateTime(2026));
-    await _loadRealFont();
-    final icons = FontLoader('MaterialIcons')
-      ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
-    await icons.load();
-    // AppRouter는 Firebase를 쓸 수 있을 때만 FirebaseAnalyticsObserver를 등록한다.
-    // 실제 앱과 같은 구성(관찰자 포함)으로 검사하기 위해 core mock을 초기화한다.
-    setupFirebaseCoreMocks();
-    await Firebase.initializeApp();
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/firebase_analytics'),
-      (_) async => null,
-    );
-    FirebaseInit.setAvailableForTest(value: true);
-    FlutterSecureStorage.setMockInitialValues({});
-    await TokenService.instance.init();
-    dotenv.testLoad(fileInput: 'API_BASE_URL=https://layout.invalid/api/v1');
-  });
+  setUpAll(setUpLayoutTests);
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -507,7 +137,7 @@ void main() {
     group(scenario.label, () {
       for (final entry in _routes.entries) {
         testWidgets('${entry.key} lays out without overflow', (tester) async {
-          if (!_realFontLoaded) {
+          if (!realFontLoaded) {
             markTestSkipped('실측 폭 검증에 필요한 시스템 폰트를 찾지 못했습니다 (macOS 전용).');
             return;
           }
@@ -555,15 +185,19 @@ void main() {
             }
           };
           try {
-            await tester.pumpWidget(_app(
+            await tester.pumpWidget(layoutApp(
               router,
               language: scenario.language,
               scale: scenario.scale,
-              firstUseStep: FirstUseStep.values
-                  .asNameMap()[entry.key.replaceFirst('first-use-', '')],
-              questionsLeft: entry.key == 'angbaksa-limit' ? 0 : 27,
+              container: layoutContainer(LayoutWorld(
+                firstUseStep: FirstUseStep.values
+                    .asNameMap()[entry.key.replaceFirst('first-use-', '')],
+                questionsLeft: entry.key == 'angbaksa-limit' ? 0 : 27,
+              )),
             ));
-            await _frames(tester);
+            await layoutFrames(tester);
+            layoutErrors.addAll(textProblems(isUserText: isLayoutUserText));
+            layoutErrors.addAll(tapTargetProblems());
             await tester.pumpWidget(const SizedBox.shrink());
             await tester.pump(const Duration(seconds: 1));
           } finally {

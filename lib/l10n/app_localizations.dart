@@ -541,7 +541,7 @@ abstract class AppLocalizations {
   /// No description provided for @error_loginRetry.
   ///
   /// In ko, this message translates to:
-  /// **'로그인 중 오류가 발생했습니다. 다시 시도해주세요.'**
+  /// **'로그인하지 못했어요. 다시 시도해 주세요.'**
   String get error_loginRetry;
 
   /// No description provided for @error_invalidCode.
@@ -553,13 +553,13 @@ abstract class AppLocalizations {
   /// No description provided for @error_unexpected.
   ///
   /// In ko, this message translates to:
-  /// **'예상치 못한 오류가 발생했습니다. 다시 시도해 주세요.'**
+  /// **'예상하지 못한 문제가 생겼어요. 다시 시도해 주세요.'**
   String get error_unexpected;
 
   /// No description provided for @error_loadPet.
   ///
   /// In ko, this message translates to:
-  /// **'펫 정보를 불러오는데 실패했습니다.'**
+  /// **'새 정보를 불러오지 못했어요.'**
   String get error_loadPet;
 
   /// No description provided for @snackbar_codeResent.
@@ -595,7 +595,7 @@ abstract class AppLocalizations {
   /// No description provided for @validation_passwordMismatch.
   ///
   /// In ko, this message translates to:
-  /// **'비밀번호가 일치하지 않습니다.'**
+  /// **'비밀번호가 서로 달라요.'**
   String get validation_passwordMismatch;
 
   /// No description provided for @profile_languageSelect.
@@ -721,19 +721,19 @@ abstract class AppLocalizations {
   /// No description provided for @error_server.
   ///
   /// In ko, this message translates to:
-  /// **'서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.'**
+  /// **'서버에 잠시 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.'**
   String get error_server;
 
   /// No description provided for @error_authRequired.
   ///
   /// In ko, this message translates to:
-  /// **'로그인이 필요합니다.'**
+  /// **'로그인이 필요해요.'**
   String get error_authRequired;
 
   /// No description provided for @error_conflict.
   ///
   /// In ko, this message translates to:
-  /// **'이미 등록된 정보가 있습니다.'**
+  /// **'이미 등록된 정보예요.'**
   String get error_conflict;
 
   /// No description provided for @error_invalidData.
@@ -745,19 +745,19 @@ abstract class AppLocalizations {
   /// No description provided for @error_notFound.
   ///
   /// In ko, this message translates to:
-  /// **'요청하신 정보를 찾을 수 없습니다.'**
+  /// **'요청한 정보를 찾을 수 없어요.'**
   String get error_notFound;
 
   /// No description provided for @error_savePetFailed.
   ///
   /// In ko, this message translates to:
-  /// **'펫 정보 저장에 실패했습니다. 다시 시도해 주세요.'**
+  /// **'새 정보를 저장하지 못했어요. 다시 시도해 주세요.'**
   String get error_savePetFailed;
 
   /// No description provided for @error_saveWeightFailed.
   ///
   /// In ko, this message translates to:
-  /// **'체중 기록 저장에 실패했습니다. 다시 시도해 주세요.'**
+  /// **'체중 기록을 저장하지 못했어요. 다시 시도해 주세요.'**
   String get error_saveWeightFailed;
 
   /// No description provided for @error_loginInvalidCredentials.
@@ -769,13 +769,13 @@ abstract class AppLocalizations {
   /// No description provided for @error_loginUserNotFound.
   ///
   /// In ko, this message translates to:
-  /// **'등록되지 않은 이메일입니다.'**
+  /// **'등록되지 않은 이메일이에요.'**
   String get error_loginUserNotFound;
 
   /// No description provided for @error_signupEmailExists.
   ///
   /// In ko, this message translates to:
-  /// **'이미 가입된 이메일입니다. 로그인해 주세요.'**
+  /// **'이미 가입된 이메일이에요. 로그인해 주세요.'**
   String get error_signupEmailExists;
 
   /// No description provided for @error_signupInvalidData.
@@ -787,19 +787,19 @@ abstract class AppLocalizations {
   /// No description provided for @error_forgotPasswordUserNotFound.
   ///
   /// In ko, this message translates to:
-  /// **'해당 이메일로 가입된 계정이 없습니다.'**
+  /// **'이 이메일로 가입한 계정이 없어요.'**
   String get error_forgotPasswordUserNotFound;
 
   /// No description provided for @error_tooManyRequests.
   ///
   /// In ko, this message translates to:
-  /// **'요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.'**
+  /// **'요청이 너무 많아요. 잠시 뒤 다시 시도해 주세요.'**
   String get error_tooManyRequests;
 
   /// No description provided for @error_socialAccountConflict.
   ///
   /// In ko, this message translates to:
-  /// **'이미 다른 계정에 연동된 소셜 계정입니다.'**
+  /// **'이미 다른 계정에 연결된 소셜 계정이에요.'**
   String get error_socialAccountConflict;
 
   /// No description provided for @faq_title.
@@ -817,7 +817,7 @@ abstract class AppLocalizations {
   /// No description provided for @report_shareFailed.
   ///
   /// In ko, this message translates to:
-  /// **'공유 링크 생성에 실패했습니다.'**
+  /// **'공유 링크를 만들지 못했어요.'**
   String get report_shareFailed;
 
   /// No description provided for @report_vetSummary.
@@ -1828,6 +1828,12 @@ abstract class AppLocalizations {
   /// **'무엇이든 물어보세요'**
   String get angbaksa_inputHintNoBird;
 
+  /// No description provided for @a11y_questionField.
+  ///
+  /// In ko, this message translates to:
+  /// **'질문 쓰는 칸'**
+  String get a11y_questionField;
+
   /// No description provided for @angbaksa_talkingAbout.
   ///
   /// In ko, this message translates to:
@@ -1855,7 +1861,7 @@ abstract class AppLocalizations {
   /// No description provided for @angbaksa_birdDeleted.
   ///
   /// In ko, this message translates to:
-  /// **'지운 새예요'**
+  /// **'지운 새'**
   String get angbaksa_birdDeleted;
 
   /// No description provided for @angbaksa_recordsTitle.
@@ -6572,13 +6578,13 @@ abstract class AppLocalizations {
   /// No description provided for @graph_foodAverage.
   ///
   /// In ko, this message translates to:
-  /// **'먹은 양을 적은 {days}일의 하루 평균 {grams}g'**
+  /// **'먹은 양을 적은 {days}일 평균 {grams}g'**
   String graph_foodAverage(int days, String grams);
 
   /// No description provided for @graph_foodUnknown.
   ///
   /// In ko, this message translates to:
-  /// **'먹은 양을 모르는 {days}일은 평균에서 뺐어요'**
+  /// **'모르는 {days}일 제외'**
   String graph_foodUnknown(int days);
 
   /// No description provided for @graph_foodOnlyUnknown.
@@ -6751,7 +6757,7 @@ abstract class AppLocalizations {
   /// No description provided for @graph_weekly.
   ///
   /// In ko, this message translates to:
-  /// **'선은 한 주마다 기록한 날의 평균이에요'**
+  /// **'선은 주 평균'**
   String get graph_weekly;
 }
 

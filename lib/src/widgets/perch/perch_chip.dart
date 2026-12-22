@@ -41,7 +41,7 @@ class PerchChip extends StatelessWidget {
           PerchIcon(icon!, color: AppColors.textSecondary),
           const SizedBox(width: AppSpacing.xs),
         ],
-        _ChipLabel(label, selected: selected),
+        _ChipLabel(label, selected: selected, maxLines: 3),
       ],
     );
   }
@@ -142,16 +142,17 @@ class AddBirdChip extends StatelessWidget {
 }
 
 class _ChipLabel extends StatelessWidget {
-  const _ChipLabel(this.text, {required this.selected});
+  const _ChipLabel(this.text, {required this.selected, this.maxLines = 1});
 
   final String text;
   final bool selected;
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
     return Text(
       text,
-      maxLines: 1,
+      maxLines: maxLines,
       overflow: TextOverflow.ellipsis,
       style: selected
           ? PerchText.label.copyWith(color: AppColors.textPrimary)

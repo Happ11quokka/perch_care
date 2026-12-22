@@ -37,40 +37,19 @@ class BirdPage extends StatelessWidget {
         body: SafeArea(
           child: Column(
             children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 56),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xs,
-                  ),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        tooltip: AppLocalizations.of(context).a11y_goBack,
-                        constraints: const BoxConstraints(
-                          minWidth: 44,
-                          minHeight: 44,
-                        ),
-                        onPressed: canLeave
-                            ? () => context.popOrGo(RoutePaths.profile)
-                            : null,
-                        icon: const PerchIcon(PerchIconData.back),
-                      ),
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            title,
-                            style: PerchText.titleS.copyWith(
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                        ),
-                      ),
-                      trailing ?? const SizedBox(width: AppSpacing.md),
-                    ],
-                  ),
+              PerchTopBar(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                leading: IconButton(
+                  tooltip: AppLocalizations.of(context).a11y_goBack,
+                  constraints:
+                      const BoxConstraints(minWidth: 44, minHeight: 44),
+                  onPressed: canLeave
+                      ? () => context.popOrGo(RoutePaths.profile)
+                      : null,
+                  icon: const PerchIcon(PerchIconData.back),
                 ),
+                title: title,
+                actions: [?trailing],
               ),
               Expanded(child: child),
             ],

@@ -451,8 +451,8 @@ def _request_texts(sender: User) -> dict[str, dict[str, str]]:
                "body": "수락하면 서로의 연속 기록, 오늘 기록했는지, 대략적인 상태가 보여요"},
         "en": {"title": f"{name} sent you a friend request" if name else "You have a friend request",
                "body": "If you accept, you will see each other's streak, whether you recorded today and general status"},
-        "zh": {"title": f"{name} 想加你为好友" if name else "你收到了好友申请",
-               "body": "接受后，你们可以看到彼此的连续记录、今天是否已记录和大致状态"},
+        "zh": {"title": f"{name} 想加您为好友" if name else "您收到了好友申请",
+               "body": "接受后，双方可以看到彼此的连续记录、今天是否已记录和大致状态"},
     }
 
 
@@ -463,7 +463,7 @@ def _accepted_texts(friend: User) -> dict[str, dict[str, str]]:
                "body": "이제 서로의 연속 기록이 보여요"},
         "en": {"title": f"You and {name} are now friends" if name else "You have a new friend",
                "body": "You can now see each other's streak"},
-        "zh": {"title": f"你和 {name} 成为好友了" if name else "你有了新好友",
+        "zh": {"title": f"您和 {name} 成为好友了" if name else "您有了新好友",
                "body": "现在可以看到彼此的连续记录了"},
     }
 
@@ -475,7 +475,7 @@ def _together_request_texts(friend: User) -> dict[str, dict[str, str]]:
                "body": "둘 다 기록한 날만 함께 쌓여요"},
         "en": {"title": f"{name} wants to keep a streak together" if name else "A friend wants to keep a streak together",
                "body": "It grows on days you both record"},
-        "zh": {"title": f"{name} 想和你一起连续记录" if name else "好友想和你一起连续记录",
+        "zh": {"title": f"{name} 想和您一起连续记录" if name else "好友想和您一起连续记录",
                "body": "两人都记录的日子才会累计"},
     }
 
@@ -487,7 +487,7 @@ def _together_started_texts(friend: User) -> dict[str, dict[str, str]]:
                "body": "둘 다 기록한 날만 함께 쌓여요"},
         "en": {"title": f"You and {name} started a streak together" if name else "You and a friend started a streak together",
                "body": "It grows on days you both record"},
-        "zh": {"title": f"你和 {name} 开始一起连续记录了" if name else "你和好友开始一起连续记录了",
+        "zh": {"title": f"您和 {name} 开始一起连续记录了" if name else "您和好友开始一起连续记录了",
                "body": "两人都记录的日子才会累计"},
     }
 
@@ -500,12 +500,12 @@ def _nudge_texts(kind: str, friend: User) -> dict[str, dict[str, str]]:
                    "body": "오늘 기록을 잊지 않았나요?"},
             "en": {"title": f"{name} poked you" if name else "A friend poked you",
                    "body": "Did you remember to record today?"},
-            "zh": {"title": f"{name} 戳了你一下" if name else "好友戳了你一下", "body": "今天的记录别忘了哦"},
+            "zh": {"title": f"{name} 戳了您一下" if name else "好友戳了您一下", "body": "今天的记录别忘了哦"},
         }
     return {
         "ko": {"title": f"{name}님이 응원을 보냈어요" if name else "친구가 응원을 보냈어요",
                "body": "꾸준히 기록하는 모습을 응원해요"},
         "en": {"title": f"{name} is cheering you on" if name else "A friend is cheering you on",
                "body": "Keep up your records"},
-        "zh": {"title": f"{name} 为你加油" if name else "好友为你加油", "body": "继续坚持记录吧"},
+        "zh": {"title": f"{name} 为您加油" if name else "好友为您加油", "body": "继续坚持记录吧"},
     }

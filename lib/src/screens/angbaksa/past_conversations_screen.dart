@@ -17,6 +17,7 @@ import '../../view_models/angbaksa/past_conversations_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../widgets/perch/perch.dart';
+import 'conversation_bird_name.dart';
 
 /// 지난 대화 (A6). 출시된 앱에서 나눈 대화도 함께 보인다. 지우기는 대화 화면에 있다.
 class PastConversationsScreen extends ConsumerWidget {
@@ -117,14 +118,7 @@ class PastConversationsScreen extends ConsumerWidget {
                       icon: const PerchIcon(PerchIconData.back),
                     ),
                     Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          l10n.angbaksa_pastChats,
-                          style: PerchText.titleS
-                              .copyWith(color: AppColors.textPrimary),
-                        ),
-                      ),
+                      child: PerchBarTitle(l10n.angbaksa_pastChats),
                     ),
                   ],
                 ),
@@ -171,7 +165,9 @@ class _ConversationRow extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  conversation.birds.map((bird) => bird.name).join(' · '),
+                  conversation.birds
+                      .map((bird) => bird.displayName(l10n))
+                      .join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: small,

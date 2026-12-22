@@ -23,15 +23,15 @@ logger = logging.getLogger(__name__)
 TEXTS = {
     "zh": {
         "title": "今天还没有记录哦 🐦",
-        "body": "经常输入数据，鹦鹉博士才能为您提供更准确的健康分析哦～",
+        "body": "记录越多，鹦鹉博士就越能准确地与平时进行比较",
     },
     "ko": {
         "title": "오늘 아직 기록이 없어요 🐦",
-        "body": "자주 데이터를 입력할수록 앵박사가 더 정확한 건강 분석을 해드릴 수 있어요~",
+        "body": "자주 기록할수록 앵박사가 평소와 더 정확하게 비교할 수 있어요",
     },
     "en": {
         "title": "No records yet today 🐦",
-        "body": "The more data you log, the better health insights Parrot Doctor can provide!",
+        "body": "The more you log, the better Dr. Parrot can compare with your bird's usual days.",
     },
 }
 

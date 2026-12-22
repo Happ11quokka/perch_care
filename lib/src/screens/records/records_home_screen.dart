@@ -429,7 +429,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                                   label: l10n.calendar_locked,
                                   child: const PerchIcon(
                                     PerchIconData.lockSmall,
-                                    color: AppColors.textTertiary,
+                                    color: AppColors.textSecondary,
                                   ),
                                 )
                               : null,

@@ -11,6 +11,7 @@ import '../../repositories/friend_repository.dart';
 import '../../router/routes/friend_routes.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
+import '../../theme/large_text.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/friend/friends_view_model.dart';
@@ -135,6 +136,7 @@ class _FriendRow extends StatelessWidget {
         l10n.friend_togetherDays(friend.togetherDays),
       _ => null,
     };
+    final stacked = usesLargeText(context);
     return Semantics(
       container: true,
       button: true,
@@ -175,10 +177,11 @@ class _FriendRow extends StatelessWidget {
                     // 안정은 표시하지 않는다. 알 수 없을 때도 같다.
                     if (friend.state == FriendState.changed)
                       const FriendChanged(),
+                    if (stacked) FriendStreak(friend.streak),
                   ],
                 ),
               ),
-              FriendStreak(friend.streak),
+              if (!stacked) FriendStreak(friend.streak),
             ],
           ),
         ),
@@ -254,58 +257,62 @@ class _RequestRowState extends ConsumerState<_RequestRow> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.lg,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.friend_requestReceived(_name(l10n)),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style:
-                      PerchText.bodyS.copyWith(color: AppColors.textPrimary),
+    // 이름을 묶지 않으면 화면 읽기가 제목보다 먼저 읽는다.
+    return Semantics(
+      container: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.lg,
+          AppSpacing.lg,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.friend_requestReceived(_name(l10n)),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        PerchText.bodyS.copyWith(color: AppColors.textPrimary),
+                  ),
                 ),
-              ),
-              PerchButton.text(
-                label: l10n.friend_block,
-                onPressed: _busy ? null : _block,
-              ),
-            ],
-          ),
-          Text(
-            l10n.friend_acceptNotice,
-            style: PerchText.caption.copyWith(color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            spacing: AppSpacing.sm,
-            children: [
-              Expanded(
-                child: PerchButton(
-                  label: l10n.friend_accept,
-                  size: PerchButtonSize.small,
-                  onPressed: _busy ? null : _accept,
+                PerchButton.text(
+                  label: l10n.friend_block,
+                  onPressed: _busy ? null : _block,
                 ),
-              ),
-              Expanded(
-                child: PerchButton.secondary(
-                  label: l10n.friend_decline,
-                  size: PerchButtonSize.small,
-                  onPressed: _busy ? null : _decline,
+              ],
+            ),
+            Text(
+              l10n.friend_acceptNotice,
+              style: PerchText.caption.copyWith(color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              spacing: AppSpacing.sm,
+              children: [
+                Expanded(
+                  child: PerchButton(
+                    label: l10n.friend_accept,
+                    size: PerchButtonSize.small,
+                    onPressed: _busy ? null : _accept,
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+                Expanded(
+                  child: PerchButton.secondary(
+                    label: l10n.friend_decline,
+                    size: PerchButtonSize.small,
+                    onPressed: _busy ? null : _decline,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

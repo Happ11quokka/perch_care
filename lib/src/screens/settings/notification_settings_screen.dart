@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../models/notification_settings.dart';
 import '../../repositories/notification_settings_repository.dart';
 import '../../theme/colors.dart';
+import '../../theme/large_text.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/notification/notification_settings_view_model.dart';
@@ -253,6 +254,13 @@ class _TimeRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final color = onTap == null ? AppColors.textDisabled : AppColors.textPrimary;
     final style = PerchText.bodyS.copyWith(color: color);
+    final stacked = usesLargeText(context);
+    final name = Text(l10n.notificationSettings_reminderTime, style: style);
+    final value = Text(
+      l10n.notificationSettings_everyDayAt(time.format(context)),
+      textAlign: stacked ? TextAlign.start : TextAlign.end,
+      style: style,
+    );
     return Semantics(
       container: true,
       button: true,
@@ -268,17 +276,18 @@ class _TimeRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Flexible(
-                child: Text(l10n.notificationSettings_reminderTime, style: style),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  l10n.notificationSettings_everyDayAt(time.format(context)),
-                  textAlign: TextAlign.end,
-                  style: style,
-                ),
-              ),
+              if (stacked)
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [name, value],
+                  ),
+                )
+              else ...[
+                Flexible(child: name),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(child: value),
+              ],
               const SizedBox(width: AppSpacing.xs),
               PerchIcon(
                 PerchIconData.chevronRight,

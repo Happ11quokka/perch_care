@@ -241,7 +241,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get error_unexpected => '发生意外错误，请重试。';
 
   @override
-  String get error_loadPet => '加载宠物信息失败。';
+  String get error_loadPet => '加载鸟的信息失败。';
 
   @override
   String get snackbar_codeResent => '验证码已重新发送';
@@ -343,7 +343,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get error_notFound => '找不到请求的信息。';
 
   @override
-  String get error_savePetFailed => '保存宠物信息失败，请重试。';
+  String get error_savePetFailed => '保存鸟的信息失败，请重试。';
 
   @override
   String get error_saveWeightFailed => '保存体重记录失败，请重试。';
@@ -410,7 +410,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get a11y_sendMessage => '发送消息';
 
   @override
-  String get a11y_addBird => '添加鹦鹉';
+  String get a11y_addBird => '添加鸟儿';
 
   @override
   String get a11y_recordedToday => '今天已记录';
@@ -676,7 +676,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get records_noBird => '添加鹦鹉后即可开始记录';
+  String get records_noBird => '添加鸟儿后即可开始记录';
 
   @override
   String get health_stable => '和平时差不多';
@@ -725,17 +725,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String bodyShape_below(String grams) {
-    return '低于${grams}g';
+    return '低于$grams g';
   }
 
   @override
   String bodyShape_range(String low, String high) {
-    return '$low~${high}g';
+    return '$low~$high g';
   }
 
   @override
   String bodyShape_above(String grams) {
-    return '超过${grams}g';
+    return '超过$grams g';
   }
 
   @override
@@ -746,22 +746,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String bodyShape_similar(String weight) {
-    return '最近体重${weight}g，与合适范围相近';
+    return '最近体重$weight g，与合适范围相近';
   }
 
   @override
   String bodyShape_lighter(String weight, int percent) {
-    return '最近体重${weight}g，比合适范围轻$percent%';
+    return '最近体重$weight g，比合适范围轻$percent%';
   }
 
   @override
   String bodyShape_heavier(String weight, int percent) {
-    return '最近体重${weight}g，比合适范围重$percent%';
+    return '最近体重$weight g，比合适范围重$percent%';
   }
 
   @override
   String bodyShape_edge(String weight) {
-    return '最近体重${weight}g，接近合适范围的边缘';
+    return '最近体重$weight g，接近合适范围的边缘';
   }
 
   @override
@@ -992,6 +992,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get angbaksa_inputHintNoBird => '什么都可以问';
 
   @override
+  String get a11y_questionField => '问题输入框';
+
+  @override
   String angbaksa_talkingAbout(String names) {
     return '正在聊$names';
   }
@@ -1018,7 +1021,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String angbaksa_recordsWeight(String grams) {
-    return '体重 ${grams}g';
+    return '体重 $grams g';
   }
 
   @override
@@ -1187,7 +1190,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get foodSheet_addFood => '添加食物';
 
   @override
-  String get foodSheet_empty => '添加鹦鹉吃的食物后，下次只需选择克数';
+  String get foodSheet_empty => '添加鸟儿吃的食物后，下次只需选择克数';
 
   @override
   String foodSheet_today(String grams, String food) {
@@ -1519,7 +1522,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dayDetail_memo => '精神和备注';
 
   @override
-  String get dayDetail_photos => '照片检查';
+  String get dayDetail_photos => '照片查看';
 
   @override
   String get dayDetail_addWeight => '添加体重';
@@ -1642,7 +1645,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String dayDetail_photoOf(String target) {
-    return '$target照片检查';
+    return '$target照片查看';
   }
 
   @override
@@ -2057,7 +2060,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String shelter_birdWeight(String weight) {
-    return '最近 ${weight}g';
+    return '最近 $weight g';
   }
 
   @override
@@ -2086,7 +2089,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String shelter_hintMeasured(String time, String weight) {
-    return '$time · Lopi 休息屋称得 ${weight}g';
+    return '$time · Lopi 休息屋称得 $weight g';
   }
 
   @override
@@ -2138,7 +2141,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nickname_note => '以后可以修改';
 
   @override
-  String get shelterAsk_title => '您有 Lopi 小窝吗？';
+  String get shelterAsk_title => '您有 Lopi 休息屋吗？';
 
   @override
   String get shelterAsk_body => '挂在笼子里，鸟儿每次进去\n都会自动记录体重';
@@ -2164,7 +2167,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profile_birds => '我的鸟';
 
   @override
-  String get profile_addBird => '添加鸟';
+  String get profile_addBird => '添加鸟儿';
 
   @override
   String get profile_birdsLoadFailed => '无法加载鸟的信息';
@@ -2335,10 +2338,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get faq_weightA => '在“记录”标签页点击记录体重的按钮即可输入。可以在顶部切换鸟。';
 
   @override
-  String get faq_photoLimitQ => '每个月可以使用几次照片检查？';
+  String get faq_photoLimitQ => '每个月可以使用几次照片查看？';
 
   @override
-  String get faq_photoLimitA => '每月最多可使用 10 次照片检查，次数在每月 1 日重置。';
+  String get faq_photoLimitA => '每月最多可使用 10 次照片查看，次数在每月 1 日重置。';
 
   @override
   String get faq_answerQ => '鹦鹉博士的回答有多准确？';
@@ -2364,7 +2367,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get faq_deleteBirdQ => '删除鸟后，记录会怎样？';
 
   @override
-  String get faq_deleteBirdA => '该鸟的体重、饲料和照片记录会一并删除，且无法恢复。';
+  String get faq_deleteBirdA => '该鸟的体重、食物和照片记录会一并删除，且无法恢复。';
 
   @override
   String get faq_deleteAccountQ => '注销账号后，记录会怎样？';
@@ -2388,7 +2391,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get deleteAccount_recordsDetail => '体重 · 饲料 · 备注 · 照片';
+  String get deleteAccount_recordsDetail => '体重 · 食物 · 备注 · 照片';
 
   @override
   String get deleteAccount_chats => '与鹦鹉博士的对话';
@@ -2444,12 +2447,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String visitSummary_weightRange(String low, String high) {
-    return '最低 ${low}g · 最高 ${high}g';
+    return '最低 $low g · 最高 $high g';
   }
 
   @override
   String visitSummary_weightChange(String date, String diff) {
-    return '与$date相比 ${diff}g';
+    return '与$date相比 $diff g';
   }
 
   @override
@@ -2458,7 +2461,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get visitSummary_dailyRule => '一天测量多次时，显示你最后一次手动测量的数值。链接中会显示所有测量值。';
+  String get visitSummary_dailyRule => '一天测量多次时，显示您最后一次手动测量的数值。链接中会显示所有测量值。';
 
   @override
   String get visitSummary_weightNone => '最近30天没有体重记录';
@@ -2498,7 +2501,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get visitSummary_shareNotice =>
-      '收到链接的任何人在7天内都可以看到鸟的名字、品种、年龄和性别、每日体重、照片确认结果和备注。备注会原样显示，不包含你的个人信息。链接发送后无法撤回。';
+      '收到链接的任何人在7天内都可以看到鸟的名字、品种、年龄和性别、每日体重、照片查看结果和备注。备注会原样显示，不包含您的个人信息。链接发送后无法撤回。';
 
   @override
   String visitSummary_shareText(String name) {
@@ -2533,7 +2536,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get export_items => '包含内容';
 
   @override
-  String get export_photo => '照片检查结果';
+  String get export_photo => '照片查看结果';
 
   @override
   String get export_format => '文件格式';
@@ -2542,7 +2545,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get export_xlsx => 'Excel(.xlsx)';
 
   @override
-  String get export_rowNote => '每只鸟每天一行。一天测量多次体重时，采用你最后一次手动测量的数值。';
+  String get export_rowNote => '每只鸟每天一行。一天测量多次体重时，采用您最后一次手动测量的数值。';
 
   @override
   String get export_create => '生成文件';
@@ -2605,7 +2608,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String shelter_usualWeight(String weight) {
-    return '平时 ${weight}g';
+    return '平时 $weight g';
   }
 
   @override
@@ -2917,7 +2920,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hospital_onBreak => '休息中';
 
   @override
-  String get hospital_closed => '已停诊';
+  String get hospital_closed => '已结束营业';
 
   @override
   String get hospital_closedToday => '今日休诊';
@@ -3159,7 +3162,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String birdProfile_weekChange(String change) {
-    return '最近7天 ${change}g';
+    return '最近7天 $change g';
   }
 
   @override
@@ -3188,10 +3191,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get birdProfile_foods => '饲料';
+  String get birdProfile_foods => '食物';
 
   @override
-  String get birdProfile_foodsShared => '已登记的饲料由所有鸟共用';
+  String get birdProfile_foodsShared => '已登记的食物由所有鸟共用';
 
   @override
   String birdProfile_perGram(String nutrient, String amount) {
@@ -3231,13 +3234,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get foodDelete_message => '删除此饲料后，过去的记录仍会保留。';
+  String get foodDelete_message => '删除此食物后，过去的记录仍会保留。';
 
   @override
-  String get foodDelete_done => '已删除饲料';
+  String get foodDelete_done => '已删除食物';
 
   @override
-  String get foodDelete_failed => '未能删除饲料，请重试';
+  String get foodDelete_failed => '未能删除食物，请重试';
 
   @override
   String get birdPhotos_title => '过去的照片结果';
@@ -3291,13 +3294,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get birdDelete_message =>
-      '体重、饲料记录、备忘和状态、照片及查看结果都会被删除，且无法恢复。已分享的就诊摘要链接也将无法打开。';
+      '体重、食物记录、备注和精神、照片及查看结果都会被删除，且无法恢复。已分享的就诊摘要链接也将无法打开。';
 
   @override
   String get birdDelete_streak => '只记录了这只鸟的日子将不再计入连续记录。';
 
   @override
-  String get birdDelete_kept => '已登记的饲料和与鹦鹉博士的对话会保留。';
+  String get birdDelete_kept => '已登记的食物和与鹦鹉博士的对话会保留。';
 
   @override
   String birdDelete_done(String name) {
@@ -3335,7 +3338,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String friend_inviteText(String code) {
-    return '来 Perch Care 和我一起记录吧！在应用的“个人资料”页点击“添加好友”，输入我的好友码 $code。';
+    return '来 Perch Care 和我一起记录吧！在应用的“我的”页面点击“添加好友”，输入我的好友码 $code。';
   }
 
   @override
@@ -3373,7 +3376,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get friend_changeCodeTitle => '要更换好友码吗？';
 
   @override
-  String get friend_changeCodeBody => '别人将无法再用现在的好友码找到你。已有的好友不受影响。';
+  String get friend_changeCodeBody => '别人将无法再用现在的好友码找到您。已有的好友不受影响。';
 
   @override
   String get friend_changeCodeConfirm => '更换';
@@ -3406,10 +3409,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get friend_searchFailed => '查找失败。请检查网络后重试';
 
   @override
-  String get friend_searchSelf => '这是你自己的好友码';
+  String get friend_searchSelf => '这是您自己的好友码';
 
   @override
-  String get friend_searchAlready => '你们已经是好友了';
+  String get friend_searchAlready => '您已经是好友了';
 
   @override
   String get friend_requested => '已发送申请';
@@ -3421,7 +3424,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String friend_requestReceived(String name) {
-    return '$name 想加你为好友';
+    return '$name 想加您为好友';
   }
 
   @override
@@ -3435,7 +3438,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String friend_accepted(String name) {
-    return '你和 $name 成为好友了';
+    return '您和 $name 成为好友了';
   }
 
   @override
@@ -3499,17 +3502,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get friend_shareNotice => '好友只能看到连续记录、今天是否已记录和大致状态';
 
   @override
-  String get friend_acceptNotice => '接受后，你们可以看到彼此的连续记录、今天是否已记录和大致状态';
+  String get friend_acceptNotice => '接受后，您可以看到彼此的连续记录、今天是否已记录和大致状态';
 
   @override
-  String get friend_gone => '该用户不在你的好友列表中';
+  String get friend_gone => '该用户不在您的好友列表中';
 
   @override
   String get faq_friendQ => '好友能看到什么？';
 
   @override
   String get faq_friendA =>
-      '只能看到你的名字、连续记录天数、今天是否已记录和大致状态（稳定或有变化）。看不到鸟的名字、体重数值、照片、备注和咨询内容。';
+      '只能看到您的名字、连续记录天数、今天是否已记录和大致状态（稳定或有变化）。看不到鸟的名字、体重数值、照片、备注和咨询内容。';
 
   @override
   String deleteAccount_friends(int count) {
@@ -3540,15 +3543,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String friend_togetherReceived(String name) {
-    return '$name 想和你一起连续记录';
+    return '$name 想和您一起连续记录';
   }
 
   @override
-  String get friend_togetherReceivedShort => '想和你一起连续记录';
+  String get friend_togetherReceivedShort => '想和您一起连续记录';
 
   @override
   String friend_togetherStarted(String name) {
-    return '你和 $name 开始一起连续记录了';
+    return '您和 $name 开始一起连续记录了';
   }
 
   @override
@@ -3572,7 +3575,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String friend_poked(String name) {
-    return '你戳了 $name 一下';
+    return '您戳了 $name 一下';
   }
 
   @override
@@ -3590,7 +3593,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get friend_greeting => '发送问候';
 
   @override
-  String get friend_greetingText => '最近怎么样？想问问你和小鸟过得好不好。';
+  String get friend_greetingText => '最近怎么样？想问问您和小鸟过得好不好。';
 
   @override
   String get friend_more => '更多';
@@ -3604,10 +3607,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get friend_unfriendBody => '你们将不再看到彼此的连续记录。';
+  String get friend_unfriendBody => '您将不再看到彼此的连续记录。';
 
   @override
-  String get friend_unfriendBodyTogether => '你们将不再看到彼此的连续记录，一起连续记录也会结束。';
+  String get friend_unfriendBodyTogether => '您将不再看到彼此的连续记录，一起连续记录也会结束。';
 
   @override
   String get friend_unfriendConfirm => '删除';
@@ -3759,7 +3762,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String low,
     String high,
   ) {
-    return '体重图表，$dates，$recorded。最初 ${first}g，最后 ${last}g，最低 ${low}g，最高 ${high}g';
+    return '体重图表，$dates，$recorded。最初 $first g，最后 $last g，最低 $low g，最高 $high g';
   }
 
   @override
@@ -3767,25 +3770,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String graph_foodAverage(int days, String grams) {
-    return '记录了进食量的$days天，日均 ${grams}g';
+    return '记录了进食量的$days天日均 $grams g';
   }
 
   @override
   String graph_foodUnknown(int days) {
-    return '进食量不明的$days天未计入平均';
+    return '不含未知的$days天';
   }
 
   @override
   String get graph_foodOnlyUnknown => '这段时间只记录了喂食量，无法得知进食量';
 
   @override
-  String get graph_foodEmpty => '这段时间没有饲料记录';
+  String get graph_foodEmpty => '这段时间没有食物记录';
 
   @override
-  String get graph_foodLoading => '正在加载饲料记录';
+  String get graph_foodLoading => '正在加载食物记录';
 
   @override
-  String get graph_foodFailed => '未能加载全部饲料记录';
+  String get graph_foodFailed => '未能加载全部食物记录';
 
   @override
   String graph_foodSpoken(
@@ -3794,12 +3797,12 @@ class AppLocalizationsZh extends AppLocalizations {
     String low,
     String high,
   ) {
-    return '饲料图表，$dates。$summary。最少的一天 ${low}g，最多的一天 ${high}g';
+    return '食物图表，$dates。$summary。最少的一天 $low g，最多的一天 $high g';
   }
 
   @override
   String graph_foodSpokenShort(String dates, String summary) {
-    return '饲料图表，$dates。$summary';
+    return '食物图表，$dates。$summary';
   }
 
   @override
@@ -3876,5 +3879,5 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accuracy_waiting => '最新记录传到服务器后会计算并显示';
 
   @override
-  String get graph_weekly => '曲线为每周有记录日子的平均值';
+  String get graph_weekly => '曲线为周平均';
 }

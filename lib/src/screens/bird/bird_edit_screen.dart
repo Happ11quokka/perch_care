@@ -12,6 +12,7 @@ import '../../router/navigation_extensions.dart';
 import '../../router/route_paths.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
+import '../../theme/large_text.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../utils/error_handler.dart';
@@ -220,8 +221,9 @@ class _FormState extends ConsumerState<_Form> {
           onTap: () => _change(_info.copyWith(gender: value)),
         ),
     ];
-    // 글자가 많이 커지면 세 칸에 들어가지 않으므로 세로로 쌓는다.
-    final stacked = MediaQuery.textScalerOf(context).scale(16) > 22;
+    // 글자가 크거나 화면이 좁으면 세 칸에 들어가지 않으므로 세로로 쌓는다.
+    final stacked =
+        usesLargeText(context) || MediaQuery.sizeOf(context).width < 340;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(

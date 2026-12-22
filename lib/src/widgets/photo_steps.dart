@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/colors.dart';
 import '../theme/durations.dart';
+import '../theme/large_text.dart';
 import '../theme/radius.dart';
 import '../theme/spacing.dart';
 import '../theme/typography.dart';
@@ -417,25 +418,33 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final close = IconButton(
+      tooltip: AppLocalizations.of(context).common_close,
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      onPressed: onClose,
+      icon: PerchIcon(PerchIconData.close, color: color),
+    );
+    final trailing = this.trailing;
+    if (trailing != null && usesLargeText(context)) {
+      return PerchTopBar(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        leading: close,
+        title: title,
+        color: color,
+        actions: [trailing],
+      );
+    }
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
       child: Row(
         children: [
           const SizedBox(width: AppSpacing.lg),
-          IconButton(
-            tooltip: AppLocalizations.of(context).common_close,
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-            onPressed: onClose,
-            icon: PerchIcon(PerchIconData.close, color: color),
-          ),
+          close,
           Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                title,
-                textAlign: TextAlign.center,
-                style: PerchText.titleS.copyWith(color: color),
-              ),
+            child: PerchBarTitle(
+              title,
+              textAlign: TextAlign.center,
+              color: color,
             ),
           ),
           trailing ?? const SizedBox(width: 44),

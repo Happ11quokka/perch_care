@@ -1,3 +1,3 @@
 NSLocationWhenInUseUsageDescription = "Used only to work out how far bird clinics are from you. Your location is not saved or sent to our server.";
-NSCameraUsageDescription = "Used to take photos for your bird's health checks and to read feed ingredient labels.";
-NSPhotoLibraryUsageDescription = "Used to choose photos of your bird and of feed ingredient labels.";
+NSCameraUsageDescription = "Used to take photos of your bird for photo checks and to read food labels.";
+NSPhotoLibraryUsageDescription = "Used to choose photos of your bird and of food labels.";
