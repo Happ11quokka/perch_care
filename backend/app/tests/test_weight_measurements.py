@@ -187,6 +187,20 @@ def test_released_app_offline_queue_can_be_sent_again(weights):
     assert weights.daily() == 92.0
 
 
+def test_resending_the_same_value_does_not_make_later_changes_old(weights):
+    """응답을 못 받은 저장이 다시 와도, 그사이 새 앱에서 고치거나 지운 것이 이긴다."""
+    weights.old_save(38.6, 7, 42)
+    weights.old_save(38.6, 7, 50)
+    first, second = weights.api.get(f"{weights.base}/weight-measurements/").json()
+    changed_at = ago()
+    weights.old_save(38.6, 7, 42)
+    weights.old_save(38.6, 7, 50)
+    weights.edit(first["id"], 41.0, "07:42:00", edited_at=changed_at)
+    weights.remove(second["id"], deleted_at=changed_at)
+    assert weights.all() == [(DAY, "07:42:00", 41.0)]
+    assert weights.daily() == 41.0
+
+
 def test_released_app_save_does_not_touch_new_app_measurements(weights):
     weights.add(38.9, "20:00:00")
     weights.old_save(39.5, 20, 0)

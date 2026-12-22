@@ -91,9 +91,16 @@ class WeightService {
       unsentBefore: unsent,
       unsentNow: _unsent(petId),
     );
-    for (final local in unsentByOldApp) {
-      if (!records.any((r) => _isSentByOldApp(local, r))) records.add(local);
+    final arrived = <SyncItem>[];
+    for (final (item, local) in unsentByOldApp) {
+      if (records.any((r) => _isSentByOldApp(local, r))) {
+        arrived.add(item);
+      } else {
+        records.add(local);
+      }
     }
+    // 응답만 못 받은 것이다. 남겨 두면 이제부터 고치거나 지운 것보다 먼저 다시 간다.
+    await SyncService.instance.removeArrived(arrived);
 
     _recordsByPet[petId] = records..sort(_compareRecords);
     _schedulePersist();
@@ -101,19 +108,38 @@ class WeightService {
   }
 
   /// 이전 버전 앱이 쌓은 항목
-  List<WeightRecord> _pendingOfOldApp(String petId) => [
+  List<(SyncItem, WeightRecord)> _pendingOfOldApp(String petId) => [
     for (final item in SyncService.instance.getPendingItems('weight', petId))
-      WeightRecord(
-        id: item.payload['localId'] as String?,
-        petId: petId,
-        date: DateTime.parse(item.date),
-        weight: (item.payload['weight'] as num).toDouble(),
-        memo: item.payload['memo'] as String?,
-        recordedHour: item.payload['recordedHour'] as int?,
-        recordedMinute: item.payload['recordedMinute'] as int?,
-        createdAt: item.createdAt,
+      (
+        item,
+        WeightRecord(
+          id: item.payload['localId'] as String?,
+          petId: petId,
+          date: DateTime.parse(item.date),
+          weight: (item.payload['weight'] as num).toDouble(),
+          memo: item.payload['memo'] as String?,
+          recordedHour: item.payload['recordedHour'] as int?,
+          recordedMinute: item.payload['recordedMinute'] as int?,
+          createdAt: item.createdAt,
+        ),
       ),
   ];
+
+  /// 서버의 그날 측정에 같은 시각의 것이 있는지. 둘 다 시각이 없어도 같은 것으로 본다.
+  Future<bool> hasMeasurementAt(
+    String petId,
+    String date,
+    int? hour,
+    int? minute,
+  ) async {
+    final response = await _api.get(
+      '/pets/$petId/weight-measurements/',
+      queryParams: {'start': date, 'end': date},
+    );
+    return (response as List)
+        .map((json) => WeightRecord.fromJson(json))
+        .any((r) => r.recordedHour == hour && r.recordedMinute == minute);
+  }
 
   /// 이전 버전 앱이 만든 [local]은 서버와 ID가 달라 날짜, 시각, 체중으로 견준다.
   bool _isSentByOldApp(WeightRecord local, WeightRecord server) =>

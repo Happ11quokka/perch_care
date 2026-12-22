@@ -6,7 +6,7 @@
 from collections.abc import Collection
 from uuid import UUID
 from datetime import date, datetime, time, timezone
-from sqlalchemy import select, delete, func, extract, text, update
+from sqlalchemy import and_, case, select, delete, func, extract, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.dialects.postgresql import insert
 from fastapi import HTTPException, status
@@ -272,9 +272,11 @@ async def upsert_record(db: AsyncSession, pet_id: UUID, data: WeightRecordCreate
 
     출시된 앱은 고유 ID를 보내지 않고, 오프라인 기록을 날짜와 시:분으로 구분해 다시 보낸다.
     그래서 같은 날 같은 시각의 것은 같은 측정으로 보고 덮어쓴다. 새 앱의 측정은 건드리지 않는다.
+    값이 그대로면 저장한 때도 그대로 둔다. 다시 온 요청이 그 뒤의 수정이나 삭제를 옛것으로 만들지 않는다.
     """
     await lock_weights(db, pet_id)
     now = datetime.now(timezone.utc)
+    same = and_(WeightMeasurement.weight == data.weight, WeightMeasurement.memo.is_not_distinct_from(data.memo))
     replaced = await db.execute(
         update(WeightMeasurement)
         .where(
@@ -284,7 +286,10 @@ async def upsert_record(db: AsyncSession, pet_id: UUID, data: WeightRecordCreate
             WeightMeasurement.source == MANUAL,
             WeightMeasurement.entered_at.is_(None),
         )
-        .values(weight=data.weight, memo=data.memo, created_at=now, edited_at=None)
+        .values(
+            weight=data.weight, memo=data.memo,
+            created_at=case((same, WeightMeasurement.created_at), else_=now),
+            edited_at=case((same, WeightMeasurement.edited_at), else_=None))
     )
     if replaced.rowcount == 0:
         db.add(WeightMeasurement(
