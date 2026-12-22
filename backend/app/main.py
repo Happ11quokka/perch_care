@@ -119,3 +119,7 @@ async def admin_page():
     """관리자 대시보드 페이지."""
     html_path = Path(__file__).parent / "templates" / "admin.html"
     return HTMLResponse(content=html_path.read_text(encoding="utf-8"))
+
+
+# 운영자 화면. 파일을 templates/admin에 넣으면 /admin/ui/<파일>로 열린다. 화면 자체는 공개이고 데이터는 운영자 키로만 나간다.
+app.mount("/admin/ui", StaticFiles(directory=Path(__file__).parent / "templates" / "admin", html=True), name="admin-ui")

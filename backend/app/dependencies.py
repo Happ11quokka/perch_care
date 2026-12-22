@@ -1,3 +1,4 @@
+import secrets
 from uuid import UUID
 from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -73,13 +74,15 @@ async def verify_pet_ownership(
 
 
 async def verify_admin_api_key(
-    x_admin_api_key: str = Header(..., alias="X-Admin-API-Key"),
+    x_admin_api_key: str | None = Header(None, alias="X-Admin-API-Key"),
 ) -> None:
-    """관리자 API 키 검증. X-Admin-API-Key 헤더 필수."""
-    settings = get_settings()
-    if not settings.admin_api_key:
+    """운영자 인증. 모든 관리 API가 이 의존성 하나를 쓴다.
+
+    사용: APIRouter(prefix="/admin/...", dependencies=[Depends(verify_admin_api_key)])
+    키를 설정하지 않은 서버에서는 관리 API가 닫혀 있다(503).
+    """
+    expected = get_settings().admin_api_key
+    if not expected:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Admin API not configured")
-    if x_admin_api_key != settings.admin_api_key:
+    if not secrets.compare_digest((x_admin_api_key or "").encode(), expected.encode()):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid admin API key")
-
-
