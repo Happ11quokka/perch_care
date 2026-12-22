@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../models/pet.dart';
@@ -12,6 +11,7 @@ import '../../../theme/typography.dart';
 import '../../../utils/error_handler.dart';
 import '../../../utils/korean_particle.dart';
 import '../../../view_models/pet/bird_registration_view_model.dart';
+import '../../../widgets/bird_art.dart';
 import '../../../widgets/perch/perch.dart';
 import 'birth_step.dart';
 import 'option_tile.dart';
@@ -105,6 +105,7 @@ class _BirdRegistrationScreenState
               ? _buildQuestion(state)
               : _RegisteredBody(
                   name: registered.name,
+                  breedKey: registered.breedKey,
                   onRecordFirstWeight: () =>
                       widget.onRecordFirstWeight(registered),
                   onLater: () => widget.onLater(registered),
@@ -310,11 +311,13 @@ class _Footer extends StatelessWidget {
 class _RegisteredBody extends StatelessWidget {
   const _RegisteredBody({
     required this.name,
+    required this.breedKey,
     required this.onRecordFirstWeight,
     required this.onLater,
   });
 
   final String name;
+  final String? breedKey;
   final VoidCallback onRecordFirstWeight;
   final VoidCallback onLater;
 
@@ -331,13 +334,7 @@ class _RegisteredBody extends StatelessWidget {
               child: Column(
                 spacing: AppSpacing.lg,
                 children: [
-                  // 모든 종이 당분간 왕관앵무 그림을 쓴다.
-                  SvgPicture.asset(
-                    'assets/images/bird/cockatiel_lv0.svg',
-                    width: 200,
-                    height: 260,
-                    excludeFromSemantics: true,
-                  ),
+                  BirdArt(breedKey: breedKey, faint: true),
                   Semantics(
                     header: true,
                     liveRegion: true,

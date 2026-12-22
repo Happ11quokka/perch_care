@@ -68,7 +68,11 @@ class _FakeServer {
     if (path.endsWith('/users/me/streak')) return _json(streak);
     if (user != 'user-a') return http.Response('{}', 404);
     if (path.contains('/health-state')) {
-      return _json({'message': 'stable', 'records_needed': 0});
+      return _json({
+        'message': 'stable',
+        'records_needed': 0,
+        'body_shape': {'weights_used': 0},
+      });
     }
     if (path.contains('/daily-records')) {
       return _json(request.method == 'GET' ? [?note] : const {});

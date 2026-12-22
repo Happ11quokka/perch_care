@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../models/day_record.dart';
 import '../../models/pet.dart';
 import '../../models/weight_history.dart';
-import '../../router/route_names.dart';
+import '../../router/visit_summary_navigation.dart';
 import '../../theme/colors.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
@@ -221,7 +220,7 @@ class _LockCard extends StatelessWidget {
   }
 }
 
-/// 병원 방문 요약으로 가는 줄. 잠겨 있어도 보인다. 화면은 #20이 바꾼다.
+/// 병원 방문 요약으로 가는 줄. 잠겨 있어도 보인다.
 class _VisitSummaryRow extends StatelessWidget {
   const _VisitSummaryRow();
 
@@ -232,7 +231,7 @@ class _VisitSummaryRow extends StatelessWidget {
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.md,
       ),
-      onTap: () => context.pushNamed(RouteNames.vetSummary),
+      onTap: () => openVisitSummary(context),
       child: Row(
         children: [
           Expanded(

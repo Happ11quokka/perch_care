@@ -2,15 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../router/app_tab.dart';
+import '../../repositories/auth_repository.dart';
 import '../../router/navigation_extensions.dart';
-import '../../router/notification_navigation.dart';
-import '../../router/route_names.dart';
 import '../../router/route_paths.dart';
+import '../../router/start_location.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
-import '../../view_models/auth/post_login_destination.dart';
+import '../../view_models/auth/start_destination.dart';
 import '../../widgets/perch/perch.dart';
 
 /// 이메일 로그인·가입·재설정 화면의 공통 틀 (Figma E1~E4): 뒤로, 제목, 내용, 아래 버튼.
@@ -24,6 +23,7 @@ class AuthPage extends StatelessWidget {
     this.subtitle,
     required this.children,
     required this.actions,
+    this.onBack,
   });
 
   final String title;
@@ -34,6 +34,9 @@ class AuthPage extends StatelessWidget {
 
   /// 아래에 쌓는 버튼. 사이 간격은 8.
   final List<Widget> actions;
+
+  /// 뒤로 버튼. 주지 않으면 앞 화면이나 로그인 첫 화면으로 간다.
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +53,7 @@ class AuthPage extends StatelessWidget {
                 padding: const EdgeInsets.only(left: AppSpacing.xs),
                 child: IconButton(
                   tooltip: l10n.a11y_goBack,
-                  onPressed: () => context.popOrGo(RoutePaths.login),
+                  onPressed: onBack ?? () => context.popOrGo(RoutePaths.login),
                   icon: const PerchIcon(PerchIconData.back),
                 ),
               ),
@@ -153,13 +156,9 @@ void showAuthError(BuildContext context, String message) => PerchToast.show(
 
 /// 로그인·가입에 성공한 뒤 이동.
 ///
-/// 로그인 전에 알림을 눌렀으면 그 화면을 연다. 새로 가입한 사람은 설정을 먼저 한다.
-void goAfterLogin(BuildContext context, bool? hasPets) {
-  final notified = NotificationNavigation.takePendingLocation();
-  switch (destinationForHasPets(hasPets)) {
-    case PostLoginDestination.onboarding:
-      context.goNamed(RouteNames.profileSetup);
-    case PostLoginDestination.home:
-      context.go(notified ?? AppTab.start.path);
-  }
+/// 로그인 전에 알림을 눌렀으면 그 화면을 연다. 새를 등록하기 전이면 첫 사용 흐름을 먼저 한다.
+void goAfterLogin(BuildContext context, LoginAuthenticated outcome) {
+  context.go(startLocation(
+    startDestination(isLoggedIn: true, firstUseStep: outcome.firstUseStep),
+  ));
 }

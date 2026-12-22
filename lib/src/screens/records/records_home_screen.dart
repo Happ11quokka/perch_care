@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../models/body_shape.dart';
 import '../../models/daily_record.dart';
 import '../../models/day_progress.dart';
 import '../../models/health_state.dart';
@@ -25,6 +25,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/daily_record/daily_note_view_model.dart';
 import '../../view_models/food/meal_add_view_model.dart';
+import '../../view_models/first_use/reminder_prompt_view_model.dart';
 import '../../view_models/health_state/health_state_view_model.dart';
 import '../../view_models/home/home_view_model.dart';
 import '../../view_models/records/daily_flow.dart';
@@ -34,13 +35,17 @@ import '../../view_models/shelter/shelters_view_model.dart';
 import '../../view_models/streak/streak_view_model.dart';
 import '../../view_models/weight/weight_add_view_model.dart';
 import '../../widgets/app_loading.dart';
+import '../../widgets/bird_art.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../widgets/perch/perch.dart';
+import '../../widgets/pressable_scale.dart';
 import '../notification/notification_bell.dart';
+import '../shelter/shelter_hint_line.dart';
+import 'body_shape_panel.dart';
 import 'food_sheet.dart';
+import 'health_text.dart';
 import 'memo_sheet.dart';
 import 'record_button.dart';
-import '../shelter/shelter_hint_line.dart';
 import 'records_calendar.dart';
 import 'streak_badge.dart';
 import 'streak_sheet.dart';
@@ -103,13 +108,16 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   /// 한 단계의 시트를 열고 저장한다. 다음 단계는 저절로 열지 않는다. 결과를 보여 준 뒤
   /// 기록 버튼이 다음 할 일로 바뀐다.
   Future<void> _record(RecordStep step, RecordsHomeState state) async {
-    await switch (step) {
+    final saved = await switch (step) {
       RecordStep.weight => _recordWeight(state),
       RecordStep.food => _recordFood(state),
       RecordStep.memo => _recordMemo(state),
     };
     // 체중 뒤에 바로 다음 시트를 열었으면 축하를 미뤘으니 단계마다 다시 본다.
     await _celebrateStreak();
+    if (!saved || !mounted) return;
+    // 축하까지 끝난 마지막에 둔다. 닫거나 건너뛴 것은 기록이 아니다.
+    await ref.read(reminderPromptViewModelProvider.notifier).afterRecord();
   }
 
   /// 연속 7·30·100일이 된 날, 시트가 모두 닫혀 있을 때 연속 기록 시트를 한 번 연다.
@@ -132,7 +140,8 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
     return route.isCurrent && _isInFront(Navigator.of(context).context);
   }
 
-  Future<void> _recordWeight(RecordsHomeState state) async {
+  /// 체중 시트를 연다. 저장했으면 true다.
+  Future<bool> _recordWeight(RecordsHomeState state) async {
     final l10n = AppLocalizations.of(context);
     final pet = state.pet!;
     final today = DateTime.now();
@@ -152,7 +161,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
       },
       date: today,
     );
-    if (input == null || !mounted) return;
+    if (input == null || !mounted) return false;
 
     try {
       await ref.read(weightAddViewModelProvider.notifier).saveRecord(
@@ -166,14 +175,15 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
           );
     } catch (_) {
       _showSaveError(l10n.error_saveWeightFailed);
-      return;
+      return false;
     }
-    if (!mounted) return;
+    if (!mounted) return true;
     setState(() => _celebratedPetId = pet.id);
+    return true;
   }
 
-  /// 사료 시트를 열고 고른 것을 저장한다.
-  Future<void> _recordFood(RecordsHomeState state) async {
+  /// 사료 시트를 열고 고른 것을 저장한다. 사료를 저장했으면 true다.
+  Future<bool> _recordFood(RecordsHomeState state) async {
     final l10n = AppLocalizations.of(context);
     final pet = state.pet!;
     final result = await showFoodSheet(
@@ -182,12 +192,13 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
       history: state.meals,
       date: DateTime.now(),
     );
-    if (result == null || !mounted) return;
+    if (result == null || !mounted) return false;
 
     try {
       switch (result) {
         case FoodSkipped():
           await _skip(state, RecordStep.food);
+          return false;
         case FoodPicked(:final foodId, :final foodName, :final grams):
           final now = DateTime.now();
           await ref.read(mealAddViewModelProvider.notifier).save(
@@ -201,22 +212,25 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                   grams: grams,
                 ),
               );
+          return true;
       }
     } catch (_) {
       _showSaveError(l10n.error_saveFoodFailed);
+      return false;
     }
   }
 
-  /// 메모 시트를 열고 적은 것을 저장한다.
-  Future<void> _recordMemo(RecordsHomeState state) async {
+  /// 메모 시트를 열고 적은 것을 저장한다. 메모를 저장했으면 true다.
+  Future<bool> _recordMemo(RecordsHomeState state) async {
     final l10n = AppLocalizations.of(context);
     final result = await showMemoSheet(context, title: l10n.memoSheet_title);
-    if (result == null || !mounted) return;
+    if (result == null || !mounted) return false;
 
     try {
       switch (result) {
         case MemoSkipped():
           await _skip(state, RecordStep.memo);
+          return false;
         case MemoWritten(:final mood, :final notes, :final askAngbaksa):
           await ref.read(dailyNoteViewModelProvider.notifier).save(
                 DailyNote(
@@ -228,9 +242,11 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                 ),
               );
           if (askAngbaksa && mounted) context.go(AppTab.angbaksa.path);
+          return true;
       }
     } catch (_) {
       _showSaveError(l10n.error_saveMemoFailed);
+      return false;
     }
   }
 
@@ -410,7 +426,8 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   }
 
   Widget _buildBody(AppLocalizations l10n, RecordsHomeState state) {
-    final health = ref.watch(healthStateViewModelProvider).valueOrNull;
+    final received = ref.watch(healthStateViewModelProvider).valueOrNull;
+    final health = received?.petId == state.pet!.id ? received : null;
     // 방금 저장한 오늘 체중을 상세에서 지웠으면 축하를 거둔다.
     final celebrating = _celebratedPetId == state.pet!.id &&
         state.weights.on(state.today) != null;
@@ -443,15 +460,20 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                           showGain: celebrating,
                         ),
                       Expanded(
-                        // 자리: 체형 단계 그림(#16). 지금은 디자인 H1의 그림이다.
                         child: _BirdStage(
+                          breedKey: state.pet!.breedKey,
+                          // 방금 잰 체중이 서버에 닿기 전에도 앞선 단계를 그대로 둔다.
+                          // 체중 한 번으로는 잘 바뀌지 않아서 그림이 깜박이지 않는다.
+                          step: health?.bodyShape.step,
+                          faint: state.weights.isEmpty,
+                          // 새 프로필(B1, #31)이 생기면 그 화면으로 간다.
+                          onTap: () => showBodyShapeSheet(context, state.pet!),
                           celebrating: celebrating,
                         ),
                       ),
                       _HealthLine(
                         weights: state.weights,
                         health: health != null &&
-                                health.petId == state.pet!.id &&
                                 health.includes(
                                   state.weights,
                                   todayMood: state.progress.note?.mood,
@@ -528,10 +550,21 @@ class _StageLight extends StatelessWidget {
 }
 
 /// 가운데 새 그림. 남은 높이에 맞춰 줄어들고, 체중을 저장하면 반짝인다.
+/// 누르면 체형을 자세히 본다.
 class _BirdStage extends StatelessWidget {
-  const _BirdStage({required this.celebrating});
+  const _BirdStage({
+    required this.breedKey,
+    required this.step,
+    required this.faint,
+    required this.celebrating,
+    required this.onTap,
+  });
 
+  final String? breedKey;
+  final BodyStep? step;
+  final bool faint;
   final bool celebrating;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -543,36 +576,36 @@ class _BirdStage extends StatelessWidget {
           Positioned.fill(
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: SizedBox(
-                width: 244,
-                height: 317,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    _MultiplyBlend(
-                      child: Image.asset(
-                        'assets/images/home_vector/lv2.png',
-                        height: 280,
-                        fit: BoxFit.contain,
-                        excludeFromSemantics: true,
+              child: Semantics(
+                button: true,
+                label: AppLocalizations.of(context).a11y_openBodyShape,
+                child: PressableScale(
+                  onTap: onTap,
+                  child: Stack(
+                    children: [
+                      BirdArt(
+                        breedKey: breedKey,
+                        step: step,
+                        faint: faint,
+                        width: 244,
                       ),
-                    ),
-                    Positioned.fill(
-                      child: AnimatedScale(
-                        scale: celebrating ? 1 : 0.8,
-                        duration: duration,
-                        curve: AppCurves.enter,
-                        child: AnimatedOpacity(
-                          opacity: celebrating ? 1 : 0,
+                      Positioned.fill(
+                        child: AnimatedScale(
+                          scale: celebrating ? 1 : 0.8,
                           duration: duration,
-                          child: SvgPicture.asset(
-                            'assets/images/home_vector/bird_sparkle.svg',
-                            excludeFromSemantics: true,
+                          curve: AppCurves.enter,
+                          child: AnimatedOpacity(
+                            opacity: celebrating ? 1 : 0,
+                            duration: duration,
+                            child: SvgPicture.asset(
+                              'assets/images/home_vector/bird_sparkle.svg',
+                              excludeFromSemantics: true,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -580,27 +613,6 @@ class _BirdStage extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-/// 뒤 색에 곱해서 그린다. 새 그림 파일의 불투명한 흰 배경이 네모로 보이지 않는다.
-class _MultiplyBlend extends SingleChildRenderObjectWidget {
-  const _MultiplyBlend({required Widget super.child});
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderMultiplyBlend();
-}
-
-class _RenderMultiplyBlend extends RenderProxyBox {
-  @override
-  void paint(PaintingContext context, Offset offset) {
-    context.canvas.saveLayer(
-      offset & size,
-      Paint()..blendMode = BlendMode.multiply,
-    );
-    super.paint(context, offset);
-    context.canvas.restore();
   }
 }
 
@@ -625,30 +637,16 @@ class _HealthLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final message = health?.message;
-    final attention = message?.needsAttention ?? false;
-
-    final status = switch (message) {
-      HealthMessage.stable => l10n.health_stable,
-      HealthMessage.changed => l10n.health_changed,
-      HealthMessage.reweigh => l10n.health_reweigh,
-      HealthMessage.tracking || HealthMessage.needRecords || null => null,
-    };
-    final note = switch (message) {
-      HealthMessage.tracking => l10n.health_trackingOnly,
-      HealthMessage.needRecords =>
-        l10n.health_needRecords(health!.recordsNeeded),
-      null => null,
-      _ => l10n.health_notDiagnosis,
-    };
+    final attention = health?.message.needsAttention ?? false;
+    final text = healthText(context, weights, health);
+    final note = text.note;
 
     return PerchCard(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.md,
       ),
-      onTap: message == HealthMessage.reweigh ? onReweigh : onTap,
+      onTap: health?.message == HealthMessage.reweigh ? onReweigh : onTap,
       child: Row(
         spacing: AppSpacing.sm,
         children: [
@@ -674,11 +672,9 @@ class _HealthLine extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    status == null
-                        ? _weightChange(context)
-                        : '$status · ${_weight(context)}',
+                    text.line,
                     style: PerchText.bodyS.copyWith(
-                      color: attention || status == null
+                      color: attention || text.status == null
                           ? AppColors.textPrimary
                           : AppColors.textSecondary,
                     ),
@@ -702,55 +698,11 @@ class _HealthLine extends StatelessWidget {
       ),
     );
   }
-
-  /// 오늘 체중, 없으면 지난 체중과 그 날짜.
-  String _weight(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final now = DateTime.now();
-    final today = weights.on(now);
-    if (today != null) {
-      return l10n.records_weightToday(today.weight.toStringAsFixed(1));
-    }
-    final last = weights.before(now);
-    return last == null
-        ? l10n.records_weightNone
-        : l10n.records_weightLast(
-            last.weight.toStringAsFixed(1),
-            MaterialLocalizations.of(context).formatShortMonthDay(last.date),
-          );
-  }
-
-  /// [_weight]에 앞선 기록과의 차이를 더한 말.
-  String _weightChange(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final now = DateTime.now();
-    final text = _weight(context);
-    final today = weights.on(now);
-    final last = weights.before(now);
-    if (today == null || last == null) return text;
-
-    // 화면에 보이는 0.1g 단위로 비교해야 숫자와 말이 어긋나지 않는다.
-    final tenths = (today.weight * 10).round() - (last.weight * 10).round();
-    final diff = (tenths.abs() / 10).toStringAsFixed(1);
-    final fromYesterday = WeightHistory.isDayBefore(last.date, now);
-    final change = switch (tenths.sign) {
-      0 => fromYesterday
-          ? l10n.records_sameAsYesterday
-          : l10n.records_sameAsLast,
-      1 => fromYesterday
-          ? l10n.records_moreThanYesterday(diff)
-          : l10n.records_moreThanLast(diff),
-      _ => fromYesterday
-          ? l10n.records_lessThanYesterday(diff)
-          : l10n.records_lessThanLast(diff),
-    };
-    return '$text · $change';
-  }
 }
 
 /// 개편 화면이 다 만들어지기 전까지 기존 화면으로 가는 길. 디자인에는 없다.
 ///
-/// 사진(#25)과 체형(#16)이 자리를 잡으면 하나씩 빼고,
+/// 사진(#25)이 자리를 잡으면 뺀다. 건강 요약에는 주간 인사이트가 아직 있어 남겼다.
 /// 남은 것은 #44가 정리한다.
 class _Shortcuts extends StatelessWidget {
   const _Shortcuts({required this.onOpenSummary});

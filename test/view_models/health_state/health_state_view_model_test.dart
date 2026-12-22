@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:perch_care/src/models/body_shape.dart';
 import 'package:perch_care/src/models/health_state.dart';
 import 'package:perch_care/src/models/weight_history.dart';
 import 'package:perch_care/src/models/weight_record.dart';
@@ -112,6 +113,13 @@ void main() {
       'records_needed': 3,
       'last_weight': 38.6,
       'last_weight_date': '2026-12-09',
+      'body_shape': {
+        'step': 2,
+        'unavailable': null,
+        'weight': 39,
+        'weights_used': 5,
+        'reference': {'min': 35, 'ideal_min': 42, 'ideal_max': 58, 'max': 65},
+      },
     });
     WeightHistory history(int day, double weight) => WeightHistory([
           WeightRecord(petId: 'p1', date: DateTime(2026, 12, 8), weight: 40),
@@ -119,9 +127,29 @@ void main() {
         ]);
 
     expect((state.message, state.recordsNeeded), (HealthMessage.needRecords, 3));
+    expect(state.bodyShape.step, BodyStep.slightlyLight);
+    expect((state.bodyShape.weight, state.bodyShape.reference?.idealMin), (39.0, 42.0));
     expect(state.includes(history(9, 38.6)), isTrue);
     expect(state.includes(history(9, 30)), isFalse);
     expect(state.includes(history(10, 38.6)), isFalse);
     expect(state.includes(const WeightHistory()), isFalse);
+  });
+
+  test('단계가 없으면 까닭을 안다', () {
+    final state = HealthState.fromJson('p1', {
+      'message': 'tracking',
+      'records_needed': 4,
+      'last_weight': null,
+      'last_weight_date': null,
+      'body_shape': {
+        'step': null,
+        'unavailable': 'growing',
+        'weight': null,
+        'weights_used': 0,
+        'reference': null,
+      },
+    });
+    expect(state.bodyShape.step, isNull);
+    expect(state.bodyShape.unavailable, BodyShapeUnavailable.growing);
   });
 }

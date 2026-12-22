@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import '../../screens/first_use/reminder_prompt_host.dart';
 import '../../screens/records/records_home_screen.dart';
 import '../app_tab.dart';
 import '../route_helpers.dart';
@@ -12,7 +13,7 @@ import 'weight_routes.dart';
 /// 기록 탭.
 final GoRoute recordsTabRoute = tabRootRoute(
   AppTab.records,
-  const RecordsHomeScreen(),
+  const ReminderPromptHost(child: RecordsHomeScreen()),
   routes: [
     ...weightRoutes,
     ...foodRoutes,

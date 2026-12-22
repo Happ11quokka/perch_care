@@ -52,7 +52,7 @@ class PetFormInput {
   });
 }
 
-/// PetAddScreen의 로드/저장 흐름 ViewModel.
+/// 새 정보 수정의 로드/저장 흐름 ViewModel.
 ///
 /// Form input(TextEditingController 등)은 View가 관리하고, ViewModel은 비동기
 /// 비즈니스 로직(서버 CRUD, 초기 체중 기록 + SyncService enqueue, 로컬 이미지

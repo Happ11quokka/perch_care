@@ -1,3 +1,4 @@
+import 'body_shape.dart';
 import 'weight_history.dart';
 
 /// 건강 상태 줄에 쓸 말. 어떤 말을 할지는 서버가 정한다.
@@ -27,6 +28,7 @@ class HealthState {
     this.recordsNeeded = 0,
     this.lastWeight,
     this.lastWeightDate,
+    this.bodyShape = const BodyShape(),
     this.recentMood,
   });
 
@@ -40,6 +42,7 @@ class HealthState {
       recordsNeeded: json['records_needed'] as int,
       lastWeight: (json['last_weight'] as num?)?.toDouble(),
       lastWeightDate: date == null ? null : DateTime.parse(date),
+      bodyShape: BodyShape.fromJson(json['body_shape'] as Map<String, dynamic>),
       recentMood: json['recent_mood'] as String?,
     );
   }
@@ -53,6 +56,9 @@ class HealthState {
   /// 서버가 계산에 쓴 마지막 체중.
   final double? lastWeight;
   final DateTime? lastWeightDate;
+
+  /// 체형. [message]와는 별개다. 늘 통통한 새는 "평소와 비슷해요"이면서 5단계다.
+  final BodyShape bodyShape;
 
   /// 서버가 계산에 쓴 마지막 기운.
   final String? recentMood;

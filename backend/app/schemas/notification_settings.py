@@ -5,6 +5,8 @@ from zoneinfo import available_timezones
 
 from pydantic import AfterValidator, BaseModel, field_serializer
 
+from app.schemas.first_use import TermsVersion
+
 
 @lru_cache
 def _known_timezones() -> set[str]:
@@ -53,5 +55,6 @@ class NotificationSettingsUpdate(BaseModel):
     answer_arrived: bool | None = None
     weekly_summary: bool | None = None
     marketing: bool | None = None
+    marketing_version: TermsVersion | None = None  # marketing과 함께 보내면 동의 기록에도 남긴다
     timezone: TimezoneName | None = None
     language: Literal["ko", "en", "zh"] | None = None

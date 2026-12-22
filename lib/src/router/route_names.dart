@@ -17,7 +17,6 @@ class RouteNames {
   static const String weightRecord = 'weight-record';
   static const String weightAddToday = 'weight-add-today';
   static const String weightAdd = 'weight-add';
-  static const String petAdd = 'pet-add';
   static const String petProfileDetail = 'pet-profile-detail';
   static const String notification = 'notification';
   static const String wciIndex = 'wci-index';
@@ -27,7 +26,6 @@ class RouteNames {
   static const String emailPassword = 'email-password';
   static const String forgotPasswordReset = 'forgot-password-reset';
   static const String profileSetup = 'profile-setup';
-  static const String profileSetupComplete = 'profile-setup-complete';
   static const String termsDetail = 'terms-detail';
   static const String faq = 'faq';
   static const String termsDetailPublic = 'terms-detail-public';

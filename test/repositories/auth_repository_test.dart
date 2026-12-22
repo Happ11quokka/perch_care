@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:perch_care/src/models/first_use.dart';
 import 'package:perch_care/src/repositories/auth_repository.dart';
 import 'package:perch_care/src/services/auth/auth_service.dart';
 import 'package:perch_care/src/services/api/token_service.dart';
@@ -13,6 +14,8 @@ void main() {
   late MockAuthService service;
   late MockTokenService tokenService;
   late AuthRepository repo;
+
+  setUpAll(() => registerFallbackValue(const TermsConsent(marketing: false)));
 
   setUp(() {
     service = MockAuthService();
@@ -29,12 +32,11 @@ void main() {
   });
 
   group('signInWithEmail', () {
-    test('calls service then returns LoginAuthenticated with hasPets', () async {
+    test('calls service then returns LoginAuthenticated with next step', () async {
       when(() => service.signInWithEmailPassword(
             email: any(named: 'email'),
             password: any(named: 'password'),
-          )).thenAnswer((_) async {});
-      when(() => service.hasPets()).thenAnswer((_) async => true);
+          )).thenAnswer((_) async => FirstUseStep.bird);
 
       final result = await repo.signInWithEmail(
         email: 'a@b.com',
@@ -45,9 +47,7 @@ void main() {
             email: 'a@b.com',
             password: 'pw',
           )).called(1);
-      verify(() => service.hasPets()).called(1);
-      expect(result, isA<LoginAuthenticated>());
-      expect((result as LoginAuthenticated).hasPets, true);
+      expect(result.firstUseStep, FirstUseStep.bird);
     });
 
     test('propagates service error', () async {
@@ -65,28 +65,27 @@ void main() {
 
   group('signUpWithEmail', () {
     test('delegates to service', () async {
+      const consent = TermsConsent(marketing: true);
       when(() => service.signUpWithEmail(
             email: any(named: 'email'),
             password: any(named: 'password'),
             code: any(named: 'code'),
-            nickname: any(named: 'nickname'),
-            marketingAgreed: any(named: 'marketingAgreed'),
-          )).thenAnswer((_) async {});
+            consent: any(named: 'consent'),
+          )).thenAnswer((_) async => FirstUseStep.nickname);
 
-      await repo.signUpWithEmail(
+      final result = await repo.signUpWithEmail(
         email: 'a@b.com',
         password: 'pw',
         code: '123456',
-        nickname: 'nick',
-        marketingAgreed: true,
+        consent: consent,
       );
 
+      expect(result.firstUseStep, FirstUseStep.nickname);
       verify(() => service.signUpWithEmail(
             email: 'a@b.com',
             password: 'pw',
             code: '123456',
-            nickname: 'nick',
-            marketingAgreed: true,
+            consent: consent,
           )).called(1);
     });
   });
@@ -116,7 +115,6 @@ void main() {
       final existing = result as LoginAccountExists;
       expect(existing.email, 'a@b.com');
       expect(existing.methods, [LoginMethod.email, LoginMethod.apple]);
-      verifyNever(() => service.hasPets());
     });
 
     test('signupRequired maps to LoginSignupRequired', () async {
@@ -136,34 +134,15 @@ void main() {
       expect(signup.providerEmail, 'g@x.com');
     });
 
-    test(
-        'authenticated routes hasPets through service.hasPets() tri-state '
-        'fallback, not result.hasPets', () async {
-      // 서버가 has_pets를 생략하면 SocialLoginResult.hasPets는 false로 디폴트된다.
-      // service.hasPets()가 GET /pets/ 폴백으로 true를 찾아내면 그 값을 써야 한다.
+    test('authenticated carries the next first-use step', () async {
       when(() => service.signInWithGoogle(idToken: any(named: 'idToken')))
-          .thenAnswer(
-              (_) async => SocialLoginResult.authenticated(hasPets: false));
-      when(() => service.hasPets()).thenAnswer((_) async => true);
+          .thenAnswer((_) async => SocialLoginResult.authenticated(
+                firstUseStep: FirstUseStep.terms,
+              ));
 
       final result = await repo.signInWithGoogle(idToken: 'tok');
 
-      expect(result, isA<LoginAuthenticated>());
-      expect((result as LoginAuthenticated).hasPets, true);
-      verify(() => service.hasPets()).called(1);
-    });
-
-    test('authenticated preserves null from service.hasPets() (tri-state)',
-        () async {
-      when(() => service.signInWithGoogle(idToken: any(named: 'idToken')))
-          .thenAnswer(
-              (_) async => SocialLoginResult.authenticated(hasPets: false));
-      when(() => service.hasPets()).thenAnswer((_) async => null);
-
-      final result = await repo.signInWithGoogle(idToken: 'tok');
-
-      expect(result, isA<LoginAuthenticated>());
-      expect((result as LoginAuthenticated).hasPets, null);
+      expect((result as LoginAuthenticated).firstUseStep, FirstUseStep.terms);
     });
   });
 
@@ -192,59 +171,6 @@ void main() {
       expect(signup.provider, 'apple');
       expect(signup.providerId, 'aid-1');
       expect(signup.providerEmail, 'a@x.com');
-    });
-
-    test(
-        'authenticated routes hasPets through service.hasPets() tri-state '
-        'fallback, not result.hasPets', () async {
-      when(() => service.signInWithApple(
-            idToken: any(named: 'idToken'),
-            userIdentifier: any(named: 'userIdentifier'),
-            fullName: any(named: 'fullName'),
-            email: any(named: 'email'),
-          )).thenAnswer(
-              (_) async => SocialLoginResult.authenticated(hasPets: false));
-      when(() => service.hasPets()).thenAnswer((_) async => true);
-
-      final result = await repo.signInWithApple(idToken: 'tok');
-
-      expect(result, isA<LoginAuthenticated>());
-      expect((result as LoginAuthenticated).hasPets, true);
-      verify(() => service.hasPets()).called(1);
-    });
-
-    test('authenticated preserves null from service.hasPets() (tri-state)',
-        () async {
-      when(() => service.signInWithApple(
-            idToken: any(named: 'idToken'),
-            userIdentifier: any(named: 'userIdentifier'),
-            fullName: any(named: 'fullName'),
-            email: any(named: 'email'),
-          )).thenAnswer(
-              (_) async => SocialLoginResult.authenticated(hasPets: false));
-      when(() => service.hasPets()).thenAnswer((_) async => null);
-
-      final result = await repo.signInWithApple(idToken: 'tok');
-
-      expect(result, isA<LoginAuthenticated>());
-      expect((result as LoginAuthenticated).hasPets, null);
-    });
-  });
-
-  group('hasPets tri-state', () {
-    test('true passes through unchanged', () async {
-      when(() => service.hasPets()).thenAnswer((_) async => true);
-      expect(await repo.hasPets(), true);
-    });
-
-    test('false passes through unchanged', () async {
-      when(() => service.hasPets()).thenAnswer((_) async => false);
-      expect(await repo.hasPets(), false);
-    });
-
-    test('null passes through unchanged', () async {
-      when(() => service.hasPets()).thenAnswer((_) async => null);
-      expect(await repo.hasPets(), null);
     });
   });
 
