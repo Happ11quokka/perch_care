@@ -1,0 +1,88 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/streak.dart';
+import '../services/api/api_client.dart';
+import '../services/api/token_service.dart';
+import '../services/sync/sync_service.dart';
+
+/// 연속 기록. 서버가 센 값을 기기에 남겨 두고, 보내지 않은 체중을 더해 돌려준다.
+abstract class StreakRepository {
+  /// 기록이 서버에 도착했거나 로그인한 사용자가 바뀌면 알린다. 다시 읽을 때다.
+  Listenable get changes;
+
+  /// 네트워크 없이 아는 값. 이 기기에서 받은 적이 없으면 null이다.
+  Future<Streak?> local();
+
+  /// 서버가 다시 센 값. 로그인하지 않았거나 그사이 사용자가 바뀌었으면 null이다.
+  Future<Streak?> fetch();
+}
+
+class StreakRepositoryImpl implements StreakRepository {
+  // 스플래시가 ApiClient를 다시 만들기 때문에 호출할 때 가져온다.
+  ApiClient get _api => ApiClient.instance;
+  TokenService get _tokens => TokenService.instance;
+  SyncService get _sync => SyncService.instance;
+
+  static String _key(String userId) => 'streak_$userId';
+
+  /// 탈퇴한 사용자의 값을 기기에서 지운다.
+  static Future<void> forget(String userId) async =>
+      (await SharedPreferences.getInstance()).remove(_key(userId));
+
+  @override
+  late final Listenable changes = Listenable.merge([
+    _tokens.currentUserId,
+    _sync.recordsArrived,
+  ]);
+
+  @override
+  Future<Streak?> local() async {
+    final prefs = await SharedPreferences.getInstance();
+    final user = _tokens.userId;
+    if (user == null) return null;
+    final saved = prefs.getString(_key(user));
+    if (saved == null) return null;
+    final streak = _withUnsent(
+      Streak.fromJson(jsonDecode(saved) as Map<String, dynamic>),
+      _unsent(),
+    );
+    // 전송이 끝나 큐에서 빠진 뒤에도, 서버 답이 오기 전까지 더한 날이 보이게 남긴다.
+    await prefs.setString(_key(user), jsonEncode(streak.toJson()));
+    return streak;
+  }
+
+  @override
+  Future<Streak?> fetch() async {
+    final prefs = await SharedPreferences.getInstance();
+    final user = _tokens.userId;
+    if (user == null) return null;
+    // 받아 오는 동안 전송이 끝나면 큐에서 빠지므로 먼저 적어 둔다.
+    final before = _unsent();
+    final response = await _api.get('/users/me/streak');
+    if (_tokens.userId != user) return null;
+    final streak = _withUnsent(
+      Streak.fromJson(response as Map<String, dynamic>),
+      [...before, ..._unsent()],
+    );
+    await prefs.setString(_key(user), jsonEncode(streak.toJson()));
+    return streak;
+  }
+
+  List<SyncItem> _unsent() =>
+      _sync.getPendingItems(SyncService.weightMeasurementType);
+
+  static Streak _withUnsent(Streak streak, List<SyncItem> items) {
+    final byDay = [...items]..sort((a, b) => a.date.compareTo(b.date));
+    return byDay.fold(
+      streak,
+      (streak, item) => streak.add(
+        item.petId,
+        DateTime.parse(item.date),
+        StreakEntry.fromMeasurement(item.payload),
+      ),
+    );
+  }
+}

@@ -11,8 +11,9 @@ from app.models.user import User
 from app.schemas.user import ProfileResponse, ProfileUpdateRequest, SocialAccountResponse, SocialAccountLinkRequest
 from app.schemas.device_token import DeviceTokenCreate, DeviceTokenDelete
 from app.schemas.notification_settings import NotificationSettingsResponse, NotificationSettingsUpdate
+from app.schemas.streak import StreakResponse
 from app.models.device_token import DeviceToken
-from app.services import notification_settings_service, user_service
+from app.services import notification_settings_service, streak_service, user_service
 from app.utils.security import verify_social_identity
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -143,3 +144,11 @@ async def update_notification_settings(
 ):
     """보낸 항목만 바꾼다. 앱이 켜질 때 시간대와 언어도 이 경로로 보낸다."""
     return await notification_settings_service.update_settings(db, current_user, request)
+
+
+@router.get("/me/streak", response_model=StreakResponse)
+async def get_my_streak(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    return await streak_service.get_streak(db, current_user)

@@ -21,6 +21,8 @@ class AppDurations {
   // 개편 부품 (Figma 프로토타입 값)
   static const Duration sheet = Duration(milliseconds: 250);
   static const Duration toastDisplay = Duration(milliseconds: 1500);
+  static const Duration rewardDelay = Duration(milliseconds: 350);
+  static const Duration celebrationDelay = Duration(seconds: 2);
 
   // Coach Mark
   static const Duration coachMarkDelay = Duration(milliseconds: 800);

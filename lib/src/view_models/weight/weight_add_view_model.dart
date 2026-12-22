@@ -6,6 +6,7 @@ import '../../repositories/weight_repository.dart';
 import '../../services/analytics/analytics_service.dart';
 import '../angbaksa/bird_today_view_model.dart';
 import '../records/records_home_view_model.dart';
+import '../streak/streak_view_model.dart';
 import 'weight_detail_view_model.dart';
 
 /// 체중 추가 입력 ViewModel.
@@ -32,6 +33,7 @@ class WeightAddViewModel extends AsyncNotifier<void> {
       ref.invalidate(recordsHomeViewModelProvider);
       ref.invalidate(weightDetailViewModelProvider);
       ref.invalidate(birdTodayViewModelProvider);
+      await ref.read(streakViewModelProvider.notifier).weightSaved();
       state = const AsyncData(null);
       return local;
     } catch (e, st) {

@@ -27,6 +27,7 @@ dependencies:
   path_provider: ^2.1.5
   path: ^1.9.0
   uuid: ^4.5.1
+  crypto: ^3.0.6
   google_sign_in: ^7.2.0
   sign_in_with_apple: ^7.0.1
 
@@ -73,6 +74,7 @@ flutter:
     - assets/images/icons/
     - assets/images/mood/
     - assets/images/bird/
+    - assets/images/shelter/
     # OFL은 폰트 배포 시 라이선스 동봉을 요구한다 — 앱 번들에 함께 넣는다.
     - assets/fonts/LICENSE-Pretendard.txt
 

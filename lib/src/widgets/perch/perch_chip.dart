@@ -17,6 +17,7 @@ class PerchChip extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.onSheet = false,
+    this.icon,
   });
 
   final String label;
@@ -26,13 +27,22 @@ class PerchChip extends StatelessWidget {
   /// 흰 시트·카드 위에서는 선택된 칩이 묻히지 않게 테두리를 더한다.
   final bool onSheet;
 
+  /// 글자 앞의 아이콘.
+  final PerchIconData? icon;
+
   @override
   Widget build(BuildContext context) {
     return _ChipPill(
       selected: selected,
       outlined: selected && onSheet,
       onTap: onTap,
-      children: [_ChipLabel(label, selected: selected)],
+      children: [
+        if (icon != null) ...[
+          PerchIcon(icon!, color: AppColors.textSecondary),
+          const SizedBox(width: AppSpacing.xs),
+        ],
+        _ChipLabel(label, selected: selected),
+      ],
     );
   }
 }

@@ -1,286 +1,377 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../theme/colors.dart';
-import '../../theme/spacing.dart';
-import '../../theme/radius.dart';
-import '../../theme/durations.dart';
-import '../../models/notification.dart';
-import '../../view_models/notification/notification_view_model.dart';
-import '../../widgets/app_snack_bar.dart';
-import '../../widgets/empty_state_widget.dart';
-import '../../widgets/app_loading.dart';
+import 'package:go_router/go_router.dart';
+
 import '../../../l10n/app_localizations.dart';
+import '../../models/notification.dart';
+import '../../router/navigation_extensions.dart';
+import '../../router/notification_navigation.dart';
+import '../../router/route_paths.dart';
+import '../../theme/colors.dart';
+import '../../theme/durations.dart';
+import '../../theme/radius.dart';
+import '../../theme/spacing.dart';
+import '../../theme/typography.dart';
+import '../../view_models/notification/notification_view_model.dart';
+import '../../widgets/app_loading.dart';
+import '../../widgets/empty_state_widget.dart';
+import '../../widgets/perch/perch.dart';
+import 'notification_actions.dart';
+import 'notification_bell.dart';
 
-/// 알림 화면
-class NotificationScreen extends ConsumerStatefulWidget {
-  const NotificationScreen({super.key});
+/// 알림함 (Figma L1).
+class NotificationScreen extends ConsumerWidget {
+  const NotificationScreen({super.key, this.actionsOf = notificationActions});
 
-  @override
-  ConsumerState<NotificationScreen> createState() => _NotificationScreenState();
-}
+  /// 종류별 버튼. 테스트에서만 바꾼다.
+  final NotificationActions actionsOf;
 
-class _NotificationScreenState extends ConsumerState<NotificationScreen> {
-  Future<void> _markAsRead(String id) {
-    return ref.read(notificationViewModelProvider.notifier).markAsRead(id);
-  }
-
-  Future<void> _markAllAsRead() async {
+  Future<void> _markAllAsRead(BuildContext context, WidgetRef ref) async {
     try {
       await ref.read(notificationViewModelProvider.notifier).markAllAsRead();
-    } catch (e) {
-      if (mounted) {
-        final l10n = AppLocalizations.of(context);
-        AppSnackBar.error(context, message: l10n.notification_deleteError);
-      }
-    }
-  }
-
-  Future<void> _deleteNotification(String id) async {
-    try {
-      await ref.read(notificationViewModelProvider.notifier).delete(id);
-    } catch (e) {
-      if (mounted) {
-        final l10n = AppLocalizations.of(context);
-        AppSnackBar.error(context, message: l10n.notification_deleteError);
-      }
+    } catch (_) {
+      if (!context.mounted) return;
+      PerchToast.show(
+        context,
+        AppLocalizations.of(context).notification_markReadFailed,
+      );
     }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final notifications = ref.watch(notificationViewModelProvider);
+    final list = notifications.valueOrNull;
 
-    // 기존 화면의 초기 로드 실패 시 error_network 스낵바를 보존한다.
-    // build() 중 직접 스낵바를 띄우면 안 되므로 ref.listen으로 상태 전이를 감지한다.
-    ref.listen<AsyncValue<List<AppNotification>>>(
-      notificationViewModelProvider,
-      (previous, next) {
-        final becameError = next.hasError && (previous == null || !previous.hasError);
-        if (becameError && mounted) {
-          AppSnackBar.error(context, message: l10n.error_network);
-        }
-      },
-    );
-
-    final notificationsAsync = ref.watch(notificationViewModelProvider);
-    final notifications = notificationsAsync.valueOrNull ?? const [];
-    final isLoading = notificationsAsync.isLoading && !notificationsAsync.hasValue;
+    final Widget body;
+    if (list != null && list.isNotEmpty) {
+      body = _Groups(list, actionsOf: actionsOf);
+    } else if (notifications.isLoading) {
+      body = AppLoading.fullPage();
+    } else if (list == null) {
+      body = EmptyStateWidget(
+        icon: Icons.cloud_off_outlined,
+        title: l10n.notification_loadFailed,
+        actionLabel: l10n.hc_retry,
+        onAction: () => ref.invalidate(notificationViewModelProvider),
+      );
+    } else {
+      body = EmptyStateWidget(
+        icon: Icons.notifications_none,
+        title: l10n.notification_empty,
+        subtitle: l10n.notification_emptyHint,
+      );
+    }
 
     return Scaffold(
-      backgroundColor: AppColors.gray50,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        shadowColor: Colors.black.withValues(alpha: 0.05),
-        surfaceTintColor: Colors.white,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.nearBlack),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          l10n.notification_title,
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: AppColors.nearBlack,
-          ),
-        ),
-        centerTitle: true,
-        actions: [
-          if (notifications.any((n) => !n.isRead))
-            TextButton(
-              onPressed: _markAllAsRead,
-              child: Text(
-                l10n.notification_markAllRead,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: AppColors.brandTextOnLight,
+      backgroundColor: AppColors.surfacePage,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            SizedBox(
+              height: 56,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                child: NavigationToolbar(
+                  leading: Center(
+                    widthFactor: 1,
+                    child: SizedBox.square(
+                      dimension: 44,
+                      child: IconButton(
+                        tooltip: l10n.a11y_goBack,
+                        onPressed: () => context.popOrGo(RoutePaths.records),
+                        icon: const PerchIcon(PerchIconData.back),
+                      ),
+                    ),
+                  ),
+                  middle: Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.notification_title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: PerchText.titleS.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                  trailing: ref.watch(hasUnreadNotificationsProvider)
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            PerchButton.text(
+                              label: l10n.notification_markAllRead,
+                              onPressed: () => _markAllAsRead(context, ref),
+                            ),
+                          ],
+                        )
+                      : null,
                 ),
               ),
             ),
-        ],
-      ),
-      body: isLoading
-          ? AppLoading.fullPage()
-          : notifications.isEmpty
-              ? _buildEmptyState()
-              : ListView.separated(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  itemCount: notifications.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: AppSpacing.md),
-                  itemBuilder: (context, index) {
-                    final notification = notifications[index];
-                    return Dismissible(
-                      key: Key(notification.id),
-                      direction: DismissDirection.endToStart,
-                      background: Container(
-                        alignment: Alignment.centerRight,
-                        padding: const EdgeInsets.only(right: 20),
-                        color: Colors.red,
-                        child: const Icon(Icons.delete, color: Colors.white),
+            Expanded(
+              child: RefreshIndicator.adaptive(
+                color: AppColors.brandPrimary,
+                onRefresh: () =>
+                    ref.read(notificationViewModelProvider.notifier).refresh(),
+                child: body is _Groups
+                    ? body
+                    : CustomScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: body,
+                          ),
+                        ],
                       ),
-                      onDismissed: (_) => _deleteNotification(notification.id),
-                      child: _NotificationCard(
-                        notification: notification,
-                        onTap: () => _markAsRead(notification.id),
-                      ),
-                    );
-                  },
-                ),
-    );
-  }
-
-  Widget _buildEmptyState() {
-    final l10n = AppLocalizations.of(context);
-    return EmptyStateWidget(
-      icon: Icons.notifications_none,
-      title: l10n.notification_empty,
-    );
-  }
-}
-
-/// 알림 카드 위젯
-class _NotificationCard extends StatelessWidget {
-  final AppNotification notification;
-  final VoidCallback onTap;
-
-  const _NotificationCard({
-    required this.notification,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final timeAgo = _getTimeAgo(notification.timestamp, context);
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      child: AnimatedContainer(
-        duration: AppDurations.of(context, AppDurations.normal),
-        curve: AppCurves.enter,
-        padding: EdgeInsets.only(
-          left: notification.isRead ? AppSpacing.lg : AppSpacing.md,
-          right: AppSpacing.lg,
-          top: AppSpacing.md,
-          bottom: AppSpacing.md,
-        ),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: notification.isRead
-              ? null
-              : Border(
-                  left: BorderSide(
-                    color: AppColors.brandPrimary,
-                    width: 4,
-                  ),
-                ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+              ),
             ),
           ],
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-              // 알림 아이콘
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: notification.iconColor.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  notification.icon,
-                  color: notification.iconColor,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-
-              // 알림 내용
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            notification.title,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.nearBlack,
-                            ),
-                          ),
-                        ),
-                        AnimatedScale(
-                          duration:
-                              AppDurations.of(context, AppDurations.normal),
-                          curve: AppCurves.enter,
-                          scale: notification.isRead ? 0.0 : 1.0,
-                          child: Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: AppColors.brandPrimary,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      notification.message,
-                      style: TextStyle(
-                        fontSize: 14,
-                        height: 1.4,
-                        color: AppColors.mediumGray,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      timeAgo,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.gray500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
       ),
     );
   }
+}
 
-  String _getTimeAgo(DateTime timestamp, BuildContext context) {
+enum _Day { today, yesterday, earlier }
+
+_Day _dayOf(DateTime time, DateTime now) {
+  if (!time.isBefore(DateTime(now.year, now.month, now.day))) return _Day.today;
+  return time.isBefore(DateTime(now.year, now.month, now.day - 1))
+      ? _Day.earlier
+      : _Day.yesterday;
+}
+
+/// 오늘, 어제, 이전으로 나눈 목록. 받은 순서(최신이 먼저)를 지킨다.
+class _Groups extends StatelessWidget {
+  const _Groups(this.notifications, {required this.actionsOf});
+
+  final List<AppNotification> notifications;
+  final NotificationActions actionsOf;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
-    final difference = now.difference(timestamp);
+    final groups = {
+      for (final day in _Day.values)
+        day: [
+          for (final n in notifications)
+            if (_dayOf(n.timestamp, now) == day) n,
+        ],
+    };
 
-    if (difference.inMinutes < 1) {
-      return l10n.notification_justNow;
-    } else if (difference.inHours < 1) {
-      return l10n.notification_minutesAgo(difference.inMinutes);
-    } else if (difference.inHours < 24) {
-      return l10n.notification_hoursAgo(difference.inHours);
-    } else if (difference.inDays < 7) {
-      return l10n.notification_daysAgo(difference.inDays);
-    } else {
-      final year = timestamp.year;
-      final month = timestamp.month.toString().padLeft(2, '0');
-      final day = timestamp.day.toString().padLeft(2, '0');
-      return '$year.$month.$day';
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
+      ),
+      children: [
+        for (final MapEntry(key: day, value: items) in groups.entries)
+          if (items.isNotEmpty) ...[
+            Semantics(
+              header: true,
+              child: Text(
+                switch (day) {
+                  _Day.today => l10n.notification_today,
+                  _Day.yesterday => l10n.notification_yesterday,
+                  _Day.earlier => l10n.notification_earlier,
+                },
+                style: PerchText.label.copyWith(color: AppColors.textSecondary),
+              ),
+            ),
+            for (final n in items)
+              Padding(
+                key: ValueKey(n.id),
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: _NotificationRow(n, day: day, actionsOf: actionsOf),
+              ),
+            const SizedBox(height: AppSpacing.md),
+          ],
+      ],
+    );
+  }
+}
+
+/// 알림 한 줄. 누르면 관련 화면을 열고, 옆으로 밀면 지운다.
+class _NotificationRow extends ConsumerStatefulWidget {
+  const _NotificationRow(
+    this.notification, {
+    required this.day,
+    required this.actionsOf,
+  });
+
+  final AppNotification notification;
+  final _Day day;
+  final NotificationActions actionsOf;
+
+  @override
+  ConsumerState<_NotificationRow> createState() => _NotificationRowState();
+}
+
+class _NotificationRowState extends ConsumerState<_NotificationRow> {
+  bool _busy = false;
+
+  NotificationViewModel get _viewModel =>
+      ref.read(notificationViewModelProvider.notifier);
+
+  void _open() {
+    final notification = widget.notification;
+    if (!notification.isRead) {
+      unawaited(_viewModel.markAsRead(notification.id));
+    }
+    NotificationNavigation.open(GoRouter.of(context), notification.data);
+  }
+
+  Future<void> _run(NotificationAction action) async {
+    final viewModel = _viewModel;
+    setState(() => _busy = true);
+    try {
+      await action.run();
+      unawaited(viewModel.markAsRead(widget.notification.id));
+      await viewModel.refresh();
+    } catch (_) {
+      if (mounted) {
+        PerchToast.show(
+          context,
+          AppLocalizations.of(context).notification_actionFailed,
+          duration: AppDurations.snackBarDisplay,
+        );
+      }
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _delete() async {
+    // 지우면 이 줄이 바로 사라지므로 토스트는 앱 최상위에 띄운다.
+    final root = Navigator.of(context, rootNavigator: true).context;
+    try {
+      await _viewModel.delete(widget.notification.id);
+    } catch (_) {
+      if (!root.mounted) return;
+      PerchToast.show(
+        root,
+        AppLocalizations.of(root).notification_deleteError,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final notification = widget.notification;
+    final actions = widget.actionsOf(l10n, ref, notification);
+    final secondary =
+        PerchText.caption.copyWith(color: AppColors.textSecondary);
+
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 2,
+      children: [
+        Text(
+          notification.title,
+          style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
+        ),
+        if (notification.message.isNotEmpty)
+          Text(notification.message, style: secondary),
+        Text(_time(context), style: secondary),
+      ],
+    );
+
+    final row = Dismissible(
+      key: ValueKey(notification.id),
+      direction: DismissDirection.endToStart,
+      onDismissed: (_) => _delete(),
+      background: Container(
+        alignment: AlignmentDirectional.centerEnd,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+        decoration: const BoxDecoration(
+          color: AppColors.statusDanger,
+          borderRadius: AppRadius.radiusLg,
+        ),
+        child: Text(
+          l10n.common_delete,
+          style: PerchText.label.copyWith(color: AppColors.white),
+        ),
+      ),
+      child: PerchCard(
+        onTap: actions.isEmpty ? _open : null,
+        child: actions.isEmpty
+            ? Row(
+                spacing: 10,
+                children: [
+                  if (!notification.isRead)
+                    Semantics(
+                      label: l10n.notification_unread,
+                      child: const UnreadDot(),
+                    ),
+                  Expanded(child: text),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 10,
+                children: [
+                  text,
+                  Row(
+                    spacing: AppSpacing.sm,
+                    children: [
+                      for (final action in actions)
+                        Expanded(
+                          child: (action.primary
+                              ? PerchButton.new
+                              : PerchButton.secondary)(
+                            label: action.label,
+                            size: PerchButtonSize.small,
+                            onPressed: _busy ? null : () => _run(action),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+      ),
+    );
+    // 화면 읽기 기능으로는 밀 수 없으므로 동작으로도 준다.
+    return Semantics(
+      customSemanticsActions: {
+        CustomSemanticsAction(label: l10n.common_delete): _delete,
+      },
+      child: row,
+    );
+  }
+
+  String _time(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final time = widget.notification.timestamp;
+    final now = DateTime.now();
+    final clock = TimeOfDay.fromDateTime(time).format(context);
+    switch (widget.day) {
+      case _Day.today:
+        // 휴대폰 시계가 서버보다 늦으면 음수다.
+        final passed = now.difference(time);
+        if (passed.inMinutes < 1) return l10n.notification_justNow;
+        if (passed.inHours < 1) {
+          return l10n.notification_minutesAgo(passed.inMinutes);
+        }
+        return l10n.notification_hoursAgo(passed.inHours);
+      case _Day.yesterday:
+        return l10n.notification_yesterdayAt(clock);
+      case _Day.earlier:
+        final dates = MaterialLocalizations.of(context);
+        final date = time.year == now.year
+            ? dates.formatShortMonthDay(time)
+            : dates.formatShortDate(time);
+        return '$date $clock';
     }
   }
 }

@@ -1,16 +1,16 @@
 """Add the month each AI use counts against
 
-Revision ID: 027
-Revises: 026
-Create Date: 2026-12-24
+Revision ID: 030
+Revises: 029
+Create Date: 2026-12-23
 """
 from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
 
-revision: str = '027'
-down_revision: Union[str, None] = '026'
+revision: str = '030'
+down_revision: Union[str, None] = '029'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

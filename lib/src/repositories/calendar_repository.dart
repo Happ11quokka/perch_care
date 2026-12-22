@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../models/daily_record.dart';
 import '../models/day_record.dart';
 import '../services/daily_record/daily_record_service.dart';
@@ -38,22 +40,29 @@ class CalendarRepositoryImpl implements CalendarRepository {
     final end = DateTime(month.year, month.month + 1, 0);
 
     final foods = <DateTime, double?>{};
-    void putFood(DateTime day, num eaten, num served, int count) {
-      // 항목을 모두 지운 날도 줄은 남는다.
-      foods[day] = count > 0 && (eaten > 0 || served > 0)
+    // 그날 합계에 이미 들어 있는 끼니의 ID.
+    final counted = <String>{};
+    void putFood(
+        DateTime day, num eaten, num served, int count, String? entriesJson) {
+      final mealIds = _mealIds(entriesJson);
+      // 항목을 모두 지운 날도 줄은 남는다. 끼니는 0g이어도 기록이다.
+      foods[day] = count > 0 && (eaten > 0 || served > 0 || mealIds.isNotEmpty)
           ? eaten.toDouble()
           : null;
+      counted.addAll(mealIds);
     }
 
     // 받아 오는 동안 전송이 끝나면 큐에서 빠지므로 먼저 읽어 둔다.
     final unsent = _sync.getPendingItems('food', petId);
+    final unsentMeals = _sync.getPendingItems(SyncService.mealType, petId);
     final (foodRecords, dailies) = await (
       _food.getByRange(petId, start, end),
       _daily.getRecordsByDateRange(petId, start, end),
     ).wait;
 
     for (final r in foodRecords) {
-      putFood(r.recordedDate, r.totalGrams, r.targetGrams, r.count);
+      putFood(
+          r.recordedDate, r.totalGrams, r.targetGrams, r.count, r.entriesJson);
     }
     for (final item in unsent) {
       final day = DateTime.tryParse(item.date);
@@ -63,7 +72,15 @@ class CalendarRepositoryImpl implements CalendarRepository {
         item.payload['totalGrams'] as num? ?? 0,
         item.payload['targetGrams'] as num? ?? 0,
         (item.payload['count'] as num? ?? 0).toInt(),
+        item.payload['entriesJson'] as String?,
       );
+    }
+    // 하루치는 그날 값을 바꾸지만 끼니는 더한다. 받아 오는 동안 도착한 것은 이미 들어 있다.
+    for (final item in unsentMeals) {
+      final day = DateTime.tryParse(item.date);
+      if (day == null || day.isBefore(start) || day.isAfter(end)) continue;
+      if (!counted.add(item.entityId)) continue;
+      foods[day] = (foods[day] ?? 0) + (item.payload['grams'] as num);
     }
 
     final daily = {for (final r in dailies) r.recordedDate: r};
@@ -80,5 +97,17 @@ class CalendarRepositoryImpl implements CalendarRepository {
       if (!record.isEmpty) days[day] = record;
     }
     return days;
+  }
+
+  static List<String> _mealIds(String? entriesJson) {
+    if (entriesJson == null) return const [];
+    try {
+      return [
+        for (final entry in jsonDecode(entriesJson) as List)
+          if (entry case {'id': final String id}) id,
+      ];
+    } on Object {
+      return const []; // 읽을 수 없는 옛 항목
+    }
   }
 }

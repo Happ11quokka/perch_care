@@ -6,10 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:perch_care/src/models/meal.dart';
 import 'package:perch_care/src/models/weight_history.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
+import 'package:perch_care/src/repositories/meal_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
+import 'package:perch_care/src/view_models/food/meal_add_view_model.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 import 'package:perch_care/src/view_models/records/records_home_view_model.dart';
 import 'package:perch_care/src/view_models/weight/weight_add_view_model.dart';
@@ -17,6 +20,19 @@ import 'package:perch_care/src/view_models/weight/weight_add_view_model.dart';
 import '../../screens/support/record_screen_harness.dart';
 
 class _MockWeightRepository extends Mock implements WeightRepository {}
+
+class _MockMealRepository extends Mock implements MealRepository {}
+
+Meal _meal(String food, double grams, {int day = 21, int hour = 9}) => Meal(
+      id: '$food-$day-$hour',
+      petId: 'p1',
+      date: DateTime(2026, 3, day),
+      hour: hour,
+      minute: 0,
+      foodId: food,
+      foodName: food,
+      grams: grams,
+    );
 
 final _day = DateTime(2026, 3, 21);
 
@@ -43,13 +59,22 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
   late _MockWeightRepository repo;
+  late _MockMealRepository meals;
   late ControllableActivePet activePet;
 
-  setUpAll(() => registerFallbackValue(_record(1)));
+  setUpAll(() {
+    registerFallbackValue(_record(1));
+    registerFallbackValue(_meal('a', 1));
+  });
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     repo = _MockWeightRepository();
+    meals = _MockMealRepository();
+    when(() => meals.fetchLocal(petId: any(named: 'petId')))
+        .thenAnswer((_) async => []);
+    when(() => meals.fetchRecent(petId: any(named: 'petId')))
+        .thenAnswer((_) async => []);
   });
 
   void stub(
@@ -66,6 +91,7 @@ void main() {
     activePet = ControllableActivePet(initial: testPet('p1', breedId: breedId));
     final container = ProviderContainer(overrides: [
       weightRepositoryProvider.overrideWithValue(repo),
+      mealRepositoryProvider.overrideWithValue(meals),
       activePetViewModelProvider.overrideWith(() => activePet),
     ]);
     addTearDown(container.dispose);
@@ -222,5 +248,60 @@ void main() {
 
     expect(state.weights.on(_day)!.weight, 39.4);
     expect(state.weights.records, hasLength(2));
+  });
+
+  group('사료', () {
+    test('사료마다 그날까지의 마지막 기록을 찾는다', () async {
+      stub('p1', local: [_record(38.6, hour: 9)]);
+      final recorded = [
+        _meal('펠릿', 6, day: 20, hour: 21),
+        _meal('펠릿', 5, day: 20, hour: 8),
+        _meal('간식', 1, day: 19),
+        _meal('펠릿', 9, day: 25),
+        // 출시된 앱이 적은 항목은 등록한 사료가 아니다.
+        Meal(petId: 'p1', date: _day, foodName: '씨앗', grams: 12),
+      ];
+      when(() => meals.fetchLocal(petId: 'p1'))
+          .thenAnswer((_) async => recorded);
+      final history = (await load(open())).meals;
+
+      expect(history.last(_day)!.grams, 6);
+      expect(history.last(_day, foodId: '간식')!.grams, 1);
+      expect(history.last(_day, foodId: '이유식'), isNull);
+    });
+
+    test('체중과 사료 중 하나를 못 받아도 다른 하나는 보여 준다', () async {
+      stub('p1',
+          local: [_record(38.6, hour: 9)],
+          server: () => Future.error(Exception('offline')));
+      when(() => meals.fetchRecent(petId: 'p1'))
+          .thenAnswer((_) async => [_meal('펠릿', 6)]);
+      final container = open();
+      await load(container);
+      await pumpEventQueue();
+
+      expect(shown(container).weights.on(_day)!.weight, 38.6);
+      expect(shown(container).meals.last(_day)!.grams, 6);
+    });
+
+    test('저장하면 바로 다시 읽는다', () async {
+      stub('p1', local: [_record(38.6, hour: 9)]);
+      var recorded = <Meal>[];
+      when(() => meals.fetchLocal(petId: 'p1'))
+          .thenAnswer((_) async => recorded);
+      when(() => meals.fetchRecent(petId: 'p1'))
+          .thenAnswer((_) async => recorded);
+      when(() => meals.save(any())).thenAnswer((i) async {
+        recorded = [i.positionalArguments.single as Meal];
+        return recorded.single;
+      });
+      final container = open();
+      await load(container);
+      await container
+          .read(mealAddViewModelProvider.notifier)
+          .save(_meal('펠릿', 7));
+
+      expect((await load(container)).meals.last(_day)!.grams, 7);
+    });
   });
 }
