@@ -1,13 +1,12 @@
 """python3 -m pytest test_model.py"""
 from model import evaluate
 
-B = (70, 80, 110, 125)
 FLAT = [(t, 95 + t % 3 - 1) for t in range(30)]
 
 
 def test_one_record_is_stable_with_low_accuracy():
-    r = evaluate([(0, 95)], 0, breed=B)
-    assert r.status == "stable" and r.accuracy < 0.05 and r.body_step == 3
+    r = evaluate([(0, 95)], 0)
+    assert r.status == "stable" and r.accuracy < 0.05
 
 
 def test_no_record():
@@ -15,7 +14,7 @@ def test_no_record():
 
 
 def test_flat_weight():
-    r = evaluate(FLAT, 29, breed=B)
+    r = evaluate(FLAT, 29)
     assert r.status == "stable" and r.score > 90 and r.accuracy > 0.8
 
 
@@ -56,15 +55,5 @@ def test_growing_bird_is_not_flagged_but_losing_one_is():
 
 
 def test_rapid_growth_only_tracks():
-    r = evaluate([(t, 30 + 3 * t) for t in range(10)], 9, stage="rapid_growth", breed=B)
-    assert r.status == "tracking" and r.score is None and r.body_step is None
-
-
-def test_body_steps():
-    got = [evaluate([(t, w) for t in range(10)], 9, breed=B).body_step for w in (66, 75, 95, 117, 135)]
-    assert got == [1, 2, 3, 4, 5]
-
-
-def test_steadily_overweight_bird_is_stable_but_step_5():
-    r = evaluate([(t, 135) for t in range(20)], 19, breed=B)
-    assert r.status == "stable" and r.body_step == 5
+    r = evaluate([(t, 30 + 3 * t) for t in range(10)], 9, stage="rapid_growth")
+    assert r.status == "tracking" and r.score is None

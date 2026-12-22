@@ -40,7 +40,7 @@ def simple(ws, today):
 
 
 def model(ws, today):
-    r = evaluate(ws, today, breed=BREED)
+    r = evaluate(ws, today)
     return "" if r.status == "stable" else "reweigh" if r.reweigh else "changed"
 
 
