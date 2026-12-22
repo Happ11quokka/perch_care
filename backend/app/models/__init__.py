@@ -23,8 +23,9 @@ from app.models.feature_switch import FeatureSwitch, FeatureTester
 from app.models.hospital import HolidayOverride, Hospital, HospitalChange
 from app.models.notification_settings import NotificationSettings
 from app.models.push_outbox import PushOutbox
+from app.models.shelter import Shelter, ShelterBird, ShelterReading
 
 # KnowledgeChunk uses separate VectorBase — NOT registered in main Base.metadata
 # Import it directly where needed: from app.models.knowledge_chunk import KnowledgeChunk
 
-__all__ = ["Base", "User", "Pet", "WeightRecord", "WeightMeasurement", "DailyRecord", "FoodRecord", "WaterRecord", "AiHealthCheck", "Schedule", "Notification", "SocialAccount", "AiEncyclopediaLog", "DeviceToken", "AiVisionLog", "AiChatSession", "AiChatMessage", "PetInsight", "BreedStandard", "PasswordResetCode", "DemoUsageLog", "FeatureSwitch", "FeatureTester", "Hospital", "HospitalChange", "HolidayOverride", "NotificationSettings", "PushOutbox"]
+__all__ = ["Base", "User", "Pet", "WeightRecord", "WeightMeasurement", "DailyRecord", "FoodRecord", "WaterRecord", "AiHealthCheck", "Schedule", "Notification", "SocialAccount", "AiEncyclopediaLog", "DeviceToken", "AiVisionLog", "AiChatSession", "AiChatMessage", "PetInsight", "BreedStandard", "PasswordResetCode", "DemoUsageLog", "FeatureSwitch", "FeatureTester", "Hospital", "HospitalChange", "HolidayOverride", "NotificationSettings", "PushOutbox", "Shelter", "ShelterBird", "ShelterReading"]
