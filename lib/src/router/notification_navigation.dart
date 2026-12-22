@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import 'app_tab.dart';
 import 'route_paths.dart';
+import 'routes/health_routes.dart';
 
 /// 푸시 알림의 `data`로 열 위치를 정한다. `data['type']`은 서버가 정한 값이다.
 ///
@@ -9,7 +10,7 @@ import 'route_paths.dart';
 String? notificationLocation(Map<String, dynamic> data) =>
     switch (data['type']) {
       'daily_reminder' => AppTab.records.path,
-      'weekly_insight' => AppTab.records.path,
+      'weekly_insight' => healthSummaryPath,
       _ => null,
     };
 

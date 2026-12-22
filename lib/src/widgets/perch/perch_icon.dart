@@ -11,6 +11,7 @@ enum PerchIconData {
   /// 새 칩의 "오늘 기록" 표시용 작은 체크.
   checkSmall('check_small', 12),
   plus('plus', 16),
+  clock('clock', 12),
   back('back', 24),
   close('close', 20),
   chevronRight('chevron_right', 16),

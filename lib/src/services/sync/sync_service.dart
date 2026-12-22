@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -9,10 +10,13 @@ import '../food/food_record_service.dart';
 import '../pet/pet_service.dart';
 import '../water/water_record_service.dart';
 import '../weight/weight_service.dart';
-import '../../models/weight_record.dart';
 
-/// 서버 전송 실패 시 큐에 저장하고, 앱 재시작 시 자동 재전송하는 서비스
-/// App resume 시에도 자동으로 큐를 재처리한다.
+/// 서버로 보낼 기록을 기기에 쌓아 두고 보내는 큐.
+///
+/// - 항목마다 기록한 사용자를 표시하고, 지금 로그인한 사용자의 것만 보낸다.
+///   로그아웃해도 지우지 않고 그 사용자가 다시 로그인하면 보낸다.
+/// - 연결 문제로 못 보낸 것은 횟수를 세지 않고 기다렸다가 다시 보낸다.
+/// - 보내는 때: 앱 시작, 로그인, 앱으로 돌아올 때, 새 기록이 들어올 때, 실패 뒤 잠시 후.
 class SyncService with WidgetsBindingObserver {
   static final SyncService instance = SyncService._();
   SyncService._();
@@ -23,15 +27,12 @@ class SyncService with WidgetsBindingObserver {
   static const _maxTotalRetries = 20; // 전체 세션 합산 최대 재시도
   static const defaultEntityId = 'default';
 
+  /// 체중 측정 저장. payload는 `POST /pets/{id}/weight-measurements/`의 본문이고
+  /// entityId는 측정 ID다.
+  static const weightMeasurementType = 'weight_measurement';
+
   static String dateKey(DateTime date) =>
       date.toIso8601String().split('T').first;
-
-  static String weightEntityId({int? recordedHour, int? recordedMinute}) {
-    if (recordedHour == null || recordedMinute == null) {
-      return defaultEntityId;
-    }
-    return '$recordedHour:$recordedMinute';
-  }
 
   /// 펫별 초기 동기화 완료 키
   String _initialSyncKey(String petId) => 'sync_initial_done_$petId';
@@ -39,7 +40,23 @@ class SyncService with WidgetsBindingObserver {
 
   List<SyncItem> _queue = [];
   List<SyncItem> _deadLetter = [];
-  bool _isProcessing = false;
+  Future<void>? _processing;
+  bool _processAgain = false;
+  bool _listening = false;
+
+  static const _firstRetryDelay = Duration(seconds: 30);
+  static const _maxRetryDelay = Duration(minutes: 5);
+  Duration _retryDelay = _firstRetryDelay;
+  Timer? _retryTimer;
+
+  /// 지금 로그인한 사용자의 항목인지. 표시가 없는 것은 이 기능이 생기기 전에 쌓인
+  /// 항목이라, 이 사용자의 새가 아니라고 확인되기 전까지는 이 사용자의 것으로 본다.
+  bool _isMine(SyncItem item) {
+    final user = TokenService.instance.userId;
+    return item.userId == null
+        ? !item.notOwnedBy.contains(user)
+        : item.userId == user;
+  }
 
   /// 진단용: dead-letter 큐에 쌓인 아이템 목록
   List<SyncItem> get deadLetterItems => List.unmodifiable(_deadLetter);
@@ -76,8 +93,11 @@ class SyncService with WidgetsBindingObserver {
         .whereType<SyncItem>()
         .toList();
 
-    // App resume 시 큐 재처리를 위해 옵저버 등록
-    WidgetsBinding.instance.addObserver(this);
+    if (!_listening) {
+      _listening = true;
+      WidgetsBinding.instance.addObserver(this);
+      TokenService.instance.currentUserId.addListener(processQueue);
+    }
 
     if (kDebugMode) {
       debugPrint(
@@ -87,30 +107,36 @@ class SyncService with WidgetsBindingObserver {
     }
   }
 
-  /// App resume 시 큐 자동 재처리
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _queue.isNotEmpty) {
-      if (kDebugMode) {
-        debugPrint(
-          '[SyncService] App resumed, draining queue (${_queue.length} items)',
-        );
-      }
+    if (state == AppLifecycleState.resumed) {
+      _retryDelay = _firstRetryDelay;
       processQueue();
+    } else if (state == AppLifecycleState.paused) {
+      _retryTimer?.cancel();
     }
   }
+
+  /// 지금 로그인한 사용자의 기록 중 아직 서버에 없는 것의 수.
+  int get pendingCount => _queue.where(_isMine).length;
 
   /// 특정 type+petId+date 조합에 대해 pending 항목이 있는지 확인
   bool hasPending(String type, String petId, String date) {
     return _queue.any(
-      (item) => item.type == type && item.petId == petId && item.date == date,
+      (item) =>
+          item.type == type &&
+          item.petId == petId &&
+          item.date == date &&
+          _isMine(item),
     );
   }
 
   /// 특정 type+petId의 모든 pending 항목 반환
   List<SyncItem> getPendingItems(String type, String petId) {
     return _queue
-        .where((item) => item.type == type && item.petId == petId)
+        .where(
+          (item) => item.type == type && item.petId == petId && _isMine(item),
+        )
         .toList();
   }
 
@@ -140,20 +166,14 @@ class SyncService with WidgetsBindingObserver {
 
   /// 서버 저장 성공 후 호출: 큐에 남은 항목이 있으면 백그라운드 드레인
   Future<void> drainAfterSuccess() async {
-    if (_queue.isNotEmpty && !_isProcessing) {
-      if (kDebugMode) {
-        debugPrint(
-          '[SyncService] Drain after successful save (${_queue.length} items)',
-        );
-      }
-      await processQueue();
-    }
+    if (_queue.isNotEmpty) await processQueue();
   }
 
   /// 큐에 아이템 추가
   Future<void> enqueue(SyncItem item) async {
+    item.userId ??= TokenService.instance.userId;
     // 같은 type+petId+date+entityId 조합이 있으면 최신 것으로 교체
-    // weight는 같은 날 여러 건이 있을 수 있으므로 entityId로 구분
+    // 체중은 같은 날 여러 건이 있으므로 entityId(측정 ID)로 구분
     _queue.removeWhere(
       (existing) =>
           existing.type == item.type &&
@@ -163,6 +183,7 @@ class SyncService with WidgetsBindingObserver {
     );
     _queue.add(item);
     await _persist();
+    _scheduleRetry();
     if (kDebugMode) {
       debugPrint(
         '[SyncService] Enqueued: ${item.type} ${item.date} (entity: ${item.entityId})',
@@ -170,125 +191,105 @@ class SyncService with WidgetsBindingObserver {
     }
   }
 
-  /// 재시도해도 성공할 수 없는 에러인지 판별
-  bool _isNonRetryableError(Object error) {
-    if (error is ApiException) {
-      // 4xx 클라이언트 에러는 대부분 재시도 무의미
-      // 단, 408 (Request Timeout), 429 (Too Many Requests)는 일시적이므로 재시도
-      if (error.statusCode >= 400 && error.statusCode < 500) {
-        return !{401, 403, 408, 429}.contains(error.statusCode);
-      }
-      // 500이면서 FK/integrity 관련 메시지 → 비재시도
-      if (error.statusCode == 500) {
-        final msg = error.message.toLowerCase();
-        return msg.contains('foreign key') ||
-            msg.contains('integrity') ||
-            msg.contains('not found') ||
-            msg.contains('does not exist');
-      }
-    }
-    return false;
+  /// 회원 탈퇴 때 이 사용자의 보내지 않은 기록을 지운다.
+  Future<void> discardCurrentUser() async {
+    final user = TokenService.instance.userId;
+    if (user == null) return;
+    _queue.removeWhere((item) => item.userId == user);
+    _deadLetter.removeWhere((item) => item.userId == user);
+    await _persist();
+    await _persistDeadLetter();
   }
 
-  /// 큐의 모든 아이템을 서버로 전송 시도
-  Future<void> processQueue() async {
-    if (_isProcessing || _queue.isEmpty) return;
+  /// 큐를 차례로 서버에 보낸다. 보내는 중에 부르면 끝난 뒤 한 번 더 훑는다.
+  Future<void> processQueue() {
+    _processAgain = true;
+    return _processing ??= _processUntilIdle();
+  }
 
-    // 토큰 없으면 전송 시도 자체를 스킵 — 다음 로그인 후 처리
-    if (TokenService.instance.accessToken == null) {
-      if (kDebugMode) {
-        debugPrint('[SyncService] No auth token, skipping queue processing');
+  Future<void> _processUntilIdle() async {
+    try {
+      while (_processAgain) {
+        _processAgain = false;
+        await _drain();
       }
-      return;
+    } finally {
+      _processing = null;
     }
+  }
 
-    _isProcessing = true;
+  Future<void> _drain() async {
+    _retryTimer?.cancel();
+    final user = TokenService.instance.userId;
+    if (user == null) return;
 
-    final succeeded = <SyncItem>[];
-
-    bool deadLetterChanged = false;
-    var sentToServer = 0;
-
+    var sent = false;
     for (final item in List.of(_queue)) {
-      if (item.totalRetryCount >= _maxTotalRetries) {
-        // 전체 누적 최대치 도달 — dead-letter로 이동 (silent drop 방지)
-        _deadLetter.add(item);
-        deadLetterChanged = true;
-        succeeded.add(item);
-        if (kDebugMode) {
-          debugPrint(
-            '[SyncService] Moved to dead-letter after ${item.totalRetryCount} total retries: ${item.type} ${item.date}',
-          );
-        }
-        continue;
-      }
-      if (item.retryCount >= _maxRetries) {
-        if (kDebugMode) {
-          debugPrint(
-            '[SyncService] Skipping this session after max retries: ${item.type} ${item.date}',
-          );
-        }
-        continue;
-      }
+      // 보내는 동안 로그아웃하거나 다른 계정으로 바뀌면 멈춘다.
+      if (TokenService.instance.userId != user) break;
+      if (!_queue.contains(item) || !_isMine(item)) continue;
+      if (item.retryCount >= _maxRetries) continue;
+
       try {
-        await _sendToServer(item);
-        succeeded.add(item);
-        sentToServer++;
-        if (kDebugMode) {
-          debugPrint('[SyncService] Synced: ${item.type} ${item.date}');
-        }
-      } catch (e) {
-        if (e is FormatException || e is StateError) {
-          // 데이터 자체가 손상 — retry 무의미, 즉시 제거
-          succeeded.add(item);
-          if (kDebugMode) {
-            debugPrint(
-              '[SyncService] Removing corrupted item: ${item.type} ${item.date} - $e',
-            );
-          }
-        } else if (_isNonRetryableError(e)) {
-          // 서버가 명확히 거부 (404, 422, FK violation 등) — 재시도 무의미
-          succeeded.add(item);
-          if (kDebugMode) {
-            debugPrint(
-              '[SyncService] Removing non-retryable item: ${item.type} ${item.date} - $e',
-            );
-          }
+        final outcome = await _send(item, user);
+        if (outcome == _Sent.later) continue;
+        sent = sent || outcome == _Sent.ok;
+        _queue.remove(item);
+      } on ApiException catch (e) {
+        if (_isTemporary(e.statusCode)) break;
+        if (const {400, 409, 422}.contains(e.statusCode)) {
+          await _moveToDeadLetter(item); // 다시 보내도 같은 답이 온다
         } else {
           item.retryCount++;
           item.totalRetryCount++;
-          if (kDebugMode) {
-            debugPrint(
-              '[SyncService] Failed (${item.retryCount}/$_maxRetries, total: ${item.totalRetryCount}/$_maxTotalRetries): ${item.type} ${item.date} - $e',
-            );
-          }
-          if (item.retryCount >= _maxRetries) {
-            // 이번 세션에서는 스킵, 다음 세션에서 재시도 (데이터 삭제 안 함)
-            if (kDebugMode) {
-              debugPrint(
-                '[SyncService] Max retries this session, will retry next launch: ${item.type} ${item.date}',
-              );
-            }
+          if (item.totalRetryCount >= _maxTotalRetries) {
+            await _moveToDeadLetter(item);
           }
         }
+        _log('refused (${e.statusCode})', item);
+      } on Error {
+        // 저장된 내용이 깨져서 보낼 수 없다.
+        await _moveToDeadLetter(item);
+        _log('unreadable', item);
+      } catch (e) {
+        // 연결 문제. 나머지도 못 보내니 기다린다.
+        _log('waiting for connection: $e', item);
+        break;
       }
+      await _persist();
     }
-
-    _queue.removeWhere(succeeded.contains);
     await _persist();
-    if (deadLetterChanged) {
-      await _persistDeadLetter();
-    }
-    if (sentToServer > 0) {
-      // 서버 데이터가 변경됨 — 다음 BHI 조회가 최신 값을 반영하도록 캐시 무효화
+
+    if (sent) {
+      _retryDelay = _firstRetryDelay;
+      // 서버 데이터가 바뀌었으니 다음 BHI 조회는 새로 받는다.
       BhiService.instance.invalidateCache();
     }
-    _isProcessing = false;
-    if (kDebugMode) {
-      debugPrint(
-        '[SyncService] Queue remaining: ${_queue.length} (dead-letter: ${_deadLetter.length})',
-      );
-    }
+    _scheduleRetry();
+  }
+
+  /// 보낼 것이 남아 있으면 잠시 뒤 다시 보낸다. 실패가 이어질수록 간격을 늘린다.
+  void _scheduleRetry() {
+    if (TokenService.instance.userId == null) return;
+    if (_retryTimer?.isActive ?? false) return;
+    if (!_queue.any((i) => _isMine(i) && i.retryCount < _maxRetries)) return;
+    _retryTimer = Timer(_retryDelay, processQueue);
+    final next = _retryDelay * 2;
+    _retryDelay = next > _maxRetryDelay ? _maxRetryDelay : next;
+  }
+
+  /// 기록이 아니라 서버나 로그인 상태의 문제라서 횟수를 세지 않는 응답.
+  bool _isTemporary(int status) =>
+      const {401, 408, 429, 502, 503, 504}.contains(status);
+
+  Future<void> _moveToDeadLetter(SyncItem item) async {
+    _queue.remove(item);
+    _deadLetter.add(item);
+    await _persistDeadLetter();
+  }
+
+  void _log(String what, SyncItem item) {
+    if (kDebugMode) debugPrint('[SyncService] $what: ${item.type} ${item.date}');
   }
 
   /// 최초 1회: 로컬 SharedPreferences의 food/water 데이터를 서버로 업로드
@@ -439,20 +440,23 @@ class SyncService with WidgetsBindingObserver {
     }
   }
 
-  /// 서버로 전송 (pet 존재 확인 포함)
-  Future<void> _sendToServer(SyncItem item) async {
-    // pet_id가 서버에 존재하는지 확인 — 없으면 StateError로 즉시 큐에서 제거
+  Future<_Sent> _send(SyncItem item, String user) async {
+    // 새가 있는지 먼저 본다. 저장 요청의 404만으로는 새가 없는 것인지 알 수 없다.
     final pet = await PetService.instance.getPetById(item.petId);
-    if (pet == null) {
-      throw StateError('Pet ${item.petId} does not exist on server');
+    if (item.userId != null) {
+      if (pet == null) return _Sent.dropped; // 지운 새의 기록
+    } else if (pet?.userId == user) {
+      item.userId = user;
+    } else {
+      // 누구 것인지 모르는 옛 항목이고 이 사용자의 새가 아니다. 남겨 둔다.
+      item.notOwnedBy.add(user);
+      return _Sent.later;
     }
+    // 새를 확인하는 동안 계정이 바뀌었으면 보내지 않는다.
+    if (TokenService.instance.userId != user) return _Sent.later;
 
-    final dateParts = item.date.split('-');
-    final date = DateTime(
-      int.parse(dateParts[0]),
-      int.parse(dateParts[1]),
-      int.parse(dateParts[2]),
-    );
+    final date = DateTime.tryParse(item.date);
+    if (date == null) throw StateError('Unreadable date: ${item.date}');
 
     switch (item.type) {
       case 'food':
@@ -474,22 +478,22 @@ class SyncService with WidgetsBindingObserver {
           count: (item.payload['count'] as num?)?.toInt() ?? 1,
         );
         break;
+      case weightMeasurementType:
+        await WeightService.instance.postMeasurement(item.petId, item.payload);
+        break;
       case 'weight':
-        await WeightService.instance.saveWeightRecord(
-          WeightRecord(
-            id: item.payload['localId'] as String?,
-            petId: item.petId,
-            weight: (item.payload['weight'] as num?)?.toDouble() ?? 0,
-            date: date,
-            memo: item.payload['memo'] as String?,
-            recordedHour: (item.payload['recordedHour'] as num?)?.toInt(),
-            recordedMinute: (item.payload['recordedMinute'] as num?)?.toInt(),
-          ),
+        // 이전 버전 앱이 쌓은 항목. 이미 도착했을 수 있어, 같은 날 같은 시각을
+        // 한 측정으로 보는 기존 API로 보낸다.
+        await WeightService.instance.postQueuedByOldApp(
+          item.petId,
+          item.date,
+          item.payload,
         );
         break;
       default:
         throw StateError('Unknown sync type: ${item.type}');
     }
+    return _Sent.ok;
   }
 
   Future<void> _persist() async {
@@ -505,16 +509,32 @@ class SyncService with WidgetsBindingObserver {
   }
 }
 
+enum _Sent {
+  ok,
+
+  /// 보낼 곳이 없어 버린다.
+  dropped,
+
+  /// 이 사용자의 것이 아니어서 큐에 둔다.
+  later,
+}
+
 /// 동기화 큐 아이템
 class SyncItem {
-  final String type; // 'food', 'water', 'weight'
+  final String type; // 'food', 'water', 'weight_measurement', 옛 앱의 'weight'
   final String petId;
   final String date; // YYYY-MM-DD
-  final String entityId; // dedup 키 — food/water는 default, weight는 시간 등으로 구분
+  final String entityId; // dedup 키 — food/water는 default, 체중은 측정 ID
   final Map<String, dynamic> payload;
   final DateTime createdAt;
   int retryCount;
   int totalRetryCount; // 전체 세션 누적 재시도 (init에서 리셋 안 함)
+
+  /// 기록한 사용자. 옛 앱이 쌓은 항목은 null이다.
+  String? userId;
+
+  /// [userId]를 모르는 항목이 자기 것이 아니라고 확인된 사용자들.
+  final Set<String> notOwnedBy;
 
   SyncItem({
     required this.type,
@@ -525,8 +545,11 @@ class SyncItem {
     DateTime? createdAt,
     this.retryCount = 0,
     this.totalRetryCount = 0,
+    this.userId,
+    Set<String>? notOwnedBy,
   }) : entityId = entityId ?? SyncService.defaultEntityId,
-       createdAt = createdAt ?? DateTime.now();
+       createdAt = createdAt ?? DateTime.now(),
+       notOwnedBy = notOwnedBy ?? {};
 
   factory SyncItem.fromJson(Map<String, dynamic> json) {
     return SyncItem(
@@ -538,6 +561,8 @@ class SyncItem {
       createdAt: DateTime.parse(json['createdAt'] as String),
       retryCount: (json['retryCount'] as num?)?.toInt() ?? 0,
       totalRetryCount: (json['totalRetryCount'] as num?)?.toInt() ?? 0,
+      userId: json['userId'] as String?,
+      notOwnedBy: {...?(json['notOwnedBy'] as List?)?.cast<String>()},
     );
   }
 
@@ -550,5 +575,7 @@ class SyncItem {
     'createdAt': createdAt.toIso8601String(),
     'retryCount': retryCount,
     'totalRetryCount': totalRetryCount,
+    if (userId != null) 'userId': userId,
+    if (notOwnedBy.isNotEmpty) 'notOwnedBy': notOwnedBy.toList(),
   };
 }

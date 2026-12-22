@@ -40,6 +40,7 @@ import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/router/app_router.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/route_paths.dart';
+import 'package:perch_care/src/router/routes/health_routes.dart';
 import 'package:perch_care/src/services/api/token_service.dart';
 import 'package:perch_care/src/services/firebase/firebase_init.dart';
 import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
@@ -229,6 +230,7 @@ typedef _Route = ({String path, Object? extra});
 final _routes = <String, _Route>{
   'angbaksa': (path: RoutePaths.angbaksa, extra: null),
   'records': (path: RoutePaths.records, extra: null),
+  'health-summary': (path: healthSummaryPath, extra: null),
   'bhi-detail': (path: RoutePaths.bhiDetail, extra: _bhi),
   'vet-summary': (path: RoutePaths.vetSummary, extra: null),
   'profile': (path: RoutePaths.profile, extra: null),

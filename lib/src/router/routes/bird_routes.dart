@@ -1,9 +1,11 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../models/pet.dart';
 import '../../screens/pet/registration/bird_registration_screen.dart';
 import '../../screens/profile/pet_profile_detail_screen.dart';
+import '../../view_models/records/records_home_view_model.dart';
 import '../app_tab.dart';
 import '../navigation_extensions.dart';
 import '../route_helpers.dart';
@@ -34,6 +36,10 @@ final List<RouteBase> birdRoutes = [
 
 /// 방금 등록한 [bird]의 첫 체중을 기록하러 간다. [bird]는 이미 활성 새다.
 ///
-/// 새 체중 시트(#10)가 합쳐지면 여기만 바꾼다. 지금 화면은 활성 새에 저장한다.
-void openFirstWeight(BuildContext context, Pet bird) =>
-    context.goNamed(RouteNames.weightAddToday);
+/// 기록 탭으로 가고, 기록 탭이 이 새를 불러오면 체중 시트를 연다.
+void openFirstWeight(BuildContext context, Pet bird) {
+  ProviderScope.containerOf(context, listen: false)
+      .read(weightSheetRequestProvider.notifier)
+      .state = bird.id;
+  context.goNamed(RouteNames.records);
+}

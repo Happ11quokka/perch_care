@@ -1,16 +1,17 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
 
 import '../models/weight_record.dart';
 import '../services/bhi/bhi_service.dart';
+import '../services/breed/breed_service.dart';
 import '../services/sync/sync_service.dart';
 import '../services/weight/weight_service.dart';
 
 /// 체중 기록 Repository.
 ///
 /// ViewModel은 이 인터페이스만 보고 `WeightService` / `SyncService`를 직접 호출하지 않는다.
-/// 기록 저장 시 "로컬 먼저 + 백엔드 fire-and-forget + 실패 시 오프라인 큐"의 규약을 캡슐화한다.
+/// 저장은 전송 큐와 로컬에 먼저 남기고, 서버로는 큐가 뒤에서 보낸다.
 abstract class WeightRepository {
   /// 서버에서 전체 기록 로드 (인메모리 캐시에 반영).
   Future<List<WeightRecord>> fetchAll({required String petId});
@@ -24,11 +25,15 @@ abstract class WeightRepository {
   /// 특정 날짜 일평균.
   double? getDailyAverage(DateTime date, {required String petId});
 
-  /// 기록 저장 — 로컬 저장 + 백엔드 동기화(실패 시 SyncService 큐에 적재).
+  /// 측정 하나를 더한다. 같은 날 이전 측정은 그대로 남는다.
   ///
-  /// 반환: 로컬에 저장된 (ID 부여된) 레코드. 백엔드 실패는 내부에서 처리(SyncItem으로 enqueue)
-  /// 하고 호출자에게 throw하지 않는다.
+  /// 기기에 남으면 돌아오고, 서버 전송은 기다리지 않는다. 오프라인이면 연결된 뒤
+  /// 전송된다. 기기에 남기지 못하면 예외가 난다.
+  /// 반환: 고유 ID가 붙은 기록.
   Future<WeightRecord> saveRecord(WeightRecord record);
+
+  /// 품종의 알맞은 체중 범위 가운데 값(g). 모르거나 못 불러오면 null.
+  Future<double?> breedStartWeight(String breedId);
 
   /// 날짜 기반 삭제 (서버).
   Future<void> deleteByDate(DateTime date, {required String petId});
@@ -63,13 +68,16 @@ class WeightRepositoryImpl implements WeightRepository {
     WeightService? service,
     SyncService? sync,
     BhiService? bhi,
+    BreedService? breeds,
   })  : _service = service ?? WeightService.instance,
         _sync = sync ?? SyncService.instance,
-        _bhi = bhi ?? BhiService.instance;
+        _bhi = bhi ?? BhiService.instance,
+        _breeds = breeds ?? BreedService.instance;
 
   final WeightService _service;
   final SyncService _sync;
   final BhiService _bhi;
+  final BreedService _breeds;
 
   @override
   Future<List<WeightRecord>> fetchAll({required String petId}) =>
@@ -89,53 +97,49 @@ class WeightRepositoryImpl implements WeightRepository {
 
   @override
   Future<WeightRecord> saveRecord(WeightRecord record) async {
-    // 1) 로컬 저장 (사용자 입력 손실 방지 — 실패하면 즉시 throw)
-    final local = await _service.saveLocalWeightRecord(record);
+    final now = DateTime.now();
+    final saved = record.copyWith(
+      id: const Uuid().v4(),
+      date: DateTime(record.date.year, record.date.month, record.date.day),
+      createdAt: now,
+    );
+    final date = SyncService.dateKey(saved.date);
 
-    // BHI 입력 데이터 변경 → 캐시 무효화 (다음 조회 시 서버 재계산 반영)
+    // 큐에 먼저 넣는다. 로컬만 저장하고 앱이 꺼지면 서버로 갈 길이 없다.
+    await _sync.enqueue(
+      SyncItem(
+        type: SyncService.weightMeasurementType,
+        petId: saved.petId,
+        date: date,
+        entityId: saved.id,
+        createdAt: now,
+        payload: {
+          'id': saved.id,
+          'recorded_date': date,
+          'measured_time': saved.hasTime
+              ? '${_twoDigits(saved.recordedHour!)}:'
+                    '${_twoDigits(saved.recordedMinute!)}:00'
+              : null,
+          'weight': saved.weight,
+          'memo': saved.memo,
+          'entered_at': now.toUtc().toIso8601String(),
+          'utc_offset_minutes': now.timeZoneOffset.inMinutes,
+        },
+      ),
+    );
+    await _service.saveLocalWeightRecord(saved);
     _bhi.invalidateCache();
-
-    // 2) 백엔드 동기화는 fire-and-forget (UI 블로킹 방지). 실패 시 큐에 적재.
-    unawaited(_syncToBackend(local));
-
-    return local;
+    unawaited(_sync.processQueue());
+    return saved;
   }
 
-  Future<void> _syncToBackend(WeightRecord local) async {
-    final dateKey = SyncService.dateKey(local.date);
-    final entityId = SyncService.weightEntityId(
-      recordedHour: local.recordedHour,
-      recordedMinute: local.recordedMinute,
-    );
-    try {
-      await _service.saveWeightRecord(local);
-      // 서버 반영 완료 — 저장 시점 무효화 이후 fetch된 stale BHI 캐시 제거
-      _bhi.invalidateCache();
-      await _sync.markMutationSynced(
-        type: 'weight',
-        petId: local.petId,
-        date: dateKey,
-        entityId: entityId,
-      );
-      await _sync.drainAfterSuccess();
-    } catch (e) {
-      if (kDebugMode) {
-        debugPrint('[WeightRepository] backend save failed, enqueue: $e');
-      }
-      await _sync.enqueue(SyncItem(
-        type: 'weight',
-        petId: local.petId,
-        date: dateKey,
-        entityId: entityId,
-        payload: {
-          'localId': local.id,
-          'weight': local.weight,
-          'recordedHour': local.recordedHour,
-          'recordedMinute': local.recordedMinute,
-          if (local.memo != null) 'memo': local.memo,
-        },
-      ));
-    }
+  static String _twoDigits(int n) => n.toString().padLeft(2, '0');
+
+  @override
+  Future<double?> breedStartWeight(String breedId) async {
+    final breed = await _breeds.fetchBreedById(breedId);
+    if (breed == null) return null;
+    return (breed.weightIdealMinG + breed.weightIdealMaxG) / 2;
   }
 
   @override

@@ -2745,4 +2745,102 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get birdRegister_later => 'Later';
+
+  @override
+  String get records_title => 'Records';
+
+  @override
+  String get records_recordWeight => 'Record weight';
+
+  @override
+  String records_weightToday(String weight) {
+    return 'Today $weight g';
+  }
+
+  @override
+  String records_weightLast(String weight, String date) {
+    return 'Last record $weight g · $date';
+  }
+
+  @override
+  String get records_weightNone => 'No weight recorded yet';
+
+  @override
+  String get records_sameAsYesterday => 'Same as yesterday';
+
+  @override
+  String records_lessThanYesterday(String diff) {
+    return '$diff g less than yesterday';
+  }
+
+  @override
+  String records_moreThanYesterday(String diff) {
+    return '$diff g more than yesterday';
+  }
+
+  @override
+  String get records_sameAsLast => 'Same as the last record';
+
+  @override
+  String records_lessThanLast(String diff) {
+    return '$diff g less than the last record';
+  }
+
+  @override
+  String records_moreThanLast(String diff) {
+    return '$diff g more than the last record';
+  }
+
+  @override
+  String get records_noBird => 'Add a bird to start recording';
+
+  @override
+  String get records_openFood => 'Food';
+
+  @override
+  String get records_openPhotoCheck => 'Photo check';
+
+  @override
+  String get records_openSummary => 'Health summary';
+
+  @override
+  String weightSheet_title(String name) {
+    return '$name\'s weight';
+  }
+
+  @override
+  String weightSheet_centerToday(String weight) {
+    return 'Center = today $weight g';
+  }
+
+  @override
+  String weightSheet_centerYesterday(String weight) {
+    return 'Center = yesterday $weight g';
+  }
+
+  @override
+  String weightSheet_centerLast(String weight) {
+    return 'Center = last record $weight g';
+  }
+
+  @override
+  String get weightSheet_first => 'This is the first record';
+
+  @override
+  String weightSheet_changeTime(String time) {
+    return '$time · Change time';
+  }
+
+  @override
+  String get weightSheet_chooseTime => 'Choose time';
+
+  @override
+  String get weightSheet_futureTime =>
+      'You can\'t choose a time later than now';
+
+  @override
+  String get a11y_weightDial => 'Weight dial';
+
+  @override
+  String get a11y_typeWeight => 'Type the weight';
 }

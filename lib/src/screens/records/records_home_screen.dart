@@ -1,0 +1,489 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../models/pet.dart';
+import '../../models/weight_history.dart';
+import '../../models/weight_record.dart';
+import '../../providers/pet_providers.dart';
+import '../../router/route_names.dart';
+import '../../router/routes/bird_routes.dart';
+import '../../router/routes/health_routes.dart';
+import '../../theme/colors.dart';
+import '../../theme/durations.dart';
+import '../../theme/spacing.dart';
+import '../../theme/typography.dart';
+import '../../view_models/home/home_view_model.dart';
+import '../../view_models/records/records_home_view_model.dart';
+import '../../view_models/weight/weight_add_view_model.dart';
+import '../../widgets/app_loading.dart';
+import '../../widgets/empty_state_widget.dart';
+import '../../widgets/perch/perch.dart';
+import 'weight_sheet.dart';
+
+/// 기록 탭 첫 화면 (H1).
+///
+/// 아직 비워 둔 자리는 `자리:` 주석으로 표시했다.
+class RecordsHomeScreen extends ConsumerStatefulWidget {
+  const RecordsHomeScreen({super.key});
+
+  @override
+  ConsumerState<RecordsHomeScreen> createState() => _RecordsHomeScreenState();
+}
+
+class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
+  late final AppLifecycleListener _lifecycle;
+  bool _wasVisible = true;
+
+  /// 방금 체중을 저장한 새. 이 새를 보는 동안 반짝이를 보여 준다.
+  String? _celebratedPetId;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _reload);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 탭은 닫히지 않고 남으므로, 다시 보일 때 날짜와 기록을 새로 읽는다.
+    final isVisible = TickerMode.valuesOf(context).enabled;
+    if (isVisible && !_wasVisible) _reload();
+    _wasVisible = isVisible;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _reload() async {
+    if (mounted) setState(() {});
+    await ref.read(recordsHomeViewModelProvider.notifier).refresh();
+  }
+
+  Future<void> _recordWeight(RecordsHomeState state) async {
+    final l10n = AppLocalizations.of(context);
+    final pet = state.pet!;
+    final today = DateTime.now();
+    final start = state.startFor(today);
+    final startWeight = start.weight.toStringAsFixed(1);
+
+    final input = await showWeightSheet(
+      context,
+      title: l10n.weightSheet_title(pet.name),
+      start: start.weight,
+      startLabel: switch (start.basis) {
+        WeightStartBasis.sameDay => l10n.weightSheet_centerToday(startWeight),
+        WeightStartBasis.dayBefore =>
+          l10n.weightSheet_centerYesterday(startWeight),
+        WeightStartBasis.earlier => l10n.weightSheet_centerLast(startWeight),
+        WeightStartBasis.none => l10n.weightSheet_first,
+      },
+      date: today,
+    );
+    if (input == null || !mounted) return;
+
+    try {
+      await ref.read(weightAddViewModelProvider.notifier).saveRecord(
+            WeightRecord(
+              petId: pet.id,
+              date: input.date,
+              weight: input.weight,
+              recordedHour: input.time?.hour,
+              recordedMinute: input.time?.minute,
+            ),
+          );
+      if (mounted) setState(() => _celebratedPetId = pet.id);
+    } catch (_) {
+      if (!mounted) return;
+      PerchToast.show(
+        context,
+        l10n.error_saveWeightFailed,
+        duration: AppDurations.snackBarDisplay,
+      );
+    }
+  }
+
+  /// 다른 화면이 [petId]의 체중 시트를 부탁했으면 연다.
+  void _openRequestedSheet(String petId) {
+    if (!mounted || ref.read(weightSheetRequestProvider) != petId) return;
+    final state = ref.read(recordsHomeViewModelProvider).valueOrNull;
+    if (state?.pet?.id != petId) return;
+    ref.read(weightSheetRequestProvider.notifier).state = null;
+    unawaited(_recordWeight(state!));
+  }
+
+  void _openSummary() {
+    // 체중을 저장한 뒤일 수 있으니 점수를 새로 읽는다.
+    ref.invalidate(homeViewModelProvider);
+    context.pushNamed(healthSummaryRoute);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final activePet = ref.watch(activePetViewModelProvider);
+    final home = ref.watch(recordsHomeViewModelProvider);
+    final state = home.valueOrNull;
+    final pet = activePet.valueOrNull;
+
+    final Widget body;
+    if (pet == null && activePet.isLoading) {
+      body = AppLoading.fullPage();
+    } else if (pet == null && activePet.hasError) {
+      body = EmptyStateWidget(
+        icon: Icons.cloud_off_outlined,
+        title: l10n.error_loadPet,
+        actionLabel: l10n.hc_retry,
+        onAction: () => ref.invalidate(activePetViewModelProvider),
+      );
+    } else if (pet == null) {
+      body = EmptyStateWidget(
+        icon: Icons.add_circle_outline,
+        title: l10n.records_noBird,
+        actionLabel: l10n.a11y_addBird,
+        onAction: () => context.pushNamed(BirdRouteNames.register),
+      );
+    } else if (state?.pet?.id != pet.id) {
+      body = AppLoading.fullPage();
+    } else {
+      body = _buildBody(l10n, state!);
+      // 화면 이동이 끝나 이 탭이 보일 때 연다. 먼저 열면 이동하면서 시트가 닫힌다.
+      if (ref.watch(weightSheetRequestProvider) == pet.id &&
+          TickerMode.valuesOf(context).enabled) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _openRequestedSheet(pet.id),
+        );
+      }
+    }
+
+    return Scaffold(
+      backgroundColor: AppColors.surfacePage,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            _buildHeader(l10n, pet),
+            Expanded(child: body),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(AppLocalizations l10n, Pet? pet) {
+    final pets = ref.watch(petListViewModelProvider).valueOrNull;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: Column(
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            // 자리: 기록/캘린더 분할 버튼(#18)이 제목을 대신하고, 오른쪽에 알림
+            // 버튼 44(#29)이 온다.
+            child: Center(
+              heightFactor: 1,
+              child: Semantics(
+                header: true,
+                child: Text(
+                  l10n.records_title,
+                  style: PerchText.titleS.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (pet != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  spacing: 6,
+                  children: [
+                    // 목록을 못 읽었어도(오프라인) 보고 있는 새는 보인다.
+                    // 자리: 오늘 기록 체크 `recordedToday`(#12).
+                    for (final bird
+                        in pets == null || pets.isEmpty ? [pet] : pets)
+                      BirdChip(
+                        name: bird.name,
+                        selected: bird.id == pet.id,
+                        onTap: () => _selectBird(bird),
+                      ),
+                    AddBirdChip(
+                      onTap: () => context.pushNamed(BirdRouteNames.register),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _selectBird(Pet bird) {
+    ref.read(weightSheetRequestProvider.notifier).state = null;
+    setState(() => _celebratedPetId = null);
+    ref.read(activePetViewModelProvider.notifier).switchPet(bird.id);
+  }
+
+  Widget _buildBody(AppLocalizations l10n, RecordsHomeState state) {
+    return Stack(
+      children: [
+        const Positioned.fill(child: _StageLight()),
+        RefreshIndicator.adaptive(
+          color: AppColors.brandPrimary,
+          onRefresh: _reload,
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: AppSpacing.lg,
+                    children: [
+                      // 자리: 연속 기록 배지(#14)
+                      Expanded(
+                        // 자리: 체형 단계 그림(#16). 지금은 디자인 H1의 그림이다.
+                        child: _BirdStage(
+                          celebrating: _celebratedPetId == state.pet!.id,
+                        ),
+                      ),
+                      // 자리: 건강 상태 한 줄(#15)이 이 줄을 대신한다.
+                      _WeightLine(weights: state.weights),
+                      // 자리: 쉼터 안내 줄(#42)
+                      _Shortcuts(onOpenSummary: _openSummary),
+                      // 자리: 다음 할 일로 바뀌는 기록 버튼(#12)
+                      PerchButton(
+                        label: l10n.records_recordWeight,
+                        onPressed: () => _recordWeight(state),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 새 뒤의 흰빛 (Figma "Bg · 새 무대"). 화면보다 크게 번진다.
+class _StageLight extends StatelessWidget {
+  const _StageLight();
+
+  @override
+  Widget build(BuildContext context) {
+    return const ClipRect(
+      child: OverflowBox(
+        alignment: Alignment(0, -0.2),
+        minWidth: 560,
+        maxWidth: 560,
+        minHeight: 560,
+        maxHeight: 560,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              colors: [
+                AppColors.white,
+                AppColors.white,
+                Color(0x61FFFFFF),
+                Color(0x00FFFFFF),
+              ],
+              stops: [0, 0.58, 0.8, 1],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 가운데 새 그림. 남은 높이에 맞춰 줄어들고, 체중을 저장하면 반짝인다.
+class _BirdStage extends StatelessWidget {
+  const _BirdStage({required this.celebrating});
+
+  final bool celebrating;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = AppDurations.of(context, AppDurations.normal);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 160),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox(
+                width: 244,
+                height: 317,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    _MultiplyBlend(
+                      child: Image.asset(
+                        'assets/images/home_vector/lv2.png',
+                        height: 280,
+                        fit: BoxFit.contain,
+                        excludeFromSemantics: true,
+                      ),
+                    ),
+                    Positioned.fill(
+                      child: AnimatedScale(
+                        scale: celebrating ? 1 : 0.8,
+                        duration: duration,
+                        curve: AppCurves.enter,
+                        child: AnimatedOpacity(
+                          opacity: celebrating ? 1 : 0,
+                          duration: duration,
+                          child: SvgPicture.asset(
+                            'assets/images/home_vector/bird_sparkle.svg',
+                            excludeFromSemantics: true,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 뒤 색에 곱해서 그린다. 새 그림 파일의 불투명한 흰 배경이 네모로 보이지 않는다.
+class _MultiplyBlend extends SingleChildRenderObjectWidget {
+  const _MultiplyBlend({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderMultiplyBlend();
+}
+
+class _RenderMultiplyBlend extends RenderProxyBox {
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    context.canvas.saveLayer(
+      offset & size,
+      Paint()..blendMode = BlendMode.multiply,
+    );
+    super.paint(context, offset);
+    context.canvas.restore();
+  }
+}
+
+/// 오늘 체중과 앞선 기록과의 차이. 좋고 나쁨은 말하지 않는다.
+class _WeightLine extends StatelessWidget {
+  const _WeightLine({required this.weights});
+
+  final WeightHistory weights;
+
+  @override
+  Widget build(BuildContext context) {
+    return PerchCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      child: Semantics(
+        liveRegion: true,
+        child: Text(
+          _message(context),
+          style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
+        ),
+      ),
+    );
+  }
+
+  String _message(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final now = DateTime.now();
+    final today = weights.on(now);
+    final last = weights.before(now);
+
+    if (today == null) {
+      return last == null
+          ? l10n.records_weightNone
+          : l10n.records_weightLast(
+              last.weight.toStringAsFixed(1),
+              MaterialLocalizations.of(context).formatShortMonthDay(last.date),
+            );
+    }
+
+    final text = l10n.records_weightToday(today.weight.toStringAsFixed(1));
+    if (last == null) return text;
+
+    // 화면에 보이는 0.1g 단위로 비교해야 숫자와 말이 어긋나지 않는다.
+    final tenths = (today.weight * 10).round() - (last.weight * 10).round();
+    final diff = (tenths.abs() / 10).toStringAsFixed(1);
+    final fromYesterday = WeightHistory.isDayBefore(last.date, now);
+    final change = switch (tenths.sign) {
+      0 => fromYesterday
+          ? l10n.records_sameAsYesterday
+          : l10n.records_sameAsLast,
+      1 => fromYesterday
+          ? l10n.records_moreThanYesterday(diff)
+          : l10n.records_moreThanLast(diff),
+      _ => fromYesterday
+          ? l10n.records_lessThanYesterday(diff)
+          : l10n.records_lessThanLast(diff),
+    };
+    return '$text · $change';
+  }
+}
+
+/// 개편 화면이 다 만들어지기 전까지 기존 화면으로 가는 길. 디자인에는 없다.
+///
+/// 사료(#11), 캘린더(#18), 사진(#25)과 건강 상태(#15)가 자리를 잡으면 하나씩
+/// 빼고, 남은 것은 #44가 정리한다.
+class _Shortcuts extends StatelessWidget {
+  const _Shortcuts({required this.onOpenSummary});
+
+  final VoidCallback onOpenSummary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    void open(String route) => context.pushNamed(route);
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        spacing: 6,
+        children: [
+          for (final (label, onTap) in [
+            (l10n.records_openFood, () => open(RouteNames.foodRecord)),
+            (l10n.home_recordsView, () => open(RouteNames.weightDetail)),
+            (l10n.records_openPhotoCheck, () => open(RouteNames.healthCheck)),
+            (l10n.records_openSummary, onOpenSummary),
+          ])
+            PerchChip(label: label, selected: false, onTap: onTap),
+        ],
+      ),
+    );
+  }
+}

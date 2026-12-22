@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../theme/colors.dart';
 import '../../widgets/pressable_scale.dart';
 import '../../router/route_names.dart';
-import '../../router/route_paths.dart';
 import '../../services/analytics/analytics_service.dart';
 import '../../services/storage/local_image_storage_service.dart';
 import '../../widgets/local_image_avatar.dart';
@@ -112,8 +111,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (!mounted) return;
 
     // 홈 화면이 실제로 보이는 상태인지 확인 (자식 라우트가 위에 없을 때만)
-    final currentPath = GoRouterState.of(context).uri.path;
-    if (currentPath != RoutePaths.records) {
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) {
       _pendingCoachMark = true;
       return;
     }
@@ -359,10 +357,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const SizedBox(height: 10),
             // 토글 버튼, 펫 이름, 프로필 아이콘
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: EdgeInsets.only(
+                left: context.canPop() ? 8 : 24,
+                right: 24,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  if (context.canPop())
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back_ios, size: 20),
+                      tooltip: AppLocalizations.of(context).a11y_goBack,
+                      onPressed: () => context.pop(),
+                    ),
                   // 토글 버튼 (왼쪽)
                   _buildViewToggle(),
                   const SizedBox(width: 8),

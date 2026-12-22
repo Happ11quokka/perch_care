@@ -4,6 +4,7 @@ import '../api/api_client.dart';
 import '../api/token_service.dart';
 import '../pet/pet_local_cache_service.dart';
 import '../pet/pet_service.dart';
+import '../sync/sync_service.dart';
 import '../weight/weight_service.dart';
 import '../storage/health_check_storage_service.dart';
 import '../storage/chat_storage_service.dart';
@@ -360,6 +361,7 @@ class AuthService {
     WeightService.instance.clearAllRecords();
 
     // 로컬 스토리지 정리
+    await SyncService.instance.discardCurrentUser();
     await _petCache.clearAll();
     await LocalImageStorageService.instance.clearAll();
     await HealthCheckStorageService.instance.clearAll();
