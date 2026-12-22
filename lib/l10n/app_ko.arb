@@ -7,17 +7,9 @@
   "common_close": "닫기",
   "common_delete": "삭제",
   "common_edit": "수정",
-  "common_later": "나중에 하기",
   "common_view": "보기",
   "common_noData": "데이터가 없습니다",
-  "common_loading": "로딩 중...",
   "common_saveSuccess": "저장되었습니다.",
-  "common_saveError": "저장 중 오류가 발생했습니다: {error}",
-  "@common_saveError": {
-    "placeholders": {
-      "error": {"type": "String"}
-    }
-  },
   "common_collapse": "접기",
   "common_showAll": "전체 보기 ({count}건)",
   "@common_showAll": {
@@ -26,8 +18,6 @@
     }
   },
 
-  "onboarding_title": "만나서 반가워요!",
-  "onboarding_description": "단순한 기록을 넘어, AI 분석으로 앵무새의\n상태를 더 깊이 이해해 보세요.",
   "btn_start": "시작하기",
 
   "intro_skip": "건너뛰기",
@@ -81,31 +71,17 @@
   "account_createPassword": "비밀번호 만들기",
   "account_otherMethods": "다른 방법 보기",
 
-  "login_title": "로그인",
   "login_google": "Google 계정으로 로그인",
   "login_apple": "Apple로 로그인",
-  "login_email": "이메일로 로그인",
   "login_button": "로그인",
-  "login_notMember": "아직 회원이 아니신가요?",
-  "login_signup": "회원가입",
-  "login_saveId": "아이디 저장",
-  "login_findIdPassword": "아이디/비밀번호 찾기",
 
   "input_email": "이메일",
   "input_email_hint": "이메일을 입력해 주세요",
   "input_password": "비밀번호",
-  "input_password_hint": "비밀번호를 입력해 주세요",
-  "input_name": "이름",
   "input_name_hint": "이름을 입력해 주세요",
-
-  "dialog_goSignup": "회원가입하기",
 
   "signup_title": "가입하기",
   "signup_confirmEmail": "이메일을 확인해 주세요",
-  "signup_button": "회원가입",
-  "signup_alreadyMember": "이미 계정이 있으신가요?",
-  "signup_completeTitle": "회원가입 완료",
-  "signup_completeMessage": "회원가입이 완료되었습니다!\n로그인 후 서비스를 이용할 수 있습니다.",
 
   "terms_agreeAll": "전체 동의",
   "terms_requiredTerms": "[필수] 이용약관",
@@ -114,34 +90,11 @@
   "terms_termsOfService": "이용약관",
   "terms_privacyPolicy": "개인정보처리방침",
   "terms_marketing": "마케팅 정보 수신 동의",
-  "terms_sectionTitle": "약관 및 정책",
 
-  "forgot_title": "비밀번호 찾기",
-  "forgot_description": "가입 시 사용한 이메일을 입력해 주세요.\n비밀번호 재설정 코드를 보내드립니다.",
-  "btn_sendCode": "코드 보내기",
-  "forgot_codeTitle": "코드 입력",
-  "forgot_codeDescription": "복구 코드가 귀하에게 전달되었습니다.\n전달 받은 코드를 2분안에 입력 하시길 바랍니다.",
-  "forgot_codeSentTo": "{destination}(으)로 코드를 보냈습니다.",
-  "@forgot_codeSentTo": {
-    "placeholders": {
-      "destination": {"type": "String"}
-    }
-  },
-  "forgot_timeRemaining": "코드 입력까지 {time} 남았습니다.",
-  "@forgot_timeRemaining": {
-    "placeholders": {
-      "time": {"type": "String"}
-    }
-  },
-  "btn_resendCode": "코드 다시 보내기",
-  "forgot_newPasswordTitle": "새로운 비밀번호",
-  "forgot_newPasswordDescription": "새로운 비밀번호를 입력해 주세요,\n이전에 사용하신 비밀번호는 사용 하실 수 없습니다.",
   "input_newPassword": "새 비밀번호",
-  "input_confirmPassword": "비밀번호 재입력",
   "password_strength_weak": "약함",
   "password_strength_medium": "보통",
   "password_strength_strong": "강함",
-  "btn_resetComplete": "재설정 완료",
 
   "home_monthlyUnit": "매월 단위",
   "home_weeklyUnit": "매주 단위",
@@ -184,7 +137,6 @@
   "home_food": "사료",
   "home_foodHint": "취식량을 입력해주세요",
   "home_water": "수분",
-  "home_waterHint": "음수량을 입력해주세요",
   "home_recordsView": "지난 기록",
   "home_recordsViewHint": "달력과 그래프로 봐요",
   "home_todayHealthSignal": "오늘의",
@@ -228,7 +180,6 @@
   "weight_level4Desc": "몸이 조금 묵직해 보여요. 식사 균형을 점검해 보세요.",
   "weight_level5Title": "Level 5 | 무거운 상태",
   "weight_level5Desc": "체중이 많이 늘었어요. 식단과 활동 조절이 필요해요.",
-  "weight_unitGram": "g",
   "weight_breedRange": "품종별 체중 범위",
   "weight_breedRangeIdeal": "이상적: {min}g - {max}g",
   "@weight_breedRangeIdeal": {
@@ -237,14 +188,6 @@
       "max": {"type": "double"}
     }
   },
-  "weight_breedRangeFull": "범위: {min}g - {max}g",
-  "@weight_breedRangeFull": {
-    "placeholders": {
-      "min": {"type": "double"},
-      "max": {"type": "double"}
-    }
-  },
-
 
   "weightDetail_title": "기록",
   "weightDetail_headerLine1": "꾸준히 기록을 남기며",
@@ -287,17 +230,6 @@
     }
   },
   "weightDetail_noPet": "활성화된 펫이 없습니다. 펫을 먼저 추가해주세요.",
-  "weightDetail_noSchedule": "등록된 일정이 없습니다",
-  "weightDetail_addScheduleHint": "아래 버튼을 눌러 일정을 추가해보세요",
-  "weightDetail_monthSchedule": "이번 달 일정",
-  "weightDetail_dateSchedule": "{month}월 {day}일 일정",
-  "@weightDetail_dateSchedule": {
-    "placeholders": {
-      "month": {"type": "int"},
-      "day": {"type": "int"}
-    }
-  },
-  "weightDetail_noScheduleOnDate": "이 날에 등록된 일정이 없습니다",
   "weightDetail_noWeightRecord": "이번 달 체중 기록이 없습니다",
   "weightDetail_monthWeightRecord": "{month}월 체중 기록",
   "@weightDetail_monthWeightRecord": {
@@ -305,51 +237,16 @@
       "month": {"type": "int"}
     }
   },
-  "btn_addRecord": "기록 추가",
   "weightDetail_today": "오늘",
 
   "profile_title": "프로필",
-  "profile_myPets": "나의 반려가족",
-  "profile_addNewPet": "새로운 아이 등록하기",
   "pet_delete": "반려동물 삭제",
   "pet_deleteConfirmTitle": "반려동물 삭제",
   "pet_deleteConfirmMessage": "이 반려동물을 삭제하시겠습니까? 체중, 사료, 수분 기록 등 모든 관련 데이터가 영구적으로 삭제됩니다.",
   "pet_deleteConfirmButton": "삭제",
-  "profile_socialAccounts": "소셜 계정 연동",
-  "profile_link": "연동",
-  "profile_linked": "연동됨",
-  "profile_notLinked": "미연동",
-  "profile_unlink": "해제",
-  "profile_appSupport": "앱 지원",
   "profile_rateApp": "앱 평가하기",
-  "profile_accountManagement": "계정 관리",
   "profile_logout": "로그아웃",
   "profile_deleteAccount": "회원 탈퇴",
-  "profile_noSpecies": "종 정보 없음",
-  "profile_noAge": "나이 정보 없음",
-  "profile_ageFormat": "{years}년 {months}개월 {days}일",
-  "@profile_ageFormat": {
-    "placeholders": {
-      "years": {"type": "int"},
-      "months": {"type": "int"},
-      "days": {"type": "int"}
-    }
-  },
-
-  "dialog_unlinkTitle": "소셜 계정 연동 해제",
-  "dialog_unlinkContent": "{provider} 계정 연동을 해제하시겠습니까?",
-  "@dialog_unlinkContent": {
-    "placeholders": {
-      "provider": {"type": "String"}
-    }
-  },
-  "dialog_logoutTitle": "로그아웃",
-  "dialog_logoutContent": "로그아웃 하시겠습니까?",
-  "dialog_deleteAccountTitle": "회원 탈퇴",
-  "dialog_deleteAccountContent": "탈퇴하시면 체중, 사료, 수분, 건강체크 등 기록된 모든 데이터가 영구적으로 삭제되며 복구할 수 없습니다.",
-  "dialog_deleteAccountFinalTitle": "정말 탈퇴하시겠습니까?",
-  "dialog_deleteAccountFinalContent": "이 작업은 되돌릴 수 없습니다.",
-  "dialog_delete": "탈퇴",
 
   "pet_profile": "프로필",
   "pet_name_hint": "이름을 입력해 주세요",
@@ -362,54 +259,19 @@
   "pet_genderFemale": "암컷",
   "pet_genderUnknown": "모름",
 
-  "error_googleLogin": "Google 로그인 중 오류가 발생했습니다.",
-  "error_appleLogin": "Apple 로그인 중 오류가 발생했습니다.",
-  "error_login": "로그인 중 오류가 발생했습니다.",
   "error_loginRetry": "로그인 중 오류가 발생했습니다. 다시 시도해주세요.",
-  "error_sendCode": "코드 전송 중 오류가 발생했습니다.",
   "error_invalidCode": "코드가 맞지 않거나 시간이 지났어요",
-  "error_passwordChange": "비밀번호 변경 중 오류가 발생했습니다.",
   "error_unexpected": "예상치 못한 오류가 발생했습니다. 다시 시도해 주세요.",
-  "error_saveFailed": "저장 중 오류가 발생했습니다: {error}",
-  "@error_saveFailed": {
-    "placeholders": {
-      "error": {"type": "String"}
-    }
-  },
   "error_loadPet": "펫 정보를 불러오는데 실패했습니다.",
-  "error_deleteAccount": "회원 탈퇴에 실패했습니다. 다시 시도해주세요.",
-  "error_linkGoogle": "Google 계정 연동에 실패했습니다.",
-  "error_linkApple": "Apple 계정 연동에 실패했습니다.",
-  "error_unlinkFailed": "{provider} 계정 연동 해제에 실패했습니다.",
-  "@error_unlinkFailed": {
-    "placeholders": {
-      "provider": {"type": "String"}
-    }
-  },
 
   "snackbar_codeResent": "코드를 다시 보냈어요",
   "snackbar_passwordChanged": "비밀번호를 바꿨어요",
   "snackbar_saved": "저장되었습니다.",
-  "snackbar_updated": "수정되었습니다.",
-  "snackbar_registered": "등록되었습니다.",
   "snackbar_deleted": "삭제되었습니다.",
-  "snackbar_googleLinked": "Google 계정이 연동되었습니다.",
-  "snackbar_appleLinked": "Apple 계정이 연동되었습니다.",
-  "snackbar_unlinked": "{provider} 계정 연동이 해제되었습니다.",
-  "@snackbar_unlinked": {
-    "placeholders": {
-      "provider": {"type": "String"}
-    }
-  },
 
   "validation_enterEmail": "이메일을 입력해 주세요.",
   "validation_invalidEmail": "올바른 이메일 형식을 입력해 주세요.",
   "validation_enterPassword": "비밀번호를 입력해 주세요.",
-  "validation_passwordMin8": "비밀번호는 8자 이상이어야 합니다",
-  "validation_enterName": "이름을 입력해 주세요",
-  "validation_checkInput": "입력 정보를 확인해 주세요",
-  "validation_enterNewPassword": "새로운 비밀번호를 입력해 주세요.",
-  "validation_confirmPassword": "비밀번호를 다시 입력해 주세요.",
   "validation_passwordMismatch": "비밀번호가 일치하지 않습니다.",
 
   "datetime_weekday_mon": "월",
@@ -428,25 +290,8 @@
       "weekday": {"type": "String"}
     }
   },
-  "datetime_dateShort": "{month}/{day} ({weekday})",
-  "@datetime_dateShort": {
-    "placeholders": {
-      "month": {"type": "int"},
-      "day": {"type": "int"},
-      "weekday": {"type": "String"}
-    }
-  },
 
-  "social_google": "Google",
-  "social_apple": "Apple",
-
-  "profile_user": "사용자",
-  "profile_userSuffix": "님",
-  "profile_languageSettings": "언어 설정",
   "profile_languageSelect": "언어 선택",
-  "profile_deviceDefault": "기기 설정",
-  "profile_deviceDefaultSubtitle": "시스템 언어를 따릅니다",
-  "profile_zeroDay": "0일",
 
   "bhi_title": "건강 점수",
   "bhi_noDataTitle": "건강 데이터가 아직 없습니다",
@@ -485,35 +330,7 @@
   "bhi_growthRapidGrowth": "빠른 성장기",
 
   "food_title": "사료",
-  "food_addTitle": "사료 추가",
-  "food_editTitle": "사료 수정",
-  "food_nameLabel": "사료 이름",
-  "food_totalIntake": "총 섭취량(g)",
-  "food_targetAmount": "목표 사료량(g)",
-  "food_intakeCount": "섭취 횟수(회)",
   "food_routine": "사료 섭취 루틴",
-  "food_addFood": "취식 중인 음식 등록하기",
-  "food_dailyTarget": "1일 목표 사료량",
-  "food_recommendedRange": "권장 사료량: {min}~{max}g/일",
-  "@food_recommendedRange": {
-    "placeholders": {
-      "min": {"type": "int"},
-      "max": {"type": "int"}
-    }
-  },
-  "food_dailyCount": "1일 섭취 횟수",
-  "food_perMeal": "1회 당: {amount}g씩",
-  "@food_perMeal": {
-    "placeholders": {
-      "amount": {"type": "int"}
-    }
-  },
-  "food_timesCount": "{count}회",
-  "@food_timesCount": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
 
   "pet_defaultName": "새",
 
@@ -600,18 +417,6 @@
   "datetime_weekdayFull_thu": "목요일",
   "datetime_weekdayFull_fri": "금요일",
   "datetime_weekdayFull_sat": "토요일",
-  "datetime_minutes": "{minutes}분",
-  "@datetime_minutes": {
-    "placeholders": {
-      "minutes": {"type": "int"}
-    }
-  },
-  "datetime_seconds": "{seconds}초",
-  "@datetime_seconds": {
-    "placeholders": {
-      "seconds": {"type": "int"}
-    }
-  },
 
   "notification_title": "알림",
   "notification_markAllRead": "모두 읽음",
@@ -642,9 +447,6 @@
     }
   },
 
-  "schedule_saveError": "일정 저장 중 오류가 발생했습니다.",
-  "schedule_deleted": "일정이 삭제되었습니다.",
-  "schedule_deleteError": "일정 삭제 중 오류가 발생했습니다.",
   "schedule_reminderMinutes": "{minutes}분 전",
   "@schedule_reminderMinutes": {
     "placeholders": {
@@ -680,12 +482,8 @@
   "coach_foodCard_body": "사료 취식량을 기록해보세요.\n정확한 건강 분석에 도움이 돼요.",
   "coach_healthSignalCard_title": "오늘의 건강 신호",
   "coach_healthSignalCard_body": "AI가 분석한 건강 신호를 확인해보세요.",
-  "coach_waterCard_title": "수분 기록",
-  "coach_waterCard_body": "음수량을 기록해보세요.\n수분 섭취도 건강 관리의 중요한 요소예요.",
   "coach_recordsView_title": "지난 기록",
   "coach_recordsView_body": "여기서 체중 변화와 일일 기록을\n한눈에 확인할 수 있어요.",
-  "coach_chatbotTab_title": "앵박사",
-  "coach_chatbotTab_body": "앵무새에 대해 궁금한 점이 있다면\nAI 앵박사에게 물어보세요!",
   "coach_aiHealthCheck_title": "AI 건강체크",
   "coach_aiHealthCheck_body": "사진 한 장으로 건강 상태를 AI가 분석해드려요.\n탭해서 바로 시작해보세요!",
   "coach_insights_title": "주간 인사이트",
@@ -698,8 +496,6 @@
   "coach_recordCalendar_body": "날짜를 선택하면 해당 날의 기록을 볼 수 있어요.",
   "coach_recordAddBtn_title": "기록 추가",
   "coach_recordAddBtn_body": "이 버튼을 눌러 일일 기록을 남기세요.",
-  "coach_recordSchedule_title": "일정 관리",
-  "coach_recordSchedule_body": "선택한 날짜의 일정을 확인하고 관리하세요.\n병원 방문, 투약 일정 등을 기록할 수 있어요.",
   "coach_recordDailyRecord_title": "일일 기록",
   "coach_recordDailyRecord_body": "매일의 상태와 특이사항을 기록하세요.\n건강 패턴 파악에 도움이 돼요.",
   "coach_chatSuggestion_title": "추천 질문",
@@ -755,11 +551,6 @@
   "coach_bhiBreakdown_title": "점수 구성",
   "coach_bhiBreakdown_body": "체중(60점), 사료(25점), 수분(15점)이 총점에 어떻게 기여하는지 확인하세요.",
 
-  "coach_profileAddPet_title": "반려동물 추가",
-  "coach_profileAddPet_body": "여러 마리를 키우시나요? 여기서 추가하고 프로필을 쉽게 전환하세요.",
-  "coach_profilePetCard_title": "활성 반려동물 선택",
-  "coach_profilePetCard_body": "펫 카드를 탭해 전환하세요. 활성 펫의 데이터가 앱 전체에 표시됩니다.",
-
   "coach_petDetailImage_title": "펫 사진 추가",
   "coach_petDetailImage_body": "탭해서 반려조의 사진을 업로드하세요. 한눈에 식별하는 데 도움이 돼요!",
   "coach_petDetailInfo_title": "기본 정보",
@@ -776,9 +567,6 @@
       "count": {"type": "int"}
     }
   },
-  "weight_addAnother": "추가 기록",
-  "weight_deleteRecord": "이 기록을 삭제하시겠습니까?",
-  "weight_deleteConfirm": "삭제",
   "weight_amPeriod": "오전",
   "weight_pmPeriod": "오후",
 
@@ -799,20 +587,6 @@
     }
   },
   "diet_selectTime": "급여/섭취 시간",
-  "diet_servingSummary": "배식 {count}회 · {grams}g",
-  "@diet_servingSummary": {
-    "placeholders": {
-      "count": {"type": "int"},
-      "grams": {"type": "String"}
-    }
-  },
-  "diet_eatingSummary": "취식 {count}회 · {grams}g",
-  "@diet_eatingSummary": {
-    "placeholders": {
-      "count": {"type": "int"},
-      "grams": {"type": "String"}
-    }
-  },
   "diet_selectType": "기록 유형",
   "diet_foodName": "음식 이름",
   "diet_amount": "양(g)",
@@ -826,48 +600,6 @@
   },
 
   "faq_title": "자주 묻는 질문",
-  "faq_categoryGeneral": "일반",
-  "faq_categoryUsage": "기능 사용법",
-  "faq_categoryAccount": "계정 관리",
-  "faq_categoryPet": "반려동물 관리",
-  "faq_q1": "이 앱은 무료인가요?",
-  "faq_a1": "네, Perch Care는 무료로 이용할 수 있어요. 앵박사 질문과 사진 확인도 무료이고, 매달 쓸 수 있는 횟수는 매월 1일에 다시 채워져요. 이번 달 남은 질문 수는 앵박사 탭에서 볼 수 있어요.",
-  "faq_q2": "AI 건강 분석은 얼마나 정확한가요?",
-  "faq_a2": "AI 분석은 참고용이며, 정확한 진단을 대체하지 않습니다. 반려동물의 건강에 이상이 있다면 반드시 수의사와 상담해 주세요.",
-  "faq_q3": "데이터는 안전하게 보존되나요?",
-  "faq_a3": "모든 데이터는 암호화되어 안전하게 서버에 저장됩니다. 기기를 변경하더라도 로그인하면 데이터가 복원됩니다.",
-  "faq_q4": "체중은 어떻게 기록하나요?",
-  "faq_a4": "기록 탭에서 체중 카드를 탭한 뒤 날짜를 선택하고 체중(g)을 입력하면 됩니다.",
-  "faq_q5": "사료 기록은 어떻게 하나요?",
-  "faq_a5": "기록 탭의 사료 카드를 탭하면 기록 화면으로 이동합니다. 각 항목을 추가하고 저장하세요.",
-  "faq_q6": "BHI(건강지수)는 무엇인가요?",
-  "faq_a6": "BHI(Bird Health Index)는 체중, 사료, 수분 기록을 종합하여 반려조의 건강 상태를 점수로 보여주는 지표입니다.",
-  "faq_q7": "기록을 수정하거나 삭제할 수 있나요?",
-  "faq_a7": "네, 사료 기록은 항목을 탭하면 수정할 수 있습니다. 삭제는 항목을 왼쪽으로 스와이프하면 됩니다.",
-  "faq_q8": "언어를 변경하려면 어떻게 하나요?",
-  "faq_a8": "프로필 화면의 '언어 설정'에서 한국어, English, 中文 중 선택할 수 있습니다.",
-  "faq_q9": "소셜 계정을 연동하거나 해제하려면?",
-  "faq_a9": "프로필 화면의 '소셜 계정 연동'에서 Google, Apple 계정을 연동하거나 해제할 수 있습니다.",
-  "faq_q10": "회원 탈퇴하면 데이터는 어떻게 되나요?",
-  "faq_a10": "탈퇴 시 모든 개인정보와 반려동물 기록이 영구적으로 삭제되며 복구할 수 없습니다.",
-  "faq_q11": "반려동물을 추가하거나 삭제하려면?",
-  "faq_a11": "프로필 화면의 '나의 반려가족'에서 (+) 버튼으로 추가하고, (X) 버튼으로 삭제할 수 있습니다.",
-  "faq_q12": "어떤 종을 지원하나요?",
-  "faq_a12": "현재 앵무새류(사랑앵무, 왕관앵무 등)를 지원하고 있으며, 다른 조류 종은 추후 지원 예정입니다.",
-  "faq_q13": "Android나 HarmonyOS도 지원하나요?",
-  "faq_a13": "현재는 iOS만 지원하고 있습니다. Android 및 HarmonyOS 버전은 개발 중이며, 추후 출시 예정입니다.",
-  "faq_q17": "AI 비전 건강체크는 어떻게 사용하나요?",
-  "faq_a17": "기록 탭의 'AI 건강체크' 버튼을 탭한 후, 분석 유형(전체 외형/부위별/배변/먹이)을 선택하고 사진을 촬영하거나 앨범에서 선택하세요.",
-  "faq_q18": "어떤 부위를 분석할 수 있나요?",
-  "faq_a18": "전체 외형, 눈, 부리, 깃털, 발을 개별적으로 분석할 수 있으며, 배변 상태 및 먹이 안전성도 확인할 수 있습니다.",
-  "faq_q19": "건강체크 기록은 어디서 볼 수 있나요?",
-  "faq_a19": "AI 건강체크 화면 상단의 '기록' 버튼을 탭하면 건강체크 결과를 확인할 수 있습니다.",
-  "faq_q20": "AI 백과사전(챗봇)은 어떻게 사용하나요?",
-  "faq_a20": "앵박사 탭에서 반려조 관련 질문을 할 수 있습니다. 앱을 열면 가장 먼저 보이는 화면이에요.",
-  "faq_q21": "채팅 기록은 저장되나요?",
-  "faq_a21": "네, 채팅 기록은 서버에 안전하게 저장됩니다. 로그아웃 후 다시 로그인해도 이전 대화를 확인할 수 있습니다.",
-  "faq_q22": "품종별 표준 체중 정보는 어디서 확인하나요?",
-  "faq_a22": "체중 기록 화면에서 품종별 표준 체중 범위가 차트에 표시됩니다. 반려동물 프로필에서 품종을 설정하세요.",
 
   "hc_title": "AI 건강체크",
   "hc_photoSubtitle": "사진 한 장으로 건강 상태를 확인하세요",
@@ -899,7 +631,6 @@
   "hc_selectFromAlbum": "앨범에서 선택",
   "hc_photoHint": "사진을 촬영하거나\n앨범에서 선택해주세요",
 
-  "hc_registerPetFirst": "펫을 먼저 등록해주세요",
   "hc_analysisError": "분석 중 오류가 발생했습니다.\n다시 시도해주세요.",
   "hc_cancelAnalysis": "분석 취소",
   "hc_cancelAnalysisConfirm": "분석을 취소하시겠습니까?",
@@ -1012,7 +743,6 @@
   },
   "ai_ageLessThanMonth": "1개월 미만",
 
-  "hc_history": "기록",
   "hc_historyTitle": "건강체크 기록",
   "hc_historyEmpty": "아직 건강체크 기록이 없어요",
   "hc_historyEmptyDesc": "AI 건강체크를 통해 앵무새의 건강을 확인해보세요",
@@ -1035,7 +765,6 @@
   "home_healthSummaryFoodConsistency": "급여 일관성",
   "home_healthSummaryWaterConsistency": "음수 일관성",
   "home_insightsTitle": "이번 주 인사이트",
-  "home_insightsEmpty": "아직 인사이트가 없습니다",
   "home_insightsRecommendations": "추천 사항",
 
   "dailyRecord_title": "일일 기록",
@@ -1052,7 +781,6 @@
   "dailyRecord_deleted": "일일 기록이 삭제되었습니다",
   "dailyRecord_saveError": "일일 기록 저장 중 오류가 발생했습니다",
   "dailyRecord_deleteError": "일일 기록 삭제 중 오류가 발생했습니다",
-  "weightDetail_monthDailyRecord": "이번 달 일일 기록",
   "weightDetail_dateDailyRecord": "{month}월 {day}일 일일 기록",
   "@weightDetail_dateDailyRecord": {
     "placeholders": {
@@ -1060,20 +788,12 @@
       "day": {"type": "int"}
     }
   },
-  "weightDetail_noDailyRecord": "등록된 일일 기록이 없습니다",
   "weightDetail_noDailyRecordOnDate": "이 날에 등록된 일일 기록이 없습니다",
   "weightDetail_addDailyRecordHint": "아래 버튼을 눌러 기록을 추가해보세요",
-  "btn_addSchedule": "일정 추가",
   "btn_addDailyRecord": "일일 기록 추가",
-
-  "profileSetup_title": "프로필 설정",
-  "profileSetup_emailNone": "등록된 이메일이 없습니다",
-  "profileSetup_complete": "입력완료",
-  "profileSetup_saveError": "프로필 저장 중 오류가 발생했습니다.",
 
   "timePicker_title": "시간을 선택해주세요",
   "timePicker_confirm": "선택 완료",
-
 
   "datetime_am": "오전",
   "datetime_pm": "오후",
@@ -1101,28 +821,8 @@
 
   "common_defaultPetName": "사랑이",
 
-  "profile_ageYears": "{years}년",
-  "@profile_ageYears": {
-    "placeholders": {
-      "years": {"type": "int"}
-    }
-  },
-  "profile_ageMonths": "{months}개월",
-  "@profile_ageMonths": {
-    "placeholders": {
-      "months": {"type": "int"}
-    }
-  },
-  "profile_ageDays": "{days}일",
-  "@profile_ageDays": {
-    "placeholders": {
-      "days": {"type": "int"}
-    }
-  },
-
   "a11y_goBack": "뒤로 가기",
   "a11y_close": "닫기",
-  "a11y_dismissKeyboard": "키보드 닫기",
   "a11y_previousMonth": "이전 달",
   "a11y_nextMonth": "다음 달",
   "a11y_selectDate": "날짜 선택",
@@ -1131,14 +831,10 @@
   "a11y_editFoodRecord": "사료 기록 수정",
   "a11y_deleteFoodRecord": "사료 기록 삭제",
   "a11y_editDailyRecord": "일일 기록 수정",
-  "a11y_editProfilePhoto": "프로필 사진 수정",
   "a11y_editPetProfilePhoto": "펫 프로필 사진 수정",
   "a11y_toggleInputSheet": "입력 시트 펼치기/접기",
   "a11y_selectPet": "펫 선택",
   "a11y_wciHealthStatus": "WCI 건강 상태",
-  "a11y_selectLanguage": "언어 선택",
-  "a11y_editProfile": "프로필 수정",
-  "a11y_editPetProfile": "펫 프로필 수정",
   "a11y_removeSelectedImage": "선택한 이미지 제거",
   "a11y_addBird": "새 추가",
   "a11y_recordedToday": "오늘 기록함",

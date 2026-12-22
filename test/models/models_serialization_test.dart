@@ -900,7 +900,7 @@ void main() {
   });
 
   // ---------------------------------------------------------------------------
-  // BreedStandard & WeightRangeInfo
+  // BreedStandard
   // ---------------------------------------------------------------------------
   group('BreedStandard', () {
     Map<String, dynamic> fullJson() => {
@@ -977,61 +977,6 @@ void main() {
       final standard = BreedStandard.fromJson(json);
 
       expect(standard.idealRangeText, '85g - 95g');
-    });
-  });
-
-  group('WeightRangeInfo', () {
-    Map<String, dynamic> fullJson() => {
-          'min_g': 70.0,
-          'ideal_min_g': 80.0,
-          'ideal_max_g': 100.0,
-          'max_g': 120.0,
-          'current_position': 'in_ideal',
-          'current_percentage': 55.0,
-        };
-
-    test('fromJson 전체 필드 정상 파싱', () {
-      final info = WeightRangeInfo.fromJson(fullJson());
-
-      expect(info.minG, 70.0);
-      expect(info.minG, isA<double>());
-      expect(info.idealMinG, 80.0);
-      expect(info.idealMaxG, 100.0);
-      expect(info.maxG, 120.0);
-      expect(info.currentPosition, 'in_ideal');
-      expect(info.currentPercentage, 55.0);
-      expect(info.currentPercentage, isA<double>());
-    });
-
-    test('fromJson currentPosition 다양한 값 파싱', () {
-      for (final position in [
-        'below_min',
-        'below_ideal',
-        'in_ideal',
-        'above_ideal',
-        'above_max',
-      ]) {
-        final json = {...fullJson(), 'current_position': position};
-        final info = WeightRangeInfo.fromJson(json);
-        expect(info.currentPosition, position);
-      }
-    });
-
-    test('fromJson num → double 변환 (정수 입력)', () {
-      final json = {
-        'min_g': 70,
-        'ideal_min_g': 80,
-        'ideal_max_g': 100,
-        'max_g': 120,
-        'current_position': 'in_ideal',
-        'current_percentage': 55,
-      };
-
-      final info = WeightRangeInfo.fromJson(json);
-
-      expect(info.minG, 70.0);
-      expect(info.currentPercentage, 55.0);
-      expect(info.minG, isA<double>());
     });
   });
 

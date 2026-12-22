@@ -27,24 +27,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_edit => 'Edit';
 
   @override
-  String get common_later => 'Later';
-
-  @override
   String get common_view => 'View';
 
   @override
   String get common_noData => 'No data available';
 
   @override
-  String get common_loading => 'Loading...';
-
-  @override
   String get common_saveSuccess => 'Saved successfully.';
-
-  @override
-  String common_saveError(String error) {
-    return 'Error while saving: $error';
-  }
 
   @override
   String get common_collapse => 'Collapse';
@@ -53,13 +42,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String common_showAll(int count) {
     return 'Show all ($count)';
   }
-
-  @override
-  String get onboarding_title => 'Nice to meet you!';
-
-  @override
-  String get onboarding_description =>
-      'Beyond simple records, understand your parrot\'s\ncondition more deeply with AI analysis.';
 
   @override
   String get btn_start => 'Get Started';
@@ -189,31 +171,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get account_otherMethods => 'See other options';
 
   @override
-  String get login_title => 'Login';
-
-  @override
   String get login_google => 'Sign in with Google';
 
   @override
   String get login_apple => 'Sign in with Apple';
 
   @override
-  String get login_email => 'Sign in with Email';
-
-  @override
   String get login_button => 'Login';
-
-  @override
-  String get login_notMember => 'Not a member yet?';
-
-  @override
-  String get login_signup => 'Sign Up';
-
-  @override
-  String get login_saveId => 'Remember ID';
-
-  @override
-  String get login_findIdPassword => 'Find ID/Password';
 
   @override
   String get input_email => 'Email';
@@ -225,35 +189,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get input_password => 'Password';
 
   @override
-  String get input_password_hint => 'Enter your password';
-
-  @override
-  String get input_name => 'Name';
-
-  @override
   String get input_name_hint => 'Enter your name';
-
-  @override
-  String get dialog_goSignup => 'Go to Sign Up';
 
   @override
   String get signup_title => 'Sign Up';
 
   @override
   String get signup_confirmEmail => 'Confirm your email';
-
-  @override
-  String get signup_button => 'Sign Up';
-
-  @override
-  String get signup_alreadyMember => 'Already have an account?';
-
-  @override
-  String get signup_completeTitle => 'Sign Up Complete';
-
-  @override
-  String get signup_completeMessage =>
-      'Registration is complete!\nPlease log in to use the service.';
 
   @override
   String get terms_agreeAll => 'Agree to All';
@@ -277,50 +219,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get terms_marketing => 'Marketing Communications';
 
   @override
-  String get terms_sectionTitle => 'Terms & Policies';
-
-  @override
-  String get forgot_title => 'Find Password';
-
-  @override
-  String get forgot_description =>
-      'Enter the email you used to sign up.\nWe will send you a password reset code.';
-
-  @override
-  String get btn_sendCode => 'Send Code';
-
-  @override
-  String get forgot_codeTitle => 'Enter Code';
-
-  @override
-  String get forgot_codeDescription =>
-      'A recovery code has been sent to you.\nPlease enter the code within 2 minutes.';
-
-  @override
-  String forgot_codeSentTo(String destination) {
-    return 'Code sent to $destination.';
-  }
-
-  @override
-  String forgot_timeRemaining(String time) {
-    return '$time remaining to enter the code.';
-  }
-
-  @override
-  String get btn_resendCode => 'Resend Code';
-
-  @override
-  String get forgot_newPasswordTitle => 'New Password';
-
-  @override
-  String get forgot_newPasswordDescription =>
-      'Please enter a new password.\nYou cannot use a previously used password.';
-
-  @override
   String get input_newPassword => 'New password';
-
-  @override
-  String get input_confirmPassword => 'Confirm Password';
 
   @override
   String get password_strength_weak => 'Weak';
@@ -330,9 +229,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get password_strength_strong => 'Strong';
-
-  @override
-  String get btn_resetComplete => 'Reset Complete';
 
   @override
   String get home_monthlyUnit => 'Monthly';
@@ -388,9 +284,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get home_water => 'Water';
-
-  @override
-  String get home_waterHint => 'Enter water intake';
 
   @override
   String get home_recordsView => 'Past Records';
@@ -498,19 +391,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Significant weight gain. Diet and activity adjustment needed.';
 
   @override
-  String get weight_unitGram => 'g';
-
-  @override
   String get weight_breedRange => 'Breed Weight Range';
 
   @override
   String weight_breedRangeIdeal(double min, double max) {
     return 'Ideal: ${min}g - ${max}g';
-  }
-
-  @override
-  String weight_breedRangeFull(double min, double max) {
-    return 'Range: ${min}g - ${max}g';
   }
 
   @override
@@ -561,25 +446,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weightDetail_noPet => 'No active pet. Please add a pet first.';
 
   @override
-  String get weightDetail_noSchedule => 'No scheduled events';
-
-  @override
-  String get weightDetail_addScheduleHint =>
-      'Tap the button below to add an event';
-
-  @override
-  String get weightDetail_monthSchedule => 'This Month\'s Schedule';
-
-  @override
-  String weightDetail_dateSchedule(int month, int day) {
-    return 'Schedule for $month/$day';
-  }
-
-  @override
-  String get weightDetail_noScheduleOnDate =>
-      'No scheduled events for this date';
-
-  @override
   String get weightDetail_noWeightRecord => 'No weight records this month';
 
   @override
@@ -588,19 +454,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get btn_addRecord => 'Add Record';
-
-  @override
   String get weightDetail_today => 'Today';
 
   @override
   String get profile_title => 'Profile';
-
-  @override
-  String get profile_myPets => 'My Pets';
-
-  @override
-  String get profile_addNewPet => 'Add New Pet';
 
   @override
   String get pet_delete => 'Delete Pet';
@@ -616,76 +473,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pet_deleteConfirmButton => 'Delete';
 
   @override
-  String get profile_socialAccounts => 'Linked Accounts';
-
-  @override
-  String get profile_link => 'Link';
-
-  @override
-  String get profile_linked => 'Connected';
-
-  @override
-  String get profile_notLinked => 'Not connected';
-
-  @override
-  String get profile_unlink => 'Unlink';
-
-  @override
-  String get profile_appSupport => 'App Support';
-
-  @override
   String get profile_rateApp => 'Rate this app';
-
-  @override
-  String get profile_accountManagement => 'Account';
 
   @override
   String get profile_logout => 'Logout';
 
   @override
   String get profile_deleteAccount => 'Delete Account';
-
-  @override
-  String get profile_noSpecies => 'No species info';
-
-  @override
-  String get profile_noAge => 'No age info';
-
-  @override
-  String profile_ageFormat(int years, int months, int days) {
-    return '${years}y ${months}m ${days}d';
-  }
-
-  @override
-  String get dialog_unlinkTitle => 'Unlink Social Account';
-
-  @override
-  String dialog_unlinkContent(String provider) {
-    return 'Unlink $provider account?';
-  }
-
-  @override
-  String get dialog_logoutTitle => 'Logout';
-
-  @override
-  String get dialog_logoutContent => 'Are you sure you want to logout?';
-
-  @override
-  String get dialog_deleteAccountTitle => 'Delete Account';
-
-  @override
-  String get dialog_deleteAccountContent =>
-      'All recorded data including weight, food, water, and health check records will be permanently deleted and cannot be recovered.';
-
-  @override
-  String get dialog_deleteAccountFinalTitle => 'Are you sure?';
-
-  @override
-  String get dialog_deleteAccountFinalContent =>
-      'This action cannot be undone.';
-
-  @override
-  String get dialog_delete => 'Delete';
 
   @override
   String get pet_profile => 'Profile';
@@ -718,51 +512,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pet_genderUnknown => 'Unknown';
 
   @override
-  String get error_googleLogin => 'Error during Google login.';
-
-  @override
-  String get error_appleLogin => 'Error during Apple login.';
-
-  @override
-  String get error_login => 'Error during login.';
-
-  @override
   String get error_loginRetry => 'Login failed. Please try again.';
-
-  @override
-  String get error_sendCode => 'Error sending code.';
 
   @override
   String get error_invalidCode => 'The code is wrong or has expired';
 
   @override
-  String get error_passwordChange => 'Error changing password.';
-
-  @override
   String get error_unexpected => 'Unexpected error. Please try again.';
 
   @override
-  String error_saveFailed(String error) {
-    return 'Error saving: $error';
-  }
-
-  @override
   String get error_loadPet => 'Failed to load pet info.';
-
-  @override
-  String get error_deleteAccount =>
-      'Failed to delete account. Please try again.';
-
-  @override
-  String get error_linkGoogle => 'Failed to link Google account.';
-
-  @override
-  String get error_linkApple => 'Failed to link Apple account.';
-
-  @override
-  String error_unlinkFailed(String provider) {
-    return 'Failed to unlink $provider account.';
-  }
 
   @override
   String get snackbar_codeResent => 'We sent the code again';
@@ -774,24 +533,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get snackbar_saved => 'Saved.';
 
   @override
-  String get snackbar_updated => 'Updated.';
-
-  @override
-  String get snackbar_registered => 'Registered.';
-
-  @override
   String get snackbar_deleted => 'Deleted.';
-
-  @override
-  String get snackbar_googleLinked => 'Google account linked.';
-
-  @override
-  String get snackbar_appleLinked => 'Apple account linked.';
-
-  @override
-  String snackbar_unlinked(String provider) {
-    return '$provider account unlinked.';
-  }
 
   @override
   String get validation_enterEmail => 'Please enter your email.';
@@ -801,22 +543,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validation_enterPassword => 'Please enter your password.';
-
-  @override
-  String get validation_passwordMin8 =>
-      'Password must be at least 8 characters';
-
-  @override
-  String get validation_enterName => 'Please enter your name';
-
-  @override
-  String get validation_checkInput => 'Please check your input';
-
-  @override
-  String get validation_enterNewPassword => 'Please enter a new password.';
-
-  @override
-  String get validation_confirmPassword => 'Please confirm your password.';
 
   @override
   String get validation_passwordMismatch => 'Passwords do not match.';
@@ -848,36 +574,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String datetime_dateShort(int month, int day, String weekday) {
-    return '$month/$day ($weekday)';
-  }
-
-  @override
-  String get social_google => 'Google';
-
-  @override
-  String get social_apple => 'Apple';
-
-  @override
-  String get profile_user => 'User';
-
-  @override
-  String get profile_userSuffix => '';
-
-  @override
-  String get profile_languageSettings => 'Language';
-
-  @override
   String get profile_languageSelect => 'Select Language';
-
-  @override
-  String get profile_deviceDefault => 'Device Default';
-
-  @override
-  String get profile_deviceDefaultSubtitle => 'Follow system language';
-
-  @override
-  String get profile_zeroDay => '0d';
 
   @override
   String get bhi_title => 'Health Score';
@@ -966,49 +663,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get food_title => 'Food';
 
   @override
-  String get food_addTitle => 'Add Food';
-
-  @override
-  String get food_editTitle => 'Edit Food';
-
-  @override
-  String get food_nameLabel => 'Food Name';
-
-  @override
-  String get food_totalIntake => 'Total Intake (g)';
-
-  @override
-  String get food_targetAmount => 'Target Amount (g)';
-
-  @override
-  String get food_intakeCount => 'Intake Count';
-
-  @override
   String get food_routine => 'Feeding Routine';
-
-  @override
-  String get food_addFood => 'Register food being eaten';
-
-  @override
-  String get food_dailyTarget => 'Daily Target';
-
-  @override
-  String food_recommendedRange(int min, int max) {
-    return 'Recommended: $min~${max}g/day';
-  }
-
-  @override
-  String get food_dailyCount => 'Daily Intake Count';
-
-  @override
-  String food_perMeal(int amount) {
-    return 'Per meal: ${amount}g';
-  }
-
-  @override
-  String food_timesCount(int count) {
-    return '$count times';
-  }
 
   @override
   String get pet_defaultName => 'Bird';
@@ -1189,16 +844,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get datetime_weekdayFull_sat => 'Saturday';
 
   @override
-  String datetime_minutes(int minutes) {
-    return '$minutes min';
-  }
-
-  @override
-  String datetime_seconds(int seconds) {
-    return '$seconds sec';
-  }
-
-  @override
   String get notification_title => 'Notifications';
 
   @override
@@ -1255,15 +900,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String notification_hoursAgo(int hours) {
     return '${hours}h ago';
   }
-
-  @override
-  String get schedule_saveError => 'Error saving schedule.';
-
-  @override
-  String get schedule_deleted => 'Schedule deleted.';
-
-  @override
-  String get schedule_deleteError => 'Failed to delete schedule.';
 
   @override
   String schedule_reminderMinutes(int minutes) {
@@ -1363,25 +999,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Check AI-analyzed health signals here.';
 
   @override
-  String get coach_waterCard_title => 'Water Record';
-
-  @override
-  String get coach_waterCard_body =>
-      'Record water intake here.\nHydration is key to health management.';
-
-  @override
   String get coach_recordsView_title => 'Past Records';
 
   @override
   String get coach_recordsView_body =>
       'View weight changes and daily records\nat a glance here.';
-
-  @override
-  String get coach_chatbotTab_title => 'Dr. Parrot';
-
-  @override
-  String get coach_chatbotTab_body =>
-      'Have questions about parrots?\nAsk our AI Dr. Parrot!';
 
   @override
   String get coach_aiHealthCheck_title => 'AI Health Check';
@@ -1424,13 +1046,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coach_recordAddBtn_body =>
       'Tap this button to add a daily record.';
-
-  @override
-  String get coach_recordSchedule_title => 'Schedule';
-
-  @override
-  String get coach_recordSchedule_body =>
-      'View and manage schedules for the selected date.\nTrack vet visits, medications, and more.';
 
   @override
   String get coach_recordDailyRecord_title => 'Daily Record';
@@ -1596,20 +1211,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'See how weight (60pts), food (25pts), and water (15pts) contribute to the total score.';
 
   @override
-  String get coach_profileAddPet_title => 'Add Another Pet';
-
-  @override
-  String get coach_profileAddPet_body =>
-      'Managing multiple birds? Add them here and switch between profiles easily.';
-
-  @override
-  String get coach_profilePetCard_title => 'Select Active Pet';
-
-  @override
-  String get coach_profilePetCard_body =>
-      'Tap any pet card to switch. The active pet\'s data will be shown throughout the app.';
-
-  @override
   String get coach_petDetailImage_title => 'Add Pet Photo';
 
   @override
@@ -1643,15 +1244,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String weight_multipleRecords(int count) {
     return '$count measurements';
   }
-
-  @override
-  String get weight_addAnother => 'Add Another';
-
-  @override
-  String get weight_deleteRecord => 'Delete this record?';
-
-  @override
-  String get weight_deleteConfirm => 'Delete';
 
   @override
   String get weight_amPeriod => 'AM';
@@ -1698,16 +1290,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diet_selectTime => 'Serving/Eating Time';
 
   @override
-  String diet_servingSummary(int count, String grams) {
-    return 'Served ${count}x · ${grams}g';
-  }
-
-  @override
-  String diet_eatingSummary(int count, String grams) {
-    return 'Eaten ${count}x · ${grams}g';
-  }
-
-  @override
   String get diet_selectType => 'Record Type';
 
   @override
@@ -1730,151 +1312,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faq_title => 'FAQ';
-
-  @override
-  String get faq_categoryGeneral => 'General';
-
-  @override
-  String get faq_categoryUsage => 'How to Use';
-
-  @override
-  String get faq_categoryAccount => 'Account';
-
-  @override
-  String get faq_categoryPet => 'Pet Management';
-
-  @override
-  String get faq_q1 => 'Is this app free?';
-
-  @override
-  String get faq_a1 =>
-      'Yes — Perch Care is free to use. Questions to Dr. Parrot and photo checks are free too, with a monthly limit that resets on the 1st. You can see how many questions are left this month in the Dr. Parrot tab.';
-
-  @override
-  String get faq_q2 => 'How accurate is the AI health analysis?';
-
-  @override
-  String get faq_a2 =>
-      'AI analysis is for reference only and does not replace professional diagnosis. If your pet has health concerns, please consult a veterinarian.';
-
-  @override
-  String get faq_q3 => 'Is my data stored safely?';
-
-  @override
-  String get faq_a3 =>
-      'All data is encrypted and securely stored on our servers. Your data is restored when you log in on a new device.';
-
-  @override
-  String get faq_q4 => 'How do I record weight?';
-
-  @override
-  String get faq_a4 =>
-      'In the Records tab, tap the weight card, select a date, and enter the weight in grams.';
-
-  @override
-  String get faq_q5 => 'How do I record food?';
-
-  @override
-  String get faq_a5 =>
-      'Tap the food card in the Records tab to go to the recording page. Add items and save.';
-
-  @override
-  String get faq_q6 => 'What is BHI (Health Index)?';
-
-  @override
-  String get faq_a6 =>
-      'BHI (Bird Health Index) is a score that combines weight, food, and water records to show your bird\'s overall health status.';
-
-  @override
-  String get faq_q7 => 'Can I edit or delete records?';
-
-  @override
-  String get faq_a7 =>
-      'Yes, tap a food record to edit it. Swipe left on an item to delete it.';
-
-  @override
-  String get faq_q8 => 'How do I change the language?';
-
-  @override
-  String get faq_a8 =>
-      'Go to Profile > Language Settings and choose between Korean, English, or Chinese.';
-
-  @override
-  String get faq_q9 => 'How do I link or unlink social accounts?';
-
-  @override
-  String get faq_a9 =>
-      'Go to Profile > Social Account Linking to manage Google and Apple account connections.';
-
-  @override
-  String get faq_q10 => 'What happens to my data if I delete my account?';
-
-  @override
-  String get faq_a10 =>
-      'All personal information and pet records are permanently deleted and cannot be recovered.';
-
-  @override
-  String get faq_q11 => 'How do I add or delete a pet?';
-
-  @override
-  String get faq_a11 =>
-      'Go to Profile > My Pets. Use the (+) button to add and the (X) button to delete.';
-
-  @override
-  String get faq_q12 => 'Which species are supported?';
-
-  @override
-  String get faq_a12 =>
-      'Currently parrots (budgies, cockatiels, etc.) are supported. Other bird species will be added in the future.';
-
-  @override
-  String get faq_q13 => 'Is Android or HarmonyOS supported?';
-
-  @override
-  String get faq_a13 =>
-      'Currently only iOS is supported. Android and HarmonyOS versions are in development and will be released in the future.';
-
-  @override
-  String get faq_q17 => 'How do I use AI Vision Health Check?';
-
-  @override
-  String get faq_a17 =>
-      'Tap the \'AI Health Check\' button in the Records tab, select an analysis type (full body/body part/droppings/food), then take a photo or choose from your album.';
-
-  @override
-  String get faq_q18 => 'Which body parts can be analyzed?';
-
-  @override
-  String get faq_a18 =>
-      'You can analyze full body, eyes, beak, feathers, and feet individually. Droppings analysis and food safety checks are also available.';
-
-  @override
-  String get faq_q19 => 'Where can I view health check records?';
-
-  @override
-  String get faq_a19 =>
-      'Tap the \'History\' button at the top of the AI Health Check screen to view your health check results.';
-
-  @override
-  String get faq_q20 => 'How do I use the AI Encyclopedia (chatbot)?';
-
-  @override
-  String get faq_a20 =>
-      'Ask questions about your bird in the Dr. Parrot tab. It\'s the first screen you see when you open the app.';
-
-  @override
-  String get faq_q21 => 'Are chat records saved?';
-
-  @override
-  String get faq_a21 =>
-      'Yes, chat records are securely stored on the server. You can view previous conversations even after logging out and back in.';
-
-  @override
-  String get faq_q22 => 'Where can I check breed-specific standard weight?';
-
-  @override
-  String get faq_a22 =>
-      'Standard weight ranges for your breed are displayed on the weight chart. Set your pet\'s breed in the pet profile.';
 
   @override
   String get hc_title => 'AI Health Check';
@@ -1943,9 +1380,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hc_photoHint => 'Take a photo or\nselect from album';
-
-  @override
-  String get hc_registerPetFirst => 'Please register your pet first';
 
   @override
   String get hc_analysisError =>
@@ -2218,9 +1652,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ai_ageLessThanMonth => 'Less than 1 month';
 
   @override
-  String get hc_history => 'History';
-
-  @override
   String get hc_historyTitle => 'Health Check History';
 
   @override
@@ -2282,9 +1713,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home_insightsTitle => 'Weekly Insights';
 
   @override
-  String get home_insightsEmpty => 'No insights yet';
-
-  @override
   String get home_insightsRecommendations => 'Recommendations';
 
   @override
@@ -2331,15 +1759,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyRecord_deleteError => 'Failed to delete daily record';
 
   @override
-  String get weightDetail_monthDailyRecord => 'Daily Records This Month';
-
-  @override
   String weightDetail_dateDailyRecord(int month, int day) {
     return 'Daily Record for $month/$day';
   }
-
-  @override
-  String get weightDetail_noDailyRecord => 'No daily records yet';
 
   @override
   String get weightDetail_noDailyRecordOnDate =>
@@ -2350,22 +1772,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap the button below to add a record';
 
   @override
-  String get btn_addSchedule => 'Add Schedule';
-
-  @override
   String get btn_addDailyRecord => 'Add Daily Record';
-
-  @override
-  String get profileSetup_title => 'Profile Setup';
-
-  @override
-  String get profileSetup_emailNone => 'No email registered';
-
-  @override
-  String get profileSetup_complete => 'Complete';
-
-  @override
-  String get profileSetup_saveError => 'Error saving profile.';
 
   @override
   String get timePicker_title => 'Select Time';
@@ -2420,28 +1827,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_defaultPetName => 'Buddy';
 
   @override
-  String profile_ageYears(int years) {
-    return '${years}y';
-  }
-
-  @override
-  String profile_ageMonths(int months) {
-    return '${months}m';
-  }
-
-  @override
-  String profile_ageDays(int days) {
-    return '${days}d';
-  }
-
-  @override
   String get a11y_goBack => 'Go back';
 
   @override
   String get a11y_close => 'Close';
-
-  @override
-  String get a11y_dismissKeyboard => 'Dismiss keyboard';
 
   @override
   String get a11y_previousMonth => 'Previous month';
@@ -2468,9 +1857,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get a11y_editDailyRecord => 'Edit daily record';
 
   @override
-  String get a11y_editProfilePhoto => 'Edit profile photo';
-
-  @override
   String get a11y_editPetProfilePhoto => 'Edit pet profile photo';
 
   @override
@@ -2481,15 +1867,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get a11y_wciHealthStatus => 'WCI health status';
-
-  @override
-  String get a11y_selectLanguage => 'Select language';
-
-  @override
-  String get a11y_editProfile => 'Edit profile';
-
-  @override
-  String get a11y_editPetProfile => 'Edit pet profile';
 
   @override
   String get a11y_removeSelectedImage => 'Remove selected image';

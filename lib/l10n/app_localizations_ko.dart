@@ -27,24 +27,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_edit => '수정';
 
   @override
-  String get common_later => '나중에 하기';
-
-  @override
   String get common_view => '보기';
 
   @override
   String get common_noData => '데이터가 없습니다';
 
   @override
-  String get common_loading => '로딩 중...';
-
-  @override
   String get common_saveSuccess => '저장되었습니다.';
-
-  @override
-  String common_saveError(String error) {
-    return '저장 중 오류가 발생했습니다: $error';
-  }
 
   @override
   String get common_collapse => '접기';
@@ -53,13 +42,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String common_showAll(int count) {
     return '전체 보기 ($count건)';
   }
-
-  @override
-  String get onboarding_title => '만나서 반가워요!';
-
-  @override
-  String get onboarding_description =>
-      '단순한 기록을 넘어, AI 분석으로 앵무새의\n상태를 더 깊이 이해해 보세요.';
 
   @override
   String get btn_start => '시작하기';
@@ -187,31 +169,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get account_otherMethods => '다른 방법 보기';
 
   @override
-  String get login_title => '로그인';
-
-  @override
   String get login_google => 'Google 계정으로 로그인';
 
   @override
   String get login_apple => 'Apple로 로그인';
 
   @override
-  String get login_email => '이메일로 로그인';
-
-  @override
   String get login_button => '로그인';
-
-  @override
-  String get login_notMember => '아직 회원이 아니신가요?';
-
-  @override
-  String get login_signup => '회원가입';
-
-  @override
-  String get login_saveId => '아이디 저장';
-
-  @override
-  String get login_findIdPassword => '아이디/비밀번호 찾기';
 
   @override
   String get input_email => '이메일';
@@ -223,34 +187,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get input_password => '비밀번호';
 
   @override
-  String get input_password_hint => '비밀번호를 입력해 주세요';
-
-  @override
-  String get input_name => '이름';
-
-  @override
   String get input_name_hint => '이름을 입력해 주세요';
-
-  @override
-  String get dialog_goSignup => '회원가입하기';
 
   @override
   String get signup_title => '가입하기';
 
   @override
   String get signup_confirmEmail => '이메일을 확인해 주세요';
-
-  @override
-  String get signup_button => '회원가입';
-
-  @override
-  String get signup_alreadyMember => '이미 계정이 있으신가요?';
-
-  @override
-  String get signup_completeTitle => '회원가입 완료';
-
-  @override
-  String get signup_completeMessage => '회원가입이 완료되었습니다!\n로그인 후 서비스를 이용할 수 있습니다.';
 
   @override
   String get terms_agreeAll => '전체 동의';
@@ -274,50 +217,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get terms_marketing => '마케팅 정보 수신 동의';
 
   @override
-  String get terms_sectionTitle => '약관 및 정책';
-
-  @override
-  String get forgot_title => '비밀번호 찾기';
-
-  @override
-  String get forgot_description =>
-      '가입 시 사용한 이메일을 입력해 주세요.\n비밀번호 재설정 코드를 보내드립니다.';
-
-  @override
-  String get btn_sendCode => '코드 보내기';
-
-  @override
-  String get forgot_codeTitle => '코드 입력';
-
-  @override
-  String get forgot_codeDescription =>
-      '복구 코드가 귀하에게 전달되었습니다.\n전달 받은 코드를 2분안에 입력 하시길 바랍니다.';
-
-  @override
-  String forgot_codeSentTo(String destination) {
-    return '$destination(으)로 코드를 보냈습니다.';
-  }
-
-  @override
-  String forgot_timeRemaining(String time) {
-    return '코드 입력까지 $time 남았습니다.';
-  }
-
-  @override
-  String get btn_resendCode => '코드 다시 보내기';
-
-  @override
-  String get forgot_newPasswordTitle => '새로운 비밀번호';
-
-  @override
-  String get forgot_newPasswordDescription =>
-      '새로운 비밀번호를 입력해 주세요,\n이전에 사용하신 비밀번호는 사용 하실 수 없습니다.';
-
-  @override
   String get input_newPassword => '새 비밀번호';
-
-  @override
-  String get input_confirmPassword => '비밀번호 재입력';
 
   @override
   String get password_strength_weak => '약함';
@@ -327,9 +227,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get password_strength_strong => '강함';
-
-  @override
-  String get btn_resetComplete => '재설정 완료';
 
   @override
   String get home_monthlyUnit => '매월 단위';
@@ -385,9 +282,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get home_water => '수분';
-
-  @override
-  String get home_waterHint => '음수량을 입력해주세요';
 
   @override
   String get home_recordsView => '지난 기록';
@@ -488,19 +382,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get weight_level5Desc => '체중이 많이 늘었어요. 식단과 활동 조절이 필요해요.';
 
   @override
-  String get weight_unitGram => 'g';
-
-  @override
   String get weight_breedRange => '품종별 체중 범위';
 
   @override
   String weight_breedRangeIdeal(double min, double max) {
     return '이상적: ${min}g - ${max}g';
-  }
-
-  @override
-  String weight_breedRangeFull(double min, double max) {
-    return '범위: ${min}g - ${max}g';
   }
 
   @override
@@ -550,23 +436,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get weightDetail_noPet => '활성화된 펫이 없습니다. 펫을 먼저 추가해주세요.';
 
   @override
-  String get weightDetail_noSchedule => '등록된 일정이 없습니다';
-
-  @override
-  String get weightDetail_addScheduleHint => '아래 버튼을 눌러 일정을 추가해보세요';
-
-  @override
-  String get weightDetail_monthSchedule => '이번 달 일정';
-
-  @override
-  String weightDetail_dateSchedule(int month, int day) {
-    return '$month월 $day일 일정';
-  }
-
-  @override
-  String get weightDetail_noScheduleOnDate => '이 날에 등록된 일정이 없습니다';
-
-  @override
   String get weightDetail_noWeightRecord => '이번 달 체중 기록이 없습니다';
 
   @override
@@ -575,19 +444,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get btn_addRecord => '기록 추가';
-
-  @override
   String get weightDetail_today => '오늘';
 
   @override
   String get profile_title => '프로필';
-
-  @override
-  String get profile_myPets => '나의 반려가족';
-
-  @override
-  String get profile_addNewPet => '새로운 아이 등록하기';
 
   @override
   String get pet_delete => '반려동물 삭제';
@@ -603,75 +463,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pet_deleteConfirmButton => '삭제';
 
   @override
-  String get profile_socialAccounts => '소셜 계정 연동';
-
-  @override
-  String get profile_link => '연동';
-
-  @override
-  String get profile_linked => '연동됨';
-
-  @override
-  String get profile_notLinked => '미연동';
-
-  @override
-  String get profile_unlink => '해제';
-
-  @override
-  String get profile_appSupport => '앱 지원';
-
-  @override
   String get profile_rateApp => '앱 평가하기';
-
-  @override
-  String get profile_accountManagement => '계정 관리';
 
   @override
   String get profile_logout => '로그아웃';
 
   @override
   String get profile_deleteAccount => '회원 탈퇴';
-
-  @override
-  String get profile_noSpecies => '종 정보 없음';
-
-  @override
-  String get profile_noAge => '나이 정보 없음';
-
-  @override
-  String profile_ageFormat(int years, int months, int days) {
-    return '$years년 $months개월 $days일';
-  }
-
-  @override
-  String get dialog_unlinkTitle => '소셜 계정 연동 해제';
-
-  @override
-  String dialog_unlinkContent(String provider) {
-    return '$provider 계정 연동을 해제하시겠습니까?';
-  }
-
-  @override
-  String get dialog_logoutTitle => '로그아웃';
-
-  @override
-  String get dialog_logoutContent => '로그아웃 하시겠습니까?';
-
-  @override
-  String get dialog_deleteAccountTitle => '회원 탈퇴';
-
-  @override
-  String get dialog_deleteAccountContent =>
-      '탈퇴하시면 체중, 사료, 수분, 건강체크 등 기록된 모든 데이터가 영구적으로 삭제되며 복구할 수 없습니다.';
-
-  @override
-  String get dialog_deleteAccountFinalTitle => '정말 탈퇴하시겠습니까?';
-
-  @override
-  String get dialog_deleteAccountFinalContent => '이 작업은 되돌릴 수 없습니다.';
-
-  @override
-  String get dialog_delete => '탈퇴';
 
   @override
   String get pet_profile => '프로필';
@@ -704,50 +502,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pet_genderUnknown => '모름';
 
   @override
-  String get error_googleLogin => 'Google 로그인 중 오류가 발생했습니다.';
-
-  @override
-  String get error_appleLogin => 'Apple 로그인 중 오류가 발생했습니다.';
-
-  @override
-  String get error_login => '로그인 중 오류가 발생했습니다.';
-
-  @override
   String get error_loginRetry => '로그인 중 오류가 발생했습니다. 다시 시도해주세요.';
-
-  @override
-  String get error_sendCode => '코드 전송 중 오류가 발생했습니다.';
 
   @override
   String get error_invalidCode => '코드가 맞지 않거나 시간이 지났어요';
 
   @override
-  String get error_passwordChange => '비밀번호 변경 중 오류가 발생했습니다.';
-
-  @override
   String get error_unexpected => '예상치 못한 오류가 발생했습니다. 다시 시도해 주세요.';
 
   @override
-  String error_saveFailed(String error) {
-    return '저장 중 오류가 발생했습니다: $error';
-  }
-
-  @override
   String get error_loadPet => '펫 정보를 불러오는데 실패했습니다.';
-
-  @override
-  String get error_deleteAccount => '회원 탈퇴에 실패했습니다. 다시 시도해주세요.';
-
-  @override
-  String get error_linkGoogle => 'Google 계정 연동에 실패했습니다.';
-
-  @override
-  String get error_linkApple => 'Apple 계정 연동에 실패했습니다.';
-
-  @override
-  String error_unlinkFailed(String provider) {
-    return '$provider 계정 연동 해제에 실패했습니다.';
-  }
 
   @override
   String get snackbar_codeResent => '코드를 다시 보냈어요';
@@ -759,24 +523,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get snackbar_saved => '저장되었습니다.';
 
   @override
-  String get snackbar_updated => '수정되었습니다.';
-
-  @override
-  String get snackbar_registered => '등록되었습니다.';
-
-  @override
   String get snackbar_deleted => '삭제되었습니다.';
-
-  @override
-  String get snackbar_googleLinked => 'Google 계정이 연동되었습니다.';
-
-  @override
-  String get snackbar_appleLinked => 'Apple 계정이 연동되었습니다.';
-
-  @override
-  String snackbar_unlinked(String provider) {
-    return '$provider 계정 연동이 해제되었습니다.';
-  }
 
   @override
   String get validation_enterEmail => '이메일을 입력해 주세요.';
@@ -786,21 +533,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get validation_enterPassword => '비밀번호를 입력해 주세요.';
-
-  @override
-  String get validation_passwordMin8 => '비밀번호는 8자 이상이어야 합니다';
-
-  @override
-  String get validation_enterName => '이름을 입력해 주세요';
-
-  @override
-  String get validation_checkInput => '입력 정보를 확인해 주세요';
-
-  @override
-  String get validation_enterNewPassword => '새로운 비밀번호를 입력해 주세요.';
-
-  @override
-  String get validation_confirmPassword => '비밀번호를 다시 입력해 주세요.';
 
   @override
   String get validation_passwordMismatch => '비밀번호가 일치하지 않습니다.';
@@ -832,36 +564,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String datetime_dateShort(int month, int day, String weekday) {
-    return '$month/$day ($weekday)';
-  }
-
-  @override
-  String get social_google => 'Google';
-
-  @override
-  String get social_apple => 'Apple';
-
-  @override
-  String get profile_user => '사용자';
-
-  @override
-  String get profile_userSuffix => '님';
-
-  @override
-  String get profile_languageSettings => '언어 설정';
-
-  @override
   String get profile_languageSelect => '언어 선택';
-
-  @override
-  String get profile_deviceDefault => '기기 설정';
-
-  @override
-  String get profile_deviceDefaultSubtitle => '시스템 언어를 따릅니다';
-
-  @override
-  String get profile_zeroDay => '0일';
 
   @override
   String get bhi_title => '건강 점수';
@@ -946,49 +649,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get food_title => '사료';
 
   @override
-  String get food_addTitle => '사료 추가';
-
-  @override
-  String get food_editTitle => '사료 수정';
-
-  @override
-  String get food_nameLabel => '사료 이름';
-
-  @override
-  String get food_totalIntake => '총 섭취량(g)';
-
-  @override
-  String get food_targetAmount => '목표 사료량(g)';
-
-  @override
-  String get food_intakeCount => '섭취 횟수(회)';
-
-  @override
   String get food_routine => '사료 섭취 루틴';
-
-  @override
-  String get food_addFood => '취식 중인 음식 등록하기';
-
-  @override
-  String get food_dailyTarget => '1일 목표 사료량';
-
-  @override
-  String food_recommendedRange(int min, int max) {
-    return '권장 사료량: $min~${max}g/일';
-  }
-
-  @override
-  String get food_dailyCount => '1일 섭취 횟수';
-
-  @override
-  String food_perMeal(int amount) {
-    return '1회 당: ${amount}g씩';
-  }
-
-  @override
-  String food_timesCount(int count) {
-    return '$count회';
-  }
 
   @override
   String get pet_defaultName => '새';
@@ -1165,16 +826,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get datetime_weekdayFull_sat => '토요일';
 
   @override
-  String datetime_minutes(int minutes) {
-    return '$minutes분';
-  }
-
-  @override
-  String datetime_seconds(int seconds) {
-    return '$seconds초';
-  }
-
-  @override
   String get notification_title => '알림';
 
   @override
@@ -1230,15 +881,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String notification_hoursAgo(int hours) {
     return '$hours시간 전';
   }
-
-  @override
-  String get schedule_saveError => '일정 저장 중 오류가 발생했습니다.';
-
-  @override
-  String get schedule_deleted => '일정이 삭제되었습니다.';
-
-  @override
-  String get schedule_deleteError => '일정 삭제 중 오류가 발생했습니다.';
 
   @override
   String schedule_reminderMinutes(int minutes) {
@@ -1326,22 +968,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get coach_healthSignalCard_body => 'AI가 분석한 건강 신호를 확인해보세요.';
 
   @override
-  String get coach_waterCard_title => '수분 기록';
-
-  @override
-  String get coach_waterCard_body => '음수량을 기록해보세요.\n수분 섭취도 건강 관리의 중요한 요소예요.';
-
-  @override
   String get coach_recordsView_title => '지난 기록';
 
   @override
   String get coach_recordsView_body => '여기서 체중 변화와 일일 기록을\n한눈에 확인할 수 있어요.';
-
-  @override
-  String get coach_chatbotTab_title => '앵박사';
-
-  @override
-  String get coach_chatbotTab_body => '앵무새에 대해 궁금한 점이 있다면\nAI 앵박사에게 물어보세요!';
 
   @override
   String get coach_aiHealthCheck_title => 'AI 건강체크';
@@ -1380,13 +1010,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get coach_recordAddBtn_body => '이 버튼을 눌러 일일 기록을 남기세요.';
-
-  @override
-  String get coach_recordSchedule_title => '일정 관리';
-
-  @override
-  String get coach_recordSchedule_body =>
-      '선택한 날짜의 일정을 확인하고 관리하세요.\n병원 방문, 투약 일정 등을 기록할 수 있어요.';
 
   @override
   String get coach_recordDailyRecord_title => '일일 기록';
@@ -1541,20 +1164,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '체중(60점), 사료(25점), 수분(15점)이 총점에 어떻게 기여하는지 확인하세요.';
 
   @override
-  String get coach_profileAddPet_title => '반려동물 추가';
-
-  @override
-  String get coach_profileAddPet_body =>
-      '여러 마리를 키우시나요? 여기서 추가하고 프로필을 쉽게 전환하세요.';
-
-  @override
-  String get coach_profilePetCard_title => '활성 반려동물 선택';
-
-  @override
-  String get coach_profilePetCard_body =>
-      '펫 카드를 탭해 전환하세요. 활성 펫의 데이터가 앱 전체에 표시됩니다.';
-
-  @override
   String get coach_petDetailImage_title => '펫 사진 추가';
 
   @override
@@ -1587,15 +1196,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String weight_multipleRecords(int count) {
     return '$count회 측정';
   }
-
-  @override
-  String get weight_addAnother => '추가 기록';
-
-  @override
-  String get weight_deleteRecord => '이 기록을 삭제하시겠습니까?';
-
-  @override
-  String get weight_deleteConfirm => '삭제';
 
   @override
   String get weight_amPeriod => '오전';
@@ -1642,16 +1242,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get diet_selectTime => '급여/섭취 시간';
 
   @override
-  String diet_servingSummary(int count, String grams) {
-    return '배식 $count회 · ${grams}g';
-  }
-
-  @override
-  String diet_eatingSummary(int count, String grams) {
-    return '취식 $count회 · ${grams}g';
-  }
-
-  @override
   String get diet_selectType => '기록 유형';
 
   @override
@@ -1674,144 +1264,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get faq_title => '자주 묻는 질문';
-
-  @override
-  String get faq_categoryGeneral => '일반';
-
-  @override
-  String get faq_categoryUsage => '기능 사용법';
-
-  @override
-  String get faq_categoryAccount => '계정 관리';
-
-  @override
-  String get faq_categoryPet => '반려동물 관리';
-
-  @override
-  String get faq_q1 => '이 앱은 무료인가요?';
-
-  @override
-  String get faq_a1 =>
-      '네, Perch Care는 무료로 이용할 수 있어요. 앵박사 질문과 사진 확인도 무료이고, 매달 쓸 수 있는 횟수는 매월 1일에 다시 채워져요. 이번 달 남은 질문 수는 앵박사 탭에서 볼 수 있어요.';
-
-  @override
-  String get faq_q2 => 'AI 건강 분석은 얼마나 정확한가요?';
-
-  @override
-  String get faq_a2 =>
-      'AI 분석은 참고용이며, 정확한 진단을 대체하지 않습니다. 반려동물의 건강에 이상이 있다면 반드시 수의사와 상담해 주세요.';
-
-  @override
-  String get faq_q3 => '데이터는 안전하게 보존되나요?';
-
-  @override
-  String get faq_a3 =>
-      '모든 데이터는 암호화되어 안전하게 서버에 저장됩니다. 기기를 변경하더라도 로그인하면 데이터가 복원됩니다.';
-
-  @override
-  String get faq_q4 => '체중은 어떻게 기록하나요?';
-
-  @override
-  String get faq_a4 => '기록 탭에서 체중 카드를 탭한 뒤 날짜를 선택하고 체중(g)을 입력하면 됩니다.';
-
-  @override
-  String get faq_q5 => '사료 기록은 어떻게 하나요?';
-
-  @override
-  String get faq_a5 => '기록 탭의 사료 카드를 탭하면 기록 화면으로 이동합니다. 각 항목을 추가하고 저장하세요.';
-
-  @override
-  String get faq_q6 => 'BHI(건강지수)는 무엇인가요?';
-
-  @override
-  String get faq_a6 =>
-      'BHI(Bird Health Index)는 체중, 사료, 수분 기록을 종합하여 반려조의 건강 상태를 점수로 보여주는 지표입니다.';
-
-  @override
-  String get faq_q7 => '기록을 수정하거나 삭제할 수 있나요?';
-
-  @override
-  String get faq_a7 => '네, 사료 기록은 항목을 탭하면 수정할 수 있습니다. 삭제는 항목을 왼쪽으로 스와이프하면 됩니다.';
-
-  @override
-  String get faq_q8 => '언어를 변경하려면 어떻게 하나요?';
-
-  @override
-  String get faq_a8 => '프로필 화면의 \'언어 설정\'에서 한국어, English, 中文 중 선택할 수 있습니다.';
-
-  @override
-  String get faq_q9 => '소셜 계정을 연동하거나 해제하려면?';
-
-  @override
-  String get faq_a9 =>
-      '프로필 화면의 \'소셜 계정 연동\'에서 Google, Apple 계정을 연동하거나 해제할 수 있습니다.';
-
-  @override
-  String get faq_q10 => '회원 탈퇴하면 데이터는 어떻게 되나요?';
-
-  @override
-  String get faq_a10 => '탈퇴 시 모든 개인정보와 반려동물 기록이 영구적으로 삭제되며 복구할 수 없습니다.';
-
-  @override
-  String get faq_q11 => '반려동물을 추가하거나 삭제하려면?';
-
-  @override
-  String get faq_a11 =>
-      '프로필 화면의 \'나의 반려가족\'에서 (+) 버튼으로 추가하고, (X) 버튼으로 삭제할 수 있습니다.';
-
-  @override
-  String get faq_q12 => '어떤 종을 지원하나요?';
-
-  @override
-  String get faq_a12 =>
-      '현재 앵무새류(사랑앵무, 왕관앵무 등)를 지원하고 있으며, 다른 조류 종은 추후 지원 예정입니다.';
-
-  @override
-  String get faq_q13 => 'Android나 HarmonyOS도 지원하나요?';
-
-  @override
-  String get faq_a13 =>
-      '현재는 iOS만 지원하고 있습니다. Android 및 HarmonyOS 버전은 개발 중이며, 추후 출시 예정입니다.';
-
-  @override
-  String get faq_q17 => 'AI 비전 건강체크는 어떻게 사용하나요?';
-
-  @override
-  String get faq_a17 =>
-      '기록 탭의 \'AI 건강체크\' 버튼을 탭한 후, 분석 유형(전체 외형/부위별/배변/먹이)을 선택하고 사진을 촬영하거나 앨범에서 선택하세요.';
-
-  @override
-  String get faq_q18 => '어떤 부위를 분석할 수 있나요?';
-
-  @override
-  String get faq_a18 =>
-      '전체 외형, 눈, 부리, 깃털, 발을 개별적으로 분석할 수 있으며, 배변 상태 및 먹이 안전성도 확인할 수 있습니다.';
-
-  @override
-  String get faq_q19 => '건강체크 기록은 어디서 볼 수 있나요?';
-
-  @override
-  String get faq_a19 => 'AI 건강체크 화면 상단의 \'기록\' 버튼을 탭하면 건강체크 결과를 확인할 수 있습니다.';
-
-  @override
-  String get faq_q20 => 'AI 백과사전(챗봇)은 어떻게 사용하나요?';
-
-  @override
-  String get faq_a20 => '앵박사 탭에서 반려조 관련 질문을 할 수 있습니다. 앱을 열면 가장 먼저 보이는 화면이에요.';
-
-  @override
-  String get faq_q21 => '채팅 기록은 저장되나요?';
-
-  @override
-  String get faq_a21 =>
-      '네, 채팅 기록은 서버에 안전하게 저장됩니다. 로그아웃 후 다시 로그인해도 이전 대화를 확인할 수 있습니다.';
-
-  @override
-  String get faq_q22 => '품종별 표준 체중 정보는 어디서 확인하나요?';
-
-  @override
-  String get faq_a22 =>
-      '체중 기록 화면에서 품종별 표준 체중 범위가 차트에 표시됩니다. 반려동물 프로필에서 품종을 설정하세요.';
 
   @override
   String get hc_title => 'AI 건강체크';
@@ -1877,9 +1329,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get hc_photoHint => '사진을 촬영하거나\n앨범에서 선택해주세요';
-
-  @override
-  String get hc_registerPetFirst => '펫을 먼저 등록해주세요';
 
   @override
   String get hc_analysisError => '분석 중 오류가 발생했습니다.\n다시 시도해주세요.';
@@ -2146,9 +1595,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ai_ageLessThanMonth => '1개월 미만';
 
   @override
-  String get hc_history => '기록';
-
-  @override
   String get hc_historyTitle => '건강체크 기록';
 
   @override
@@ -2209,9 +1655,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home_insightsTitle => '이번 주 인사이트';
 
   @override
-  String get home_insightsEmpty => '아직 인사이트가 없습니다';
-
-  @override
   String get home_insightsRecommendations => '추천 사항';
 
   @override
@@ -2257,15 +1700,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dailyRecord_deleteError => '일일 기록 삭제 중 오류가 발생했습니다';
 
   @override
-  String get weightDetail_monthDailyRecord => '이번 달 일일 기록';
-
-  @override
   String weightDetail_dateDailyRecord(int month, int day) {
     return '$month월 $day일 일일 기록';
   }
-
-  @override
-  String get weightDetail_noDailyRecord => '등록된 일일 기록이 없습니다';
 
   @override
   String get weightDetail_noDailyRecordOnDate => '이 날에 등록된 일일 기록이 없습니다';
@@ -2274,22 +1711,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get weightDetail_addDailyRecordHint => '아래 버튼을 눌러 기록을 추가해보세요';
 
   @override
-  String get btn_addSchedule => '일정 추가';
-
-  @override
   String get btn_addDailyRecord => '일일 기록 추가';
-
-  @override
-  String get profileSetup_title => '프로필 설정';
-
-  @override
-  String get profileSetup_emailNone => '등록된 이메일이 없습니다';
-
-  @override
-  String get profileSetup_complete => '입력완료';
-
-  @override
-  String get profileSetup_saveError => '프로필 저장 중 오류가 발생했습니다.';
 
   @override
   String get timePicker_title => '시간을 선택해주세요';
@@ -2343,28 +1765,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get common_defaultPetName => '사랑이';
 
   @override
-  String profile_ageYears(int years) {
-    return '$years년';
-  }
-
-  @override
-  String profile_ageMonths(int months) {
-    return '$months개월';
-  }
-
-  @override
-  String profile_ageDays(int days) {
-    return '$days일';
-  }
-
-  @override
   String get a11y_goBack => '뒤로 가기';
 
   @override
   String get a11y_close => '닫기';
-
-  @override
-  String get a11y_dismissKeyboard => '키보드 닫기';
 
   @override
   String get a11y_previousMonth => '이전 달';
@@ -2391,9 +1795,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get a11y_editDailyRecord => '일일 기록 수정';
 
   @override
-  String get a11y_editProfilePhoto => '프로필 사진 수정';
-
-  @override
   String get a11y_editPetProfilePhoto => '펫 프로필 사진 수정';
 
   @override
@@ -2404,15 +1805,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get a11y_wciHealthStatus => 'WCI 건강 상태';
-
-  @override
-  String get a11y_selectLanguage => '언어 선택';
-
-  @override
-  String get a11y_editProfile => '프로필 수정';
-
-  @override
-  String get a11y_editPetProfile => '펫 프로필 수정';
 
   @override
   String get a11y_removeSelectedImage => '선택한 이미지 제거';

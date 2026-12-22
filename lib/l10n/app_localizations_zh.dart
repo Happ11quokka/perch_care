@@ -27,24 +27,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_edit => '编辑';
 
   @override
-  String get common_later => '稍后再说';
-
-  @override
   String get common_view => '查看';
 
   @override
   String get common_noData => '暂无数据';
 
   @override
-  String get common_loading => '加载中...';
-
-  @override
   String get common_saveSuccess => '已保存成功。';
-
-  @override
-  String common_saveError(String error) {
-    return '保存时发生错误: $error';
-  }
 
   @override
   String get common_collapse => '收起';
@@ -53,12 +42,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String common_showAll(int count) {
     return '查看全部 ($count)';
   }
-
-  @override
-  String get onboarding_title => '很高兴认识你！';
-
-  @override
-  String get onboarding_description => '不仅仅是简单的记录，\n通过AI分析更深入地了解鹦鹉的状态。';
 
   @override
   String get btn_start => '开始使用';
@@ -185,31 +168,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get account_otherMethods => '查看其他方式';
 
   @override
-  String get login_title => '登录';
-
-  @override
   String get login_google => '使用Google登录';
 
   @override
   String get login_apple => '使用Apple登录';
 
   @override
-  String get login_email => '使用邮箱登录';
-
-  @override
   String get login_button => '登录';
-
-  @override
-  String get login_notMember => '还不是会员？';
-
-  @override
-  String get login_signup => '注册';
-
-  @override
-  String get login_saveId => '记住账号';
-
-  @override
-  String get login_findIdPassword => '找回账号/密码';
 
   @override
   String get input_email => '邮箱';
@@ -221,34 +186,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get input_password => '密码';
 
   @override
-  String get input_password_hint => '请输入密码';
-
-  @override
-  String get input_name => '姓名';
-
-  @override
   String get input_name_hint => '请输入姓名';
-
-  @override
-  String get dialog_goSignup => '去注册';
 
   @override
   String get signup_title => '注册';
 
   @override
   String get signup_confirmEmail => '请验证邮箱';
-
-  @override
-  String get signup_button => '注册';
-
-  @override
-  String get signup_alreadyMember => '已有账号？';
-
-  @override
-  String get signup_completeTitle => '注册成功';
-
-  @override
-  String get signup_completeMessage => '注册成功！\n登录后即可使用服务。';
 
   @override
   String get terms_agreeAll => '全部同意';
@@ -272,47 +216,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get terms_marketing => '营销信息接收同意';
 
   @override
-  String get terms_sectionTitle => '条款与政策';
-
-  @override
-  String get forgot_title => '找回密码';
-
-  @override
-  String get forgot_description => '请输入注册时使用的邮箱。\n我们将发送密码重置验证码。';
-
-  @override
-  String get btn_sendCode => '发送验证码';
-
-  @override
-  String get forgot_codeTitle => '输入验证码';
-
-  @override
-  String get forgot_codeDescription => '验证码已发送给您。\n请在2分钟内输入收到的验证码。';
-
-  @override
-  String forgot_codeSentTo(String destination) {
-    return '验证码已发送至$destination。';
-  }
-
-  @override
-  String forgot_timeRemaining(String time) {
-    return '剩余时间：$time';
-  }
-
-  @override
-  String get btn_resendCode => '重新发送验证码';
-
-  @override
-  String get forgot_newPasswordTitle => '设置新密码';
-
-  @override
-  String get forgot_newPasswordDescription => '请输入新密码，\n不能使用之前使用过的密码。';
-
-  @override
   String get input_newPassword => '新密码';
-
-  @override
-  String get input_confirmPassword => '确认密码';
 
   @override
   String get password_strength_weak => '弱';
@@ -322,9 +226,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get password_strength_strong => '强';
-
-  @override
-  String get btn_resetComplete => '完成重置';
 
   @override
   String get home_monthlyUnit => '月度';
@@ -380,9 +281,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get home_water => '饮水';
-
-  @override
-  String get home_waterHint => '请输入饮水量';
 
   @override
   String get home_recordsView => '历史记录';
@@ -482,19 +380,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get weight_level5Desc => '体重增加较多。需要调整饮食和活动。';
 
   @override
-  String get weight_unitGram => '克';
-
-  @override
   String get weight_breedRange => '品种体重范围';
 
   @override
   String weight_breedRangeIdeal(double min, double max) {
     return '理想：$min克 - $max克';
-  }
-
-  @override
-  String weight_breedRangeFull(double min, double max) {
-    return '范围：$min克 - $max克';
   }
 
   @override
@@ -544,23 +434,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get weightDetail_noPet => '暂无活跃的宠物。请先添加宠物。';
 
   @override
-  String get weightDetail_noSchedule => '暂无日程';
-
-  @override
-  String get weightDetail_addScheduleHint => '点击下方按钮添加日程';
-
-  @override
-  String get weightDetail_monthSchedule => '本月日程';
-
-  @override
-  String weightDetail_dateSchedule(int month, int day) {
-    return '$month月$day日日程';
-  }
-
-  @override
-  String get weightDetail_noScheduleOnDate => '此日暂无日程';
-
-  @override
   String get weightDetail_noWeightRecord => '本月暂无体重记录';
 
   @override
@@ -569,19 +442,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get btn_addRecord => '添加记录';
-
-  @override
   String get weightDetail_today => '今天';
 
   @override
   String get profile_title => '个人中心';
-
-  @override
-  String get profile_myPets => '我的宠物';
-
-  @override
-  String get profile_addNewPet => '添加新宠物';
 
   @override
   String get pet_delete => '删除宠物';
@@ -596,75 +460,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pet_deleteConfirmButton => '删除';
 
   @override
-  String get profile_socialAccounts => '社交账号绑定';
-
-  @override
-  String get profile_link => '绑定';
-
-  @override
-  String get profile_linked => '已绑定';
-
-  @override
-  String get profile_notLinked => '未绑定';
-
-  @override
-  String get profile_unlink => '解绑';
-
-  @override
-  String get profile_appSupport => '应用支持';
-
-  @override
   String get profile_rateApp => '评价应用';
-
-  @override
-  String get profile_accountManagement => '账号管理';
 
   @override
   String get profile_logout => '退出登录';
 
   @override
   String get profile_deleteAccount => '注销账号';
-
-  @override
-  String get profile_noSpecies => '无品种信息';
-
-  @override
-  String get profile_noAge => '无年龄信息';
-
-  @override
-  String profile_ageFormat(int years, int months, int days) {
-    return '$years年$months月$days天';
-  }
-
-  @override
-  String get dialog_unlinkTitle => '解绑社交账号';
-
-  @override
-  String dialog_unlinkContent(String provider) {
-    return '确定要解绑$provider账号吗？';
-  }
-
-  @override
-  String get dialog_logoutTitle => '退出登录';
-
-  @override
-  String get dialog_logoutContent => '确定要退出登录吗？';
-
-  @override
-  String get dialog_deleteAccountTitle => '注销账号';
-
-  @override
-  String get dialog_deleteAccountContent =>
-      '注销后体重、饲料、饮水、健康检查等所有记录数据将被永久删除且无法恢复。';
-
-  @override
-  String get dialog_deleteAccountFinalTitle => '确定要注销吗？';
-
-  @override
-  String get dialog_deleteAccountFinalContent => '此操作无法撤消。';
-
-  @override
-  String get dialog_delete => '注销';
 
   @override
   String get pet_profile => '宠物资料';
@@ -697,50 +499,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pet_genderUnknown => '未知';
 
   @override
-  String get error_googleLogin => 'Google登录时发生错误。';
-
-  @override
-  String get error_appleLogin => 'Apple登录时发生错误。';
-
-  @override
-  String get error_login => '登录时发生错误。';
-
-  @override
   String get error_loginRetry => '登录时发生错误，请重试。';
-
-  @override
-  String get error_sendCode => '发送验证码时发生错误。';
 
   @override
   String get error_invalidCode => '验证码不正确或已过期';
 
   @override
-  String get error_passwordChange => '修改密码时发生错误。';
-
-  @override
   String get error_unexpected => '发生意外错误，请重试。';
 
   @override
-  String error_saveFailed(String error) {
-    return '保存时发生错误：$error';
-  }
-
-  @override
   String get error_loadPet => '加载宠物信息失败。';
-
-  @override
-  String get error_deleteAccount => '注销失败，请重试。';
-
-  @override
-  String get error_linkGoogle => '绑定Google账号失败。';
-
-  @override
-  String get error_linkApple => '绑定Apple账号失败。';
-
-  @override
-  String error_unlinkFailed(String provider) {
-    return '解绑$provider账号失败。';
-  }
 
   @override
   String get snackbar_codeResent => '验证码已重新发送';
@@ -752,24 +520,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get snackbar_saved => '已保存。';
 
   @override
-  String get snackbar_updated => '已更新。';
-
-  @override
-  String get snackbar_registered => '已注册。';
-
-  @override
   String get snackbar_deleted => '已删除。';
-
-  @override
-  String get snackbar_googleLinked => 'Google账号已绑定。';
-
-  @override
-  String get snackbar_appleLinked => 'Apple账号已绑定。';
-
-  @override
-  String snackbar_unlinked(String provider) {
-    return '$provider账号已解绑。';
-  }
 
   @override
   String get validation_enterEmail => '请输入邮箱。';
@@ -779,21 +530,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get validation_enterPassword => '请输入密码。';
-
-  @override
-  String get validation_passwordMin8 => '密码至少需要8个字符';
-
-  @override
-  String get validation_enterName => '请输入姓名';
-
-  @override
-  String get validation_checkInput => '请检查输入信息';
-
-  @override
-  String get validation_enterNewPassword => '请输入新密码。';
-
-  @override
-  String get validation_confirmPassword => '请再次输入密码。';
 
   @override
   String get validation_passwordMismatch => '密码不一致。';
@@ -825,36 +561,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String datetime_dateShort(int month, int day, String weekday) {
-    return '$month/$day（周$weekday）';
-  }
-
-  @override
-  String get social_google => 'Google';
-
-  @override
-  String get social_apple => 'Apple';
-
-  @override
-  String get profile_user => '用户';
-
-  @override
-  String get profile_userSuffix => '';
-
-  @override
-  String get profile_languageSettings => '语言设置';
-
-  @override
   String get profile_languageSelect => '选择语言';
-
-  @override
-  String get profile_deviceDefault => '设备默认';
-
-  @override
-  String get profile_deviceDefaultSubtitle => '跟随系统语言';
-
-  @override
-  String get profile_zeroDay => '0天';
 
   @override
   String get bhi_title => '健康分数';
@@ -939,49 +646,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get food_title => '食物';
 
   @override
-  String get food_addTitle => '添加食物';
-
-  @override
-  String get food_editTitle => '编辑食物';
-
-  @override
-  String get food_nameLabel => '食物名称';
-
-  @override
-  String get food_totalIntake => '总摄入量(g)';
-
-  @override
-  String get food_targetAmount => '目标量(g)';
-
-  @override
-  String get food_intakeCount => '摄入次数';
-
-  @override
   String get food_routine => '喂食习惯';
-
-  @override
-  String get food_addFood => '登记正在吃的食物';
-
-  @override
-  String get food_dailyTarget => '每日目标';
-
-  @override
-  String food_recommendedRange(int min, int max) {
-    return '推荐: $min~${max}g/天';
-  }
-
-  @override
-  String get food_dailyCount => '每日摄入次数';
-
-  @override
-  String food_perMeal(int amount) {
-    return '每次: ${amount}g';
-  }
-
-  @override
-  String food_timesCount(int count) {
-    return '$count次';
-  }
 
   @override
   String get pet_defaultName => '鸟';
@@ -1153,16 +818,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get datetime_weekdayFull_sat => '星期六';
 
   @override
-  String datetime_minutes(int minutes) {
-    return '$minutes分钟';
-  }
-
-  @override
-  String datetime_seconds(int seconds) {
-    return '$seconds秒';
-  }
-
-  @override
   String get notification_title => '通知';
 
   @override
@@ -1218,15 +873,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String notification_hoursAgo(int hours) {
     return '$hours小时前';
   }
-
-  @override
-  String get schedule_saveError => '保存日程时发生错误。';
-
-  @override
-  String get schedule_deleted => '日程已删除。';
-
-  @override
-  String get schedule_deleteError => '删除日程时发生错误。';
 
   @override
   String schedule_reminderMinutes(int minutes) {
@@ -1313,22 +959,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coach_healthSignalCard_body => '查看AI分析的健康信号。';
 
   @override
-  String get coach_waterCard_title => '饮水记录';
-
-  @override
-  String get coach_waterCard_body => '在这里记录饮水量。\n水分摄入也是健康管理的重要因素。';
-
-  @override
   String get coach_recordsView_title => '历史记录';
 
   @override
   String get coach_recordsView_body => '在这里一目了然地查看\n体重变化和每日记录。';
-
-  @override
-  String get coach_chatbotTab_title => '鹦鹉博士';
-
-  @override
-  String get coach_chatbotTab_body => '对鹦鹉有疑问？\n问问AI鹦鹉博士吧！';
 
   @override
   String get coach_aiHealthCheck_title => 'AI健康检查';
@@ -1365,12 +999,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get coach_recordAddBtn_body => '点击此按钮添加每日记录。';
-
-  @override
-  String get coach_recordSchedule_title => '日程管理';
-
-  @override
-  String get coach_recordSchedule_body => '查看和管理选定日期的日程。\n可以记录就诊、用药等安排。';
 
   @override
   String get coach_recordDailyRecord_title => '每日记录';
@@ -1514,18 +1142,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coach_bhiBreakdown_body => '查看体重(60分)、食物(25分)和饮水(15分)如何贡献总分。';
 
   @override
-  String get coach_profileAddPet_title => '添加宠物';
-
-  @override
-  String get coach_profileAddPet_body => '养多只鸟？在这里添加并轻松切换个人资料。';
-
-  @override
-  String get coach_profilePetCard_title => '选择活跃宠物';
-
-  @override
-  String get coach_profilePetCard_body => '点击任何宠物卡片切换。活跃宠物的数据将在整个应用中显示。';
-
-  @override
   String get coach_petDetailImage_title => '添加宠物照片';
 
   @override
@@ -1556,15 +1172,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String weight_multipleRecords(int count) {
     return '$count次测量';
   }
-
-  @override
-  String get weight_addAnother => '再次记录';
-
-  @override
-  String get weight_deleteRecord => '确定删除此记录？';
-
-  @override
-  String get weight_deleteConfirm => '删除';
 
   @override
   String get weight_amPeriod => '上午';
@@ -1611,16 +1218,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diet_selectTime => '投喂/进食时间';
 
   @override
-  String diet_servingSummary(int count, String grams) {
-    return '投喂 $count次 · ${grams}g';
-  }
-
-  @override
-  String diet_eatingSummary(int count, String grams) {
-    return '进食 $count次 · ${grams}g';
-  }
-
-  @override
   String get diet_selectType => '记录类型';
 
   @override
@@ -1642,133 +1239,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get faq_title => '常见问题';
-
-  @override
-  String get faq_categoryGeneral => '通用';
-
-  @override
-  String get faq_categoryUsage => '功能使用';
-
-  @override
-  String get faq_categoryAccount => '账户管理';
-
-  @override
-  String get faq_categoryPet => '宠物管理';
-
-  @override
-  String get faq_q1 => '这个应用是免费的吗？';
-
-  @override
-  String get faq_a1 =>
-      '是的，Perch Care 完全免费使用。向鹦鹉博士提问和照片查看也是免费的，每月可用次数会在每月 1 日重置。本月剩余的提问次数可以在鹦鹉博士标签页查看。';
-
-  @override
-  String get faq_q2 => 'AI 健康分析有多准确？';
-
-  @override
-  String get faq_a2 => 'AI 分析仅供参考，不能替代专业诊断。如果您的宠物有健康问题，请咨询兽医。';
-
-  @override
-  String get faq_q3 => '我的数据安全吗？';
-
-  @override
-  String get faq_a3 => '所有数据都经过加密并安全存储在服务器上。更换设备后登录即可恢复数据。';
-
-  @override
-  String get faq_q4 => '如何记录体重？';
-
-  @override
-  String get faq_a4 => '在记录标签页中点击体重卡片，选择日期并输入体重（克）。';
-
-  @override
-  String get faq_q5 => '如何记录饮食？';
-
-  @override
-  String get faq_a5 => '点击记录标签页中的饮食卡片，进入记录页面后添加并保存。';
-
-  @override
-  String get faq_q6 => '什么是 BHI（健康指数）？';
-
-  @override
-  String get faq_a6 => 'BHI（Bird Health Index）是综合体重、饮食和饮水记录，以分数形式展示鸟类健康状况的指标。';
-
-  @override
-  String get faq_q7 => '可以修改或删除记录吗？';
-
-  @override
-  String get faq_a7 => '可以，点击饮食记录即可修改。左滑可删除。';
-
-  @override
-  String get faq_q8 => '如何更改语言？';
-
-  @override
-  String get faq_a8 => '在个人资料页面的\"语言设置\"中，可以选择韩语、英语或中文。';
-
-  @override
-  String get faq_q9 => '如何关联或取消关联社交账户？';
-
-  @override
-  String get faq_a9 => '在个人资料页面的\"社交账户关联\"中，可以管理 Google 和 Apple 账户。';
-
-  @override
-  String get faq_q10 => '注销账户后数据会怎样？';
-
-  @override
-  String get faq_a10 => '注销后，所有个人信息和宠物记录将被永久删除，无法恢复。';
-
-  @override
-  String get faq_q11 => '如何添加或删除宠物？';
-
-  @override
-  String get faq_a11 => '在个人资料页面的\"我的宠物\"中，使用（+）按钮添加，使用（X）按钮删除。';
-
-  @override
-  String get faq_q12 => '支持哪些物种？';
-
-  @override
-  String get faq_a12 => '目前支持鹦鹉类（虎皮鹦鹉、玄凤鹦鹉等），其他鸟类将在未来支持。';
-
-  @override
-  String get faq_q13 => '支持 Android 或 HarmonyOS 吗？';
-
-  @override
-  String get faq_a13 => '目前仅支持 iOS。Android 和 HarmonyOS 版本正在开发中，将在未来发布。';
-
-  @override
-  String get faq_q17 => '如何使用 AI 视觉健康检查？';
-
-  @override
-  String get faq_a17 => '点击记录标签页的“AI 健康检查”按钮，选择分析类型（全身外观/部位/粪便/食物），然后拍照或从相册选择。';
-
-  @override
-  String get faq_q18 => '可以分析哪些部位？';
-
-  @override
-  String get faq_a18 => '可以分别分析全身外观、眼睛、喙、羽毛和脚。也可以检查粪便状况和食物安全性。';
-
-  @override
-  String get faq_q19 => '在哪里可以查看健康检查记录？';
-
-  @override
-  String get faq_a19 => '点击 AI 健康检查页面顶部的“记录”按钮即可查看健康检查结果。';
-
-  @override
-  String get faq_q20 => '如何使用 AI 百科（聊天机器人）？';
-
-  @override
-  String get faq_a20 => '在鹦鹉博士标签页中即可提问有关鸟类的问题。打开应用后首先看到的就是该页面。';
-
-  @override
-  String get faq_q21 => '聊天记录会保存吗？';
-
-  @override
-  String get faq_a21 => '是的，聊天记录安全地存储在服务器上。注销后重新登录也可以查看之前的对话。';
-
-  @override
-  String get faq_q22 => '在哪里可以查看品种标准体重？';
-
-  @override
-  String get faq_a22 => '体重记录页面的图表中会显示品种标准体重范围。请在宠物档案中设置品种。';
 
   @override
   String get hc_title => 'AI健康检查';
@@ -1834,9 +1304,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hc_photoHint => '请拍照或\n从相册选择';
-
-  @override
-  String get hc_registerPetFirst => '请先注册您的宠物';
 
   @override
   String get hc_analysisError => '分析过程中出错。\n请重试。';
@@ -2103,9 +1570,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ai_ageLessThanMonth => '不到1个月';
 
   @override
-  String get hc_history => '记录';
-
-  @override
   String get hc_historyTitle => '健康检查记录';
 
   @override
@@ -2166,9 +1630,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get home_insightsTitle => '本周洞察';
 
   @override
-  String get home_insightsEmpty => '暂无洞察';
-
-  @override
   String get home_insightsRecommendations => '建议事项';
 
   @override
@@ -2214,15 +1675,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dailyRecord_deleteError => '删除每日记录时出错';
 
   @override
-  String get weightDetail_monthDailyRecord => '本月每日记录';
-
-  @override
   String weightDetail_dateDailyRecord(int month, int day) {
     return '$month月$day日每日记录';
   }
-
-  @override
-  String get weightDetail_noDailyRecord => '暂无每日记录';
 
   @override
   String get weightDetail_noDailyRecordOnDate => '此日暂无每日记录';
@@ -2231,22 +1686,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get weightDetail_addDailyRecordHint => '点击下方按钮添加记录';
 
   @override
-  String get btn_addSchedule => '添加日程';
-
-  @override
   String get btn_addDailyRecord => '添加每日记录';
-
-  @override
-  String get profileSetup_title => '个人资料设置';
-
-  @override
-  String get profileSetup_emailNone => '未注册邮箱';
-
-  @override
-  String get profileSetup_complete => '完成';
-
-  @override
-  String get profileSetup_saveError => '保存个人资料时发生错误。';
 
   @override
   String get timePicker_title => '请选择时间';
@@ -2299,28 +1739,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_defaultPetName => '宝贝';
 
   @override
-  String profile_ageYears(int years) {
-    return '$years年';
-  }
-
-  @override
-  String profile_ageMonths(int months) {
-    return '$months个月';
-  }
-
-  @override
-  String profile_ageDays(int days) {
-    return '$days天';
-  }
-
-  @override
   String get a11y_goBack => '返回';
 
   @override
   String get a11y_close => '关闭';
-
-  @override
-  String get a11y_dismissKeyboard => '收起键盘';
 
   @override
   String get a11y_previousMonth => '上个月';
@@ -2347,9 +1769,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get a11y_editDailyRecord => '编辑每日记录';
 
   @override
-  String get a11y_editProfilePhoto => '编辑个人资料照片';
-
-  @override
   String get a11y_editPetProfilePhoto => '编辑宠物资料照片';
 
   @override
@@ -2360,15 +1779,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get a11y_wciHealthStatus => 'WCI 健康状态';
-
-  @override
-  String get a11y_selectLanguage => '选择语言';
-
-  @override
-  String get a11y_editProfile => '编辑个人资料';
-
-  @override
-  String get a11y_editPetProfile => '编辑宠物资料';
 
   @override
   String get a11y_removeSelectedImage => '移除所选图片';

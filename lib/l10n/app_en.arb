@@ -7,12 +7,9 @@
   "common_close": "Close",
   "common_delete": "Delete",
   "common_edit": "Edit",
-  "common_later": "Later",
   "common_view": "View",
   "common_noData": "No data available",
-  "common_loading": "Loading...",
   "common_saveSuccess": "Saved successfully.",
-  "common_saveError": "Error while saving: {error}",
   "common_collapse": "Collapse",
   "common_showAll": "Show all ({count})",
   "@common_showAll": {
@@ -21,8 +18,6 @@
     }
   },
 
-  "onboarding_title": "Nice to meet you!",
-  "onboarding_description": "Beyond simple records, understand your parrot's\ncondition more deeply with AI analysis.",
   "btn_start": "Get Started",
 
   "intro_skip": "Skip",
@@ -76,31 +71,17 @@
   "account_createPassword": "Create a password",
   "account_otherMethods": "See other options",
 
-  "login_title": "Login",
   "login_google": "Sign in with Google",
   "login_apple": "Sign in with Apple",
-  "login_email": "Sign in with Email",
   "login_button": "Login",
-  "login_notMember": "Not a member yet?",
-  "login_signup": "Sign Up",
-  "login_saveId": "Remember ID",
-  "login_findIdPassword": "Find ID/Password",
 
   "input_email": "Email",
   "input_email_hint": "Enter your email",
   "input_password": "Password",
-  "input_password_hint": "Enter your password",
-  "input_name": "Name",
   "input_name_hint": "Enter your name",
-
-  "dialog_goSignup": "Go to Sign Up",
 
   "signup_title": "Sign Up",
   "signup_confirmEmail": "Confirm your email",
-  "signup_button": "Sign Up",
-  "signup_alreadyMember": "Already have an account?",
-  "signup_completeTitle": "Sign Up Complete",
-  "signup_completeMessage": "Registration is complete!\nPlease log in to use the service.",
 
   "terms_agreeAll": "Agree to All",
   "terms_requiredTerms": "[Required] Terms of Service",
@@ -109,24 +90,11 @@
   "terms_termsOfService": "Terms of Service",
   "terms_privacyPolicy": "Privacy Policy",
   "terms_marketing": "Marketing Communications",
-  "terms_sectionTitle": "Terms & Policies",
 
-  "forgot_title": "Find Password",
-  "forgot_description": "Enter the email you used to sign up.\nWe will send you a password reset code.",
-  "btn_sendCode": "Send Code",
-  "forgot_codeTitle": "Enter Code",
-  "forgot_codeDescription": "A recovery code has been sent to you.\nPlease enter the code within 2 minutes.",
-  "forgot_codeSentTo": "Code sent to {destination}.",
-  "forgot_timeRemaining": "{time} remaining to enter the code.",
-  "btn_resendCode": "Resend Code",
-  "forgot_newPasswordTitle": "New Password",
-  "forgot_newPasswordDescription": "Please enter a new password.\nYou cannot use a previously used password.",
   "input_newPassword": "New password",
-  "input_confirmPassword": "Confirm Password",
   "password_strength_weak": "Weak",
   "password_strength_medium": "Medium",
   "password_strength_strong": "Strong",
-  "btn_resetComplete": "Reset Complete",
 
   "home_monthlyUnit": "Monthly",
   "home_weeklyUnit": "Weekly",
@@ -154,7 +122,6 @@
   "home_food": "Food",
   "home_foodHint": "Enter food intake",
   "home_water": "Water",
-  "home_waterHint": "Enter water intake",
   "home_recordsView": "Past Records",
   "home_recordsViewHint": "Calendar and charts",
   "home_todayHealthSignal": "Today's",
@@ -188,7 +155,6 @@
   "weight_level4Desc": "Looks a bit heavy. Check meal balance.",
   "weight_level5Title": "Level 5 | Heavy",
   "weight_level5Desc": "Significant weight gain. Diet and activity adjustment needed.",
-  "weight_unitGram": "g",
   "weight_breedRange": "Breed Weight Range",
   "weight_breedRangeIdeal": "Ideal: {min}g - {max}g",
   "@weight_breedRangeIdeal": {
@@ -197,14 +163,6 @@
       "max": {"type": "double"}
     }
   },
-  "weight_breedRangeFull": "Range: {min}g - {max}g",
-  "@weight_breedRangeFull": {
-    "placeholders": {
-      "min": {"type": "double"},
-      "max": {"type": "double"}
-    }
-  },
-
 
   "weightDetail_title": "Records",
   "weightDetail_headerLine1": "Keep recording consistently",
@@ -218,52 +176,18 @@
   "weightDetail_monthChartLabel": "M{month}",
   "schedule_dateDisplay": "{month}/{day} ({weekday})",
   "weightDetail_noPet": "No active pet. Please add a pet first.",
-  "weightDetail_noSchedule": "No scheduled events",
-  "weightDetail_addScheduleHint": "Tap the button below to add an event",
-  "weightDetail_monthSchedule": "This Month's Schedule",
-  "weightDetail_dateSchedule": "Schedule for {month}/{day}",
-  "@weightDetail_dateSchedule": {
-    "placeholders": {
-      "month": {"type": "int"},
-      "day": {"type": "int"}
-    }
-  },
-  "weightDetail_noScheduleOnDate": "No scheduled events for this date",
   "weightDetail_noWeightRecord": "No weight records this month",
   "weightDetail_monthWeightRecord": "{month} Weight Records",
-  "btn_addRecord": "Add Record",
   "weightDetail_today": "Today",
 
   "profile_title": "Profile",
-  "profile_myPets": "My Pets",
-  "profile_addNewPet": "Add New Pet",
   "pet_delete": "Delete Pet",
   "pet_deleteConfirmTitle": "Delete Pet",
   "pet_deleteConfirmMessage": "Are you sure you want to delete this pet? All associated data (weight, food, water records) will be permanently deleted.",
   "pet_deleteConfirmButton": "Delete",
-  "profile_socialAccounts": "Linked Accounts",
-  "profile_link": "Link",
-  "profile_linked": "Connected",
-  "profile_notLinked": "Not connected",
-  "profile_unlink": "Unlink",
-  "profile_appSupport": "App Support",
   "profile_rateApp": "Rate this app",
-  "profile_accountManagement": "Account",
   "profile_logout": "Logout",
   "profile_deleteAccount": "Delete Account",
-  "profile_noSpecies": "No species info",
-  "profile_noAge": "No age info",
-  "profile_ageFormat": "{years}y {months}m {days}d",
-
-  "dialog_unlinkTitle": "Unlink Social Account",
-  "dialog_unlinkContent": "Unlink {provider} account?",
-  "dialog_logoutTitle": "Logout",
-  "dialog_logoutContent": "Are you sure you want to logout?",
-  "dialog_deleteAccountTitle": "Delete Account",
-  "dialog_deleteAccountContent": "All recorded data including weight, food, water, and health check records will be permanently deleted and cannot be recovered.",
-  "dialog_deleteAccountFinalTitle": "Are you sure?",
-  "dialog_deleteAccountFinalContent": "This action cannot be undone.",
-  "dialog_delete": "Delete",
 
   "pet_profile": "Profile",
   "pet_name_hint": "Enter name",
@@ -276,39 +200,19 @@
   "pet_genderFemale": "Female",
   "pet_genderUnknown": "Unknown",
 
-  "error_googleLogin": "Error during Google login.",
-  "error_appleLogin": "Error during Apple login.",
-  "error_login": "Error during login.",
   "error_loginRetry": "Login failed. Please try again.",
-  "error_sendCode": "Error sending code.",
   "error_invalidCode": "The code is wrong or has expired",
-  "error_passwordChange": "Error changing password.",
   "error_unexpected": "Unexpected error. Please try again.",
-  "error_saveFailed": "Error saving: {error}",
   "error_loadPet": "Failed to load pet info.",
-  "error_deleteAccount": "Failed to delete account. Please try again.",
-  "error_linkGoogle": "Failed to link Google account.",
-  "error_linkApple": "Failed to link Apple account.",
-  "error_unlinkFailed": "Failed to unlink {provider} account.",
 
   "snackbar_codeResent": "We sent the code again",
   "snackbar_passwordChanged": "Password changed",
   "snackbar_saved": "Saved.",
-  "snackbar_updated": "Updated.",
-  "snackbar_registered": "Registered.",
   "snackbar_deleted": "Deleted.",
-  "snackbar_googleLinked": "Google account linked.",
-  "snackbar_appleLinked": "Apple account linked.",
-  "snackbar_unlinked": "{provider} account unlinked.",
 
   "validation_enterEmail": "Please enter your email.",
   "validation_invalidEmail": "Please enter a valid email.",
   "validation_enterPassword": "Please enter your password.",
-  "validation_passwordMin8": "Password must be at least 8 characters",
-  "validation_enterName": "Please enter your name",
-  "validation_checkInput": "Please check your input",
-  "validation_enterNewPassword": "Please enter a new password.",
-  "validation_confirmPassword": "Please confirm your password.",
   "validation_passwordMismatch": "Passwords do not match.",
 
   "datetime_weekday_mon": "Mon",
@@ -319,18 +223,8 @@
   "datetime_weekday_sat": "Sat",
   "datetime_weekday_sun": "Sun",
   "datetime_dateFormat": "{weekday}, {month}/{day}/{year}",
-  "datetime_dateShort": "{month}/{day} ({weekday})",
 
-  "social_google": "Google",
-  "social_apple": "Apple",
-
-  "profile_user": "User",
-  "profile_userSuffix": "",
-  "profile_languageSettings": "Language",
   "profile_languageSelect": "Select Language",
-  "profile_deviceDefault": "Device Default",
-  "profile_deviceDefaultSubtitle": "Follow system language",
-  "profile_zeroDay": "0d",
 
   "bhi_title": "Health Score",
   "bhi_noDataTitle": "No health data yet",
@@ -359,19 +253,7 @@
   "bhi_growthRapidGrowth": "Rapid Growth",
 
   "food_title": "Food",
-  "food_addTitle": "Add Food",
-  "food_editTitle": "Edit Food",
-  "food_nameLabel": "Food Name",
-  "food_totalIntake": "Total Intake (g)",
-  "food_targetAmount": "Target Amount (g)",
-  "food_intakeCount": "Intake Count",
   "food_routine": "Feeding Routine",
-  "food_addFood": "Register food being eaten",
-  "food_dailyTarget": "Daily Target",
-  "food_recommendedRange": "Recommended: {min}~{max}g/day",
-  "food_dailyCount": "Daily Intake Count",
-  "food_perMeal": "Per meal: {amount}g",
-  "food_timesCount": "{count} times",
 
   "pet_defaultName": "Bird",
 
@@ -432,8 +314,6 @@
   "datetime_weekdayFull_thu": "Thursday",
   "datetime_weekdayFull_fri": "Friday",
   "datetime_weekdayFull_sat": "Saturday",
-  "datetime_minutes": "{minutes} min",
-  "datetime_seconds": "{seconds} sec",
 
   "notification_title": "Notifications",
   "notification_markAllRead": "Mark All Read",
@@ -453,9 +333,6 @@
   "notification_minutesAgo": "{minutes}m ago",
   "notification_hoursAgo": "{hours}h ago",
 
-  "schedule_saveError": "Error saving schedule.",
-  "schedule_deleted": "Schedule deleted.",
-  "schedule_deleteError": "Failed to delete schedule.",
   "schedule_reminderMinutes": "{minutes} min before",
 
   "btn_save": "Save",
@@ -486,12 +363,8 @@
   "coach_foodCard_body": "Record food intake here.\nIt helps with accurate health analysis.",
   "coach_healthSignalCard_title": "Today's Health Signal",
   "coach_healthSignalCard_body": "Check AI-analyzed health signals here.",
-  "coach_waterCard_title": "Water Record",
-  "coach_waterCard_body": "Record water intake here.\nHydration is key to health management.",
   "coach_recordsView_title": "Past Records",
   "coach_recordsView_body": "View weight changes and daily records\nat a glance here.",
-  "coach_chatbotTab_title": "Dr. Parrot",
-  "coach_chatbotTab_body": "Have questions about parrots?\nAsk our AI Dr. Parrot!",
   "coach_aiHealthCheck_title": "AI Health Check",
   "coach_aiHealthCheck_body": "AI analyzes your bird's health from just one photo.\nTap to get started!",
   "coach_insights_title": "Weekly Insights",
@@ -504,8 +377,6 @@
   "coach_recordCalendar_body": "Select a date to view records for that day.",
   "coach_recordAddBtn_title": "Add Record",
   "coach_recordAddBtn_body": "Tap this button to add a daily record.",
-  "coach_recordSchedule_title": "Schedule",
-  "coach_recordSchedule_body": "View and manage schedules for the selected date.\nTrack vet visits, medications, and more.",
   "coach_recordDailyRecord_title": "Daily Record",
   "coach_recordDailyRecord_body": "Record daily status and notes.\nHelps identify health patterns over time.",
   "coach_chatSuggestion_title": "Suggestions",
@@ -561,11 +432,6 @@
   "coach_bhiBreakdown_title": "Score Breakdown",
   "coach_bhiBreakdown_body": "See how weight (60pts), food (25pts), and water (15pts) contribute to the total score.",
 
-  "coach_profileAddPet_title": "Add Another Pet",
-  "coach_profileAddPet_body": "Managing multiple birds? Add them here and switch between profiles easily.",
-  "coach_profilePetCard_title": "Select Active Pet",
-  "coach_profilePetCard_body": "Tap any pet card to switch. The active pet's data will be shown throughout the app.",
-
   "coach_petDetailImage_title": "Add Pet Photo",
   "coach_petDetailImage_body": "Tap to upload a photo of your bird. It helps identify them at a glance!",
   "coach_petDetailInfo_title": "Basic Info",
@@ -582,9 +448,6 @@
       "count": {"type": "int"}
     }
   },
-  "weight_addAnother": "Add Another",
-  "weight_deleteRecord": "Delete this record?",
-  "weight_deleteConfirm": "Delete",
   "weight_amPeriod": "AM",
   "weight_pmPeriod": "PM",
 
@@ -605,20 +468,6 @@
     }
   },
   "diet_selectTime": "Serving/Eating Time",
-  "diet_servingSummary": "Served {count}x · {grams}g",
-  "@diet_servingSummary": {
-    "placeholders": {
-      "count": {"type": "int"},
-      "grams": {"type": "String"}
-    }
-  },
-  "diet_eatingSummary": "Eaten {count}x · {grams}g",
-  "@diet_eatingSummary": {
-    "placeholders": {
-      "count": {"type": "int"},
-      "grams": {"type": "String"}
-    }
-  },
   "diet_selectType": "Record Type",
   "diet_foodName": "Food Name",
   "diet_amount": "Amount (g)",
@@ -632,48 +481,6 @@
   },
 
   "faq_title": "FAQ",
-  "faq_categoryGeneral": "General",
-  "faq_categoryUsage": "How to Use",
-  "faq_categoryAccount": "Account",
-  "faq_categoryPet": "Pet Management",
-  "faq_q1": "Is this app free?",
-  "faq_a1": "Yes — Perch Care is free to use. Questions to Dr. Parrot and photo checks are free too, with a monthly limit that resets on the 1st. You can see how many questions are left this month in the Dr. Parrot tab.",
-  "faq_q2": "How accurate is the AI health analysis?",
-  "faq_a2": "AI analysis is for reference only and does not replace professional diagnosis. If your pet has health concerns, please consult a veterinarian.",
-  "faq_q3": "Is my data stored safely?",
-  "faq_a3": "All data is encrypted and securely stored on our servers. Your data is restored when you log in on a new device.",
-  "faq_q4": "How do I record weight?",
-  "faq_a4": "In the Records tab, tap the weight card, select a date, and enter the weight in grams.",
-  "faq_q5": "How do I record food?",
-  "faq_a5": "Tap the food card in the Records tab to go to the recording page. Add items and save.",
-  "faq_q6": "What is BHI (Health Index)?",
-  "faq_a6": "BHI (Bird Health Index) is a score that combines weight, food, and water records to show your bird's overall health status.",
-  "faq_q7": "Can I edit or delete records?",
-  "faq_a7": "Yes, tap a food record to edit it. Swipe left on an item to delete it.",
-  "faq_q8": "How do I change the language?",
-  "faq_a8": "Go to Profile > Language Settings and choose between Korean, English, or Chinese.",
-  "faq_q9": "How do I link or unlink social accounts?",
-  "faq_a9": "Go to Profile > Social Account Linking to manage Google and Apple account connections.",
-  "faq_q10": "What happens to my data if I delete my account?",
-  "faq_a10": "All personal information and pet records are permanently deleted and cannot be recovered.",
-  "faq_q11": "How do I add or delete a pet?",
-  "faq_a11": "Go to Profile > My Pets. Use the (+) button to add and the (X) button to delete.",
-  "faq_q12": "Which species are supported?",
-  "faq_a12": "Currently parrots (budgies, cockatiels, etc.) are supported. Other bird species will be added in the future.",
-  "faq_q13": "Is Android or HarmonyOS supported?",
-  "faq_a13": "Currently only iOS is supported. Android and HarmonyOS versions are in development and will be released in the future.",
-  "faq_q17": "How do I use AI Vision Health Check?",
-  "faq_a17": "Tap the 'AI Health Check' button in the Records tab, select an analysis type (full body/body part/droppings/food), then take a photo or choose from your album.",
-  "faq_q18": "Which body parts can be analyzed?",
-  "faq_a18": "You can analyze full body, eyes, beak, feathers, and feet individually. Droppings analysis and food safety checks are also available.",
-  "faq_q19": "Where can I view health check records?",
-  "faq_a19": "Tap the 'History' button at the top of the AI Health Check screen to view your health check results.",
-  "faq_q20": "How do I use the AI Encyclopedia (chatbot)?",
-  "faq_a20": "Ask questions about your bird in the Dr. Parrot tab. It's the first screen you see when you open the app.",
-  "faq_q21": "Are chat records saved?",
-  "faq_a21": "Yes, chat records are securely stored on the server. You can view previous conversations even after logging out and back in.",
-  "faq_q22": "Where can I check breed-specific standard weight?",
-  "faq_a22": "Standard weight ranges for your breed are displayed on the weight chart. Set your pet's breed in the pet profile.",
 
   "hc_title": "AI Health Check",
   "hc_photoSubtitle": "Check health status with just one photo",
@@ -705,7 +512,6 @@
   "hc_selectFromAlbum": "Select from Album",
   "hc_photoHint": "Take a photo or\nselect from album",
 
-  "hc_registerPetFirst": "Please register your pet first",
   "hc_analysisError": "An error occurred during analysis.\nPlease try again.",
   "hc_cancelAnalysis": "Cancel Analysis",
   "hc_cancelAnalysisConfirm": "Cancel the analysis?",
@@ -818,7 +624,6 @@
   },
   "ai_ageLessThanMonth": "Less than 1 month",
 
-  "hc_history": "History",
   "hc_historyTitle": "Health Check History",
   "hc_historyEmpty": "No health check records yet",
   "hc_historyEmptyDesc": "Check your bird's health with AI Health Check",
@@ -841,7 +646,6 @@
   "home_healthSummaryFoodConsistency": "Feeding Consistency",
   "home_healthSummaryWaterConsistency": "Water Consistency",
   "home_insightsTitle": "Weekly Insights",
-  "home_insightsEmpty": "No insights yet",
   "home_insightsRecommendations": "Recommendations",
 
   "dailyRecord_title": "Daily Record",
@@ -858,7 +662,6 @@
   "dailyRecord_deleted": "Daily record deleted",
   "dailyRecord_saveError": "Failed to save daily record",
   "dailyRecord_deleteError": "Failed to delete daily record",
-  "weightDetail_monthDailyRecord": "Daily Records This Month",
   "weightDetail_dateDailyRecord": "Daily Record for {month}/{day}",
   "@weightDetail_dateDailyRecord": {
     "placeholders": {
@@ -866,20 +669,12 @@
       "day": {"type": "int"}
     }
   },
-  "weightDetail_noDailyRecord": "No daily records yet",
   "weightDetail_noDailyRecordOnDate": "No daily records for this date",
   "weightDetail_addDailyRecordHint": "Tap the button below to add a record",
-  "btn_addSchedule": "Add Schedule",
   "btn_addDailyRecord": "Add Daily Record",
-
-  "profileSetup_title": "Profile Setup",
-  "profileSetup_emailNone": "No email registered",
-  "profileSetup_complete": "Complete",
-  "profileSetup_saveError": "Error saving profile.",
 
   "timePicker_title": "Select Time",
   "timePicker_confirm": "Confirm",
-
 
   "datetime_am": "AM",
   "datetime_pm": "PM",
@@ -907,28 +702,8 @@
 
   "common_defaultPetName": "Buddy",
 
-  "profile_ageYears": "{years}y",
-  "@profile_ageYears": {
-    "placeholders": {
-      "years": {"type": "int"}
-    }
-  },
-  "profile_ageMonths": "{months}m",
-  "@profile_ageMonths": {
-    "placeholders": {
-      "months": {"type": "int"}
-    }
-  },
-  "profile_ageDays": "{days}d",
-  "@profile_ageDays": {
-    "placeholders": {
-      "days": {"type": "int"}
-    }
-  },
-
   "a11y_goBack": "Go back",
   "a11y_close": "Close",
-  "a11y_dismissKeyboard": "Dismiss keyboard",
   "a11y_previousMonth": "Previous month",
   "a11y_nextMonth": "Next month",
   "a11y_selectDate": "Select date",
@@ -937,14 +712,10 @@
   "a11y_editFoodRecord": "Edit food record",
   "a11y_deleteFoodRecord": "Delete food record",
   "a11y_editDailyRecord": "Edit daily record",
-  "a11y_editProfilePhoto": "Edit profile photo",
   "a11y_editPetProfilePhoto": "Edit pet profile photo",
   "a11y_toggleInputSheet": "Expand or collapse input sheet",
   "a11y_selectPet": "Select pet",
   "a11y_wciHealthStatus": "WCI health status",
-  "a11y_selectLanguage": "Select language",
-  "a11y_editProfile": "Edit profile",
-  "a11y_editPetProfile": "Edit pet profile",
   "a11y_removeSelectedImage": "Remove selected image",
   "a11y_addBird": "Add a bird",
   "a11y_recordedToday": "Recorded today",

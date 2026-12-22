@@ -62,31 +62,3 @@ class BreedStandard {
 }
 
 /// BHI 응답에 포함되는 체중 범위 위치 정보
-class WeightRangeInfo {
-  final double minG;
-  final double idealMinG;
-  final double idealMaxG;
-  final double maxG;
-  final String currentPosition; // "below_min", "below_ideal", "in_ideal", "above_ideal", "above_max"
-  final double currentPercentage; // 0-100
-
-  const WeightRangeInfo({
-    required this.minG,
-    required this.idealMinG,
-    required this.idealMaxG,
-    required this.maxG,
-    required this.currentPosition,
-    required this.currentPercentage,
-  });
-
-  factory WeightRangeInfo.fromJson(Map<String, dynamic> json) {
-    return WeightRangeInfo(
-      minG: (json['min_g'] as num).toDouble(),
-      idealMinG: (json['ideal_min_g'] as num).toDouble(),
-      idealMaxG: (json['ideal_max_g'] as num).toDouble(),
-      maxG: (json['max_g'] as num).toDouble(),
-      currentPosition: json['current_position'] as String,
-      currentPercentage: (json['current_percentage'] as num).toDouble(),
-    );
-  }
-}

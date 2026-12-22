@@ -136,12 +136,6 @@ abstract class AppLocalizations {
   /// **'수정'**
   String get common_edit;
 
-  /// No description provided for @common_later.
-  ///
-  /// In ko, this message translates to:
-  /// **'나중에 하기'**
-  String get common_later;
-
   /// No description provided for @common_view.
   ///
   /// In ko, this message translates to:
@@ -154,23 +148,11 @@ abstract class AppLocalizations {
   /// **'데이터가 없습니다'**
   String get common_noData;
 
-  /// No description provided for @common_loading.
-  ///
-  /// In ko, this message translates to:
-  /// **'로딩 중...'**
-  String get common_loading;
-
   /// No description provided for @common_saveSuccess.
   ///
   /// In ko, this message translates to:
   /// **'저장되었습니다.'**
   String get common_saveSuccess;
-
-  /// No description provided for @common_saveError.
-  ///
-  /// In ko, this message translates to:
-  /// **'저장 중 오류가 발생했습니다: {error}'**
-  String common_saveError(String error);
 
   /// No description provided for @common_collapse.
   ///
@@ -183,18 +165,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'전체 보기 ({count}건)'**
   String common_showAll(int count);
-
-  /// No description provided for @onboarding_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'만나서 반가워요!'**
-  String get onboarding_title;
-
-  /// No description provided for @onboarding_description.
-  ///
-  /// In ko, this message translates to:
-  /// **'단순한 기록을 넘어, AI 분석으로 앵무새의\n상태를 더 깊이 이해해 보세요.'**
-  String get onboarding_description;
 
   /// No description provided for @btn_start.
   ///
@@ -436,12 +406,6 @@ abstract class AppLocalizations {
   /// **'다른 방법 보기'**
   String get account_otherMethods;
 
-  /// No description provided for @login_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'로그인'**
-  String get login_title;
-
   /// No description provided for @login_google.
   ///
   /// In ko, this message translates to:
@@ -454,41 +418,11 @@ abstract class AppLocalizations {
   /// **'Apple로 로그인'**
   String get login_apple;
 
-  /// No description provided for @login_email.
-  ///
-  /// In ko, this message translates to:
-  /// **'이메일로 로그인'**
-  String get login_email;
-
   /// No description provided for @login_button.
   ///
   /// In ko, this message translates to:
   /// **'로그인'**
   String get login_button;
-
-  /// No description provided for @login_notMember.
-  ///
-  /// In ko, this message translates to:
-  /// **'아직 회원이 아니신가요?'**
-  String get login_notMember;
-
-  /// No description provided for @login_signup.
-  ///
-  /// In ko, this message translates to:
-  /// **'회원가입'**
-  String get login_signup;
-
-  /// No description provided for @login_saveId.
-  ///
-  /// In ko, this message translates to:
-  /// **'아이디 저장'**
-  String get login_saveId;
-
-  /// No description provided for @login_findIdPassword.
-  ///
-  /// In ko, this message translates to:
-  /// **'아이디/비밀번호 찾기'**
-  String get login_findIdPassword;
 
   /// No description provided for @input_email.
   ///
@@ -508,29 +442,11 @@ abstract class AppLocalizations {
   /// **'비밀번호'**
   String get input_password;
 
-  /// No description provided for @input_password_hint.
-  ///
-  /// In ko, this message translates to:
-  /// **'비밀번호를 입력해 주세요'**
-  String get input_password_hint;
-
-  /// No description provided for @input_name.
-  ///
-  /// In ko, this message translates to:
-  /// **'이름'**
-  String get input_name;
-
   /// No description provided for @input_name_hint.
   ///
   /// In ko, this message translates to:
   /// **'이름을 입력해 주세요'**
   String get input_name_hint;
-
-  /// No description provided for @dialog_goSignup.
-  ///
-  /// In ko, this message translates to:
-  /// **'회원가입하기'**
-  String get dialog_goSignup;
 
   /// No description provided for @signup_title.
   ///
@@ -543,30 +459,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'이메일을 확인해 주세요'**
   String get signup_confirmEmail;
-
-  /// No description provided for @signup_button.
-  ///
-  /// In ko, this message translates to:
-  /// **'회원가입'**
-  String get signup_button;
-
-  /// No description provided for @signup_alreadyMember.
-  ///
-  /// In ko, this message translates to:
-  /// **'이미 계정이 있으신가요?'**
-  String get signup_alreadyMember;
-
-  /// No description provided for @signup_completeTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'회원가입 완료'**
-  String get signup_completeTitle;
-
-  /// No description provided for @signup_completeMessage.
-  ///
-  /// In ko, this message translates to:
-  /// **'회원가입이 완료되었습니다!\n로그인 후 서비스를 이용할 수 있습니다.'**
-  String get signup_completeMessage;
 
   /// No description provided for @terms_agreeAll.
   ///
@@ -610,83 +502,11 @@ abstract class AppLocalizations {
   /// **'마케팅 정보 수신 동의'**
   String get terms_marketing;
 
-  /// No description provided for @terms_sectionTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'약관 및 정책'**
-  String get terms_sectionTitle;
-
-  /// No description provided for @forgot_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'비밀번호 찾기'**
-  String get forgot_title;
-
-  /// No description provided for @forgot_description.
-  ///
-  /// In ko, this message translates to:
-  /// **'가입 시 사용한 이메일을 입력해 주세요.\n비밀번호 재설정 코드를 보내드립니다.'**
-  String get forgot_description;
-
-  /// No description provided for @btn_sendCode.
-  ///
-  /// In ko, this message translates to:
-  /// **'코드 보내기'**
-  String get btn_sendCode;
-
-  /// No description provided for @forgot_codeTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'코드 입력'**
-  String get forgot_codeTitle;
-
-  /// No description provided for @forgot_codeDescription.
-  ///
-  /// In ko, this message translates to:
-  /// **'복구 코드가 귀하에게 전달되었습니다.\n전달 받은 코드를 2분안에 입력 하시길 바랍니다.'**
-  String get forgot_codeDescription;
-
-  /// No description provided for @forgot_codeSentTo.
-  ///
-  /// In ko, this message translates to:
-  /// **'{destination}(으)로 코드를 보냈습니다.'**
-  String forgot_codeSentTo(String destination);
-
-  /// No description provided for @forgot_timeRemaining.
-  ///
-  /// In ko, this message translates to:
-  /// **'코드 입력까지 {time} 남았습니다.'**
-  String forgot_timeRemaining(String time);
-
-  /// No description provided for @btn_resendCode.
-  ///
-  /// In ko, this message translates to:
-  /// **'코드 다시 보내기'**
-  String get btn_resendCode;
-
-  /// No description provided for @forgot_newPasswordTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'새로운 비밀번호'**
-  String get forgot_newPasswordTitle;
-
-  /// No description provided for @forgot_newPasswordDescription.
-  ///
-  /// In ko, this message translates to:
-  /// **'새로운 비밀번호를 입력해 주세요,\n이전에 사용하신 비밀번호는 사용 하실 수 없습니다.'**
-  String get forgot_newPasswordDescription;
-
   /// No description provided for @input_newPassword.
   ///
   /// In ko, this message translates to:
   /// **'새 비밀번호'**
   String get input_newPassword;
-
-  /// No description provided for @input_confirmPassword.
-  ///
-  /// In ko, this message translates to:
-  /// **'비밀번호 재입력'**
-  String get input_confirmPassword;
 
   /// No description provided for @password_strength_weak.
   ///
@@ -705,12 +525,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'강함'**
   String get password_strength_strong;
-
-  /// No description provided for @btn_resetComplete.
-  ///
-  /// In ko, this message translates to:
-  /// **'재설정 완료'**
-  String get btn_resetComplete;
 
   /// No description provided for @home_monthlyUnit.
   ///
@@ -801,12 +615,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'수분'**
   String get home_water;
-
-  /// No description provided for @home_waterHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'음수량을 입력해주세요'**
-  String get home_waterHint;
 
   /// No description provided for @home_recordsView.
   ///
@@ -994,12 +802,6 @@ abstract class AppLocalizations {
   /// **'체중이 많이 늘었어요. 식단과 활동 조절이 필요해요.'**
   String get weight_level5Desc;
 
-  /// No description provided for @weight_unitGram.
-  ///
-  /// In ko, this message translates to:
-  /// **'g'**
-  String get weight_unitGram;
-
   /// No description provided for @weight_breedRange.
   ///
   /// In ko, this message translates to:
@@ -1011,12 +813,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'이상적: {min}g - {max}g'**
   String weight_breedRangeIdeal(double min, double max);
-
-  /// No description provided for @weight_breedRangeFull.
-  ///
-  /// In ko, this message translates to:
-  /// **'범위: {min}g - {max}g'**
-  String weight_breedRangeFull(double min, double max);
 
   /// No description provided for @weightDetail_title.
   ///
@@ -1090,36 +886,6 @@ abstract class AppLocalizations {
   /// **'활성화된 펫이 없습니다. 펫을 먼저 추가해주세요.'**
   String get weightDetail_noPet;
 
-  /// No description provided for @weightDetail_noSchedule.
-  ///
-  /// In ko, this message translates to:
-  /// **'등록된 일정이 없습니다'**
-  String get weightDetail_noSchedule;
-
-  /// No description provided for @weightDetail_addScheduleHint.
-  ///
-  /// In ko, this message translates to:
-  /// **'아래 버튼을 눌러 일정을 추가해보세요'**
-  String get weightDetail_addScheduleHint;
-
-  /// No description provided for @weightDetail_monthSchedule.
-  ///
-  /// In ko, this message translates to:
-  /// **'이번 달 일정'**
-  String get weightDetail_monthSchedule;
-
-  /// No description provided for @weightDetail_dateSchedule.
-  ///
-  /// In ko, this message translates to:
-  /// **'{month}월 {day}일 일정'**
-  String weightDetail_dateSchedule(int month, int day);
-
-  /// No description provided for @weightDetail_noScheduleOnDate.
-  ///
-  /// In ko, this message translates to:
-  /// **'이 날에 등록된 일정이 없습니다'**
-  String get weightDetail_noScheduleOnDate;
-
   /// No description provided for @weightDetail_noWeightRecord.
   ///
   /// In ko, this message translates to:
@@ -1132,12 +898,6 @@ abstract class AppLocalizations {
   /// **'{month}월 체중 기록'**
   String weightDetail_monthWeightRecord(int month);
 
-  /// No description provided for @btn_addRecord.
-  ///
-  /// In ko, this message translates to:
-  /// **'기록 추가'**
-  String get btn_addRecord;
-
   /// No description provided for @weightDetail_today.
   ///
   /// In ko, this message translates to:
@@ -1149,18 +909,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'프로필'**
   String get profile_title;
-
-  /// No description provided for @profile_myPets.
-  ///
-  /// In ko, this message translates to:
-  /// **'나의 반려가족'**
-  String get profile_myPets;
-
-  /// No description provided for @profile_addNewPet.
-  ///
-  /// In ko, this message translates to:
-  /// **'새로운 아이 등록하기'**
-  String get profile_addNewPet;
 
   /// No description provided for @pet_delete.
   ///
@@ -1186,53 +934,11 @@ abstract class AppLocalizations {
   /// **'삭제'**
   String get pet_deleteConfirmButton;
 
-  /// No description provided for @profile_socialAccounts.
-  ///
-  /// In ko, this message translates to:
-  /// **'소셜 계정 연동'**
-  String get profile_socialAccounts;
-
-  /// No description provided for @profile_link.
-  ///
-  /// In ko, this message translates to:
-  /// **'연동'**
-  String get profile_link;
-
-  /// No description provided for @profile_linked.
-  ///
-  /// In ko, this message translates to:
-  /// **'연동됨'**
-  String get profile_linked;
-
-  /// No description provided for @profile_notLinked.
-  ///
-  /// In ko, this message translates to:
-  /// **'미연동'**
-  String get profile_notLinked;
-
-  /// No description provided for @profile_unlink.
-  ///
-  /// In ko, this message translates to:
-  /// **'해제'**
-  String get profile_unlink;
-
-  /// No description provided for @profile_appSupport.
-  ///
-  /// In ko, this message translates to:
-  /// **'앱 지원'**
-  String get profile_appSupport;
-
   /// No description provided for @profile_rateApp.
   ///
   /// In ko, this message translates to:
   /// **'앱 평가하기'**
   String get profile_rateApp;
-
-  /// No description provided for @profile_accountManagement.
-  ///
-  /// In ko, this message translates to:
-  /// **'계정 관리'**
-  String get profile_accountManagement;
 
   /// No description provided for @profile_logout.
   ///
@@ -1245,78 +951,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'회원 탈퇴'**
   String get profile_deleteAccount;
-
-  /// No description provided for @profile_noSpecies.
-  ///
-  /// In ko, this message translates to:
-  /// **'종 정보 없음'**
-  String get profile_noSpecies;
-
-  /// No description provided for @profile_noAge.
-  ///
-  /// In ko, this message translates to:
-  /// **'나이 정보 없음'**
-  String get profile_noAge;
-
-  /// No description provided for @profile_ageFormat.
-  ///
-  /// In ko, this message translates to:
-  /// **'{years}년 {months}개월 {days}일'**
-  String profile_ageFormat(int years, int months, int days);
-
-  /// No description provided for @dialog_unlinkTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'소셜 계정 연동 해제'**
-  String get dialog_unlinkTitle;
-
-  /// No description provided for @dialog_unlinkContent.
-  ///
-  /// In ko, this message translates to:
-  /// **'{provider} 계정 연동을 해제하시겠습니까?'**
-  String dialog_unlinkContent(String provider);
-
-  /// No description provided for @dialog_logoutTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'로그아웃'**
-  String get dialog_logoutTitle;
-
-  /// No description provided for @dialog_logoutContent.
-  ///
-  /// In ko, this message translates to:
-  /// **'로그아웃 하시겠습니까?'**
-  String get dialog_logoutContent;
-
-  /// No description provided for @dialog_deleteAccountTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'회원 탈퇴'**
-  String get dialog_deleteAccountTitle;
-
-  /// No description provided for @dialog_deleteAccountContent.
-  ///
-  /// In ko, this message translates to:
-  /// **'탈퇴하시면 체중, 사료, 수분, 건강체크 등 기록된 모든 데이터가 영구적으로 삭제되며 복구할 수 없습니다.'**
-  String get dialog_deleteAccountContent;
-
-  /// No description provided for @dialog_deleteAccountFinalTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'정말 탈퇴하시겠습니까?'**
-  String get dialog_deleteAccountFinalTitle;
-
-  /// No description provided for @dialog_deleteAccountFinalContent.
-  ///
-  /// In ko, this message translates to:
-  /// **'이 작업은 되돌릴 수 없습니다.'**
-  String get dialog_deleteAccountFinalContent;
-
-  /// No description provided for @dialog_delete.
-  ///
-  /// In ko, this message translates to:
-  /// **'탈퇴'**
-  String get dialog_delete;
 
   /// No description provided for @pet_profile.
   ///
@@ -1378,35 +1012,11 @@ abstract class AppLocalizations {
   /// **'모름'**
   String get pet_genderUnknown;
 
-  /// No description provided for @error_googleLogin.
-  ///
-  /// In ko, this message translates to:
-  /// **'Google 로그인 중 오류가 발생했습니다.'**
-  String get error_googleLogin;
-
-  /// No description provided for @error_appleLogin.
-  ///
-  /// In ko, this message translates to:
-  /// **'Apple 로그인 중 오류가 발생했습니다.'**
-  String get error_appleLogin;
-
-  /// No description provided for @error_login.
-  ///
-  /// In ko, this message translates to:
-  /// **'로그인 중 오류가 발생했습니다.'**
-  String get error_login;
-
   /// No description provided for @error_loginRetry.
   ///
   /// In ko, this message translates to:
   /// **'로그인 중 오류가 발생했습니다. 다시 시도해주세요.'**
   String get error_loginRetry;
-
-  /// No description provided for @error_sendCode.
-  ///
-  /// In ko, this message translates to:
-  /// **'코드 전송 중 오류가 발생했습니다.'**
-  String get error_sendCode;
 
   /// No description provided for @error_invalidCode.
   ///
@@ -1414,53 +1024,17 @@ abstract class AppLocalizations {
   /// **'코드가 맞지 않거나 시간이 지났어요'**
   String get error_invalidCode;
 
-  /// No description provided for @error_passwordChange.
-  ///
-  /// In ko, this message translates to:
-  /// **'비밀번호 변경 중 오류가 발생했습니다.'**
-  String get error_passwordChange;
-
   /// No description provided for @error_unexpected.
   ///
   /// In ko, this message translates to:
   /// **'예상치 못한 오류가 발생했습니다. 다시 시도해 주세요.'**
   String get error_unexpected;
 
-  /// No description provided for @error_saveFailed.
-  ///
-  /// In ko, this message translates to:
-  /// **'저장 중 오류가 발생했습니다: {error}'**
-  String error_saveFailed(String error);
-
   /// No description provided for @error_loadPet.
   ///
   /// In ko, this message translates to:
   /// **'펫 정보를 불러오는데 실패했습니다.'**
   String get error_loadPet;
-
-  /// No description provided for @error_deleteAccount.
-  ///
-  /// In ko, this message translates to:
-  /// **'회원 탈퇴에 실패했습니다. 다시 시도해주세요.'**
-  String get error_deleteAccount;
-
-  /// No description provided for @error_linkGoogle.
-  ///
-  /// In ko, this message translates to:
-  /// **'Google 계정 연동에 실패했습니다.'**
-  String get error_linkGoogle;
-
-  /// No description provided for @error_linkApple.
-  ///
-  /// In ko, this message translates to:
-  /// **'Apple 계정 연동에 실패했습니다.'**
-  String get error_linkApple;
-
-  /// No description provided for @error_unlinkFailed.
-  ///
-  /// In ko, this message translates to:
-  /// **'{provider} 계정 연동 해제에 실패했습니다.'**
-  String error_unlinkFailed(String provider);
 
   /// No description provided for @snackbar_codeResent.
   ///
@@ -1480,41 +1054,11 @@ abstract class AppLocalizations {
   /// **'저장되었습니다.'**
   String get snackbar_saved;
 
-  /// No description provided for @snackbar_updated.
-  ///
-  /// In ko, this message translates to:
-  /// **'수정되었습니다.'**
-  String get snackbar_updated;
-
-  /// No description provided for @snackbar_registered.
-  ///
-  /// In ko, this message translates to:
-  /// **'등록되었습니다.'**
-  String get snackbar_registered;
-
   /// No description provided for @snackbar_deleted.
   ///
   /// In ko, this message translates to:
   /// **'삭제되었습니다.'**
   String get snackbar_deleted;
-
-  /// No description provided for @snackbar_googleLinked.
-  ///
-  /// In ko, this message translates to:
-  /// **'Google 계정이 연동되었습니다.'**
-  String get snackbar_googleLinked;
-
-  /// No description provided for @snackbar_appleLinked.
-  ///
-  /// In ko, this message translates to:
-  /// **'Apple 계정이 연동되었습니다.'**
-  String get snackbar_appleLinked;
-
-  /// No description provided for @snackbar_unlinked.
-  ///
-  /// In ko, this message translates to:
-  /// **'{provider} 계정 연동이 해제되었습니다.'**
-  String snackbar_unlinked(String provider);
 
   /// No description provided for @validation_enterEmail.
   ///
@@ -1533,36 +1077,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'비밀번호를 입력해 주세요.'**
   String get validation_enterPassword;
-
-  /// No description provided for @validation_passwordMin8.
-  ///
-  /// In ko, this message translates to:
-  /// **'비밀번호는 8자 이상이어야 합니다'**
-  String get validation_passwordMin8;
-
-  /// No description provided for @validation_enterName.
-  ///
-  /// In ko, this message translates to:
-  /// **'이름을 입력해 주세요'**
-  String get validation_enterName;
-
-  /// No description provided for @validation_checkInput.
-  ///
-  /// In ko, this message translates to:
-  /// **'입력 정보를 확인해 주세요'**
-  String get validation_checkInput;
-
-  /// No description provided for @validation_enterNewPassword.
-  ///
-  /// In ko, this message translates to:
-  /// **'새로운 비밀번호를 입력해 주세요.'**
-  String get validation_enterNewPassword;
-
-  /// No description provided for @validation_confirmPassword.
-  ///
-  /// In ko, this message translates to:
-  /// **'비밀번호를 다시 입력해 주세요.'**
-  String get validation_confirmPassword;
 
   /// No description provided for @validation_passwordMismatch.
   ///
@@ -1618,65 +1132,11 @@ abstract class AppLocalizations {
   /// **'{year}년 {month}월 {day}일 ({weekday})'**
   String datetime_dateFormat(int year, int month, int day, String weekday);
 
-  /// No description provided for @datetime_dateShort.
-  ///
-  /// In ko, this message translates to:
-  /// **'{month}/{day} ({weekday})'**
-  String datetime_dateShort(int month, int day, String weekday);
-
-  /// No description provided for @social_google.
-  ///
-  /// In ko, this message translates to:
-  /// **'Google'**
-  String get social_google;
-
-  /// No description provided for @social_apple.
-  ///
-  /// In ko, this message translates to:
-  /// **'Apple'**
-  String get social_apple;
-
-  /// No description provided for @profile_user.
-  ///
-  /// In ko, this message translates to:
-  /// **'사용자'**
-  String get profile_user;
-
-  /// No description provided for @profile_userSuffix.
-  ///
-  /// In ko, this message translates to:
-  /// **'님'**
-  String get profile_userSuffix;
-
-  /// No description provided for @profile_languageSettings.
-  ///
-  /// In ko, this message translates to:
-  /// **'언어 설정'**
-  String get profile_languageSettings;
-
   /// No description provided for @profile_languageSelect.
   ///
   /// In ko, this message translates to:
   /// **'언어 선택'**
   String get profile_languageSelect;
-
-  /// No description provided for @profile_deviceDefault.
-  ///
-  /// In ko, this message translates to:
-  /// **'기기 설정'**
-  String get profile_deviceDefault;
-
-  /// No description provided for @profile_deviceDefaultSubtitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'시스템 언어를 따릅니다'**
-  String get profile_deviceDefaultSubtitle;
-
-  /// No description provided for @profile_zeroDay.
-  ///
-  /// In ko, this message translates to:
-  /// **'0일'**
-  String get profile_zeroDay;
 
   /// No description provided for @bhi_title.
   ///
@@ -1834,83 +1294,11 @@ abstract class AppLocalizations {
   /// **'사료'**
   String get food_title;
 
-  /// No description provided for @food_addTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'사료 추가'**
-  String get food_addTitle;
-
-  /// No description provided for @food_editTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'사료 수정'**
-  String get food_editTitle;
-
-  /// No description provided for @food_nameLabel.
-  ///
-  /// In ko, this message translates to:
-  /// **'사료 이름'**
-  String get food_nameLabel;
-
-  /// No description provided for @food_totalIntake.
-  ///
-  /// In ko, this message translates to:
-  /// **'총 섭취량(g)'**
-  String get food_totalIntake;
-
-  /// No description provided for @food_targetAmount.
-  ///
-  /// In ko, this message translates to:
-  /// **'목표 사료량(g)'**
-  String get food_targetAmount;
-
-  /// No description provided for @food_intakeCount.
-  ///
-  /// In ko, this message translates to:
-  /// **'섭취 횟수(회)'**
-  String get food_intakeCount;
-
   /// No description provided for @food_routine.
   ///
   /// In ko, this message translates to:
   /// **'사료 섭취 루틴'**
   String get food_routine;
-
-  /// No description provided for @food_addFood.
-  ///
-  /// In ko, this message translates to:
-  /// **'취식 중인 음식 등록하기'**
-  String get food_addFood;
-
-  /// No description provided for @food_dailyTarget.
-  ///
-  /// In ko, this message translates to:
-  /// **'1일 목표 사료량'**
-  String get food_dailyTarget;
-
-  /// No description provided for @food_recommendedRange.
-  ///
-  /// In ko, this message translates to:
-  /// **'권장 사료량: {min}~{max}g/일'**
-  String food_recommendedRange(int min, int max);
-
-  /// No description provided for @food_dailyCount.
-  ///
-  /// In ko, this message translates to:
-  /// **'1일 섭취 횟수'**
-  String get food_dailyCount;
-
-  /// No description provided for @food_perMeal.
-  ///
-  /// In ko, this message translates to:
-  /// **'1회 당: {amount}g씩'**
-  String food_perMeal(int amount);
-
-  /// No description provided for @food_timesCount.
-  ///
-  /// In ko, this message translates to:
-  /// **'{count}회'**
-  String food_timesCount(int count);
 
   /// No description provided for @pet_defaultName.
   ///
@@ -2230,18 +1618,6 @@ abstract class AppLocalizations {
   /// **'토요일'**
   String get datetime_weekdayFull_sat;
 
-  /// No description provided for @datetime_minutes.
-  ///
-  /// In ko, this message translates to:
-  /// **'{minutes}분'**
-  String datetime_minutes(int minutes);
-
-  /// No description provided for @datetime_seconds.
-  ///
-  /// In ko, this message translates to:
-  /// **'{seconds}초'**
-  String datetime_seconds(int seconds);
-
   /// No description provided for @notification_title.
   ///
   /// In ko, this message translates to:
@@ -2343,24 +1719,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{hours}시간 전'**
   String notification_hoursAgo(int hours);
-
-  /// No description provided for @schedule_saveError.
-  ///
-  /// In ko, this message translates to:
-  /// **'일정 저장 중 오류가 발생했습니다.'**
-  String get schedule_saveError;
-
-  /// No description provided for @schedule_deleted.
-  ///
-  /// In ko, this message translates to:
-  /// **'일정이 삭제되었습니다.'**
-  String get schedule_deleted;
-
-  /// No description provided for @schedule_deleteError.
-  ///
-  /// In ko, this message translates to:
-  /// **'일정 삭제 중 오류가 발생했습니다.'**
-  String get schedule_deleteError;
 
   /// No description provided for @schedule_reminderMinutes.
   ///
@@ -2524,18 +1882,6 @@ abstract class AppLocalizations {
   /// **'AI가 분석한 건강 신호를 확인해보세요.'**
   String get coach_healthSignalCard_body;
 
-  /// No description provided for @coach_waterCard_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'수분 기록'**
-  String get coach_waterCard_title;
-
-  /// No description provided for @coach_waterCard_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'음수량을 기록해보세요.\n수분 섭취도 건강 관리의 중요한 요소예요.'**
-  String get coach_waterCard_body;
-
   /// No description provided for @coach_recordsView_title.
   ///
   /// In ko, this message translates to:
@@ -2547,18 +1893,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'여기서 체중 변화와 일일 기록을\n한눈에 확인할 수 있어요.'**
   String get coach_recordsView_body;
-
-  /// No description provided for @coach_chatbotTab_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'앵박사'**
-  String get coach_chatbotTab_title;
-
-  /// No description provided for @coach_chatbotTab_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'앵무새에 대해 궁금한 점이 있다면\nAI 앵박사에게 물어보세요!'**
-  String get coach_chatbotTab_body;
 
   /// No description provided for @coach_aiHealthCheck_title.
   ///
@@ -2631,18 +1965,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'이 버튼을 눌러 일일 기록을 남기세요.'**
   String get coach_recordAddBtn_body;
-
-  /// No description provided for @coach_recordSchedule_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'일정 관리'**
-  String get coach_recordSchedule_title;
-
-  /// No description provided for @coach_recordSchedule_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'선택한 날짜의 일정을 확인하고 관리하세요.\n병원 방문, 투약 일정 등을 기록할 수 있어요.'**
-  String get coach_recordSchedule_body;
 
   /// No description provided for @coach_recordDailyRecord_title.
   ///
@@ -2926,30 +2248,6 @@ abstract class AppLocalizations {
   /// **'체중(60점), 사료(25점), 수분(15점)이 총점에 어떻게 기여하는지 확인하세요.'**
   String get coach_bhiBreakdown_body;
 
-  /// No description provided for @coach_profileAddPet_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'반려동물 추가'**
-  String get coach_profileAddPet_title;
-
-  /// No description provided for @coach_profileAddPet_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'여러 마리를 키우시나요? 여기서 추가하고 프로필을 쉽게 전환하세요.'**
-  String get coach_profileAddPet_body;
-
-  /// No description provided for @coach_profilePetCard_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'활성 반려동물 선택'**
-  String get coach_profilePetCard_title;
-
-  /// No description provided for @coach_profilePetCard_body.
-  ///
-  /// In ko, this message translates to:
-  /// **'펫 카드를 탭해 전환하세요. 활성 펫의 데이터가 앱 전체에 표시됩니다.'**
-  String get coach_profilePetCard_body;
-
   /// No description provided for @coach_petDetailImage_title.
   ///
   /// In ko, this message translates to:
@@ -3009,24 +2307,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{count}회 측정'**
   String weight_multipleRecords(int count);
-
-  /// No description provided for @weight_addAnother.
-  ///
-  /// In ko, this message translates to:
-  /// **'추가 기록'**
-  String get weight_addAnother;
-
-  /// No description provided for @weight_deleteRecord.
-  ///
-  /// In ko, this message translates to:
-  /// **'이 기록을 삭제하시겠습니까?'**
-  String get weight_deleteRecord;
-
-  /// No description provided for @weight_deleteConfirm.
-  ///
-  /// In ko, this message translates to:
-  /// **'삭제'**
-  String get weight_deleteConfirm;
 
   /// No description provided for @weight_amPeriod.
   ///
@@ -3112,18 +2392,6 @@ abstract class AppLocalizations {
   /// **'급여/섭취 시간'**
   String get diet_selectTime;
 
-  /// No description provided for @diet_servingSummary.
-  ///
-  /// In ko, this message translates to:
-  /// **'배식 {count}회 · {grams}g'**
-  String diet_servingSummary(int count, String grams);
-
-  /// No description provided for @diet_eatingSummary.
-  ///
-  /// In ko, this message translates to:
-  /// **'취식 {count}회 · {grams}g'**
-  String diet_eatingSummary(int count, String grams);
-
   /// No description provided for @diet_selectType.
   ///
   /// In ko, this message translates to:
@@ -3165,258 +2433,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'자주 묻는 질문'**
   String get faq_title;
-
-  /// No description provided for @faq_categoryGeneral.
-  ///
-  /// In ko, this message translates to:
-  /// **'일반'**
-  String get faq_categoryGeneral;
-
-  /// No description provided for @faq_categoryUsage.
-  ///
-  /// In ko, this message translates to:
-  /// **'기능 사용법'**
-  String get faq_categoryUsage;
-
-  /// No description provided for @faq_categoryAccount.
-  ///
-  /// In ko, this message translates to:
-  /// **'계정 관리'**
-  String get faq_categoryAccount;
-
-  /// No description provided for @faq_categoryPet.
-  ///
-  /// In ko, this message translates to:
-  /// **'반려동물 관리'**
-  String get faq_categoryPet;
-
-  /// No description provided for @faq_q1.
-  ///
-  /// In ko, this message translates to:
-  /// **'이 앱은 무료인가요?'**
-  String get faq_q1;
-
-  /// No description provided for @faq_a1.
-  ///
-  /// In ko, this message translates to:
-  /// **'네, Perch Care는 무료로 이용할 수 있어요. 앵박사 질문과 사진 확인도 무료이고, 매달 쓸 수 있는 횟수는 매월 1일에 다시 채워져요. 이번 달 남은 질문 수는 앵박사 탭에서 볼 수 있어요.'**
-  String get faq_a1;
-
-  /// No description provided for @faq_q2.
-  ///
-  /// In ko, this message translates to:
-  /// **'AI 건강 분석은 얼마나 정확한가요?'**
-  String get faq_q2;
-
-  /// No description provided for @faq_a2.
-  ///
-  /// In ko, this message translates to:
-  /// **'AI 분석은 참고용이며, 정확한 진단을 대체하지 않습니다. 반려동물의 건강에 이상이 있다면 반드시 수의사와 상담해 주세요.'**
-  String get faq_a2;
-
-  /// No description provided for @faq_q3.
-  ///
-  /// In ko, this message translates to:
-  /// **'데이터는 안전하게 보존되나요?'**
-  String get faq_q3;
-
-  /// No description provided for @faq_a3.
-  ///
-  /// In ko, this message translates to:
-  /// **'모든 데이터는 암호화되어 안전하게 서버에 저장됩니다. 기기를 변경하더라도 로그인하면 데이터가 복원됩니다.'**
-  String get faq_a3;
-
-  /// No description provided for @faq_q4.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중은 어떻게 기록하나요?'**
-  String get faq_q4;
-
-  /// No description provided for @faq_a4.
-  ///
-  /// In ko, this message translates to:
-  /// **'기록 탭에서 체중 카드를 탭한 뒤 날짜를 선택하고 체중(g)을 입력하면 됩니다.'**
-  String get faq_a4;
-
-  /// No description provided for @faq_q5.
-  ///
-  /// In ko, this message translates to:
-  /// **'사료 기록은 어떻게 하나요?'**
-  String get faq_q5;
-
-  /// No description provided for @faq_a5.
-  ///
-  /// In ko, this message translates to:
-  /// **'기록 탭의 사료 카드를 탭하면 기록 화면으로 이동합니다. 각 항목을 추가하고 저장하세요.'**
-  String get faq_a5;
-
-  /// No description provided for @faq_q6.
-  ///
-  /// In ko, this message translates to:
-  /// **'BHI(건강지수)는 무엇인가요?'**
-  String get faq_q6;
-
-  /// No description provided for @faq_a6.
-  ///
-  /// In ko, this message translates to:
-  /// **'BHI(Bird Health Index)는 체중, 사료, 수분 기록을 종합하여 반려조의 건강 상태를 점수로 보여주는 지표입니다.'**
-  String get faq_a6;
-
-  /// No description provided for @faq_q7.
-  ///
-  /// In ko, this message translates to:
-  /// **'기록을 수정하거나 삭제할 수 있나요?'**
-  String get faq_q7;
-
-  /// No description provided for @faq_a7.
-  ///
-  /// In ko, this message translates to:
-  /// **'네, 사료 기록은 항목을 탭하면 수정할 수 있습니다. 삭제는 항목을 왼쪽으로 스와이프하면 됩니다.'**
-  String get faq_a7;
-
-  /// No description provided for @faq_q8.
-  ///
-  /// In ko, this message translates to:
-  /// **'언어를 변경하려면 어떻게 하나요?'**
-  String get faq_q8;
-
-  /// No description provided for @faq_a8.
-  ///
-  /// In ko, this message translates to:
-  /// **'프로필 화면의 \'언어 설정\'에서 한국어, English, 中文 중 선택할 수 있습니다.'**
-  String get faq_a8;
-
-  /// No description provided for @faq_q9.
-  ///
-  /// In ko, this message translates to:
-  /// **'소셜 계정을 연동하거나 해제하려면?'**
-  String get faq_q9;
-
-  /// No description provided for @faq_a9.
-  ///
-  /// In ko, this message translates to:
-  /// **'프로필 화면의 \'소셜 계정 연동\'에서 Google, Apple 계정을 연동하거나 해제할 수 있습니다.'**
-  String get faq_a9;
-
-  /// No description provided for @faq_q10.
-  ///
-  /// In ko, this message translates to:
-  /// **'회원 탈퇴하면 데이터는 어떻게 되나요?'**
-  String get faq_q10;
-
-  /// No description provided for @faq_a10.
-  ///
-  /// In ko, this message translates to:
-  /// **'탈퇴 시 모든 개인정보와 반려동물 기록이 영구적으로 삭제되며 복구할 수 없습니다.'**
-  String get faq_a10;
-
-  /// No description provided for @faq_q11.
-  ///
-  /// In ko, this message translates to:
-  /// **'반려동물을 추가하거나 삭제하려면?'**
-  String get faq_q11;
-
-  /// No description provided for @faq_a11.
-  ///
-  /// In ko, this message translates to:
-  /// **'프로필 화면의 \'나의 반려가족\'에서 (+) 버튼으로 추가하고, (X) 버튼으로 삭제할 수 있습니다.'**
-  String get faq_a11;
-
-  /// No description provided for @faq_q12.
-  ///
-  /// In ko, this message translates to:
-  /// **'어떤 종을 지원하나요?'**
-  String get faq_q12;
-
-  /// No description provided for @faq_a12.
-  ///
-  /// In ko, this message translates to:
-  /// **'현재 앵무새류(사랑앵무, 왕관앵무 등)를 지원하고 있으며, 다른 조류 종은 추후 지원 예정입니다.'**
-  String get faq_a12;
-
-  /// No description provided for @faq_q13.
-  ///
-  /// In ko, this message translates to:
-  /// **'Android나 HarmonyOS도 지원하나요?'**
-  String get faq_q13;
-
-  /// No description provided for @faq_a13.
-  ///
-  /// In ko, this message translates to:
-  /// **'현재는 iOS만 지원하고 있습니다. Android 및 HarmonyOS 버전은 개발 중이며, 추후 출시 예정입니다.'**
-  String get faq_a13;
-
-  /// No description provided for @faq_q17.
-  ///
-  /// In ko, this message translates to:
-  /// **'AI 비전 건강체크는 어떻게 사용하나요?'**
-  String get faq_q17;
-
-  /// No description provided for @faq_a17.
-  ///
-  /// In ko, this message translates to:
-  /// **'기록 탭의 \'AI 건강체크\' 버튼을 탭한 후, 분석 유형(전체 외형/부위별/배변/먹이)을 선택하고 사진을 촬영하거나 앨범에서 선택하세요.'**
-  String get faq_a17;
-
-  /// No description provided for @faq_q18.
-  ///
-  /// In ko, this message translates to:
-  /// **'어떤 부위를 분석할 수 있나요?'**
-  String get faq_q18;
-
-  /// No description provided for @faq_a18.
-  ///
-  /// In ko, this message translates to:
-  /// **'전체 외형, 눈, 부리, 깃털, 발을 개별적으로 분석할 수 있으며, 배변 상태 및 먹이 안전성도 확인할 수 있습니다.'**
-  String get faq_a18;
-
-  /// No description provided for @faq_q19.
-  ///
-  /// In ko, this message translates to:
-  /// **'건강체크 기록은 어디서 볼 수 있나요?'**
-  String get faq_q19;
-
-  /// No description provided for @faq_a19.
-  ///
-  /// In ko, this message translates to:
-  /// **'AI 건강체크 화면 상단의 \'기록\' 버튼을 탭하면 건강체크 결과를 확인할 수 있습니다.'**
-  String get faq_a19;
-
-  /// No description provided for @faq_q20.
-  ///
-  /// In ko, this message translates to:
-  /// **'AI 백과사전(챗봇)은 어떻게 사용하나요?'**
-  String get faq_q20;
-
-  /// No description provided for @faq_a20.
-  ///
-  /// In ko, this message translates to:
-  /// **'앵박사 탭에서 반려조 관련 질문을 할 수 있습니다. 앱을 열면 가장 먼저 보이는 화면이에요.'**
-  String get faq_a20;
-
-  /// No description provided for @faq_q21.
-  ///
-  /// In ko, this message translates to:
-  /// **'채팅 기록은 저장되나요?'**
-  String get faq_q21;
-
-  /// No description provided for @faq_a21.
-  ///
-  /// In ko, this message translates to:
-  /// **'네, 채팅 기록은 서버에 안전하게 저장됩니다. 로그아웃 후 다시 로그인해도 이전 대화를 확인할 수 있습니다.'**
-  String get faq_a21;
-
-  /// No description provided for @faq_q22.
-  ///
-  /// In ko, this message translates to:
-  /// **'품종별 표준 체중 정보는 어디서 확인하나요?'**
-  String get faq_q22;
-
-  /// No description provided for @faq_a22.
-  ///
-  /// In ko, this message translates to:
-  /// **'체중 기록 화면에서 품종별 표준 체중 범위가 차트에 표시됩니다. 반려동물 프로필에서 품종을 설정하세요.'**
-  String get faq_a22;
 
   /// No description provided for @hc_title.
   ///
@@ -3543,12 +2559,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'사진을 촬영하거나\n앨범에서 선택해주세요'**
   String get hc_photoHint;
-
-  /// No description provided for @hc_registerPetFirst.
-  ///
-  /// In ko, this message translates to:
-  /// **'펫을 먼저 등록해주세요'**
-  String get hc_registerPetFirst;
 
   /// No description provided for @hc_analysisError.
   ///
@@ -4066,12 +3076,6 @@ abstract class AppLocalizations {
   /// **'1개월 미만'**
   String get ai_ageLessThanMonth;
 
-  /// No description provided for @hc_history.
-  ///
-  /// In ko, this message translates to:
-  /// **'기록'**
-  String get hc_history;
-
   /// No description provided for @hc_historyTitle.
   ///
   /// In ko, this message translates to:
@@ -4192,12 +3196,6 @@ abstract class AppLocalizations {
   /// **'이번 주 인사이트'**
   String get home_insightsTitle;
 
-  /// No description provided for @home_insightsEmpty.
-  ///
-  /// In ko, this message translates to:
-  /// **'아직 인사이트가 없습니다'**
-  String get home_insightsEmpty;
-
   /// No description provided for @home_insightsRecommendations.
   ///
   /// In ko, this message translates to:
@@ -4288,23 +3286,11 @@ abstract class AppLocalizations {
   /// **'일일 기록 삭제 중 오류가 발생했습니다'**
   String get dailyRecord_deleteError;
 
-  /// No description provided for @weightDetail_monthDailyRecord.
-  ///
-  /// In ko, this message translates to:
-  /// **'이번 달 일일 기록'**
-  String get weightDetail_monthDailyRecord;
-
   /// No description provided for @weightDetail_dateDailyRecord.
   ///
   /// In ko, this message translates to:
   /// **'{month}월 {day}일 일일 기록'**
   String weightDetail_dateDailyRecord(int month, int day);
-
-  /// No description provided for @weightDetail_noDailyRecord.
-  ///
-  /// In ko, this message translates to:
-  /// **'등록된 일일 기록이 없습니다'**
-  String get weightDetail_noDailyRecord;
 
   /// No description provided for @weightDetail_noDailyRecordOnDate.
   ///
@@ -4318,41 +3304,11 @@ abstract class AppLocalizations {
   /// **'아래 버튼을 눌러 기록을 추가해보세요'**
   String get weightDetail_addDailyRecordHint;
 
-  /// No description provided for @btn_addSchedule.
-  ///
-  /// In ko, this message translates to:
-  /// **'일정 추가'**
-  String get btn_addSchedule;
-
   /// No description provided for @btn_addDailyRecord.
   ///
   /// In ko, this message translates to:
   /// **'일일 기록 추가'**
   String get btn_addDailyRecord;
-
-  /// No description provided for @profileSetup_title.
-  ///
-  /// In ko, this message translates to:
-  /// **'프로필 설정'**
-  String get profileSetup_title;
-
-  /// No description provided for @profileSetup_emailNone.
-  ///
-  /// In ko, this message translates to:
-  /// **'등록된 이메일이 없습니다'**
-  String get profileSetup_emailNone;
-
-  /// No description provided for @profileSetup_complete.
-  ///
-  /// In ko, this message translates to:
-  /// **'입력완료'**
-  String get profileSetup_complete;
-
-  /// No description provided for @profileSetup_saveError.
-  ///
-  /// In ko, this message translates to:
-  /// **'프로필 저장 중 오류가 발생했습니다.'**
-  String get profileSetup_saveError;
 
   /// No description provided for @timePicker_title.
   ///
@@ -4450,24 +3406,6 @@ abstract class AppLocalizations {
   /// **'사랑이'**
   String get common_defaultPetName;
 
-  /// No description provided for @profile_ageYears.
-  ///
-  /// In ko, this message translates to:
-  /// **'{years}년'**
-  String profile_ageYears(int years);
-
-  /// No description provided for @profile_ageMonths.
-  ///
-  /// In ko, this message translates to:
-  /// **'{months}개월'**
-  String profile_ageMonths(int months);
-
-  /// No description provided for @profile_ageDays.
-  ///
-  /// In ko, this message translates to:
-  /// **'{days}일'**
-  String profile_ageDays(int days);
-
   /// No description provided for @a11y_goBack.
   ///
   /// In ko, this message translates to:
@@ -4479,12 +3417,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'닫기'**
   String get a11y_close;
-
-  /// No description provided for @a11y_dismissKeyboard.
-  ///
-  /// In ko, this message translates to:
-  /// **'키보드 닫기'**
-  String get a11y_dismissKeyboard;
 
   /// No description provided for @a11y_previousMonth.
   ///
@@ -4534,12 +3466,6 @@ abstract class AppLocalizations {
   /// **'일일 기록 수정'**
   String get a11y_editDailyRecord;
 
-  /// No description provided for @a11y_editProfilePhoto.
-  ///
-  /// In ko, this message translates to:
-  /// **'프로필 사진 수정'**
-  String get a11y_editProfilePhoto;
-
   /// No description provided for @a11y_editPetProfilePhoto.
   ///
   /// In ko, this message translates to:
@@ -4563,24 +3489,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'WCI 건강 상태'**
   String get a11y_wciHealthStatus;
-
-  /// No description provided for @a11y_selectLanguage.
-  ///
-  /// In ko, this message translates to:
-  /// **'언어 선택'**
-  String get a11y_selectLanguage;
-
-  /// No description provided for @a11y_editProfile.
-  ///
-  /// In ko, this message translates to:
-  /// **'프로필 수정'**
-  String get a11y_editProfile;
-
-  /// No description provided for @a11y_editPetProfile.
-  ///
-  /// In ko, this message translates to:
-  /// **'펫 프로필 수정'**
-  String get a11y_editPetProfile;
 
   /// No description provided for @a11y_removeSelectedImage.
   ///
