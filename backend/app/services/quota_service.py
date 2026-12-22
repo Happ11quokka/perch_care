@@ -4,13 +4,18 @@
 한도 값은 환경변수(FREE_ENCYCLOPEDIA_MONTHLY_LIMIT, FREE_VISION_MONTHLY_LIMIT)로 설정 가능.
 별도 quota 테이블 없이 기존 로그 테이블(AiEncyclopediaLog, AiVisionLog) 집계 방식.
 
+한도는 사용자 시간대의 매달 1일에 다시 시작한다. 시간대를 모르는 사용자(출시된 앱)는 UTC다.
+시각으로 세지 않고 쓸 때 정한 달(quota_month)로 센다. 그래서 시간대를 바꿔도 이미 쓴 것이
+다른 달로 옮겨 가지 않고, 한 달치는 언제나 한 번만 받는다.
+
 Quota 체크 시 pg_advisory_xact_lock으로 사용자별 직렬화하여 동시 요청에 의한
 한도 초과를 방지한다. Advisory lock은 트랜잭션 종료(commit/rollback) 시 자동 해제.
 """
 
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import delete, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import get_settings
 from app.models.ai_encyclopedia_log import AiEncyclopediaLog
 from app.models.ai_vision_log import AiVisionLog
+from app.models.user import User
 
 logger = logging.getLogger(__name__)
 
@@ -39,20 +45,38 @@ def _user_lock_key(user_id: UUID) -> int:
     return user_id.int & 0x7FFFFFFF
 
 
-async def get_encyclopedia_usage_this_month(db: AsyncSession, user_id: UUID) -> int:
-    """이번 달(UTC 기준) AI 백과사전 사용 횟수를 반환한다."""
-    now = datetime.now(timezone.utc)
-    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
 
-    result = await db.execute(
-        select(func.count())
-        .select_from(AiEncyclopediaLog)
-        .where(
-            AiEncyclopediaLog.user_id == user_id,
-            AiEncyclopediaLog.created_at >= month_start,
-        )
-    )
-    return result.scalar() or 0
+
+async def _timezone(db: AsyncSession, user_id: UUID) -> ZoneInfo:
+    return ZoneInfo(await db.scalar(select(User.timezone).where(User.id == user_id)) or "UTC")
+
+
+async def current_quota_month(db: AsyncSession, user_id: UUID) -> date:
+    """지금 쓰면 어느 달의 한도에서 빠지는지. 그 달의 1일로 나타낸다.
+
+    이미 새 달의 한도를 쓰기 시작했으면 서쪽으로 가서 달력이 지난달로 돌아가도 새 달에 머문다.
+    """
+    local_month = _now().astimezone(await _timezone(db, user_id)).date().replace(day=1)
+    started = [
+        await db.scalar(select(func.max(log.quota_month)).where(log.user_id == user_id))
+        for log in (AiEncyclopediaLog, AiVisionLog)
+    ]
+    return max([local_month, *(month for month in started if month)])
+
+
+async def next_reset_at(db: AsyncSession, user_id: UUID) -> datetime:
+    """월 한도가 다시 시작되는 때: 사용자 시간대로 다음 달 1일 0시. UTC로 돌려준다."""
+    month = await current_quota_month(db, user_id)
+    year, following = (month.year + 1, 1) if month.month == 12 else (month.year, month.month + 1)
+    return datetime(year, following, 1, tzinfo=await _timezone(db, user_id)).astimezone(timezone.utc)
+
+
+async def _count(db: AsyncSession, log, user_id: UUID, month: date) -> int:
+    return await db.scalar(
+        select(func.count()).select_from(log).where(log.user_id == user_id, log.quota_month == month)
+    ) or 0
 
 
 async def check_encyclopedia_quota(db: AsyncSession, user_id: UUID) -> dict:
@@ -66,7 +90,7 @@ async def check_encyclopedia_quota(db: AsyncSession, user_id: UUID) -> dict:
             "remaining": int,
         }
     """
-    used = await get_encyclopedia_usage_this_month(db, user_id)
+    used = await _count(db, AiEncyclopediaLog, user_id, await current_quota_month(db, user_id))
     remaining = max(0, _get_encyclopedia_limit() - used)
 
     return {
@@ -101,7 +125,9 @@ async def check_and_reserve_encyclopedia(
         {"ns": _LOCK_NS_ENCYCLOPEDIA, "key": _user_lock_key(user_id)},
     )
 
-    used = await get_encyclopedia_usage_this_month(db, user_id)
+    # 세는 달과 적는 달이 같아야 자정을 지나는 요청도 한도를 넘지 않는다.
+    month = await current_quota_month(db, user_id)
+    used = await _count(db, AiEncyclopediaLog, user_id, month)
     if used >= _get_encyclopedia_limit():
         return {
             "allowed": False,
@@ -118,6 +144,7 @@ async def check_and_reserve_encyclopedia(
         response_length=0,
         response_time_ms=0,
         model=model,
+        quota_month=month,
     )
     db.add(reservation)
     await db.flush()
@@ -128,28 +155,6 @@ async def check_and_reserve_encyclopedia(
         "monthly_used": used + 1,
         "remaining": max(0, _get_encyclopedia_limit() - used - 1),
     }, reservation
-
-
-async def get_vision_usage_this_month(db: AsyncSession, user_id: UUID) -> int:
-    """이번 달(UTC 기준) Vision 건강체크 사용 횟수를 반환한다."""
-    now = datetime.now(timezone.utc)
-    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-
-    result = await db.execute(
-        select(func.count())
-        .select_from(AiVisionLog)
-        .where(
-            AiVisionLog.user_id == user_id,
-            AiVisionLog.created_at >= month_start,
-        )
-    )
-    return result.scalar() or 0
-
-
-async def get_vision_remaining(db: AsyncSession, user_id: UUID) -> int:
-    """Vision 건강체크 이번 달 남은 횟수를 반환한다."""
-    used = await get_vision_usage_this_month(db, user_id)
-    return max(0, _get_vision_limit() - used)
 
 
 async def check_vision_access(db: AsyncSession, user_id: UUID) -> dict:
@@ -163,7 +168,7 @@ async def check_vision_access(db: AsyncSession, user_id: UUID) -> dict:
             "remaining": int,
         }
     """
-    used = await get_vision_usage_this_month(db, user_id)
+    used = await _count(db, AiVisionLog, user_id, await current_quota_month(db, user_id))
     remaining = max(0, _get_vision_limit() - used)
 
     return {
@@ -188,17 +193,15 @@ async def check_and_reserve_vision(
         (access_info, reservation_or_None)
         - allowed=True면 reservation이 반환되고, 호출자가 AI 완료 후 response_time_ms 등을 업데이트.
     """
-    await db.execute(
-        text("SELECT pg_advisory_xact_lock(:ns, :key)"),
-        {"ns": _LOCK_NS_VISION, "key": _user_lock_key(user_id)},
-    )
+    await _lock_vision(db, user_id)
 
-    remaining = await get_vision_remaining(db, user_id)
-    if remaining <= 0:
+    month = await current_quota_month(db, user_id)
+    used = await _count(db, AiVisionLog, user_id, month)
+    if used >= _get_vision_limit():
         return {
             "allowed": False,
             "monthly_limit": _get_vision_limit(),
-            "monthly_used": _get_vision_limit(),
+            "monthly_used": used,
             "remaining": 0,
         }, None
 
@@ -212,16 +215,16 @@ async def check_and_reserve_vision(
         response_time_ms=0,
         model="gpt-4o",
         tier="free",  # 레거시 컬럼 — DB 스키마 보존을 위해 고정값 기록
+        quota_month=month,
     )
     db.add(reservation)
     await db.flush()
 
-    used = await get_vision_usage_this_month(db, user_id)
     return {
         "allowed": True,
         "monthly_limit": _get_vision_limit(),
         "monthly_used": used + 1,
-        "remaining": remaining - 1,
+        "remaining": _get_vision_limit() - used - 1,
     }, reservation
 
 
@@ -231,13 +234,6 @@ async def check_and_reserve_vision(
 
 # 서버가 분석 중에 꺼지면 예약만 남는다. 이 시간이 지난 예약은 다음 요청이 지운다.
 _ABANDONED_AFTER = timedelta(minutes=10)
-
-
-def next_reset_at() -> datetime:
-    """월 한도가 다시 시작되는 때(UTC 기준 다음 달 1일)."""
-    now = datetime.now(timezone.utc)
-    year, month = (now.year + 1, 1) if now.month == 12 else (now.year, now.month + 1)
-    return datetime(year, month, 1, tzinfo=timezone.utc)
 
 
 async def _lock_vision(db: AsyncSession, user_id: UUID) -> None:
@@ -252,7 +248,7 @@ async def reserve_photo(
 ) -> AiVisionLog | None:
     """이 사진의 자리를 잡는다. 이미 센 사진이면 그 줄을 다시 쓴다. 한도를 다 썼으면 None."""
     await _lock_vision(db, user_id)
-    now = datetime.now(timezone.utc)
+    now = _now()
     await db.execute(
         delete(AiVisionLog).where(
             AiVisionLog.user_id == user_id,
@@ -265,15 +261,17 @@ async def reserve_photo(
         select(AiVisionLog).where(AiVisionLog.user_id == user_id, AiVisionLog.image_sha256 == image_sha256)
     )
     if log is None:
-        if await get_vision_remaining(db, user_id) <= 0:
+        month = await current_quota_month(db, user_id)
+        if await _count(db, AiVisionLog, user_id, month) >= _get_vision_limit():
             return None
         log = AiVisionLog(
             user_id=user_id, pet_id=pet_id, mode="photo", image_size_bytes=image_size_bytes,
             response_time_ms=0, model="gpt-4o", tier="free", image_sha256=image_sha256, in_flight=0,
+            created_at=now, quota_month=month,
         )
         db.add(log)
     elif log.overall_status is None:
-        log.created_at = now
+        log.created_at = now  # 버려진 예약으로 보지 않게 한다. 어느 달에서 빠지는지는 바꾸지 않는다.
     log.in_flight += 1
     await db.flush()
     return log

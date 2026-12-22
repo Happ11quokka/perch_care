@@ -1,6 +1,6 @@
 import uuid
-from datetime import datetime, timezone
-from sqlalchemy import DateTime, Float, Index, Integer, String, ForeignKey
+from datetime import date, datetime, timezone
+from sqlalchemy import Date, DateTime, Float, Index, Integer, String, ForeignKey, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 from app.models.base import Base
@@ -26,3 +26,5 @@ class AiVisionLog(Base):
     image_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     in_flight: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)
+    # 어느 달의 한도에서 뺐는지(그 달 1일). 사용자 시간대로 정하고 나중에 바꾸지 않는다.
+    quota_month: Mapped[date] = mapped_column(Date, nullable=False, server_default=text("date_trunc('month', now() AT TIME ZONE 'UTC')::date"))
