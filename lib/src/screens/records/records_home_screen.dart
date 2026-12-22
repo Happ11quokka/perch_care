@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -243,7 +244,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                     children: [
                       // 자리: 연속 기록 배지(#14)
                       Expanded(
-                        // 자리: 체형 단계 그림(#16)
+                        // 자리: 체형 단계 그림(#16). 지금은 디자인 H1의 그림이다.
                         child: _BirdStage(
                           celebrating: _celebratedPetId == state.pet!.id,
                         ),
@@ -322,11 +323,13 @@ class _BirdStage extends StatelessWidget {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    Image.asset(
-                      'assets/images/home_vector/lv3.png',
-                      height: 280,
-                      fit: BoxFit.contain,
-                      excludeFromSemantics: true,
+                    _MultiplyBlend(
+                      child: Image.asset(
+                        'assets/images/home_vector/lv2.png',
+                        height: 280,
+                        fit: BoxFit.contain,
+                        excludeFromSemantics: true,
+                      ),
                     ),
                     Positioned.fill(
                       child: AnimatedScale(
@@ -351,6 +354,27 @@ class _BirdStage extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// 뒤 색에 곱해서 그린다. 새 그림 파일의 불투명한 흰 배경이 네모로 보이지 않는다.
+class _MultiplyBlend extends SingleChildRenderObjectWidget {
+  const _MultiplyBlend({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderMultiplyBlend();
+}
+
+class _RenderMultiplyBlend extends RenderProxyBox {
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    context.canvas.saveLayer(
+      offset & size,
+      Paint()..blendMode = BlendMode.multiply,
+    );
+    super.paint(context, offset);
+    context.canvas.restore();
   }
 }
 

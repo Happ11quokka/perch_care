@@ -271,7 +271,7 @@ class _TimePill extends StatelessWidget {
                 children: [
                   const PerchIcon(
                     PerchIconData.clock,
-                    color: AppColors.textSecondary,
+                    color: AppColors.textTertiary,
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Flexible(
