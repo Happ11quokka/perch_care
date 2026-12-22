@@ -2,25 +2,26 @@ from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, StringConstraints, model_validator
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 from app.schemas.visit_summary import VisitPhotoCheck
 
 
 class QuestionCreate(BaseModel):
-    """질문 하나. 새 대화면 bird_ids, 이어서 묻는 것이면 conversation_id를 보낸다."""
-    id: UUID  # 앱이 만든다. 같은 id를 다시 보내면 질문을 새로 만들지 않는다
-    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000, pattern=r"^[^\x00]*$")]
-    conversation_id: UUID | None = None
+    """질문 하나. 두 id는 앱이 만든다. 답을 못 받아 다시 보내도 질문과 대화가 하나로 남는다."""
+    id: UUID
+    # 없는 대화면 새로 만든다.
+    conversation_id: UUID
+    # 새 대화에 연결할 새. 이미 있는 대화의 새는 바뀌지 않는다.
     bird_ids: list[UUID] = Field(default_factory=list, max_length=2)
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000, pattern=r"^[^\x00]*$")]
 
-    @model_validator(mode="after")
-    def _one_way_to_say_which_birds(self):
-        if self.conversation_id and self.bird_ids:
-            raise ValueError("bird_ids cannot be changed in an existing conversation")
-        if len(set(self.bird_ids)) != len(self.bird_ids):
+    @field_validator("bird_ids")
+    @classmethod
+    def _different_birds(cls, birds: list[UUID]) -> list[UUID]:
+        if len(set(birds)) != len(birds):
             raise ValueError("bird_ids must be different birds")
-        return self
+        return birds
 
 
 # ── 답에 쓴 기록 ──────────────────────────────────────────────────────

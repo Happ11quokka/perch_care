@@ -36,8 +36,8 @@ def reply(headline="따뜻하고 조용하게 쉬게 해 주세요.", birds=None
 
 
 def ask(user, *birds, text="재채기를 해요", id=None, conversation=None, status=200, **headers):
-    body = {"id": id or str(uuid4()), "text": text}
-    body |= {"conversation_id": conversation} if conversation else {"bird_ids": [b["id"] for b in birds]}
+    body = {"id": id or str(uuid4()), "conversation_id": conversation or str(uuid4()),
+            "bird_ids": [b["id"] for b in birds], "text": text}
     r = user.post("/consultations/questions", json=body, headers=headers)
     assert r.status_code == status, r.text
     return r.json()
@@ -120,20 +120,22 @@ def test_only_my_birds_can_be_connected(user, pet, new_user, new_pet, sql, fakes
     mine = ask(user, pet)
     ask(other, conversation=mine["conversation"]["id"], status=404)
     ask(other, theirs, id=mine["question"]["id"], status=404)
+    ask(other, theirs, conversation=mine["conversation"]["id"], status=404)
     assert other.get(f"/consultations/{mine['conversation']['id']}").status_code == 404
     assert other.get("/consultations").json() == []
     assert len(fakes.ai_requests) == 1
     assert used(other) == 0
 
 
-def test_a_conversation_has_at_most_two_different_birds(user, new_pet):
+def test_a_conversation_has_at_most_two_different_birds(user, new_pet, fakes):
     a, b, c = (new_pet(user, name=name) for name in "가나다")
     ask(user, a, b, c, status=422)
     ask(user, a, a, status=422)
     started = ask(user, a, b)["conversation"]
-    r = user.post("/consultations/questions", json={
-        "id": str(uuid4()), "text": "더", "conversation_id": started["id"], "bird_ids": [c["id"]]})
-    assert r.status_code == 422
+    # 이어서 묻는 말에 다른 새를 넣어도 대화의 새는 그대로다.
+    again = ask(user, c, conversation=started["id"])
+    assert (again["conversation"]["id"], again["conversation"]["birds"]) == (started["id"], started["birds"])
+    assert [bird["name"] for bird in sent(fakes)["birds"].values()] == ["가", "나"]
 
 
 def test_what_people_wrote_is_sent_as_data(user, new_pet, new_user, fakes):
@@ -232,13 +234,13 @@ def test_two_birds_cost_one_question(user, two, fakes):
 
 
 def test_only_answered_questions_are_counted_and_a_question_is_saved_once(user, pet, fakes):
-    id = str(uuid4())
+    id, conversation_id = str(uuid4()), str(uuid4())
     fakes.ai_reply = RuntimeError("AI 오류")
-    ask(user, pet, id=id, text="질문", status=502)
+    ask(user, pet, id=id, conversation=conversation_id, text="질문", status=502)
     assert used(user) == 0
     [listed] = user.get("/consultations").json()
     [question] = user.get(f"/consultations/{listed['id']}").json()["messages"]
-    assert (question["id"], question["state"]) == (id, "unanswered")
+    assert (listed["id"], question["id"], question["state"]) == (conversation_id, id, "unanswered")
 
     fakes.ai_reply = reply()
     answered = ask(user, pet, id=id, text="질문")

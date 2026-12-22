@@ -44,7 +44,7 @@ async def ask(user_id: UUID, body: QuestionCreate, language: str) -> AskResponse
                 raise HTTPException(status.HTTP_409_CONFLICT, "This id is already used")
             if answer is not None:
                 return await _answered(db, session, question, answer)
-        elif body.conversation_id is not None:
+        elif await db.get(AiChatSession, body.conversation_id) is not None:
             session = await chat_service.get_session_by_id(db, body.conversation_id, user_id)
         else:
             birds = [await pet_service.get_pet_by_id(db, bird_id, user_id) for bird_id in body.bird_ids]
@@ -61,7 +61,7 @@ async def ask(user_id: UUID, body: QuestionCreate, language: str) -> AskResponse
             return AskResponse(outcome="limit_reached", resets_at=resets_at,
                                monthly_limit=get_settings().free_encyclopedia_monthly_limit)
         if session is None:
-            session = await _start(db, user_id, birds, text)
+            session = await _start(db, user_id, body.conversation_id, birds, text)
         if question is None:
             db.add(AiChatMessage(id=body.id, session_id=session.id, role="user", content=text))
             await _touch(db, session.id)
@@ -97,10 +97,10 @@ async def ask(user_id: UUID, body: QuestionCreate, language: str) -> AskResponse
     return response
 
 
-async def _start(db: AsyncSession, user_id: UUID, birds: list[Pet], text: str) -> AiChatSession:
+async def _start(db: AsyncSession, user_id: UUID, id: UUID, birds: list[Pet], text: str) -> AiChatSession:
     now = datetime.now(timezone.utc)
     session = AiChatSession(
-        user_id=user_id, title=text[:50], started_at=now, last_message_at=now, message_count=0,
+        id=id, user_id=user_id, title=text[:50], started_at=now, last_message_at=now, message_count=0,
         # 두 마리면 비운다. 한 마리만 넣으면 pet_id를 읽는 곳이 그 새만의 대화로 안다.
         pet_id=birds[0].id if len(birds) == 1 else None,
     )

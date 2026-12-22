@@ -67,7 +67,8 @@ class Account:
         fakes.ai_reply = "따뜻하게 해 주세요."
         ok(api.post("/ai/encyclopedia", json={"query": "추워요", "pet_id": self.pet}))
         ok(api.post("/chat/sessions", json={"first_message": "안녕", "pet_id": self.pet}))
-        ok(api.post("/consultations/questions", json={"id": str(uuid4()), "text": "안녕", "bird_ids": [self.pet]}))
+        ok(api.post("/consultations/questions", json={
+            "id": str(uuid4()), "conversation_id": str(uuid4()), "text": "안녕", "bird_ids": [self.pet]}))
         ok(api.post("/users/me/first-use/terms", json={"agreements": [
             {"kind": kind, "version": "2026-03-07", "agreed": True} for kind in ("terms", "privacy", "marketing")]}))
         ok(api.post("/users/me/device-token", json={"token": f"fcm-{self.id}", "platform": "ios", "language": "ko"}))

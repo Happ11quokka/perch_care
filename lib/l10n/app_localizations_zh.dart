@@ -2912,6 +2912,93 @@ class AppLocalizationsZh extends AppLocalizations {
   String get angbaksa_inputHintNoBird => '什么都可以问';
 
   @override
+  String angbaksa_talkingAbout(String names) {
+    return '正在聊$names';
+  }
+
+  @override
+  String get angbaksa_followUpHint => '请补充症状或继续提问';
+
+  @override
+  String get angbaksa_visitSummary => '给医院看的摘要';
+
+  @override
+  String get angbaksa_visitSummaryWhich => '要看哪只鸟的摘要？';
+
+  @override
+  String get angbaksa_birdDeleted => '已删除的鸟';
+
+  @override
+  String angbaksa_recordsTitle(String name, int days) {
+    return '$name · 最近$days天记录';
+  }
+
+  @override
+  String get angbaksa_recordsNone => '没有可用的记录';
+
+  @override
+  String angbaksa_recordsWeight(String grams) {
+    return '体重 ${grams}g';
+  }
+
+  @override
+  String angbaksa_recordsMeals(int count) {
+    return '进食 $count天';
+  }
+
+  @override
+  String angbaksa_recordsNotes(int count) {
+    return '精神·备注 $count天';
+  }
+
+  @override
+  String angbaksa_recordsPhotos(int count) {
+    return '照片查看 $count次';
+  }
+
+  @override
+  String get angbaksa_recordsFew => '还需要更多记录才能比较';
+
+  @override
+  String get angbaksa_recordsSame => '使用了与上次相同的记录';
+
+  @override
+  String get angbaksa_fromRecords => '从记录中看到的';
+
+  @override
+  String get angbaksa_care => '护理建议';
+
+  @override
+  String get angbaksa_seeVet => '何时去医院';
+
+  @override
+  String get angbaksa_more => '展开';
+
+  @override
+  String get angbaksa_answerNote => '回答基于您的记录和一般护理信息，并非诊断';
+
+  @override
+  String get angbaksa_notAnswered => '没有得到回答，本次提问不计入次数';
+
+  @override
+  String get angbaksa_noResponse => '还没有收到回答，请稍后重新打开对话查看';
+
+  @override
+  String get angbaksa_loadFailed => '无法加载对话';
+
+  @override
+  String get angbaksa_delete => '删除对话';
+
+  @override
+  String get angbaksa_deleteTitle => '要删除这段对话吗？';
+
+  @override
+  String get angbaksa_deleteBody => '删除后无法恢复，鸟的记录会保留';
+
+  @override
+  String get angbaksa_deleteFailed => '无法删除对话，请重试';
+
+  @override
   String get angbaksa_switchFailed => '没能切换鸟。请再试一次';
 
   @override

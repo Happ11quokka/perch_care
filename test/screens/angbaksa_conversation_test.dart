@@ -1,0 +1,272 @@
+// 앵박사 대화 화면: 두 마리의 기록이 섞이지 않고 보이고, 긴 답을 접고 펼친다.
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+
+import 'package:perch_care/l10n/app_localizations.dart';
+import 'package:perch_care/src/models/ai_quota.dart';
+import 'package:perch_care/src/models/pet.dart';
+import 'package:perch_care/src/models/weight_history.dart';
+import 'package:perch_care/src/models/weight_record.dart';
+import 'package:perch_care/src/providers/repository_providers.dart';
+import 'package:perch_care/src/repositories/ai_quota_repository.dart';
+import 'package:perch_care/src/repositories/consultation_repository.dart';
+import 'package:perch_care/src/router/chat_navigation.dart';
+import 'package:perch_care/src/router/route_names.dart';
+import 'package:perch_care/src/router/routes/chat_routes.dart';
+import 'package:perch_care/src/screens/angbaksa/conversation_screen.dart';
+import 'package:perch_care/src/screens/angbaksa/records_card.dart';
+import 'package:perch_care/src/view_models/angbaksa/bird_today_view_model.dart';
+import 'package:perch_care/src/view_models/angbaksa/consult_birds_view_model.dart';
+import 'package:perch_care/src/widgets/perch/perch.dart';
+
+import '../support/fake_consultations.dart';
+
+class _Quota extends Mock implements AiQuotaRepository {}
+
+class _Birds extends ConsultBirdsViewModel {
+  @override
+  ConsultBirds build() {
+    final birds = [_bird('a', '콩이', '퀘이커'), _bird('b', '보리', '코뉴어')];
+    return ConsultBirds(all: birds, selected: birds);
+  }
+}
+
+class _Today extends BirdTodayViewModel {
+  @override
+  Future<BirdToday> build(String petId) => SynchronousFuture(
+        BirdToday(
+          weights: WeightHistory([
+            WeightRecord(
+              petId: petId,
+              date: DateTime(2026, 12, 9),
+              weight: petId == 'a' ? 38.6 : 68.4,
+            ),
+          ]),
+        ),
+      );
+}
+
+Pet _bird(String id, String name, String breed) => Pet(
+      id: id,
+      userId: 'me',
+      name: name,
+      species: 'bird',
+      breed: breed,
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+
+void main() {
+  late FakeConsultations server;
+  late List<String?> visits;
+
+  setUp(() {
+    server = FakeConsultations();
+    visits = [];
+  });
+
+  Future<void> open(
+    WidgetTester tester, {
+    List<String> birds = const ['a', 'b'],
+    String? question = '둘 다 재채기를 해요',
+  }) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(390, 1400);
+    addTearDown(tester.view.reset);
+    final quota = _Quota();
+    when(quota.fetch).thenThrow(Exception('offline'));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          consultationRepositoryProvider.overrideWithValue(server),
+          aiQuotaRepositoryProvider.overrideWithValue(quota),
+          consultBirdsViewModelProvider.overrideWith(_Birds.new),
+          birdTodayViewModelProvider.overrideWith(_Today.new),
+        ],
+        child: MaterialApp.router(
+          locale: const Locale('ko'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          routerConfig: GoRouter(
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (context, _) => TextButton(
+                  onPressed: () => unawaited(
+                    openChat(context, birdIds: birds, question: question),
+                  ),
+                  child: const Text('열기'),
+                ),
+              ),
+              GoRoute(
+                path: '/chat',
+                name: chatRouteName,
+                builder: (_, state) => ConversationScreen(
+                  birdIds: state.uri.queryParametersAll['bird'] ?? const [],
+                  question: state.extra as String?,
+                ),
+              ),
+              GoRoute(
+                path: '/visit',
+                name: RouteNames.vetSummary,
+                builder: (_, state) {
+                  visits.add(state.uri.queryParameters['petId']);
+                  return const Text('방문 요약');
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('열기'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<Map<String, dynamic>> answerTwo(String id, String text) async =>
+      answeredJson(
+        conversationJson('c', {'a': '콩이', 'b': '보리'}),
+        questionJson(id, text),
+        answerJson(
+          '답 $id',
+          answer: {
+            'headline': '두 마리 모두 따뜻하게 쉬게 해 주세요',
+            'from_records': [
+              {
+                'bird_id': 'a',
+                'name': '콩이',
+                'lines': ['오늘 38.6g이에요'],
+              },
+              {
+                'bird_id': 'b',
+                'name': '보리',
+                'lines': ['오늘 68.4g이에요'],
+              },
+            ],
+            'care': ['외풍을 막아 주세요'],
+            'see_vet': ['입을 벌리고 숨 쉬면 바로 병원에 가세요'],
+          },
+          records: [
+            recordsJson(
+              'a',
+              '콩이',
+              weights: [40, 39.2, 38.6],
+              mealDays: 5,
+              memo: '재채기',
+              compared: 'changed',
+            ),
+            recordsJson('b', '보리'),
+          ],
+        ),
+      );
+
+  testWidgets('두 마리에게 묻고, 새마다 붙인 기록과 접힌 답을 본다', (tester) async {
+    server.answer = answerTwo;
+    await open(tester);
+
+    expect(server.asked.single.birds, ['a', 'b']);
+    expect(find.text('콩이 · 보리에 대해 이야기 중'), findsOneWidget);
+    expect(find.text('퀘이커'), findsOneWidget);
+    expect(find.text('코뉴어'), findsOneWidget);
+
+    // 붙인 기록은 새마다 따로 보인다.
+    Finder inCard(int i, String text) => find.descendant(
+          of: find.byType(RecordsCard).at(i),
+          matching: find.text(text),
+        );
+    expect(inCard(0, '콩이 · 최근 30일 기록'), findsOneWidget);
+    expect(inCard(0, '체중 -1.4g'), findsOneWidget);
+    expect(inCard(0, '12/7 · 40.0g'), findsOneWidget);
+    expect(inCard(0, '12/9 · 38.6g'), findsOneWidget);
+    expect(inCard(0, '먹은 양 5일 · 기운·메모 1일'), findsOneWidget);
+    expect(inCard(0, '평소와 달라요'), findsOneWidget);
+    expect(inCard(1, '보리 · 최근 30일 기록'), findsOneWidget);
+    expect(inCard(1, '답에 쓸 기록이 없었어요'), findsOneWidget);
+
+    // 접혀 있어도 결론과 병원에 갈 때는 보인다.
+    expect(find.text('두 마리 모두 따뜻하게 쉬게 해 주세요'), findsOneWidget);
+    expect(find.text('입을 벌리고 숨 쉬면 바로 병원에 가세요'), findsOneWidget);
+    expect(find.text('외풍을 막아 주세요'), findsNothing);
+
+    await tester.tap(find.text('더보기'));
+    await tester.pumpAndSettle();
+    expect(find.text('오늘 38.6g이에요'), findsOneWidget);
+    expect(find.text('오늘 68.4g이에요'), findsOneWidget);
+    expect(find.text('외풍을 막아 주세요'), findsOneWidget);
+    await tester.tap(find.text('접기'));
+    await tester.pumpAndSettle();
+    expect(find.text('외풍을 막아 주세요'), findsNothing);
+
+    // 이어서 물어 같은 기록을 봤으면 카드를 되풀이하지 않는다.
+    await tester.enterText(find.byType(TextField), '지금은요?');
+    await tester.tap(find.bySemanticsLabel('메시지 보내기'));
+    await tester.pumpAndSettle();
+    expect(find.text('지금은요?'), findsOneWidget);
+    expect(find.byType(RecordsCard), findsNWidgets(2));
+    expect(find.text('앞의 답과 같은 기록을 봤어요'), findsOneWidget);
+  });
+
+  testWidgets('답을 받지 못하면 횟수를 쓰지 않았다고 알리고, 한도에 걸리면 물을 수 없다', (tester) async {
+    server.answer = (_, _) => throw const QuestionNotAnswered();
+    await open(tester, birds: ['a']);
+    expect(find.text('답을 받지 못했어요. 이 질문은 횟수에 세지 않았어요'), findsOneWidget);
+
+    server.answer = (_, _) async => limitReachedJson;
+    await tester.enterText(find.byType(TextField), '다시');
+    await tester.tap(find.bySemanticsLabel('메시지 보내기'));
+    await tester.pumpAndSettle();
+    expect(find.text('이번 달 질문 30번을 다 썼어요'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('대화에서 병원에 보여줄 요약을 연다', (tester) async {
+    server.answer = answerTwo;
+    await open(tester);
+    await tester.tap(find.text('병원에 보여줄 요약'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(PerchButton, '보리'));
+    await tester.pumpAndSettle();
+    expect(visits, ['b']);
+  });
+
+  testWidgets('출시된 앱에서 한 대화를 이어서 보고 지운다', (tester) async {
+    server.stored.add(
+      conversationJson(
+        '옛 대화',
+        {'a': '콩이'},
+        messages: [
+          questionJson('q', '털이 빠져요'),
+          answerJson('r', text: '첫 문단\n\n둘째 문단'),
+        ],
+      ),
+    );
+    await open(tester, birds: ['a'], question: null);
+    expect(find.text('첫 문단'), findsOneWidget);
+    expect(find.byType(RecordsCard), findsNothing);
+    await tester.tap(find.text('더보기'));
+    await tester.pumpAndSettle();
+    expect(find.text('둘째 문단'), findsOneWidget);
+
+    await tester.tap(find.byType(PopupMenuButton<void>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('대화 지우기'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('삭제'));
+    await tester.pumpAndSettle();
+    expect(server.stored, isEmpty);
+    expect(find.text('열기'), findsOneWidget);
+  });
+}

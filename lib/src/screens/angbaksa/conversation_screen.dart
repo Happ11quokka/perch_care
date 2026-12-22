@@ -1,0 +1,577 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../models/consultation.dart';
+import '../../models/pet.dart';
+import '../../providers/today_provider.dart';
+import '../../router/photo_check_navigation.dart';
+import '../../router/visit_summary_navigation.dart';
+import '../../services/analytics/analytics_service.dart';
+import '../../theme/colors.dart';
+import '../../theme/durations.dart';
+import '../../theme/radius.dart';
+import '../../theme/spacing.dart';
+import '../../theme/typography.dart';
+import '../../view_models/angbaksa/ai_quota_view_model.dart';
+import '../../view_models/angbaksa/bird_today_view_model.dart';
+import '../../view_models/angbaksa/consult_birds_view_model.dart';
+import '../../view_models/angbaksa/conversation_view_model.dart';
+import '../../widgets/perch/perch.dart';
+import '../profile/bird_age_text.dart';
+import 'answer_bubble.dart';
+import 'ask_bar.dart';
+import 'pick_bird.dart';
+import 'question_limit_card.dart';
+import 'records_card.dart';
+
+/// 앵박사 대화 (A2, 두 마리 A2b, 붙인 기록 A3).
+///
+/// 답과 붙인 기록은 서버에서 온 것만 보여 준다. 비워 둔 자리는 `자리:` 주석으로 표시했다.
+class ConversationScreen extends ConsumerStatefulWidget {
+  const ConversationScreen({super.key, required this.birdIds, this.question});
+
+  final List<String> birdIds;
+
+  /// 있으면 새 대화를 열자마자 묻는다.
+  final String? question;
+
+  @override
+  ConsumerState<ConversationScreen> createState() => _ConversationScreenState();
+}
+
+class _ConversationScreenState extends ConsumerState<ConversationScreen> {
+  final _input = TextEditingController();
+  final _scroll = ScrollController();
+
+  late final _provider = conversationViewModelProvider(
+    ConversationTarget(
+      birdIds: widget.birdIds,
+      startNew: widget.question != null,
+    ),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.question case final question?) {
+      unawaited(
+        ref.read(_provider.future).then((_) {
+          if (mounted) _ask(question);
+        }),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _input.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  bool _ask(String question) {
+    final asked = ref.read(_provider.notifier).ask(question);
+    if (asked) unawaited(AnalyticsService.instance.logAiChatSent());
+    return asked;
+  }
+
+  void _toLatest() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final end = _scroll.position.maxScrollExtent;
+      final duration = AppDurations.of(context, AppDurations.normal);
+      if (duration == Duration.zero) {
+        _scroll.jumpTo(end);
+      } else {
+        _scroll.animateTo(end, duration: duration, curve: Curves.easeOut);
+      }
+    });
+  }
+
+  Future<void> _openVisitSummary(List<({String id, String name})> birds) async {
+    final id = await pickBird(
+      context,
+      birds,
+      title: AppLocalizations.of(context).angbaksa_visitSummaryWhich,
+    );
+    if (id != null && mounted) await openVisitSummary(context, petId: id);
+  }
+
+  Future<void> _checkPhoto(List<({String id, String name})> birds) async {
+    final id = await pickBird(
+      context,
+      birds,
+      title: AppLocalizations.of(context).angbaksa_photoWhich,
+    );
+    if (id == null || !mounted) return;
+    // 자리: 결과(`askAngbaksa`)를 이 대화에 붙인다(#26).
+    await openPhotoCheck(context, petId: id);
+  }
+
+  Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showPerchConfirmDialog(
+      context,
+      title: l10n.angbaksa_deleteTitle,
+      message: l10n.angbaksa_deleteBody,
+      confirmLabel: l10n.common_delete,
+    );
+    if (!confirmed || !mounted) return;
+    final deleted = await ref.read(_provider.notifier).delete();
+    if (!mounted) return;
+    if (deleted) {
+      Navigator.of(context).pop();
+    } else {
+      PerchToast.show(
+        context,
+        l10n.angbaksa_deleteFailed,
+        duration: AppDurations.snackBarDisplay,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final conversation = ref.watch(_provider);
+    ref.listen(_provider, (before, after) {
+      if (before?.valueOrNull?.messages.length !=
+              after.valueOrNull?.messages.length ||
+          before?.valueOrNull?.waiting != after.valueOrNull?.waiting) {
+        _toLatest();
+      }
+    });
+    final state = conversation.valueOrNull;
+
+    final pets = {
+      for (final pet in ref.watch(consultBirdsViewModelProvider).all)
+        pet.id: pet,
+    };
+    final birds = state?.conversation?.birds ??
+        [
+          for (final id in widget.birdIds)
+            if (pets[id] case final pet?)
+              ConversationBird(id: id, name: pet.name),
+        ];
+    final myBirds = [
+      for (final bird in birds)
+        if (bird.id case final id?) (id: id, name: bird.name),
+    ];
+    final names = birds.map((bird) => bird.name).join(' · ');
+
+    final quota = ref.watch(currentQuotaProvider);
+    final waiting = state?.waiting ?? false;
+    final limit = waiting
+        ? null
+        : state?.limit ??
+            (quota != null && quota.questions.remaining <= 0
+                ? QuestionLimitReached(
+                    limit: quota.questions.limit,
+                    resetsAt: quota.resetsAt,
+                  )
+                : null);
+
+    return Scaffold(
+      backgroundColor: AppColors.surfacePage,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _TopBar(onDelete: state?.conversation == null || waiting
+                ? null
+                : _delete),
+            if (names.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.sm,
+                ),
+                child: Text(
+                  l10n.angbaksa_talkingAbout(names),
+                  textAlign: TextAlign.center,
+                  style: PerchText.caption
+                      .copyWith(color: AppColors.textSecondary),
+                ),
+              ),
+            Expanded(
+              child: SingleChildScrollView(
+                controller: _scroll,
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.lg,
+                  children: [
+                    if (birds.isNotEmpty)
+                      _SideBySide(
+                        children: [
+                          for (final bird in birds)
+                            _BirdCard(bird: bird, pet: pets[bird.id]),
+                        ],
+                      ),
+                    if (myBirds.isNotEmpty)
+                      PerchButton.secondary(
+                        label: l10n.angbaksa_visitSummary,
+                        size: PerchButtonSize.small,
+                        onPressed: () => _openVisitSummary(myBirds),
+                      ),
+                    if (state != null)
+                      ..._messages(l10n, state, birds.length > 1)
+                    else if (conversation.hasError)
+                      _LoadFailed(onRetry: () => ref.invalidate(_provider))
+                    else
+                      const Center(child: CircularProgressIndicator()),
+                    if (limit != null)
+                      QuestionLimitCard(
+                        limit: limit.limit,
+                        resetsAt: limit.resetsAt,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            if (limit == null && state != null)
+              AskBar(
+                controller: _input,
+                hint: state.messages.isNotEmpty
+                    ? l10n.angbaksa_followUpHint
+                    : names.isEmpty
+                        ? l10n.angbaksa_inputHintNoBird
+                        : l10n.angbaksa_inputHint(names),
+                // 답을 기다리는 동안 누르면 쓴 글을 남겨 둔다.
+                onSend: () {
+                  if (_ask(_input.text)) _input.clear();
+                },
+                onPhoto: myBirds.isEmpty ? null : () => _checkPhoto(myBirds),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _messages(
+    AppLocalizations l10n,
+    ConversationState state,
+    bool twoBirds,
+  ) {
+    final widgets = <Widget>[];
+    var shown = '';
+    final messages = state.messages;
+    for (final (i, message) in messages.indexed) {
+      if (message.isQuestion) {
+        widgets.add(_QuestionBubble(text: message.text));
+        final last = i == messages.length - 1;
+        if (last && state.waiting) {
+          widgets.add(const _Waiting());
+        } else if (!(last && state.limit != null) &&
+            message.question != QuestionState.answered) {
+          // 자리: 다시 묻기, 답이 늦을 때의 안내(#28)
+          widgets.add(
+            _Note(
+              message.question == QuestionState.unanswered
+                  ? l10n.angbaksa_notAnswered
+                  : l10n.angbaksa_noResponse,
+            ),
+          );
+        }
+        continue;
+      }
+      if (message.records.isNotEmpty) {
+        final fingerprint =
+            message.records.map((bird) => bird.fingerprint).join();
+        widgets.add(
+          fingerprint == shown
+              ? _Note(l10n.angbaksa_recordsSame)
+              : _AttachedRecords(records: message.records),
+        );
+        shown = fingerprint;
+      }
+      widgets.add(
+        AnswerBubble(
+          key: ValueKey(message.id),
+          message: message,
+          twoBirds: twoBirds,
+        ),
+      );
+    }
+    if (messages.any((message) => !message.isQuestion)) {
+      widgets.add(_Note(l10n.angbaksa_answerNote));
+    }
+    return widgets;
+  }
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar({required this.onDelete});
+
+  /// null이면 지울 대화가 없다.
+  final VoidCallback? onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: const PerchIcon(PerchIconData.back),
+            ),
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  l10n.bottomNav_angbaksa,
+                  style:
+                      PerchText.titleS.copyWith(color: AppColors.textPrimary),
+                ),
+              ),
+            ),
+            // 자리: 지난 대화 목록 버튼(#24)
+            if (onDelete != null)
+              PopupMenuButton<void>(
+                tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+                color: AppColors.surfaceCard,
+                icon: const PerchIcon(PerchIconData.more),
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    onTap: onDelete,
+                    child: Text(
+                      l10n.angbaksa_delete,
+                      style: PerchText.bodyS
+                          .copyWith(color: AppColors.textPrimary),
+                    ),
+                  ),
+                ],
+              ),
+            // 자리: "위급해요" 버튼(#41). 한도에 도달해도, 답을 기다리는 동안에도 보여야 한다.
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 한 마리면 가득, 두 마리면 나란히. 글자가 크면 위아래로 둔다.
+class _SideBySide extends StatelessWidget {
+  const _SideBySide({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    if (children.length == 1) return children.single;
+    if (MediaQuery.textScalerOf(context).scale(14) > 18 ||
+        MediaQuery.sizeOf(context).width < 340) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.md,
+        children: children,
+      );
+    }
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.md,
+        children: [for (final child in children) Expanded(child: child)],
+      ),
+    );
+  }
+}
+
+/// 이야기하는 새: 이름, 마지막 체중, 품종과 나이.
+class _BirdCard extends ConsumerWidget {
+  const _BirdCard({required this.bird, required this.pet});
+
+  final ConversationBird bird;
+
+  /// 지운 새거나 아직 못 불러왔으면 null.
+  final Pet? pet;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final pet = this.pet;
+    final weight = pet == null
+        ? null
+        : ref
+            .watch(birdTodayViewModelProvider(pet.id))
+            .valueOrNull
+            ?.weights
+            .latest
+            ?.weight;
+    final about = bird.id == null
+        ? l10n.angbaksa_birdDeleted
+        : [
+            ?pet?.breed,
+            ?birdAgeText(l10n, pet?.birth, ref.watch(todayProvider)),
+          ].join(' · ');
+    return PerchCard(
+      child: MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpacing.sm,
+          children: [
+            Row(
+              spacing: AppSpacing.sm,
+              children: [
+                Container(
+                  width: 24,
+                  height: 24,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.surfaceSunken,
+                  ),
+                  child: const PerchIcon(
+                    PerchIconData.birdThumb,
+                    size: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    bird.name,
+                    style:
+                        PerchText.label.copyWith(color: AppColors.textPrimary),
+                  ),
+                ),
+                if (weight != null)
+                  Text(
+                    '${weight.toStringAsFixed(1)}g',
+                    style:
+                        PerchText.label.copyWith(color: AppColors.textPrimary),
+                  ),
+              ],
+            ),
+            if (about.isNotEmpty)
+              Text(
+                about,
+                style:
+                    PerchText.caption.copyWith(color: AppColors.textSecondary),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuestionBubble extends StatelessWidget {
+  const _QuestionBubble({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 260),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+        decoration: const BoxDecoration(
+          color: AppColors.surfaceSunken,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(AppRadius.lg),
+            topRight: Radius.circular(AppRadius.sm),
+            bottomLeft: Radius.circular(AppRadius.lg),
+            bottomRight: Radius.circular(AppRadius.lg),
+          ),
+        ),
+        child: Text(
+          text,
+          style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
+        ),
+      ),
+    );
+  }
+}
+
+class _AttachedRecords extends StatelessWidget {
+  const _AttachedRecords({required this.records});
+
+  final List<BirdRecords> records;
+
+  @override
+  Widget build(BuildContext context) {
+    final cards = [for (final bird in records) RecordsCard(records: bird)];
+    if (cards.length > 1) return _SideBySide(children: cards);
+    return Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 252),
+        child: cards.single,
+      ),
+    );
+  }
+}
+
+class _Note extends StatelessWidget {
+  const _Note(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+        text,
+        textAlign: TextAlign.center,
+        style: PerchText.caption.copyWith(color: AppColors.textSecondary),
+      );
+}
+
+/// 자리: 오래 걸릴 때의 안내(#28).
+class _Waiting extends StatelessWidget {
+  const _Waiting();
+
+  @override
+  Widget build(BuildContext context) {
+    return AngbaksaBubble(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        child: Semantics(
+          liveRegion: true,
+          child: Text(
+            AppLocalizations.of(context).chatbot_preparingAnswer,
+            style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LoadFailed extends StatelessWidget {
+  const _LoadFailed({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      spacing: AppSpacing.md,
+      children: [
+        _Note(l10n.angbaksa_loadFailed),
+        PerchButton.text(label: l10n.hc_retry, onPressed: onRetry),
+      ],
+    );
+  }
+}
