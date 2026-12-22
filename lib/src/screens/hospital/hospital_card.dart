@@ -89,6 +89,8 @@ class HospitalCard extends ConsumerWidget {
                     : quiet,
               ),
               if (!hospital.confirmed) Text(l10n.hospital_pending, style: quiet),
+              if (l10n.hospitalOutdated(hospital, now) case final outdated?)
+                Text(outdated, style: quiet),
               if (night != null) Text(night, style: quiet),
               if (hospital.phone == null)
                 Text(l10n.hospital_noPhone, style: quiet)

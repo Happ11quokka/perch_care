@@ -5177,4 +5177,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String hospital_listOutdated(String time) {
     return '$time에 받은 목록이에요. 새로 받지 못해서 전화번호나 시간이 바뀌었을 수 있어요.';
   }
+
+  @override
+  String hospital_outdated(String date) {
+    return '확인한 지 오래됐어요 · 전화로 확인하세요 ($date 확인)';
+  }
+
+  @override
+  String get hospital_outdatedBody =>
+      '새 진료, 전화번호, 진료 시간이 그사이 바뀌었을 수 있어요. 새를 진료하는지 전화로 확인한 뒤 방문해 주세요.';
+
+  @override
+  String get hospital_hoursOutdated => '전에 확인한 시간이라 바뀌었을 수 있어요';
+
+  @override
+  String get hospital_phoneOutdated => '전에 확인한 번호라 바뀌었을 수 있어요';
 }

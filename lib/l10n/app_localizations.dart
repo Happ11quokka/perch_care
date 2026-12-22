@@ -9231,6 +9231,30 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{time}에 받은 목록이에요. 새로 받지 못해서 전화번호나 시간이 바뀌었을 수 있어요.'**
   String hospital_listOutdated(String time);
+
+  /// No description provided for @hospital_outdated.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인한 지 오래됐어요 · 전화로 확인하세요 ({date} 확인)'**
+  String hospital_outdated(String date);
+
+  /// No description provided for @hospital_outdatedBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 진료, 전화번호, 진료 시간이 그사이 바뀌었을 수 있어요. 새를 진료하는지 전화로 확인한 뒤 방문해 주세요.'**
+  String get hospital_outdatedBody;
+
+  /// No description provided for @hospital_hoursOutdated.
+  ///
+  /// In ko, this message translates to:
+  /// **'전에 확인한 시간이라 바뀌었을 수 있어요'**
+  String get hospital_hoursOutdated;
+
+  /// No description provided for @hospital_phoneOutdated.
+  ///
+  /// In ko, this message translates to:
+  /// **'전에 확인한 번호라 바뀌었을 수 있어요'**
+  String get hospital_phoneOutdated;
 }
 
 class _AppLocalizationsDelegate

@@ -62,8 +62,10 @@ CONFIRMED_PHONE_SOURCES = {"official_channel", "operator"}
 
 
 # 야간 조류 진료를 전화로 확인한 뒤 응급 필터에 두는 기간. 지나면 다시 전화해 확인일을 고칠 때까지 빠진다.
-# 180일은 임시 값이다. 앱은 응답의 night_bird_care_valid_until을 쓰므로 여기만 고치면 된다.
 NIGHT_CARE_VALID_FOR = timedelta(days=180)
+# 병원 정보를 확인한 것으로 보여 주는 기간. 지나면 앱이 "확인한 지 오래됐어요 · 전화로 확인하세요"라고 한다.
+# 앱은 두 기간을 응답의 *_until 날짜로 받으므로 여기만 고치면 된다.
+VERIFIED_FOR = timedelta(days=180)
 
 REPORTS_PER_DAY = 10  # 한 사람이 24시간 동안 보낼 수 있는 틀린 정보 신고
 
@@ -312,7 +314,7 @@ def _response_fields(h: Hospital, calendar: HolidayCalendar, at: datetime) -> di
     bird_hours = WeekHours.model_validate(h.bird_hours) if h.bird_hours else None
     computed = dict(address_complete=_address_complete(h.address),
                     phone_confirmed=h.phone_source in CONFIRMED_PHONE_SOURCES if h.phone else None, hours=hours, bird_hours=bird_hours,
-                    night_bird_care_valid_until=night_care_valid_until(h),
+                    verified_until=verified_until(h), night_bird_care_valid_until=night_care_valid_until(h),
                     status=open_status(hours, bird_hours, at, calendar))
     return computed | {f: getattr(h, f) for f in HospitalResponse.model_fields if f not in computed}
 
@@ -321,11 +323,19 @@ async def _calendar(db: AsyncSession) -> HolidayCalendar:
     return HolidayCalendar({o.day: (o.name, o.is_holiday) for o in await db.scalars(select(HolidayOverride))})
 
 
+def verified_until(h: Hospital) -> date | None:
+    return h.verified_on + VERIFIED_FOR if h.verification_status == "confirmed" and h.verified_on else None
+
+
 def night_care_valid_until(h: Hospital) -> date | None:
-    """전화로 확인한 야간 조류 진료만 본다. 병원의 24시간 운영과 원본 목록의 야간 표시는 보지 않는다."""
-    if h.night_bird_care != "yes" or h.night_bird_care_verified_on is None or h.verification_status != "confirmed":
+    """전화로 확인한 야간 조류 진료만 본다. 병원의 24시간 운영과 원본 목록의 야간 표시는 보지 않는다.
+
+    병원 확인이 오래됐으면 야간 진료도 확인된 것으로 보지 않는다.
+    """
+    hospital_until = verified_until(h)
+    if h.night_bird_care != "yes" or h.night_bird_care_verified_on is None or hospital_until is None:
         return None
-    return h.night_bird_care_verified_on + NIGHT_CARE_VALID_FOR
+    return min(hospital_until, h.night_bird_care_verified_on + NIGHT_CARE_VALID_FOR)
 
 
 def is_emergency(h: Hospital, today: date) -> bool:

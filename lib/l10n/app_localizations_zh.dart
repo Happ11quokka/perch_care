@@ -5105,4 +5105,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String hospital_listOutdated(String time) {
     return '列表获取于$time。未能更新，电话或时间可能已变更。';
   }
+
+  @override
+  String hospital_outdated(String date) {
+    return '确认时间已久 · 请致电核实（$date确认）';
+  }
+
+  @override
+  String get hospital_outdatedBody => '鸟类诊疗、电话或营业时间可能已变更。请先致电确认是否诊疗鸟类再前往。';
+
+  @override
+  String get hospital_hoursOutdated => '这是以前确认的时间，可能已变更';
+
+  @override
+  String get hospital_phoneOutdated => '这是以前确认的电话，可能已变更';
 }

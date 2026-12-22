@@ -157,7 +157,9 @@ class _Detail extends ConsumerWidget {
   Widget _summary(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
     final distance = l10n.hospitalDistance(state, hospital);
     final region = hospital.region;
-    final night = l10n.hospitalNightCare(hospital, ref.watch(clockProvider)()) ??
+    final now = ref.watch(clockProvider)();
+    final outdated = l10n.hospitalOutdated(hospital, now);
+    final night = l10n.hospitalNightCare(hospital, now) ??
         l10n.hospital_nightUnknown;
     final verifiedOn = hospital.verifiedOn;
     final hasPhone = hospital.phone != null;
@@ -180,7 +182,13 @@ class _Detail extends ConsumerWidget {
             ].join(' · '),
             style: _quietStyle,
           ),
-          if (hospital.confirmed) ...[
+          if (outdated != null) ...[
+            Text(
+              outdated,
+              style: PerchText.label.copyWith(color: AppColors.textPrimary),
+            ),
+            Text(l10n.hospital_outdatedBody, style: _quietStyle),
+          ] else if (hospital.confirmed) ...[
             if (verifiedOn != null)
               Text(
                 l10n.hospital_confirmedOn(
@@ -229,6 +237,7 @@ class _Detail extends ConsumerWidget {
     final breaks = today == null ? null : l10n.hospitalBreaks(today);
     final address = hospital.address;
     final phone = hospital.phone;
+    final outdated = hospital.confirmationOutdatedAt(now);
 
     return PerchCard(
       padding: const EdgeInsets.symmetric(
@@ -252,7 +261,9 @@ class _Detail extends ConsumerWidget {
           if (status.isHoliday) Text(l10n.hospital_holiday, style: _quietStyle),
           if (today != null)
             Text(
-              status.birdHours
+              outdated
+                  ? l10n.hospital_hoursOutdated
+                  : status.birdHours
                   ? l10n.hospital_hoursBird
                   : l10n.hospital_hoursHospitalOnly,
               style: _quietStyle,
@@ -299,6 +310,8 @@ class _Detail extends ConsumerWidget {
             Text(l10n.hospital_noPhone, style: _smallStyle)
           else ...[
             Text(phone, style: _smallStyle),
+            if (hospital.phoneConfirmed && outdated)
+              Text(l10n.hospital_phoneOutdated, style: _quietStyle),
             if (!hospital.phoneConfirmed)
               Text(
                 '${l10n.hospital_phoneUnconfirmed}. '

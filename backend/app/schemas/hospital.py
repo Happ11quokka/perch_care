@@ -134,6 +134,7 @@ class HospitalResponse(BaseModel):
     night_bird_care_valid_until: date | None  # 확인한 야간 조류 진료를 믿는 마지막 날. 확인하지 않았으면 null
     verification_status: Literal["pending", "confirmed"]
     verified_on: date | None
+    verified_until: date | None  # 확인을 믿는 마지막 날. 확인하지 않았으면 null
     evidence_level: Literal["official_page", "source_visit", "listed"] | None
     source: str
     source_url: str | None

@@ -233,6 +233,46 @@ void main() {
     expect(find.text(l10n.hospital_nightUnknown), findsOneWidget);
   });
 
+  testWidgets('확인한 지 오래된 병원은 목록과 상세에서 확인됐다고 하지 않고 그날을 알린다',
+      (tester) async {
+    when(() => hospitals.fetchAll()).thenAnswer(
+      (_) async => HospitalDirectory(hospitals: [
+        Hospital(
+          id: 'old',
+          name: '오래전 확인 병원',
+          phone: '02-000-0000',
+          phoneConfirmed: true,
+          confirmed: true,
+          verifiedOn: DateTime(2020, 1, 2),
+          verifiedUntil: DateTime(2020, 6, 30),
+          nightBirdCare: true,
+          nightBirdCareVerifiedOn: DateTime(2020, 1, 2),
+          nightBirdCareValidUntil: DateTime(2020, 6, 30),
+          status: const HospitalStatus(
+            state: HospitalOpenState.open,
+            birdHours: true,
+            today: HospitalDayHours(open: '09:00', close: '18:00'),
+          ),
+        ),
+        _nameOnly,
+      ]),
+    );
+    final l10n = await open(tester, '/hospitals');
+    final outdated = l10n.hospital_outdated('2020년 1월 2일');
+    expect(find.text(outdated), findsOneWidget);
+    expect(find.text(l10n.hospital_pending), findsOneWidget); // 확인 예정 병원만
+    expect(find.text(l10n.hospital_open), findsNothing);
+
+    await tester.tap(find.text('오래전 확인 병원'));
+    await tester.pumpAndSettle();
+    expect(find.text(outdated), findsOneWidget);
+    expect(find.text(l10n.hospital_confirmedOn('2020년 1월 2일')), findsNothing);
+    expect(find.text(l10n.hospital_open), findsNothing);
+    expect(find.text(l10n.hospital_hoursBird), findsNothing);
+    expect(find.text(l10n.hospital_hoursOutdated), findsOneWidget);
+    expect(find.text(l10n.hospital_phoneOutdated), findsOneWidget);
+  });
+
   testWidgets('전화번호를 모르면 전화 버튼이 없고, 확인 전이라고 밝힌다', (tester) async {
     final l10n = await open(tester, '/hospitals');
     expect(find.text(l10n.hospital_call), findsOneWidget); // 두 병원 중 하나만

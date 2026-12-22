@@ -102,8 +102,21 @@ extension HospitalText on AppLocalizations {
     return DateFormat.jm(localeName).format(DateTime.utc(2000, 1, 1, hour, minute));
   }
 
+  /// 확인한 적은 있지만 오래됐으면 그날과 함께 알린다. 아니면 null.
+  String? hospitalOutdated(Hospital hospital, DateTime now) =>
+      hospital.confirmationOutdatedAt(now)
+          ? hospital_outdated(switch (hospital.verifiedOn) {
+              final day? => DateFormat.yMMMd(localeName).format(day),
+              null => '-',
+            })
+          : null;
+
   /// 밤에 새를 보는지. 볼 것처럼 보이지도 않고 아는 것도 없으면 null.
   String? hospitalNightCare(Hospital hospital, DateTime now) {
+    if (hospital.confirmationOutdatedAt(now)) {
+      // 오래됐다는 말은 [hospitalOutdated]가 병원 전체에 한 번 한다.
+      return hospital.looksOpenAtNight ? hospital_nightUnknown : null;
+    }
     if (hospital.nightBirdCareVerifiedOn case final verifiedOn?
         when hospital.nightBirdCareValidUntil != null) {
       final date = DateFormat.yMMMd(localeName).format(verifiedOn);

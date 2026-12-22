@@ -1780,5 +1780,9 @@
   "hospital_nightOutdated": "Night bird care was last confirmed {date} and needs checking again",
   "hospital_listFrom": "List from {time}",
   "hospital_listRefreshing": "List from {time} · updating",
-  "hospital_listOutdated": "List from {time}. We couldn't update it, so numbers or hours may have changed."
+  "hospital_listOutdated": "List from {time}. We couldn't update it, so numbers or hours may have changed.",
+  "hospital_outdated": "Confirmed a while ago · call to check (confirmed {date})",
+  "hospital_outdatedBody": "Bird care, the phone number or hours may have changed since then. Call to check that they treat birds before you go.",
+  "hospital_hoursOutdated": "These hours were checked a while ago and may have changed",
+  "hospital_phoneOutdated": "This number was checked a while ago and may have changed"
 }

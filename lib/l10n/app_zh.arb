@@ -1942,5 +1942,9 @@
   "hospital_nightOutdated": "夜间诊疗鸟类的确认日期为{date}，需要重新确认",
   "hospital_listFrom": "列表获取于{time}",
   "hospital_listRefreshing": "列表获取于{time} · 正在更新",
-  "hospital_listOutdated": "列表获取于{time}。未能更新，电话或时间可能已变更。"
+  "hospital_listOutdated": "列表获取于{time}。未能更新，电话或时间可能已变更。",
+  "hospital_outdated": "确认时间已久 · 请致电核实（{date}确认）",
+  "hospital_outdatedBody": "鸟类诊疗、电话或营业时间可能已变更。请先致电确认是否诊疗鸟类再前往。",
+  "hospital_hoursOutdated": "这是以前确认的时间，可能已变更",
+  "hospital_phoneOutdated": "这是以前确认的电话，可能已变更"
 }

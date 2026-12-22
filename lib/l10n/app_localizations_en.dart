@@ -5514,4 +5514,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String hospital_listOutdated(String time) {
     return 'List from $time. We couldn\'t update it, so numbers or hours may have changed.';
   }
+
+  @override
+  String hospital_outdated(String date) {
+    return 'Confirmed a while ago · call to check (confirmed $date)';
+  }
+
+  @override
+  String get hospital_outdatedBody =>
+      'Bird care, the phone number or hours may have changed since then. Call to check that they treat birds before you go.';
+
+  @override
+  String get hospital_hoursOutdated =>
+      'These hours were checked a while ago and may have changed';
+
+  @override
+  String get hospital_phoneOutdated =>
+      'This number was checked a while ago and may have changed';
 }

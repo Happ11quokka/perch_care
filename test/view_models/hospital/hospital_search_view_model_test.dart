@@ -266,6 +266,7 @@ void main() {
           'night_bird_care_valid_until': until,
           'verification_status': 'confirmed',
           'verified_on': '2026-07-08',
+          'verified_until': until,
         };
     List<String> callFirst() =>
         [for (final r in state().callFirst.results) r.hospital.name];
@@ -348,6 +349,26 @@ void main() {
       expect(callFirst(), ['서울', '부산']);
       viewModel().selectRegion(HospitalRegion.busan);
       expect(callFirst(), ['부산']);
+    });
+
+    test('병원 확인이 오래되면 한국 자정부터 확인된 시간으로 보여 주지 않는다', () {
+      final [old, pending] = directory([
+        _json('가', night: {...confirmed('2027-01-04'), 'night_bird_care': 'no'},
+            status: {
+              'state': 'open',
+              'basis': 'bird',
+              'next_change_at': '2027-01-06T18:00:00+09:00',
+            }),
+        _json('나'),
+      ]).hospitals;
+      final midnight = DateTime.utc(2027, 1, 4, 15);
+      final before = midnight.subtract(const Duration(seconds: 1));
+      expect(old.confirmationOutdatedAt(before), isFalse);
+      expect(old.birdStatusAt(before).state, HospitalOpenState.open);
+      expect(old.confirmationOutdatedAt(midnight), isTrue);
+      expect(old.birdStatusAt(midnight).state, HospitalOpenState.unknown);
+      // 확인한 적이 없는 병원은 오래된 것이 아니라 '확인 예정'이다.
+      expect(pending.confirmationOutdatedAt(midnight), isFalse);
     });
 
     test('밤에 새를 본다고 확인한 병원은 병원 전체 시간으로 진료 중이라고 하지 않는다', () {

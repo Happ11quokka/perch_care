@@ -53,7 +53,11 @@ def by_source(operator, source_id: str) -> dict:
 
 
 def edit(operator, source_id: str, **fields) -> dict:
-    r = operator.patch(f"/admin/hospitals/{by_source(operator, source_id)['id']}", json=fields)
+    return edit_id(operator, by_source(operator, source_id), **fields)
+
+
+def edit_id(operator, hospital: dict, **fields) -> dict:
+    r = operator.patch(f"/admin/hospitals/{hospital['id']}", json=fields)
     assert r.status_code == 200, r.text
     return r.json()
 
@@ -310,13 +314,29 @@ def test_old_night_care_confirmation_leaves_the_emergency_filter(operator, user,
     assert emergency() == (0, 0, 0)
     assert user.get("/hospitals/").json()["total"] == 1  # 전체 목록에는 남는다
 
-    renewed = operator.patch(f"/admin/hospitals/{night['id']}", json={"night_bird_care_verified_on": str(day_after)})
+    renewed = operator.patch(f"/admin/hospitals/{night['id']}", json={
+        "verified_on": str(day_after), "night_bird_care_verified_on": str(day_after)})
     assert renewed.status_code == 200
     assert emergency() == (1, 1, 1)
 
 
-def test_valid_until_is_only_for_phone_verified_night_care(operator, user, imported):
-    assert {h["night_bird_care_valid_until"] for h in user.get("/hospitals/").json()["hospitals"]} == {None}
+def test_unconfirmed_hospitals_have_no_valid_until(user, imported):
+    listed = user.get("/hospitals/").json()["hospitals"]
+    assert {(h["verified_until"], h["night_bird_care_valid_until"]) for h in listed} == {(None, None)}
+
+
+def test_old_hospital_confirmation_also_ends_its_night_care(operator, user, at):
+    hospital = add(operator, **CONFIRMED, night_bird_care="yes", night_bird_care_verified_on="2027-01-04")
+    until = hospital["verified_until"]
+    assert until > hospital["verified_on"]
+    assert hospital["night_bird_care_valid_until"] == until  # 야간 확인이 더 새것이어도 병원 확인을 넘지 않는다
+    at(f"{date.fromisoformat(until) + timedelta(days=1)} 00:00")
+    listed = user.get("/hospitals/").json()
+    # 언제 확인했는지는 남아 '확인 예정'과 구분된다
+    assert (listed["hospitals"][0]["verification_status"], listed["hospitals"][0]["verified_on"]) == ("confirmed", "2026-12-20")
+    assert listed["emergency_total"] == 0
+    renewed = edit_id(operator, hospital, verified_on=until)
+    assert renewed["verified_until"] > until
 
 
 # ── 틀린 정보 신고 ──────────────────────────────────────────────────────
