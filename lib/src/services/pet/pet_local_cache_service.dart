@@ -44,11 +44,6 @@ class PetLocalCacheService {
     return pets.first;
   }
 
-  Future<bool> hasPets() async {
-    final pets = await getPets();
-    return pets.isNotEmpty;
-  }
-
   Future<void> setActivePetId(String petId) async {
     _cachedActivePetId = petId;
     _activePetIdLoaded = true;

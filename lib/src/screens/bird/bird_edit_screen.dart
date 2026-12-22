@@ -15,6 +15,7 @@ import '../../theme/durations.dart';
 import '../../theme/large_text.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../utils/credential_rules.dart';
 import '../../utils/error_handler.dart';
 import '../../utils/image_crop_helper.dart';
 import '../../view_models/pet/bird_profile_view_model.dart';
@@ -258,7 +259,7 @@ class _FormState extends ConsumerState<_Form> {
         PerchTextField(
           controller: _name,
           label: l10n.birdEdit_name,
-          maxLength: 50,
+          maxLength: maxNameLength,
           textInputAction: TextInputAction.done,
           onChanged: (name) =>
               setState(() => _info = _info.copyWith(name: name)),

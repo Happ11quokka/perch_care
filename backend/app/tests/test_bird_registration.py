@@ -208,3 +208,11 @@ def test_species_list_for_registration(user):
         ["모란앵무", "왕관앵무", "퀘이커앵무", "사랑앵무 (standard)", "녹색볼코뉴어", "태양코뉴어"]
     conure = next(r for r in rows if r["display_name"] == "녹색볼코뉴어")
     assert {"그린칙 코뉴어", "Green-cheeked Conure", "绿颊锥尾鹦鹉"} <= set(conure["search_names"])
+
+
+def test_a_name_longer_than_its_column_is_refused(user, pet):
+    """앱은 50자까지 쓰게 하고, 서버는 출시된 앱이 보내는 100자까지 받는다."""
+    assert user.post("/pets/", json={"name": "콩" * 100, "species": "bird"}).status_code == 201
+    assert user.post("/pets/", json={"name": "콩" * 101, "species": "bird"}).status_code == 422
+    assert user.put(f"/pets/{pet['id']}", json={"name": "콩" * 101}).status_code == 422
+    assert user.put("/users/me/profile", json={"nickname": "나" * 101}).status_code == 422

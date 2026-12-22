@@ -37,7 +37,7 @@ from app.utils.security import decode_token
 
 _CHALLENGE_TYPE = "shelter_claim"
 _CHALLENGE_MINUTES = 5
-# 헷갈리는 글자(0 O, 1 I L)를 뺐다. 뒤 네 글자는 화면에 보인다.
+# 헷갈리는 글자(0 O, 1 I L)를 뺐다(친구 코드와 같은 글자). 뒤 네 글자는 화면에 보인다.
 _SERIAL_LETTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 # 기기가 센 시간은 조금씩 어긋난다. 그보다 크게 등록 전으로 가면 잘못 센 시간이다.
 _AGE_DRIFT = timedelta(days=1)

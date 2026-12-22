@@ -7,6 +7,7 @@ import '../../../theme/colors.dart';
 import '../../../theme/radius.dart';
 import '../../../theme/spacing.dart';
 import '../../../theme/typography.dart';
+import '../../../utils/credential_rules.dart';
 import '../../../utils/korean_particle.dart';
 import '../../../view_models/pet/bird_registration_view_model.dart';
 import '../../../widgets/perch/perch.dart';
@@ -85,7 +86,7 @@ class SpeciesPicker extends ConsumerWidget {
         PerchTextField(
           controller: query,
           hint: l10n.birdRegister_speciesSearch,
-          maxLength: 50,
+          maxLength: maxNameLength,
           onSheet: onSheet,
           textInputAction: TextInputAction.search,
         ),

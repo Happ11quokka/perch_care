@@ -10,7 +10,7 @@ import '../streak/streak_view_model.dart';
 
 /// 체중 추가 입력 ViewModel.
 ///
-/// - View: 기록 탭의 체중 시트, `WeightAddScreen`, `WeightRecordScreen`
+/// - View: 기록 탭과 날짜 상세의 체중 시트
 /// - 상태: `AsyncValue<void>` (진행 중/완료/에러)
 /// - 기기에 남으면 성공이다. 서버 전송은 Repository가 뒤에서 한다.
 class WeightAddViewModel extends AsyncNotifier<void> {

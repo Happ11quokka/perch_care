@@ -31,7 +31,8 @@ class Params:
     food_base_days: int = 14        # 그 앞의 평소 먹이
     food_base_min: int = 4          # 평소 먹이 기록이 이보다 적으면 먹이는 빼고 본다
     mood_days: int = 3              # 이 안에 남긴 마지막 기운만 본다
-    records_wanted: int = 4         # 체중이 이만큼 쌓이기 전에는 "평소와 비슷하다"고 말하지 않는다
+    # 체중이 이만큼 쌓이기 전에는 "평소와 비슷하다"고 말하지 않는다. 앱의 recordsForTrend와 같다.
+    records_wanted: int = 4
     # ── 모델 ──
     windows: tuple[int, ...] = (3, 7, 14, 30)  # 변화가 시작됐을 수 있는 시점(일 전)
     # 먹이·배변·측정 시각에 따른 체중 변동(로그). 새마다 달라서 값 하나로 고정하지

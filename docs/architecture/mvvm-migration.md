@@ -13,7 +13,7 @@ ViewModel ↔ Repository 계층 격리로 View가 Service 싱글턴을 직접 �
 2. **레이어 격리** — ViewModel이 Repository에만 의존하므로 백엔드 API 변경이 View에 직접 전파되지 않는다.
 3. **연관 데이터 자동 갱신** — 저장/삭제 성공 시 `ref.invalidate(relatedViewModelProvider)` 한 줄로 모든 watcher 동기화.
 4. **오프라인 큐 통합** — Repository 내부에서 `SyncService` 자동 처리. Screen 코드에서 `SyncService.instance.enqueue()` 직접 호출 패턴 제거(Phase 3 일괄 정리).
-5. **공통 비동기 처리** — `AsyncViewModel.runLoad()` / `runAction()` 헬퍼로 로딩·에러·`AsyncValue.copyWithPrevious` 자동화.
+5. **공통 비동기 처리** — `AsyncViewModel.runLoad()` 헬퍼로 로딩·에러·`AsyncValue.copyWithPrevious` 자동화.
 
 **사용 기술 스택**
 flutter_riverpod 2.6.1 (`AsyncNotifier`), Repository 추상화 + Impl, `xxxRepositoryProvider` DI, `AsyncValue.guard`, `AsyncValue.copyWithPrevious`, `SaveOutcome { online, offline }` enum.
@@ -46,7 +46,7 @@ if (activePet != null && activePet.id != _activePetId) {
 ```mermaid
 flowchart LR
     View["View<br/>ConsumerWidget"]
-    VM["ViewModel<br/>AsyncNotifier&lt;T&gt;<br/>runLoad / runAction"]
+    VM["ViewModel<br/>AsyncNotifier&lt;T&gt;<br/>runLoad"]
     Repo["Repository<br/>abstract + Impl"]
     Svc["Service<br/>(API client)"]
     Local["LocalDataSource<br/>(prefs / SQLite)"]
@@ -143,7 +143,7 @@ sequenceDiagram
 
 ## 핵심 파일
 
-- `lib/src/view_models/base/async_view_model.dart` — `runLoad` / `runAction` 헬퍼
+- `lib/src/view_models/base/async_view_model.dart` — `runLoad` 헬퍼
 - `lib/src/repositories/` — 도메인별 Repository 추상 + Impl
 - `lib/src/providers/repository_providers.dart` — DI
 - `lib/src/view_models/` — 도메인별 ViewModel (pet/, records/, angbaksa/ 등)

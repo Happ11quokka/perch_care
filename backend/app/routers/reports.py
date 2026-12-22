@@ -35,7 +35,7 @@ def _get_user_rate_limit_key(request: Request) -> str:
 limiter = Limiter(key_func=_get_user_rate_limit_key)
 router = APIRouter(prefix="/reports", tags=["reports"])
 
-_SHARE_TOKEN_EXPIRE_DAYS = 7
+_SHARE_TOKEN_EXPIRE_DAYS = 7  # 앱의 visitSummary_shareNotice, visitSummary_shareText에도 적혀 있다
 
 # 링크를 아는 사람만 보게 한다: 검색에 걸리지 않고, 다른 사이트에 주소가 넘어가지 않고, 저장되지 않는다.
 # 화면에는 스크립트와 바깥 자료가 없다. 보호자가 쓴 글이 실행될 길도 막는다.

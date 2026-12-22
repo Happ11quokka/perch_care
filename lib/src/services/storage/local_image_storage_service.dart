@@ -140,16 +140,6 @@ class LocalImageStorageService {
     _memoryCache.remove(_cacheKey(ownerType, ownerId));
   }
 
-  /// 특정 타입의 모든 이미지 삭제
-  Future<void> deleteAllByType(String ownerType) async {
-    await _db!.delete(
-      _tableName,
-      where: 'owner_type = ?',
-      whereArgs: [ownerType],
-    );
-    _memoryCache.removeWhere((key, _) => key.startsWith('${ownerType}_'));
-  }
-
   // 주인이 적히지 않은 이미지는 이 칸이 생기기 전의 것이다. 그때는 로그아웃하면 모두 지웠으므로
   // 지금 로그인한 사용자의 것이다.
 

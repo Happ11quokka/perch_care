@@ -2341,10 +2341,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get faq_weightA => '在“记录”标签页点击记录体重的按钮即可输入。可以在顶部切换鸟。';
 
   @override
-  String get faq_photoLimitQ => '每个月可以使用几次照片查看？';
+  String get faq_photoLimitQ => '照片查看有次数限制吗？';
 
   @override
-  String get faq_photoLimitA => '每月最多可使用 10 次照片查看，次数在每月 1 日重置。';
+  String get faq_photoLimitA => '每月可使用的次数有限。用完后会在页面上提示，次数在每月 1 日重置。';
 
   @override
   String get faq_answerQ => '鹦鹉博士的回答有多准确？';

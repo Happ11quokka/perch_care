@@ -2360,10 +2360,11 @@ class AppLocalizationsKo extends AppLocalizations {
       '기록 탭의 ‘체중 기록하기’ 버튼을 누르면 바로 입력할 수 있어요. 상단에서 기록할 새를 바꿀 수 있어요.';
 
   @override
-  String get faq_photoLimitQ => '사진 확인은 한 달에 몇 번 쓸 수 있어요?';
+  String get faq_photoLimitQ => '사진 확인에 횟수 제한이 있어요?';
 
   @override
-  String get faq_photoLimitA => '사진 확인은 월 10번까지 쓸 수 있어요. 매달 1일에 횟수가 다시 채워져요.';
+  String get faq_photoLimitA =>
+      '한 달에 쓸 수 있는 횟수가 정해져 있어요. 다 쓰면 화면에서 알려 드리고, 매달 1일에 횟수가 다시 채워져요.';
 
   @override
   String get faq_answerQ => '앵박사의 답은 얼마나 정확해요?';

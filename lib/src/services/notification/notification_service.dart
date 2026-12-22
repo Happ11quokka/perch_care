@@ -13,23 +13,6 @@ class NotificationService {
 
   final _api = ApiClient.instance;
 
-  /// 알림 생성
-  Future<AppNotification> createNotification({
-    required String type,
-    required String title,
-    String message = '',
-    String? petId,
-  }) async {
-    final response = await _api.post('/notifications/', body: {
-      if (petId != null) 'pet_id': petId,
-      'type': type,
-      'title': title,
-      'message': message,
-    });
-
-    return AppNotification.fromJson(response);
-  }
-
   /// 현재 사용자의 모든 알림 조회
   Future<List<AppNotification>> fetchNotifications({
     int? limit,
@@ -68,16 +51,6 @@ class NotificationService {
   /// 알림 삭제
   Future<void> deleteNotification(String notificationId) async {
     await _api.delete('/notifications/$notificationId');
-  }
-
-  /// 모든 알림 삭제
-  Future<void> deleteAllNotifications() async {
-    await _api.delete('/notifications/');
-  }
-
-  /// 특정 펫의 알림 삭제
-  Future<void> deleteNotificationsByPetId(String petId) async {
-    await _api.delete('/notifications/by-pet/$petId');
   }
 
   /// 알림 폴링 스트림 (점진적 백오프)

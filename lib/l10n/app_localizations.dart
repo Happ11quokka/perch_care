@@ -4171,13 +4171,13 @@ abstract class AppLocalizations {
   /// No description provided for @faq_photoLimitQ.
   ///
   /// In ko, this message translates to:
-  /// **'사진 확인은 한 달에 몇 번 쓸 수 있어요?'**
+  /// **'사진 확인에 횟수 제한이 있어요?'**
   String get faq_photoLimitQ;
 
   /// No description provided for @faq_photoLimitA.
   ///
   /// In ko, this message translates to:
-  /// **'사진 확인은 월 10번까지 쓸 수 있어요. 매달 1일에 횟수가 다시 채워져요.'**
+  /// **'한 달에 쓸 수 있는 횟수가 정해져 있어요. 다 쓰면 화면에서 알려 드리고, 매달 1일에 횟수가 다시 채워져요.'**
   String get faq_photoLimitA;
 
   /// No description provided for @faq_answerQ.

@@ -86,31 +86,6 @@ class HealthCheckStorageService {
     }
   }
 
-  /// 모든 펫의 건강체크 기록 조회 (히스토리 화면용)
-  Future<List<HealthCheckRecord>> getAllRecords() async {
-    try {
-      final prefs = await _getPrefs();
-      final keys = prefs.getKeys().where((k) => k.startsWith(_keyPrefix));
-      final allRecords = <HealthCheckRecord>[];
-
-      for (final key in keys) {
-        final jsonString = prefs.getString(key);
-        if (jsonString != null && jsonString.isNotEmpty) {
-          final List<dynamic> jsonList = json.decode(jsonString);
-          allRecords.addAll(jsonList.map((item) =>
-              HealthCheckRecord.fromJson(item as Map<String, dynamic>)));
-        }
-      }
-
-      // 최신순 정렬
-      allRecords.sort((a, b) => b.checkedAt.compareTo(a.checkedAt));
-      return allRecords;
-    } catch (e) {
-      debugPrint('[HealthCheckStorage] 전체 조회 실패: $e');
-      return [];
-    }
-  }
-
   /// 특정 기록 삭제
   Future<void> deleteRecord(String? petId, String recordId) async {
     try {

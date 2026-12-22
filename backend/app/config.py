@@ -26,7 +26,7 @@ class Settings(BaseSettings):
 
     # File upload
     upload_dir: str = "uploads"
-    max_upload_size: int = 10 * 1024 * 1024  # 10MB
+    max_upload_size: int = 10 * 1024 * 1024  # 10MB. 앱의 maxPhotoBytes와 같다
 
     # OpenAI
     openai_api_key: str = ""

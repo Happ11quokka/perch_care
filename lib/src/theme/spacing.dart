@@ -15,17 +15,4 @@ class AppSpacing {
   static const double xxxl = unit * 8;     // 32px
   static const double huge = unit * 10;    // 40px
   static const double massive = unit * 12; // 48px
-
-  // Component specific spacing
-  static const double buttonPaddingVertical = md;
-  static const double buttonPaddingHorizontal = lg;
-
-  static const double cardPadding = lg;
-  static const double cardMargin = md;
-
-  static const double listItemPaddingVertical = md;
-  static const double listItemPaddingHorizontal = lg;
-
-  static const double sectionSpacing = xxl;
-  static const double screenPadding = lg;
 }

@@ -506,12 +506,12 @@ void main() {
 
     testWidgets('질문을 누르면 답이 펼쳐지고 다시 누르면 접힌다', (tester) async {
       await open(tester, '/faq');
-      const question = '사진 확인은 한 달에 몇 번 쓸 수 있어요?';
-      expect(find.textContaining('월 10번까지'), findsNothing);
+      const question = '사진 확인에 횟수 제한이 있어요?';
+      expect(find.textContaining('다 쓰면 화면에서'), findsNothing);
       await tap(tester, question);
-      expect(find.textContaining('월 10번까지'), findsOneWidget);
+      expect(find.textContaining('다 쓰면 화면에서'), findsOneWidget);
       await tap(tester, question);
-      expect(find.textContaining('월 10번까지'), findsNothing);
+      expect(find.textContaining('다 쓰면 화면에서'), findsNothing);
     });
   });
 

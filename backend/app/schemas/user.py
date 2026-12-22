@@ -1,5 +1,6 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, StringConstraints
 from datetime import datetime
+from typing import Annotated
 from uuid import UUID
 
 
@@ -36,5 +37,5 @@ class ProfileResponse(BaseModel):
 
 
 class ProfileUpdateRequest(BaseModel):
-    nickname: str | None = None
+    nickname: Annotated[str, StringConstraints(max_length=100)] | None = None  # DB 칸의 크기. 앱은 50자까지 쓴다
     avatar_url: str | None = None

@@ -17,6 +17,7 @@ import 'first_use_view_model.dart';
 /// - 첫 사용 흐름: 첫 체중을 기록하면 권한과 관계없이 권한다. 답할 때까지 단계가 남는다.
 /// - 이미 쓰던 사용자, 흐름을 건너뛴 사용자: 알림을 받을 수 없는 휴대폰에서 한 번만 권한다.
 class ReminderPromptViewModel extends Notifier<TimeOfDay?> {
+  /// 서버의 `DEFAULT_REMINDER_TIME`과 같다.
   static const _defaultTime = TimeOfDay(hour: 20, minute: 0);
 
   FirstUseRepository get _firstUse => ref.read(firstUseRepositoryProvider);

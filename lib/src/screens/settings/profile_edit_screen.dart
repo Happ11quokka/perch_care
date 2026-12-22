@@ -9,6 +9,7 @@ import '../../router/route_paths.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../utils/credential_rules.dart';
 import '../../utils/error_handler.dart';
 import '../../utils/image_crop_helper.dart';
 import '../../view_models/account/account_view_model.dart';
@@ -148,7 +149,7 @@ class _FormState extends ConsumerState<_Form> {
                 PerchTextField(
                   controller: _name,
                   label: l10n.profileEdit_name,
-                  maxLength: 50,
+                  maxLength: maxNameLength,
                   textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.nickname],
                 ),

@@ -29,7 +29,7 @@ from app.services.notify_service import NotificationKind
 from app.utils.display_name import display_name
 
 CODE_PREFIX = "PERCH-"
-CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"  # 0과 O, 1과 I와 L을 뺐다
+CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"  # 0과 O, 1과 I와 L을 뺐다. 쉼터 일련번호와 같다
 CODE_LENGTH = 4
 
 # 코드는 92만 개뿐이라 마구 넣어 보면 남의 코드가 나온다. 찾기와 요청을 함께 센다.

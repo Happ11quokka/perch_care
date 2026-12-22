@@ -7,7 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
 
-DEFAULT_REMINDER_TIME = time(20, 0)
+DEFAULT_REMINDER_TIME = time(20, 0)  # 앱의 reminder_prompt_view_model, reminder_time_sheet와 같다
 
 
 class NotificationSettings(Base):
