@@ -10,7 +10,9 @@ final List<RouteBase> weightRoutes = [
   GoRoute(
     path: 'weight-detail',
     name: RouteNames.weightDetail,
-    builder: (context, state) => const WeightDetailScreen(),
+    builder: (context, state) => WeightDetailScreen(
+      initialDate: DateTime.tryParse(state.uri.queryParameters['date'] ?? ''),
+    ),
     routes: [
       GoRoute(
         path: 'record',

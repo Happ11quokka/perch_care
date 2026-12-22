@@ -5080,6 +5080,108 @@ abstract class AppLocalizations {
   /// **'숫자로 입력하기'**
   String get a11y_typeWeight;
 
+  /// No description provided for @calendar_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'캘린더'**
+  String get calendar_title;
+
+  /// No description provided for @calendar_locked.
+  ///
+  /// In ko, this message translates to:
+  /// **'잠김'**
+  String get calendar_locked;
+
+  /// No description provided for @calendar_lockedMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 오늘 체중을 재면\n지난 기록이 열려요'**
+  String calendar_lockedMessage(String name);
+
+  /// No description provided for @calendar_weigh.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중 재기'**
+  String get calendar_weigh;
+
+  /// No description provided for @calendar_dayEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} · 기록 없음'**
+  String calendar_dayEmpty(String date);
+
+  /// No description provided for @calendar_weight.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중 {weight}g'**
+  String calendar_weight(String weight);
+
+  /// No description provided for @calendar_noWeight.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중 기록이 없어요'**
+  String get calendar_noWeight;
+
+  /// No description provided for @calendar_sameAsDayBefore.
+  ///
+  /// In ko, this message translates to:
+  /// **'전날과 같아요'**
+  String get calendar_sameAsDayBefore;
+
+  /// No description provided for @calendar_lessThanDayBefore.
+  ///
+  /// In ko, this message translates to:
+  /// **'전날보다 {diff}g 줄었어요'**
+  String calendar_lessThanDayBefore(String diff);
+
+  /// No description provided for @calendar_moreThanDayBefore.
+  ///
+  /// In ko, this message translates to:
+  /// **'전날보다 {diff}g 늘었어요'**
+  String calendar_moreThanDayBefore(String diff);
+
+  /// No description provided for @calendar_food.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료 {grams}g'**
+  String calendar_food(String grams);
+
+  /// No description provided for @calendar_foodRecorded.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료 기록 있음'**
+  String get calendar_foodRecorded;
+
+  /// No description provided for @calendar_activity.
+  ///
+  /// In ko, this message translates to:
+  /// **'활동량 {level}/5'**
+  String calendar_activity(String level);
+
+  /// No description provided for @calendar_memo.
+  ///
+  /// In ko, this message translates to:
+  /// **'메모: {memo}'**
+  String calendar_memo(String memo);
+
+  /// No description provided for @calendar_loadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료와 메모를 불러오지 못했어요'**
+  String get calendar_loadFailed;
+
+  /// No description provided for @calendar_openDay.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 날 자세히 보기'**
+  String get calendar_openDay;
+
+  /// No description provided for @calendar_dayRecorded.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록 있음'**
+  String get calendar_dayRecorded;
+
   /// No description provided for @photo_title.
   ///
   /// In ko, this message translates to:

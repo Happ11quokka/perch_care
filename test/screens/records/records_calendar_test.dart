@@ -1,0 +1,242 @@
+// 스펙의 "캘린더 잠금 → 오늘 체중 기록 → 열림" 흐름 (R0 → S1 → R1).
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:perch_care/src/models/daily_record.dart';
+import 'package:perch_care/src/models/day_record.dart';
+import 'package:perch_care/src/models/pet.dart';
+import 'package:perch_care/src/models/weight_record.dart';
+import 'package:perch_care/src/providers/repository_providers.dart';
+import 'package:perch_care/src/providers/today_provider.dart';
+import 'package:perch_care/src/repositories/calendar_repository.dart';
+import 'package:perch_care/src/repositories/weight_repository.dart';
+import 'package:perch_care/src/router/route_names.dart';
+import 'package:perch_care/src/screens/records/month_calendar.dart';
+import 'package:perch_care/src/screens/records/records_home_screen.dart';
+import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
+import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
+import 'package:perch_care/src/widgets/today_watcher.dart';
+
+import '../support/record_screen_harness.dart';
+
+class _MockWeightRepository extends Mock implements WeightRepository {}
+
+class _MockCalendarRepository extends Mock implements CalendarRepository {}
+
+class _PetList extends PetListViewModel {
+  @override
+  Future<List<Pet>> build() async => [testPet('p1')];
+}
+
+void main() {
+  late _MockWeightRepository weightRepo;
+  late _MockCalendarRepository calendarRepo;
+  late List<WeightRecord> records;
+  late DateTime Function() clock;
+
+  final now = DateTime.now();
+  final lastMonth = DateTime(now.year, now.month - 1);
+  DateTime past(int day) => DateTime(lastMonth.year, lastMonth.month, day);
+
+  WeightRecord record(DateTime date, double weight) => WeightRecord(
+        id: '$date',
+        petId: 'p1',
+        date: date,
+        weight: weight,
+        createdAt: DateTime(2026),
+      );
+
+  setUpAll(() {
+    registerFallbackValue(record(DateTime(2026), 1));
+    registerFallbackValue(DateTime(2026));
+  });
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    clock = DateTime.now;
+    records = [record(past(9), 38.9), record(past(10), 38.6)];
+    weightRepo = _MockWeightRepository();
+    when(() => weightRepo.fetchLocal(petId: 'p1'))
+        .thenAnswer((_) async => records);
+    when(() => weightRepo.fetchAll(petId: 'p1'))
+        .thenAnswer((_) async => records);
+    when(() => weightRepo.saveRecord(any())).thenAnswer((i) async {
+      final saved = (i.positionalArguments.single as WeightRecord).copyWith(
+        id: 'new',
+        createdAt: DateTime.now(),
+      );
+      records = [
+        ...records,
+        saved.copyWith(date: DateUtils.dateOnly(saved.date)),
+      ];
+      return saved;
+    });
+    calendarRepo = _MockCalendarRepository();
+    when(() => calendarRepo.fetchMonth(
+          petId: any(named: 'petId'),
+          month: any(named: 'month'),
+        )).thenAnswer((_) async => {
+          past(11): const DayRecord(
+            foodGrams: 6,
+            mood: Mood.good,
+            memo: '잘 놀았어요',
+          ),
+        });
+  });
+
+  Future<void> openCalendar(WidgetTester tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 760);
+    addTearDown(tester.view.reset);
+    final container = ProviderContainer(overrides: [
+      weightRepositoryProvider.overrideWithValue(weightRepo),
+      calendarRepositoryProvider.overrideWithValue(calendarRepo),
+      activePetViewModelProvider
+          .overrideWith(() => ControllableActivePet(initial: testPet('p1'))),
+      petListViewModelProvider.overrideWith(_PetList.new),
+      clockProvider.overrideWithValue(() => clock()),
+    ]);
+    addTearDown(container.dispose);
+    final router = GoRouter(routes: [
+      GoRoute(
+        path: '/',
+        builder: (_, _) => const TodayWatcher(child: RecordsHomeScreen()),
+        routes: [
+          GoRoute(
+            path: 'old',
+            name: RouteNames.weightDetail,
+            builder: (_, state) =>
+                Text('옛 화면 ${state.uri.queryParameters['date']}'),
+          ),
+          GoRoute(
+            path: 'vet',
+            name: RouteNames.vetSummary,
+            builder: (_, _) => const Text('방문 요약 화면'),
+          ),
+        ],
+      ),
+    ]);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      recordTestRouterApp(container: container, routerConfig: router),
+    );
+    await pumpFrames(tester);
+    await tester.tap(find.text('캘린더').last);
+    await tester.pumpAndSettle();
+  }
+
+  Finder day(int number) => find.descendant(
+        of: find.byType(CalendarDay),
+        matching: find.text('$number'),
+      );
+  final lockMessage = find.text('Bird p1 오늘 체중을 재면\n지난 기록이 열려요');
+
+  Future<void> weighToday(WidgetTester tester) async {
+    await tester.tap(find.text('체중 재기'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('오늘 체중을 재면 열리고 지난 날의 기록을 본다', (tester) async {
+    await openCalendar(tester);
+    expect(lockMessage, findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('잠김')), findsOneWidget);
+    // 잠긴 달력은 비쳐 보일 뿐이라 누를 수 없고, 다른 기록도 부르지 않는다.
+    expect(find.text('이 날 자세히 보기'), findsNothing);
+    verifyNever(() => calendarRepo.fetchMonth(
+        petId: any(named: 'petId'), month: any(named: 'month')));
+
+    await weighToday(tester);
+    expect(lockMessage, findsNothing);
+    expect(find.bySemanticsLabel(RegExp('잠김')), findsNothing);
+    expect(find.text('체중 38.6g · 지난 기록과 같아요'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('이전 달'));
+    await tester.pumpAndSettle();
+    await tester.tap(day(10));
+    await tester.pumpAndSettle();
+    expect(find.text('체중 38.6g · 전날보다 0.3g 줄었어요'), findsOneWidget);
+
+    await tester.tap(day(11));
+    await tester.pumpAndSettle();
+    expect(find.text('체중 기록이 없어요'), findsOneWidget);
+    expect(find.text('사료 6.0g · 메모: 잘 놀았어요'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('기록 있음')), findsNWidgets(3));
+
+    await tester.tap(day(12));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('· 기록 없음'), findsOneWidget);
+
+    await tester.tap(find.text('이 날 자세히 보기'));
+    await tester.pumpAndSettle();
+    final date = past(12).toIso8601String().split('T').first;
+    expect(find.text('옛 화면 $date'), findsOneWidget);
+  });
+
+  testWidgets('잠겨 있어도 병원 방문 요약을 연다', (tester) async {
+    await openCalendar(tester);
+    expect(lockMessage, findsOneWidget);
+    await tester.tap(find.text('병원 방문 요약'));
+    await tester.pumpAndSettle();
+    expect(find.text('방문 요약 화면'), findsOneWidget);
+  });
+
+  testWidgets('보고 있는 동안 자정이 지나면 다시 잠긴다', (tester) async {
+    records = [...records, record(DateUtils.dateOnly(now), 38.6)];
+    clock = () => DateTime(now.year, now.month, now.day, 23, 59);
+    await openCalendar(tester);
+    expect(lockMessage, findsNothing);
+
+    clock = () => DateTime(now.year, now.month, now.day + 1);
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pumpAndSettle();
+    expect(lockMessage, findsOneWidget);
+  });
+
+  testWidgets('다음 날 앱으로 돌아오면 다시 잠긴다', (tester) async {
+    records = [...records, record(DateUtils.dateOnly(now), 38.6)];
+    await openCalendar(tester);
+    expect(lockMessage, findsNothing);
+
+    clock = () => DateTime(now.year, now.month, now.day + 1, 8);
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(lockMessage, findsOneWidget);
+  });
+
+  testWidgets('사료와 메모를 못 불러오면 기록이 없다고 하지 않고 다시 받는다', (tester) async {
+    records = [...records, record(DateUtils.dateOnly(now), 38.6)];
+    var online = false;
+    when(() => calendarRepo.fetchMonth(
+          petId: any(named: 'petId'),
+          month: any(named: 'month'),
+        )).thenAnswer((_) async => online ? {} : throw Exception('offline'));
+    await openCalendar(tester);
+    await tester.tap(find.bySemanticsLabel('이전 달'));
+    await tester.pumpAndSettle();
+    await tester.tap(day(12));
+    await tester.pumpAndSettle();
+    expect(find.text('사료와 메모를 불러오지 못했어요'), findsOneWidget);
+    expect(find.textContaining('· 기록 없음'), findsNothing);
+
+    online = true;
+    await tester.tap(find.text('다시 시도'));
+    await tester.pumpAndSettle();
+    expect(find.text('사료와 메모를 불러오지 못했어요'), findsNothing);
+    expect(find.textContaining('· 기록 없음'), findsOneWidget);
+  });
+}
