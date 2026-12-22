@@ -58,6 +58,10 @@ class SyncService with WidgetsBindingObserver {
         : item.userId == user;
   }
 
+  /// 쌓아 둔 기록을 서버로 보낼 때마다 바뀐다. 서버가 계산하는 값을 다시 읽을 때다.
+  ValueListenable<int> get recordsArrived => _recordsArrived;
+  final _recordsArrived = ValueNotifier<int>(0);
+
   /// 진단용: dead-letter 큐에 쌓인 아이템 목록
   List<SyncItem> get deadLetterItems => List.unmodifiable(_deadLetter);
 
@@ -264,6 +268,7 @@ class SyncService with WidgetsBindingObserver {
       _retryDelay = _firstRetryDelay;
       // 서버 데이터가 바뀌었으니 다음 BHI 조회는 새로 받는다.
       BhiService.instance.invalidateCache();
+      _recordsArrived.value++;
     }
     _scheduleRetry();
   }

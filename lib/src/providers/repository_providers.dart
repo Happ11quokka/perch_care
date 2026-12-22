@@ -8,6 +8,7 @@ import '../repositories/daily_record_repository.dart';
 import '../repositories/feature_switch_repository.dart';
 import '../repositories/food_repository.dart';
 import '../repositories/health_check_repository.dart';
+import '../repositories/health_state_repository.dart';
 import '../repositories/home_repository.dart';
 import '../repositories/notification_repository.dart';
 import '../repositories/notification_settings_repository.dart';
@@ -72,6 +73,10 @@ final reportShareRepositoryProvider = Provider<ReportShareRepository>(
 
 final healthCheckRepositoryProvider = Provider<HealthCheckRepository>(
   (ref) => HealthCheckRepositoryImpl(),
+);
+
+final healthStateRepositoryProvider = Provider<HealthStateRepository>(
+  (ref) => HealthStateRepositoryImpl(),
 );
 
 final chatRepositoryProvider = Provider<ChatRepository>(

@@ -7,9 +7,11 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:perch_care/src/models/health_state.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
+import 'package:perch_care/src/repositories/health_state_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/router/app_shell.dart';
 import 'package:perch_care/src/router/app_tab.dart';
@@ -23,6 +25,18 @@ import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
 import '../support/record_screen_harness.dart';
 
 class _MockWeightRepository extends Mock implements WeightRepository {}
+
+class _HealthRepository implements HealthStateRepository {
+  @override
+  final ValueNotifier<int> recordsArrived = ValueNotifier(0);
+
+  /// null이면 받지 못한다.
+  HealthState? state;
+
+  @override
+  Future<HealthState> fetch(String petId) async =>
+      state ?? (throw Exception('offline'));
+}
 
 class _PetList extends PetListViewModel {
   @override
@@ -41,6 +55,7 @@ class _RegisteredBird extends BirdRegistrationViewModel {
 void main() {
   late _MockWeightRepository repo;
   late List<WeightRecord> records;
+  late _HealthRepository health;
 
   setUpAll(() => registerFallbackValue(
       WeightRecord(petId: 'p', date: DateTime(2026), weight: 1)));
@@ -49,6 +64,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     repo = _MockWeightRepository();
     records = [];
+    health = _HealthRepository();
     when(() => repo.fetchLocal(petId: 'p1')).thenAnswer((_) async => records);
     when(() => repo.fetchAll(petId: 'p1')).thenAnswer((_) async => records);
     when(() => repo.saveRecord(any())).thenAnswer((i) async {
@@ -82,6 +98,7 @@ void main() {
     addTearDown(tester.view.reset);
     final container = ProviderContainer(overrides: [
       weightRepositoryProvider.overrideWithValue(repo),
+      healthStateRepositoryProvider.overrideWithValue(health),
       activePetViewModelProvider
           .overrideWith(() => ControllableActivePet(initial: testPet('p1'))),
       petListViewModelProvider.overrideWith(_PetList.new),
@@ -122,6 +139,45 @@ void main() {
     expect(saved.weight, 38.6);
     expect(saved.hasTime, isTrue);
     expect(find.text('오늘 38.6g · 어제보다 0.3g 줄었어요'), findsOneWidget);
+  });
+
+  testWidgets('저장한 체중이 서버에 도착하면 건강 상태로 바뀐다', (tester) async {
+    HealthState judged(double weight, HealthMessage message) => HealthState(
+          petId: 'p1',
+          message: message,
+          lastWeight: weight,
+          lastWeightDate: DateUtils.dateOnly(records.last.date),
+        );
+    records = [record(1, 38.9)];
+    health.state = judged(38.9, HealthMessage.stable);
+    await open(tester);
+    expect(find.textContaining('평소와 비슷해요 · 지난 기록 38.9g'), findsOneWidget);
+    expect(find.text('기록을 비교한 결과이며 진단이 아니에요'), findsOneWidget);
+
+    await openSheet(tester);
+    await tester.tap(find.text('38.9'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), '30.0');
+    await save(tester);
+    // 아직 이 체중으로 계산한 상태가 아니다.
+    expect(find.textContaining('평소와'), findsNothing);
+    expect(find.text('오늘 30.0g · 어제보다 8.9g 줄었어요'), findsOneWidget);
+
+    health.state = judged(30, HealthMessage.reweigh);
+    health.recordsArrived.value++;
+    await tester.pumpAndSettle();
+    expect(find.text('한 번 더 재볼까요? · 오늘 30.0g'), findsOneWidget);
+  });
+
+  testWidgets('기록이 모자라면 비슷하다고 하지 않고 몇 번 더 필요한지 알린다', (tester) async {
+    health.state = const HealthState(
+      petId: 'p1',
+      message: HealthMessage.needRecords,
+      recordsNeeded: 4,
+    );
+    await open(tester);
+    expect(find.text('아직 체중 기록이 없어요'), findsOneWidget);
+    expect(find.text('4번 더 기록하면 평소와 비교할 수 있어요'), findsOneWidget);
   });
 
   testWidgets('첫 기록은 품종을 몰라도 시작값이 있고, 끌거나 직접 쳐서 고친다', (tester) async {
@@ -177,6 +233,7 @@ void main() {
       addTearDown(tester.view.reset);
       final container = ProviderContainer(overrides: [
         weightRepositoryProvider.overrideWithValue(repo),
+      healthStateRepositoryProvider.overrideWithValue(health),
         activePetViewModelProvider
             .overrideWith(() => ControllableActivePet(initial: testPet('p1'))),
         petListViewModelProvider.overrideWith(_PetList.new),

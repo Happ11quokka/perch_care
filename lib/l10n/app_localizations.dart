@@ -5122,6 +5122,42 @@ abstract class AppLocalizations {
   /// **'건강 요약'**
   String get records_openSummary;
 
+  /// No description provided for @health_stable.
+  ///
+  /// In ko, this message translates to:
+  /// **'평소와 비슷해요'**
+  String get health_stable;
+
+  /// No description provided for @health_changed.
+  ///
+  /// In ko, this message translates to:
+  /// **'평소와 달라요'**
+  String get health_changed;
+
+  /// No description provided for @health_reweigh.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 번 더 재볼까요?'**
+  String get health_reweigh;
+
+  /// No description provided for @health_notDiagnosis.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록을 비교한 결과이며 진단이 아니에요'**
+  String get health_notDiagnosis;
+
+  /// No description provided for @health_trackingOnly.
+  ///
+  /// In ko, this message translates to:
+  /// **'자라는 시기라 체중 추이만 보여 드려요'**
+  String get health_trackingOnly;
+
+  /// No description provided for @health_needRecords.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}번 더 기록하면 평소와 비교할 수 있어요'**
+  String health_needRecords(int count);
+
   /// No description provided for @weightSheet_title.
   ///
   /// In ko, this message translates to:

@@ -2675,6 +2675,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get records_openSummary => '健康摘要';
 
   @override
+  String get health_stable => '和平时差不多';
+
+  @override
+  String get health_changed => '和平时不太一样';
+
+  @override
+  String get health_reweigh => '要不要再称一次？';
+
+  @override
+  String get health_notDiagnosis => '根据记录对比得出，不是诊断';
+
+  @override
+  String get health_trackingOnly => '正处于成长期，只显示体重变化';
+
+  @override
+  String health_needRecords(int count) {
+    return '再记录 $count 次，就能和平时比较';
+  }
+
+  @override
   String weightSheet_title(String name) {
     return '$name的体重';
   }
