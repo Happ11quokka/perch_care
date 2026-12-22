@@ -31,6 +31,7 @@ def test_owner_sees_weight(user, pet, new_user):
 | `client` | 로그인하지 않은 앱. 경로에 `/api/v1`은 쓰지 않는다 |
 | `user`, `new_user()` | 가입하고 로그인한 앱 |
 | `pet`, `new_pet(user, **항목)` | 등록한 새의 응답. `pet`의 주인은 `user`다 |
+| `operator` | 운영자 키를 가진 클라이언트. `/admin/...` API용 |
 | `fakes` | 아래의 가짜 |
 | `sql("...", 이름=값)` | API로 만들거나 볼 수 없는 데이터만 직접 다룬다 |
 

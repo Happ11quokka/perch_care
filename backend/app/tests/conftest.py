@@ -219,6 +219,15 @@ def user(new_user):
 
 
 @pytest.fixture
+def operator(database, fakes, monkeypatch):
+    """운영자 키를 가진 클라이언트: operator.get("/admin/...")"""
+    monkeypatch.setattr(get_settings(), "admin_api_key", "test-operator-key")
+    api = _client("10.0.2.1")
+    api.headers["X-Admin-API-Key"] = "test-operator-key"
+    return api
+
+
+@pytest.fixture
 def new_pet():
     """새를 등록하고 응답을 돌려준다: new_pet(user, growth_stage="adult")"""
     def make(owner: TestClient, **fields) -> dict:
