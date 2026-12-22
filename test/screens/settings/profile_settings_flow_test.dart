@@ -47,6 +47,12 @@ class _Streaks implements StreakRepository {
   Future<Streak?> local() async => streak;
   @override
   Future<Streak?> fetch() async => streak;
+  @override
+  Future<void> forgetDay(
+    String petId,
+    DateTime day, {
+    required bool someoneWeighed,
+  }) async {}
 }
 
 class _NoSwitches implements FeatureSwitchRepository {

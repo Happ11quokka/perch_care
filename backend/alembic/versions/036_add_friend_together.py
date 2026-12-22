@@ -1,7 +1,7 @@
 """Add together streak to friendships, add friend_nudges
 
-Revision ID: 035
-Revises: 034
+Revision ID: 036
+Revises: 035
 Create Date: 2026-12-24
 """
 from typing import Sequence, Union
@@ -10,8 +10,8 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import UUID
 
-revision: str = '035'
-down_revision: Union[str, None] = '034'
+revision: str = '036'
+down_revision: Union[str, None] = '035'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

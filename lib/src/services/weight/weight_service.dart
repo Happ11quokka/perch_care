@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/weight_record.dart';
 import '../api/api_client.dart';
+import '../sync/local_changes.dart';
 import '../sync/sync_service.dart';
 
 /// 체중 데이터 관리 서비스
@@ -81,29 +82,51 @@ class WeightService {
     return sum / records.length;
   }
 
+  static final _changes = LocalChanges<WeightRecord>(
+    idOf: (record) => record.id,
+    toJson: (record) => record.toJson(),
+    apply: (current, item) {
+      if (item.isDelete) return null;
+      final sent = WeightRecord.fromJson({
+        ...item.payload,
+        'pet_id': item.petId,
+        'recorded_date': item.date,
+        'created_at': item.createdAt.toIso8601String(),
+        'updated_at': item.payload['edited_at'],
+      });
+      if (!item.isEdit) return sent;
+      return current?.edited(
+        weight: sent.weight,
+        time: sent.time,
+        at: sent.updatedAt!,
+      );
+    },
+  );
+
+  List<SyncItem> _unsent(String petId) => SyncService.instance
+      .getPendingItems(SyncService.weightMeasurementType, petId);
+
   /// 서버의 모든 측정으로 로컬 기록을 바꾼다.
-  /// 아직 보내지 않은 기록과, 받아 오는 동안 새로 저장한 기록은 남긴다.
+  /// 아직 보내지 않은 변경과, 받아 오는 동안 바꾼 것은 남긴다.
   Future<List<WeightRecord>> fetchAllRecords({String? petId}) async {
     await _ensureInitialized();
     if (petId == null) return getWeightRecords();
 
     // 받아 오는 동안 전송이 끝나면 큐에서 빠지므로 먼저 적어 둔다.
-    final unsent = _pendingRecords(petId);
-    final before = {...?_recordsByPet[petId]?.map((r) => r.id)};
+    final unsent = _unsent(petId);
+    final unsentByOldApp = _pendingOfOldApp(petId);
+    final before = [...?_recordsByPet[petId]];
 
     final response = await _api.get('/pets/$petId/weight-measurements/');
-    final records = (response as List)
-        .map((json) => WeightRecord.fromJson(json))
-        .toList();
-
-    final savedMeanwhile = [
-      ...?_recordsByPet[petId]?.where((r) => !before.contains(r.id)),
-    ];
-    for (final local in [...unsent, ...savedMeanwhile]) {
-      final arrived = records.any(
-        (r) => r.id == local.id || _isSentByOldApp(local, r),
-      );
-      if (!arrived) records.add(local);
+    final records = _changes.over(
+      (response as List).map((json) => WeightRecord.fromJson(json)).toList(),
+      before: before,
+      now: [...?_recordsByPet[petId]],
+      unsentBefore: unsent,
+      unsentNow: _unsent(petId),
+    );
+    for (final local in unsentByOldApp) {
+      if (!records.any((r) => _isSentByOldApp(local, r))) records.add(local);
     }
 
     _recordsByPet[petId] = records..sort(_compareRecords);
@@ -111,17 +134,8 @@ class WeightService {
     return List.unmodifiable(records);
   }
 
-  List<WeightRecord> _pendingRecords(String petId) => [
-    for (final item in SyncService.instance.getPendingItems(
-      SyncService.weightMeasurementType,
-      petId,
-    ))
-      WeightRecord.fromJson({
-        ...item.payload,
-        'pet_id': petId,
-        'created_at': item.createdAt.toIso8601String(),
-      }),
-    // 이전 버전 앱이 쌓은 항목
+  /// 이전 버전 앱이 쌓은 항목
+  List<WeightRecord> _pendingOfOldApp(String petId) => [
     for (final item in SyncService.instance.getPendingItems('weight', petId))
       WeightRecord(
         id: item.payload['localId'] as String?,
@@ -137,7 +151,6 @@ class WeightService {
 
   /// 이전 버전 앱이 만든 [local]은 서버와 ID가 달라 날짜, 시각, 체중으로 견준다.
   bool _isSentByOldApp(WeightRecord local, WeightRecord server) =>
-      (local.id?.startsWith('local_') ?? true) &&
       local.date == server.date &&
       local.recordedHour == server.recordedHour &&
       local.recordedMinute == server.recordedMinute &&
@@ -168,9 +181,19 @@ class WeightService {
     return records.isNotEmpty ? records.first : null;
   }
 
-  /// 큐에 쌓인 측정을 서버에 보낸다. 같은 ID를 다시 보내도 한 번만 저장된다.
-  Future<void> postMeasurement(String petId, Map<String, dynamic> body) =>
-      _api.post('/pets/$petId/weight-measurements/', body: body);
+  /// 큐에 쌓인 저장, 수정, 삭제를 서버에 보낸다. 다시 보내도 결과가 같다.
+  Future<void> send(SyncItem item) {
+    final list = '/pets/${item.petId}/weight-measurements/';
+    if (item.isDelete) {
+      return _api.delete(
+        '$list${item.entityId}'
+        '?deleted_at=${Uri.encodeQueryComponent(item.payload['deleted_at'] as String)}',
+      );
+    }
+    return item.isEdit
+        ? _api.patch('$list${item.entityId}', body: item.payload)
+        : _api.post(list, body: item.payload);
+  }
 
   /// 이전 버전 앱이 큐에 쌓은 체중을 그 앱이 보내던 그대로 보낸다.
   Future<void> postQueuedByOldApp(
@@ -213,7 +236,7 @@ class WeightService {
     if (records.isEmpty) {
       _recordsByPet.remove(petId);
     }
-    _schedulePersist();
+    await _persistToStorageImmediate();
   }
 
   /// 특정 날짜의 체중 기록 삭제

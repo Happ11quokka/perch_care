@@ -8,6 +8,8 @@ class WeightRecord {
   final int? recordedMinute; // 0-59
   final String source; // 'manual'(직접) 또는 'shelter'(쉼터)
   final DateTime? createdAt;
+
+  /// 지금 값을 적은 순간. 고칠 때 이보다 늦은 시각을 보내야 서버가 받는다.
   final DateTime? updatedAt;
 
   const WeightRecord({
@@ -60,6 +62,7 @@ class WeightRecord {
       if (recordedMinute != null) 'recorded_minute': recordedMinute,
       'source': source,
       if (createdAt != null) 'created_at': createdAt!.toIso8601String(),
+      if (updatedAt != null) 'updated_at': updatedAt!.toIso8601String(),
     };
   }
 
@@ -102,8 +105,40 @@ class WeightRecord {
     );
   }
 
+  /// 체중과 시각만 고친 기록. [time]이 null이면 시각 모름이다.
+  WeightRecord edited({
+    required double weight,
+    required ({int hour, int minute})? time,
+    required DateTime at,
+  }) =>
+      WeightRecord(
+        id: id,
+        petId: petId,
+        date: date,
+        weight: weight,
+        memo: memo,
+        recordedHour: time?.hour,
+        recordedMinute: time?.minute,
+        source: source,
+        createdAt: createdAt,
+        updatedAt: at,
+      );
+
+  bool get isShelter => source == 'shelter';
+
+  /// 이전 버전 앱이 만들어 아직 서버의 ID를 모르는 기록. 서버에 닿기 전에는 고칠 수 없다.
+  bool get canChange => id != null && !id!.startsWith('local_');
+
   /// 시간이 기록되었는지 여부
   bool get hasTime => recordedHour != null && recordedMinute != null;
+
+  ({int hour, int minute})? get time =>
+      hasTime ? (hour: recordedHour!, minute: recordedMinute!) : null;
+
+  /// 서버에 보내는 시각. 모르면 null이다.
+  static String? timeToJson(({int hour, int minute})? time) => time == null
+      ? null
+      : '${'${time.hour}'.padLeft(2, '0')}:${'${time.minute}'.padLeft(2, '0')}:00';
 
   @override
   bool operator ==(Object other) =>

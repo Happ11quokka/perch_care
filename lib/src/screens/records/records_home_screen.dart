@@ -199,7 +199,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
         case FoodSkipped():
           await _skip(state, RecordStep.food);
           return false;
-        case FoodPicked(:final food, :final grams):
+        case FoodPicked(:final foodId, :final foodName, :final grams):
           final now = DateTime.now();
           await ref.read(mealAddViewModelProvider.notifier).save(
                 Meal(
@@ -207,8 +207,8 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                   date: DateUtils.dateOnly(now),
                   hour: now.hour,
                   minute: now.minute,
-                  foodId: food.id,
-                  foodName: food.name,
+                  foodId: foodId,
+                  foodName: foodName,
                   grams: grams,
                 ),
               );
@@ -271,6 +271,11 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
     ref.read(weightSheetRequestProvider.notifier).state = null;
     setState(() => _section = _Section.record);
     unawaited(_record(RecordStep.weight, state!));
+  }
+
+  void _openToday(DateTime today) {
+    ref.read(recordsCalendarViewModelProvider.notifier).open(today);
+    setState(() => _section = _Section.calendar);
   }
 
   void _openSummary() {
@@ -423,6 +428,9 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   Widget _buildBody(AppLocalizations l10n, RecordsHomeState state) {
     final received = ref.watch(healthStateViewModelProvider).valueOrNull;
     final health = received?.petId == state.pet!.id ? received : null;
+    // 방금 저장한 오늘 체중을 상세에서 지웠으면 축하를 거둔다.
+    final celebrating = _celebratedPetId == state.pet!.id &&
+        state.weights.on(state.today) != null;
     return Stack(
       children: [
         const Positioned.fill(child: _StageLight()),
@@ -449,7 +457,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                           case final streak?)
                         StreakBadge(
                           streak: streak,
-                          showGain: _celebratedPetId == state.pet!.id,
+                          showGain: celebrating,
                         ),
                       Expanded(
                         child: _BirdStage(
@@ -460,7 +468,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                           faint: state.weights.isEmpty,
                           // 새 프로필(B1, #31)이 생기면 그 화면으로 간다.
                           onTap: () => showBodyShapeSheet(context, state.pet!),
-                          celebrating: _celebratedPetId == state.pet!.id,
+                          celebrating: celebrating,
                         ),
                       ),
                       _HealthLine(
@@ -490,6 +498,13 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                           flow: flow,
                           onStep: (step) => _record(step, state),
                           onNextBird: _selectBird,
+                        ),
+                      // 단계를 마치면 기록 버튼은 다음 일로 넘어간다. 두 번째 체중과
+                      // 끼니를 더하고 메모를 고치는 길은 오늘의 날짜 상세다.
+                      if (state.weights.on(state.today) != null)
+                        PerchButton.text(
+                          label: l10n.dayDetail_openToday,
+                          onPressed: () => _openToday(state.today),
                         ),
                     ],
                   ),

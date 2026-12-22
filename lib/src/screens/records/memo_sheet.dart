@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -18,7 +20,7 @@ sealed class MemoSheetResult {
 class MemoWritten extends MemoSheetResult {
   const MemoWritten({this.mood, this.notes, this.askAngbaksa = false});
 
-  /// 둘 중 하나는 있다.
+  /// 저장할 때 시트에 있던 값. 비웠으면 null이고, 새로 적을 때는 둘 중 하나는 있다.
   final Mood? mood;
   final String? notes;
 
@@ -32,19 +34,42 @@ class MemoSkipped extends MemoSheetResult {
 }
 
 /// 메모 시트(S3)를 연다. 저장은 부른 쪽이 한다. 고르지 않고 닫으면 null.
+///
+/// 이미 적은 [mood]와 [notes]에서 시작하고, 모두 비워 저장하면 지우는 것이다.
+/// [isToday]가 아니면 "오늘"이라고 하지 않는다. [canSkip]이면 건너뛰기가 보인다.
 Future<MemoSheetResult?> showMemoSheet(
   BuildContext context, {
   required String title,
+  Mood? mood,
+  String? notes,
+  bool isToday = true,
+  bool canSkip = true,
 }) =>
     showPerchBottomSheet<MemoSheetResult>(
       context,
-      builder: (_) => _MemoSheet(title: title),
+      builder: (_) => _MemoSheet(
+        title: title,
+        mood: mood,
+        notes: notes ?? '',
+        isToday: isToday,
+        canSkip: canSkip,
+      ),
     );
 
 class _MemoSheet extends StatefulWidget {
-  const _MemoSheet({required this.title});
+  const _MemoSheet({
+    required this.title,
+    required this.mood,
+    required this.notes,
+    required this.isToday,
+    required this.canSkip,
+  });
 
   final String title;
+  final Mood? mood;
+  final String notes;
+  final bool isToday;
+  final bool canSkip;
 
   @override
   State<_MemoSheet> createState() => _MemoSheetState();
@@ -54,8 +79,11 @@ class _MemoSheetState extends State<_MemoSheet> {
   /// 서버는 2000자까지 받는다. 이모지 하나가 여러 자로 세어져 여유를 둔다.
   static const _maxLength = 500;
 
-  final _notes = TextEditingController();
-  Mood? _mood;
+  late final _notes = TextEditingController(text: widget.notes);
+  late Mood? _mood = widget.mood;
+
+  bool get _changed =>
+      _mood != widget.mood || _notes.text.trim() != widget.notes.trim();
 
   @override
   void dispose() {
@@ -82,23 +110,24 @@ class _MemoSheetState extends State<_MemoSheet> {
       actions: [
         ValueListenableBuilder(
           valueListenable: _notes,
-          builder: (_, notes, _) => PerchButton(
+          builder: (_, _, _) => PerchButton(
             label: l10n.common_save,
-            onPressed: _mood == null && notes.text.trim().isEmpty
-                ? null
-                : _save,
+            onPressed: _changed ? _save : null,
           ),
         ),
-        PerchButton.text(
-          label: l10n.birdRegister_skip,
-          onPressed: () => Navigator.of(context).pop(const MemoSkipped()),
-        ),
+        if (widget.canSkip)
+          PerchButton.text(
+            label: l10n.birdRegister_skip,
+            onPressed: () => Navigator.of(context).pop(const MemoSkipped()),
+          ),
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            l10n.memoSheet_mood,
+            widget.isToday
+                ? l10n.memoSheet_mood
+                : l10n.memoSheet_moodOnDay,
             style: PerchText.label.copyWith(color: AppColors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -127,10 +156,16 @@ class _MemoSheetState extends State<_MemoSheet> {
             label: l10n.memoSheet_notes,
             child: PerchTextField(
               controller: _notes,
-              hint: l10n.memoSheet_hint,
+              hint: widget.isToday
+                  ? l10n.memoSheet_hint
+                  : l10n.memoSheet_hintOnDay,
               onSheet: true,
               maxLines: 6,
-              maxLength: _maxLength,
+              // 출시된 앱에서 더 길게 적은 메모를 고칠 때 잘리지 않게 한다.
+              maxLength: math.max(
+                _maxLength,
+                widget.notes.characters.length,
+              ),
               keyboardType: TextInputType.multiline,
             ),
           ),

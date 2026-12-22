@@ -1,24 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../models/day_record.dart';
 import '../../models/pet.dart';
 import '../../models/weight_history.dart';
-import '../../router/route_names.dart';
 import '../../router/visit_summary_navigation.dart';
 import '../../theme/colors.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../view_models/records/day_detail_view_model.dart';
 import '../../view_models/records/records_calendar_view_model.dart';
 import '../../widgets/perch/perch.dart';
+import 'day_detail.dart';
+import 'day_record_actions.dart';
 import 'month_calendar.dart';
 import 'mood_text.dart';
+import 'weight_change_text.dart';
 
-/// 기록 탭의 캘린더 (R1). [pet]이 오늘 체중을 재기 전에는 잠겨 있다 (R0).
+/// 기록 탭의 캘린더 (R1). [pet]이 오늘 체중을 재기 전에는 잠겨 있다 (R0). 고른 날을
+/// 펼치면 [DayDetailView]가 된다 (R2).
 ///
 /// 병원 방문 요약은 잠겨 있어도 열린다.
 class RecordsCalendar extends ConsumerWidget {
@@ -80,12 +83,37 @@ class RecordsCalendar extends ConsumerWidget {
       );
     }
 
-    AsyncValue<Map<DateTime, DayRecord>> recordsOf(DateTime day) => ref.watch(
-          monthRecordsProvider(
-            (petId: pet.id, month: DateTime(day.year, day.month)),
-          ),
-        );
-    final shown = recordsOf(view.month).valueOrNull ?? const {};
+    // 한 주는 두 달에 걸칠 수 있다.
+    final shownMonths = view.isOpen
+        ? {
+            for (final day in WeekStrip.daysOf(view.selected))
+              if (!day.isAfter(view.today)) DateTime(day.year, day.month),
+          }
+        : {view.month};
+    final recorded = {
+      for (final month in shownMonths)
+        ...?ref
+            .watch(monthRecordsProvider((petId: pet.id, month: month)))
+            .valueOrNull
+            ?.keys,
+    };
+    bool hasRecord(DateTime day) =>
+        weighed.contains(day) || recorded.contains(day);
+    final detail = ref.watch(dayDetailProvider(view.selected));
+    if (detail == null) return const SizedBox.shrink();
+    final actions = DayRecordActions(context, ref, pet: pet, detail: detail);
+
+    if (view.isOpen) {
+      return DayDetailView(
+        detail: detail,
+        actions: actions,
+        hasRecord: hasRecord,
+        onSelectDay: calendar.select,
+        onAddTodayWeight: onRecordWeight,
+        onRetry: onRefresh,
+        onClose: calendar.close,
+      );
+    }
 
     return LayoutBuilder(
       builder: (context, constraints) => Column(
@@ -96,8 +124,7 @@ class RecordsCalendar extends ConsumerWidget {
                 month: view.month,
                 today: view.today,
                 selected: view.selected,
-                hasRecord: (day) =>
-                    weighed.contains(day) || shown.containsKey(day),
+                hasRecord: hasRecord,
                 onSelect: calendar.select,
                 onPreviousMonth: calendar.showPreviousMonth,
                 onNextMonth: view.hasNextMonth ? calendar.showNextMonth : null,
@@ -109,11 +136,13 @@ class RecordsCalendar extends ConsumerWidget {
             // 큰 글씨에서도 달력을 다 가리지 않는다. 넘치면 안에서 스크롤한다.
             constraints: BoxConstraints(maxHeight: constraints.maxHeight / 2),
             child: _DaySummary(
-              day: view.selected,
-              today: view.today,
-              weights: weights,
-              records: recordsOf(view.selected),
-              onOpen: () => _openDay(context, view.selected),
+              detail: detail,
+              onOpen: () => calendar.open(view.selected),
+              // 상세를 먼저 펼쳐야 시트를 닫아도 사료와 메모를 더할 수 있다.
+              onAdd: () {
+                calendar.open(view.selected);
+                actions.addPastWeight();
+              },
               onRetry: onRefresh,
             ),
           ),
@@ -121,13 +150,6 @@ class RecordsCalendar extends ConsumerWidget {
       ),
     );
   }
-
-  /// 자리: 날짜 상세 R2(#18)가 개편 전 화면을 대신한다. 옛 달력, 그래프, 하루 기록이
-  /// 이 화면에 있다.
-  void _openDay(BuildContext context, DateTime day) => context.pushNamed(
-        RouteNames.weightDetail,
-        queryParameters: {'date': day.toIso8601String().split('T').first},
-      );
 
   Widget _scrollable(Widget calendar, {Widget? footer}) {
     return RefreshIndicator.adaptive(
@@ -231,33 +253,27 @@ class _VisitSummaryRow extends StatelessWidget {
 /// 고른 날의 요약 (Figma "DayDetail" 접힘). 누르거나 위로 끌면 [onOpen]을 부른다.
 class _DaySummary extends StatelessWidget {
   const _DaySummary({
-    required this.day,
-    required this.today,
-    required this.weights,
-    required this.records,
+    required this.detail,
     required this.onOpen,
+    required this.onAdd,
     required this.onRetry,
   });
 
-  final DateTime day;
-  final DateTime today;
-  final WeightHistory weights;
-  final AsyncValue<Map<DateTime, DayRecord>> records;
+  final DayDetail detail;
   final VoidCallback onOpen;
+
+  /// 빈 날에 기록을 더한다.
+  final VoidCallback onAdd;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final record = records.valueOrNull?[day];
-    final mood = record?.mood;
-    final weight = _weightText(l10n);
-    // 사료와 메모를 아직 모르면 기록이 없다고 하지 않는다.
-    final isEmpty = weight == null &&
-        record == null &&
-        records.hasValue &&
-        !records.hasError;
-    final date = DateFormat.MMMEd(l10n.localeName).format(day);
+    final record = detail.record;
+    final mood = record.mood;
+    final isEmpty = detail.isEmpty;
+    final failed = detail.knowledge == DayKnowledge.failed;
+    final date = DateFormat.MMMEd(l10n.localeName).format(detail.day);
     final bodyStyle = PerchText.bodyS.copyWith(color: AppColors.textSecondary);
 
     return GestureDetector(
@@ -285,12 +301,16 @@ class _DaySummary extends StatelessWidget {
             spacing: AppSpacing.sm,
             children: [
               const Center(child: SheetHandle()),
-              Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      liveRegion: true,
+              Semantics(
+                container: true,
+                header: true,
+                button: true,
+                liveRegion: true,
+                hint: l10n.calendar_openDay,
+                onTap: onOpen,
+                child: Row(
+                  children: [
+                    Expanded(
                       child: Text(
                         isEmpty ? l10n.calendar_dayEmpty(date) : date,
                         style: PerchText.titleM.copyWith(
@@ -298,26 +318,38 @@ class _DaySummary extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ),
-                  if (mood != null)
-                    Image.asset(
-                      'assets/images/mood/${mood.value}.png',
-                      width: 24,
-                      height: 24,
-                      semanticLabel: l10n.mood_ofDay(l10n.moodLabel(mood)),
-                    ),
-                ],
+                    if (mood != null)
+                      Image.asset(
+                        'assets/images/mood/${mood.value}.png',
+                        width: 24,
+                        height: 24,
+                        semanticLabel: l10n.mood_ofDay(l10n.moodLabel(mood)),
+                      ),
+                  ],
+                ),
               ),
-              if (!isEmpty)
-                Text(weight ?? l10n.calendar_noWeight, style: bodyStyle),
-              if (record != null && _hasText(record))
+              if (isEmpty) ...[
+                PerchButton.secondary(
+                  label: l10n.dayDetail_addRecord,
+                  size: PerchButtonSize.small,
+                  onPressed: onAdd,
+                ),
+                Text(
+                  l10n.dayDetail_pastHint,
+                  style: PerchText.caption.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ] else
+                Text(_weightText(l10n), style: bodyStyle),
+              if (_hasText(record))
                 Text(
                   _recordText(l10n, record),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: bodyStyle,
                 ),
-              if (records.hasError)
+              if (failed)
                 Row(
                   children: [
                     Expanded(
@@ -326,11 +358,6 @@ class _DaySummary extends StatelessWidget {
                     PerchButton.text(label: l10n.hc_retry, onPressed: onRetry),
                   ],
                 ),
-              PerchButton.secondary(
-                label: l10n.calendar_openDay,
-                size: PerchButtonSize.small,
-                onPressed: onOpen,
-              ),
             ],
           ),
         ),
@@ -338,38 +365,19 @@ class _DaySummary extends StatelessWidget {
     );
   }
 
-  /// 그날의 체중과 앞선 기록과의 차이. 좋고 나쁨은 말하지 않는다.
-  String? _weightText(AppLocalizations l10n) {
-    final weight = weights.on(day);
-    if (weight == null) return null;
-    final text = l10n.calendar_weight(weight.weight.toStringAsFixed(1));
-    final last = weights.before(day);
-    if (last == null) return text;
-
-    // 화면에 보이는 0.1g 단위로 비교해야 숫자와 말이 어긋나지 않는다.
-    final tenths = (weight.weight * 10).round() - (last.weight * 10).round();
-    final diff = (tenths.abs() / 10).toStringAsFixed(1);
-    final (same, more, less) = switch ((
-      WeightHistory.isDayBefore(last.date, day),
-      day == today,
-    )) {
-      (true, true) => (
-          l10n.records_sameAsYesterday,
-          l10n.records_moreThanYesterday(diff),
-          l10n.records_lessThanYesterday(diff),
-        ),
-      (true, false) => (
-          l10n.calendar_sameAsDayBefore,
-          l10n.calendar_moreThanDayBefore(diff),
-          l10n.calendar_lessThanDayBefore(diff),
-        ),
-      (false, _) => (
-          l10n.records_sameAsLast,
-          l10n.records_moreThanLast(diff),
-          l10n.records_lessThanLast(diff),
-        ),
-    };
-    return '$text · ${switch (tenths.sign) { 0 => same, 1 => more, _ => less }}';
+  /// 그날의 체중과 앞선 기록과의 차이.
+  String _weightText(AppLocalizations l10n) {
+    final weight = detail.representative;
+    if (weight == null) return l10n.calendar_noWeight;
+    return [
+      l10n.calendar_weight(weight.weight.toStringAsFixed(1)),
+      ?weightChangeText(
+        l10n,
+        detail.weights,
+        detail.day,
+        isToday: detail.isToday,
+      ),
+    ].join(' · ');
   }
 
   static bool _hasText(DayRecord r) =>

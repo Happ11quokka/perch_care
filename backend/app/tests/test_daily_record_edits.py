@@ -88,3 +88,33 @@ def test_released_app_reads_and_replaces_the_whole_day(day):
 @pytest.mark.parametrize("fields", [{"mood": "happy"}, {"notes": "가" * 2001}, {"edited_at": "2026-12-09T10:00:00"}])
 def test_unreadable_values_are_refused(day, fields):
     day.edit(422, **fields)
+
+
+# ── 지우기 ────────────────────────────────────────────────────────────
+
+def test_cleared_field_is_not_filled_by_an_older_edit(day):
+    day.edit(mood="good", notes="잘 놀았어요", edited_at=ago(hours=5))
+    day.edit(mood=None, edited_at=ago(hours=1))
+    day.edit(mood="great", notes="아침 메모", edited_at=ago(hours=3))
+    assert day.values() == (None, "아침 메모", None)
+    day.edit(mood="bad")
+    assert day.values()[0] == "bad"
+
+
+def test_each_field_keeps_its_own_latest_value(day):
+    day.edit(notes="저녁 메모", edited_at=ago(minutes=1))
+    saved = day.edit(mood="good", edited_at=ago(minutes=5))
+    assert day.values() == ("good", "저녁 메모", None)
+    assert saved["mood_edited_at"] < saved["notes_edited_at"] == saved["updated_at"]
+
+
+def test_released_app_save_does_not_reopen_a_cleared_field(day):
+    day.edit(mood="good", notes="잘 놀았어요", edited_at=ago(hours=5))
+    day.edit(mood=None, edited_at=ago(hours=1))
+    # 출시된 앱은 하루를 통째로 다시 쓴다. 그 앱이 적은 값은 그대로 이긴다.
+    day.old_save(notes="다시 적음", activity_level=3)
+    day.edit(mood="great", notes="옛 메모", edited_at=ago(hours=3))
+    assert day.values() == (None, "다시 적음", 3)
+    day.old_save(mood="bad", activity_level=3)
+    day.edit(mood="great", edited_at=ago(hours=3))
+    assert day.values()[0] == "bad"

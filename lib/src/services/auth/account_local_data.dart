@@ -7,6 +7,7 @@ import '../daily_record/day_progress_storage.dart';
 import '../food/meal_service.dart';
 import '../pet/pet_local_cache_service.dart';
 import '../pet/pet_service.dart';
+import '../records/month_cache.dart';
 import '../storage/chat_storage_service.dart';
 import '../storage/health_check_storage_service.dart';
 import '../storage/local_image_storage_service.dart';
@@ -58,6 +59,7 @@ class AccountLocalData {
       PetService.instance.invalidateCache();
       WeightService.instance.clearAllRecords();
       BhiService.instance.invalidateCache();
+      MonthCache.instance.clear();
     },
     () => PetLocalCacheService.instance.clearAll(),
     () => HealthCheckStorageService.instance.clearAll(),

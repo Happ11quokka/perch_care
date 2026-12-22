@@ -6106,6 +6106,294 @@ abstract class AppLocalizations {
   /// **'이 날 자세히 보기'**
   String get calendar_openDay;
 
+  /// No description provided for @dayDetail_addRecord.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 날 기록 추가'**
+  String get dayDetail_addRecord;
+
+  /// No description provided for @dayDetail_pastHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난 날 기록은 연속 기록에 들어가지 않아요'**
+  String get dayDetail_pastHint;
+
+  /// No description provided for @dayDetail_openToday.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 기록 보기·추가'**
+  String get dayDetail_openToday;
+
+  /// No description provided for @dayDetail_weight.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중'**
+  String get dayDetail_weight;
+
+  /// No description provided for @dayDetail_food.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료'**
+  String get dayDetail_food;
+
+  /// No description provided for @dayDetail_memo.
+  ///
+  /// In ko, this message translates to:
+  /// **'기운과 메모'**
+  String get dayDetail_memo;
+
+  /// No description provided for @dayDetail_photos.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 확인'**
+  String get dayDetail_photos;
+
+  /// No description provided for @dayDetail_addWeight.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중 추가'**
+  String get dayDetail_addWeight;
+
+  /// No description provided for @dayDetail_addFood.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료 추가'**
+  String get dayDetail_addFood;
+
+  /// No description provided for @dayDetail_addPhoto.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 추가'**
+  String get dayDetail_addPhoto;
+
+  /// No description provided for @dayDetail_noFood.
+  ///
+  /// In ko, this message translates to:
+  /// **'사료 기록이 없어요'**
+  String get dayDetail_noFood;
+
+  /// No description provided for @dayDetail_noMemo.
+  ///
+  /// In ko, this message translates to:
+  /// **'남긴 메모가 없어요'**
+  String get dayDetail_noMemo;
+
+  /// No description provided for @dayDetail_unknownTime.
+  ///
+  /// In ko, this message translates to:
+  /// **'시각 모름'**
+  String get dayDetail_unknownTime;
+
+  /// No description provided for @dayDetail_shelter.
+  ///
+  /// In ko, this message translates to:
+  /// **'Lopi 쉼터 기록'**
+  String get dayDetail_shelter;
+
+  /// No description provided for @dayDetail_representative.
+  ///
+  /// In ko, this message translates to:
+  /// **'이날의 대표 체중'**
+  String get dayDetail_representative;
+
+  /// No description provided for @dayDetail_served.
+  ///
+  /// In ko, this message translates to:
+  /// **'준 양'**
+  String get dayDetail_served;
+
+  /// No description provided for @dayDetail_edited.
+  ///
+  /// In ko, this message translates to:
+  /// **'수정했어요'**
+  String get dayDetail_edited;
+
+  /// No description provided for @dayDetail_deleted.
+  ///
+  /// In ko, this message translates to:
+  /// **'지웠어요'**
+  String get dayDetail_deleted;
+
+  /// No description provided for @dayDetail_excluded.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 측정을 뺐어요'**
+  String get dayDetail_excluded;
+
+  /// No description provided for @dayDetail_exclude.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 측정 빼기'**
+  String get dayDetail_exclude;
+
+  /// No description provided for @dayDetail_excludeConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 측정을 뺄까요?'**
+  String get dayDetail_excludeConfirm;
+
+  /// No description provided for @dayDetail_excludeMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'쉼터가 잰 값은 고칠 수 없고 뺄 수만 있어요. 뺀 측정은 다시 넣을 수 없어요.'**
+  String get dayDetail_excludeMessage;
+
+  /// No description provided for @dayDetail_excludeAction.
+  ///
+  /// In ko, this message translates to:
+  /// **'빼기'**
+  String get dayDetail_excludeAction;
+
+  /// No description provided for @dayDetail_deleteMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'지운 기록은 되돌릴 수 없어요.'**
+  String get dayDetail_deleteMessage;
+
+  /// No description provided for @dayDetail_deleteAction.
+  ///
+  /// In ko, this message translates to:
+  /// **'지우기'**
+  String get dayDetail_deleteAction;
+
+  /// No description provided for @dayDetail_changeFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록을 바꾸지 못했어요. 다시 시도해 주세요'**
+  String get dayDetail_changeFailed;
+
+  /// No description provided for @dayDetail_ask.
+  ///
+  /// In ko, this message translates to:
+  /// **'앵박사에게 이날 물어보기'**
+  String get dayDetail_ask;
+
+  /// No description provided for @dayDetail_collapse.
+  ///
+  /// In ko, this message translates to:
+  /// **'달력으로 돌아가기'**
+  String get dayDetail_collapse;
+
+  /// No description provided for @dayDetail_added.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} 기록을 추가했어요'**
+  String dayDetail_added(String date);
+
+  /// No description provided for @dayDetail_weightTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} 체중'**
+  String dayDetail_weightTitle(String date);
+
+  /// No description provided for @dayDetail_foodTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} 사료'**
+  String dayDetail_foodTitle(String date);
+
+  /// No description provided for @dayDetail_memoTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} 메모'**
+  String dayDetail_memoTitle(String date);
+
+  /// No description provided for @dayDetail_editWeightTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} 체중 수정'**
+  String dayDetail_editWeightTitle(String date);
+
+  /// No description provided for @dayDetail_editFoodTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} 사료 수정'**
+  String dayDetail_editFoodTitle(String date);
+
+  /// No description provided for @dayDetail_deleteWeightConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} 체중 기록을 지울까요?'**
+  String dayDetail_deleteWeightConfirm(String date);
+
+  /// No description provided for @dayDetail_deleteFoodConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} 사료 기록을 지울까요?'**
+  String dayDetail_deleteFoodConfirm(String date);
+
+  /// No description provided for @dayDetail_deleteMemoConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date} 기운과 메모를 지울까요?'**
+  String dayDetail_deleteMemoConfirm(String date);
+
+  /// No description provided for @dayDetail_recordedAt.
+  ///
+  /// In ko, this message translates to:
+  /// **'{time} 기록'**
+  String dayDetail_recordedAt(String time);
+
+  /// No description provided for @dayDetail_foodTotal.
+  ///
+  /// In ko, this message translates to:
+  /// **'모두 {grams}g'**
+  String dayDetail_foodTotal(String grams);
+
+  /// No description provided for @dayDetail_photoOf.
+  ///
+  /// In ko, this message translates to:
+  /// **'{target} 사진 확인'**
+  String dayDetail_photoOf(String target);
+
+  /// No description provided for @dayDetail_more.
+  ///
+  /// In ko, this message translates to:
+  /// **'{record} 더 보기'**
+  String dayDetail_more(String record);
+
+  /// No description provided for @dayDetail_centerOriginal.
+  ///
+  /// In ko, this message translates to:
+  /// **'가운데 = 원래 {weight}g'**
+  String dayDetail_centerOriginal(String weight);
+
+  /// No description provided for @dayDetail_centerThatDay.
+  ///
+  /// In ko, this message translates to:
+  /// **'가운데 = 그날 {weight}g'**
+  String dayDetail_centerThatDay(String weight);
+
+  /// No description provided for @dayDetail_centerDayBefore.
+  ///
+  /// In ko, this message translates to:
+  /// **'가운데 = 전날 {weight}g'**
+  String dayDetail_centerDayBefore(String weight);
+
+  /// No description provided for @dayDetail_centerLater.
+  ///
+  /// In ko, this message translates to:
+  /// **'가운데 = 이후 기록 {weight}g'**
+  String dayDetail_centerLater(String weight);
+
+  /// No description provided for @foodSheet_original.
+  ///
+  /// In ko, this message translates to:
+  /// **'원래 {grams}g · {food}'**
+  String foodSheet_original(String grams, String food);
+
+  /// No description provided for @memoSheet_moodOnDay.
+  ///
+  /// In ko, this message translates to:
+  /// **'기운'**
+  String get memoSheet_moodOnDay;
+
+  /// No description provided for @memoSheet_hintOnDay.
+  ///
+  /// In ko, this message translates to:
+  /// **'눈에 띈 점을 적어 주세요'**
+  String get memoSheet_hintOnDay;
+
   /// No description provided for @calendar_dayRecorded.
   ///
   /// In ko, this message translates to:
