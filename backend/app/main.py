@@ -11,7 +11,7 @@ import os
 
 from sqlalchemy import text
 from app.config import get_settings
-from app.routers import auth, users, pets, weights, daily_records, food_records, water_records, health_checks, schedules, notifications, bhi, ai, breed_standards, chat, reports, demo, premium_compat, feature_switches
+from app.routers import auth, users, pets, weights, daily_records, food_records, water_records, health_checks, photo_checks, schedules, notifications, bhi, ai, breed_standards, chat, reports, demo, premium_compat, feature_switches
 
 settings = get_settings()
 
@@ -94,6 +94,7 @@ app.include_router(daily_records.router, prefix=settings.api_v1_prefix)
 app.include_router(food_records.router, prefix=settings.api_v1_prefix)
 app.include_router(water_records.router, prefix=settings.api_v1_prefix)
 app.include_router(health_checks.router, prefix=settings.api_v1_prefix)
+app.include_router(photo_checks.router, prefix=settings.api_v1_prefix)
 app.include_router(bhi.router, prefix=settings.api_v1_prefix)
 app.include_router(schedules.router, prefix=settings.api_v1_prefix)
 app.include_router(notifications.router, prefix=settings.api_v1_prefix)
