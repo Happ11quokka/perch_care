@@ -4,6 +4,7 @@ import '../../models/weight_record.dart';
 import '../../providers/repository_providers.dart';
 import '../../repositories/weight_repository.dart';
 import '../../services/analytics/analytics_service.dart';
+import '../angbaksa/bird_today_view_model.dart';
 import '../records/records_home_view_model.dart';
 import 'weight_detail_view_model.dart';
 
@@ -30,6 +31,7 @@ class WeightAddViewModel extends AsyncNotifier<void> {
       }
       ref.invalidate(recordsHomeViewModelProvider);
       ref.invalidate(weightDetailViewModelProvider);
+      ref.invalidate(birdTodayViewModelProvider);
       state = const AsyncData(null);
       return local;
     } catch (e, st) {

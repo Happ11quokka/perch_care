@@ -1759,7 +1759,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faq_a1 =>
-      'Yes — Perch Care is free to use. AI features like the AI Encyclopedia (30 uses/month) and AI Vision Health Check (10 uses/month) are also free, and your usage limit resets every month.';
+      'Yes — Perch Care is free to use. Questions to Dr. Parrot and photo checks are free too, with a monthly limit that resets on the 1st. You can see how many questions are left this month in the Dr. Parrot tab.';
 
   @override
   String get faq_q2 => 'How accurate is the AI health analysis?';
@@ -2833,6 +2833,171 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0 to compare with usual';
   }
+
+  @override
+  String get angbaksa_pastChats => 'Past chats';
+
+  @override
+  String get angbaksa_photo => 'Check with a photo';
+
+  @override
+  String get angbaksa_photoWhich => 'Which bird is in the photo?';
+
+  @override
+  String get angbaksa_twoBirdsMax =>
+      'You can ask about up to two birds at once';
+
+  @override
+  String angbaksa_notWeighed(String name) {
+    return '$name: no weight recorded today yet. Shall we record it together?';
+  }
+
+  @override
+  String angbaksa_firstWeight(String name) {
+    return '$name: no weight records yet. Shall we take the first one?';
+  }
+
+  @override
+  String angbaksa_lastWeightDiffers(String name) {
+    return '$name: the latest weight is different from usual. Shall we weigh today too?';
+  }
+
+  @override
+  String angbaksa_lastRecordsDiffer(String name) {
+    return '$name: recent records are different from usual. Shall we weigh today too?';
+  }
+
+  @override
+  String angbaksa_noEnergyWeigh(String name) {
+    return '$name: you recently recorded low energy. Shall we weigh today too?';
+  }
+
+  @override
+  String angbaksa_noEnergyAsk(String name) {
+    return '$name: you recently recorded low energy. Shall we take a look together?';
+  }
+
+  @override
+  String angbaksa_reweigh(String name, String weight) {
+    return '$name: today\'s weight, $weight g, is different from usual. Weigh once more?';
+  }
+
+  @override
+  String angbaksa_weightLess(String name, int days, String grams) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$name: weight is different from usual, down $grams g in $_temp0. Shall we take a look together?';
+  }
+
+  @override
+  String angbaksa_weightMore(String name, int days, String grams) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$name: weight is different from usual, up $grams g in $_temp0. Shall we take a look together?';
+  }
+
+  @override
+  String angbaksa_weightDiffers(String name) {
+    return '$name: weight is different from usual. Shall we take a look together?';
+  }
+
+  @override
+  String angbaksa_recordsDiffer(String name) {
+    return '$name: recent records are different from usual. Shall we take a look together?';
+  }
+
+  @override
+  String angbaksa_weighedToday(String name, String weight) {
+    return '$name: $weight g today.';
+  }
+
+  @override
+  String angbaksa_bothWeighed(String names) {
+    return '$names: both weighed today.';
+  }
+
+  @override
+  String get angbaksa_goRecord => 'Go to record';
+
+  @override
+  String get angbaksa_weighAgain => 'Weigh again';
+
+  @override
+  String get angbaksa_viewRecords => 'See records';
+
+  @override
+  String get angbaksa_lookTogether => 'Look together';
+
+  @override
+  String get angbaksa_lookQuestion =>
+      'Please look at how recent records differ from usual';
+
+  @override
+  String get angbaksa_quickTitle => 'Common questions';
+
+  @override
+  String get angbaksa_quickPlucking => 'Plucking feathers';
+
+  @override
+  String get angbaksa_quickDroppings => 'Droppings look odd';
+
+  @override
+  String get angbaksa_quickNoEnergy => 'Low energy';
+
+  @override
+  String get angbaksa_quickWeightNormal => 'Is this weight normal?';
+
+  @override
+  String get angbaksa_quickWeightLess => 'Weight went down';
+
+  @override
+  String get angbaksa_quickWeightMore => 'Weight went up';
+
+  @override
+  String get angbaksa_quickRecordsDiffer =>
+      'Recent records are different from usual';
+
+  @override
+  String get angbaksa_quickGrowing => 'How does weight change at this age?';
+
+  @override
+  String get angbaksa_quickHowToWeigh => 'When and how should I weigh?';
+
+  @override
+  String angbaksa_remaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions',
+      one: '1 question',
+    );
+    return '$_temp0 left this month';
+  }
+
+  @override
+  String angbaksa_limitTitle(int count) {
+    return 'You have used all $count questions this month';
+  }
+
+  @override
+  String angbaksa_inputHint(String name) {
+    return 'Ask anything about $name';
+  }
+
+  @override
+  String get angbaksa_inputHintNoBird => 'Ask anything';
+
+  @override
+  String get angbaksa_switchFailed =>
+      'Couldn\'t switch birds. Please try again';
 
   @override
   String weightSheet_title(String name) {

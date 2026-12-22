@@ -1704,7 +1704,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get faq_a1 =>
-      '네, Perch Care는 무료로 이용할 수 있어요. AI 백과사전(월 30회)과 AI 비전 건강체크(월 10회) 등 AI 기능도 무료로 제공되며, 이용 한도는 매월 초기화됩니다.';
+      '네, Perch Care는 무료로 이용할 수 있어요. 앵박사 질문과 사진 확인도 무료이고, 매달 쓸 수 있는 횟수는 매월 1일에 다시 채워져요. 이번 달 남은 질문 수는 앵박사 탭에서 볼 수 있어요.';
 
   @override
   String get faq_q2 => 'AI 건강 분석은 얼마나 정확한가요?';
@@ -2738,6 +2738,149 @@ class AppLocalizationsKo extends AppLocalizations {
   String health_needRecords(int count) {
     return '$count번 더 기록하면 평소와 비교할 수 있어요';
   }
+
+  @override
+  String get angbaksa_pastChats => '지난 대화';
+
+  @override
+  String get angbaksa_photo => '사진으로 확인하기';
+
+  @override
+  String get angbaksa_photoWhich => '어느 새의 사진인가요?';
+
+  @override
+  String get angbaksa_twoBirdsMax => '한 번에 두 마리까지 물어볼 수 있어요';
+
+  @override
+  String angbaksa_notWeighed(String name) {
+    return '$name 오늘 체중을 아직 안 쟀어요. 같이 기록해 볼까요?';
+  }
+
+  @override
+  String angbaksa_firstWeight(String name) {
+    return '$name 체중 기록이 아직 없어요. 첫 체중을 재볼까요?';
+  }
+
+  @override
+  String angbaksa_lastWeightDiffers(String name) {
+    return '$name 최근 체중이 평소와 달라요. 오늘 체중도 재볼까요?';
+  }
+
+  @override
+  String angbaksa_lastRecordsDiffer(String name) {
+    return '$name 최근 기록이 평소와 달라요. 오늘 체중도 재볼까요?';
+  }
+
+  @override
+  String angbaksa_noEnergyWeigh(String name) {
+    return '$name 최근에 기운이 없다고 기록했어요. 오늘 체중도 재볼까요?';
+  }
+
+  @override
+  String angbaksa_noEnergyAsk(String name) {
+    return '$name 최근에 기운이 없다고 기록했어요. 같이 살펴볼까요?';
+  }
+
+  @override
+  String angbaksa_reweigh(String name, String weight) {
+    return '$name 오늘 체중 ${weight}g이 평소와 달라요. 한 번 더 재볼까요?';
+  }
+
+  @override
+  String angbaksa_weightLess(String name, int days, String grams) {
+    return '$name 체중이 평소와 달라요. $days일 동안 ${grams}g 줄었어요. 같이 살펴볼까요?';
+  }
+
+  @override
+  String angbaksa_weightMore(String name, int days, String grams) {
+    return '$name 체중이 평소와 달라요. $days일 동안 ${grams}g 늘었어요. 같이 살펴볼까요?';
+  }
+
+  @override
+  String angbaksa_weightDiffers(String name) {
+    return '$name 체중이 평소와 달라요. 같이 살펴볼까요?';
+  }
+
+  @override
+  String angbaksa_recordsDiffer(String name) {
+    return '$name 최근 기록이 평소와 달라요. 같이 살펴볼까요?';
+  }
+
+  @override
+  String angbaksa_weighedToday(String name, String weight) {
+    return '$name 오늘 체중은 ${weight}g이에요.';
+  }
+
+  @override
+  String angbaksa_bothWeighed(String names) {
+    return '$names 오늘 체중을 모두 쟀어요.';
+  }
+
+  @override
+  String get angbaksa_goRecord => '기록하러 가기';
+
+  @override
+  String get angbaksa_weighAgain => '다시 재기';
+
+  @override
+  String get angbaksa_viewRecords => '기록 보기';
+
+  @override
+  String get angbaksa_lookTogether => '같이 보기';
+
+  @override
+  String get angbaksa_lookQuestion => '최근 기록이 평소와 어떻게 다른지 같이 봐 주세요';
+
+  @override
+  String get angbaksa_quickTitle => '자주 묻는 질문';
+
+  @override
+  String get angbaksa_quickPlucking => '깃털을 뽑아요';
+
+  @override
+  String get angbaksa_quickDroppings => '변 색이 이상해요';
+
+  @override
+  String get angbaksa_quickNoEnergy => '기운이 없어요';
+
+  @override
+  String get angbaksa_quickWeightNormal => '이 체중 정상이에요?';
+
+  @override
+  String get angbaksa_quickWeightLess => '체중이 줄었어요';
+
+  @override
+  String get angbaksa_quickWeightMore => '체중이 늘었어요';
+
+  @override
+  String get angbaksa_quickRecordsDiffer => '최근 기록이 평소와 달라요';
+
+  @override
+  String get angbaksa_quickGrowing => '이 시기에는 체중이 어떻게 변해요?';
+
+  @override
+  String get angbaksa_quickHowToWeigh => '체중은 언제, 어떻게 재요?';
+
+  @override
+  String angbaksa_remaining(int count) {
+    return '이번 달 남은 질문 $count번';
+  }
+
+  @override
+  String angbaksa_limitTitle(int count) {
+    return '이번 달 질문 $count번을 다 썼어요';
+  }
+
+  @override
+  String angbaksa_inputHint(String name) {
+    return '$name에 대해 무엇이든 물어보세요';
+  }
+
+  @override
+  String get angbaksa_inputHintNoBird => '무엇이든 물어보세요';
+
+  @override
+  String get angbaksa_switchFailed => '새를 바꾸지 못했어요. 다시 시도해 주세요';
 
   @override
   String weightSheet_title(String name) {

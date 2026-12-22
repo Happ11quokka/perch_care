@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/pet_providers.dart';
 import '../../providers/repository_providers.dart';
 import '../../repositories/auth_repository.dart';
+import '../angbaksa/ai_quota_view_model.dart';
 import '../notification/notification_view_model.dart';
 
 /// 인증 액션(로그인/로그아웃) ViewModel — 로그인 화면들이 공유한다.
@@ -182,6 +183,7 @@ class AuthViewModel extends AsyncNotifier<void> {
     _refreshNow(activePetViewModelProvider);
     _refreshNow(petListViewModelProvider);
     ref.invalidate(notificationViewModelProvider);
+    ref.invalidate(aiQuotaViewModelProvider);
   }
 
   /// 로그아웃 — 사용자 종속 provider를 **lazy**로 무효화한다.
@@ -193,6 +195,7 @@ class AuthViewModel extends AsyncNotifier<void> {
     ref.invalidate(activePetViewModelProvider);
     ref.invalidate(petListViewModelProvider);
     ref.invalidate(notificationViewModelProvider);
+    ref.invalidate(aiQuotaViewModelProvider);
   }
 
   /// `ref.refresh`와 동일(invalidate + read)하되 반환값을 쓰지 않는다 — 재빌드를
