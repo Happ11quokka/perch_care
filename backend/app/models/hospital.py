@@ -18,6 +18,7 @@ class Hospital(Base):
     __tablename__ = "hospitals"
     __table_args__ = (
         CheckConstraint("(latitude IS NULL) = (longitude IS NULL)", name="ck_hospitals_coordinates"),
+        CheckConstraint("(phone IS NULL) = (phone_source IS NULL)", name="ck_hospitals_phone_source"),
         CheckConstraint("verification_status = 'pending' OR verified_on IS NOT NULL", name="ck_hospitals_verified"),
         # 야간 조류 진료는 전화로 확인한 날짜가 있어야 '가능'이 된다.
         CheckConstraint(
@@ -35,6 +36,9 @@ class Hospital(Base):
     longitude: Mapped[float | None] = mapped_column(Float)
     coordinate_source: Mapped[str | None] = mapped_column(String(50))
     phone: Mapped[str | None] = mapped_column(String(30))
+    # official_channel | operator | 공공 자료 이름. 앞의 둘만 확인된 번호다
+    phone_source: Mapped[str | None] = mapped_column(String(30))
+    phone_as_of: Mapped[date | None] = mapped_column(Date)  # 확인한 날, 공공 자료면 그 자료의 기준일
 
     # 시간을 모르면 null. 형태는 schemas/hospital.py의 WeekHours
     hours: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))

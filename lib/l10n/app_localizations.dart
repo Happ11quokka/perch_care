@@ -5229,6 +5229,294 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'숫자로 입력하기'**
   String get a11y_typeWeight;
+
+  /// No description provided for @photo_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진으로 확인'**
+  String get photo_title;
+
+  /// No description provided for @photo_frameGuide.
+  ///
+  /// In ko, this message translates to:
+  /// **'궁금한 부분을 화면 안에 담아 주세요'**
+  String get photo_frameGuide;
+
+  /// No description provided for @photo_noNeedToPick.
+  ///
+  /// In ko, this message translates to:
+  /// **'부위는 고르지 않아도 돼요'**
+  String get photo_noNeedToPick;
+
+  /// No description provided for @photo_shutter.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 찍기'**
+  String get photo_shutter;
+
+  /// No description provided for @photo_album.
+  ///
+  /// In ko, this message translates to:
+  /// **'앨범에서 고르기'**
+  String get photo_album;
+
+  /// No description provided for @photo_accessDeniedTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'카메라나 사진을 쓸 수 없어요'**
+  String get photo_accessDeniedTitle;
+
+  /// No description provided for @photo_accessDeniedBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'설정에서 허용하거나 앨범에서 사진을 골라 주세요'**
+  String get photo_accessDeniedBody;
+
+  /// No description provided for @photo_openSettings.
+  ///
+  /// In ko, this message translates to:
+  /// **'설정 열기'**
+  String get photo_openSettings;
+
+  /// No description provided for @photo_pickFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 가져오지 못했어요. 다시 해 보거나 앨범에서 골라 주세요'**
+  String get photo_pickFailed;
+
+  /// No description provided for @photo_runningTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 확인 중'**
+  String get photo_runningTitle;
+
+  /// No description provided for @photo_runningHeading.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 보고 있어요'**
+  String get photo_runningHeading;
+
+  /// No description provided for @photo_runningBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진에서 보이는 점을 찾고 있어요'**
+  String get photo_runningBody;
+
+  /// No description provided for @photo_resultTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 확인 결과'**
+  String get photo_resultTitle;
+
+  /// No description provided for @photo_retakeBlurryTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진이 흐려서 판단하기 어려워요'**
+  String get photo_retakeBlurryTitle;
+
+  /// No description provided for @photo_retakeBlurryBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'밝은 곳에서 조금 더 가까이 찍어 주세요'**
+  String get photo_retakeBlurryBody;
+
+  /// No description provided for @photo_retakeNoSubjectTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진에서 새나 배설물을 찾지 못했어요'**
+  String get photo_retakeNoSubjectTitle;
+
+  /// No description provided for @photo_retakeNoSubjectBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'궁금한 부분이 크게 보이게 찍어 주세요. 잘못 봤다면 부위를 직접 골라 주세요'**
+  String get photo_retakeNoSubjectBody;
+
+  /// No description provided for @photo_retakeNotVisibleTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'살펴볼 부분이 잘 보이지 않아요'**
+  String get photo_retakeNotVisibleTitle;
+
+  /// No description provided for @photo_retakeNotCounted.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 사진은 횟수에 세지 않았어요'**
+  String get photo_retakeNotCounted;
+
+  /// No description provided for @photo_retake.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 찍기'**
+  String get photo_retake;
+
+  /// No description provided for @photo_pickTarget.
+  ///
+  /// In ko, this message translates to:
+  /// **'부위 직접 고르기'**
+  String get photo_pickTarget;
+
+  /// No description provided for @photo_askInText.
+  ///
+  /// In ko, this message translates to:
+  /// **'앵박사에게 글로 물어보기'**
+  String get photo_askInText;
+
+  /// No description provided for @photo_askMore.
+  ///
+  /// In ko, this message translates to:
+  /// **'앵박사에게 이어서 묻기'**
+  String get photo_askMore;
+
+  /// No description provided for @photo_retry.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 시도'**
+  String get photo_retry;
+
+  /// No description provided for @photo_limitTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 달 사진 확인\n{count}번을 다 썼어요'**
+  String photo_limitTitle(int count);
+
+  /// No description provided for @photo_limitBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date}부터 다시 쓸 수 있어요'**
+  String photo_limitBody(DateTime date);
+
+  /// No description provided for @photo_errorTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 확인하지 못했어요'**
+  String get photo_errorTitle;
+
+  /// No description provided for @photo_errorFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'인터넷 연결을 확인하고 잠시 뒤 다시 시도해 주세요'**
+  String get photo_errorFailed;
+
+  /// No description provided for @photo_errorTooLarge.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진이 너무 커요. 10MB보다 작은 사진을 골라 주세요'**
+  String get photo_errorTooLarge;
+
+  /// No description provided for @photo_errorUnreadable.
+  ///
+  /// In ko, this message translates to:
+  /// **'열 수 없는 사진이에요. 다른 사진을 골라 주세요'**
+  String get photo_errorUnreadable;
+
+  /// No description provided for @photo_errorTooMany.
+  ///
+  /// In ko, this message translates to:
+  /// **'짧은 시간에 여러 번 확인했어요. 잠시 후 다시 시도해 주세요'**
+  String get photo_errorTooMany;
+
+  /// No description provided for @photo_targetName.
+  ///
+  /// In ko, this message translates to:
+  /// **'{target, select, full_body{전체 모습} eye{눈} beak{부리} feather{깃털} foot{발} droppings{배설물} other{사진}}'**
+  String photo_targetName(String target);
+
+  /// No description provided for @photo_checkedAs.
+  ///
+  /// In ko, this message translates to:
+  /// **'{target, select, full_body{전체 모습으로} eye{눈으로} beak{부리로} feather{깃털로} foot{발로} droppings{배설물로} other{사진으로}} 분석했어요'**
+  String photo_checkedAs(String target);
+
+  /// No description provided for @photo_change.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾸기'**
+  String get photo_change;
+
+  /// No description provided for @photo_changeTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'어떤 부분인가요?'**
+  String get photo_changeTitle;
+
+  /// No description provided for @photo_changeNotice.
+  ///
+  /// In ko, this message translates to:
+  /// **'같은 사진은 부위를 바꿔도 한 번만 세요'**
+  String get photo_changeNotice;
+
+  /// No description provided for @photo_changeNotVisible.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 사진에서는 고른 부분이 잘 보이지 않아요'**
+  String get photo_changeNotVisible;
+
+  /// No description provided for @photo_changeFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'부위를 바꾸지 못했어요. 다시 시도해 주세요'**
+  String get photo_changeFailed;
+
+  /// No description provided for @photo_seen.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진에서 보이는 점'**
+  String get photo_seen;
+
+  /// No description provided for @photo_possibleCauses.
+  ///
+  /// In ko, this message translates to:
+  /// **'가능한 원인'**
+  String get photo_possibleCauses;
+
+  /// No description provided for @photo_nextStep.
+  ///
+  /// In ko, this message translates to:
+  /// **'이렇게 해 보세요'**
+  String get photo_nextStep;
+
+  /// No description provided for @photo_noticeNotable.
+  ///
+  /// In ko, this message translates to:
+  /// **'살펴볼 점이 있었어요. 조류를 진료하는 병원에 사진을 보여 주고 물어보세요.'**
+  String get photo_noticeNotable;
+
+  /// No description provided for @photo_noticeNothing.
+  ///
+  /// In ko, this message translates to:
+  /// **'눈에 띄는 점은 찾지 못했어요. 평소와 다른 모습이 있으면 조류를 진료하는 병원에 물어보세요.'**
+  String get photo_noticeNothing;
+
+  /// No description provided for @photo_noticeUnclear.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진만으로는 알기 어려웠어요. 걱정되는 점이 있으면 조류를 진료하는 병원에 물어보세요.'**
+  String get photo_noticeUnclear;
+
+  /// No description provided for @photo_statusNotable.
+  ///
+  /// In ko, this message translates to:
+  /// **'살펴볼 점 있음'**
+  String get photo_statusNotable;
+
+  /// No description provided for @photo_statusNothing.
+  ///
+  /// In ko, this message translates to:
+  /// **'눈에 띄는 점 없음'**
+  String get photo_statusNothing;
+
+  /// No description provided for @photo_statusUnclear.
+  ///
+  /// In ko, this message translates to:
+  /// **'알기 어려움'**
+  String get photo_statusUnclear;
+
+  /// No description provided for @photo_disclaimer.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.'**
+  String get photo_disclaimer;
 }
 
 class _AppLocalizationsDelegate

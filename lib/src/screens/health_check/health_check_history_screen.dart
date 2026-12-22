@@ -6,13 +6,16 @@ import 'package:share_plus/share_plus.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../config/environment.dart';
 import '../../models/ai_health_check.dart';
+import '../../models/app_feature.dart';
 import '../../router/route_names.dart';
 import '../../theme/colors.dart';
 import '../../services/storage/health_check_storage_service.dart';
 import '../../providers/pet_providers.dart';
 import '../../providers/repository_providers.dart';
 import '../../view_models/health_check/health_check_history_view_model.dart';
+import '../../view_models/feature_switch/feature_switch_view_model.dart';
 import '../../widgets/coach_mark_overlay.dart';
+import '../../widgets/photo_check_result_body.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../widgets/app_loading.dart';
 import '../../services/coach_mark/coach_mark_service.dart';
@@ -277,7 +280,7 @@ class _HealthCheckHistoryScreenState
     final mode = VisionMode.fromValue(record.mode);
     final (icon, iconColor) = _getModeIcon(mode);
     final (statusColor, statusBg, statusLabel) =
-        _getStatusStyle(record.status, l10n);
+        _getStatusStyle(record.status, l10n, mode);
     final timeStr = _formatTime(record.checkedAt);
 
     return Dismissible(
@@ -434,7 +437,12 @@ class _HealthCheckHistoryScreenState
   }
 
   (Color, Color, String) _getStatusStyle(
-      String status, AppLocalizations l10n) {
+      String status, AppLocalizations l10n, VisionMode mode) {
+    // 수의사 검토 전에는 새의 상태를 "정상·위험"으로 부르지 않는다. 먹이의 등급은 그대로다.
+    if (mode != VisionMode.food &&
+        !ref.watch(featureEnabledProvider(AppFeature.assertiveMedicalText))) {
+      return photoStatusStyle(l10n, status);
+    }
     return switch (status.toLowerCase()) {
       'normal' || 'safe' => (
         AppColors.success,

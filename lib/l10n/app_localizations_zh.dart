@@ -2737,4 +2737,177 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get a11y_typeWeight => '输入数字';
+
+  @override
+  String get photo_title => '拍照查看';
+
+  @override
+  String get photo_frameGuide => '请把想了解的部位拍进画面';
+
+  @override
+  String get photo_noNeedToPick => '不用选择部位';
+
+  @override
+  String get photo_shutter => '拍照';
+
+  @override
+  String get photo_album => '从相册选择';
+
+  @override
+  String get photo_accessDeniedTitle => '无法使用相机或照片';
+
+  @override
+  String get photo_accessDeniedBody => '请在设置中允许访问，或从相册中选择照片';
+
+  @override
+  String get photo_openSettings => '打开设置';
+
+  @override
+  String get photo_pickFailed => '无法获取照片。请重试或从相册中选择';
+
+  @override
+  String get photo_runningTitle => '正在查看照片';
+
+  @override
+  String get photo_runningHeading => '正在看照片';
+
+  @override
+  String get photo_runningBody => '正在寻找照片中能看到的地方';
+
+  @override
+  String get photo_resultTitle => '照片查看结果';
+
+  @override
+  String get photo_retakeBlurryTitle => '照片模糊，难以判断';
+
+  @override
+  String get photo_retakeBlurryBody => '请在明亮的地方靠近一点拍';
+
+  @override
+  String get photo_retakeNoSubjectTitle => '照片中没有找到鸟或粪便';
+
+  @override
+  String get photo_retakeNoSubjectBody => '请让想了解的部位拍得大一些。如果判断有误，请自己选择部位';
+
+  @override
+  String get photo_retakeNotVisibleTitle => '想查看的部位看不清楚';
+
+  @override
+  String get photo_retakeNotCounted => '这张照片没有计入次数';
+
+  @override
+  String get photo_retake => '重新拍';
+
+  @override
+  String get photo_pickTarget => '自己选择部位';
+
+  @override
+  String get photo_askInText => '用文字问鹦鹉博士';
+
+  @override
+  String get photo_askMore => '继续问鹦鹉博士';
+
+  @override
+  String get photo_retry => '重试';
+
+  @override
+  String photo_limitTitle(int count) {
+    return '本月的 $count 次\n照片查看已用完';
+  }
+
+  @override
+  String photo_limitBody(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString起可以再次使用';
+  }
+
+  @override
+  String get photo_errorTitle => '无法查看照片';
+
+  @override
+  String get photo_errorFailed => '请检查网络连接，稍后重试';
+
+  @override
+  String get photo_errorTooLarge => '照片太大。请选择小于 10MB 的照片';
+
+  @override
+  String get photo_errorUnreadable => '无法打开这张照片。请选择其他照片';
+
+  @override
+  String get photo_errorTooMany => '短时间内查看次数过多。请稍后重试';
+
+  @override
+  String photo_targetName(String target) {
+    String _temp0 = intl.Intl.selectLogic(target, {
+      'full_body': '全身',
+      'eye': '眼睛',
+      'beak': '喙',
+      'feather': '羽毛',
+      'foot': '脚',
+      'droppings': '粪便',
+      'other': '照片',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String photo_checkedAs(String target) {
+    String _temp0 = intl.Intl.selectLogic(target, {
+      'full_body': '全身',
+      'eye': '眼睛',
+      'beak': '喙',
+      'feather': '羽毛',
+      'foot': '脚',
+      'droppings': '粪便',
+      'other': '照片',
+    });
+    return '按$_temp0查看';
+  }
+
+  @override
+  String get photo_change => '更改';
+
+  @override
+  String get photo_changeTitle => '是哪个部位？';
+
+  @override
+  String get photo_changeNotice => '同一张照片更改部位也只算一次';
+
+  @override
+  String get photo_changeNotVisible => '这张照片中看不清所选的部位';
+
+  @override
+  String get photo_changeFailed => '无法更改部位。请重试';
+
+  @override
+  String get photo_seen => '照片中能看到的';
+
+  @override
+  String get photo_possibleCauses => '可能的原因';
+
+  @override
+  String get photo_nextStep => '可以这样做';
+
+  @override
+  String get photo_noticeNotable => '有需要留意的地方。请把照片给可诊治鸟类的医院看并咨询。';
+
+  @override
+  String get photo_noticeNothing => '没有发现明显的地方。如果有与平时不同的地方，请咨询可诊治鸟类的医院。';
+
+  @override
+  String get photo_noticeUnclear => '仅凭照片难以判断。如果担心，请咨询可诊治鸟类的医院。';
+
+  @override
+  String get photo_statusNotable => '有需要留意的地方';
+
+  @override
+  String get photo_statusNothing => '没有明显的地方';
+
+  @override
+  String get photo_statusUnclear => '难以判断';
+
+  @override
+  String get photo_disclaimer => '这是仅根据一张照片写的内容，不是诊断。';
 }

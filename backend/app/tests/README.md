@@ -43,7 +43,7 @@ def test_owner_sees_weight(user, pet, new_user):
 
 | 대상 | 쓰는 법 |
 |---|---|
-| OpenAI 답변 | `fakes.ai_reply = "답변"` 또는 예외. 보낸 요청은 `fakes.ai_requests` |
+| OpenAI 답변 | `fakes.ai_reply = "답변"` 또는 예외. 요청마다 다르면 `lambda request: ...`. 보낸 요청은 `fakes.ai_requests` |
 | 푸시 | 보낸 내용은 `fakes.pushes`. 만료된 토큰은 `fakes.push_result = (False, True)` |
 | 메일 | `fakes.emails[0]["code"]` |
 | 소셜 토큰 | `fakes.social["토큰"] = {"sub": "1", "email": "a@example.com", "email_verified": True}`. 없는 토큰은 검증 실패 |
