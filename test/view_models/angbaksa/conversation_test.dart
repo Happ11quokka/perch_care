@@ -206,21 +206,21 @@ void main() {
     expect(now().messages, hasLength(4));
   });
 
-  test('답하지 못한 것과 답을 못 받은 것을 구별하고, 이어서 물을 수 있다', () async {
+  test('답하지 못한 질문은 같은 id로 다시 보내고, 두고 이어서 물을 수도 있다', () async {
     await open(['a'], startNew: true);
     server.answer = (_, _) => throw const QuestionNotAnswered();
     await ask('하나');
-    server.answer = (_, _) => throw TimeoutException('60초');
-    await ask('둘');
-    expect(
-      now().messages.map((m) => m.question),
-      [QuestionState.unanswered, QuestionState.answering],
-    );
+    expect(now().messages.single.question, QuestionState.unanswered);
     expect(now().waiting, isFalse);
+    await ask('둘');
+    expect(now().messages, hasLength(2));
 
     answerAll();
-    await ask('셋');
-    expect(now().messages, hasLength(4));
+    container.read(conversationViewModelProvider(target).notifier).resend();
+    await pumpEventQueue();
+    expect(server.asked.map((q) => q.text), ['하나', '둘', '둘']);
+    expect(server.asked[2].id, server.asked[1].id);
+    expect(now().messages.map((m) => m.text), ['하나', '둘', '글로 된 답']);
     // 처음 질문이 실패했어도 한 대화다.
     expect(server.asked.map((q) => q.conversation).toSet(), hasLength(1));
   });
@@ -231,6 +231,153 @@ void main() {
     await ask('질문');
     expect(now().limit!.limit, 30);
     expect(now().limit!.resetsAt.isAtSameMomentAs(DateTime.utc(2027)), isTrue);
+  });
+
+  // 요청이 끊긴 뒤의 일은 시간을 돌려 확인하려고 testWidgets를 쓴다.
+
+  Future<ConversationState> cutOff(WidgetTester time) async {
+    unawaited(open(['a'], startNew: true));
+    await time.pump();
+    server.answer = (_, _) => throw TimeoutException('60초');
+    unawaited(ask('질문'));
+    await time.pump(const Duration(seconds: 1));
+    return now();
+  }
+
+  void store(String state, {bool answered = false}) {
+    final question = server.asked.last;
+    server.stored
+      ..clear()
+      ..add(
+        conversationJson(
+          question.conversation,
+          {'a': '콩이'},
+          messages: [
+            questionJson(question.id, question.text, state: state),
+            if (answered) answerJson('답'),
+          ],
+        ),
+      );
+  }
+
+  testWidgets('요청이 끊겨도 서버가 답하면 이어서 보인다', (time) async {
+    expect((await cutOff(time)).wait, AnswerWait.late);
+    store('answering');
+    await time.pump(answerCheckEvery);
+    await time.pump(answerCheckEvery);
+    expect(now().wait, AnswerWait.late);
+    server.offline = true;
+    await time.pump(answerCheckEvery);
+    expect(now().wait, AnswerWait.offline);
+    server.offline = false;
+    store('answered', answered: true);
+    await time.pump(answerCheckEvery);
+    expect(now().waiting, isFalse);
+    expect(now().messages.last.text, '글로 된 답');
+    expect(server.asked, hasLength(1));
+  });
+
+  testWidgets('질문이 서버에 닿지 않았거나 서버가 답하지 못했으면 다시 보낼 수 있다', (time) async {
+    await cutOff(time);
+    await time.pump(answerCheckEvery);
+    expect(now().messages.single.question, QuestionState.unanswered);
+
+    container.read(conversationViewModelProvider(target).notifier).resend();
+    await time.pump(const Duration(seconds: 1));
+    store('unanswered');
+    await time.pump(answerCheckEvery);
+    expect(now().wait, AnswerWait.none);
+    expect(now().messages.single.question, QuestionState.unanswered);
+  });
+
+  testWidgets('답하는 중인 대화를 열면 답을 기다린다', (time) async {
+    server.stored.add(
+      conversationJson(
+        'c',
+        {'a': '콩이'},
+        messages: [questionJson('q', '질문', state: 'answering')],
+      ),
+    );
+    target = const ConversationTarget(id: 'c');
+    container.listen(conversationViewModelProvider(target), (_, _) {});
+    await time.pump();
+    expect(now().wait, AnswerWait.late);
+    server.stored.single['messages'] = [
+      questionJson('q', '질문'),
+      answerJson('답'),
+    ];
+    await time.pump(answerCheckEvery);
+    expect(now().messages, hasLength(2));
+  });
+
+  testWidgets('늦은 답이 오거나 앱으로 돌아와도 더 불러온 앞의 메시지가 남는다', (time) async {
+    server
+      ..messagePage = 2
+      ..stored.add(
+        conversationJson(
+          'c',
+          {'a': '콩이'},
+          messages: [
+            for (var i = 0; i < 3; i++) ...[questionJson('q$i', '질문 $i'), answerJson('a$i')],
+            questionJson('q3', '질문 3', state: 'answering'),
+          ],
+        ),
+      );
+    final messages = server.stored.single['messages'] as List<Map<String, dynamic>>;
+    List<String> ids() => [for (final message in now().messages) message.id];
+    target = const ConversationTarget(id: 'c');
+    container.listen(conversationViewModelProvider(target), (_, _) {});
+    await time.pump();
+    final viewModel = container.read(conversationViewModelProvider(target).notifier);
+    await viewModel.loadEarlier();
+    expect(ids(), ['a1', 'q2', 'a2', 'q3']);
+
+    messages
+      ..removeLast()
+      ..addAll([questionJson('q3', '질문 3'), answerJson('a3')]);
+    server.messagePage = 3;
+    await time.pump(answerCheckEvery);
+    expect(now().waiting, isFalse);
+    expect(ids(), ['a1', 'q2', 'a2', 'q3', 'a3']);
+    expect(now().hasEarlier, isTrue);
+
+    // 다른 휴대폰에서 이어 물었다. 한 쪽의 길이는 그대로다.
+    messages.addAll([questionJson('q4', '질문 4'), answerJson('a4')]);
+    await viewModel.reload();
+    expect(ids(), ['a1', 'q2', 'a2', 'q3', 'a3', 'q4', 'a4']);
+
+    // 한 쪽보다 많이 늘었으면 사이가 비지 않게 최근 것부터 다시 보인다.
+    messages.addAll([
+      for (var i = 5; i < 8; i++) ...[questionJson('q$i', '질문 $i'), answerJson('a$i')],
+    ]);
+    await viewModel.reload();
+    expect(ids(), ['a6', 'q7', 'a7']);
+    expect(now().hasEarlier, isTrue);
+  });
+
+  testWidgets('답을 기다리는 대화도 지우고, 지우지 못하면 계속 기다린다', (time) async {
+    server.stored.add(
+      conversationJson(
+        'c',
+        {'a': '콩이'},
+        messages: [questionJson('q', '질문', state: 'answering')],
+      ),
+    );
+    target = const ConversationTarget(id: 'c');
+    container.listen(conversationViewModelProvider(target), (_, _) {});
+    await time.pump();
+    final viewModel = container.read(conversationViewModelProvider(target).notifier);
+    server.offline = true;
+    expect(await viewModel.delete(), isFalse);
+    await time.pump(answerCheckEvery);
+    expect(now().wait, AnswerWait.offline);
+
+    server.offline = false;
+    expect(await viewModel.delete(), isTrue);
+    expect(server.stored, isEmpty);
+    final calls = quota.calls;
+    await time.pump(answerCheckEvery * 2);
+    expect(quota.calls, calls); // 더 확인하지 않는다
   });
 
   test('기다리다 화면을 닫아도 오류가 없다', () async {

@@ -23,6 +23,9 @@ class FakeConsultations implements ConsultationRepository {
   /// 휴대폰의 대화를 옮기라고 받은 새들.
   final broughtFor = <List<String>>[];
 
+  /// 보았다고 알린 답.
+  final seen = <String>[];
+
   @override
   Future<AskResult> ask({
     required String questionId,
@@ -69,6 +72,12 @@ class FakeConsultations implements ConsultationRepository {
   @override
   Future<void> bringFromPhone(List<String> birdIds) async =>
       broughtFor.add(birdIds);
+
+  @override
+  Future<void> markSeen(String answerId) async {
+    if (offline) throw Exception('offline');
+    seen.add(answerId);
+  }
 
   @override
   Future<void> delete(String id) async {

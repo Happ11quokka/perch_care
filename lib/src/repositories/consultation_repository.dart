@@ -8,7 +8,7 @@ class QuestionNotAnswered implements Exception {
   const QuestionNotAnswered();
 }
 
-/// 이미 지운 대화다.
+/// 지웠거나 내 것이 아닌 대화.
 class ConversationNotFound implements Exception {
   const ConversationNotFound();
 }
@@ -33,8 +33,11 @@ abstract class ConsultationRepository {
     int limit = 30,
   });
 
-  /// 최근 메시지. [before]를 주면 그 메시지보다 앞의 것이다. 지운 대화면 [ConversationNotFound].
+  /// 최근 메시지. [before]를 주면 그 메시지보다 앞의 것이다. 없는 대화면 [ConversationNotFound].
   Future<Conversation> fetch(String id, {String? before});
+
+  /// 답을 화면에 띄웠다. 서버는 소식이 없는 답만 도착 알림을 보낸다.
+  Future<void> markSeen(String answerId);
 
   /// 서버에서 지운다. 이미 지운 대화면 그대로 끝난다.
   Future<void> delete(String id);
@@ -106,6 +109,10 @@ class ConsultationRepositoryImpl implements ConsultationRepository {
       rethrow;
     }
   }
+
+  @override
+  Future<void> markSeen(String answerId) =>
+      _api.post('/consultations/seen', body: {'answer_id': answerId});
 
   @override
   Future<void> delete(String id) async {

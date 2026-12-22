@@ -1,7 +1,7 @@
 """Mark conversations of the released app and keep the names of their birds
 
 Revision ID: 041
-Revises: 038
+Revises: 040
 Create Date: 2026-12-23
 """
 from typing import Sequence, Union
@@ -10,7 +10,7 @@ from alembic import op
 import sqlalchemy as sa
 
 revision: str = '041'
-down_revision: Union[str, None] = '038'
+down_revision: Union[str, None] = '040'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

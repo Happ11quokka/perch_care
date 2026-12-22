@@ -3,11 +3,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../screens/angbaksa/conversation_screen.dart';
 import '../../screens/angbaksa/past_conversations_screen.dart';
+import '../app_tab.dart';
 import '../route_helpers.dart';
 
 /// 앵박사 대화. 여는 쪽은 `openChat`을 쓴다 (`chat_navigation.dart`).
 const String chatRouteName = 'angbaksa-chat';
 const String pastChatsRouteName = 'angbaksa-past-chats';
+
+/// 대화 하나의 주소. 알림의 `conversation_id`로 연다.
+String conversationPath(String id) =>
+    '${AppTab.angbaksa.path}/chat?conversation=${Uri.encodeQueryComponent(id)}';
 
 /// 앵박사 대화와 지난 대화.
 final List<RouteBase> chatRoutes = [
@@ -20,8 +25,8 @@ final List<RouteBase> chatRoutes = [
       final id = state.uri.queryParameters['conversation'];
       return ConversationScreen(
         key: ValueKey(id ?? birdIds.join('+')),
-        birdIds: birdIds,
         conversationId: id,
+        birdIds: birdIds,
         question: state.extra as String?,
         startNew: state.uri.queryParameters.containsKey('new'),
       );

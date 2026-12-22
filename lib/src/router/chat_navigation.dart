@@ -29,7 +29,7 @@ Future<void> openChat(
 
 /// 지난 대화 하나를 연다.
 Future<void> openConversation(BuildContext context, String id) =>
-    context.pushNamed<void>(chatRouteName, queryParameters: {'conversation': id});
+    context.push<void>(conversationPath(id));
 
 /// 지난 대화 목록을 연다.
 Future<void> openPastChats(BuildContext context) =>

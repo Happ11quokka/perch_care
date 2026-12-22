@@ -24,6 +24,11 @@ class QuestionCreate(BaseModel):
         return birds
 
 
+class AnswerSeen(BaseModel):
+    """이 답이 켜져 있는 화면에 보였다. 보내지 않으면 도착 알림이 간다."""
+    answer_id: UUID
+
+
 # ── 답에 쓴 기록 ──────────────────────────────────────────────────────
 
 class RecordedWeight(BaseModel):

@@ -159,14 +159,15 @@ async def check_and_reserve_encyclopedia(
 # 질문마다 자리를 하나 잡고, 답하면 세고, 답하지 못하면 돌려준다. 같은 질문을 다시 보내도 자리는 하나다.
 # 출시된 앱의 질문과 같은 월 한도를 쓴다.
 
-# 서버가 답하다 꺼지면 자리만 남는다. 이 시간이 지난 자리는 세지 않는다.
-_QUESTION_ABANDONED_AFTER = timedelta(minutes=5)
+# 서버가 답하다 꺼지면 다른 서버가 이어서 답한다(pending_answer_service). 이어받을 서버도 없이
+# 이 시간이 지난 자리는 세지 않는다.
+QUESTION_ABANDONED_AFTER = timedelta(minutes=5)
 
 
 def _abandoned_question():
     log = AiEncyclopediaLog
     return (log.question_id.is_not(None) & (log.response_length == 0)
-            & (log.created_at < _now() - _QUESTION_ABANDONED_AFTER))
+            & (log.created_at < _now() - QUESTION_ABANDONED_AFTER))
 
 
 async def lock_questions(db: AsyncSession, user_id: UUID) -> None:
@@ -191,11 +192,12 @@ async def reserve_question(
     return quota["allowed"]
 
 
-async def questions_in_progress(db: AsyncSession, question_ids: list[UUID]) -> set[UUID]:
-    """자리를 잡고 아직 끝나지 않은 질문."""
-    return set(await db.scalars(select(AiEncyclopediaLog.question_id).where(
-        AiEncyclopediaLog.question_id.in_(question_ids), AiEncyclopediaLog.response_length == 0,
-        ~_abandoned_question())))
+async def renew_question(db: AsyncSession, user_id: UUID, question_id: UUID, *, length: int, model: str) -> bool:
+    """꺼진 서버가 잡아 둔 자리를 이어 쓴다. 그사이 지워졌으면 새로 잡는다. 한도를 다 썼으면 False."""
+    kept = await db.execute(update(AiEncyclopediaLog).where(
+        AiEncyclopediaLog.question_id == question_id, AiEncyclopediaLog.response_length == 0,
+    ).values(created_at=_now()))
+    return kept.rowcount == 1 or await reserve_question(db, user_id, question_id, length=length, model=model)
 
 
 async def release_question(db: AsyncSession, question_id: UUID) -> None:

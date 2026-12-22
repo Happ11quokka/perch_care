@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException, status
 from app.models.ai_chat_session import AiChatSession, AiChatSessionBird
 from app.models.ai_chat_message import AiChatMessage
-from app.services import pet_service
+from app.services import pending_answer_service, pet_service
 
 
 async def create_session(
@@ -139,3 +139,5 @@ async def delete_session(
     """세션을 삭제한다. 소유권 검증 포함."""
     session = await get_session_by_id(db, session_id, user_id)
     await db.delete(session)
+    await db.flush()
+    await pending_answer_service.forget_conversation(db, user_id, session_id)
