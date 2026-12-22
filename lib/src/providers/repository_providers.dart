@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../repositories/auth_repository.dart';
 import '../repositories/breed_repository.dart';
+import '../repositories/calendar_repository.dart';
 import '../repositories/chat_repository.dart';
 import '../repositories/daily_record_repository.dart';
 import '../repositories/feature_switch_repository.dart';
@@ -56,6 +57,10 @@ final scheduleRepositoryProvider = Provider<ScheduleRepository>(
 
 final dailyRecordRepositoryProvider = Provider<DailyRecordRepository>(
   (ref) => DailyRecordRepositoryImpl(),
+);
+
+final calendarRepositoryProvider = Provider<CalendarRepository>(
+  (ref) => CalendarRepositoryImpl(),
 );
 
 final notificationRepositoryProvider = Provider<NotificationRepository>(

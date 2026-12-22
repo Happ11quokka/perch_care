@@ -2876,6 +2876,73 @@ class AppLocalizationsEn extends AppLocalizations {
   String get a11y_typeWeight => 'Type the weight';
 
   @override
+  String get calendar_title => 'Calendar';
+
+  @override
+  String get calendar_locked => 'Locked';
+
+  @override
+  String calendar_lockedMessage(String name) {
+    return 'Weigh $name today\nto open past records';
+  }
+
+  @override
+  String get calendar_weigh => 'Weigh now';
+
+  @override
+  String calendar_dayEmpty(String date) {
+    return '$date · No records';
+  }
+
+  @override
+  String calendar_weight(String weight) {
+    return 'Weight $weight g';
+  }
+
+  @override
+  String get calendar_noWeight => 'No weight recorded';
+
+  @override
+  String get calendar_sameAsDayBefore => 'Same as the day before';
+
+  @override
+  String calendar_lessThanDayBefore(String diff) {
+    return '$diff g less than the day before';
+  }
+
+  @override
+  String calendar_moreThanDayBefore(String diff) {
+    return '$diff g more than the day before';
+  }
+
+  @override
+  String calendar_food(String grams) {
+    return 'Food $grams g';
+  }
+
+  @override
+  String get calendar_foodRecorded => 'Food recorded';
+
+  @override
+  String calendar_activity(String level) {
+    return 'Activity $level/5';
+  }
+
+  @override
+  String calendar_memo(String memo) {
+    return 'Note: $memo';
+  }
+
+  @override
+  String get calendar_loadFailed => 'Couldn\'t load food and notes';
+
+  @override
+  String get calendar_openDay => 'See this day in detail';
+
+  @override
+  String get calendar_dayRecorded => 'Has records';
+
+  @override
   String get photo_title => 'Photo check';
 
   @override
