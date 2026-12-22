@@ -21,15 +21,19 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/food/meal_add_view_model.dart';
 import '../../view_models/home/home_view_model.dart';
+import '../../view_models/records/records_calendar_view_model.dart';
 import '../../view_models/records/records_home_view_model.dart';
 import '../../view_models/weight/weight_add_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../widgets/perch/perch.dart';
 import 'food_sheet.dart';
+import 'records_calendar.dart';
 import 'weight_sheet.dart';
 
-/// 기록 탭 첫 화면 (H1).
+enum _Section { record, calendar }
+
+/// 기록 탭 첫 화면 (H1). 머리의 분할 버튼으로 캘린더([RecordsCalendar])와 바꿔 본다.
 ///
 /// 아직 비워 둔 자리는 `자리:` 주석으로 표시했다.
 class RecordsHomeScreen extends ConsumerStatefulWidget {
@@ -42,6 +46,7 @@ class RecordsHomeScreen extends ConsumerStatefulWidget {
 class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   late final AppLifecycleListener _lifecycle;
   bool _wasVisible = true;
+  _Section _section = _Section.record;
 
   /// 방금 체중을 저장한 새. 이 새를 보는 동안 반짝이를 보여 준다.
   String? _celebratedPetId;
@@ -69,7 +74,11 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
 
   Future<void> _reload() async {
     if (mounted) setState(() {});
-    await ref.read(recordsHomeViewModelProvider.notifier).refresh();
+    final weights = ref.read(recordsHomeViewModelProvider.notifier).refresh();
+    // 빌드 중에 불릴 수 있어 빌드가 끝난 뒤 무효화한다.
+    await Future<void>.value();
+    if (mounted) ref.invalidate(monthRecordsProvider);
+    await weights;
   }
 
   Future<void> _recordWeight(RecordsHomeState state) async {
@@ -178,6 +187,8 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
     final home = ref.watch(recordsHomeViewModelProvider);
     final state = home.valueOrNull;
     final pet = activePet.valueOrNull;
+    // 분할 버튼이나 새를 바꾸는 동안에도 캘린더에서 보던 달과 날짜를 기억한다.
+    ref.listen(recordsCalendarViewModelProvider, (_, _) {});
 
     final Widget body;
     if (pet == null && activePet.isLoading) {
@@ -199,7 +210,15 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
     } else if (state?.pet?.id != pet.id) {
       body = AppLoading.fullPage();
     } else {
-      body = _buildBody(l10n, state!);
+      body = switch (_section) {
+        _Section.record => _buildBody(l10n, state!),
+        _Section.calendar => RecordsCalendar(
+            pet: pet,
+            weights: state!.weights,
+            onRecordWeight: () => _recordWeight(state),
+            onRefresh: _reload,
+          ),
+      };
       // 화면 이동이 끝나 이 탭이 보일 때 연다. 먼저 열면 이동하면서 시트가 닫힌다.
       if (ref.watch(weightSheetRequestProvider) == pet.id &&
           TickerMode.valuesOf(context).enabled) {
@@ -231,18 +250,31 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
         children: [
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 56),
-            // 자리: 기록/캘린더 분할 버튼(#18)이 제목을 대신하고, 오른쪽에 알림
-            // 버튼 44(#29)이 온다.
+            // 자리: 오른쪽에 알림 버튼 44(#29)가 온다.
             child: Center(
               heightFactor: 1,
-              child: Semantics(
-                header: true,
-                child: Text(
-                  l10n.records_title,
-                  style: PerchText.titleS.copyWith(
-                    color: AppColors.textPrimary,
+              child: PerchSegment(
+                selected: _section,
+                onChanged: (section) => setState(() => _section = section),
+                items: [
+                  PerchSegmentItem(
+                    value: _Section.record,
+                    label: l10n.records_title,
                   ),
-                ),
+                  PerchSegmentItem(
+                    value: _Section.calendar,
+                    label: l10n.calendar_title,
+                    trailing: ref.watch(calendarUnlockedProvider) == false
+                        ? Semantics(
+                            label: l10n.calendar_locked,
+                            child: const PerchIcon(
+                              PerchIconData.lockSmall,
+                              color: AppColors.textTertiary,
+                            ),
+                          )
+                        : null,
+                  ),
+                ],
               ),
             ),
           ),
@@ -502,7 +534,7 @@ class _WeightLine extends StatelessWidget {
 
 /// 개편 화면이 다 만들어지기 전까지 기존 화면으로 가는 길. 디자인에는 없다.
 ///
-/// 캘린더(#18), 사진(#25)과 건강 상태(#15)가 자리를 잡으면 하나씩
+/// 사진(#25)과 건강 상태(#15)가 자리를 잡으면 하나씩
 /// 빼고, 남은 것은 #44가 정리한다.
 class _Shortcuts extends StatelessWidget {
   const _Shortcuts({required this.onOpenSummary});
@@ -520,7 +552,6 @@ class _Shortcuts extends StatelessWidget {
         spacing: 6,
         children: [
           for (final (label, onTap) in [
-            (l10n.home_recordsView, () => open(RouteNames.weightDetail)),
             (l10n.records_openPhotoCheck, () => open(RouteNames.healthCheck)),
             (l10n.records_openSummary, onOpenSummary),
           ])

@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:perch_care/src/models/meal.dart';
 import 'package:perch_care/src/models/registered_food.dart';
+import 'package:perch_care/src/repositories/calendar_repository.dart';
 import 'package:perch_care/src/repositories/meal_repository.dart';
 import 'package:perch_care/src/repositories/registered_food_repository.dart';
 import 'package:perch_care/src/services/api/api_client.dart';
@@ -66,6 +67,12 @@ class _FakeServer {
 
     final petId = parts[parts.indexOf('pets') + 1];
     if (owners[petId] != user) return http.Response('{}', 404);
+    if (parts.contains('daily-records')) return _json(const []);
+    if (parts.contains('food-records')) {
+      final reply = _json(_days(petId));
+      await beforeReply?.call();
+      return reply;
+    }
     if (parts.last != 'meals') {
       return _json({
         'id': petId,
@@ -86,6 +93,32 @@ class _FakeServer {
     ]);
     await beforeReply?.call();
     return reply;
+  }
+
+  /// 끼니를 더한 하루치. 서버의 `food_records` 응답과 같은 모양이다.
+  List<Map<String, dynamic>> _days(String petId) {
+    final days = <String, List<Map<String, dynamic>>>{};
+    for (final meal in meals.values.where((m) => m['pet'] == petId)) {
+      (days[meal['recorded_date'] as String] ??= []).add(meal);
+    }
+    return [
+      for (final MapEntry(key: day, value: list) in days.entries)
+        {
+          'id': 'day-$day',
+          'pet_id': petId,
+          'recorded_date': day,
+          'total_grams':
+              list.fold<num>(0, (sum, m) => sum + (m['grams'] as num)),
+          'target_grams': 0,
+          'count': list.length,
+          'entries_json': jsonEncode([
+            for (final m in list)
+              {'id': m['id'], 'foodName': m['food_name'], 'grams': m['grams']},
+          ]),
+          'created_at': '2026-01-01T00:00:00Z',
+          'updated_at': '2026-01-01T00:00:00Z',
+        },
+    ];
   }
 
   http.Response _json(Object body) => http.Response(
@@ -250,5 +283,54 @@ void main() {
     await sync.processQueue();
     expect(server.foods[food.id]!['user'], 'user-a');
     expect(server.meals, hasLength(1));
+  });
+
+  test('아직 못 보낸 끼니도 캘린더에 한 번만 센다', () async {
+    final calendar = CalendarRepositoryImpl();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    Future<double?> eaten() async =>
+        (await calendar.fetchMonth(petId: 'pet-a', month: now))[today]
+            ?.foodGrams;
+
+    final food = await foods.register(_pellet);
+    await sync.processQueue();
+    expect(await eaten(), isNull);
+
+    // 0g(안 먹음)도 기록이다.
+    await meals.save(_meal(food, 0));
+    await sync.processQueue();
+    expect(await eaten(), 0);
+    await meals.save(_meal(food, 6));
+    await sync.processQueue();
+    expect(await eaten(), 6);
+
+    server.online = false;
+    await meals.save(_meal(food, 2));
+    await sync.processQueue();
+    expect(sync.pendingCount, 1);
+    server.online = true;
+    // 큐를 비우기 전에 달을 받는다. 서버의 6g에 못 보낸 2g을 더한다.
+    expect(await eaten(), 8);
+
+    await sync.processQueue();
+    expect(sync.pendingCount, 0);
+    expect(await eaten(), 8);
+  });
+
+  test('달을 받는 동안 도착한 끼니를 두 번 세지 않는다', () async {
+    final food = await foods.register(_pellet);
+    await sync.processQueue();
+    server.online = false;
+    final meal = await meals.save(_meal(food, 2));
+    await sync.processQueue();
+    server.online = true;
+
+    // 큐를 읽은 뒤, 서버가 하루치를 셈하기 전에 도착했다.
+    server.meals[meal.id!] = {...meal.toJson(), 'pet': 'pet-a'};
+    final now = DateTime.now();
+    final days = await CalendarRepositoryImpl()
+        .fetchMonth(petId: 'pet-a', month: now);
+    expect(days[DateTime(now.year, now.month, now.day)]!.foodGrams, 2);
   });
 }
