@@ -17,6 +17,7 @@ import '../../services/sync/sync_service.dart';
 import '../../router/route_paths.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
+import '../../view_models/feature_switch/feature_switch_view_model.dart';
 
 /// 스플래시 스크린
 class SplashScreen extends ConsumerStatefulWidget {
@@ -140,6 +141,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     } catch (e) {
       debugPrint('[Splash] 5. SyncService init error: $e');
     }
+
+    // 기능 스위치를 미리 받아 둔다. 기다리지 않는다.
+    ref.read(featureSwitchViewModelProvider);
 
     // 6. Riverpod provider 사전 로드 — HomeScreen 즉시 렌더.
     // 활성 펫/펫 목록은 서로 독립 요청이므로 병렬 조회 (순차 대비 왕복 1단계 절감).
