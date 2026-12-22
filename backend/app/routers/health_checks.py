@@ -117,7 +117,7 @@ async def get_health_check(
     pet: Pet = Depends(verify_pet_ownership),
     db: AsyncSession = Depends(get_db),
 ):
-    return await health_check_service.get_check_by_id(db, check_id)
+    return await health_check_service.get_check_by_id(db, pet_id, check_id)
 
 
 @router.post("/", response_model=HealthCheckResponse, status_code=201)
@@ -137,7 +137,7 @@ async def delete_health_check(
     pet: Pet = Depends(verify_pet_ownership),
     db: AsyncSession = Depends(get_db),
 ):
-    await health_check_service.delete_check(db, check_id)
+    await health_check_service.delete_check(db, pet_id, check_id)
 
 
 @router.post("/upload-image")

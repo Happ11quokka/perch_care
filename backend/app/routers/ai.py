@@ -15,7 +15,7 @@ from app.dependencies import get_current_user
 from app.models.user import User
 from app.models.ai_encyclopedia_log import AiEncyclopediaLog
 from app.schemas.ai import AiEncyclopediaRequest, AiEncyclopediaResponse
-from app.services import ai_service
+from app.services import ai_service, pet_service
 from app.services.quota_service import (
     check_encyclopedia_quota,
     check_vision_access,
@@ -54,6 +54,8 @@ async def encyclopedia(
         pet_uuid = UUID(body.pet_id) if body.pet_id else None
     except (ValueError, AttributeError):
         pet_uuid = None
+    if pet_uuid:
+        await pet_service.get_pet_by_id(db, pet_uuid, current_user.id)  # 소유권 확인
 
     # Phase 2: 쿼터 체크 + 슬롯 예약 (advisory lock으로 동시 요청 방지)
     quota, reservation = await check_and_reserve_encyclopedia(
@@ -115,6 +117,8 @@ async def encyclopedia_stream(
     # Phase 2: 쿼터 체크 + 슬롯 예약 (별도 세션 — commit하여 동시 요청에 노출)
     reservation_id = None
     async with async_session_factory() as quota_db:
+        if pet_uuid:
+            await pet_service.get_pet_by_id(quota_db, pet_uuid, current_user.id)  # 소유권 확인
         quota, reservation = await check_and_reserve_encyclopedia(
             quota_db, current_user.id, pet_uuid, len(body.query), model,
         )

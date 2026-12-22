@@ -1,7 +1,7 @@
 import secrets
 from uuid import UUID
 from datetime import datetime, timedelta, timezone
-from sqlalchemy import select, exists, func
+from sqlalchemy import select, exists, func, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from fastapi import HTTPException, status
@@ -12,6 +12,8 @@ from app.models.password_reset_code import PasswordResetCode
 from app.utils.security import hash_password, verify_password, create_access_token, create_refresh_token, decode_token
 
 _MAX_RESET_ATTEMPTS = 5
+# Advisory lock namespace (quota_service 100/101, demo_quota_service 102/103과 구분)
+_LOCK_NS_PASSWORD_RESET = 104
 
 
 async def _user_has_pets(db: AsyncSession, user_id: UUID) -> bool:
@@ -212,7 +214,11 @@ async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: 
 
 
 async def _get_reset_code(db: AsyncSession, email: str) -> PasswordResetCode | None:
-    """이메일로 유효한 리셋 코드 조회."""
+    """이메일로 리셋 코드 조회. 같은 이메일의 요청은 트랜잭션이 끝날 때까지 한 번에 하나씩 처리한다."""
+    await db.execute(
+        text("SELECT pg_advisory_xact_lock(:ns, hashtext(:email))"),
+        {"ns": _LOCK_NS_PASSWORD_RESET, "email": email},
+    )
     result = await db.execute(
         select(PasswordResetCode).where(PasswordResetCode.email == email)
     )
@@ -262,17 +268,17 @@ async def verify_reset_code(db: AsyncSession, email: str, code: str) -> dict:
 
     if datetime.now(timezone.utc) > stored.expires_at:
         await db.delete(stored)
-        await db.flush()
+        await db.commit()
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired reset code")
 
     if stored.attempts >= _MAX_RESET_ATTEMPTS:
         await db.delete(stored)
-        await db.flush()
+        await db.commit()
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many attempts. Please request a new code.")
 
     if stored.code != code:
         stored.attempts += 1
-        await db.flush()
+        await db.commit()
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired reset code")
 
     return {"message": "Code verified successfully"}
@@ -286,17 +292,17 @@ async def update_password(db: AsyncSession, email: str, code: str, new_password:
     if not stored or datetime.now(timezone.utc) > stored.expires_at:
         if stored:
             await db.delete(stored)
-            await db.flush()
+            await db.commit()
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired reset code")
 
     if stored.attempts >= _MAX_RESET_ATTEMPTS:
         await db.delete(stored)
-        await db.flush()
+        await db.commit()
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many attempts. Please request a new code.")
 
     if stored.code != code:
         stored.attempts += 1
-        await db.flush()
+        await db.commit()
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired reset code")
 
     user = await _find_user_by_email(db, email)
