@@ -1,0 +1,331 @@
+"""알림 설정 저장, 기록 알림 대상과 시각, 푸시 발송."""
+import asyncio
+from datetime import date, datetime, timedelta, timezone
+from uuid import UUID
+
+import pytest
+
+from app.database import async_session_factory
+from app.jobs import weekly_insights
+from app.services import notify_service, push_service
+from app.services.notify_service import NotificationKind, deliver_pending, notify
+from app.services.record_reminder_service import queue_due_reminders
+
+SETTINGS = "/users/me/notification-settings"
+# 설정을 바꾼 시각은 실제 시계를 쓰므로 알림은 내일 날짜로 확인한다.
+DAY = date.today() + timedelta(days=1)
+
+
+def utc(hour, minute=0, day=DAY):
+    return datetime(day.year, day.month, day.day, hour, minute, tzinfo=timezone.utc)
+
+
+def configure(api, **changes):
+    r = api.put(SETTINGS, json=changes)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def add_device(api, token, language="ko"):
+    r = api.post("/users/me/device-token", json={"token": token, "platform": "ios", "language": language})
+    assert r.status_code == 200, r.text
+
+
+def inbox(api):
+    return api.get("/notifications/").json()
+
+
+@pytest.fixture
+def remind_at(fakes, send_pushes):
+    """그 시각의 알림 작업을 돌리고, 이번에 푸시를 받은 기기를 돌려준다."""
+    def run(now):
+        fakes.pushes.clear()
+        asyncio.run(queue_due_reminders(now))
+        send_pushes()
+        return sorted(p["token"] for p in fakes.pushes)
+
+    return run
+
+
+# ── 설정 ─────────────────────────────────────────────────────────────
+
+def test_defaults_before_choosing_anything(user):
+    assert user.get(SETTINGS).json() == {
+        "record_reminder": True, "reminder_time": "20:00", "friend_news": True, "together_streak": True,
+        "answer_arrived": True, "weekly_summary": True, "marketing": False, "timezone": None, "language": None,
+    }
+
+
+def test_only_sent_items_change(user, new_user):
+    configure(user, timezone="Asia/Seoul", language="ko")
+    configure(user, reminder_time="09:30", friend_news=False)
+    saved = configure(user, marketing=True)
+
+    assert saved == user.get(SETTINGS).json()
+    assert saved == {
+        "record_reminder": True, "reminder_time": "09:30", "friend_news": False, "together_streak": True,
+        "answer_arrived": True, "weekly_summary": True, "marketing": True, "timezone": "Asia/Seoul", "language": "ko",
+    }
+    assert new_user().get(SETTINGS).json()["marketing"] is False
+
+
+@pytest.mark.parametrize("bad", [
+    {"timezone": "Mars/Base"}, {"timezone": "../etc/passwd"}, {"language": "ja"}, {"reminder_time": "25:00"},
+    {"reminder_time": "09:00+09:00"},
+])
+def test_bad_values_are_rejected(user, bad):
+    assert user.put(SETTINGS, json=bad).status_code == 422
+
+
+# ── 기록 알림 ─────────────────────────────────────────────────────────
+
+def test_reminder_comes_once_at_the_chosen_local_time(user, pet, remind_at, fakes):
+    add_device(user, "phone")
+    configure(user, timezone="Asia/Seoul", language="en", reminder_time="21:30")  # 12:30 UTC
+
+    assert remind_at(utc(8)) == []
+    assert remind_at(utc(12, 29)) == []
+    assert remind_at(utc(12, 30)) == ["phone"]
+    assert fakes.pushes[0]["title"] == "No records yet today 🐦"
+    assert fakes.pushes[0]["data"] == {"type": "daily_reminder"}
+    [saved] = inbox(user)
+    assert (saved["type"], saved["title"]) == ("reminder", "No records yet today 🐦")
+
+    assert remind_at(utc(12, 31)) == []
+    user.delete("/notifications/")  # 알림을 지워도 다시 보내지 않는다
+    assert remind_at(utc(12, 32)) == []
+    assert remind_at(utc(12, 30, DAY + timedelta(days=1))) == ["phone"]
+
+
+@pytest.mark.parametrize("path, body", [
+    ("weights", {"weight": 90}),
+    ("food-records", {"total_grams": 5, "target_grams": 0}),
+    ("daily-records", {"mood": "good"}),
+])
+def test_any_record_on_the_local_day_stops_the_reminder(user, pet, remind_at, path, body):
+    add_device(user, "phone")
+    # 20시는 다음 날 04:00 UTC다. UTC 날짜로 보면 하루가 어긋난다.
+    configure(user, timezone="America/Los_Angeles")
+    next_day_utc = DAY + timedelta(days=1)
+    at_eight = datetime.combine(DAY, datetime.min.time().replace(hour=20), _zone("America/Los_Angeles"))
+    assert at_eight.astimezone(timezone.utc).date() == next_day_utc
+
+    r = user.post(f"/pets/{pet['id']}/{path}/", json={"recorded_date": DAY.isoformat(), **body})
+    assert r.status_code in (200, 201), r.text
+    assert remind_at(at_eight) == []
+    # 다음 날에는 기록이 없으므로 온다.
+    assert remind_at(at_eight + timedelta(days=1)) == ["phone"]
+
+
+def _zone(name):
+    from zoneinfo import ZoneInfo
+    return ZoneInfo(name)
+
+
+def test_reminder_missed_during_a_restart_comes_late_even_past_midnight(user, pet, remind_at):
+    add_device(user, "phone")
+    configure(user, timezone="UTC", reminder_time="23:55")
+    r = user.post(f"/pets/{pet['id']}/weights/",
+                  json={"recorded_date": (DAY + timedelta(days=1)).isoformat(), "weight": 90})
+    assert r.status_code == 201
+    assert remind_at(utc(0, 10, DAY + timedelta(days=1))) == ["phone"]
+    # 너무 늦었으면 보내지 않는다.
+    assert remind_at(utc(0, 40, DAY + timedelta(days=2))) == []
+
+
+def test_choosing_a_time_that_just_passed_starts_tomorrow(user, pet, remind_at):
+    add_device(user, "phone")
+    now = datetime.now(timezone.utc)
+    passed = now - timedelta(minutes=2)
+    configure(user, timezone="UTC", reminder_time=f"{passed:%H:%M}")
+    assert remind_at(now + timedelta(minutes=1)) == []
+    assert remind_at(now + timedelta(days=1)) == ["phone"]
+
+
+def test_reminder_is_not_sent_when_turned_off_or_without_birds(user, new_user, pet, remind_at):
+    no_birds = new_user()
+    for api, token in ((user, "off"), (no_birds, "no-birds")):
+        add_device(api, token)
+        configure(api, timezone="Asia/Seoul")
+    configure(user, record_reminder=False)
+    assert remind_at(utc(11)) == []
+    assert inbox(user) == inbox(no_birds) == []
+
+
+def test_released_app_users_keep_the_old_time_in_their_device_language(user, pet, remind_at, fakes):
+    add_device(user, "korean-phone", "ko")
+    add_device(user, "english-pad", "en")
+
+    assert remind_at(utc(7, 59)) == []
+    assert remind_at(utc(8)) == ["english-pad", "korean-phone"]
+    assert {p["token"]: p["title"] for p in fakes.pushes} == {
+        "korean-phone": "오늘 아직 기록이 없어요 🐦", "english-pad": "No records yet today 🐦"}
+    assert inbox(user)[0]["title"] == "No records yet today 🐦"  # 마지막에 등록한 기기의 언어
+
+    # 같은 날 새 앱으로 바꿔도 또 오지 않는다.
+    configure(user, timezone="Asia/Seoul", language="ko")
+    assert remind_at(utc(11)) == []
+    assert remind_at(utc(8, 0, DAY + timedelta(days=1))) == []
+    assert remind_at(utc(11, 0, DAY + timedelta(days=1))) == ["english-pad", "korean-phone"]
+    assert {p["title"] for p in fakes.pushes} == {"오늘 아직 기록이 없어요 🐦"}
+
+
+def test_overlapping_jobs_do_not_send_twice(user, pet, fakes, sql):
+    add_device(user, "phone")
+    configure(user, timezone="Asia/Seoul")
+
+    async def overlapping():
+        await asyncio.gather(*(queue_due_reminders(utc(11)) for _ in range(5)))
+        await asyncio.gather(*(deliver_pending() for _ in range(5)))
+
+    asyncio.run(overlapping())
+    assert [p["token"] for p in fakes.pushes] == ["phone"]
+    assert len(inbox(user)) == 1
+
+
+# ── 발송 ─────────────────────────────────────────────────────────────
+
+TEXTS = {language: {"title": f"제목 {language}", "body": "본문"} for language in ("ko", "en", "zh")}
+
+
+def send(kind, *apis, cancel=False, **options):
+    ids = [UUID(api.get("/users/me/profile").json()["id"]) for api in apis]
+
+    async def run():
+        async with async_session_factory() as db:
+            saved = await notify(db, ids, kind, TEXTS, type=options.pop("type", kind.value), **options)
+            await (db.rollback() if cancel else db.commit())
+            return len(saved)
+
+    return asyncio.run(run())
+
+
+def test_marketing_reaches_only_people_who_agreed(user, new_user, fakes, send_pushes):
+    never_asked, withdrew = new_user(), new_user()
+    for api, token in ((user, "agreed"), (never_asked, "never-asked"), (withdrew, "withdrew")):
+        add_device(api, token)
+    configure(user, marketing=True)
+    configure(withdrew, marketing=True)
+    configure(withdrew, marketing=False)
+
+    assert send(NotificationKind.MARKETING, user, never_asked, withdrew) == 1
+    send_pushes()
+    assert [p["token"] for p in fakes.pushes] == ["agreed"]
+    assert inbox(never_asked) == inbox(withdrew) == []
+
+
+@pytest.mark.parametrize("kind", [k for k in NotificationKind if k != NotificationKind.MARKETING])
+def test_each_kind_can_be_turned_off(user, kind):
+    assert send(kind, user) == 1
+    configure(user, **{kind.value: False})
+    assert send(kind, user) == 0
+
+
+def test_push_is_sent_only_after_the_action_is_saved(user, fakes, send_pushes):
+    add_device(user, "phone")
+    send(NotificationKind.FRIEND_NEWS, user, cancel=True)
+    send_pushes()
+    assert fakes.pushes == [] and inbox(user) == []
+
+    send(NotificationKind.FRIEND_NEWS, user, data={"friend_id": "1"})
+    assert fakes.pushes == []
+    send_pushes()
+    assert fakes.pushes[0]["data"] == {"type": "friend_news", "friend_id": "1"}
+
+
+def test_action_survives_when_the_notification_cannot_be_saved(user):
+    """종류가 30자를 넘어 저장이 실패하는 경우."""
+    user_id = UUID(user.get("/users/me/profile").json()["id"])
+
+    async def run():
+        async with async_session_factory() as db:
+            from app.models.user import User
+            (await db.get(User, user_id)).nickname = "바뀐 이름"
+            assert await notify(db, [user_id], NotificationKind.FRIEND_NEWS, TEXTS, type="x" * 31) == set()
+            await db.commit()
+
+    asyncio.run(run())
+    assert user.get("/users/me/profile").json()["nickname"] == "바뀐 이름"
+
+
+def test_push_failure_leaves_the_notification_and_is_not_repeated(user, fakes, send_pushes, monkeypatch):
+    add_device(user, "phone")
+    send(NotificationKind.FRIEND_NEWS, user)
+
+    def broken():
+        raise RuntimeError("FCM down")
+
+    with monkeypatch.context() as m:
+        m.setattr(push_service, "_get_access_token", broken)
+        send_pushes()
+    send_pushes()
+    assert fakes.pushes == []
+    assert len(inbox(user)) == 1
+
+
+def test_expired_device_is_removed(user, fakes, send_pushes, sql):
+    add_device(user, "old-phone")
+    send(NotificationKind.FRIEND_NEWS, user)
+    fakes.push_result = (False, True)
+    send_pushes()
+    assert sql("SELECT token FROM device_tokens") == []
+
+
+def test_temporary_failure_keeps_the_device(user, fakes, send_pushes, sql):
+    add_device(user, "phone")
+    send(NotificationKind.FRIEND_NEWS, user)
+    fakes.push_result = (False, False)
+    send_pushes()
+    assert len(sql("SELECT token FROM device_tokens")) == 1
+
+
+def test_old_pushes_are_dropped_and_unconfigured_process_leaves_them(user, fakes, send_pushes, sql, monkeypatch):
+    add_device(user, "phone")
+    send(NotificationKind.FRIEND_NEWS, user)
+    with monkeypatch.context() as m:
+        m.setattr(push_service, "is_configured", lambda: False)
+        send_pushes()
+    assert sql("SELECT taken_at FROM push_outbox") == [{"taken_at": None}]
+
+    sql("UPDATE push_outbox SET created_at = now() - interval '2 hours'")
+    send_pushes()
+    assert fakes.pushes == []
+
+    sql("UPDATE push_outbox SET created_at = now() - interval '31 days'")
+    asyncio.run(notify_service.purge_old_pushes())
+    assert sql("SELECT id FROM push_outbox") == []
+
+
+# ── 기기 ─────────────────────────────────────────────────────────────
+
+def test_device_belongs_to_whoever_logged_in_last(user, new_user, fakes, send_pushes, sql):
+    other = new_user()
+    add_device(user, "shared")
+    add_device(user, "own")
+    add_device(other, "shared")
+
+    send(NotificationKind.FRIEND_NEWS, user)
+    send_pushes()
+    assert [p["token"] for p in fakes.pushes] == ["own"]
+
+    # 이전 사용자의 늦은 해제는 지금 사용자의 등록을 지우지 않는다.
+    assert user.request("DELETE", "/users/me/device-token", json={"token": "shared"}).status_code == 204
+    assert len(sql("SELECT 1 FROM device_tokens WHERE token = 'shared'")) == 1
+
+
+# ── 주간 요약 ─────────────────────────────────────────────────────────
+
+def test_weekly_summary_respects_its_setting_and_comes_once(user, new_user, new_pet, fakes):
+    off = new_user()
+    for api, token in ((user, "on"), (off, "off")):
+        new_pet(api, name="콩이")
+        add_device(api, token)
+    configure(off, weekly_summary=False)
+    fakes.ai_reply = '{"summary": "요약", "recommendations": []}'
+
+    for _ in range(2):
+        asyncio.run(weekly_insights.run())
+    [push] = fakes.pushes
+    assert (push["token"], push["data"]) == ("on", {"type": "weekly_insight"})
+    assert push["body"] == "콩이의 주간 건강 변화를 확인해보세요~"
+    assert [n["type"] for n in inbox(user)] == ["insight"] and inbox(off) == []

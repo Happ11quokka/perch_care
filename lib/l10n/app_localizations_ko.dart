@@ -2459,4 +2459,86 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get a11y_recordedToday => '오늘 기록함';
+
+  @override
+  String get notificationSettings_title => '알림 설정';
+
+  @override
+  String get notificationSettings_recordReminder => '기록 알림';
+
+  @override
+  String get notificationSettings_recordReminderHint => '잊지 않게 매일 알려 드려요';
+
+  @override
+  String get notificationSettings_reminderTime => '알림 시간';
+
+  @override
+  String notificationSettings_everyDayAt(String time) {
+    return '매일 $time';
+  }
+
+  @override
+  String get notificationSettings_friendNews => '친구 소식';
+
+  @override
+  String get notificationSettings_friendNewsHint => '콕 찌르기 · 응원 · 친구 요청';
+
+  @override
+  String get notificationSettings_togetherStreak => '함께 연속 기록';
+
+  @override
+  String get notificationSettings_answerArrived => '앵박사 답 도착';
+
+  @override
+  String get notificationSettings_weeklySummary => '주간 요약';
+
+  @override
+  String get notificationSettings_weeklySummaryHint => '한 주의 기록을 정리해 알려 드려요';
+
+  @override
+  String get notificationSettings_marketing => '소식 · 혜택 알림';
+
+  @override
+  String get notificationSettings_loadFailed => '알림 설정을 불러오지 못했어요';
+
+  @override
+  String get notificationSettings_saveFailed => '바꾸지 못했어요. 다시 시도해 주세요';
+
+  @override
+  String get notificationPermission_deniedTitle => '휴대폰에서 알림이 꺼져 있어요';
+
+  @override
+  String get notificationPermission_deniedBody => '휴대폰 설정에서 알림을 켜야 받을 수 있어요';
+
+  @override
+  String get notificationPermission_openSettings => '휴대폰 설정 열기';
+
+  @override
+  String get notificationPermission_notAskedTitle => '아직 알림을 받지 않고 있어요';
+
+  @override
+  String get notificationPermission_notAskedBody => '알림을 허용하면 정한 시간에 알려 드려요';
+
+  @override
+  String get notificationPermission_allow => '알림 받기';
+
+  @override
+  String get reminderSheet_title => '언제 알려 드릴까요?';
+
+  @override
+  String get reminderSheet_message => '매일 같은 시간에 1분만 기록해요';
+
+  @override
+  String get reminderSheet_morning => '오전 9시';
+
+  @override
+  String get reminderSheet_evening => '오후 8시';
+
+  @override
+  String get reminderSheet_custom => '직접 고르기';
+
+  @override
+  String reminderSheet_saved(String time) {
+    return '매일 $time에 알려 드릴게요';
+  }
 }

@@ -1157,5 +1157,42 @@
   "a11y_editPetProfile": "펫 프로필 수정",
   "a11y_removeSelectedImage": "선택한 이미지 제거",
   "a11y_addBird": "새 추가",
-  "a11y_recordedToday": "오늘 기록함"
+  "a11y_recordedToday": "오늘 기록함",
+
+  "notificationSettings_title": "알림 설정",
+  "notificationSettings_recordReminder": "기록 알림",
+  "notificationSettings_recordReminderHint": "잊지 않게 매일 알려 드려요",
+  "notificationSettings_reminderTime": "알림 시간",
+  "notificationSettings_everyDayAt": "매일 {time}",
+  "@notificationSettings_everyDayAt": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "notificationSettings_friendNews": "친구 소식",
+  "notificationSettings_friendNewsHint": "콕 찌르기 · 응원 · 친구 요청",
+  "notificationSettings_togetherStreak": "함께 연속 기록",
+  "notificationSettings_answerArrived": "앵박사 답 도착",
+  "notificationSettings_weeklySummary": "주간 요약",
+  "notificationSettings_weeklySummaryHint": "한 주의 기록을 정리해 알려 드려요",
+  "notificationSettings_marketing": "소식 · 혜택 알림",
+  "notificationSettings_loadFailed": "알림 설정을 불러오지 못했어요",
+  "notificationSettings_saveFailed": "바꾸지 못했어요. 다시 시도해 주세요",
+  "notificationPermission_deniedTitle": "휴대폰에서 알림이 꺼져 있어요",
+  "notificationPermission_deniedBody": "휴대폰 설정에서 알림을 켜야 받을 수 있어요",
+  "notificationPermission_openSettings": "휴대폰 설정 열기",
+  "notificationPermission_notAskedTitle": "아직 알림을 받지 않고 있어요",
+  "notificationPermission_notAskedBody": "알림을 허용하면 정한 시간에 알려 드려요",
+  "notificationPermission_allow": "알림 받기",
+  "reminderSheet_title": "언제 알려 드릴까요?",
+  "reminderSheet_message": "매일 같은 시간에 1분만 기록해요",
+  "reminderSheet_morning": "오전 9시",
+  "reminderSheet_evening": "오후 8시",
+  "reminderSheet_custom": "직접 고르기",
+  "reminderSheet_saved": "매일 {time}에 알려 드릴게요",
+  "@reminderSheet_saved": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  }
 }

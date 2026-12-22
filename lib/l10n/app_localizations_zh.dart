@@ -2414,4 +2414,86 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get a11y_recordedToday => '今天已记录';
+
+  @override
+  String get notificationSettings_title => '通知设置';
+
+  @override
+  String get notificationSettings_recordReminder => '记录提醒';
+
+  @override
+  String get notificationSettings_recordReminderHint => '每天提醒您，不会忘记';
+
+  @override
+  String get notificationSettings_reminderTime => '提醒时间';
+
+  @override
+  String notificationSettings_everyDayAt(String time) {
+    return '每天 $time';
+  }
+
+  @override
+  String get notificationSettings_friendNews => '好友动态';
+
+  @override
+  String get notificationSettings_friendNewsHint => '戳一戳 · 加油 · 好友申请';
+
+  @override
+  String get notificationSettings_togetherStreak => '一起连续记录';
+
+  @override
+  String get notificationSettings_answerArrived => '鹦鹉博士回复';
+
+  @override
+  String get notificationSettings_weeklySummary => '每周总结';
+
+  @override
+  String get notificationSettings_weeklySummaryHint => '为您整理一周的记录';
+
+  @override
+  String get notificationSettings_marketing => '资讯与优惠通知';
+
+  @override
+  String get notificationSettings_loadFailed => '无法加载通知设置';
+
+  @override
+  String get notificationSettings_saveFailed => '更改失败，请重试';
+
+  @override
+  String get notificationPermission_deniedTitle => '手机的通知已关闭';
+
+  @override
+  String get notificationPermission_deniedBody => '请在手机设置中开启通知后接收';
+
+  @override
+  String get notificationPermission_openSettings => '打开手机设置';
+
+  @override
+  String get notificationPermission_notAskedTitle => '尚未开启通知';
+
+  @override
+  String get notificationPermission_notAskedBody => '允许通知后，我们会准时提醒您';
+
+  @override
+  String get notificationPermission_allow => '接收通知';
+
+  @override
+  String get reminderSheet_title => '什么时候提醒您？';
+
+  @override
+  String get reminderSheet_message => '每天同一时间，只需记录1分钟';
+
+  @override
+  String get reminderSheet_morning => '上午9点';
+
+  @override
+  String get reminderSheet_evening => '晚上8点';
+
+  @override
+  String get reminderSheet_custom => '自选时间';
+
+  @override
+  String reminderSheet_saved(String time) {
+    return '我们会在每天 $time 提醒您';
+  }
 }

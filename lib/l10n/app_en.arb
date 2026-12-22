@@ -959,5 +959,42 @@
   "a11y_editPetProfile": "Edit pet profile",
   "a11y_removeSelectedImage": "Remove selected image",
   "a11y_addBird": "Add a bird",
-  "a11y_recordedToday": "Recorded today"
+  "a11y_recordedToday": "Recorded today",
+
+  "notificationSettings_title": "Notifications",
+  "notificationSettings_recordReminder": "Record reminder",
+  "notificationSettings_recordReminderHint": "A daily nudge so you don't forget",
+  "notificationSettings_reminderTime": "Reminder time",
+  "notificationSettings_everyDayAt": "Every day at {time}",
+  "@notificationSettings_everyDayAt": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "notificationSettings_friendNews": "Friend updates",
+  "notificationSettings_friendNewsHint": "Pokes, cheers and friend requests",
+  "notificationSettings_togetherStreak": "Shared streaks",
+  "notificationSettings_answerArrived": "Answers from Parrot Doctor",
+  "notificationSettings_weeklySummary": "Weekly summary",
+  "notificationSettings_weeklySummaryHint": "A recap of the week's records",
+  "notificationSettings_marketing": "News and offers",
+  "notificationSettings_loadFailed": "Couldn't load your notification settings",
+  "notificationSettings_saveFailed": "Couldn't save the change. Please try again",
+  "notificationPermission_deniedTitle": "Notifications are off on this phone",
+  "notificationPermission_deniedBody": "Turn them on in your phone's settings to receive them",
+  "notificationPermission_openSettings": "Open phone settings",
+  "notificationPermission_notAskedTitle": "Notifications aren't on yet",
+  "notificationPermission_notAskedBody": "Allow notifications and we'll remind you on time",
+  "notificationPermission_allow": "Turn on notifications",
+  "reminderSheet_title": "When should we remind you?",
+  "reminderSheet_message": "Record for just a minute at the same time each day",
+  "reminderSheet_morning": "9 AM",
+  "reminderSheet_evening": "8 PM",
+  "reminderSheet_custom": "Pick a time",
+  "reminderSheet_saved": "We'll remind you every day at {time}",
+  "@reminderSheet_saved": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  }
 }

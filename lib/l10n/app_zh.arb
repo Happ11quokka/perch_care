@@ -1126,5 +1126,42 @@
   "a11y_editPetProfile": "编辑宠物资料",
   "a11y_removeSelectedImage": "移除所选图片",
   "a11y_addBird": "添加鹦鹉",
-  "a11y_recordedToday": "今天已记录"
+  "a11y_recordedToday": "今天已记录",
+
+  "notificationSettings_title": "通知设置",
+  "notificationSettings_recordReminder": "记录提醒",
+  "notificationSettings_recordReminderHint": "每天提醒您，不会忘记",
+  "notificationSettings_reminderTime": "提醒时间",
+  "notificationSettings_everyDayAt": "每天 {time}",
+  "@notificationSettings_everyDayAt": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "notificationSettings_friendNews": "好友动态",
+  "notificationSettings_friendNewsHint": "戳一戳 · 加油 · 好友申请",
+  "notificationSettings_togetherStreak": "一起连续记录",
+  "notificationSettings_answerArrived": "鹦鹉博士回复",
+  "notificationSettings_weeklySummary": "每周总结",
+  "notificationSettings_weeklySummaryHint": "为您整理一周的记录",
+  "notificationSettings_marketing": "资讯与优惠通知",
+  "notificationSettings_loadFailed": "无法加载通知设置",
+  "notificationSettings_saveFailed": "更改失败，请重试",
+  "notificationPermission_deniedTitle": "手机的通知已关闭",
+  "notificationPermission_deniedBody": "请在手机设置中开启通知后接收",
+  "notificationPermission_openSettings": "打开手机设置",
+  "notificationPermission_notAskedTitle": "尚未开启通知",
+  "notificationPermission_notAskedBody": "允许通知后，我们会准时提醒您",
+  "notificationPermission_allow": "接收通知",
+  "reminderSheet_title": "什么时候提醒您？",
+  "reminderSheet_message": "每天同一时间，只需记录1分钟",
+  "reminderSheet_morning": "上午9点",
+  "reminderSheet_evening": "晚上8点",
+  "reminderSheet_custom": "自选时间",
+  "reminderSheet_saved": "我们会在每天 {time} 提醒您",
+  "@reminderSheet_saved": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  }
 }

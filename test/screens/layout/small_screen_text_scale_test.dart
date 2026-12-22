@@ -24,6 +24,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:perch_care/l10n/app_localizations.dart';
 import 'package:perch_care/src/models/ai_health_check.dart';
 import 'package:perch_care/src/models/bhi_result.dart';
+import 'package:perch_care/src/models/notification_settings.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/providers/service_providers.dart';
@@ -32,6 +33,7 @@ import 'package:perch_care/src/repositories/chat_repository.dart';
 import 'package:perch_care/src/repositories/food_repository.dart';
 import 'package:perch_care/src/repositories/health_check_repository.dart';
 import 'package:perch_care/src/repositories/notification_repository.dart';
+import 'package:perch_care/src/repositories/notification_settings_repository.dart';
 import 'package:perch_care/src/repositories/pet_repository.dart';
 import 'package:perch_care/src/repositories/water_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
@@ -62,6 +64,9 @@ class _WeightMock extends Mock implements WeightRepository {}
 class _ChatMock extends Mock implements ChatRepository {}
 
 class _HealthMock extends Mock implements HealthCheckRepository {}
+
+class _NotificationSettingsMock extends Mock
+    implements NotificationSettingsRepository {}
 
 class _NotificationMock extends Mock implements NotificationRepository {}
 
@@ -114,6 +119,15 @@ List<Override> _overrides() {
   final chat = _ChatMock();
   final health = _HealthMock();
   final notifications = _NotificationMock();
+  final notificationSettings = _NotificationSettingsMock();
+  when(() => notificationSettings.fetch()).thenAnswer(
+    (_) async => NotificationSettings(
+      enabled: NotificationToggle.values.toSet(),
+      reminderTime: const TimeOfDay(hour: 20, minute: 0),
+    ),
+  );
+  when(() => notificationSettings.permission())
+      .thenAnswer((_) async => PushPermission.denied);
   when(() => images.getImage(
         ownerType: any(named: 'ownerType'),
         ownerId: any(named: 'ownerId'),
@@ -151,6 +165,8 @@ List<Override> _overrides() {
     chatRepositoryProvider.overrideWithValue(chat),
     healthCheckRepositoryProvider.overrideWithValue(health),
     notificationRepositoryProvider.overrideWithValue(notifications),
+    notificationSettingsRepositoryProvider
+        .overrideWithValue(notificationSettings),
     activePetViewModelProvider.overrideWith(_ActiveFixture.new),
     petListViewModelProvider.overrideWith(_ListFixture.new),
     homeViewModelProvider.overrideWith(_HomeFixture.new),
@@ -216,6 +232,10 @@ final _routes = <String, _Route>{
   'bhi-detail': (path: RoutePaths.bhiDetail, extra: _bhi),
   'vet-summary': (path: RoutePaths.vetSummary, extra: null),
   'profile': (path: RoutePaths.profile, extra: null),
+  'notification-settings': (
+    path: '${RoutePaths.profile}/settings/notifications',
+    extra: null,
+  ),
   'pet-add': (path: RoutePaths.petAdd, extra: null),
   'health-check-capture': (
     path: RoutePaths.healthCheckCapture,

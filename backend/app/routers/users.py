@@ -1,5 +1,8 @@
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from app.database import get_db
@@ -7,8 +10,9 @@ from app.dependencies import get_current_user
 from app.models.user import User
 from app.schemas.user import ProfileResponse, ProfileUpdateRequest, SocialAccountResponse, SocialAccountLinkRequest
 from app.schemas.device_token import DeviceTokenCreate, DeviceTokenDelete
+from app.schemas.notification_settings import NotificationSettingsResponse, NotificationSettingsUpdate
 from app.models.device_token import DeviceToken
-from app.services import user_service
+from app.services import notification_settings_service, user_service
 from app.utils.security import verify_social_identity
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -89,24 +93,19 @@ async def register_device_token(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Register or update FCM device token (upsert)."""
-    result = await db.execute(
-        select(DeviceToken).where(
-            DeviceToken.user_id == current_user.id,
-            DeviceToken.token == request.token,
-        )
+    """기기를 지금 로그인한 사용자에게 등록한다. 이전 사용자에게 남아 있던 등록은 지운다."""
+    # 같은 기기의 등록이 겹쳐도 한 사용자에게만 남도록 차례로 처리한다.
+    await db.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(request.token, 0))))
+    await db.execute(delete(DeviceToken).where(
+        DeviceToken.token == request.token, DeviceToken.user_id != current_user.id,
+    ))
+    values = {"platform": request.platform, "language": request.language,
+              "updated_at": datetime.now(timezone.utc)}
+    await db.execute(
+        insert(DeviceToken)
+        .values(user_id=current_user.id, token=request.token, **values)
+        .on_conflict_do_update(index_elements=[DeviceToken.user_id, DeviceToken.token], set_=values)
     )
-    existing = result.scalar_one_or_none()
-    if existing:
-        existing.platform = request.platform
-        existing.language = request.language
-    else:
-        db.add(DeviceToken(
-            user_id=current_user.id,
-            token=request.token,
-            platform=request.platform,
-            language=request.language,
-        ))
     return {"status": "ok"}
 
 
@@ -126,3 +125,21 @@ async def delete_device_token(
     token = result.scalar_one_or_none()
     if token:
         await db.delete(token)
+
+
+@router.get("/me/notification-settings", response_model=NotificationSettingsResponse)
+async def get_notification_settings(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    return await notification_settings_service.get_settings(db, current_user.id)
+
+
+@router.put("/me/notification-settings", response_model=NotificationSettingsResponse)
+async def update_notification_settings(
+    request: NotificationSettingsUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """보낸 항목만 바꾼다. 앱이 켜질 때 시간대와 언어도 이 경로로 보낸다."""
+    return await notification_settings_service.update_settings(db, current_user, request)
