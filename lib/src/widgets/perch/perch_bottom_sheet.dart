@@ -25,15 +25,24 @@ Future<T?> showPerchBottomSheet<T>(
 }) async {
   if (keep) _openKeptSheets.value++;
   try {
-    return await _show<T>(context, builder);
+    return await _show<T>(context, builder, keep: keep);
   } finally {
     if (keep) _openKeptSheets.value--;
   }
 }
 
-Future<T?> _show<T>(BuildContext context, WidgetBuilder builder) {
+/// [route]가 `keep`을 켠 시트인지.
+bool isKeptSheet(Route<dynamic> route) => route.settings.arguments == _kept;
+const _kept = #keptSheet;
+
+Future<T?> _show<T>(
+  BuildContext context,
+  WidgetBuilder builder, {
+  required bool keep,
+}) {
   return showModalBottomSheet<T>(
     context: context,
+    routeSettings: keep ? const RouteSettings(arguments: _kept) : null,
     useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,

@@ -16,6 +16,7 @@ import 'routes/auth_routes.dart';
 import 'routes/first_use_routes.dart';
 import 'routes/profile_tab.dart';
 import 'routes/records_tab.dart';
+import 'session_watcher.dart';
 
 /// 앱의 라우터 설정
 class AppRouter {
@@ -25,7 +26,10 @@ class AppRouter {
     navigatorKey: rootNavigatorKey,
     initialLocation: RoutePaths.splash,
     debugLogDiagnostics: kDebugMode,
-    observers: AnalyticsService.instance.navigatorObservers,
+    observers: [
+      OpenPopups(),
+      ...AnalyticsService.instance.navigatorObservers,
+    ],
     redirect: (context, state) {
       final currentPath = state.uri.path;
       final isPublicRoute = isPublicPath(currentPath);

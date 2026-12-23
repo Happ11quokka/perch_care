@@ -13,6 +13,7 @@ import 'package:perch_care/src/repositories/auth_repository.dart';
 import 'package:perch_care/src/repositories/first_use_repository.dart';
 import 'package:perch_care/src/repositories/pet_repository.dart';
 import 'package:perch_care/src/repositories/session_repository.dart';
+import 'package:perch_care/src/router/app_router.dart';
 import 'package:perch_care/src/router/app_shell.dart';
 import 'package:perch_care/src/router/app_tab.dart';
 import 'package:perch_care/src/router/route_paths.dart';
@@ -151,8 +152,7 @@ void main() {
   group('적던 화면을 덮었다가', () {
     final l10n = lookupAppLocalizations(const Locale('ko'));
 
-    /// 시작 탭에 글을 적고, 탭바를 덮는 화면에도 적은 뒤에 로그인이 풀린다.
-    Future<void> expireWhileWriting(WidgetTester tester) async {
+    Future<void> start(WidgetTester tester) async {
       session = _Session()..owner = 'mina@example.com';
       final root = GlobalKey<NavigatorState>();
       StatefulShellBranch tab(AppTab tab) => StatefulShellBranch(
@@ -165,6 +165,7 @@ void main() {
           );
       router = GoRouter(
         navigatorKey: root,
+        observers: [OpenPopups()],
         initialLocation: AppTab.start.path,
         routes: [
           ...authRoutes,
@@ -203,6 +204,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+    }
+
+    /// 시작 탭에 글을 적고, 탭바를 덮는 화면에도 적은 뒤에 로그인이 풀린다.
+    Future<void> expireWhileWriting(WidgetTester tester) async {
+      await start(tester);
       await tester.enterText(find.byKey(Key(AppTab.start.name)), '재채기를 해요');
       router.push('/form');
       await tester.pumpAndSettle();
@@ -250,6 +256,50 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(find.text('콩이'), findsNothing);
+    });
+
+    /// 탭 위에 적던 시트, 그 위에 다른 시트와 확인 창을 연 채 로그인 화면으로 간다.
+    Future<void> leaveWithPopups(WidgetTester tester) async {
+      await start(tester);
+      final context = tester.element(find.byKey(Key(AppTab.start.name)));
+      Widget sheet(String text) => PerchBottomSheet(child: Text(text));
+      showPerchBottomSheet<void>(context,
+          keep: true, builder: (_) => sheet('적던 시트'));
+      showPerchBottomSheet<void>(context, builder: (_) => sheet('보던 시트'));
+      showPerchConfirmDialog(context, title: '콩이를 지울까요?', confirmLabel: '지우기');
+      await tester.pumpAndSettle();
+      expect(find.text('콩이를 지울까요?'), findsOneWidget);
+      session.expired.value = true;
+      router.push(RoutePaths.login);
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 5));
+    }
+
+    testWidgets('다른 사람이 로그인하면 열려 있던 시트와 창이 모두 없다', (tester) async {
+      await leaveWithPopups(tester);
+      await signIn(tester, 'juno@example.com');
+      for (final text in ['적던 시트', '보던 시트', '콩이를 지울까요?']) {
+        expect(find.text(text, skipOffstage: false), findsNothing);
+      }
+      expect(openKeptSheets.value, 0);
+      expect(find.byKey(Key(AppTab.start.name)), findsOneWidget);
+    });
+
+    test('앱의 라우터가 열린 시트와 창을 안다', () {
+      expect(AppRouter.router.routerDelegate.builder.observers,
+          contains(isA<OpenPopups>()));
+    });
+
+    testWidgets('같은 사람이 로그인하면 적던 시트만 남는다', (tester) async {
+      await leaveWithPopups(tester);
+      await signIn(tester, 'mina@example.com');
+      expect(find.text('적던 시트'), findsOneWidget);
+      for (final text in ['보던 시트', '콩이를 지울까요?']) {
+        expect(find.text(text, skipOffstage: false), findsNothing);
+      }
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(openKeptSheets.value, 0);
     });
   });
 }
