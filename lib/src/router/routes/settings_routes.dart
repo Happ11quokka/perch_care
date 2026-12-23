@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/terms_content.dart';
 import '../../screens/faq/faq_screen.dart';
+import '../../screens/friends/friend_sharing_screen.dart';
 import '../../screens/settings/delete_account_screen.dart';
 import '../../screens/settings/linked_accounts_screen.dart';
 import '../../screens/settings/notification_settings_screen.dart';
@@ -15,6 +16,7 @@ const notificationSettingsRoute = 'notification-settings';
 
 abstract final class SettingsRouteNames {
   static const String settings = 'settings';
+  static const String friendSharing = 'friend-sharing';
   static const String linkedAccounts = 'linked-accounts';
   static const String deleteAccount = 'delete-account';
 }
@@ -55,6 +57,12 @@ final List<RouteBase> settingsRoutes = [
         name: notificationSettingsRoute,
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const NotificationSettingsScreen(),
+      ),
+      GoRoute(
+        path: 'friends',
+        name: SettingsRouteNames.friendSharing,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const FriendSharingScreen(),
       ),
       GoRoute(
         path: 'accounts',

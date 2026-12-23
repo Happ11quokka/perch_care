@@ -29,8 +29,8 @@ NO_ENERGY = "sick"  # 새 앱의 "없어요", 출시된 앱의 "아픔"
 _MAX_GRAMS = 100_000  # 출시된 앱의 체중·먹이는 값 검사 없이 저장되어 말이 안 되는 값은 여기서 뺀다
 
 
-async def get_health_state(db: AsyncSession, pet_id: UUID) -> HealthStateResponse:
-    """권한은 부르는 쪽이 확인한다. 날짜는 새 주인의 시간대로 정한다."""
+async def get_health_state(db: AsyncSession, pet_id: UUID, until: date | None = None) -> HealthStateResponse:
+    """권한은 부르는 쪽이 확인한다. 날짜는 새 주인의 시간대로 정한다. [until]을 주면 그날의 기록까지만 본다."""
     params = health_model.Params()
     pet = (await db.execute(
         select(Pet).options(joinedload(Pet.breed_standard)).where(Pet.id == pet_id)
@@ -39,7 +39,7 @@ async def get_health_state(db: AsyncSession, pet_id: UUID) -> HealthStateRespons
 
     now = _now()
     # 시간대를 모르면 지금 지구에서 가장 앞선 날짜까지 읽고, 기록을 보고 오늘을 정한다.
-    latest = now.astimezone(ZoneInfo(zone)).date() if zone else (now + timedelta(hours=14)).date()
+    latest = until or (now.astimezone(ZoneInfo(zone)) if zone else now + timedelta(hours=14)).date()
 
     async def read(model, days: int | None, *columns, where=()):
         """최근 days일. None이면 처음부터."""
@@ -62,7 +62,7 @@ async def get_health_state(db: AsyncSession, pet_id: UUID) -> HealthStateRespons
                        where=(DailyRecord.mood.in_(health_model.MOODS),))
 
     # 한국의 아침은 아직 UTC로 어제다. 시간대를 모를 때는 내일 날짜의 기록이 있으면 그날을 오늘로 본다.
-    today = latest if zone else max(
+    today = latest if zone or until else max(
         [now.date(), *(rows[-1].recorded_date for rows in (all_weights, food, moods) if rows)])
 
     stage = current_stage(pet, on=today)

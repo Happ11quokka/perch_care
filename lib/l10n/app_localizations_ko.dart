@@ -3553,10 +3553,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get friend_stateUnknown => '아직 알 수 없어요';
 
   @override
-  String get friend_shareNotice => '친구에게는 연속 기록, 오늘 기록했는지, 대략적인 상태만 공유돼요';
+  String get friend_shareNotice =>
+      '친구에게는 연속 기록, 오늘 기록했는지, 대략적인 상태만 공유돼요. 뒤의 두 가지는 설정에서 끌 수 있어요';
 
   @override
-  String get friend_acceptNotice => '수락하면 서로의 연속 기록, 오늘 기록했는지, 대략적인 상태가 보여요';
+  String get friend_acceptNotice =>
+      '수락하면 서로의 연속 기록, 오늘 기록했는지, 대략적인 상태가 보여요. 뒤의 두 가지는 설정에서 끌 수 있어요';
 
   @override
   String get friend_gone => '친구 목록에 없는 사람이에요';
@@ -3566,7 +3568,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get faq_friendA =>
-      '내 이름, 연속 기록 일수, 오늘 기록했는지, 대략적인 상태(안정·변화 있음)만 보여요. 새 이름, 체중 수치, 사진, 메모, 상담 내용은 보이지 않아요.';
+      '내 이름, 연속 기록 일수, 오늘 기록했는지, 대략적인 상태(안정·변화 있음)만 보여요. 새 이름, 체중 수치, 사진, 메모, 상담 내용은 보이지 않아요. 오늘 기록했는지와 상태는 설정의 ‘친구에게 보이는 것’에서 끌 수 있어요.';
 
   @override
   String deleteAccount_friends(int count) {
@@ -3642,6 +3644,34 @@ class AppLocalizationsKo extends AppLocalizations {
   String friend_recordedToday(String name) {
     return '$name님은 오늘 기록을 마쳤어요';
   }
+
+  @override
+  String friend_todayNotShared(String name) {
+    return '$name님은 오늘 기록했는지를 공유하지 않아요. 연속 기록은 어제까지 보이고 콕 찌르기는 쓸 수 없어요';
+  }
+
+  @override
+  String get friendSharing_title => '친구에게 보이는 것';
+
+  @override
+  String get friendSharing_state => '상태';
+
+  @override
+  String get friendSharing_stateHint =>
+      '‘안정’이나 ‘변화 있음’으로 보여요. 끄면 ‘아직 알 수 없어요’로 보여요.';
+
+  @override
+  String get friendSharing_today => '오늘 기록했는지';
+
+  @override
+  String get friendSharing_todayHint =>
+      '끄면 친구가 콕 찌를 수 없어요. 친구에게 보이는 일수와 상태에는 오늘 기록이 다음 날부터 들어가요.';
+
+  @override
+  String get friendSharing_notice => '이름과 연속 기록은 언제나 보여요. 바꿔도 친구에게 알림은 가지 않아요.';
+
+  @override
+  String get friendSharing_loadFailed => '설정을 불러오지 못했어요';
 
   @override
   String get friend_greeting => '안부 보내기';

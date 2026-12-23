@@ -40,6 +40,11 @@ abstract class FriendRepository {
 
   Future<FoundPerson> search(String code);
 
+  Future<FriendSharing> sharing();
+
+  /// 준 것만 바꾼다.
+  Future<FriendSharing> setSharing({bool? state, bool? recordedToday});
+
   /// 요청을 보내고 그 뒤의 관계를 돌려준다. 상대가 먼저 요청했으면 바로 친구다.
   Future<FriendRelation> request(String code);
 
@@ -109,6 +114,20 @@ class FriendRepositoryImpl implements FriendRepository {
   @override
   Future<FoundPerson> search(String code) async =>
       FoundPerson.fromJson(await _post('/search', {'code': code}));
+
+  @override
+  Future<FriendSharing> sharing() async => FriendSharing.fromJson(
+        await _api.get('/friends/sharing') as Map<String, dynamic>,
+      );
+
+  @override
+  Future<FriendSharing> setSharing({bool? state, bool? recordedToday}) async =>
+      FriendSharing.fromJson(
+        await _api.put(
+          '/friends/sharing',
+          body: {'state': ?state, 'recorded_today': ?recordedToday},
+        ) as Map<String, dynamic>,
+      );
 
   @override
   Future<FriendRelation> request(String code) async =>

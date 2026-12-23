@@ -3519,10 +3519,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get friend_stateUnknown => '暂时无法判断';
 
   @override
-  String get friend_shareNotice => '好友只能看到连续记录、今天是否已记录和大致状态';
+  String get friend_shareNotice => '好友只能看到连续记录、今天是否已记录和大致状态。后两项可以在设置中关闭';
 
   @override
-  String get friend_acceptNotice => '接受后，您可以看到彼此的连续记录、今天是否已记录和大致状态';
+  String get friend_acceptNotice => '接受后，您可以看到彼此的连续记录、今天是否已记录和大致状态。后两项可以在设置中关闭';
 
   @override
   String get friend_gone => '该用户不在您的好友列表中';
@@ -3532,7 +3532,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get faq_friendA =>
-      '只能看到您的名字、连续记录天数、今天是否已记录和大致状态（稳定或有变化）。看不到鸟的名字、体重数值、照片、备注和咨询内容。';
+      '只能看到您的名字、连续记录天数、今天是否已记录和大致状态（稳定或有变化）。看不到鸟的名字、体重数值、照片、备注和咨询内容。今天是否已记录和状态可以在设置的“好友可见内容”中关闭。';
 
   @override
   String deleteAccount_friends(int count) {
@@ -3608,6 +3608,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String friend_recordedToday(String name) {
     return '$name 今天已经记录了';
   }
+
+  @override
+  String friend_todayNotShared(String name) {
+    return '$name 未分享今天是否已记录。您看到的是截至昨天的连续记录，也不能戳一戳';
+  }
+
+  @override
+  String get friendSharing_title => '好友可见内容';
+
+  @override
+  String get friendSharing_state => '状态';
+
+  @override
+  String get friendSharing_stateHint => '显示为“稳定”或“有变化”。关闭后显示为“暂时无法判断”。';
+
+  @override
+  String get friendSharing_today => '今天是否已记录';
+
+  @override
+  String get friendSharing_todayHint => '关闭后，好友不能戳您。今天的记录从第二天起才会计入好友看到的天数和状态。';
+
+  @override
+  String get friendSharing_notice => '名字和连续记录始终可见。更改后不会通知好友。';
+
+  @override
+  String get friendSharing_loadFailed => '无法加载设置';
 
   @override
   String get friend_greeting => '发送问候';

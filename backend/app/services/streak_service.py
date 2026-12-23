@@ -104,16 +104,21 @@ def _now_for(user: User, offset: int) -> Entry:
     return Entry(_day_at(now, offset), now, offset)
 
 
-async def get_streak(db: AsyncSession, user: User) -> StreakResponse:
-    """권한을 확인하지 않는다. 친구에게는 `for_friend`만 보여 준다."""
+def _count(entries: list[Entry]) -> tuple[int, int, Entry | None, list[date]]:
+    """마지막으로 이어진 일수, 가장 길었던 일수, 마지막 기록, 센 날짜들."""
     run, best, last, days = 0, 0, None, []
-    for entry in await counted_entries(db, user.id):
+    for entry in entries:
         if last is None or entry.day != last.day:
             run = run + 1 if last and _continues(last, entry) else 1
             best = max(best, run)
             days.append(entry.day)
         last = entry
+    return run, best, last, days
 
+
+async def get_streak(db: AsyncSession, user: User) -> StreakResponse:
+    """권한을 확인하지 않는다. 친구에게는 `for_friend`만 보여 준다."""
+    run, best, last, days = _count(await counted_entries(db, user.id))
     current = run if last and _continues(last, _now_for(user, last.offset)) else 0
 
     weighed = await db.execute(
@@ -146,19 +151,31 @@ async def _has_records_without_entry_time(db: AsyncSession, user_id: UUID) -> bo
 class ForFriend(NamedTuple):
     current: int
     today: date  # 이 사람의 오늘
-    recorded_today: bool
+    recorded_today: bool | None  # 공유하지 않으면 None
 
 
 async def for_friend(db: AsyncSession, user: User) -> ForFriend:
     """친구에게 보여도 되는 것.
 
     오늘 기록했는지는 세지 않는 체중(출시된 앱의 기록)도 본다. 이미 잰 사람을 콕 찌르지 않게 한다.
-    오늘 잰 새를 지웠어도 기록한 날이다.
+    오늘 잰 새를 지웠어도 기록한 날이다. 그것을 공유하지 않으면 일수도 오늘 기록하지 않은 사람처럼
+    센다. 일수가 오르는 것을 보고 알 수 있기 때문이다.
     """
+    if not user.shares_recorded_today:
+        entries, now = await _until_yesterday(db, user)
+        run, _, last, _ = _count(entries)
+        return ForFriend(run if last and _continues(last, now) else 0, now.day, None)
     streak = await get_streak(db, user)
     today = _now_for(user, streak.last_run.utc_offset_minutes if streak.last_run else 0).day
     recorded = [*streak.last_weighed.values(), *streak.recent_days]
     return ForFriend(streak.current, today, any(day >= today for day in recorded))
+
+
+async def _until_yesterday(db: AsyncSession, user: User) -> tuple[list[Entry], Entry]:
+    """이 사람의 어제까지의 기록과 지금."""
+    entries = await counted_entries(db, user.id)
+    now = _now_for(user, entries[-1].offset if entries else 0)
+    return [entry for entry in entries if entry.day < now.day], now
 
 
 class Days(NamedTuple):
@@ -173,8 +190,12 @@ class Days(NamedTuple):
 
 
 async def get_days(db: AsyncSession, user: User) -> Days:
-    entries = await counted_entries(db, user.id)
-    now = _now_for(user, entries[-1].offset if entries else 0)
+    """함께 연속 기록에 쓸 날짜들. 오늘 기록했는지를 공유하지 않으면 오늘은 내일부터 센다."""
+    if user.shares_recorded_today:
+        entries = await counted_entries(db, user.id)
+        now = _now_for(user, entries[-1].offset if entries else 0)
+    else:
+        entries, now = await _until_yesterday(db, user)
     flown_over = set()
     for last, entry in zip(entries, [*entries[1:], now]):
         if _continues(last, entry):

@@ -9,7 +9,7 @@ import logging
 import re
 import secrets
 import unicodedata
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from uuid import UUID
 
 from fastapi import HTTPException, status
@@ -23,7 +23,8 @@ from app.models.friend import FriendBlock, FriendCode, FriendNudge, FriendReques
 from app.models.pet import Pet
 from app.models.user import User
 from app.schemas.friend import (
-    BlockedUserResponse, FriendRequestResponse, FriendResponse, FriendSearchResponse, FriendsResponse,
+    BlockedUserResponse, FriendRequestResponse, FriendResponse, FriendSearchResponse, FriendSharingUpdate,
+    FriendsResponse,
 )
 from app.services import health_state_service, notify_service, streak_service
 from app.services.notify_service import NotificationKind
@@ -286,6 +287,17 @@ async def _tell(
         db, [other.id], kind, texts, type=type, actor_id=me.id, data=data, quiet_at_night=True)
 
 
+# ── 친구에게 보일 것 ───────────────────────────────────────────────────
+
+async def change_sharing(db: AsyncSession, me: User, change: FriendSharingUpdate) -> User:
+    if change.state is not None:
+        me.shares_state = change.state
+    if change.recorded_today is not None:
+        me.shares_recorded_today = change.recorded_today
+    await db.flush()
+    return me
+
+
 # ── 친구 한 사람 ───────────────────────────────────────────────────────
 
 async def _lock_friend(db: AsyncSession, me: User, friend_id: UUID) -> tuple[User, Friendship]:
@@ -358,6 +370,9 @@ async def nudge(db: AsyncSession, me: User, friend_id: UUID, kind: str) -> Frien
     """콕 찌르기(poke)나 응원(cheer). 각각 받는 사람의 하루에 한 번이다."""
     friend, friendship = await _lock_friend(db, me, friend_id)
     now = await streak_service.for_friend(db, friend)
+    if kind == "poke" and now.recorded_today is None:
+        # 이미 기록한 친구만 거절하면 눌러 보고 알 수 있으므로 언제나 거절한다.
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Not shared")
     if kind == "poke" and now.recorded_today:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Already recorded today")
     n = FriendNudge
@@ -419,7 +434,7 @@ async def _describe(db: AsyncSession, me: User, friend: User, friendship: Friend
         id=friend.id,
         name=display_name(friend.nickname),
         streak=now.current,
-        state=await _state(db, friend.id),
+        state=await _state(db, friend, now) if friend.shares_state else None,
         recorded_today=now.recorded_today,
         together=_together(friendship, me.id),
         together_days=since and streak_service.count_together(
@@ -428,24 +443,26 @@ async def _describe(db: AsyncSession, me: User, friend: User, friendship: Friend
     )
 
 
-async def _state(db: AsyncSession, friend_id: UUID) -> str | None:
+async def _state(db: AsyncSession, friend: User, now: streak_service.ForFriend) -> str | None:
     """상태를 계산하지 못한 친구가 있어도 목록은 보인다."""
+    # 오늘 기록하면 상태가 바뀔 수 있다. 그것을 공유하지 않는 친구는 어제까지의 상태를 보인다.
+    until = now.today - timedelta(days=1) if now.recorded_today is None else None
     try:
         async with db.begin_nested():
-            return await _state_of_birds(db, friend_id)
+            return await _state_of_birds(db, friend.id, until)
     except Exception:
         logger.exception("Could not read the state of a friend's birds")
         return None
 
 
-async def _state_of_birds(db: AsyncSession, user_id: UUID) -> str | None:
+async def _state_of_birds(db: AsyncSession, user_id: UUID, until: date | None) -> str | None:
     """한 마리라도 달라졌으면 changed. 어느 새인지, 왜인지는 알려 주지 않는다.
 
     주인에게 "한 번 더 재볼까요?"라고 묻는 중이면 아직 정해지지 않았으므로 말하지 않는다.
     """
     messages = set()
     for pet_id in await db.scalars(select(Pet.id).where(Pet.user_id == user_id)):
-        health = await health_state_service.get_health_state(db, pet_id)
+        health = await health_state_service.get_health_state(db, pet_id, until)
         weighed = health.last_weight_date
         if health.no_energy or (weighed and health.as_of - weighed <= STATE_FRESH_FOR):
             messages.add(health.message)

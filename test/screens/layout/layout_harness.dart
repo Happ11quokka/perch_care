@@ -328,7 +328,7 @@ class LayoutWorld {
         const FoundPerson(name: 'Juno', relation: FriendRelation.none)
     ..now = const Friends(
       friends: [
-        Friend(id: 'mina', name: 'Mina', streak: 128),
+        Friend(id: 'mina', name: 'Mina', streak: 128, recordedToday: null),
         Friend(
           id: 'juno',
           name: 'Juno',

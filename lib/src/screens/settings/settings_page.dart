@@ -219,6 +219,60 @@ class SettingsRow extends StatelessWidget {
   }
 }
 
+/// [SettingsGroup]의 켜고 끄는 행.
+class SettingsToggleRow extends StatelessWidget {
+  const SettingsToggleRow({
+    super.key,
+    required this.label,
+    this.hint,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final String? hint;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.xs,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 이름은 스위치가 읽으므로 두 번 읽지 않게 한다.
+                ExcludeSemantics(
+                  child: Text(
+                    label,
+                    style:
+                        PerchText.bodyS.copyWith(color: AppColors.textPrimary),
+                  ),
+                ),
+                if (hint case final hint?)
+                  Text(
+                    hint,
+                    style: PerchText.caption
+                        .copyWith(color: AppColors.textSecondary),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          PerchToggle(value: value, semanticLabel: label, onChanged: onChanged),
+        ],
+      ),
+    );
+  }
+}
+
 /// 내용을 받지 못했을 때.
 class SettingsLoadFailed extends StatelessWidget {
   const SettingsLoadFailed({

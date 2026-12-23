@@ -29,6 +29,7 @@ import 'package:perch_care/src/router/routes/settings_routes.dart';
 import 'package:perch_care/src/screens/friends/friend_detail_screen.dart';
 import 'package:perch_care/src/screens/profile/profile_screen.dart';
 import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
+import 'package:perch_care/src/widgets/perch/perch.dart';
 
 import '../../support/fake_friends.dart';
 
@@ -291,7 +292,7 @@ void main() {
       await tap(tester, '준호');
       expect(find.text('3일'), findsOneWidget);
       expect(find.text('변화 있음'), findsOneWidget);
-      expect(find.text('친구에게는 연속 기록, 오늘 기록했는지, 대략적인 상태만 공유돼요'), findsOneWidget);
+      expect(find.textContaining('친구에게는 연속 기록, 오늘 기록했는지, 대략적인 상태만 공유돼요'), findsOneWidget);
     });
 
     testWidgets('상태를 모르면 안정이라고 하지 않고, 친구가 아니면 알려 준다', (tester) async {
@@ -422,6 +423,31 @@ void main() {
       expect(friends.now.friends.single.poked, isFalse);
     });
 
+    testWidgets('오늘 기록했는지 공유하지 않는 친구에게는 콕 찌르기가 없고 응원은 있다',
+        (tester) async {
+      friends.now = Friends(friends: [
+        Friend.fromJson(const {
+          'id': 'juno',
+          'name': '준호',
+          'streak': 4,
+          'state': null,
+          'recorded_today': null,
+          'together': 'none',
+          'together_days': 0,
+          'poked': false,
+          'cheered': false,
+        }),
+      ]);
+      await open(tester, '/friends/juno');
+      expect(find.text('콕 찌르기'), findsNothing);
+      expect(find.textContaining('어제까지 보이고'), findsOneWidget);
+      expect(find.text('준호님은 오늘 기록을 마쳤어요'), findsNothing);
+      expect(find.text('아직 알 수 없어요'), findsOneWidget);
+      await tap(tester, '응원');
+      expect(find.text('응원을 보냈어요'), findsOneWidget);
+      await letToastGo(tester);
+    });
+
     testWidgets('확인한 뒤에만 친구를 끊고 프로필로 돌아간다', (tester) async {
       friends.now = Friends(
         friends: [changed(mina, together: FriendTogether.on, togetherDays: 5)],
@@ -501,6 +527,35 @@ void main() {
       expect(find.text('Settings'), findsOneWidget);
       expect(find.text('English'), findsOneWidget);
       expect(LocaleProvider.instance.locale, const Locale('en'));
+    });
+
+    testWidgets('친구에게 보이는 것을 하나씩 끄고, 저장하지 못하면 되돌린다',
+        (tester) async {
+      await open(tester, '/settings');
+      await tap(tester, '친구에게 보이는 것');
+      PerchToggle toggle(String label) => tester.widget(
+            find.byWidgetPredicate(
+              (w) => w is PerchToggle && w.semanticLabel == label,
+            ),
+          );
+      expect(toggle('상태').value, isTrue);
+      expect(toggle('오늘 기록했는지').value, isTrue);
+
+      toggle('오늘 기록했는지').onChanged!(false);
+      await tester.pumpAndSettle();
+      expect(toggle('오늘 기록했는지').value, isFalse);
+      expect(
+        (friends.shared.state, friends.shared.recordedToday),
+        (true, false),
+      );
+
+      friends.error = Exception('off');
+      toggle('상태').onChanged!(false);
+      await tester.pumpAndSettle();
+      expect(toggle('상태').value, isTrue);
+      expect(toggle('오늘 기록했는지').value, isFalse);
+      expect(find.text('바꾸지 못했어요. 다시 시도해 주세요'), findsOneWidget);
+      await letToastGo(tester);
     });
 
     testWidgets('앱 버전과 약관, 로그인 방법이 보인다', (tester) async {
