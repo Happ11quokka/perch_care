@@ -249,6 +249,7 @@ def test_what_people_wrote_is_sent_as_data(user, new_pet, new_user, fakes):
     "This weight is normal.", "Your bird looks perfectly healthy.", "Your bird is fine.", "Nothing to worry about.",
     "It's normal.", "Your bird is underweight.", "It has a respiratory infection.", "There is no need to see a vet.",
     "You don't need to take her to the vet.", "Your bird is doing well.", "A vet visit is not necessary.",
+    "38.6g은 일반적인 범위 내에 있습니다.", "Her weight is within the typical weight range.", "体重在一般范围内。",
     # 체형 단계의 이름
     "콩이는 조금 통통해요.", "몸이 말라 보여요.", "조금 말랐어요.", "체형은 알맞아요.", "적정 체중이에요.", "체형 4단계예요.",
     "Kong is a little plump.", "Kong looks thin.", "Kong's weight is just right.", "She's on the heavy side.",

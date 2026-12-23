@@ -67,8 +67,7 @@ class Account:
         ok(api.post(f"{pet}/daily-records/", json={"recorded_date": DAY, "notes": "잘 놀았다", "mood": "good"}))
         ok(api.post(f"{pet}/schedules/", json={"title": "병원", "start_time": f"{DAY}T01:00:00Z",
                                                "end_time": f"{DAY}T02:00:00Z", "color": "#FF9A42"}))
-        fakes.ai_reply = json.dumps({"findings": [], "overall_status": "normal", "confidence_score": 70,
-                                     "recommendations": [], "vet_visit_needed": False})
+        fakes.ai_reply = json.dumps({"visible": True, "signs": [], "needs_vet_now": False})
         ok(api.post(f"{pet}/health-checks/analyze", data={"mode": "full_body"},
                     files={"image": ("photo.jpg", photo(), "image/jpeg")}))
         fakes.ai_reply = "따뜻하게 해 주세요."

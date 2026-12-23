@@ -35,7 +35,7 @@ def ai(fakes):
         kind = request.get("response_format", {}).get("json_schema", {}).get("name")
         return {
             "photo_judgement": json.dumps({"sharp": True, "target": "droppings"}),
-            "photo_signs": json.dumps({"visible": True, "signs": []}),
+            "photo_signs": json.dumps({"visible": True, "signs": [], "needs_vet_now": False}),
         }.get(kind, '{"findings": [], "overall_status": "normal"}')
 
     fakes.ai_reply = reply
