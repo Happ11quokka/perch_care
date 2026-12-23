@@ -112,14 +112,17 @@ void main() {
     expect(sync.pendingCount, 2);
     expect(await photoOf(ImageOwnerType.petProfile, 'bird-a'), photo);
 
+    // 못 보낸 체중을 먼저 보내 보고, 못 보내도 지운다.
+    final sent = <String>[];
     server = (request) async {
-      expect(
-        '${request.method} ${request.url.path}',
-        'DELETE /api/v1/pets/bird-a',
-      );
+      sent.add('${request.method} ${request.url.path}');
+      if (request.method != 'DELETE') throw const SocketException('offline');
       return http.Response('', 204);
     };
     await pets.deletePet('bird-a');
+    expect(sent, hasLength(greaterThan(1)));
+    expect(sent.last, 'DELETE /api/v1/pets/bird-a');
+    expect(sent.where((call) => call.startsWith('DELETE')), hasLength(1));
     expect(sync.pendingCount, 1);
     expect(await weights.fetchLocal(petId: 'bird-a'), isEmpty);
     expect(await photoOf(ImageOwnerType.petProfile, 'bird-a'), isNull);

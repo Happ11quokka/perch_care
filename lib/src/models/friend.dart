@@ -33,7 +33,7 @@ class Friend {
         name: json['name'] as String?,
         streak: json['streak'] as int,
         state: FriendState.values.asNameMap()[json['state']],
-        recordedToday: json['recorded_today'] as bool,
+        recordedToday: json['recorded_today'] as bool?,
         together: FriendTogether.values.asNameMap()[json['together']] ??
             FriendTogether.none,
         togetherDays: json['together_days'] as int,
@@ -47,14 +47,15 @@ class Friend {
   /// 이름을 정하지 않았으면 null.
   final String? name;
 
-  /// 지금 이어지는 연속 기록 일수.
+  /// 지금 이어지는 연속 기록 일수. [recordedToday]가 null이면 어제까지의 것이다.
   final int streak;
 
-  /// 기록이 모자라거나 오래돼 말할 수 없으면 null.
+  /// 기록이 모자라거나 오래돼 말할 수 없거나, 친구가 공유하지 않으면 null.
   final FriendState? state;
 
-  /// 친구의 오늘에 체중을 기록했는지. 기록한 친구는 콕 찌를 수 없다.
-  final bool recordedToday;
+  /// 친구의 오늘에 체중을 기록했는지. 친구가 공유하지 않으면 null.
+  /// false일 때만 콕 찌를 수 있다.
+  final bool? recordedToday;
 
   final FriendTogether together;
 
@@ -64,6 +65,25 @@ class Friend {
   /// 내가 오늘 이미 보냈는지. 하루는 친구의 날짜로 센다.
   final bool poked;
   final bool cheered;
+}
+
+/// 내가 친구에게 보일 것. 이름과 연속 기록은 언제나 보인다.
+class FriendSharing {
+  const FriendSharing({this.state = true, this.recordedToday = true});
+
+  factory FriendSharing.fromJson(Map<String, dynamic> json) => FriendSharing(
+        state: json['state'] as bool,
+        recordedToday: json['recorded_today'] as bool,
+      );
+
+  /// 안정, 변화 있음.
+  final bool state;
+  final bool recordedToday;
+
+  FriendSharing copyWith({bool? state, bool? recordedToday}) => FriendSharing(
+        state: state ?? this.state,
+        recordedToday: recordedToday ?? this.recordedToday,
+      );
 }
 
 /// 받은 친구 요청이나 내가 차단한 사람. 이름만 안다.

@@ -79,6 +79,19 @@ def days(together):
     return count
 
 
+def test_deleting_a_bird_keeps_the_days_together(together, at):
+    mina, juno = together
+    for person in together:
+        person.bird.weigh_daily(1, 5)
+    at("2026-12-05 21:00")
+    before = seen(mina, juno)
+    assert (before["together_days"], before["recorded_today"]) == (5, True)
+    juno.bird.delete()
+    assert seen(mina, juno) == {**before, "state": None}
+    assert days(together) == 5
+    act(mina, juno, "poke", 409)  # 오늘 기록한 사람이다
+
+
 # ── 요청과 답 ─────────────────────────────────────────────────────────
 
 def test_ask_and_accept(friends):
@@ -366,6 +379,52 @@ def test_a_record_from_a_released_app_also_means_recorded(friends):
     mina, juno = friends
     ok(juno.api.post(f"{juno.bird.base}/weights/", json={"recorded_date": "2026-12-01", "weight": 38.9}), 201)
     assert seen(mina, juno)["recorded_today"] is True
+
+
+def hides_today(person, hidden=True):
+    ok(person.api.put("/friends/sharing", json={"recorded_today": not hidden}))
+
+
+def test_nothing_changes_when_a_friend_who_hides_today_records(together, at):
+    """일수, 함께한 일수, 콕 찌르기의 답 어느 것으로도 오늘 기록했는지 알 수 없다."""
+    mina, juno = together
+    hides_today(juno)
+    for person in together:
+        person.bird.weigh_daily(1, 4)
+    mina.bird.weigh("2026-12-05 08:00")
+    at("2026-12-05 21:00")
+    refused = mina.api.post(f"/friends/{juno.id}/poke")
+    before = seen(mina, juno)
+    assert (before["streak"], before["recorded_today"], before["together_days"]) == (4, None, 4)
+
+    juno.bird.weigh("2026-12-05 20:00")
+    assert seen(mina, juno) == before
+    again = mina.api.post(f"/friends/{juno.id}/poke")
+    assert (again.status_code, again.text) == (refused.status_code, refused.text) == (409, refused.text)
+    assert "friend_poke" not in [kind for kind, _ in juno.inbox()]
+    act(mina, juno, "cheer")  # 응원은 언제나 보낼 수 있다
+    # 두 사람에게 같은 일수가 보이고, 본인의 연속 기록은 그대로다.
+    assert days(together) == 4
+    assert ok(juno.api.get("/users/me/streak"))["current"] == 5
+    assert seen(juno, mina)["recorded_today"] is True
+
+    at("2026-12-06 00:01")
+    shown = seen(mina, juno)
+    assert (shown["streak"], shown["together_days"]) == (5, 5)
+    hides_today(juno, False)
+    assert seen(mina, juno)["recorded_today"] is False
+    act(mina, juno, "poke")
+
+
+def test_a_break_shows_the_next_day_even_if_today_is_hidden(together, at):
+    mina, juno = together
+    hides_today(juno)
+    for person in together:
+        person.bird.weigh_daily(1, 3)
+    at("2026-12-05 09:00")
+    assert (seen(mina, juno)["streak"], days(together)) == (0, 0)
+    juno.bird.weigh("2026-12-05 08:00")
+    assert (seen(mina, juno)["streak"], days(together)) == (0, 0)
 
 
 @pytest.mark.parametrize("off, silent, loud", [

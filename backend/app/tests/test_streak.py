@@ -29,6 +29,9 @@ class Bird:
     def delete_day(self, day):
         assert self.api.delete(f"{self.base}/weights/by-date/{day}").status_code == 204
 
+    def delete(self):
+        assert self.api.delete(self.base).status_code == 204
+
 
 def instant(local, offset):
     return datetime.fromisoformat(local).replace(tzinfo=timezone(timedelta(minutes=offset)))
@@ -202,6 +205,60 @@ def test_deleting_today_takes_today_back(streak, bird):
     assert streak("2026-12-09 21:00")["current"] == 1
     bird.weigh("2026-12-09 21:01")
     assert streak("2026-12-09 21:02")["current"] == 2
+
+
+def test_deleting_a_bird_keeps_the_streak(streak, bird, user, new_pet, sql):
+    other = Bird(user, new_pet(user))
+    bird.weigh_daily(1, 4)
+    bird.weigh_daily(6, 8)
+    bird.weigh("2026-12-08 21:00")
+    other.weigh("2026-12-08 20:00")
+    other.weigh("2026-12-09 20:00")
+    before = streak("2026-12-09 21:00")
+    assert (before["current"], before["best"]) == (4, 4)
+
+    bird.delete()
+    after = streak("2026-12-09 21:00")
+    assert after["last_weighed"].keys() == {other.base[6:]}
+    assert {k: v for k, v in after.items() if k != "last_weighed"} == {
+        k: v for k, v in before.items() if k != "last_weighed"}
+    # 마지막 새를 지워도 같고, 다음에 등록한 새로 이어 간다.
+    other.delete()
+    assert streak("2026-12-09 21:00")["current"] == 4
+    Bird(user, new_pet(user)).weigh("2026-12-10 20:00")
+    grown = streak("2026-12-10 20:01")
+    assert (grown["current"], grown["best"]) == (5, 5)
+    # 체중이나 새는 남기지 않는다.
+    assert sql("SELECT * FROM kept_streak_days LIMIT 1")[0].keys() == {
+        "user_id", "recorded_date", "entered_at", "utc_offset_minutes"}
+
+
+def test_a_day_deleted_by_hand_does_not_come_back_with_the_bird(streak, bird, user, new_pet):
+    """새를 지울 때 남는 것은 그때까지 센 날뿐이다."""
+    other = Bird(user, new_pet(user))
+    bird.weigh_daily(5, 9)
+    bird.weigh("2026-12-09 20:30", day="2026-12-04")  # 나중에 채운 날
+    bird.delete_day("2026-12-07")
+    bird.delete()
+    after = streak("2026-12-09 21:00")
+    assert (after["current"], after["best"], after["recent_days"]) == (
+        2, 2, ["2026-12-05", "2026-12-06", "2026-12-08", "2026-12-09"])
+    # 남은 새의 날을 손으로 지우면 전처럼 빠진다.
+    other.weigh("2026-12-10 20:00")
+    assert streak("2026-12-10 20:01")["current"] == 3
+    other.delete_day("2026-12-10")
+    assert streak("2026-12-10 20:01")["current"] == 2
+
+
+def test_deleting_a_bird_after_travelling_keeps_the_streak(streak, bird):
+    bird.weigh("2026-12-08 08:00", LA)
+    bird.weigh("2026-12-09 20:00", LA)
+    bird.weigh("2026-12-11 08:00")
+    bird.weigh("2026-12-11 20:00")
+    before = streak("2026-12-11 21:00")
+    assert before["current"] == 3
+    bird.delete()
+    assert streak("2026-12-11 21:00")["last_run"] == before["last_run"]
 
 
 # ── 입력한 순간을 모르는 기록, 쉼터 ──────────────────────────────────────

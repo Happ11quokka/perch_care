@@ -247,6 +247,10 @@ def test_what_people_wrote_is_sent_as_data(user, new_pet, new_user, fakes):
     "This weight is normal.", "Your bird looks perfectly healthy.", "Your bird is fine.", "Nothing to worry about.",
     "It's normal.", "Your bird is underweight.", "It has a respiratory infection.", "There is no need to see a vet.",
     "You don't need to take her to the vet.", "Your bird is doing well.", "A vet visit is not necessary.",
+    # 체형 단계의 이름
+    "콩이는 조금 통통해요.", "몸이 말라 보여요.", "조금 말랐어요.", "체형은 알맞아요.", "적정 체중이에요.", "체형 4단계예요.",
+    "Kong is a little plump.", "Kong looks thin.", "Kong's weight is just right.", "She's on the heavy side.",
+    "它有点胖。", "体型偏瘦。", "体重很合适。", "体型属于第4级。",
     "体重正常。", "它很健康。", "没有问题，不用担心。", "请放心。", "不用去医院。", "体重过轻。", "比正常体重轻，属于正常以下。",
 ])
 def test_a_verdict_is_not_shown(user, pet, fakes, line):
@@ -283,6 +287,8 @@ def test_medicine_and_doses_are_left_to_the_vet(user, pet, fakes, line):
     "병원에 전화하세요.", "정상인지 알 수 없어요.", "정상이라고 말할 수 없어요.", "문제가 없는지 병원에서 확인해 주세요.",
     "병원에 가야 하는지는 전화로 물어보세요.", "건강해 보여도 갑자기 나빠질 수 있어요.", "숨을 가쁘게 쉬면 바로 병원에 가세요.",
     "새가 안심할 수 있게 조용하게 해 주세요.", "걱정되면 병원에 연락해 주세요.", "하루 이틀 지켜보고 달라지면 병원에 물어보세요.",
+    "말라붙은 변이 있으면 사진을 찍어 주세요.", "마른 수건으로 닦아 주세요.", "체중이 알맞은지는 알 수 없어요.",
+    "The droppings look thin and watery.", "Weigh at the right time of day.", "请准备温度合适的地方。",
     "케이지는 26.5도 안팎으로 따뜻하게 해 주세요.", "물은 하루에 2.5ml쯤 마셔요.",
     "The records alone cannot tell if this weight is normal.", "Call a vet who treats birds.",
     "Ask a vet whether your bird is healthy.", "Keep the cage in a warm, quiet room.",
@@ -795,18 +801,20 @@ def test_an_answer_on_the_screen_is_not_announced(user, new_user, pet, fakes, ti
     assert (len(fakes.pushes), len(inbox(user))) == (1, 1)
 
 
-def test_the_notice_follows_the_settings_and_the_night(user, new_user, pet, new_pet, fakes, tick, later, send_pushes):
-    with_phone(user, answer_arrived=False)
-    ask(user, pet)
+def test_the_notice_follows_the_settings_and_rings_at_night(
+    user, new_user, pet, new_pet, fakes, tick, later, send_pushes,
+):
+    """밤에 묻고 앱을 나간 사람도 답이 왔는지 알아야 한다. 이 알림을 끈 사람에게는 밤에도 가지 않는다."""
     hour = datetime.now(timezone.utc).hour
     night = f"Etc/GMT{hour - 23 if hour > 10 else hour + 1:+d}".replace("+0", "")
-    sleeping = new_user()
-    with_phone(sleeping, timezone=night)
-    ask(sleeping, new_pet(sleeping))
+    awake = new_user()
+    for owner, bird, wanted in ((user, pet, False), (awake, new_pet(awake), True)):
+        with_phone(owner, answer_arrived=wanted, timezone=night)
+        ask(owner, bird)
     later(11)
     tick(), send_pushes()
-    assert fakes.pushes == []
-    assert (inbox(user), inbox(sleeping)) == ([], [("answer_arrived", False)])
+    assert [push["data"]["type"] for push in fakes.pushes] == ["answer_arrived"]
+    assert (inbox(user), inbox(awake)) == ([], [("answer_arrived", False)])
 
 
 def test_an_answer_in_a_deleted_conversation_is_not_announced(user, pet, fakes, tick, later, send_pushes, sql):

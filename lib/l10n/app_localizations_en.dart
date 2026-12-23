@@ -736,6 +736,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bodyShape_title => 'Body shape';
+
+  @override
+  String bodyShape_position(int number) {
+    return 'Body shape, step $number of 5';
+  }
+
+  @override
+  String get bodyShape_howToMethod => 'See how it works';
+
+  @override
   String bodyShape_step(int number, String name) {
     return 'Body shape $number of 5 · $name';
   }
@@ -2558,7 +2569,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faq_deleteBirdA =>
-      'All of that bird\'s weight, food and photo records are deleted with it, and this can\'t be undone.';
+      'All of that bird\'s weight, food and photo records are deleted with it, and this can\'t be undone. Your streak doesn\'t go down. Past chats with Dr. Parrot stay, and you can delete them separately.';
 
   @override
   String get faq_deleteAccountQ =>
@@ -3572,7 +3583,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get birdPhotos_deleteMessage =>
-      'The photo and its result will be deleted. This can\'t be undone.';
+      'The photo and its result will be deleted. This can\'t be undone.\n\nPast chats with Dr. Parrot keep what was said about this photo. You can delete those chats separately in Past chats.';
 
   @override
   String get birdPhotos_deleted => 'Result deleted';
@@ -3602,11 +3613,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get birdDelete_streak =>
-      'Days when you recorded only this bird will drop out of your streak.';
+      'Days when you recorded only this bird still count toward your streak.';
 
   @override
   String get birdDelete_kept =>
-      'Saved foods and your chats with Dr. Parrot stay.';
+      'Saved foods stay. Past chats with Dr. Parrot also keep this bird\'s name and what was said about it. You can delete those chats separately in Past chats.';
 
   @override
   String birdDelete_done(String name) {
@@ -3832,11 +3843,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get friend_shareNotice =>
-      'Friends only see your streak, whether you recorded today and your general status';
+      'Friends only see your streak, whether you recorded today and your general status. You can turn off the last two in Settings';
 
   @override
   String get friend_acceptNotice =>
-      'If you accept, you will see each other\'s streak, whether you recorded today and general status';
+      'If you accept, you will see each other\'s streak, whether you recorded today and general status. You can turn off the last two in Settings';
 
   @override
   String get friend_gone => 'This person isn\'t in your friends list';
@@ -3846,7 +3857,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faq_friendA =>
-      'Only your name, your streak, whether you recorded today and a general status (stable or changed). They can\'t see your birds\' names, weights, photos, notes or chats.';
+      'Only your name, your streak, whether you recorded today and a general status (stable or changed). They can\'t see your birds\' names, weights, photos, notes or chats. You can turn off the status and whether you recorded today under What friends see in Settings.';
 
   @override
   String deleteAccount_friends(int count) {
@@ -3940,6 +3951,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String friend_recordedToday(String name) {
     return '$name already recorded today';
   }
+
+  @override
+  String friend_todayNotShared(String name) {
+    return '$name doesn\'t share whether they recorded today. You see their streak up to yesterday and can\'t poke them';
+  }
+
+  @override
+  String get friendSharing_title => 'What friends see';
+
+  @override
+  String get friendSharing_state => 'Status';
+
+  @override
+  String get friendSharing_stateHint =>
+      'Shown as “Stable” or “Changed”. If off, friends see “Not known yet”.';
+
+  @override
+  String get friendSharing_today => 'Whether you recorded today';
+
+  @override
+  String get friendSharing_todayHint =>
+      'If off, friends can\'t poke you, and today\'s records count toward the streak and status they see from the next day.';
+
+  @override
+  String get friendSharing_notice =>
+      'Your name and streak are always shown. Friends aren\'t notified when you change this.';
+
+  @override
+  String get friendSharing_loadFailed => 'Could not load this setting';
 
   @override
   String get friend_greeting => 'Say hello';

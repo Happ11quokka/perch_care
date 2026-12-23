@@ -149,6 +149,8 @@ class _TogetherCardState extends ConsumerState<TogetherCard>
 }
 
 /// 콕 찌르기와 응원. 친구의 새에게 변화가 있으면 안부 보내기가 더해진다.
+///
+/// 오늘 기록했는지 공유하지 않는 친구는 콕 찌를 수 없다.
 class FriendActions extends ConsumerStatefulWidget {
   const FriendActions(this.friend, {super.key});
 
@@ -167,10 +169,12 @@ class _FriendActionsState extends ConsumerState<FriendActions>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final friend = widget.friend;
-    final canPoke = !busy && !friend.recordedToday && !friend.poked;
+    final canPoke = !busy && friend.recordedToday == false && !friend.poked;
     final canCheer = !busy && !friend.cheered;
 
-    final poke = PerchButton.secondary(
+    final poke = friend.recordedToday == null
+        ? null
+        : PerchButton.secondary(
       label: l10n.friend_poke,
       size: PerchButtonSize.small,
       icon: _icon(PerchIconData.poke, canPoke),
@@ -208,7 +212,9 @@ class _FriendActionsState extends ConsumerState<FriendActions>
     // 글자가 커지면 세 버튼이 한 줄에 들어가지 않는다.
     final stacked = usesLargeText(context);
     final notes = [
-      if (friend.recordedToday)
+      if (friend.recordedToday == null)
+        l10n.friend_todayNotShared(personName(l10n, friend.name)),
+      if (friend.recordedToday == true)
         l10n.friend_recordedToday(personName(l10n, friend.name)),
       if (friend.poked || friend.cheered) l10n.friend_oncePerDay,
     ];
@@ -218,15 +224,18 @@ class _FriendActionsState extends ConsumerState<FriendActions>
       spacing: AppSpacing.sm,
       children: [
         if (stacked) ...[
-          poke,
+          ?poke,
           cheer,
           ?greet,
         ] else
           Row(
             spacing: AppSpacing.sm,
             children: greet == null
-                ? [Expanded(child: poke), Expanded(child: cheer)]
-                : [poke, cheer, Expanded(child: greet)],
+                ? [
+                    if (poke != null) Expanded(child: poke),
+                    Expanded(child: cheer),
+                  ]
+                : [?poke, cheer, Expanded(child: greet)],
           ),
         for (final note in notes)
           Text(

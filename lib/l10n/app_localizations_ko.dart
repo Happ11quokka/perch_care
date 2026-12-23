@@ -706,6 +706,17 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get bodyShape_title => '체형';
+
+  @override
+  String bodyShape_position(int number) {
+    return '체형 5단계 중 $number단계';
+  }
+
+  @override
+  String get bodyShape_howToMethod => '계산 방법 보기';
+
+  @override
   String bodyShape_step(int number, String name) {
     return '체형 $number단계 · $name';
   }
@@ -2398,7 +2409,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get faq_deleteBirdA =>
-      '해당 새의 체중·사료·사진 기록이 모두 함께 삭제되며, 삭제 후에는 되돌릴 수 없어요.';
+      '해당 새의 체중·사료·사진 기록이 모두 함께 삭제되며, 삭제 후에는 되돌릴 수 없어요. 연속 기록은 줄지 않아요. 앵박사와 나눈 지난 대화는 남고, 따로 지울 수 있어요.';
 
   @override
   String get faq_deleteAccountQ => '탈퇴하면 기록은 어떻게 돼요?';
@@ -3315,7 +3326,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get birdPhotos_deleteTitle => '이 결과를 삭제할까요?';
 
   @override
-  String get birdPhotos_deleteMessage => '사진과 확인 결과가 지워지고 되돌릴 수 없어요.';
+  String get birdPhotos_deleteMessage =>
+      '사진과 확인 결과가 지워지고 되돌릴 수 없어요.\n\n앵박사와 나눈 지난 대화에는 이 사진에 대한 이야기가 남아요. 대화는 ‘지난 대화’에서 따로 지울 수 있어요.';
 
   @override
   String get birdPhotos_deleted => '결과를 삭제했어요';
@@ -3342,10 +3354,11 @@ class AppLocalizationsKo extends AppLocalizations {
       '체중, 사료 기록, 메모와 기운, 사진과 확인 결과가 모두 지워지고 되돌릴 수 없어요. 보낸 병원 방문 요약 링크도 열리지 않아요.';
 
   @override
-  String get birdDelete_streak => '이 새만 기록한 날은 연속 기록에서 빠져요.';
+  String get birdDelete_streak => '이 새만 기록한 날도 연속 기록에 그대로 남아요.';
 
   @override
-  String get birdDelete_kept => '등록한 사료와 앵박사와 나눈 대화는 남아요.';
+  String get birdDelete_kept =>
+      '등록한 사료는 남아요. 앵박사와 나눈 지난 대화에도 이 새의 이름과 이야기가 남아요. 대화는 ‘지난 대화’에서 따로 지울 수 있어요.';
 
   @override
   String birdDelete_done(String name) {
@@ -3546,10 +3559,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get friend_stateUnknown => '아직 알 수 없어요';
 
   @override
-  String get friend_shareNotice => '친구에게는 연속 기록, 오늘 기록했는지, 대략적인 상태만 공유돼요';
+  String get friend_shareNotice =>
+      '친구에게는 연속 기록, 오늘 기록했는지, 대략적인 상태만 공유돼요. 뒤의 두 가지는 설정에서 끌 수 있어요';
 
   @override
-  String get friend_acceptNotice => '수락하면 서로의 연속 기록, 오늘 기록했는지, 대략적인 상태가 보여요';
+  String get friend_acceptNotice =>
+      '수락하면 서로의 연속 기록, 오늘 기록했는지, 대략적인 상태가 보여요. 뒤의 두 가지는 설정에서 끌 수 있어요';
 
   @override
   String get friend_gone => '친구 목록에 없는 사람이에요';
@@ -3559,7 +3574,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get faq_friendA =>
-      '내 이름, 연속 기록 일수, 오늘 기록했는지, 대략적인 상태(안정·변화 있음)만 보여요. 새 이름, 체중 수치, 사진, 메모, 상담 내용은 보이지 않아요.';
+      '내 이름, 연속 기록 일수, 오늘 기록했는지, 대략적인 상태(안정·변화 있음)만 보여요. 새 이름, 체중 수치, 사진, 메모, 상담 내용은 보이지 않아요. 오늘 기록했는지와 상태는 설정의 ‘친구에게 보이는 것’에서 끌 수 있어요.';
 
   @override
   String deleteAccount_friends(int count) {
@@ -3635,6 +3650,34 @@ class AppLocalizationsKo extends AppLocalizations {
   String friend_recordedToday(String name) {
     return '$name님은 오늘 기록을 마쳤어요';
   }
+
+  @override
+  String friend_todayNotShared(String name) {
+    return '$name님은 오늘 기록했는지를 공유하지 않아요. 연속 기록은 어제까지 보이고 콕 찌르기는 쓸 수 없어요';
+  }
+
+  @override
+  String get friendSharing_title => '친구에게 보이는 것';
+
+  @override
+  String get friendSharing_state => '상태';
+
+  @override
+  String get friendSharing_stateHint =>
+      '‘안정’이나 ‘변화 있음’으로 보여요. 끄면 ‘아직 알 수 없어요’로 보여요.';
+
+  @override
+  String get friendSharing_today => '오늘 기록했는지';
+
+  @override
+  String get friendSharing_todayHint =>
+      '끄면 친구가 콕 찌를 수 없어요. 친구에게 보이는 일수와 상태에는 오늘 기록이 다음 날부터 들어가요.';
+
+  @override
+  String get friendSharing_notice => '이름과 연속 기록은 언제나 보여요. 바꿔도 친구에게 알림은 가지 않아요.';
+
+  @override
+  String get friendSharing_loadFailed => '설정을 불러오지 못했어요';
 
   @override
   String get friend_greeting => '안부 보내기';

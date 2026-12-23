@@ -18,6 +18,8 @@ class FakeFriends implements FriendRepository {
   final codes = <String, FoundPerson>{};
   FriendRelation afterRequest = FriendRelation.requested;
 
+  FriendSharing shared = const FriendSharing();
+
   String code = 'PERCH-7K2Q';
   final searched = <String>[];
 
@@ -69,6 +71,18 @@ class FakeFriends implements FriendRepository {
     searched.add(code);
     _check();
     return codes[code] ?? (throw const FriendNotFound());
+  }
+
+  @override
+  Future<FriendSharing> sharing() async {
+    _check();
+    return shared;
+  }
+
+  @override
+  Future<FriendSharing> setSharing({bool? state, bool? recordedToday}) async {
+    _check();
+    return shared = shared.copyWith(state: state, recordedToday: recordedToday);
   }
 
   @override
@@ -137,7 +151,7 @@ class FakeFriends implements FriendRepository {
   @override
   Future<Friend> poke(String friendId) async => _set(
         friendId,
-        (f) => f.poked || f.recordedToday
+        (f) => f.poked || f.recordedToday != false
             ? throw const AlreadySentToday()
             : changed(f, poked: true),
       );

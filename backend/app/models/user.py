@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import Integer, String, DateTime
+from sqlalchemy import Boolean, Integer, String, DateTime, true
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base
@@ -24,6 +24,9 @@ class User(Base):
     token_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
     # 마지막으로 로그아웃시킬 때 남겨 둔 기기(토큰의 sid). 이 기기의 토큰은 ver가 옛것이어도 쓸 수 있다.
     kept_session_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    # 친구에게 보일지: 대략적인 상태(안정, 변화 있음)와 오늘 기록했는지. 서버의 `friend_service`가 지킨다.
+    shares_state: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=true())
+    shares_recorded_today: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=true())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 

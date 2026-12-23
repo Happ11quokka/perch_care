@@ -20,6 +20,7 @@ def test_every_switch_is_off_by_default(user, operator):
     switches = operator.get("/admin/feature-switches").json()
     assert {s["key"]: s["state"] for s in switches} == {
         "shelter": "off", "judgment_card": "off", "assertive_medical_text": "off",
+        "body_shape_names": "off",
     }
 
 

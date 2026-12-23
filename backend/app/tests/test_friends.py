@@ -421,6 +421,46 @@ def test_friend_sees_name_streak_and_state_and_nothing_else(friends, weigh):
         assert mina.api.get(f"{base}/{path}").status_code == 404
 
 
+def share(person, **change):
+    return ok(person.api.put("/friends/sharing", json=change))
+
+
+def test_sharing_is_on_until_turned_off_one_by_one(mina):
+    assert ok(mina.api.get("/friends/sharing")) == {"state": True, "recorded_today": True}
+    assert share(mina, state=False) == {"state": False, "recorded_today": True}
+    assert share(mina, recorded_today=False) == {"state": False, "recorded_today": False}
+    assert share(mina, state=True) == {"state": True, "recorded_today": False}
+    assert ok(mina.api.get("/friends/sharing")) == {"state": True, "recorded_today": False}
+
+
+def test_a_hidden_state_looks_like_one_that_cannot_be_told(friends, weigh):
+    mina, juno = friends
+    unknown = seen(mina, juno)
+    share(juno, state=False)
+    assert seen(mina, juno) == unknown
+    weigh(juno, *LOSS)
+    assert seen(mina, juno) == {**unknown, "recorded_today": True}
+    assert ok(mina.api.post(f"/friends/{juno.id}/cheer"))["state"] is None
+    weigh(mina, *LOSS)
+    assert seen(juno, mina)["state"] == "changed"  # 끈 사람에게도 친구의 것은 보인다
+    share(juno, state=True)
+    assert seen(mina, juno)["state"] == "changed"
+
+
+def test_the_state_does_not_give_away_a_record_of_today(friends, weigh):
+    """오늘 재면 달라지는 상태는 다음 날부터 보인다."""
+    mina, juno = friends
+    share(juno, recorded_today=False)
+    pet = weigh(juno, *FLAT, last_ago=9)
+    before = seen(mina, juno)
+    assert before["state"] is None  # 오래된 기록이다
+    ok(juno.api.post(f"/pets/{pet['id']}/weights/", json={"recorded_date": str(NOW.date()), "weight": 95}), 201)
+    ok(juno.api.post(f"/pets/{pet['id']}/daily-records/", json={"recorded_date": str(NOW.date()), "mood": "sick"}), 201)
+    assert seen(mina, juno) == before
+    share(juno, recorded_today=True)
+    assert seen(mina, juno)["state"] == "changed"
+
+
 def test_state_is_changed_when_any_bird_changed(friends, weigh):
     mina, juno = friends
     assert seen(mina, juno)["state"] is None  # 새가 없다
@@ -483,10 +523,10 @@ def test_a_friend_whose_state_cannot_be_read_is_still_listed(mina, juno, new_per
     ok(sora.api.post(f"/pets/{fine}/daily-records/", json={"recorded_date": date.today().isoformat(), "mood": "sick"}), 201)
     read = health_state_service.get_health_state
 
-    async def fail_for_one(db, pet_id):
+    async def fail_for_one(db, pet_id, until):
         if str(pet_id) == broken:
             await db.execute(text("SELECT 1 / 0"))
-        return await read(db, pet_id)
+        return await read(db, pet_id, until)
 
     monkeypatch.setattr(health_state_service, "get_health_state", fail_for_one)
     assert {f["name"]: f["state"] for f in mina.all()["friends"]} == {"준호": None, "소라": "changed"}

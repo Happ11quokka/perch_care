@@ -106,6 +106,7 @@ class WeightGraph extends ConsumerWidget {
             unit: (weight) => '${_weight(weight)}g',
             weeklyAverages: graph.weeklyAverages,
             drawLine: weighedDays >= recordsForTrend,
+            joinWithin: DateTime.daysPerWeek,
             onSelectDay: onSelectDay,
           ),
         ),

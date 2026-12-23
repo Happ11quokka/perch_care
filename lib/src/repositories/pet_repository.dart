@@ -8,6 +8,7 @@ import '../models/pet_birth.dart';
 import '../services/pet/bird_local_data.dart';
 import '../services/pet/pet_service.dart';
 import '../services/pet/pet_local_cache_service.dart';
+import '../services/sync/sync_service.dart';
 
 /// 연결이 끊겨 활성 새를 서버에 알리지 못했다.
 class ActivePetNotSent implements Exception {}
@@ -77,11 +78,14 @@ class PetRepositoryImpl implements PetRepository {
   PetRepositoryImpl({
     PetService? service,
     PetLocalCacheService? cache,
+    SyncService? sync,
   })  : _service = service ?? PetService.instance,
-        _cache = cache ?? PetLocalCacheService.instance;
+        _cache = cache ?? PetLocalCacheService.instance,
+        _sync = sync ?? SyncService.instance;
 
   final PetService _service;
   final PetLocalCacheService _cache;
+  final SyncService _sync;
 
   @override
   Future<List<Pet>> getMyPets({bool forceRefresh = false}) =>
@@ -159,6 +163,15 @@ class PetRepositoryImpl implements PetRepository {
 
   @override
   Future<void> deletePet(String petId) async {
+    // 서버는 지우는 순간까지 받은 체중으로 연속 기록을 남긴다. 아직 못 보낸 저장과
+    // 삭제를 먼저 보내야 오늘이 빠지거나 손으로 지운 날이 남지 않는다.
+    if (_sync
+        .getPendingItems(SyncService.weightMeasurementType, petId)
+        .isNotEmpty) {
+      await _sync
+          .processQueue()
+          .timeout(const Duration(seconds: 5), onTimeout: () {});
+    }
     await _service.deletePet(petId);
     await BirdLocalData.erase(petId);
   }

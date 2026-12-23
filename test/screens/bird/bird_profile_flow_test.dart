@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:perch_care/src/models/app_feature.dart';
 import 'package:perch_care/src/repositories/breed_repository.dart';
 import 'package:perch_care/src/models/breed_standard.dart';
 import 'package:perch_care/src/models/body_shape.dart';
@@ -37,6 +38,7 @@ import 'package:perch_care/src/router/routes/bird_routes.dart';
 import 'package:perch_care/src/router/routes/chat_routes.dart';
 import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
 import 'package:perch_care/src/view_models/records/records_calendar_view_model.dart';
+import 'package:perch_care/src/view_models/feature_switch/feature_switch_view_model.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 
 import '../support/record_screen_harness.dart';
@@ -131,6 +133,7 @@ void main() {
   late _Health health;
   late _Streaks streaks;
   late _Calendar calendar;
+  late Set<AppFeature> features;
   late List<Pet> birds;
   late List<HealthCheckRecord> photos;
   late List<RegisteredFood> pantry;
@@ -159,6 +162,7 @@ void main() {
     calendar = _Calendar();
     photos = [];
     pantry = [];
+    features = {};
     // 앱은 토리(a)를 보고 있고, 프로필은 콩이(b)의 것을 연다.
     birds = [
       testPet('a').copyWith(name: '토리', isActive: true),
@@ -234,6 +238,8 @@ void main() {
         streakRepositoryProvider.overrideWithValue(streaks),
         calendarRepositoryProvider.overrideWithValue(calendar),
         localImageStorageServiceProvider.overrideWithValue(images),
+        for (final feature in features)
+          featureEnabledProvider(feature).overrideWithValue(true),
       ],
     );
     addTearDown(container.dispose);
@@ -354,16 +360,32 @@ void main() {
       bodyShape: shape,
     );
 
-    testWidgets('단계와 계산 방법을 제자리에서 펼친다', (tester) async {
+    const plump = BodyShape(
+      step: BodyStep.slightlyPlump,
+      weight: 61,
+      weightsUsed: 5,
+      reference: (min: 35, idealMin: 42, idealMax: 58, max: 65),
+    );
+
+    testWidgets('검토 전에는 이름과 비교 없이 다섯 단계의 그림만 보인다', (tester) async {
       weigh({0: 50});
-      shape(
-        const BodyShape(
-          step: BodyStep.slightlyPlump,
-          weight: 61,
-          weightsUsed: 5,
-          reference: (min: 35, idealMin: 42, idealMax: 58, max: 65),
-        ),
-      );
+      shape(plump);
+      await open(tester);
+      expect(find.text('체형'), findsOneWidget);
+      expect(find.bySemanticsLabel('체형 5단계 중 4단계'), findsOneWidget);
+
+      await tap(tester, '계산 방법 보기');
+      expect(find.textContaining('마지막으로 잰 5일의 가운데 값'), findsOneWidget);
+      for (final word in ['마름', '가벼움', '알맞', '통통', '과체중', '무거워', '65']) {
+        expect(find.textContaining(word), findsNothing, reason: word);
+        expect(find.bySemanticsLabel(RegExp(word)), findsNothing, reason: word);
+      }
+    });
+
+    testWidgets('스위치를 켜면 단계의 이름과 범위를 함께 보인다', (tester) async {
+      weigh({0: 50});
+      shape(plump);
+      features = {AppFeature.bodyShapeNames};
       await open(tester);
       expect(find.text('체형 4단계 · 조금 통통함'), findsOneWidget);
       expect(find.text('1단계 · 마름'), findsNothing);
@@ -468,6 +490,8 @@ void main() {
       await open(tester, '/photos?open=new');
       await tap(tester, '삭제');
       expect(find.textContaining('되돌릴 수 없어요'), findsOneWidget);
+      expect(find.textContaining('지난 대화에는 이 사진에 대한 이야기가 남아요'), findsOneWidget);
+      expect(find.textContaining('따로 지울 수 있어요'), findsOneWidget);
       await tap(tester, '삭제');
       expect(find.text('결과를 삭제하지 못했어요. 다시 시도해 주세요'), findsOneWidget);
       expect(find.textContaining('· 배설물 ·'), findsNWidgets(2));
@@ -598,8 +622,9 @@ void main() {
       for (final word in [
         '체중, 사료 기록, 메모와 기운, 사진과 확인 결과',
         '병원 방문 요약 링크',
-        '연속 기록에서 빠져요',
-        '앵박사와 나눈 대화는 남아요',
+        '연속 기록에 그대로 남아요',
+        '지난 대화에도 이 새의 이름과 이야기가 남아요',
+        '따로 지울 수 있어요',
       ]) {
         expect(find.textContaining(word), findsOneWidget);
       }

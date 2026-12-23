@@ -83,6 +83,15 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
       SettingsGroup(
+        title: l10n.friend_section,
+        rows: [
+          SettingsRow(
+            label: l10n.friendSharing_title,
+            onTap: () => open(SettingsRouteNames.friendSharing),
+          ),
+        ],
+      ),
+      SettingsGroup(
         title: l10n.settings_groupRecords,
         rows: [
           SettingsRow(

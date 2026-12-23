@@ -175,7 +175,7 @@ class BirdProfileViewModel extends AutoDisposeFamilyNotifier<void, String> {
       ref.invalidate(sheltersViewModelProvider);
       ref.invalidate(shelterQuestionsProvider);
       ref.invalidate(shelterReadingsProvider);
-      // 이 새만 기록한 날은 서버가 연속 기록에서 뺀다. 화면의 안내는 birdDelete_streak.
+      // 일수는 줄지 않지만(birdDelete_streak) 새마다 마지막으로 잰 날이 함께 있다.
       ref.invalidate(streakViewModelProvider);
     } finally {
       link.close();

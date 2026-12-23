@@ -79,18 +79,15 @@ class _Settings extends ConsumerWidget {
     final reminderOn = settings.isOn(NotificationToggle.recordReminder);
 
     Widget toggle(NotificationToggle toggle, String label, [String? hint]) =>
-        _Row(
+        SettingsToggleRow(
           label: label,
           hint: hint,
-          trailing: PerchToggle(
-            value: settings.isOn(toggle),
-            semanticLabel: label,
-            onChanged: (on) => _change(
-              context,
-              ref
-                  .read(notificationSettingsViewModelProvider.notifier)
-                  .setToggle(toggle, on),
-            ),
+          value: settings.isOn(toggle),
+          onChanged: (on) => _change(
+            context,
+            ref
+                .read(notificationSettingsViewModelProvider.notifier)
+                .setToggle(toggle, on),
           ),
         );
 
@@ -190,52 +187,6 @@ class _PermissionGuide extends ConsumerWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({required this.label, this.hint, required this.trailing});
-
-  final String label;
-  final String? hint;
-  final Widget trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(minHeight: 56),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.xs,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // 이름은 스위치가 읽으므로 두 번 읽지 않게 한다.
-                ExcludeSemantics(
-                  child: Text(
-                    label,
-                    style: PerchText.bodyS
-                        .copyWith(color: AppColors.textPrimary),
-                  ),
-                ),
-                if (hint case final hint?)
-                  Text(
-                    hint,
-                    style: PerchText.caption
-                        .copyWith(color: AppColors.textSecondary),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          trailing,
-        ],
       ),
     );
   }

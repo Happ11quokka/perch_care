@@ -1390,6 +1390,24 @@ abstract class AppLocalizations {
   /// **'{count}번 더 기록하면 평소와 비교할 수 있어요'**
   String health_needRecords(int count);
 
+  /// No description provided for @bodyShape_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'체형'**
+  String get bodyShape_title;
+
+  /// No description provided for @bodyShape_position.
+  ///
+  /// In ko, this message translates to:
+  /// **'체형 5단계 중 {number}단계'**
+  String bodyShape_position(int number);
+
+  /// No description provided for @bodyShape_howToMethod.
+  ///
+  /// In ko, this message translates to:
+  /// **'계산 방법 보기'**
+  String get bodyShape_howToMethod;
+
   /// No description provided for @bodyShape_step.
   ///
   /// In ko, this message translates to:
@@ -4237,7 +4255,7 @@ abstract class AppLocalizations {
   /// No description provided for @faq_deleteBirdA.
   ///
   /// In ko, this message translates to:
-  /// **'해당 새의 체중·사료·사진 기록이 모두 함께 삭제되며, 삭제 후에는 되돌릴 수 없어요.'**
+  /// **'해당 새의 체중·사료·사진 기록이 모두 함께 삭제되며, 삭제 후에는 되돌릴 수 없어요. 연속 기록은 줄지 않아요. 앵박사와 나눈 지난 대화는 남고, 따로 지울 수 있어요.'**
   String get faq_deleteBirdA;
 
   /// No description provided for @faq_deleteAccountQ.
@@ -5767,7 +5785,7 @@ abstract class AppLocalizations {
   /// No description provided for @birdPhotos_deleteMessage.
   ///
   /// In ko, this message translates to:
-  /// **'사진과 확인 결과가 지워지고 되돌릴 수 없어요.'**
+  /// **'사진과 확인 결과가 지워지고 되돌릴 수 없어요.\n\n앵박사와 나눈 지난 대화에는 이 사진에 대한 이야기가 남아요. 대화는 ‘지난 대화’에서 따로 지울 수 있어요.'**
   String get birdPhotos_deleteMessage;
 
   /// No description provided for @birdPhotos_deleted.
@@ -5815,13 +5833,13 @@ abstract class AppLocalizations {
   /// No description provided for @birdDelete_streak.
   ///
   /// In ko, this message translates to:
-  /// **'이 새만 기록한 날은 연속 기록에서 빠져요.'**
+  /// **'이 새만 기록한 날도 연속 기록에 그대로 남아요.'**
   String get birdDelete_streak;
 
   /// No description provided for @birdDelete_kept.
   ///
   /// In ko, this message translates to:
-  /// **'등록한 사료와 앵박사와 나눈 대화는 남아요.'**
+  /// **'등록한 사료는 남아요. 앵박사와 나눈 지난 대화에도 이 새의 이름과 이야기가 남아요. 대화는 ‘지난 대화’에서 따로 지울 수 있어요.'**
   String get birdDelete_kept;
 
   /// No description provided for @birdDelete_done.
@@ -6175,13 +6193,13 @@ abstract class AppLocalizations {
   /// No description provided for @friend_shareNotice.
   ///
   /// In ko, this message translates to:
-  /// **'친구에게는 연속 기록, 오늘 기록했는지, 대략적인 상태만 공유돼요'**
+  /// **'친구에게는 연속 기록, 오늘 기록했는지, 대략적인 상태만 공유돼요. 뒤의 두 가지는 설정에서 끌 수 있어요'**
   String get friend_shareNotice;
 
   /// No description provided for @friend_acceptNotice.
   ///
   /// In ko, this message translates to:
-  /// **'수락하면 서로의 연속 기록, 오늘 기록했는지, 대략적인 상태가 보여요'**
+  /// **'수락하면 서로의 연속 기록, 오늘 기록했는지, 대략적인 상태가 보여요. 뒤의 두 가지는 설정에서 끌 수 있어요'**
   String get friend_acceptNotice;
 
   /// No description provided for @friend_gone.
@@ -6199,7 +6217,7 @@ abstract class AppLocalizations {
   /// No description provided for @faq_friendA.
   ///
   /// In ko, this message translates to:
-  /// **'내 이름, 연속 기록 일수, 오늘 기록했는지, 대략적인 상태(안정·변화 있음)만 보여요. 새 이름, 체중 수치, 사진, 메모, 상담 내용은 보이지 않아요.'**
+  /// **'내 이름, 연속 기록 일수, 오늘 기록했는지, 대략적인 상태(안정·변화 있음)만 보여요. 새 이름, 체중 수치, 사진, 메모, 상담 내용은 보이지 않아요. 오늘 기록했는지와 상태는 설정의 ‘친구에게 보이는 것’에서 끌 수 있어요.'**
   String get faq_friendA;
 
   /// No description provided for @deleteAccount_friends.
@@ -6315,6 +6333,54 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{name}님은 오늘 기록을 마쳤어요'**
   String friend_recordedToday(String name);
+
+  /// No description provided for @friend_todayNotShared.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}님은 오늘 기록했는지를 공유하지 않아요. 연속 기록은 어제까지 보이고 콕 찌르기는 쓸 수 없어요'**
+  String friend_todayNotShared(String name);
+
+  /// No description provided for @friendSharing_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'친구에게 보이는 것'**
+  String get friendSharing_title;
+
+  /// No description provided for @friendSharing_state.
+  ///
+  /// In ko, this message translates to:
+  /// **'상태'**
+  String get friendSharing_state;
+
+  /// No description provided for @friendSharing_stateHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'‘안정’이나 ‘변화 있음’으로 보여요. 끄면 ‘아직 알 수 없어요’로 보여요.'**
+  String get friendSharing_stateHint;
+
+  /// No description provided for @friendSharing_today.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 기록했는지'**
+  String get friendSharing_today;
+
+  /// No description provided for @friendSharing_todayHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'끄면 친구가 콕 찌를 수 없어요. 친구에게 보이는 일수와 상태에는 오늘 기록이 다음 날부터 들어가요.'**
+  String get friendSharing_todayHint;
+
+  /// No description provided for @friendSharing_notice.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름과 연속 기록은 언제나 보여요. 바꿔도 친구에게 알림은 가지 않아요.'**
+  String get friendSharing_notice;
+
+  /// No description provided for @friendSharing_loadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'설정을 불러오지 못했어요'**
+  String get friendSharing_loadFailed;
 
   /// No description provided for @friend_greeting.
   ///

@@ -10,7 +10,7 @@ from app.limiter import client_ip
 from app.models.user import User
 from app.schemas.friend import (
     FriendCodeRequest, FriendCodeResponse, FriendRequestSentResponse, FriendResponse, FriendSearchResponse,
-    FriendsResponse,
+    FriendSharing, FriendSharingUpdate, FriendsResponse,
 )
 from app.services import friend_service as service
 
@@ -31,6 +31,19 @@ async def get_code(user: User = Depends(get_current_user), db: AsyncSession = De
 @router.post("/code", response_model=FriendCodeResponse)
 async def replace_code(user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     return {"code": await service.replace_code(db, user.id)}
+
+
+@router.get("/sharing", response_model=FriendSharing)
+async def get_sharing(user: User = Depends(get_current_user)):
+    return user
+
+
+@router.put("/sharing", response_model=FriendSharing)
+async def change_sharing(
+    body: FriendSharingUpdate, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db),
+):
+    """친구에게 상태와 오늘 기록했는지를 보일지. 친구에게 알리지 않는다."""
+    return await service.change_sharing(db, user, body)
 
 
 # 코드가 접속 기록에 남지 않게 주소가 아니라 본문으로 받는다.
@@ -100,5 +113,5 @@ async def nudge(
     friend_id: UUID, kind: Literal["poke", "cheer"],
     user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db),
 ):
-    """콕 찌르기와 응원. 오늘 이미 보냈거나, 콕 찌를 친구가 이미 기록했으면 409."""
+    """콕 찌르기와 응원. 오늘 이미 보냈거나, 콕 찌를 친구가 이미 기록했거나 그것을 공유하지 않으면 409."""
     return await service.nudge(db, user, friend_id, kind)

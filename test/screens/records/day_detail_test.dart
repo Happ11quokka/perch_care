@@ -702,6 +702,71 @@ void main() {
       expect(find.text('사료 기록을 다 불러오지 못했어요'), findsNothing);
     });
 
+    /// 체중 그래프의 실선 묶음 수와 점선의 토막 수. 알약 안에 한 번 더 그린 것도 센다.
+    ({int solid, int dashes}) lines(WidgetTester tester) {
+      final chart = find.descendant(
+        of: find.byType(RecordChart),
+        matching: find.byType(CustomPaint),
+      );
+      final canvas = TestRecordingCanvas();
+      tester
+          .widget<CustomPaint>(chart)
+          .painter!
+          .paint(canvas, tester.getSize(chart));
+      Iterable<Invocation> drawn(Symbol method) => canvas.invocations
+          .map((i) => i.invocation)
+          .where((i) => i.memberName == method);
+      return (
+        solid: drawn(#drawPath).length,
+        dashes: drawn(#drawLine)
+            .where((i) => (i.positionalArguments[2] as Paint).strokeWidth == 2)
+            .length,
+      );
+    }
+
+    testWidgets('이웃한 날은 실선, 사이가 7일 이하면 점선으로 잇는다', (tester) async {
+      // 이웃한 두 날, 사흘, 이레, 여드레 사이.
+      store.weights = [
+        for (final (i, days) in [0, 1, 4, 11, 19].indexed)
+          weight('w$i', ago(days), 40),
+      ];
+      await openToday(tester);
+      await tap(tester, find.text('월').last);
+      final joined = lines(tester);
+      expect(joined.solid, 2);
+      expect(joined.dashes, greaterThan(0));
+      // 없는 날을 값으로 세거나 읽지 않는다.
+      expect(spoken(tester, '체중 그래프'), contains('30일 중 5일 기록'));
+    });
+
+    testWidgets('사이가 7일보다 길면 잇지 않는다', (tester) async {
+      store.weights = [
+        for (final (i, days) in [0, 8, 16, 24].indexed)
+          weight('w$i', ago(days), 40),
+      ];
+      await openToday(tester);
+      await tap(tester, find.text('월').last);
+      expect(lines(tester), (solid: 0, dashes: 0));
+    });
+
+    testWidgets('점선이 지나는 날을 골라도 값이 없다', (tester) async {
+      store.weights = [
+        for (final (i, days) in [0, 2, 4, 6].indexed)
+          weight('w$i', ago(days), 40.0 + i),
+      ];
+      await openToday(tester);
+      expect(lines(tester).dashes, greaterThan(0));
+      final chart = find.byType(RecordChart);
+      await tester.ensureVisible(chart);
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getRect(chart).center);
+      await tester.pumpAndSettle();
+      final selected = tester.widget<RecordChart>(chart);
+      expect(selected.selected, ago(3));
+      expect(selected.days[ago(3)], isNull);
+      expect(spoken(tester, '체중 그래프'), contains('7일 중 4일 기록'));
+    });
+
     testWidgets('그래프에서 고른 날로 옮겨도 보던 자리에 있다', (tester) async {
       weigh(5);
       await openToday(tester);

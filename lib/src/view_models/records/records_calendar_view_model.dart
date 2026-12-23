@@ -29,6 +29,7 @@ class CalendarView {
     required this.month,
     required this.selected,
     this.isOpen = false,
+    this.graphPetId,
   });
 
   final DateTime today;
@@ -40,16 +41,32 @@ class CalendarView {
   /// [selected]의 상세를 펼쳤는지.
   final bool isOpen;
 
+  /// 주간 요약 알림이 그래프를 펼친 새. 이 새의 상세는 오늘 체중이 없어도 잠기지 않는다.
+  /// 상세를 접으면 null이 된다.
+  final String? graphPetId;
+
   bool get hasNextMonth => month.isBefore(DateTime(today.year, today.month));
 }
 
 /// 달과 날짜를 고른다. 새를 바꿔도 보던 달과 날짜는 그대로다. 날짜가 바뀌거나
-/// 캘린더가 잠기고 열리면 오늘로 돌아간다.
+/// 캘린더가 잠기고 열리면 오늘로 돌아간다. 알림으로 연 그래프는 거기서 오늘 체중을 재도
+/// 접히지 않는다.
 class RecordsCalendarViewModel extends AutoDisposeNotifier<CalendarView> {
   @override
   CalendarView build() {
-    ref.watch(calendarUnlockedProvider.select((open) => open == false));
+    final isLocked =
+        ref.watch(calendarUnlockedProvider.select((open) => open == false));
     final today = ref.watch(todayProvider);
+    final petId = activePetViewModelProvider.select((pet) => pet.valueOrNull?.id);
+    ref.listen(petId, (_, _) => leaveGraph());
+
+    final before = stateOrNull;
+    if (!isLocked &&
+        before?.today == today &&
+        before?.graphPetId != null &&
+        before?.graphPetId == ref.read(petId)) {
+      return before!;
+    }
     return CalendarView(
       today: today,
       month: DateTime(today.year, today.month),
@@ -77,13 +94,23 @@ class RecordsCalendarViewModel extends AutoDisposeNotifier<CalendarView> {
 
   void close() => _select(state.selected, isOpen: false);
 
-  void _select(DateTime day, {required bool isOpen}) {
+  /// 알림이 말한 새의 오늘 상세를 펼친다. 체중과 사료 그래프가 거기에 있다.
+  void openGraph(String petId) =>
+      _select(state.today, isOpen: true, graphPetId: petId);
+
+  /// 알림으로 연 그래프에서 나간다. 캘린더는 다시 잠긴다.
+  void leaveGraph() {
+    if (state.graphPetId != null) close();
+  }
+
+  void _select(DateTime day, {required bool isOpen, String? graphPetId}) {
     if (day.isAfter(state.today)) return;
     state = CalendarView(
       today: state.today,
       month: isOpen ? DateTime(day.year, day.month) : state.month,
       selected: day,
       isOpen: isOpen,
+      graphPetId: isOpen ? graphPetId ?? state.graphPetId : null,
     );
   }
 }

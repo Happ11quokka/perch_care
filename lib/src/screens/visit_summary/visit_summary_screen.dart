@@ -397,7 +397,7 @@ class _Summary extends StatelessWidget {
         unit: (weight) => '${weight.toStringAsFixed(1)}g',
         drawLine: days.length >= 3,
         // 공유 링크의 그래프와 같다. 잰 날은 점으로 보인다.
-        joinGaps: true,
+        joinWithin: summary.end.difference(summary.start).inDays + 1,
       ),
       Text(
         l10n.visitSummary_weightDays(days.length),

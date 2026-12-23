@@ -73,6 +73,10 @@ final _routes = <String, _Route>{
     path: '${RoutePaths.profile}/settings/notifications',
     extra: null,
   ),
+  'friend-sharing': (
+    path: '${RoutePaths.profile}/settings/friends',
+    extra: null,
+  ),
   'bird-register': (path: '${RoutePaths.profile}/bird/new', extra: null),
   'bird-profile': (path: '${RoutePaths.profile}/bird/layout-pet', extra: null),
   'bird-photos': (
@@ -116,6 +120,7 @@ final _routes = <String, _Route>{
   'notification': (path: RoutePaths.notification, extra: null),
   'friend-find': (path: '${RoutePaths.profile}/friends/find', extra: null),
   'friend-detail': (path: '${RoutePaths.profile}/friends/juno', extra: null),
+  'friend-hides-today': (path: '${RoutePaths.profile}/friends/mina', extra: null),
   'friend-unknown': (path: '${RoutePaths.profile}/friends/gone', extra: null),
   'shelter-intro': (path: '${RoutePaths.profile}/shelter', extra: null),
   'shelter-connect': (path: '${RoutePaths.profile}/shelter/connect', extra: null),

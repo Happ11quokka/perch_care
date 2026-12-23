@@ -705,6 +705,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get bodyShape_title => '体型';
+
+  @override
+  String bodyShape_position(int number) {
+    return '体型，共5级，第$number级';
+  }
+
+  @override
+  String get bodyShape_howToMethod => '查看计算方法';
+
+  @override
   String bodyShape_step(int number, String name) {
     return '体型第$number级 · $name';
   }
@@ -2376,7 +2387,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get faq_deleteBirdQ => '删除鸟后，记录会怎样？';
 
   @override
-  String get faq_deleteBirdA => '该鸟的体重、食物和照片记录会一并删除，且无法恢复。';
+  String get faq_deleteBirdA =>
+      '该鸟的体重、食物和照片记录会一并删除，且无法恢复。连续记录不会减少。与鹦鹉博士以前的对话会保留，可以另行删除。';
 
   @override
   String get faq_deleteAccountQ => '注销账号后，记录会怎样？';
@@ -3282,7 +3294,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get birdPhotos_deleteTitle => '删除此结果吗？';
 
   @override
-  String get birdPhotos_deleteMessage => '照片和查看结果将被删除，且无法恢复。';
+  String get birdPhotos_deleteMessage =>
+      '照片和查看结果将被删除，且无法恢复。\n\n与鹦鹉博士以前的对话中，关于这张照片的内容会保留。可以在“以前的对话”中另行删除。';
 
   @override
   String get birdPhotos_deleted => '已删除结果';
@@ -3309,10 +3322,11 @@ class AppLocalizationsZh extends AppLocalizations {
       '体重、食物记录、备注和精神、照片及查看结果都会被删除，且无法恢复。已分享的就诊摘要链接也将无法打开。';
 
   @override
-  String get birdDelete_streak => '只记录了这只鸟的日子将不再计入连续记录。';
+  String get birdDelete_streak => '只记录了这只鸟的日子仍会计入连续记录。';
 
   @override
-  String get birdDelete_kept => '已登记的食物和与鹦鹉博士的对话会保留。';
+  String get birdDelete_kept =>
+      '已登记的食物会保留。与鹦鹉博士以前的对话中，也会保留这只鸟的名字和相关内容。可以在“以前的对话”中另行删除。';
 
   @override
   String birdDelete_done(String name) {
@@ -3511,10 +3525,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get friend_stateUnknown => '暂时无法判断';
 
   @override
-  String get friend_shareNotice => '好友只能看到连续记录、今天是否已记录和大致状态';
+  String get friend_shareNotice => '好友只能看到连续记录、今天是否已记录和大致状态。后两项可以在设置中关闭';
 
   @override
-  String get friend_acceptNotice => '接受后，您可以看到彼此的连续记录、今天是否已记录和大致状态';
+  String get friend_acceptNotice => '接受后，您可以看到彼此的连续记录、今天是否已记录和大致状态。后两项可以在设置中关闭';
 
   @override
   String get friend_gone => '该用户不在您的好友列表中';
@@ -3524,7 +3538,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get faq_friendA =>
-      '只能看到您的名字、连续记录天数、今天是否已记录和大致状态（稳定或有变化）。看不到鸟的名字、体重数值、照片、备注和咨询内容。';
+      '只能看到您的名字、连续记录天数、今天是否已记录和大致状态（稳定或有变化）。看不到鸟的名字、体重数值、照片、备注和咨询内容。今天是否已记录和状态可以在设置的“好友可见内容”中关闭。';
 
   @override
   String deleteAccount_friends(int count) {
@@ -3600,6 +3614,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String friend_recordedToday(String name) {
     return '$name 今天已经记录了';
   }
+
+  @override
+  String friend_todayNotShared(String name) {
+    return '$name 未分享今天是否已记录。您看到的是截至昨天的连续记录，也不能戳一戳';
+  }
+
+  @override
+  String get friendSharing_title => '好友可见内容';
+
+  @override
+  String get friendSharing_state => '状态';
+
+  @override
+  String get friendSharing_stateHint => '显示为“稳定”或“有变化”。关闭后显示为“暂时无法判断”。';
+
+  @override
+  String get friendSharing_today => '今天是否已记录';
+
+  @override
+  String get friendSharing_todayHint => '关闭后，好友不能戳您。今天的记录从第二天起才会计入好友看到的天数和状态。';
+
+  @override
+  String get friendSharing_notice => '名字和连续记录始终可见。更改后不会通知好友。';
+
+  @override
+  String get friendSharing_loadFailed => '无法加载设置';
 
   @override
   String get friend_greeting => '发送问候';
