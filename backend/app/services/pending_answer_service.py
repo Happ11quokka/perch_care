@@ -150,7 +150,7 @@ def _notices(user_id: UUID, conversation_id: UUID):
 
 
 async def announce_unseen(db: AsyncSession) -> None:
-    """본 화면이 없는 답을 알린다. 서버 여러 대가 함께 돌아도 한 번이다."""
+    """본 화면이 없는 답을 알린다. 서버 여러 대가 함께 돌아도 한 번이다. 직접 물어본 답이라 밤에도 푸시를 보낸다."""
     unseen = (await db.execute(
         select(PendingAnswer, AiChatSession.id, AiChatSession.user_id)
         .join(AiChatMessage, AiChatMessage.id == PendingAnswer.question_id)
@@ -159,5 +159,5 @@ async def announce_unseen(db: AsyncSession) -> None:
         .limit(100).with_for_update(of=PendingAnswer, skip_locked=True))).all()
     for pending, conversation_id, user_id in unseen:
         await notify(db, [user_id], NotificationKind.ANSWER_ARRIVED, _TEXTS, type=NOTICE,
-                     data={"conversation_id": str(conversation_id)}, quiet_at_night=True)
+                     data={"conversation_id": str(conversation_id)})
         await db.delete(pending)

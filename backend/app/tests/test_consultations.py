@@ -801,18 +801,20 @@ def test_an_answer_on_the_screen_is_not_announced(user, new_user, pet, fakes, ti
     assert (len(fakes.pushes), len(inbox(user))) == (1, 1)
 
 
-def test_the_notice_follows_the_settings_and_the_night(user, new_user, pet, new_pet, fakes, tick, later, send_pushes):
-    with_phone(user, answer_arrived=False)
-    ask(user, pet)
+def test_the_notice_follows_the_settings_and_rings_at_night(
+    user, new_user, pet, new_pet, fakes, tick, later, send_pushes,
+):
+    """밤에 묻고 앱을 나간 사람도 답이 왔는지 알아야 한다. 이 알림을 끈 사람에게는 밤에도 가지 않는다."""
     hour = datetime.now(timezone.utc).hour
     night = f"Etc/GMT{hour - 23 if hour > 10 else hour + 1:+d}".replace("+0", "")
-    sleeping = new_user()
-    with_phone(sleeping, timezone=night)
-    ask(sleeping, new_pet(sleeping))
+    awake = new_user()
+    for owner, bird, wanted in ((user, pet, False), (awake, new_pet(awake), True)):
+        with_phone(owner, answer_arrived=wanted, timezone=night)
+        ask(owner, bird)
     later(11)
     tick(), send_pushes()
-    assert fakes.pushes == []
-    assert (inbox(user), inbox(sleeping)) == ([], [("answer_arrived", False)])
+    assert [push["data"]["type"] for push in fakes.pushes] == ["answer_arrived"]
+    assert (inbox(user), inbox(awake)) == ([], [("answer_arrived", False)])
 
 
 def test_an_answer_in_a_deleted_conversation_is_not_announced(user, pet, fakes, tick, later, send_pushes, sql):
