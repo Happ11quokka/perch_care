@@ -58,6 +58,8 @@
   "account_exists": "此邮箱已有账号",
   "account_existsBody": "要继续登录同一个账号吗？",
   "account_noMethodBody": "此设备无法使用原来的登录方式。设置密码后即可用邮箱登录。",
+  "account_unlinked": "此登录方式已与账号解除关联",
+  "account_unlinkedBody": "请用您账号的邮箱登录，然后在设置中重新关联。如果没有密码，可以点“忘记密码”来设置。",
   "account_continueGoogle": "使用 Google 继续",
   "account_continueApple": "使用 Apple 继续",
   "account_createPassword": "设置密码",

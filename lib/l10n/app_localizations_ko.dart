@@ -146,6 +146,13 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 기기에서는 가입한 방식으로 로그인할 수 없어요. 비밀번호를 만들면 이메일로 로그인할 수 있어요.';
 
   @override
+  String get account_unlinked => '이 로그인은 계정과 연결이 끊어졌어요';
+
+  @override
+  String get account_unlinkedBody =>
+      '쓰던 계정의 이메일로 로그인한 뒤 설정에서 다시 연결해 주세요. 비밀번호가 없으면 ‘비밀번호를 잊었어요’에서 만들 수 있어요.';
+
+  @override
   String get account_continueGoogle => 'Google 계정으로 계속하기';
 
   @override

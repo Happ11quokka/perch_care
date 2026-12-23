@@ -145,6 +145,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get account_noMethodBody => '此设备无法使用原来的登录方式。设置密码后即可用邮箱登录。';
 
   @override
+  String get account_unlinked => '此登录方式已与账号解除关联';
+
+  @override
+  String get account_unlinkedBody =>
+      '请用您账号的邮箱登录，然后在设置中重新关联。如果没有密码，可以点“忘记密码”来设置。';
+
+  @override
   String get account_continueGoogle => '使用 Google 继续';
 
   @override

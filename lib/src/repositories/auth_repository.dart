@@ -56,6 +56,7 @@ enum LoginMethod { email, google, apple }
 
 /// 같은 이메일로 다른 방법을 써서 가입한 계정이 이미 있는 경우. 로그인되지 않았고
 /// 계정도 연결되지 않았다. 원래 방법으로 로그인하도록 안내한다.
+/// 전에 연결돼 있다가 서버가 계정에서 지운 소셜 로그인일 때도 온다([unlinked]).
 class LoginAccountExists extends LoginOutcome {
   LoginAccountExists({required this.email, required this.methods});
 
@@ -63,6 +64,9 @@ class LoginAccountExists extends LoginOutcome {
 
   /// 그 계정에 로그인할 수 있는 방법. 이 앱이 지원하는 방법이 없으면 비어 있다.
   final List<LoginMethod> methods;
+
+  /// 계정에서 지워진 소셜 로그인. 서버는 어느 계정인지 알려 주지 않아 이메일과 방법이 비어 있다.
+  bool get unlinked => email.isEmpty;
 }
 
 /// 인증 도메인 Repository — ViewModel이 의존하는 단일 데이터 접근 지점.

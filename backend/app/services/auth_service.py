@@ -3,10 +3,11 @@ import secrets
 from uuid import UUID, uuid4
 from datetime import datetime, timedelta, timezone
 from sqlalchemy import delete, select, exists, func, text
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
-from fastapi import HTTPException, status
+from fastapi import BackgroundTasks, HTTPException, status
 from fastapi.concurrency import run_in_threadpool
 from app.limiter import PlaceAndEmailLimit
 from app.models.device_token import DeviceToken
@@ -15,6 +16,7 @@ from app.models.pet import Pet
 from app.models.social_account import SocialAccount
 from app.models.password_reset_code import PasswordResetCode
 from app.models.signup_code import SignupCode
+from app.models.unlinked_login import UnlinkedLogin
 from app.schemas.first_use import Agreement
 from app.services import first_use_service
 from app.utils.security import hash_password, verify_password, create_access_token, create_refresh_token, decode_token, is_current_token
@@ -205,23 +207,45 @@ async def refresh_tokens(db: AsyncSession, refresh_token: str) -> dict:
     return _session(user, has_pets, payload.get("sid"))
 
 
-async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: str | None = None, nickname: str | None = None, auto_link: bool = True, terms_version: str | None = None) -> dict:
-    # Look up by social account
+async def _keep_only_the_next_login(db: AsyncSession, user: User) -> None:
+    """비밀번호와 연결된 소셜 로그인을 모두 지우고 모든 기기에서 로그아웃한다. 바로 뒤에 새 로그인을 연결한다.
+
+    지운 소셜 로그인은 적어 둔다. 그 로그인으로 다시 들어오면 빈 새 계정을 만들지 않고 안내한다.
+    """
+    removed = await db.execute(
+        delete(SocialAccount).where(SocialAccount.user_id == user.id)
+        .returning(SocialAccount.provider, SocialAccount.provider_id))
+    if rows := [{"provider": p, "provider_id": i, "user_id": user.id} for p, i in removed]:
+        note = insert(UnlinkedLogin).values(rows)
+        await db.execute(note.on_conflict_do_update(
+            index_elements=["provider", "provider_id"], set_={"user_id": note.excluded.user_id}))
+    user.hashed_password = None
+    await sign_out(db, user)
+
+
+def _send_login_added(to_email: str, provider: str, language: str) -> None:
+    """이미 로그인한 뒤에 보내는 안내라, 못 보내도 기록만 남긴다."""
+    from app.utils.email import send_login_added_email
+    try:
+        send_login_added_email(to_email, provider, language)
+    except Exception as e:
+        logger.error("Failed to send login added notice: %s", type(e).__name__)
+
+
+async def oauth_login(
+    db: AsyncSession, provider: str, provider_id: str, background: BackgroundTasks, email: str | None = None,
+    nickname: str | None = None, auto_link: bool = True, terms_version: str | None = None, language: str = "ko",
+) -> dict:
+    # 연결과 사용자를 한 번에 읽는다. 그 사이에 연결이 지워지고 로그아웃되면 여기서 만든 토큰도 끝난 것이 된다.
     result = await db.execute(
-        select(SocialAccount).where(
+        select(User).join(SocialAccount, SocialAccount.user_id == User.id).where(
             SocialAccount.provider == provider,
             SocialAccount.provider_id == provider_id,
         )
     )
-    social_account = result.scalar_one_or_none()
+    user = result.scalar_one_or_none()
 
-    if social_account:
-        # Social account found - get user and return tokens
-        result = await db.execute(select(User).where(User.id == social_account.user_id))
-        user = result.scalar_one_or_none()
-        if not user:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
-
+    if user:
         return {"status": "authenticated", **await _login_session(db, user, terms_version)}
 
     # === Auto-create user for new OAuth users ===
@@ -252,6 +276,10 @@ async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: 
                 "provider_email": email,
                 "login_methods": await _other_login_methods(db, registered, provider),
             }
+        if await db.get(UnlinkedLogin, (provider, provider_id)):
+            # 전에 연결돼 있던 계정에서 지운 로그인이다. 그 계정의 주인인지 알 수 없으므로
+            # 이 로그인으로는 이제 들어갈 수 없다는 것만 알리고, 주소나 로그인 방법은 알려 주지 않는다.
+            return {"status": "account_exists", "provider": provider, "provider_email": None, "login_methods": []}
 
     # Check if user with this email already exists
     result = await db.execute(select(User).where(User.email == email))
@@ -259,11 +287,14 @@ async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: 
 
     if existing_user:
         await db.refresh(existing_user, with_for_update=True)
-        if existing_user.email_verified_at is None:
-            # 가입할 때 주소를 확인하지 않아 그 비밀번호를 주소의 주인이 만들었는지 알 수 없다.
+        unconfirmed = existing_user.email_verified_at is None
+        if unconfirmed:
+            # 가입할 때 주소를 확인하지 않아 전의 비밀번호와 로그인이 주소의 주인 것인지 알 수 없다.
             # 지금 들어온 사람은 주소를 확인받았으므로 이 로그인만 남긴다. 비밀번호는 메일로 다시 만들 수 있다.
-            existing_user.hashed_password = None
-            await sign_out(db, existing_user)
+            await _keep_only_the_next_login(db, existing_user)
+            if provider_confirmed_email:
+                # 남은 것은 주소를 확인받은 로그인뿐이다. 다음에 연결할 때는 지우지 않는다.
+                existing_user.email_verified_at = datetime.now(timezone.utc)
         # Link social account to existing user
         new_social = SocialAccount(
             user_id=existing_user.id,
@@ -274,7 +305,12 @@ async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: 
         db.add(new_social)
         await db.flush()
 
-        return {"status": "authenticated", **await _login_session(db, existing_user, terms_version)}
+        session = await _login_session(db, existing_user, terms_version)
+        if unconfirmed and provider_confirmed_email:
+            # 연결이 저장된 뒤에, 그리고 응답을 보낸 뒤에 메일을 보낸다.
+            await db.commit()
+            background.add_task(_send_login_added, existing_user.email, provider, language)
+        return {"status": "authenticated", **session}
 
     # Create new user + social account
     # 새 앱은 바로 뒤에 이름을 묻는다. 친구에게 보일 이름이라 이메일 앞부분으로 채우지 않는다.

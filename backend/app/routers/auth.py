@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.limiter import client_ip, limiter
@@ -57,7 +57,10 @@ async def refresh(body: RefreshRequest, db: AsyncSession = Depends(get_db)):
 
 @router.post("/oauth/{provider}", response_model=OAuthLoginResponse)
 @limiter.limit("10/minute")
-async def oauth_login(provider: str, request: Request, body: OAuthRequest, db: AsyncSession = Depends(get_db)):
+async def oauth_login(
+    provider: str, request: Request, body: OAuthRequest, background: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+):
     try:
         identity = verify_social_identity(provider, body.id_token, body.access_token)
     except ValueError as e:
@@ -67,6 +70,7 @@ async def oauth_login(provider: str, request: Request, body: OAuthRequest, db: A
 
     return await auth_service.oauth_login(
         db,
+        background=background,
         provider=provider,
         provider_id=identity["sub"],
         email=identity["email"],
@@ -74,6 +78,7 @@ async def oauth_login(provider: str, request: Request, body: OAuthRequest, db: A
         nickname=body.full_name or identity["name"],
         auto_link=body.auto_link,
         terms_version=body.terms_version,
+        language=language_of(request.headers.get("Accept-Language"), default="ko"),
     )
 
 

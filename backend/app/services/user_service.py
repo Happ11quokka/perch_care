@@ -10,6 +10,7 @@ from app.models.push_outbox import PushOutbox
 from app.models.shelter import Shelter
 from app.models.signup_code import SignupCode
 from app.models.social_account import SocialAccount
+from app.models.unlinked_login import UnlinkedLogin
 from app.models.user import User
 from app.services import auth_service, shelter_service
 from app.utils.file_storage import delete_user_files
@@ -52,6 +53,13 @@ async def link_social_account(
     provider_id: str,
     provider_email: str | None = None,
 ) -> SocialAccount:
+    # 소셜 토큰을 확인하는 사이에 이 로그인이 끝났으면 연결하지 않는다. 앱은 토큰을 갱신하고 다시 보낸다.
+    user = await get_profile(db, user_id)
+    version = user.token_version
+    await db.refresh(user, with_for_update=True)
+    if user.token_version != version:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
+
     # Check if this social account is already linked to any user
     result = await db.execute(
         select(SocialAccount).where(
@@ -78,6 +86,8 @@ async def link_social_account(
         provider_email=provider_email,
     )
     db.add(social_account)
+    await db.execute(delete(UnlinkedLogin).where(
+        UnlinkedLogin.provider == provider, UnlinkedLogin.provider_id == provider_id))
     await db.flush()
     return social_account
 

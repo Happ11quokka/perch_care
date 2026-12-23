@@ -108,6 +108,7 @@ class OAuthLoginResponse(BaseModel):
     has_pets: bool = False
     next_step: str | None = None  # TokenResponse와 같다
     # "account_exists"일 때 그 계정에 로그인할 수 있는 방법: email, google, apple, kakao
+    # provider_email이 null이면 계정에서 지워진 소셜 로그인이다. 방법은 비어 있고, 앱은 이메일 로그인을 안내한다.
     login_methods: list[str] | None = None
 
 

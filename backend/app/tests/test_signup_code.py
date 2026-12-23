@@ -221,8 +221,13 @@ def test_social_signup_is_verified_only_with_a_confirmed_email(client, fakes, sq
                           {"email": "google_2@oauth.placeholder", "verified": False}]
 
 
-def test_linking_does_not_mark_the_account_as_verified(client, fakes, sql):
-    ok(client.post("/auth/signup", json={"email": EMAIL, "password": "password1"}))
+def test_only_automatic_linking_marks_the_account_as_verified(client, fakes, sql):
+    """자동 연결은 전의 로그인을 지우고 주소를 확인받은 로그인만 남긴다. 설정에서 하는 연결은 아무것도 바꾸지 않는다."""
+    tokens = ok(client.post("/auth/signup", json={"email": EMAIL, "password": "password1"}))
     fakes.social["g"] = {"sub": "1", "email": EMAIL, "email_verified": True}
-    ok(client.post("/auth/oauth/google", json={"id_token": "g"}))
+    fakes.social["a"] = {"sub": "2", "email": EMAIL, "email_verified": True}
+    ok(client.post("/users/me/social-accounts", json={"provider": "apple", "id_token": "a"},
+                   headers={"Authorization": f"Bearer {tokens['access_token']}"}))
     assert users(sql) == [{"email": EMAIL, "verified": False}]
+    ok(client.post("/auth/oauth/google", json={"id_token": "g"}))
+    assert users(sql) == [{"email": EMAIL, "verified": True}]
