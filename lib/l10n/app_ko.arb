@@ -76,6 +76,7 @@
   "signup_confirmEmail": "이메일을 확인해 주세요",
 
   "terms_agreeAll": "전체 동의",
+  "terms_requiredAge": "[필수] 만 14세 이상이에요",
   "terms_requiredTerms": "[필수] 이용약관",
   "terms_requiredPrivacy": "[필수] 개인정보 수집 · 이용",
   "terms_optionalMarketing": "[선택] 소식 · 혜택 알림",
@@ -855,7 +856,7 @@
   "@linkedAccounts_linkDone": {"placeholders": {"provider": {"type": "String"}}},
   "linkedAccounts_unlinkTitle": "{provider} 연결을 끊을까요?",
   "@linkedAccounts_unlinkTitle": {"placeholders": {"provider": {"type": "String"}}},
-  "linkedAccounts_unlinkMessage": "이 {provider} 계정으로는 더 로그인할 수 없어요. 기록은 그대로 남아요.",
+  "linkedAccounts_unlinkMessage": "이 {provider} 계정으로는 더 로그인할 수 없고, 다른 기기에서는 로그아웃돼요. 기록은 그대로 남아요.",
   "@linkedAccounts_unlinkMessage": {"placeholders": {"provider": {"type": "String"}}},
   "linkedAccounts_unlinkDone": "{provider} 연결을 끊었어요",
   "@linkedAccounts_unlinkDone": {"placeholders": {"provider": {"type": "String"}}},

@@ -18,7 +18,7 @@ enum FirstUseStep {
   static FirstUseStep? fromServer(Object? name) => values.asNameMap()[name];
 }
 
-/// 약관 화면의 답. 필수 약관에 모두 동의해야 만들 수 있다.
+/// 약관 화면의 답. 만 14세 이상임을 확인하고 필수 약관에 모두 동의해야 만들 수 있다.
 class TermsConsent {
   const TermsConsent({required this.marketing});
 
@@ -27,6 +27,7 @@ class TermsConsent {
 
   List<Map<String, dynamic>> toJson() => [
         for (final (kind, agreed) in [
+          ('age_14', true),
           ('terms', true),
           ('privacy', true),
           ('marketing', marketing),

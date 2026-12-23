@@ -71,7 +71,7 @@ class Account:
         ok(api.post("/consultations/questions", json={
             "id": str(uuid4()), "conversation_id": str(uuid4()), "text": "안녕", "bird_ids": [self.pet]}))
         ok(api.post("/users/me/first-use/terms", json={"agreements": [
-            {"kind": kind, "version": "2026-03-07", "agreed": True} for kind in ("terms", "privacy", "marketing")]}))
+            {"kind": kind, "version": "2026-03-07", "agreed": True} for kind in ("age_14", "terms", "privacy", "marketing")]}))
         ok(api.post("/users/me/device-token", json={"token": f"fcm-{self.id}", "platform": "ios", "language": "ko"}))
         fakes.social[self.id] = {"sub": f"google-{self.id}", "email": self.email, "email_verified": True}
         ok(api.post("/users/me/social-accounts", json={"provider": "google", "id_token": self.id}))

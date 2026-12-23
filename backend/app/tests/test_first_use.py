@@ -13,7 +13,7 @@ def ok(response, status=200):
 
 
 def agreements(marketing=False, **changes):
-    agreed = {"terms": True, "privacy": True, "marketing": marketing, **changes}
+    agreed = {"age_14": True, "terms": True, "privacy": True, "marketing": marketing, **changes}
     return [{"kind": kind, "version": VERSION, "agreed": value} for kind, value in agreed.items()]
 
 
@@ -55,7 +55,7 @@ def test_social_signup_must_agree_and_the_answer_is_stored(client, social, sql):
     rows = sql("SELECT kind, version, agreed, created_at > now() - interval '1 minute' AS recent "
                "FROM terms_agreements ORDER BY kind")
     assert rows == [{"kind": kind, "version": VERSION, "agreed": True, "recent": True}
-                    for kind in ("marketing", "privacy", "terms")]
+                    for kind in ("age_14", "marketing", "privacy", "terms")]
     assert ok(client.get(SETTINGS))["marketing"] is True
 
 
@@ -74,6 +74,7 @@ def test_marketing_is_optional(client, social, sql):
 
 @pytest.mark.parametrize("bad", [
     agreements(terms=False), agreements(privacy=False), agreements()[:1], [],
+    agreements(age_14=False), agreements()[1:],
     agreements() + agreements(), [{**a, "version": "v1"} for a in agreements()],
 ])
 def test_required_terms_cannot_be_skipped(client, social, sql, bad):
@@ -89,7 +90,19 @@ def test_email_signup_stores_what_was_agreed_before_the_code(client, fakes, sql,
     tokens = ok(client.post("/auth/signup/verified", json={
         "email": "me@example.com", "password": "password1", "code": fakes.emails[-1]["code"], "agreements": sent}))
     assert tokens["next_step"] == expected
-    assert len(sql("SELECT * FROM terms_agreements")) == (3 if sent else 0)
+    assert len(sql("SELECT * FROM terms_agreements")) == (4 if sent else 0)
+
+
+@pytest.mark.parametrize("answers", [agreements(age_14=False), agreements()[1:]])
+def test_email_signup_asks_for_the_age(client, fakes, sql, answers):
+    """만 14세 이상이라고 확인하지 않으면 계정을 만들지 않는다. 받은 코드는 그대로 쓸 수 있다."""
+    ok(client.post("/auth/signup/code", json={"email": "me@example.com"}))
+    body = {"email": "me@example.com", "password": "password1", "code": fakes.emails[-1]["code"]}
+    assert client.post("/auth/signup/verified", json={**body, "agreements": answers}).status_code == 422
+    assert sql("SELECT * FROM users") == []
+    ok(client.post("/auth/signup/verified", json={**body, "agreements": agreements()}))
+    assert sql("SELECT version, agreed FROM terms_agreements WHERE kind = 'age_14'") == [
+        {"version": VERSION, "agreed": True}]
 
 
 # ── 이어서 하기 ────────────────────────────────────────────────────────

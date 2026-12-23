@@ -3,7 +3,8 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, StringConstraints
 
-REQUIRED_TERMS = {"terms", "privacy"}
+# age_14는 읽을 글이 없는 확인("만 14세 이상이에요")이고 버전은 함께 보여 준 약관의 것이다.
+REQUIRED_TERMS = {"age_14", "terms", "privacy"}
 
 
 def _iso_date(value: str) -> str:
@@ -17,7 +18,7 @@ TermsVersion = Annotated[str, AfterValidator(_iso_date)]
 
 
 class Agreement(BaseModel):
-    kind: Literal["terms", "privacy", "marketing"]
+    kind: Literal["age_14", "terms", "privacy", "marketing"]
     version: TermsVersion
     agreed: bool
 

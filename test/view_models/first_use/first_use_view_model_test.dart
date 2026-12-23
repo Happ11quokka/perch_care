@@ -103,6 +103,7 @@ void main() {
     ]);
     expect(server.requests[0].$2, {
       'agreements': [
+        {'kind': 'age_14', 'version': '2026-03-07', 'agreed': true},
         {'kind': 'terms', 'version': '2026-03-07', 'agreed': true},
         {'kind': 'privacy', 'version': '2026-03-07', 'agreed': true},
         {'kind': 'marketing', 'version': '2026-03-07', 'agreed': false},

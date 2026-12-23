@@ -21,7 +21,19 @@ Future<TermsConsent?> showTermsConsentSheet(BuildContext context) {
   );
 }
 
-/// 약관 동의 시트의 내용. 필수 약관에 모두 동의해야 [onAgreed]를 부를 수 있다.
+/// 동의 시트의 항목. 나이 확인은 디자인에 없고, 읽을 글도 없다.
+enum _Consent {
+  age(null),
+  terms(TermsType.termsOfService),
+  privacy(TermsType.privacyPolicy),
+  marketing(TermsType.marketing);
+
+  const _Consent(this.document);
+
+  final TermsType? document;
+}
+
+/// 약관 동의 시트의 내용. 필수 항목을 모두 골라야 [onAgreed]를 부를 수 있다.
 class TermsConsentSheet extends StatefulWidget {
   const TermsConsentSheet({super.key, required this.onAgreed});
 
@@ -33,18 +45,18 @@ class TermsConsentSheet extends StatefulWidget {
 }
 
 class _TermsConsentSheetState extends State<TermsConsentSheet> {
-  static const _required = {TermsType.termsOfService, TermsType.privacyPolicy};
+  static const _required = {_Consent.age, _Consent.terms, _Consent.privacy};
 
-  final _agreed = <TermsType>{};
+  final _agreed = <_Consent>{};
 
-  bool get _allAgreed => _agreed.length == TermsType.values.length;
+  bool get _allAgreed => _agreed.length == _Consent.values.length;
 
   void _toggleAll() => setState(
-        () => _allAgreed ? _agreed.clear() : _agreed.addAll(TermsType.values),
+        () => _allAgreed ? _agreed.clear() : _agreed.addAll(_Consent.values),
       );
 
-  void _toggle(TermsType type) => setState(
-        () => _agreed.contains(type) ? _agreed.remove(type) : _agreed.add(type),
+  void _toggle(_Consent item) => setState(
+        () => _agreed.contains(item) ? _agreed.remove(item) : _agreed.add(item),
       );
 
   @override
@@ -59,7 +71,7 @@ class _TermsConsentSheetState extends State<TermsConsentSheet> {
           onPressed: onAgreed != null && _agreed.containsAll(_required)
               ? () => onAgreed(
                     TermsConsent(
-                      marketing: _agreed.contains(TermsType.marketing),
+                      marketing: _agreed.contains(_Consent.marketing),
                     ),
                   )
               : null,
@@ -79,10 +91,11 @@ class _TermsConsentSheetState extends State<TermsConsentSheet> {
               onTap: _toggleAll,
             ),
           ),
-          for (final (type, label) in [
-            (TermsType.termsOfService, l10n.terms_requiredTerms),
-            (TermsType.privacyPolicy, l10n.terms_requiredPrivacy),
-            (TermsType.marketing, l10n.terms_optionalMarketing),
+          for (final (item, label) in [
+            (_Consent.age, l10n.terms_requiredAge),
+            (_Consent.terms, l10n.terms_requiredTerms),
+            (_Consent.privacy, l10n.terms_requiredPrivacy),
+            (_Consent.marketing, l10n.terms_optionalMarketing),
           ])
             Row(
               children: [
@@ -90,33 +103,34 @@ class _TermsConsentSheetState extends State<TermsConsentSheet> {
                   child: _CheckRow(
                     label: label,
                     style: PerchText.bodyS,
-                    checked: _agreed.contains(type),
-                    onTap: () => _toggle(type),
+                    checked: _agreed.contains(item),
+                    onTap: () => _toggle(item),
                   ),
                 ),
-                Semantics(
-                  container: true,
-                  button: true,
-                  label: '${l10n.common_view}: $label',
-                  excludeSemantics: true,
-                  onTap: () => _open(type),
-                  child: InkWell(
-                    onTap: () => _open(type),
-                    child: ConstrainedBox(
-                      constraints:
-                          const BoxConstraints(minWidth: 44, minHeight: 44),
-                      child: Center(
-                        widthFactor: 1,
-                        heightFactor: 1,
-                        child: Text(
-                          l10n.common_view,
-                          style: PerchText.caption
-                              .copyWith(color: AppColors.textSecondary),
+                if (item.document case final document?)
+                  Semantics(
+                    container: true,
+                    button: true,
+                    label: '${l10n.common_view}: $label',
+                    excludeSemantics: true,
+                    onTap: () => _open(document),
+                    child: InkWell(
+                      onTap: () => _open(document),
+                      child: ConstrainedBox(
+                        constraints:
+                            const BoxConstraints(minWidth: 44, minHeight: 44),
+                        child: Center(
+                          widthFactor: 1,
+                          heightFactor: 1,
+                          child: Text(
+                            l10n.common_view,
+                            style: PerchText.caption
+                                .copyWith(color: AppColors.textSecondary),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
               ],
             ),
         ],

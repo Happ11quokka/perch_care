@@ -190,6 +190,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get terms_agreeAll => 'Agree to All';
 
   @override
+  String get terms_requiredAge => '[Required] I am 14 or older';
+
+  @override
   String get terms_requiredTerms => '[Required] Terms of Service';
 
   @override
@@ -2499,7 +2502,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String linkedAccounts_unlinkMessage(String provider) {
-    return 'You won\'t be able to log in with this $provider account anymore. Your records stay.';
+    return 'You won\'t be able to log in with this $provider account anymore, and your other devices will be logged out. Your records stay.';
   }
 
   @override

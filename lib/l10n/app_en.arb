@@ -76,6 +76,7 @@
   "signup_confirmEmail": "Confirm your email",
 
   "terms_agreeAll": "Agree to All",
+  "terms_requiredAge": "[Required] I am 14 or older",
   "terms_requiredTerms": "[Required] Terms of Service",
   "terms_requiredPrivacy": "[Required] Privacy Policy",
   "terms_optionalMarketing": "[Optional] News and offers",
@@ -766,7 +767,7 @@
   "linkedAccounts_none": "You currently have no way to log in to this app again. Please link Apple or Google.",
   "linkedAccounts_linkDone": "{provider} account linked",
   "linkedAccounts_unlinkTitle": "Unlink {provider}?",
-  "linkedAccounts_unlinkMessage": "You won't be able to log in with this {provider} account anymore. Your records stay.",
+  "linkedAccounts_unlinkMessage": "You won't be able to log in with this {provider} account anymore, and your other devices will be logged out. Your records stay.",
   "linkedAccounts_unlinkDone": "{provider} unlinked",
   "linkedAccounts_otherUser": "This {provider} account is already linked to another user",
   "faq_weightQ": "Where do I record weight?",
