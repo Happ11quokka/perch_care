@@ -22,6 +22,7 @@ class Greeting {
     this.weightDate,
     this.recordsNeeded = 0,
     this.trend,
+    this.health,
     this.shelterRecord,
   });
 
@@ -44,6 +45,9 @@ class Greeting {
   /// 판정한 방향과 같을 때만 있다.
   final WeightTrend? trend;
 
+  /// 이 말의 바탕이 된 상태. 무엇을 하면 좋은지를 덧붙이는 데 쓴다.
+  final HealthState? health;
+
   /// 쉼터가 잰 오늘 체중 ([GreetingTopic.shelterWeighed]).
   final WeightRecord? shelterRecord;
 
@@ -51,9 +55,10 @@ class Greeting {
         GreetingTopic.noBird => GreetingAction.register,
         // 오늘 이미 쟀어도 다시 잰다.
         GreetingTopic.reweigh => GreetingAction.recordWeight,
+        // 체중을 재는 것보다 병원이 먼저다.
+        GreetingTopic.noEnergy => GreetingAction.ask,
         _ when !weighedToday => GreetingAction.recordWeight,
         GreetingTopic.shelterWeighed => GreetingAction.continueRecord,
-        GreetingTopic.noEnergy ||
         GreetingTopic.weightLoss ||
         GreetingTopic.weightGain ||
         GreetingTopic.otherChange =>
@@ -165,6 +170,7 @@ Greeting? greetingFor(
     weight: last?.weight,
     weightDate: last?.date,
     recordsNeeded: health?.recordsNeeded ?? 0,
+    health: topic._needsAttention ? health : null,
     trend: wanted != 0 && trend?.grams.sign == wanted ? trend : null,
     shelterRecord: topic == GreetingTopic.shelterWeighed ? weighed : null,
   );
@@ -183,7 +189,10 @@ GreetingTopic _topic(WeightHistory weights, HealthState? health) {
     HealthMessage.tracking => GreetingTopic.growing,
     HealthMessage.needRecords => GreetingTopic.fewRecords,
     HealthMessage.stable => GreetingTopic.usual,
-    null => GreetingTopic.unknown,
+    HealthMessage.plannedLoss ||
+    HealthMessage.slightlyLighter ||
+    null =>
+      GreetingTopic.unknown,
   };
 }
 

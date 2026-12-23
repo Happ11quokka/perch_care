@@ -695,7 +695,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get records_noBird => '添加鸟儿后即可开始记录';
 
   @override
-  String get health_stable => '和平时差不多';
+  String get health_stable => '体重记录和平时差不多';
 
   @override
   String get health_changed => '和平时不太一样';
@@ -711,8 +711,216 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String health_needRecords(int count) {
-    return '再记录 $count 次，就能和平时比较';
+    return '记录还不够。再称 $count 次，就能和平时比较';
   }
+
+  @override
+  String get health_stableNote => '体重没变也可能生病。这不是诊断';
+
+  @override
+  String get healthNotice_noEnergy => '您记录了没精神';
+
+  @override
+  String get healthNotice_noEnergyAdvice => '请现在就给鸟类医院打电话。';
+
+  @override
+  String get healthNotice_noEnergyLayingAdvice => '产蛋期没精神更紧急。请立刻给鸟类医院打电话。';
+
+  @override
+  String get healthNotice_bigDrop => '比平时轻了 10% 以上';
+
+  @override
+  String get healthNotice_bigDropPartly => '大幅下降后还没有完全恢复';
+
+  @override
+  String get healthNotice_bigDropAdvice => '请今天给鸟类医院打电话。体重恢复之前会一直提醒。';
+
+  @override
+  String get healthNotice_bigDropFirstAdvice =>
+      '比平时低了 10% 以上。再称一次还是低的话，请给鸟类医院打电话。';
+
+  @override
+  String get healthNotice_returningAdvice => '大幅下降的体重正在恢复。请再称几天确认一下。';
+
+  @override
+  String get healthNotice_afterWeaning => '断奶结束后轻了 5% 以上';
+
+  @override
+  String get healthNotice_notGaining => '体重好几天没有增加';
+
+  @override
+  String get healthNotice_notGainingAdvice =>
+      '现在正是快速成长的时候。请咨询鸟类医院。如果已经开始断奶，请标记一下。';
+
+  @override
+  String get healthNotice_losing => '体重正在下降';
+
+  @override
+  String get healthNotice_losingAdvice => '请继续称重。如果下降超过 10% 或感到担心，请给鸟类医院打电话。';
+
+  @override
+  String get healthNotice_losingWeaningAdvice =>
+      '断奶期间可能会轻一点。请每天称重。下降 10% 以上会马上提醒。';
+
+  @override
+  String get healthNotice_slowlyLosing => '体重正在慢慢下降';
+
+  @override
+  String healthNotice_slowlyLosingAdvice(int percent) {
+    return '比两三个月前轻了 $percent%。请继续称重，下次就诊时告诉医生。';
+  }
+
+  @override
+  String get healthNotice_yearAgo => '一年前';
+
+  @override
+  String healthNotice_monthsAgo(int months) {
+    return '约 $months 个月前';
+  }
+
+  @override
+  String get healthNotice_lighter => '比以前轻了';
+
+  @override
+  String get healthNotice_nextVisit => '请在下次就诊时告诉医生。';
+
+  @override
+  String healthNotice_lighterFact(String before, int percent) {
+    return '比$before轻 $percent%。';
+  }
+
+  @override
+  String get healthNotice_bigDropHeld => '体重仍比平时低很多';
+
+  @override
+  String healthNotice_bigDropHeldAdvice(String month, int percent) {
+    return '$month下降后还没有恢复，比之前轻 $percent%。如果已经就诊，或现在就是平时体重，请标记。';
+  }
+
+  @override
+  String get healthNotice_checkWeight => '请确认体重';
+
+  @override
+  String healthNotice_checkWeightAdvice(String date, String weight) {
+    return '$date记录的 $weight 克和其他记录相差很大。如果写错了，请改正。';
+  }
+
+  @override
+  String get healthNotice_checkWeightCall => '如果没有写错，请现在就给鸟类医院打电话。';
+
+  @override
+  String get healthNotice_fastGain => '一个月内增加了 10% 以上';
+
+  @override
+  String get healthNotice_fastGainEggAdvice => '如果是雌鸟，也可能是因为有蛋。请咨询鸟类医院。';
+
+  @override
+  String get healthNotice_plannedLoss => '正在按计划减重';
+
+  @override
+  String get healthNotice_plannedLossNote => '7 天内下降 10% 以上或没精神时会提醒您。';
+
+  @override
+  String get healthNotice_askVet => '请咨询鸟类医院。';
+
+  @override
+  String get healthNotice_eatingButLosing => '食量没有减少，体重却下降了。';
+
+  @override
+  String get healthNotice_mark => '已经就诊，或知道原因？';
+
+  @override
+  String health_belowUsual(int percent) {
+    return '比这只鸟平时轻 $percent%';
+  }
+
+  @override
+  String health_aboveUsual(int percent) {
+    return '比这只鸟平时重 $percent%';
+  }
+
+  @override
+  String get health_sameAsUsual => '和这只鸟平时的体重差不多';
+
+  @override
+  String get care_title => '鸟的状态';
+
+  @override
+  String get care_none => '无';
+
+  @override
+  String get care_weaning => '断奶中';
+
+  @override
+  String get care_laying => '产蛋期';
+
+  @override
+  String get care_plannedLoss => '与兽医约定的减重';
+
+  @override
+  String get care_weaningNote => '体重略降时会说明可能与断奶有关。下降 10% 以上照常提醒。';
+
+  @override
+  String get care_layingNote => '会和产蛋前的平时体重比较。提醒照常。';
+
+  @override
+  String get care_plannedLossNote => '只关闭缓慢下降的提醒。7 天内下降 10% 以上或没精神仍会提醒。';
+
+  @override
+  String get care_startDate => '开始日期';
+
+  @override
+  String get care_endDate => '结束日期';
+
+  @override
+  String get care_vetVisit => '已经就诊';
+
+  @override
+  String get care_vetVisitNote => '只记录就诊日期，用来比较的平时体重不变。';
+
+  @override
+  String get care_vetVisitResets => '把现在的体重当作新的平时体重，并结束这次提醒。再下降 10% 以上会重新提醒。';
+
+  @override
+  String get care_vetVisitLaying => '结束这次提醒。如果比产蛋前重，仍以产蛋前的体重作为平时体重。';
+
+  @override
+  String get care_usualNow => '现在就是平时体重';
+
+  @override
+  String get care_confirmTitle => '要标记为今天吗？';
+
+  @override
+  String get care_confirm => '标记';
+
+  @override
+  String care_marked(String date) {
+    return '$date标记：就诊或平时体重';
+  }
+
+  @override
+  String get care_undo => '撤销';
+
+  @override
+  String get care_undone => '已取消标记';
+
+  @override
+  String get care_wrong => '标记错了';
+
+  @override
+  String get care_weaningEnded => '断奶结束了吗？';
+
+  @override
+  String get care_layingEnded => '产蛋期结束了吗？';
+
+  @override
+  String get care_saved => '已保存';
+
+  @override
+  String get care_failed => '保存失败。请检查网络后重试';
+
+  @override
+  String get memoSheet_noEnergyMeaning => '“没精神”不是打盹，而是叫醒后仍然无力或反应很少';
 
   @override
   String get bodyShape_title => '体型';
@@ -903,13 +1111,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String angbaksa_noEnergyWeigh(String name) {
-    return '$name最近记录了没精神。今天也称一下体重吧？';
-  }
-
-  @override
   String angbaksa_noEnergyAsk(String name) {
-    return '$name最近记录了没精神。一起看看吧？';
+    return '$name最近记录了没精神。请现在就给鸟类医院打电话。';
   }
 
   @override
@@ -1070,7 +1273,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get angbaksa_recordsFew => '还需要更多记录才能比较';
+  String get angbaksa_recordsFew => '最近的记录不够，还不能和平时比较';
 
   @override
   String get angbaksa_recordsSame => '使用了与上次相同的记录';
@@ -1261,7 +1464,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoSheet_hint => '写下今天注意到的事';
 
   @override
-  String get memoSheet_askAngbaksa => '如果连续没精神，可以问问鹦鹉博士';
+  String get memoSheet_askAngbaksa => '也问问鹦鹉博士';
 
   @override
   String get mood_great => '很有精神';

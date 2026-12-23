@@ -72,6 +72,11 @@ class _Health extends Fake implements HealthStateRepository {
   Future<AlertLimits?> alertLimits(String petId) async => null;
 
   HealthState? state;
+  final sent = <(CareState?, DateTime)>[];
+
+  @override
+  Future<void> setCare(String petId, CareState? state, DateTime since) async =>
+      sent.add((state, since));
 
   @override
   final ValueNotifier<int> recordsArrived = ValueNotifier(0);
@@ -425,6 +430,88 @@ void main() {
       expect(
         find.text('이 품종의 체중 기준을 확인하고 있어요. 지금은 체중 추이만 보여 드려요'),
         findsOneWidget,
+      );
+    });
+  });
+
+  group('새의 상태', () {
+    void care(
+      BirdCare? care, {
+      String? stage,
+      double? change,
+      HealthNotice? notice,
+      BodyShape shape = const BodyShape(
+        step: BodyStep.justRight,
+        weight: 50,
+        weightsUsed: 5,
+        reference: (min: 35, idealMin: 42, idealMax: 58, max: 65),
+      ),
+    }) {
+      weigh({0: 50});
+      health.state = HealthState(
+        petId: 'b',
+        message: notice == null ? HealthMessage.stable : HealthMessage.changed,
+        notice: notice,
+        changeFromMonthsAgo: -0.09,
+        lastWeight: 50,
+        lastWeightDate: DateUtils.dateOnly(DateTime.now()),
+        bodyShape: shape,
+        care: care,
+        growthStage: stage,
+        changeFromUsual: change,
+        limits: AlertLimits(asOf: DateTime.now()),
+      );
+    }
+
+    testWidgets('표시한 상태가 보이고, 끝났다고 하면 끝난 날을 보낸다', (tester) async {
+      final today = DateUtils.dateOnly(DateTime.now());
+      final since = DateTime(today.year, today.month, today.day - 3);
+      care((state: CareState.weaning, since: since), stage: 'post_growth');
+      await open(tester);
+      // 이유 표시가 나이 표보다 우선한다.
+      expect(find.textContaining(' · 후속 성장기'), findsOneWidget);
+      await tap(tester, '새의 상태 · 이유 중');
+      expect(find.textContaining('10% 이상 줄면 똑같이 알려요'), findsOneWidget);
+      expect(find.textContaining('시작한 날 · '), findsOneWidget);
+      await tap(tester, '저장'); // 바꾼 것이 없으면 눌리지 않는다
+      expect(health.sent, isEmpty);
+      await tap(tester, '없음');
+      expect(find.textContaining('끝난 날 · '), findsOneWidget);
+      await tap(tester, '저장');
+      expect(health.sent.single, (null, today));
+    });
+
+    testWidgets('상태를 받지 못했으면 없음이라고 하지 않는다', (tester) async {
+      await open(tester);
+      expect(find.text('새의 상태'), findsOneWidget);
+      await tap(tester, '새의 상태');
+      await tap(tester, '저장');
+      expect(health.sent, isEmpty);
+      await tap(tester, '산란기');
+      await tap(tester, '저장');
+      expect(health.sent.single.$1, CareState.laying);
+    });
+
+    testWidgets('천천히 줄 때 %와 오늘 체중을 두 번 말하지 않는다', (tester) async {
+      care(
+        null,
+        notice: HealthNotice.slowlyLosing,
+        shape: const BodyShape(unavailable: BodyShapeUnavailable.noReference),
+      );
+      await open(tester);
+      expect(find.text('체중이 천천히 줄고 있어요'), findsOneWidget);
+      expect(find.textContaining('% 가벼워요'), findsOneWidget);
+      expect(find.textContaining('오늘 50.0g'), findsOneWidget);
+    });
+
+    testWidgets('이 새의 평소에서 얼마나 달라졌는지가 체형보다 앞에 있다', (tester) async {
+      care(null, change: -0.071);
+      await open(tester);
+      final usual = find.text('이 새의 평소보다 7% 가벼워요');
+      expect(usual, findsOneWidget);
+      expect(
+        tester.getTopLeft(usual).dy,
+        lessThan(tester.getTopLeft(find.text('체형')).dy),
       );
     });
   });

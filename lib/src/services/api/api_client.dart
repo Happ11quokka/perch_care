@@ -123,15 +123,13 @@ class ApiClient {
     return _handleResponse(response);
   }
 
-  /// DELETE 요청
-  Future<void> delete(String path, {Map<String, dynamic>? body}) async {
+  /// DELETE 요청. 돌려주는 것이 없으면(204) null.
+  Future<dynamic> delete(String path, {Map<String, dynamic>? body}) async {
     final uri = Uri.parse('$_baseUrl$path');
     final response = await _makeRequest(
       () => _httpClient.delete(uri, headers: _authHeaders, body: body != null ? jsonEncode(body) : null),
     );
-    if (response.statusCode != 204 && response.statusCode != 200) {
-      _handleError(response);
-    }
+    return _handleResponse(response);
   }
 
   /// 멀티파트 업로드 (여러 필드 + 파일)

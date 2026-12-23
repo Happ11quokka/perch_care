@@ -697,7 +697,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get records_noBird => '새를 등록하면 기록을 시작할 수 있어요';
 
   @override
-  String get health_stable => '평소와 비슷해요';
+  String get health_stable => '체중 기록은 평소와 비슷해요';
 
   @override
   String get health_changed => '평소와 달라요';
@@ -713,8 +713,226 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String health_needRecords(int count) {
-    return '$count번 더 기록하면 평소와 비교할 수 있어요';
+    return '기록이 부족해요. $count번 더 재면 평소와 비교할 수 있어요';
   }
+
+  @override
+  String get health_stableNote => '체중이 그대로여도 아플 수 있어요. 진단이 아니에요';
+
+  @override
+  String get healthNotice_noEnergy => '기운이 없다고 기록했어요';
+
+  @override
+  String get healthNotice_noEnergyAdvice => '지금 조류 병원에 전화해 주세요.';
+
+  @override
+  String get healthNotice_noEnergyLayingAdvice =>
+      '알 낳는 시기에 기운이 없으면 더 급해요. 지금 바로 조류 병원에 전화해 주세요.';
+
+  @override
+  String get healthNotice_bigDrop => '평소보다 10% 이상 줄었어요';
+
+  @override
+  String get healthNotice_bigDropPartly => '크게 줄어든 뒤 아직 다 돌아오지 않았어요';
+
+  @override
+  String get healthNotice_bigDropAdvice =>
+      '오늘 조류 병원에 전화해 주세요. 체중이 돌아올 때까지 계속 알려 드려요.';
+
+  @override
+  String get healthNotice_bigDropFirstAdvice =>
+      '평소보다 10% 이상 낮아요. 다시 재도 낮으면 조류 병원에 전화해 주세요.';
+
+  @override
+  String get healthNotice_returningAdvice =>
+      '크게 줄었던 체중이 돌아오고 있어요. 며칠 더 재서 확인해 주세요.';
+
+  @override
+  String get healthNotice_afterWeaning => '이유를 마친 뒤 5% 이상 줄었어요';
+
+  @override
+  String get healthNotice_notGaining => '며칠째 체중이 늘지 않아요';
+
+  @override
+  String get healthNotice_notGainingAdvice =>
+      '한창 자랄 때예요. 조류 병원에 물어보세요. 이유를 시작했다면 표시해 주세요.';
+
+  @override
+  String get healthNotice_losing => '체중이 줄고 있어요';
+
+  @override
+  String get healthNotice_losingAdvice =>
+      '계속 재 보세요. 10% 넘게 줄거나 걱정되면 조류 병원에 전화해 주세요.';
+
+  @override
+  String get healthNotice_losingWeaningAdvice =>
+      '이유 중에는 조금 줄 수 있어요. 날마다 재 보세요. 10% 이상 줄면 바로 알려 드려요.';
+
+  @override
+  String get healthNotice_slowlyLosing => '체중이 천천히 줄고 있어요';
+
+  @override
+  String healthNotice_slowlyLosingAdvice(int percent) {
+    return '두세 달 전보다 $percent% 가벼워요. 계속 재 보고, 다음 진료 때 이야기해 주세요.';
+  }
+
+  @override
+  String get healthNotice_yearAgo => '1년 전';
+
+  @override
+  String healthNotice_monthsAgo(int months) {
+    return '약 $months개월 전';
+  }
+
+  @override
+  String get healthNotice_lighter => '전보다 가벼워졌어요';
+
+  @override
+  String get healthNotice_nextVisit => '다음 진료 때 이야기해 주세요.';
+
+  @override
+  String healthNotice_lighterFact(String before, int percent) {
+    return '$before보다 $percent% 가벼워요.';
+  }
+
+  @override
+  String get healthNotice_bigDropHeld => '평소보다 크게 줄어든 채예요';
+
+  @override
+  String healthNotice_bigDropHeldAdvice(String month, int percent) {
+    return '$month에 줄어든 뒤 아직 돌아오지 않았어요. 그 전보다 $percent% 가벼워요. 진료받았거나 지금이 평소 체중이면 표시해 주세요.';
+  }
+
+  @override
+  String get healthNotice_checkWeight => '체중을 확인해 주세요';
+
+  @override
+  String healthNotice_checkWeightAdvice(String date, String weight) {
+    return '$date에 적은 ${weight}g이 다른 기록과 크게 달라요. 잘못 적었으면 고쳐 주세요.';
+  }
+
+  @override
+  String get healthNotice_checkWeightCall => '맞게 적었다면 지금 조류 병원에 전화해 주세요.';
+
+  @override
+  String get healthNotice_fastGain => '한 달 사이 10% 이상 늘었어요';
+
+  @override
+  String get healthNotice_fastGainEggAdvice =>
+      '암컷이라면 알 때문일 수도 있어요. 조류 병원에 물어보세요.';
+
+  @override
+  String get healthNotice_plannedLoss => '정한 감량 중이에요';
+
+  @override
+  String get healthNotice_plannedLossNote => '7일 안에 10% 이상 줄거나 기운이 없으면 알려 드려요.';
+
+  @override
+  String get healthNotice_askVet => '조류 병원에 물어보세요.';
+
+  @override
+  String get healthNotice_eatingButLosing => '먹이는 줄지 않았는데 체중이 줄었어요.';
+
+  @override
+  String get healthNotice_mark => '진료받았거나 이유가 있나요?';
+
+  @override
+  String health_belowUsual(int percent) {
+    return '이 새의 평소보다 $percent% 가벼워요';
+  }
+
+  @override
+  String health_aboveUsual(int percent) {
+    return '이 새의 평소보다 $percent% 무거워요';
+  }
+
+  @override
+  String get health_sameAsUsual => '이 새의 평소 체중과 거의 같아요';
+
+  @override
+  String get care_title => '새의 상태';
+
+  @override
+  String get care_none => '없음';
+
+  @override
+  String get care_weaning => '이유 중';
+
+  @override
+  String get care_laying => '산란기';
+
+  @override
+  String get care_plannedLoss => '수의사와 정한 감량';
+
+  @override
+  String get care_weaningNote =>
+      '조금 줄어도 이유 때문일 수 있다고 알려 드려요. 10% 이상 줄면 똑같이 알려요.';
+
+  @override
+  String get care_layingNote => '알 낳기 전 평소 체중과 비교해요. 알림은 그대로예요.';
+
+  @override
+  String get care_plannedLossNote =>
+      '천천히 줄 때의 알림만 꺼요. 7일 안에 10% 이상 줄거나 기운이 없으면 계속 알려요.';
+
+  @override
+  String get care_startDate => '시작한 날';
+
+  @override
+  String get care_endDate => '끝난 날';
+
+  @override
+  String get care_vetVisit => '진료받았어요';
+
+  @override
+  String get care_vetVisitNote => '다녀온 날만 적어요. 비교하는 평소 체중은 바뀌지 않아요.';
+
+  @override
+  String get care_vetVisitResets =>
+      '지금 체중을 새 평소로 삼고 이 알림을 끝내요. 여기서 다시 10% 이상 줄면 새로 알려 드려요.';
+
+  @override
+  String get care_vetVisitLaying =>
+      '이 알림을 끝내요. 산란 전 평소보다 무거우면 산란 전 체중을 그대로 평소로 써요.';
+
+  @override
+  String get care_usualNow => '지금이 평소 체중이에요';
+
+  @override
+  String get care_confirmTitle => '오늘 날짜로 표시할까요?';
+
+  @override
+  String get care_confirm => '표시하기';
+
+  @override
+  String care_marked(String date) {
+    return '$date에 진료·평소 체중 표시';
+  }
+
+  @override
+  String get care_undo => '되돌리기';
+
+  @override
+  String get care_undone => '표시를 거뒀어요';
+
+  @override
+  String get care_wrong => '잘못 표시했어요';
+
+  @override
+  String get care_weaningEnded => '이유가 끝났나요?';
+
+  @override
+  String get care_layingEnded => '산란기가 끝났나요?';
+
+  @override
+  String get care_saved => '저장했어요';
+
+  @override
+  String get care_failed => '저장하지 못했어요. 연결을 확인하고 다시 해 주세요';
+
+  @override
+  String get memoSheet_noEnergyMeaning =>
+      '‘없어요’는 낮잠이 아니라, 깨워도 축 처져 있거나 반응이 적을 때예요';
 
   @override
   String get bodyShape_title => '체형';
@@ -910,13 +1128,8 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String angbaksa_noEnergyWeigh(String name) {
-    return '$name 최근에 기운이 없다고 기록했어요. 오늘 체중도 재볼까요?';
-  }
-
-  @override
   String angbaksa_noEnergyAsk(String name) {
-    return '$name 최근에 기운이 없다고 기록했어요. 같이 살펴볼까요?';
+    return '$name 최근에 기운이 없다고 기록했어요. 지금 조류 병원에 전화해 주세요.';
   }
 
   @override
@@ -1077,7 +1290,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get angbaksa_recordsFew => '평소와 비교하려면 기록이 더 필요해요';
+  String get angbaksa_recordsFew => '최근 기록이 부족해 평소와 비교하지 못했어요';
 
   @override
   String get angbaksa_recordsSame => '앞의 답과 같은 기록을 봤어요';
@@ -1272,7 +1485,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get memoSheet_hint => '오늘 눈에 띈 점을 적어 주세요';
 
   @override
-  String get memoSheet_askAngbaksa => '기운 없는 날이 이어지면 앵박사에게 물어보세요';
+  String get memoSheet_askAngbaksa => '앵박사에게도 물어보기';
 
   @override
   String get mood_great => '쌩쌩해요';

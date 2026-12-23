@@ -57,13 +57,12 @@ class _BodyShapePanelState extends ConsumerState<BodyShapePanel> {
     // 체중을 모두 지웠는데 서버의 앞선 답이 남아 있을 수 있다.
     final shape = weights.isEmpty ? null : health?.bodyShape;
     final step = shape?.step;
-    final text = healthText(
-      context,
-      weights,
-      health != null && health.includes(weights, todayMood: widget.todayMood)
-          ? health
-          : null,
-    );
+    final current =
+        health != null && health.includes(weights, todayMood: widget.todayMood)
+            ? health
+            : null;
+    final text = healthText(context, weights, current);
+    final fromUsual = weights.isEmpty ? null : fromUsualText(l10n, current);
     final reason = switch (health?.bodyShape.unavailable) {
       BodyShapeUnavailable.growing => l10n.bodyShape_growing,
       BodyShapeUnavailable.noReference => l10n.bodyShape_noReference,
@@ -84,6 +83,12 @@ class _BodyShapePanelState extends ConsumerState<BodyShapePanel> {
           faint: weights.isEmpty,
           width: 92,
         ),
+        // 품종의 범위보다 이 새의 평소가 먼저다.
+        if (fromUsual != null)
+          Text(
+            fromUsual,
+            style: PerchText.titleS.copyWith(color: AppColors.textPrimary),
+          ),
         Text(
           step == null
               ? l10n.bodyShape_trend
@@ -101,14 +106,20 @@ class _BodyShapePanelState extends ConsumerState<BodyShapePanel> {
           spacing: AppSpacing.xs,
           children: [
             Text(
-              text.line,
+              // 오늘 체중은 아래의 추이가 말한다.
+              step == null && text.status != null ? text.status! : text.line,
               style: PerchText.body.copyWith(color: AppColors.textSecondary),
             ),
             // 상태만 말한 줄에는 추이가 없다.
             if (step == null && text.status != null)
               _Caption(weightChangeText(context, weights)),
+            if (text.advice case final advice?)
+              Text(
+                advice,
+                style: PerchText.body.copyWith(color: AppColors.textPrimary),
+              ),
             if (step == null && reason != null) _Caption(reason),
-            if (text.status != null) _Caption(l10n.health_notDiagnosis),
+            if (text.status != null) _Caption(text.note!),
           ],
         ),
         if (step != null) ...[
@@ -293,10 +304,6 @@ class _Details extends StatelessWidget {
         : l10n.bodyShape_heavier(grams, percent);
   }
 }
-
-/// 30.0 → 30, 62.5 → 62.5
-String trimmedWeight(double grams) =>
-    grams.toStringAsFixed(grams == grams.roundToDouble() ? 0 : 1);
 
 class _StepRow extends StatelessWidget {
   const _StepRow({

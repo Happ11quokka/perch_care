@@ -40,6 +40,8 @@ import '../../widgets/bird_art.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../widgets/perch/perch.dart';
 import '../../widgets/pressable_scale.dart';
+import '../bird/bird_page.dart';
+import '../bird/care_sheet.dart';
 import '../notification/notification_bell.dart';
 import '../shelter/shelter_day_sheet.dart';
 import '../shelter/shelter_hint_line.dart';
@@ -535,6 +537,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                         onTap: () => openBirdProfile(context, state.pet!.id),
                         // 오늘 체중이 있으면 기록 버튼은 이미 다음 단계다.
                         onReweigh: () => _record(RecordStep.weight, state),
+                        onMark: () => showCareSheet(context, state.pet!.id),
                       ),
                       if (ref.watch(
                         shelterHintProvider(_celebratedPetId == state.pet!.id),
@@ -684,6 +687,7 @@ class _HealthLine extends StatelessWidget {
     required this.health,
     required this.onTap,
     required this.onReweigh,
+    required this.onMark,
   });
 
   final WeightHistory weights;
@@ -693,11 +697,18 @@ class _HealthLine extends StatelessWidget {
   /// "한 번 더 재볼까요?"일 때 누르면 할 일.
   final VoidCallback onReweigh;
 
+  /// 진료나 새의 상태를 표시한다. 표시하면 달라지는 알림에만 보인다.
+  final VoidCallback onMark;
+
   @override
   Widget build(BuildContext context) {
     final attention = health?.message.needsAttention ?? false;
     final text = healthText(context, weights, health);
     final note = text.note;
+    final l10n = AppLocalizations.of(context);
+    final question = health?.notice?.canBeMarked ?? false
+        ? l10n.healthNotice_mark
+        : careEndedQuestion(l10n, health);
 
     return PerchCard(
       padding: const EdgeInsets.symmetric(
@@ -737,6 +748,13 @@ class _HealthLine extends StatelessWidget {
                           : AppColors.textSecondary,
                     ),
                   ),
+                  if (text.advice case final advice?)
+                    Text(
+                      advice,
+                      style: PerchText.bodyS.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
                   if (note != null)
                     Text(
                       note,
@@ -744,6 +762,8 @@ class _HealthLine extends StatelessWidget {
                         color: AppColors.textSecondary,
                       ),
                     ),
+                  if (question != null)
+                    InlineAction(label: question, onTap: onMark),
                 ],
               ),
             ),

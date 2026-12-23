@@ -16,6 +16,20 @@ abstract class HealthStateRepository {
 
   /// 마지막으로 받은 이 새의 기준. 받은 적이 없으면 null이다.
   Future<AlertLimits?> alertLimits(String petId);
+
+  /// [since]부터 [state]다. null이면 앞의 상태가 그날 끝났다. 연결이 있어야 한다.
+  Future<void> setCare(String petId, CareState? state, DateTime since);
+
+  /// 지금 상태나 [since]에 시작했다고 한 끝난 상태는 잘못 표시한 것이다. 표시하지 않은 때로
+  /// 돌아간다. 연결이 있어야 한다.
+  Future<void> forgetCare(String petId, {DateTime? since});
+
+  /// [day]에 진료를 받았다. 줄었다고 알리는 중이면 지금 체중이 새 평소가 된다. 연결이
+  /// 있어야 한다.
+  Future<void> markVetVisit(String petId, DateTime day);
+
+  /// [day]의 진료 표시를 거둔다. [alertLimits]도 표시하기 전의 것으로 돌아간다.
+  Future<void> forgetVetVisit(String petId, DateTime day);
 }
 
 class HealthStateRepositoryImpl implements HealthStateRepository {
@@ -44,13 +58,60 @@ class HealthStateRepositoryImpl implements HealthStateRepository {
     if (_hasUnsentChange(petId)) return null;
     // 스플래시가 ApiClient를 다시 만들기 때문에 호출할 때 가져온다.
     final response = await ApiClient.instance.get('/pets/$petId/health-state/');
+    final health = await _received(petId, response);
+    // 받아 오는 동안 고쳤을 수 있다.
+    return _hasUnsentChange(petId) ? null : health;
+  }
+
+  /// 기준을 기기에 남긴다.
+  Future<HealthState> _received(String petId, dynamic response) async {
     final health =
         HealthState.fromJson(petId, response as Map<String, dynamic>);
     if (health.limits case final limits?) {
       await AlertLimitsStorage.instance.save(petId, limits);
     }
-    // 받아 오는 동안 고쳤을 수 있다.
-    return _hasUnsentChange(petId) ? null : health;
+    return health;
+  }
+
+  @override
+  Future<void> setCare(String petId, CareState? state, DateTime since) async {
+    await _received(
+      petId,
+      await ApiClient.instance.put(
+        '/pets/$petId/health-state/care',
+        body: {'state': state?.key, 'since': SyncService.dateKey(since)},
+      ),
+    );
+  }
+
+  @override
+  Future<void> forgetCare(String petId, {DateTime? since}) async {
+    final past = since == null ? '' : '/${SyncService.dateKey(since)}';
+    await _received(
+      petId,
+      await ApiClient.instance.delete('/pets/$petId/health-state/care$past'),
+    );
+  }
+
+  @override
+  Future<void> forgetVetVisit(String petId, DateTime day) async {
+    await _received(
+      petId,
+      await ApiClient.instance.delete(
+        '/pets/$petId/health-state/vet-visit/${SyncService.dateKey(day)}',
+      ),
+    );
+  }
+
+  @override
+  Future<void> markVetVisit(String petId, DateTime day) async {
+    await _received(
+      petId,
+      await ApiClient.instance.post(
+        '/pets/$petId/health-state/vet-visit',
+        body: {'date': SyncService.dateKey(day)},
+      ),
+    );
   }
 
   @override

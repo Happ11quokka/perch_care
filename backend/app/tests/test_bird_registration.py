@@ -111,13 +111,16 @@ def test_changing_precision_replaces_birthday(user, register):
 @pytest.mark.parametrize("breed, days, stage", [
     ("Lovebird", 52, "rapid_growth"),
     ("Lovebird", 60, "post_growth"),
-    ("Lovebird", 320, "adult"),
+    ("Lovebird", 170, "post_growth"),
+    ("Lovebird", 190, "adult"),
+    ("Cockatiel", 65, "rapid_growth"),  # 이유 나이는 70일 그대로다
+    ("Cockatiel", 75, "post_growth"),
     ("African Grey", 110, "rapid_growth"),
-    ("African Grey", 2 * YEAR, "post_growth"),
-    ("African Grey", 4 * YEAR, "adult"),
-    (None, 100, "rapid_growth"),
-    (None, 300, "post_growth"),
-    (None, 2 * YEAR, "adult"),
+    ("African Grey", 350, "post_growth"),
+    ("African Grey", 370, "adult"),
+    (None, 100, None),  # 종을 모르면 이유하는 나이도 다 자라는 나이도 모른다
+    (None, 300, None),
+    (None, 2 * YEAR, None),
 ])
 def test_stage_from_age(register, breed, days, stage):
     bird = register(breed, birth_precision="day", birth_date=ago(days))
@@ -128,9 +131,9 @@ def test_stage_from_age(register, breed, days, stage):
 @pytest.mark.parametrize("breed, birth, stage", [
     ("Cockatiel", UNDER_1, "post_growth"),  # 이유 전일 수도 성체일 수도 있어 단정하지 않는다
     ("Cockatiel", ONE_TO_3, "adult"),
-    ("African Grey", ONE_TO_3, "post_growth"),
-    ("African Grey", approximate(None, 3 * YEAR + 1), "adult"),
-    (None, ONE_TO_3, "adult"),
+    ("African Grey", UNDER_1, "post_growth"),
+    ("African Grey", ONE_TO_3, "adult"),
+    (None, ONE_TO_3, None),
 ])
 def test_stage_from_rough_age(register, breed, birth, stage):
     assert register(breed, **birth)["current_growth_stage"] == stage
@@ -147,6 +150,19 @@ def test_stage_moves_on_as_time_passes(user, register):
 def test_every_breed_has_stage_ages(sql):
     names = {row["breed_name_en"] for row in sql("SELECT breed_name_en FROM breed_standards")}
     assert names == set(STAGE_AGES)
+    assert {ages.adult_months for ages in STAGE_AGES.values()} == {6, 12}
+
+
+@pytest.mark.parametrize("breed, days, stage", [
+    ("Cockatiel", 200, "post_growth"), ("Cockatiel", 300, "adult"),
+    ("Lovebird", 250, "post_growth"),
+    ("African Grey", 2 * YEAR, "post_growth"), ("African Grey", 4 * YEAR, "adult"),
+    (None, 100, "rapid_growth"), (None, 300, "post_growth"), (None, 2 * YEAR, "adult"),
+])
+def test_health_score_keeps_the_old_ages(user, register, breed, days, stage):
+    """출시된 앱의 점수와 AI는 성체 나이를 바꾸기 전과 같은 단계를 쓴다."""
+    bird = register(breed, birth_precision="day", birth_date=ago(days))
+    assert user.get(f"/pets/{bird['id']}/bhi/").json()["growth_stage"] == stage
 
 
 # ── 이미 있던 새 ──────────────────────────────────────────────────────
@@ -156,7 +172,7 @@ def test_existing_bird_keeps_its_values(user, register):
     def score_stage(bird):
         return user.get(f"/pets/{bird['id']}/bhi/").json()["growth_stage"]
 
-    chosen = register(birth_date=ago(3 * YEAR), growth_stage="rapid_growth")
+    chosen = register("Cockatiel", birth_date=ago(3 * YEAR), growth_stage="rapid_growth")
     assert (chosen["growth_stage"], score_stage(chosen)) == ("rapid_growth", "rapid_growth")
     assert chosen["current_growth_stage"] == "adult"
     assert chosen["birth_precision"] is None

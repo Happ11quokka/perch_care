@@ -719,7 +719,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get records_noBird => 'Add a bird to start recording';
 
   @override
-  String get health_stable => 'Similar to usual';
+  String get health_stable => 'Weight records are similar to usual';
 
   @override
   String get health_changed => 'Different from usual';
@@ -740,11 +740,240 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more records',
-      one: '1 more record',
+      other: 'Weigh $count more times',
+      one: 'Weigh 1 more time',
     );
-    return '$_temp0 to compare with usual';
+    return 'Not enough recent records. $_temp0 to compare with usual';
   }
+
+  @override
+  String get health_stableNote =>
+      'A bird can be ill even when its weight stays the same. This is not a diagnosis.';
+
+  @override
+  String get healthNotice_noEnergy => 'You recorded no energy';
+
+  @override
+  String get healthNotice_noEnergyAdvice => 'Please call a bird vet now.';
+
+  @override
+  String get healthNotice_noEnergyLayingAdvice =>
+      'No energy while laying is more urgent. Please call a bird vet right away.';
+
+  @override
+  String get healthNotice_bigDrop => '10% or more below usual';
+
+  @override
+  String get healthNotice_bigDropPartly =>
+      'Not yet back to the usual weight after a big drop';
+
+  @override
+  String get healthNotice_bigDropAdvice =>
+      'Please call a bird vet today. We will keep showing this until the weight comes back.';
+
+  @override
+  String get healthNotice_bigDropFirstAdvice =>
+      'This is 10% or more below usual. If it is still low when you weigh again, please call a bird vet.';
+
+  @override
+  String get healthNotice_returningAdvice =>
+      'The weight is coming back after a big drop. Keep weighing for a few more days to be sure.';
+
+  @override
+  String get healthNotice_afterWeaning =>
+      '5% or more lower since weaning ended';
+
+  @override
+  String get healthNotice_notGaining => 'No weight gain for several days';
+
+  @override
+  String get healthNotice_notGainingAdvice =>
+      'Your bird should be growing fast. Please ask a bird vet. If weaning has started, mark it here.';
+
+  @override
+  String get healthNotice_losing => 'The weight is going down';
+
+  @override
+  String get healthNotice_losingAdvice =>
+      'Keep weighing. Call a bird vet if it drops more than 10% or you are worried.';
+
+  @override
+  String get healthNotice_losingWeaningAdvice =>
+      'A small loss can happen while weaning. Weigh every day. We will tell you right away at 10%.';
+
+  @override
+  String get healthNotice_slowlyLosing => 'The weight is slowly going down';
+
+  @override
+  String healthNotice_slowlyLosingAdvice(int percent) {
+    return '$percent% lighter than two to three months ago. Keep weighing and mention it at the next vet visit.';
+  }
+
+  @override
+  String get healthNotice_yearAgo => 'a year ago';
+
+  @override
+  String healthNotice_monthsAgo(int months) {
+    return 'about $months months ago';
+  }
+
+  @override
+  String get healthNotice_lighter => 'Lighter than before';
+
+  @override
+  String get healthNotice_nextVisit =>
+      'Please mention it at the next vet visit.';
+
+  @override
+  String healthNotice_lighterFact(String before, int percent) {
+    return '$percent% lighter than $before.';
+  }
+
+  @override
+  String get healthNotice_bigDropHeld => 'Still well below the usual weight';
+
+  @override
+  String healthNotice_bigDropHeldAdvice(String month, int percent) {
+    return 'It dropped in $month and has not come back yet. It is $percent% lighter than before. If a vet has seen your bird or this is its usual weight now, please mark it.';
+  }
+
+  @override
+  String get healthNotice_checkWeight => 'Please check a weight';
+
+  @override
+  String healthNotice_checkWeightAdvice(String date, String weight) {
+    return 'The $weight g entered on $date is very different from the other records. Please correct it if it was a typo.';
+  }
+
+  @override
+  String get healthNotice_checkWeightCall =>
+      'If it is right, call a bird vet now.';
+
+  @override
+  String get healthNotice_fastGain => 'Up 10% or more within a month';
+
+  @override
+  String get healthNotice_fastGainEggAdvice =>
+      'If your bird is female, an egg could be the reason. Please ask a bird vet.';
+
+  @override
+  String get healthNotice_plannedLoss => 'On a planned diet';
+
+  @override
+  String get healthNotice_plannedLossNote =>
+      'We will tell you if it drops 10% or more within 7 days, or if there is no energy.';
+
+  @override
+  String get healthNotice_askVet => 'Please ask a bird vet.';
+
+  @override
+  String get healthNotice_eatingButLosing =>
+      'The weight went down although your bird is eating as much as before.';
+
+  @override
+  String get healthNotice_mark => 'Seen a vet, or know why?';
+
+  @override
+  String health_belowUsual(int percent) {
+    return '$percent% lighter than this bird\'s usual';
+  }
+
+  @override
+  String health_aboveUsual(int percent) {
+    return '$percent% heavier than this bird\'s usual';
+  }
+
+  @override
+  String get health_sameAsUsual =>
+      'About the same as this bird\'s usual weight';
+
+  @override
+  String get care_title => 'Bird\'s current state';
+
+  @override
+  String get care_none => 'None';
+
+  @override
+  String get care_weaning => 'Weaning';
+
+  @override
+  String get care_laying => 'Laying';
+
+  @override
+  String get care_plannedLoss => 'Diet agreed with a vet';
+
+  @override
+  String get care_weaningNote =>
+      'We will mention that a small loss can come from weaning. A 10% loss is still reported.';
+
+  @override
+  String get care_layingNote =>
+      'We compare with the weight before laying. Alerts stay on.';
+
+  @override
+  String get care_plannedLossNote =>
+      'Only slow-loss alerts are turned off. A 10% loss within 7 days or no energy is still reported.';
+
+  @override
+  String get care_startDate => 'Start date';
+
+  @override
+  String get care_endDate => 'End date';
+
+  @override
+  String get care_vetVisit => 'Seen by a vet';
+
+  @override
+  String get care_vetVisitNote =>
+      'This only notes the visit. The usual weight we compare with does not change.';
+
+  @override
+  String get care_vetVisitResets =>
+      'This uses the current weight as the new usual and ends this alert. We will alert you again if it drops another 10%.';
+
+  @override
+  String get care_vetVisitLaying =>
+      'This ends the alert. If your bird is heavier than before laying, the weight before laying stays the usual.';
+
+  @override
+  String get care_usualNow => 'This is the usual weight now';
+
+  @override
+  String get care_confirmTitle => 'Mark this for today?';
+
+  @override
+  String get care_confirm => 'Mark';
+
+  @override
+  String care_marked(String date) {
+    return 'Marked on $date: vet visit or usual weight';
+  }
+
+  @override
+  String get care_undo => 'Undo';
+
+  @override
+  String get care_undone => 'Mark removed';
+
+  @override
+  String get care_wrong => 'I marked this by mistake';
+
+  @override
+  String get care_weaningEnded => 'Has weaning ended?';
+
+  @override
+  String get care_layingEnded => 'Has laying ended?';
+
+  @override
+  String get care_saved => 'Saved';
+
+  @override
+  String get care_failed =>
+      'Couldn\'t save. Check your connection and try again';
+
+  @override
+  String get memoSheet_noEnergyMeaning =>
+      '“None” does not mean napping. Choose it when your bird stays limp or hardly responds even when awake';
 
   @override
   String get bodyShape_title => 'Body shape';
@@ -952,13 +1181,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String angbaksa_noEnergyWeigh(String name) {
-    return '$name: you recently recorded low energy. Shall we weigh today too?';
-  }
-
-  @override
   String angbaksa_noEnergyAsk(String name) {
-    return '$name: you recently recorded low energy. Shall we take a look together?';
+    return '$name: you recently recorded low energy. Please call a bird vet now.';
   }
 
   @override
@@ -1139,7 +1363,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get angbaksa_recordsFew => 'More records are needed to compare';
+  String get angbaksa_recordsFew =>
+      'Not enough recent records to compare with usual';
 
   @override
   String get angbaksa_recordsSame => 'Used the same records as before';
@@ -1346,8 +1571,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoSheet_hint => 'Write down anything you noticed today';
 
   @override
-  String get memoSheet_askAngbaksa =>
-      'If low-energy days continue, ask Dr. Parrot';
+  String get memoSheet_askAngbaksa => 'Ask Dr. Parrot too';
 
   @override
   String get mood_great => 'Lively';

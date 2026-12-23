@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../models/health_state.dart';
 import '../../models/pet.dart';
 import '../../models/pet_birth.dart';
 import '../../providers/repository_providers.dart';
 import '../../providers/service_providers.dart';
 import '../../providers/today_provider.dart';
+import '../../repositories/health_state_repository.dart';
 import '../../services/analytics/analytics_service.dart';
 import '../../services/storage/local_image_storage_service.dart';
 import '../angbaksa/bird_today_view_model.dart';
@@ -153,6 +155,33 @@ class BirdProfileViewModel extends AutoDisposeFamilyNotifier<void, String> {
       ref.invalidate(petListViewModelProvider);
       ref.invalidate(activePetViewModelProvider);
       // 종과 생일이 바뀌면 체형을 볼 수 있는지도 바뀐다.
+      ref.invalidate(birdTodayViewModelProvider(arg));
+      ref.invalidate(healthStateViewModelProvider);
+    } finally {
+      link.close();
+    }
+  }
+
+  /// 새의 상태를 바꾼다. null이면 앞의 상태가 [since]에 끝났다. 못 바꾸면 예외를 던진다.
+  Future<void> setCare(CareState? state, DateTime since) => _mark(
+    (health) => health.setCare(arg, state, since),
+  );
+
+  /// 진료받았다고 표시한다. 못 하면 예외를 던진다.
+  Future<void> markVetVisit(DateTime day) =>
+      _mark((health) => health.markVetVisit(arg, day));
+
+  /// 잘못 누른 상태와 진료 표시를 거둔다. 못 하면 예외를 던진다.
+  Future<void> forgetCare({DateTime? since}) =>
+      _mark((health) => health.forgetCare(arg, since: since));
+  Future<void> forgetVetVisit(DateTime day) =>
+      _mark((health) => health.forgetVetVisit(arg, day));
+
+  Future<void> _mark(Future<void> Function(HealthStateRepository) send) async {
+    final link = ref.keepAlive();
+    try {
+      await send(ref.read(healthStateRepositoryProvider));
+      // 앞선 판정이 남아 있으면 끝낸 알림이 그대로 보인다.
       ref.invalidate(birdTodayViewModelProvider(arg));
       ref.invalidate(healthStateViewModelProvider);
     } finally {

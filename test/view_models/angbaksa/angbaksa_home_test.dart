@@ -46,6 +46,18 @@ class _Meals extends Fake implements MealRepository {
 }
 
 class _Health implements HealthStateRepository {
+  @override
+  Future<void> setCare(String petId, CareState? state, DateTime since) async {}
+
+  @override
+  Future<void> forgetCare(String petId, {DateTime? since}) async {}
+
+  @override
+  Future<void> forgetVetVisit(String petId, DateTime day) async {}
+
+  @override
+  Future<void> markVetVisit(String petId, DateTime day) async {}
+
   AlertLimits? limits;
 
   @override
@@ -244,7 +256,35 @@ void main() {
       final greeting =
           await greet(w, _state('changed', w, noEnergy: true, loss: 0.9));
       expect(greeting.topic, GreetingTopic.noEnergy);
+      expect(greeting.action, GreetingAction.ask); // 재자고 하지 않는다
       expect(quickQuestionsFor(greeting).first, QuickQuestion.noEnergy);
+    });
+
+    test('까닭을 알려 준 상태는 확률보다 그것을 따르고, 모르는 말은 살펴볼 것으로 본다', () async {
+      final w = [_weight(8, 38), _weight(9, 38)];
+      final slow = await greet(
+        w,
+        {..._state('changed', w, foodOrMood: 0.9), 'notice': 'slowly_losing'},
+      );
+      expect(slow.topic, GreetingTopic.weightLoss);
+      expect(slow.health!.notice, HealthNotice.slowlyLosing);
+
+      final later = await greet(
+        w,
+        {..._state('changed', w, loss: 0.9), 'message': 'later', 'notice': 'later'},
+      );
+      expect(later.topic, GreetingTopic.otherChange);
+      expect(later.health!.notice, HealthNotice.unknown);
+    });
+
+    test('정한 감량 중이면 비슷하다고도 달라졌다고도 하지 않는다', () async {
+      final w = [_weight(8, 38), _weight(9, 38)];
+      final greeting = await greet(
+        w,
+        {..._state('planned_loss', w), 'status': 'stable', 'notice': 'planned_loss'},
+      );
+      expect(greeting.topic, GreetingTopic.unknown);
+      expect(greeting.health, isNull);
     });
 
     test('체중이 하나도 없으면 첫 체중을 재자고 한다', () async {

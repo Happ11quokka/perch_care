@@ -1375,7 +1375,7 @@ abstract class AppLocalizations {
   /// No description provided for @health_stable.
   ///
   /// In ko, this message translates to:
-  /// **'평소와 비슷해요'**
+  /// **'체중 기록은 평소와 비슷해요'**
   String get health_stable;
 
   /// No description provided for @health_changed.
@@ -1405,8 +1405,386 @@ abstract class AppLocalizations {
   /// No description provided for @health_needRecords.
   ///
   /// In ko, this message translates to:
-  /// **'{count}번 더 기록하면 평소와 비교할 수 있어요'**
+  /// **'기록이 부족해요. {count}번 더 재면 평소와 비교할 수 있어요'**
   String health_needRecords(int count);
+
+  /// No description provided for @health_stableNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중이 그대로여도 아플 수 있어요. 진단이 아니에요'**
+  String get health_stableNote;
+
+  /// No description provided for @healthNotice_noEnergy.
+  ///
+  /// In ko, this message translates to:
+  /// **'기운이 없다고 기록했어요'**
+  String get healthNotice_noEnergy;
+
+  /// No description provided for @healthNotice_noEnergyAdvice.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 조류 병원에 전화해 주세요.'**
+  String get healthNotice_noEnergyAdvice;
+
+  /// No description provided for @healthNotice_noEnergyLayingAdvice.
+  ///
+  /// In ko, this message translates to:
+  /// **'알 낳는 시기에 기운이 없으면 더 급해요. 지금 바로 조류 병원에 전화해 주세요.'**
+  String get healthNotice_noEnergyLayingAdvice;
+
+  /// No description provided for @healthNotice_bigDrop.
+  ///
+  /// In ko, this message translates to:
+  /// **'평소보다 10% 이상 줄었어요'**
+  String get healthNotice_bigDrop;
+
+  /// No description provided for @healthNotice_bigDropPartly.
+  ///
+  /// In ko, this message translates to:
+  /// **'크게 줄어든 뒤 아직 다 돌아오지 않았어요'**
+  String get healthNotice_bigDropPartly;
+
+  /// No description provided for @healthNotice_bigDropAdvice.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 조류 병원에 전화해 주세요. 체중이 돌아올 때까지 계속 알려 드려요.'**
+  String get healthNotice_bigDropAdvice;
+
+  /// No description provided for @healthNotice_bigDropFirstAdvice.
+  ///
+  /// In ko, this message translates to:
+  /// **'평소보다 10% 이상 낮아요. 다시 재도 낮으면 조류 병원에 전화해 주세요.'**
+  String get healthNotice_bigDropFirstAdvice;
+
+  /// No description provided for @healthNotice_returningAdvice.
+  ///
+  /// In ko, this message translates to:
+  /// **'크게 줄었던 체중이 돌아오고 있어요. 며칠 더 재서 확인해 주세요.'**
+  String get healthNotice_returningAdvice;
+
+  /// No description provided for @healthNotice_afterWeaning.
+  ///
+  /// In ko, this message translates to:
+  /// **'이유를 마친 뒤 5% 이상 줄었어요'**
+  String get healthNotice_afterWeaning;
+
+  /// No description provided for @healthNotice_notGaining.
+  ///
+  /// In ko, this message translates to:
+  /// **'며칠째 체중이 늘지 않아요'**
+  String get healthNotice_notGaining;
+
+  /// No description provided for @healthNotice_notGainingAdvice.
+  ///
+  /// In ko, this message translates to:
+  /// **'한창 자랄 때예요. 조류 병원에 물어보세요. 이유를 시작했다면 표시해 주세요.'**
+  String get healthNotice_notGainingAdvice;
+
+  /// No description provided for @healthNotice_losing.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중이 줄고 있어요'**
+  String get healthNotice_losing;
+
+  /// No description provided for @healthNotice_losingAdvice.
+  ///
+  /// In ko, this message translates to:
+  /// **'계속 재 보세요. 10% 넘게 줄거나 걱정되면 조류 병원에 전화해 주세요.'**
+  String get healthNotice_losingAdvice;
+
+  /// No description provided for @healthNotice_losingWeaningAdvice.
+  ///
+  /// In ko, this message translates to:
+  /// **'이유 중에는 조금 줄 수 있어요. 날마다 재 보세요. 10% 이상 줄면 바로 알려 드려요.'**
+  String get healthNotice_losingWeaningAdvice;
+
+  /// No description provided for @healthNotice_slowlyLosing.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중이 천천히 줄고 있어요'**
+  String get healthNotice_slowlyLosing;
+
+  /// No description provided for @healthNotice_slowlyLosingAdvice.
+  ///
+  /// In ko, this message translates to:
+  /// **'두세 달 전보다 {percent}% 가벼워요. 계속 재 보고, 다음 진료 때 이야기해 주세요.'**
+  String healthNotice_slowlyLosingAdvice(int percent);
+
+  /// No description provided for @healthNotice_yearAgo.
+  ///
+  /// In ko, this message translates to:
+  /// **'1년 전'**
+  String get healthNotice_yearAgo;
+
+  /// No description provided for @healthNotice_monthsAgo.
+  ///
+  /// In ko, this message translates to:
+  /// **'약 {months}개월 전'**
+  String healthNotice_monthsAgo(int months);
+
+  /// No description provided for @healthNotice_lighter.
+  ///
+  /// In ko, this message translates to:
+  /// **'전보다 가벼워졌어요'**
+  String get healthNotice_lighter;
+
+  /// No description provided for @healthNotice_nextVisit.
+  ///
+  /// In ko, this message translates to:
+  /// **'다음 진료 때 이야기해 주세요.'**
+  String get healthNotice_nextVisit;
+
+  /// No description provided for @healthNotice_lighterFact.
+  ///
+  /// In ko, this message translates to:
+  /// **'{before}보다 {percent}% 가벼워요.'**
+  String healthNotice_lighterFact(String before, int percent);
+
+  /// No description provided for @healthNotice_bigDropHeld.
+  ///
+  /// In ko, this message translates to:
+  /// **'평소보다 크게 줄어든 채예요'**
+  String get healthNotice_bigDropHeld;
+
+  /// No description provided for @healthNotice_bigDropHeldAdvice.
+  ///
+  /// In ko, this message translates to:
+  /// **'{month}에 줄어든 뒤 아직 돌아오지 않았어요. 그 전보다 {percent}% 가벼워요. 진료받았거나 지금이 평소 체중이면 표시해 주세요.'**
+  String healthNotice_bigDropHeldAdvice(String month, int percent);
+
+  /// No description provided for @healthNotice_checkWeight.
+  ///
+  /// In ko, this message translates to:
+  /// **'체중을 확인해 주세요'**
+  String get healthNotice_checkWeight;
+
+  /// No description provided for @healthNotice_checkWeightAdvice.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date}에 적은 {weight}g이 다른 기록과 크게 달라요. 잘못 적었으면 고쳐 주세요.'**
+  String healthNotice_checkWeightAdvice(String date, String weight);
+
+  /// No description provided for @healthNotice_checkWeightCall.
+  ///
+  /// In ko, this message translates to:
+  /// **'맞게 적었다면 지금 조류 병원에 전화해 주세요.'**
+  String get healthNotice_checkWeightCall;
+
+  /// No description provided for @healthNotice_fastGain.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 달 사이 10% 이상 늘었어요'**
+  String get healthNotice_fastGain;
+
+  /// No description provided for @healthNotice_fastGainEggAdvice.
+  ///
+  /// In ko, this message translates to:
+  /// **'암컷이라면 알 때문일 수도 있어요. 조류 병원에 물어보세요.'**
+  String get healthNotice_fastGainEggAdvice;
+
+  /// No description provided for @healthNotice_plannedLoss.
+  ///
+  /// In ko, this message translates to:
+  /// **'정한 감량 중이에요'**
+  String get healthNotice_plannedLoss;
+
+  /// No description provided for @healthNotice_plannedLossNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'7일 안에 10% 이상 줄거나 기운이 없으면 알려 드려요.'**
+  String get healthNotice_plannedLossNote;
+
+  /// No description provided for @healthNotice_askVet.
+  ///
+  /// In ko, this message translates to:
+  /// **'조류 병원에 물어보세요.'**
+  String get healthNotice_askVet;
+
+  /// No description provided for @healthNotice_eatingButLosing.
+  ///
+  /// In ko, this message translates to:
+  /// **'먹이는 줄지 않았는데 체중이 줄었어요.'**
+  String get healthNotice_eatingButLosing;
+
+  /// No description provided for @healthNotice_mark.
+  ///
+  /// In ko, this message translates to:
+  /// **'진료받았거나 이유가 있나요?'**
+  String get healthNotice_mark;
+
+  /// No description provided for @health_belowUsual.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 새의 평소보다 {percent}% 가벼워요'**
+  String health_belowUsual(int percent);
+
+  /// No description provided for @health_aboveUsual.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 새의 평소보다 {percent}% 무거워요'**
+  String health_aboveUsual(int percent);
+
+  /// No description provided for @health_sameAsUsual.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 새의 평소 체중과 거의 같아요'**
+  String get health_sameAsUsual;
+
+  /// No description provided for @care_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'새의 상태'**
+  String get care_title;
+
+  /// No description provided for @care_none.
+  ///
+  /// In ko, this message translates to:
+  /// **'없음'**
+  String get care_none;
+
+  /// No description provided for @care_weaning.
+  ///
+  /// In ko, this message translates to:
+  /// **'이유 중'**
+  String get care_weaning;
+
+  /// No description provided for @care_laying.
+  ///
+  /// In ko, this message translates to:
+  /// **'산란기'**
+  String get care_laying;
+
+  /// No description provided for @care_plannedLoss.
+  ///
+  /// In ko, this message translates to:
+  /// **'수의사와 정한 감량'**
+  String get care_plannedLoss;
+
+  /// No description provided for @care_weaningNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'조금 줄어도 이유 때문일 수 있다고 알려 드려요. 10% 이상 줄면 똑같이 알려요.'**
+  String get care_weaningNote;
+
+  /// No description provided for @care_layingNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'알 낳기 전 평소 체중과 비교해요. 알림은 그대로예요.'**
+  String get care_layingNote;
+
+  /// No description provided for @care_plannedLossNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'천천히 줄 때의 알림만 꺼요. 7일 안에 10% 이상 줄거나 기운이 없으면 계속 알려요.'**
+  String get care_plannedLossNote;
+
+  /// No description provided for @care_startDate.
+  ///
+  /// In ko, this message translates to:
+  /// **'시작한 날'**
+  String get care_startDate;
+
+  /// No description provided for @care_endDate.
+  ///
+  /// In ko, this message translates to:
+  /// **'끝난 날'**
+  String get care_endDate;
+
+  /// No description provided for @care_vetVisit.
+  ///
+  /// In ko, this message translates to:
+  /// **'진료받았어요'**
+  String get care_vetVisit;
+
+  /// No description provided for @care_vetVisitNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'다녀온 날만 적어요. 비교하는 평소 체중은 바뀌지 않아요.'**
+  String get care_vetVisitNote;
+
+  /// No description provided for @care_vetVisitResets.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 체중을 새 평소로 삼고 이 알림을 끝내요. 여기서 다시 10% 이상 줄면 새로 알려 드려요.'**
+  String get care_vetVisitResets;
+
+  /// No description provided for @care_vetVisitLaying.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 알림을 끝내요. 산란 전 평소보다 무거우면 산란 전 체중을 그대로 평소로 써요.'**
+  String get care_vetVisitLaying;
+
+  /// No description provided for @care_usualNow.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금이 평소 체중이에요'**
+  String get care_usualNow;
+
+  /// No description provided for @care_confirmTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 날짜로 표시할까요?'**
+  String get care_confirmTitle;
+
+  /// No description provided for @care_confirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'표시하기'**
+  String get care_confirm;
+
+  /// No description provided for @care_marked.
+  ///
+  /// In ko, this message translates to:
+  /// **'{date}에 진료·평소 체중 표시'**
+  String care_marked(String date);
+
+  /// No description provided for @care_undo.
+  ///
+  /// In ko, this message translates to:
+  /// **'되돌리기'**
+  String get care_undo;
+
+  /// No description provided for @care_undone.
+  ///
+  /// In ko, this message translates to:
+  /// **'표시를 거뒀어요'**
+  String get care_undone;
+
+  /// No description provided for @care_wrong.
+  ///
+  /// In ko, this message translates to:
+  /// **'잘못 표시했어요'**
+  String get care_wrong;
+
+  /// No description provided for @care_weaningEnded.
+  ///
+  /// In ko, this message translates to:
+  /// **'이유가 끝났나요?'**
+  String get care_weaningEnded;
+
+  /// No description provided for @care_layingEnded.
+  ///
+  /// In ko, this message translates to:
+  /// **'산란기가 끝났나요?'**
+  String get care_layingEnded;
+
+  /// No description provided for @care_saved.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장했어요'**
+  String get care_saved;
+
+  /// No description provided for @care_failed.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장하지 못했어요. 연결을 확인하고 다시 해 주세요'**
+  String get care_failed;
+
+  /// No description provided for @memoSheet_noEnergyMeaning.
+  ///
+  /// In ko, this message translates to:
+  /// **'‘없어요’는 낮잠이 아니라, 깨워도 축 처져 있거나 반응이 적을 때예요'**
+  String get memoSheet_noEnergyMeaning;
 
   /// No description provided for @bodyShape_title.
   ///
@@ -1696,16 +2074,10 @@ abstract class AppLocalizations {
   /// **'{name} 최근 기록이 평소와 달라요. 오늘 체중도 재볼까요?'**
   String angbaksa_lastRecordsDiffer(String name);
 
-  /// No description provided for @angbaksa_noEnergyWeigh.
-  ///
-  /// In ko, this message translates to:
-  /// **'{name} 최근에 기운이 없다고 기록했어요. 오늘 체중도 재볼까요?'**
-  String angbaksa_noEnergyWeigh(String name);
-
   /// No description provided for @angbaksa_noEnergyAsk.
   ///
   /// In ko, this message translates to:
-  /// **'{name} 최근에 기운이 없다고 기록했어요. 같이 살펴볼까요?'**
+  /// **'{name} 최근에 기운이 없다고 기록했어요. 지금 조류 병원에 전화해 주세요.'**
   String angbaksa_noEnergyAsk(String name);
 
   /// No description provided for @angbaksa_reweigh.
@@ -1957,7 +2329,7 @@ abstract class AppLocalizations {
   /// No description provided for @angbaksa_recordsFew.
   ///
   /// In ko, this message translates to:
-  /// **'평소와 비교하려면 기록이 더 필요해요'**
+  /// **'최근 기록이 부족해 평소와 비교하지 못했어요'**
   String get angbaksa_recordsFew;
 
   /// No description provided for @angbaksa_recordsSame.
@@ -2299,7 +2671,7 @@ abstract class AppLocalizations {
   /// No description provided for @memoSheet_askAngbaksa.
   ///
   /// In ko, this message translates to:
-  /// **'기운 없는 날이 이어지면 앵박사에게 물어보세요'**
+  /// **'앵박사에게도 물어보기'**
   String get memoSheet_askAngbaksa;
 
   /// No description provided for @mood_great.

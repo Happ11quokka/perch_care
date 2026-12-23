@@ -17,6 +17,18 @@ import '../../screens/support/record_screen_harness.dart';
 
 class _Repository implements HealthStateRepository {
   @override
+  Future<void> setCare(String petId, CareState? state, DateTime since) async {}
+
+  @override
+  Future<void> forgetCare(String petId, {DateTime? since}) async {}
+
+  @override
+  Future<void> forgetVetVisit(String petId, DateTime day) async {}
+
+  @override
+  Future<void> markVetVisit(String petId, DateTime day) async {}
+
+  @override
   Future<AlertLimits?> alertLimits(String petId) async => null;
 
   @override

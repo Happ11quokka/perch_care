@@ -40,7 +40,13 @@ class RecordsCard extends StatelessWidget {
               l10n.health_trackingOnly,
             final key when key == HealthMessage.needRecords.key =>
               l10n.angbaksa_recordsFew,
-            _ => null,
+            final key when key == HealthMessage.plannedLoss.key =>
+              l10n.healthNotice_plannedLoss,
+            final key when key == HealthMessage.slightlyLighter.key =>
+              l10n.healthNotice_lighter,
+            null => null,
+            // 이 앱이 모르는 말은 더 조심스럽게 읽는다.
+            _ => l10n.health_changed,
           };
 
     return PerchCard(

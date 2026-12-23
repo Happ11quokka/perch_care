@@ -21,6 +21,8 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:perch_care/l10n/app_localizations.dart';
+import 'package:perch_care/src/repositories/health_state_repository.dart';
+import 'package:perch_care/src/models/health_state.dart';
 import 'package:perch_care/src/models/health_check_record.dart';
 import 'package:perch_care/src/services/maps/map_links.dart';
 import 'package:perch_care/src/models/account.dart';
@@ -307,6 +309,7 @@ class LayoutWorld {
     this.firstUse,
     this.questionsLeft = 27,
     this.features = const {AppFeature.shelter},
+    this.health,
   });
 
   /// 처음 쓰는 흐름의 이 단계에 멈춰 있다.
@@ -317,6 +320,9 @@ class LayoutWorld {
   late final pets = [if (firstUse == null) layoutPet];
   final int questionsLeft;
   final Set<AppFeature> features;
+
+  /// 건강 상태. null이면 연결이 없는 것과 같다.
+  final LayoutHealth? health;
   final weights = <WeightRecord>[];
   final exported = <RecordExportRequest>[];
   final consultations = _consultations();
@@ -351,6 +357,72 @@ class LayoutWorld {
       data: const {'type': 'reminder'},
     ),
   ];
+}
+
+/// 알림 하나를 정해 보여 주고, 표시하면 그 상태가 되는 건강 상태.
+class LayoutHealth extends Fake implements HealthStateRepository {
+  LayoutHealth(this.world);
+
+  final List<WeightRecord> Function() world;
+  HealthNotice? notice;
+  BirdCare? care;
+  List<DateTime> visits = [];
+  bool ended = false;
+
+  @override
+  final Listenable recordsArrived = ValueNotifier(0);
+
+  @override
+  Future<AlertLimits?> alertLimits(String petId) async => null;
+
+  @override
+  Future<HealthState?> fetch(String petId) async => HealthState(
+        petId: petId,
+        message:
+            notice == null ? HealthMessage.stable : HealthMessage.changed,
+        notice: notice,
+        eatingButLosing: notice == HealthNotice.bigDrop,
+        // 서버처럼 몇 달 전과 견준 알림에는 평소와의 차이가 없다.
+        changeFromUsual: notice == HealthNotice.lighterThanBefore ||
+                notice == HealthNotice.slowlyLosing
+            ? null
+            : -0.12,
+        changeFromMonthsAgo: -0.12,
+        comparedMonths: 12,
+        droppedOn: DateTime(2026, 9, 1),
+        checkWeight: (date: DateTime(2026, 12, 9), weight: 1040.4),
+        asksIfCareEnded: care != null,
+        endedCare: [
+          if (ended)
+            (
+              state: CareState.plannedLoss,
+              since: DateTime(2026, 11, 20),
+              until: DateTime(2026, 12, 1),
+            ),
+        ],
+        vetVisits: visits,
+        visitResetsUsual: true,
+        growthStage: 'post_growth',
+        care: care,
+        lastWeight: world().lastOrNull?.weight,
+        lastWeightDate: world().lastOrNull?.date,
+        limits: AlertLimits(asOf: DateTime.now()),
+      );
+
+  @override
+  Future<void> setCare(String petId, CareState? state, DateTime since) async {
+    care = state == null ? null : (state: state, since: since);
+  }
+
+  @override
+  Future<void> markVetVisit(String petId, DateTime day) async => visits = [day];
+
+  @override
+  Future<void> forgetVetVisit(String petId, DateTime day) async => visits = [];
+
+  @override
+  Future<void> forgetCare(String petId, {DateTime? since}) async =>
+      since == null ? care = null : ended = false;
 }
 
 const _longLine = 'Weigh at the same time every morning before the first meal';
@@ -607,6 +679,8 @@ List<Override> _overrides(LayoutWorld world) {
     usageStatsRepositoryProvider.overrideWithValue(FakeUsageStats()),
     notificationSettingsRepositoryProvider
         .overrideWithValue(world.notificationSettings ?? notificationSettings),
+    if (world.health case final health?)
+      healthStateRepositoryProvider.overrideWithValue(health),
     activePetViewModelProvider.overrideWith(() => _ActiveFixture(world)),
     petListViewModelProvider.overrideWith(() => _ListFixture(world)),
     if (world.firstUse case final firstUse?)

@@ -797,7 +797,7 @@ void main() {
       );
       expect(find.text('높음'), findsOneWidget);
       expect(find.textContaining('건강한 정도가 아니에요'), findsOneWidget);
-      expect(find.textContaining('번 더 기록하면'), findsNothing);
+      expect(find.textContaining('번 더 재면'), findsNothing);
     });
 
     testWidgets('못 보낸 기록이 있으면 정확도를 기다린다', (tester) async {

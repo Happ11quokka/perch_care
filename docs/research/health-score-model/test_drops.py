@@ -61,9 +61,11 @@ def test_young_birds_too(stage):
     assert "." not in follow(before, daily_after(*[70] * 20), stage=stage)
 
 
-def test_after_a_long_steady_time_the_new_weight_becomes_usual():
-    states = follow(usual("daily"), daily_after(*[75, 74, 76] * 20))
-    assert "." not in states[:30] and set(states[45:]) == {"."}
+def test_time_alone_never_ends_a_drop():
+    """넉 달을 그대로여도 돌아온 것이 아니다. 재지 않고 1년이 지나도 마찬가지다."""
+    states = follow(usual("daily"), daily_after(*[85, 84, 86] * 40))
+    assert len(states) == 120 and "." not in states
+    assert evaluate(usual("daily") + [(31, 85), (32, 85)], 400).notice == "big_drop"
 
 
 def test_missing_days_do_not_count_as_steady_time():
@@ -92,6 +94,19 @@ def test_full_regain_is_stable_again():
     assert "." not in states[:6] and states.endswith("...")
 
 
+def test_recovery_takes_three_days_over_five():
+    """줄기 전의 5% 안쪽이 서로 다른 날 세 번, 첫날과 마지막 날이 닷새 이상 떨어져야 한다."""
+    def open_after(*back):
+        weights = usual("daily") + [(31, 75), (32, 75), *back]
+        return evaluate(weights, weights[-1][0]).big_drop
+
+    assert open_after((33, 95), (34, 95), (35, 95), (36, 95), (37, 95))      # 세 번이 넘지만 나흘 차이
+    assert open_after((33, 95), (40, 95))                                    # 멀지만 두 번
+    assert not open_after((33, 95), (35, 95), (38, 95))
+    assert open_after((33, 90), (35, 90), (38, 90))                          # 5%보다 낮다
+    assert open_after((33, 95), (35, 88), (36, 95), (38, 95))                # 사이에 다시 낮았다
+
+
 def test_one_high_value_does_not_end_it_but_asks_to_reweigh():
     assert follow(usual("daily"), daily_after(75, 75, 75, 95, 75, 75, 75)) == "cCCcCCC"
 
@@ -110,6 +125,7 @@ def test_one_mistyped_high_value_does_not_make_the_usual_weight_look_low(every):
 def test_after_one_low_value_the_next_one_decides_which_was_wrong():
     before = [(t * 7, 87) for t in range(1, 6)]
     assert follow(before, [(42, 66), (49, 81)]) == "c."     # 평소에 더 가깝다
+    assert follow(before, [(42, 66), (49, 77)]) == "cC"     # 더 가깝지만 그것도 10% 넘게 낮다
     assert follow(before, [(42, 66), (49, 74)]) == "cC"     # 낮은 값에 더 가깝다
 
 

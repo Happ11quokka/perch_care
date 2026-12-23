@@ -12,6 +12,7 @@ import 'package:perch_care/l10n/app_localizations.dart';
 import 'package:perch_care/src/models/first_use.dart';
 import 'package:perch_care/src/models/health_check_record.dart';
 import 'package:perch_care/src/models/photo_check.dart';
+import 'package:perch_care/src/models/health_state.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/router/app_router.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
@@ -334,6 +335,46 @@ void _flows(String language) {
     await tester.tapTooltip(l10n.birdProfile_more);
     await tester.tapText(l10n.birdProfile_delete);
     await tester.tapText(l10n.common_cancel);
+    await tester.finish();
+  });
+
+  testWidgets('체중 알림마다, 그리고 새의 상태 표시하기', (tester) async {
+    late final LayoutWorld world;
+    final health = LayoutHealth(() => world.weights);
+    world = LayoutWorld(health: health);
+    world.weights.add(
+      WeightRecord(petId: 'layout-pet', date: DateTime.now(), weight: 1040.4),
+    );
+    for (final notice in [null, ...HealthNotice.values]) {
+      health.notice = notice;
+      await start(tester, world, RoutePaths.records);
+      await tester.pumpWidget(const SizedBox());
+      await start(tester, world, '${RoutePaths.profile}/bird/layout-pet');
+      await tester.pumpWidget(const SizedBox());
+    }
+    health.notice = HealthNotice.bigDrop;
+    await start(tester, world, RoutePaths.records);
+    await tester.tapText(l10n.healthNotice_mark);
+    for (final state in [
+      l10n.care_weaning,
+      l10n.care_laying,
+      l10n.care_plannedLoss,
+    ]) {
+      await tester.tapText(state);
+    }
+    await tester.tapText(l10n.common_save);
+    expect(health.care?.state, CareState.plannedLoss);
+    health.ended = true;
+    await tester.tapText(l10n.healthNotice_mark);
+    await tester.tapText(l10n.care_vetVisit);
+    await tester.tapText(l10n.care_confirm);
+    expect(health.visits, isNotEmpty);
+    await tester.tapText(l10n.care_undo); // 끝난 감량이 먼저다
+    expect(health.ended, isFalse);
+    await tester.tapText(l10n.care_undo);
+    expect(health.visits, isEmpty);
+    await tester.tapText(l10n.care_wrong);
+    expect(health.care, isNull);
     await tester.finish();
   });
 
