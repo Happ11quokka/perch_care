@@ -40,14 +40,33 @@ def stored(sql):
     return sql("SELECT attempts FROM password_reset_codes")
 
 
-def test_a_mail_that_was_not_sent_is_not_called_sent(new_user, sql, monkeypatch):
-    def down(*_):
-        raise OSError("smtp down")
+def test_a_mail_that_was_not_sent_is_not_called_sent(new_user, send, monkeypatch):
+    sent = []
+
+    def cut_off(to_email, code, language):
+        sent.append(code)
+        raise OSError("connection lost")
 
     owner = new_user(EMAIL)
-    monkeypatch.setattr(email, "send_reset_code_email", down)
+    monkeypatch.setattr(email, "send_reset_code_email", cut_off)
     assert owner.post("/auth/reset-password", json={"email": EMAIL}).status_code == 503
-    assert stored(sql) == []
+    # 메일 서버가 받은 뒤에 끊겼으면 메일은 온다. 그 코드는 쓸 수 있다.
+    assert send(UPDATE, sent[0]).status_code == 200
+
+
+def test_other_requests_are_answered_while_the_mail_is_sent(new_user, monkeypatch):
+    def in_the_event_loop():
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            return False
+        return True
+
+    seen = []
+    owner = new_user(EMAIL)
+    monkeypatch.setattr(email, "send_reset_code_email", lambda *_: seen.append(in_the_event_loop()))
+    assert owner.post("/auth/reset-password", json={"email": EMAIL}).status_code == 200
+    assert seen == [False]
 
 
 @pytest.mark.parametrize("guess", [VERIFY, UPDATE])

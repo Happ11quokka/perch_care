@@ -26,7 +26,7 @@ async def signup(request: Request, body: SignUpRequest, db: AsyncSession = Depen
 @limiter.limit("5/minute;20/hour")
 async def request_signup_code(request: Request, body: SignupCodeRequest, db: AsyncSession = Depends(get_db)):
     """새 앱의 가입 1단계: 이메일로 6자리 코드를 보낸다. 가입한 주소면 409."""
-    return await auth_service.request_signup_code(db, body.email, body.language)
+    return await auth_service.request_signup_code(db, body.email, body.language, client_ip(request))
 
 
 @router.post("/signup/verified", response_model=TokenResponse)

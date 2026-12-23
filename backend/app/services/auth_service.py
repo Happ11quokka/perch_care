@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from fastapi import HTTPException, status
 from fastapi.concurrency import run_in_threadpool
-from app.limiter import EmailLimit, PlaceAndEmailLimit
+from app.limiter import PlaceAndEmailLimit
 from app.models.device_token import DeviceToken
 from app.models.user import User
 from app.models.pet import Pet
@@ -27,10 +27,10 @@ _MAX_CODE_ATTEMPTS = 5
 _CODE_LOCK_NS = {PasswordResetCode: 104, SignupCode: 105}
 _CODE_NAME = {PasswordResetCode: "reset code", SignupCode: "signup code"}
 
-# 이메일 주소마다 코드를 새로 받는 횟수
-_signup_code_limit = EmailLimit("signup-code", "5/hour;10/day")
-# 메일이 나가는 횟수라 로그인보다 적게 둔다.
-_reset_code_limit = PlaceAndEmailLimit("reset-code", per_place="5/hour;10/day", overall="25/hour;50/day")
+# 코드를 새로 받는 횟수. 메일이 나가는 횟수라 로그인보다 적게 둔다.
+_signup_code_limit, _reset_code_limit = (
+    PlaceAndEmailLimit(action, per_place="5/hour;10/day", overall="25/hour;50/day")
+    for action in ("signup-code", "reset-code"))
 # 틀린 비밀번호의 수. 로그인하면 그곳의 수가, 비밀번호를 다시 만들면 합친 수까지 0이 된다.
 _login_limit = PlaceAndEmailLimit("login", per_place="20/hour", overall="100/hour")
 
@@ -124,9 +124,9 @@ async def signup(db: AsyncSession, email: str, password: str, nickname: str | No
     return _session(user, has_pets=False)
 
 
-async def request_signup_code(db: AsyncSession, email: str, language: str) -> dict:
+async def request_signup_code(db: AsyncSession, email: str, language: str, place: str) -> dict:
     """가입할 이메일로 확인 코드를 보낸다. 계정은 아직 만들지 않는다."""
-    _signup_code_limit.hit(email)
+    _signup_code_limit.hit(email, place)
     if await is_email_registered(db, email):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Signup failed")
 
@@ -138,16 +138,8 @@ async def request_signup_code(db: AsyncSession, email: str, language: str) -> di
         .with_for_update(skip_locked=True)
     )
     await db.execute(delete(SignupCode).where(SignupCode.email.in_(abandoned)))
-    # 메일을 보내는 동안 DB 연결과 잠금을 잡고 있지 않는다.
-    await db.commit()
-
     from app.utils.email import send_signup_code_email
-    try:
-        await run_in_threadpool(send_signup_code_email, email, code, language)
-    except Exception as e:
-        logger.error("Failed to send signup code: %s", type(e).__name__)
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Failed to send email")
-
+    await _send_code(db, SignupCode, send_signup_code_email, email, code, language)
     return {"message": "Signup code sent"}
 
 
@@ -336,6 +328,20 @@ async def _issue_code(db: AsyncSession, model: type, email: str) -> str:
     return code
 
 
+async def _send_code(db: AsyncSession, model: type, send, to_email: str, code: str, language: str) -> None:
+    """저장한 코드를 메일로 보낸다. 못 보냈으면 503이다.
+
+    보내기 전에 커밋한다. 보내는 동안 DB 연결과 잠금을 잡고 있지 않고, 실패로 보였다가 늦게 도착한
+    메일의 코드도 쓸 수 있다.
+    """
+    await db.commit()
+    try:
+        await run_in_threadpool(send, to_email, code, language)
+    except Exception as e:
+        logger.error("Failed to send %s: %s", _CODE_NAME[model], type(e).__name__)
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Failed to send email")
+
+
 async def _check_code(db: AsyncSession, model: type, email: str, code: str):
     """코드가 맞으면 저장된 행을 돌려준다. 다섯 번 틀리면 새 코드를 받아야 한다."""
     invalid = HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Invalid or expired {_CODE_NAME[model]}")
@@ -374,13 +380,8 @@ async def request_password_reset(db: AsyncSession, email: str, language: str, pl
     code = await _issue_code(db, PasswordResetCode, email)
 
     from app.utils.email import send_reset_code_email
-    try:
-        send_reset_code_email(user.email, code, language)
-    except Exception as e:
-        logger.error("Failed to send reset code: %s", type(e).__name__)
-        # 가입 여부는 /auth/email-status가 이미 알려 주는 만큼만 드러난다.
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Failed to send email")
-
+    # 실패하면 503이다. 가입 여부는 /auth/email-status가 이미 알려 주는 만큼만 드러난다.
+    await _send_code(db, PasswordResetCode, send_reset_code_email, user.email, code, language)
     return {"message": "If that email exists, a reset code has been sent."}
 
 
