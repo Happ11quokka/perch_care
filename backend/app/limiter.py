@@ -46,15 +46,21 @@ class KeyLimit:
 
     def hit(self, key: str) -> None:
         """한 번 센다. 한도를 넘었으면 429."""
-        parts = self._key(key)
         # 막힌 요청은 세지 않는다. 한 시간 한도에 걸린 동안 다시 눌러도 하루 한도가 줄지 않는다.
-        if not all(limiter.limiter.test(limit, *parts) for limit in self._limits):
+        self.check(key)
+        self.count(key)
+
+    def check(self, key: str) -> None:
+        """세지 않고 보기만 한다. 한도를 넘었으면 429."""
+        if not all(limiter.limiter.test(limit, *self._key(key)) for limit in self._limits):
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                 detail="Too many requests. Please try again later.",
             )
+
+    def count(self, key: str) -> None:
         for limit in self._limits:
-            limiter.limiter.hit(limit, *parts)
+            limiter.limiter.hit(limit, *self._key(key))
 
     def clear(self, key: str) -> None:
         for limit in self._limits:
@@ -66,3 +72,37 @@ class EmailLimit(KeyLimit):
 
     def _key(self, email: str) -> tuple[str, str]:
         return super()._key(email.strip().lower()[:255])
+
+
+class PlaceAndEmailLimit:
+    """이메일마다 세되 접속한 곳(client_ip)별 한도와 모든 곳을 합친 한도를 함께 본다.
+
+    한 곳에서 한도를 다 써도 다른 곳에 있는 주인은 계속 쓸 수 있다.
+    """
+
+    def __init__(self, action: str, *, per_place: str, overall: str):
+        self._action, self._per_place = action, per_place
+        self._overall = EmailLimit(action, overall)
+
+    def _here(self, place: str) -> EmailLimit:
+        return EmailLimit(f"{self._action}@{place}", self._per_place)
+
+    def hit(self, email: str, place: str) -> None:
+        """한 번 센다. 한도를 넘었으면 429."""
+        self.check(email, place)
+        self.count(email, place)
+
+    def check(self, email: str, place: str) -> None:
+        self._here(place).check(email)
+        self._overall.check(email)
+
+    def count(self, email: str, place: str) -> None:
+        self._here(place).count(email)
+        self._overall.count(email)
+
+    def clear_place(self, email: str, place: str) -> None:
+        self._here(place).clear(email)
+
+    def clear(self, email: str, place: str) -> None:
+        self.clear_place(email, place)
+        self._overall.clear(email)
