@@ -144,12 +144,22 @@ void main() {
       'check_weight': {'date': '2026-12-03', 'weight': 950},
       'care': {'state': 'laying', 'since': '2026-09-01', 'ask_ended': true},
       'vet_visits': ['2026-11-02'],
+      'ended_care': [
+        {'state': 'planned_loss', 'since': '2026-11-20', 'until': '2026-12-01'},
+        {'state': 'later', 'since': '2026-11-20', 'until': '2026-12-01'},
+      ],
       'visit_resets_usual': true,
     });
     expect((full.comparedMonths, full.droppedOn, full.checkWeight?.weight),
         (12, DateTime(2026, 3, 4), 950));
     expect((full.asksIfCareEnded, full.vetVisits.single, full.visitResetsUsual),
         (true, DateTime(2026, 11, 2), true));
+    expect(full.endedCare.single, (
+      state: CareState.plannedLoss,
+      since: DateTime(2026, 11, 20),
+      until: DateTime(2026, 12, 1),
+    ));
+    expect(read({}).endedCare, isEmpty);
     expect(read({}).vetVisits, isEmpty);
     expect(read({'message': 'later'}).message.needsAttention, isTrue);
     expect(read({'notice': 'later'}).notice, HealthNotice.unknown);

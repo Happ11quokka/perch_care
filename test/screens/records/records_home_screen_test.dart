@@ -73,7 +73,12 @@ class _HealthRepository implements HealthStateRepository {
   HealthState? undone;
 
   @override
-  Future<void> forgetCare(String petId) async => state = undone;
+  Future<void> forgetCare(String petId, {DateTime? since}) async {
+    forgotten.add(since);
+    state = undone;
+  }
+
+  final forgotten = <DateTime?>[];
 
   @override
   Future<void> forgetVetVisit(String petId, DateTime day) async {
@@ -464,6 +469,7 @@ void main() {
       bool asks = false,
       BirdCare? care,
       List<DateTime> visits = const [],
+      List<EndedCare> ended = const [],
     }) => HealthState(
           petId: 'p1',
           message: message,
@@ -478,6 +484,7 @@ void main() {
           asksIfCareEnded: asks,
           care: care,
           vetVisits: visits,
+          endedCare: ended,
           lastWeight: 38.9,
           lastWeightDate: DateUtils.dateOnly(records.last.date),
           limits: AlertLimits(asOf: DateTime.now()),
@@ -571,6 +578,27 @@ void main() {
       await tap(tester, '잘못 표시했어요');
       expect(find.text('산란기가 끝났나요?'), findsNothing);
       expect(find.text('잘못 표시했어요'), findsNothing);
+    });
+
+    testWidgets('끝난 감량 표시도 잘못이면 거둘 수 있다', (tester) async {
+      records = [record(0, 38.9)];
+      final since = DateTime(2026, 11, 20);
+      health.state = judged(
+        HealthMessage.stable,
+        asks: true,
+        care: (state: CareState.laying, since: DateTime(2026, 9, 1)),
+        ended: [
+          (state: CareState.plannedLoss, since: since, until: DateTime(2026, 12, 1)),
+        ],
+      );
+      await open(tester);
+      await tap(tester, '산란기가 끝났나요?');
+      expect(find.text('수의사와 정한 감량 · 11월 20일 – 12월 1일'), findsOneWidget);
+      health.undone = judged(HealthMessage.changed, notice: HealthNotice.bigDrop);
+      await tap(tester, '되돌리기');
+      expect(health.forgotten, [since]);
+      expect(find.textContaining('수의사와 정한 감량 ·'), findsNothing);
+      expect(find.textContaining('10% 이상 줄었어요'), findsOneWidget);
     });
 
     testWidgets('오래전에 줄고 그대로면 지금이 평소라고 표시할 수 있다', (tester) async {

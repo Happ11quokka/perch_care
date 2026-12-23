@@ -367,6 +367,7 @@ class LayoutHealth extends Fake implements HealthStateRepository {
   HealthNotice? notice;
   BirdCare? care;
   List<DateTime> visits = [];
+  bool ended = false;
 
   @override
   final Listenable recordsArrived = ValueNotifier(0);
@@ -391,6 +392,14 @@ class LayoutHealth extends Fake implements HealthStateRepository {
         droppedOn: DateTime(2026, 9, 1),
         checkWeight: (date: DateTime(2026, 12, 9), weight: 1040.4),
         asksIfCareEnded: care != null,
+        endedCare: [
+          if (ended)
+            (
+              state: CareState.plannedLoss,
+              since: DateTime(2026, 11, 20),
+              until: DateTime(2026, 12, 1),
+            ),
+        ],
         vetVisits: visits,
         visitResetsUsual: true,
         growthStage: 'post_growth',
@@ -412,7 +421,8 @@ class LayoutHealth extends Fake implements HealthStateRepository {
   Future<void> forgetVetVisit(String petId, DateTime day) async => visits = [];
 
   @override
-  Future<void> forgetCare(String petId) async => care = null;
+  Future<void> forgetCare(String petId, {DateTime? since}) async =>
+      since == null ? care = null : ended = false;
 }
 
 const _longLine = 'Weigh at the same time every morning before the first meal';

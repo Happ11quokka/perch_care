@@ -20,7 +20,7 @@ class _Repository implements HealthStateRepository {
   Future<void> setCare(String petId, CareState? state, DateTime since) async {}
 
   @override
-  Future<void> forgetCare(String petId) async {}
+  Future<void> forgetCare(String petId, {DateTime? since}) async {}
 
   @override
   Future<void> forgetVetVisit(String petId, DateTime day) async {}

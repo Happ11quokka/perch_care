@@ -330,10 +330,13 @@ void _flows(String language) {
     }
     await tester.tapText(l10n.common_save);
     expect(health.care?.state, CareState.plannedLoss);
+    health.ended = true;
     await tester.tapText(l10n.healthNotice_mark);
     await tester.tapText(l10n.care_vetVisit);
     await tester.tapText(l10n.care_confirm);
     expect(health.visits, isNotEmpty);
+    await tester.tapText(l10n.care_undo); // 끝난 감량이 먼저다
+    expect(health.ended, isFalse);
     await tester.tapText(l10n.care_undo);
     expect(health.visits, isEmpty);
     await tester.tapText(l10n.care_wrong);

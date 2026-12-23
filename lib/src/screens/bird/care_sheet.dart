@@ -222,10 +222,22 @@ class _CareSheetState extends ConsumerState<_CareSheet> {
             ),
             Text(effect, style: caption),
           ],
-          if (received)
+          if (received) ...[
+            for (final past in health.endedCare)
+              _Mark(
+                '${careName(l10n, past.state)} · '
+                '${DateFormat.MMMd(l10n.localeName).format(past.since)} – '
+                '${DateFormat.MMMd(l10n.localeName).format(past.until)}',
+                onUndo: _saving
+                    ? null
+                    : () => _send(
+                          (bird) => bird.forgetCare(since: past.since),
+                          done: l10n.care_undone,
+                        ),
+              ),
             for (final day in health.vetVisits)
-              _Visit(
-                day,
+              _Mark(
+                l10n.care_marked(DateFormat.yMMMd(l10n.localeName).format(day)),
                 onUndo: _saving
                     ? null
                     : () => _send(
@@ -233,17 +245,18 @@ class _CareSheetState extends ConsumerState<_CareSheet> {
                           done: l10n.care_undone,
                         ),
               ),
+          ],
         ],
       ),
     );
   }
 }
 
-/// 표시한 날과 되돌리기. 잘못 누른 것을 나중에도 거둘 수 있다.
-class _Visit extends StatelessWidget {
-  const _Visit(this.day, {required this.onUndo});
+/// 지난 표시와 되돌리기. 잘못 누른 것을 나중에도 거둘 수 있다.
+class _Mark extends StatelessWidget {
+  const _Mark(this.label, {required this.onUndo});
 
-  final DateTime day;
+  final String label;
   final VoidCallback? onUndo;
 
   @override
@@ -254,7 +267,7 @@ class _Visit extends StatelessWidget {
       spacing: AppSpacing.md,
       children: [
         Text(
-          l10n.care_marked(DateFormat.yMMMd(l10n.localeName).format(day)),
+          label,
           style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
         ),
         InlineAction(label: l10n.care_undo, onTap: onUndo),

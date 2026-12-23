@@ -567,6 +567,9 @@ void main() {
       expect(await limit(), isNot(before));
       await health.forgetVetVisit(_petId, _day);
       expect(await limit(), before);
+      await health.markVetVisit(_petId, _day);
+      await health.forgetCare(_petId, since: _day); // 끝난 상태를 거둘 때도
+      expect(await limit(), before);
     });
 
     test('고치거나 지운 것이 서버에 닿기 전에는 건강 상태를 주지 않는다', () async {

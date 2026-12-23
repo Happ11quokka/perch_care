@@ -96,6 +96,9 @@ enum CareState {
 
 typedef BirdCare = ({CareState state, DateTime since});
 
+/// 최근에 끝난 상태.
+typedef EndedCare = ({CareState state, DateTime since, DateTime until});
+
 /// 평소와 다르다고 본 까닭. 원인이나 병이 아니라 어느 기록이 달라졌는지다.
 enum HealthChange {
   /// 최근 3일 안에 기운이 "없어요"라고 남겼다.
@@ -130,6 +133,7 @@ class HealthState {
     this.growthStage,
     this.care,
     this.asksIfCareEnded = false,
+    this.endedCare = const [],
     this.vetVisits = const [],
     this.visitResetsUsual = false,
     this.limits,
@@ -164,6 +168,15 @@ class HealthState {
       care: _care(json['care'] as Map<String, dynamic>?),
       asksIfCareEnded:
           (json['care'] as Map<String, dynamic>?)?['ask_ended'] == true,
+      endedCare: [
+        for (final past in json['ended_care'] as List? ?? const [])
+          if (_care(past as Map<String, dynamic>) case final care?)
+            (
+              state: care.state,
+              since: care.since,
+              until: DateTime.parse(past['until'] as String),
+            ),
+      ],
       vetVisits: [
         for (final day in json['vet_visits'] as List? ?? const [])
           DateTime.parse(day as String),
@@ -274,6 +287,9 @@ class HealthState {
 
   /// 이유나 산란기로 보기에는 오래됐다. 끝났는지 묻는다.
   final bool asksIfCareEnded;
+
+  /// 최근에 끝난 감량 표시. 잘못 표시한 것이면 이제라도 거둘 수 있다.
+  final List<EndedCare> endedCare;
 
   /// 진료받았다고 표시한 날. 최근 것부터다.
   final List<DateTime> vetVisits;
