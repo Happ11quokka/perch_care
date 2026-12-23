@@ -1,4 +1,6 @@
 """알림 규칙 하나마다 하나 이상: python3 -m pytest test_rules.py. 크게 줄어든 뒤는 test_drops.py."""
+import random
+
 import pytest
 
 from model import Care, Params, alert_limits, evaluate
@@ -44,6 +46,15 @@ def test_slow_loss_after_the_mark_still_counts_from_the_marked_day():
     assert notice(weights, care=care) == "big_drop"
 
 
+def test_a_visit_while_nothing_is_wrong_changes_nothing():
+    """검진만 다녀왔다. 조금 가벼운 날에 눌러도 평소가 내려가지 않는다."""
+    weights = after(96) + [(t, 90) for t in range(102, 104)]
+    care = [Care("vet_seen", 101, 101)]
+    assert not result(after(96)).visit_resets and result(after(88, 88)).visit_resets
+    assert result(weights, care=care) == result(weights)
+    assert result(weights, care=care).big_drop
+
+
 def test_a_mark_before_the_drop_does_not_silence_it():
     assert notice(after(88, 88), care=[Care("vet_seen", 90, 90)]) == "big_drop"
 
@@ -56,10 +67,10 @@ def slowly(total, days=70, every=1):
 
 
 def test_slow_loss_is_noticed_and_ten_percent_stays_open():
-    assert notice(slowly(0.09)) in ("losing", "slowly_losing")
+    assert result(slowly(0.09)).notice in ("losing", "slowly_losing")
     assert notice(slowly(0.13)) == "big_drop"
     held = slowly(0.13) + [(t, 87) for t in range(171, 291)]
-    assert notice(held) == "big_drop"
+    assert notice(held[:-60]) == "big_drop" and notice(held) == "big_drop_held"
 
 
 def test_slow_loss_alone_is_named():
@@ -75,7 +86,144 @@ def test_slow_loss_alone_is_named():
 ))
 def test_nothing_is_said_about_months_when_either_side_lacks_records(weights):
     r = result(weights)
-    assert r.from_months_ago is None and r.notice != "slowly_losing"
+    assert r.from_before is None and r.notice not in ("slowly_losing", "lighter_than_before")
+
+
+
+@pytest.mark.parametrize("every", (1, 3, 7, 14))
+@pytest.mark.parametrize("monthly, days", ((0.02, 365), (0.03, 270), (0.05, 150)))
+def test_a_loss_too_slow_for_the_usual_is_told(every, monthly, days):
+    """평소가 함께 내려가도 몇 달 전과 비교하면 보인다. 꼭 7일, 14일마다 재도 그렇다."""
+    weights = [(t, 100) for t in range(0, 401, every)]
+    weights += [(t, round(100 * (1 - monthly) ** ((t - 400) / 30), 1))
+                for t in range(weights[-1][0] + every, 401 + days, every)]
+    r = result(weights)
+    assert r.status == "changed" and r.notice in ("slowly_losing", "lighter_than_before", "big_drop")
+
+
+def test_a_weekly_bird_losing_a_third_in_half_a_year_gets_the_urgent_alert():
+    weekly = [(t, 100) for t in range(0, 99, 7)]
+    weekly += [(98 + 7 * i, round(100 * 0.985 ** i, 1)) for i in range(1, 27)]
+    said = [notice(weekly[:i]) for i in range(15, len(weekly) + 1)]
+    assert "big_drop" in said[:15] and set(said[said.index("big_drop"):]) == {"big_drop"}
+
+
+def loses(total, days, held=0, every=1, before=400):
+    end = before + days
+    return [(t, 100) for t in range(0, before, every)] + [
+        (t, round(100 * (1 - total * min(t - before, days) / days), 1)) for t in range(before, end + held, every)]
+
+
+def test_lighter_than_half_a_year_ago_says_which_months():
+    r = result(loses(0.13, 180))
+    assert r.notice == "lighter_than_before" and r.months_before in (6, 12)
+    assert -0.13 <= r.from_before <= -0.10 and r.from_usual is None and r.visit_resets
+    assert notice(loses(0.04, 180)) is None and not result(loses(0.04, 180)).unsure
+
+
+def test_ten_percent_below_last_year_is_never_called_similar():
+    """날마다 재는 새. 한 달 1%씩 1년이면 어떤 다른 규칙에도 걸리지 않는다."""
+    rng = random.Random(3)
+    weights = [(t, round(100 * 0.99 ** (max(t - 400, 0) / 30) * (1 + rng.gauss(0, 0.02)))) for t in range(765)]
+    for t in range(716, 765, 6):                                       # 316일부터 10% 넘게 가볍다
+        r = result(weights[:t + 1])
+        assert r.status == "changed" or r.unsure
+
+
+def test_a_bird_almost_ten_percent_lighter_is_not_called_similar():
+    r = result(loses(0.093, 180))
+    assert r.status == "stable" and r.notice is None and r.unsure
+    assert r.from_usual is None and -0.10 < r.from_before <= -0.07
+
+
+def test_a_mark_also_ends_the_comparison_with_months_ago():
+    weights = loses(0.13, 180)
+    last = weights[-1][0]
+    held = weights + [(t, 87) for t in range(last + 1, last + 60)]
+    assert notice(held) == "lighter_than_before"
+    assert notice(held, care=[Care("vet_seen", last, last)]) is None
+    slow = weights + [(last + i, round(87 * 0.97 ** (i / 30), 1)) for i in range(1, 200)]
+    assert notice(slow, care=[Care("vet_seen", last, last)]) in ("lighter_than_before", "big_drop")
+
+
+def test_a_bird_weighed_for_less_than_a_year_is_compared_with_its_first_month():
+    r = result(loses(0.12, 240, before=30))
+    assert r.notice in ("lighter_than_before", "slowly_losing") and r.from_before <= -0.08
+
+
+def test_gentle_notices_end_after_a_month_without_a_weight():
+    for weights in after(94, 94), loses(0.13, 180):
+        last = weights[-1][0]
+        assert result(weights, today=last + 30).status == "changed"
+        r = result(weights, today=last + 31)
+        assert r.notice is None and r.status == "stable" and r.records_needed == 4
+    assert notice(after(88, 88), today=140) == "big_drop"
+
+
+# ── 오래된 감소와 잘못 적은 값 ───────────────────────────────────────────
+
+def test_an_old_drop_that_stayed_is_no_longer_urgent_but_stays():
+    weights = after(*[88] * 300)
+    said = [notice(weights[:100 + i]) for i in (30, 90, 92, 300)]
+    assert said == ["big_drop", "big_drop", "big_drop_held", "big_drop_held"]
+    r = result(weights)
+    assert r.status == "changed" and r.big_drop and r.dropped_on == 101 and not r.reweigh and r.visit_resets
+    assert notice(weights + [(401, 79)]) == "big_drop"                 # 88g에서 다시 10%
+    assert notice(weights, care=[Care("vet_seen", 400, 400)]) is None
+
+
+def test_an_old_drop_that_goes_on_falling_stays_urgent():
+    falling = after(88, 88) + [(t, round(88 * 0.98 ** ((t - 102) / 30), 1)) for t in range(103, 402)]
+    assert notice(falling) == "big_drop"
+    assert notice(after(88, 88), today=400) == "big_drop"              # 그 뒤로 재지 않아 그대로인지 모른다
+
+
+@pytest.mark.parametrize("wrong", (1000, 9.5, 160))
+@pytest.mark.parametrize("times", (1, 2, 3))
+@pytest.mark.parametrize("at", (0, 200))
+def test_a_few_impossible_weights_are_left_out(wrong, times, at):
+    if (wrong, at) == (160, 0):
+        pytest.skip("처음부터 160g이었다가 100g이면 정말 줄었을 수도 있다. 큰 감소로 알린다")
+    weights = [(t, 100) for t in range(0, 400, 2)]
+    weights[at // 2:at // 2 + times] = [(at + 2 * i, wrong) for i in range(times)]
+    r = result(weights)
+    assert (r.status, r.notice, r.big_drop) == ("stable", None, False)
+
+
+def test_an_impossible_last_weight_asks_to_check_it():
+    r = result(after(9.5))
+    assert (r.notice, r.reweigh, r.odd, r.big_drop, r.from_usual) == ("check_weight", True, (101, 9.5), False, None)
+    r = result(after(9.5, 100, 100))                                   # 그 뒤 며칠은 고칠 수 있게 알린다
+    assert (r.status, r.notice, r.odd) == ("stable", "check_weight", (101, 9.5))
+    assert notice(after(9.5, *[100] * 20)) is None
+    assert result(after(*[45] * 4)).big_drop                           # 네 번 이어지면 정말 그 체중이다
+    assert result(after(88, 88, 9.5)).notice == "big_drop"             # 줄어든 상태를 가리지 않는다
+
+
+def test_a_chick_may_double_quickly():
+    weights = [(0, 8), (2, 13), (4, 20), (6, 31), (8, 40)]
+    assert notice(weights, stage="rapid_growth") is None and result(weights, stage="rapid_growth").odd is None
+
+
+def test_the_second_low_weight_of_a_new_bird_opens_the_drop():
+    first = [(0, 100)]
+    assert notice(first + [(14, 85)]) == "big_drop_first"
+    assert notice(first + [(14, 85), (21, 85)]) == "big_drop"
+    assert notice(first + [(14 + 7 * i, 85) for i in range(9)]) == "big_drop"
+    assert notice(first + [(14, 85), (21, 99)]) is None
+
+
+# ── 화면의 말이 서로 맞는지 ──────────────────────────────────────────────
+
+def test_the_percent_shown_is_the_one_the_notice_is_about():
+    dip = result(after(94, 94, 94.4))
+    assert dip.notice == "losing" and dip.from_usual == pytest.approx(-0.056) and dip.from_before is None
+    slow = result(slowly(0.10, days=90), params=Params(low_times=99))
+    assert slow.notice == "slowly_losing" and slow.from_usual is None and slow.from_before < -0.05
+    drop = result(after(88, 88))
+    assert drop.from_usual == pytest.approx(-0.12) and drop.from_before is None
+    once = result(after(94))                                           # 아직 비슷하다고 하는 동안
+    assert once.status == "stable" and once.from_usual is None
 
 
 # ── 4. 조금 낮은 값이 이어질 때 ────────────────────────────────────────────
@@ -195,10 +343,47 @@ def test_a_week_after_weaning_five_percent_is_enough():
 def test_laying_compares_with_the_weight_before_it():
     """알을 품어 무거워진 체중에서 원래로 돌아온 것은 줄어든 것이 아니고, 원래보다 줄면 알린다."""
     care = [Care("laying", 101)]
+    heavy = after(*[108] * 20)
+    assert notice(heavy + [(121, 99), (122, 99)], care=care) is None
+    assert notice(heavy + [(121, 90), (122, 90)], care=care) == "big_drop"
+
+
+def test_laying_never_hides_ten_percent_within_seven_days():
+    """산란 전보다는 무거워도 며칠 만에 크게 줄면 알리고, 산란 전 체중으로 며칠 이어지면 끝난다."""
+    care = [Care("laying", 101)]
     heavy = after(*[112] * 20)
-    back = heavy + [(121, 100), (122, 100)]
-    assert result(back).big_drop and not result(back, care=care).big_drop
-    assert result(heavy + [(121, 90), (122, 90)], care=care).notice == "big_drop"
+    first = result(heavy + [(121, 100)], care=care)
+    assert first.big_drop and first.notice == "big_drop_first"
+    back = heavy + [(t, 100) for t in range(121, 131)]
+    assert notice(back[:-7], care=care) == "big_drop_returning" and not result(back, care=care).big_drop
+
+
+def test_a_forgotten_laying_mark_does_not_keep_the_old_usual():
+    """켜 둔 채 60일이 지나면 그 뒤의 평소와도 비교한다."""
+    care = [Care("laying", 101)]
+    weekly = FLAT + [(t, 115) for t in range(107, 300, 9)]             # 7일 안의 비교는 없다
+    last = weekly[-1][0]
+    assert result(weekly + [(last + 9, 96), (last + 18, 96)], care=care).notice == "big_drop"
+    early = [x for x in weekly if x[0] <= 141]
+    assert not result(early + [(151, 96), (160, 96)], care=care).big_drop
+
+
+def test_a_forgotten_weaning_mark_stops_softening_the_words():
+    for start, said in (60, "losing_weaning"), (30, "losing"):
+        assert notice(after(94, 94), stage="post_growth", care=[Care("weaning", start)]) == said
+
+
+def test_a_vet_visit_while_laying_keeps_the_weight_before_it():
+    """알을 품어 무거운 체중이 평소가 되면 낳은 뒤에 큰 감소라고 한다."""
+    laying = Care("laying", 98)
+    heavy = after(*[112] * 10)
+    after_egg = heavy + [(111, 100), (112, 100)]
+    care = [laying, Care("vet_seen", 111, 111)]                       # 낳은 날 알림을 보고 다녀왔다
+    assert result(after_egg[:-1], care=[laying]).big_drop
+    assert notice(after_egg, care=care) is None
+    assert result(after_egg + [(113, 89.9)], care=care).big_drop
+    done = [laying._replace(end=113), care[1]]
+    assert notice(after_egg + [(113, 100), (114, 100)], care=done) is None
 
 
 # ── 자라는 새 ──────────────────────────────────────────────────────────
@@ -211,6 +396,34 @@ def test_a_chick_that_stops_gaining_for_three_days_is_reported():
     assert notice(up + [(10, 55), (11, 59)], **chick) is None
     assert notice(up + [(10, 57), (11, 57), (12, 57)], **chick) == "not_gaining"
     assert notice(up + [(10, 57), (11, 57), (12, 57)], stage="post_growth") is None
+
+
+@pytest.mark.parametrize("every", (2, 3, 4, 7))
+def test_a_chick_weighed_every_few_days_is_seen_too(every):
+    chick = {"stage": "rapid_growth"}
+    assert notice([(t, 40) for t in range(0, 30, every)], **chick) == "not_gaining"
+    assert notice([(t, 40 - 0.1 * t) for t in range(0, 30, every)], **chick) == "not_gaining"
+    assert notice([(t, 40 + t) for t in range(0, 30, every)], **chick) is None
+
+
+def fledgling(every, end=700):
+    """날기 전 110g까지 늘었다가 95g에서 멈춘다."""
+    return [(d, round(110 / (1 + 2.718 ** (-(d - 18) / 5)) if d < 38 else max(95, 110 - (d - 38))))
+            for d in range(10, end, every)]
+
+
+def growing(t):
+    return "rapid_growth" if t < 70 else "post_growth" if t < 180 else "adult"
+
+
+@pytest.mark.parametrize("every", (1, 2, 3, 7))
+def test_the_peak_before_fledging_is_never_the_usual(every):
+    weights = fledgling(every)
+    if every in (2, 3):
+        assert result([x for x in weights if x[0] < 60], stage=growing).big_drop
+    assert all(not result([x for x in weights if x[0] <= t], stage=growing).big_drop for t in (100, 250, 699))
+    low = weights + [(700, 84), (701, 84)]
+    assert notice(low, stage=growing) == "big_drop"
 
 
 def test_the_stage_of_each_day_is_used():
@@ -234,7 +447,16 @@ def test_the_limit_agrees_with_the_ten_percent_rule():
     assert (limit.weight, limit.recovered_weight, limit.usual_weight, limit.low_days) == (90, 95, 100, 0)
     planned = [Care("planned_loss", 100)]
     assert 78 < agrees(slowly(0.13), 171, care=planned).weight < 80
-    assert agrees(after(*[112] * 20), 121, care=[Care("laying", 101)]).weight == 90
+    laying = agrees(after(*[112] * 20), 121, care=[Care("laying", 101)])
+    assert (laying.weight, laying.recovered_weight, laying.usual_weight) == (100.8, 95, 112)
+    assert agrees([(100, 100)], 107).weight == 90                      # 막 재기 시작한 새
+
+
+def test_the_limit_of_an_old_drop_tells_when_it_is_urgent_again():
+    weights = after(*[88] * 300)
+    assert alert_limits(weights, 401).held_weight == 79.2
+    assert notice(weights + [(401, 79.2)]) == "big_drop" and notice(weights + [(401, 79.3)]) == "big_drop_held"
+    assert alert_limits(after(88, 88), 104).held_weight is None
 
 
 def test_the_limit_says_how_many_low_days_there_were():

@@ -1,4 +1,5 @@
-"""보호자가 표시하는 새의 상태와 진료 표시: PUT .../health-state/care, POST .../health-state/vet-visit.
+"""보호자가 표시하는 새의 상태와 진료 표시: PUT .../health-state/care, POST .../health-state/vet-visit와
+그것을 거두는 DELETE.
 
 알림 규칙 하나하나는 docs/research/health-score-model/test_rules.py에 있다.
 """
@@ -71,13 +72,93 @@ def test_the_limit_starts_from_the_weight_of_the_marked_day(bird):  # noqa: F811
     assert (alert["weight"], alert["low_days"]) == (72, 0)
 
 
+def forget(b, path, expect=200):
+    r = b.api.delete(f"{b.base}/health-state/{path}")
+    assert r.status_code == expect, r.text
+    return r.json()
+
+
+def test_a_mistaken_vet_visit_can_be_taken_back(bird, sql):  # noqa: F811
+    """알림과 앱이 연결 없이 알릴 기준까지 누르기 전으로 돌아간다."""
+    b = bird().weigh(*[95] * 14, 80, 80)
+    before = b.state()
+    assert before["visit_resets_usual"] and before["vet_visits"] == []
+    marked = seen_by_vet(b)
+    assert marked["vet_visits"] == [day(0)] and not marked["visit_resets_usual"]
+    assert marked["immediate_alert"] != before["immediate_alert"]
+    assert forget(b, f"vet-visit/{day(0)}") == before == forget(b, f"vet-visit/{day(0)}")
+    assert saved(sql, b) == []
+
+
+def test_a_checkup_without_an_alert_only_leaves_the_visit(bird):  # noqa: F811
+    b = bird().weigh(*FLAT, 92)
+    before = b.state()
+    after = seen_by_vet(b)
+    assert not before["visit_resets_usual"] and after.pop("vet_visits") == [day(0)] and before.pop("vet_visits") == []
+    assert after == before
+
+
+def test_a_low_weight_after_a_checkup_on_the_same_day_still_alerts(bird, sql):  # noqa: F811
+    b = bird().weigh(*[95] * 14, last_ago=1)
+    seen_by_vet(b)
+    assert saved(sql, b) == [("vet_visit", 0, 0)]
+    s = b.weigh(80).state()
+    assert s["big_weight_drop"] and s["visit_resets_usual"]
+    assert not seen_by_vet(b)["big_weight_drop"]                       # 그 알림을 보고 다시 표시했다
+    assert saved(sql, b) == [("vet_seen", 0, 0)]
+    assert forget(b, f"vet-visit/{day(0)}")["big_weight_drop"] and saved(sql, b) == []
+
+
+def test_a_mistaken_state_can_be_taken_back(bird, sql):  # noqa: F811
+    b = bird().weigh(*[95] * 14, 80, 80)
+    care(b, "laying", 20)
+    before = b.state()
+    assert care(b, "planned_loss")["notice"] == "planned_loss"
+    assert forget(b, "care") == before                                # 앞의 산란기도 이어진다
+    assert saved(sql, b) == [("laying", 20, None)]
+    assert forget(b, "care")["care"] is None and forget(b, "care")["care"] is None
+    assert saved(sql, b) == []
+
+
+def test_a_state_left_on_for_two_months_is_asked_about(bird):  # noqa: F811
+    b = bird().weigh(*FLAT)
+    for state, ago, asks in ("laying", 60, False), ("laying", 61, True), ("weaning", 61, True), ("planned_loss", 300, False):
+        assert care(b, state, ago)["care"]["ask_ended"] == asks
+
+
+# ── 알림이 견준 것 ─────────────────────────────────────────────────────
+
+def test_slow_loss_says_the_months_and_the_percent(bird):  # noqa: F811
+    b = bird()
+    for ago in range(400, -1, -14):
+        b.weigh(95 if ago > 180 else 95 - 12 * (180 - ago) / 180, last_ago=ago)
+    s = b.state()
+    assert (s["message"], s["notice"], s["change_from_usual"]) == ("changed", "lighter_than_before", None)
+    assert s["compared_months"] in (6, 12) and -0.13 < s["change_from_months_ago"] < -0.08
+
+
+def test_an_old_drop_says_when_it_started(bird):  # noqa: F811
+    b = bird().weigh(*[95] * 5, last_ago=140)
+    for ago in range(133, -1, -7):
+        b.weigh(80, last_ago=ago)
+    s = b.state()
+    assert (s["notice"], s["dropped_on"], s["big_weight_drop"]) == ("big_drop_held", day(133), True)
+    assert s["immediate_alert"]["held_weight"] == 72
+
+
+def test_an_impossible_weight_is_returned_to_be_checked(bird):  # noqa: F811
+    s = bird().weigh(*FLAT, 950).state()
+    assert (s["message"], s["notice"], s["check_weight"]) == ("reweigh", "check_weight", {"date": day(0), "weight": 950})
+    assert s["last_weight"] == 950 and not s["big_weight_drop"]
+
+
 # ── 새의 상태 ─────────────────────────────────────────────────────────
 
 def test_one_state_at_a_time(bird, sql):  # noqa: F811
     b = bird().weigh(*FLAT)
     assert b.state()["care"] is None
-    assert care(b, "laying", 10)["care"] == {"state": "laying", "since": day(10)}
-    assert care(b, "planned_loss", 3)["care"] == {"state": "planned_loss", "since": day(3)}
+    assert care(b, "laying", 10)["care"] == {"state": "laying", "since": day(10), "ask_ended": False}
+    assert care(b, "planned_loss", 3)["care"] == {"state": "planned_loss", "since": day(3), "ask_ended": False}
     assert saved(sql, b) == [("laying", 10, 3), ("planned_loss", 3, None)]
     assert care(b, None)["care"] is None
     assert saved(sql, b) == [("laying", 10, 3), ("planned_loss", 3, 0)]
@@ -101,7 +182,7 @@ def test_a_state_does_not_remove_the_vet_visit(bird, sql):  # noqa: F811
     seen_by_vet(b, ago=2)
     care(b, "planned_loss", 5)
     care(b, None, 0)
-    assert saved(sql, b) == [("planned_loss", 5, 0), ("vet_seen", 2, 2)]
+    assert saved(sql, b) == [("planned_loss", 5, 0), ("vet_visit", 2, 2)]
 
 
 def test_planned_loss_quiets_slow_loss_but_not_a_fast_one_or_no_energy(bird):  # noqa: F811
@@ -148,6 +229,9 @@ def test_other_users_and_nonsense_are_refused(bird, new_user):  # noqa: F811
     stranger = new_user()
     assert stranger.put(f"{b.base}/health-state/care", json={"state": "laying", "since": day(0)}).status_code == 404
     assert stranger.post(f"{b.base}/health-state/vet-visit", json={"date": day(0)}).status_code == 404
+    assert stranger.delete(f"{b.base}/health-state/care").status_code == 404
+    assert stranger.delete(f"{b.base}/health-state/vet-visit/{day(0)}").status_code == 404
+    forget(b, "vet-visit/yesterday", expect=422)
     care(b, "sick", expect=422)
     care(b, "laying", ago=-2, expect=422)
     seen_by_vet(b, ago=-2, expect=422)
@@ -160,7 +244,7 @@ def test_a_mark_made_in_the_morning_counts_at_once(bird, user, clock):  # noqa: 
     clock(2026, 12, 9, 23)
     s = seen_by_vet(b, ago=-1)
     assert (s["as_of"], s["big_weight_drop"]) == ("2026-12-10", False)
-    assert care(b, "laying", ago=-1)["care"] == {"state": "laying", "since": "2026-12-10"}
+    assert care(b, "laying", ago=-1)["care"] == {"state": "laying", "since": "2026-12-10", "ask_ended": False}
     user.put("/users/me/notification-settings", json={"timezone": "America/New_York"})
     s = b.state()                       # 그곳은 아직 9일이라 시작하지 않았다
     assert s["care"] is None and s["big_weight_drop"]

@@ -19,13 +19,14 @@ from app.models.pet import Pet
 from app.models.user import User
 from app.models.weight_record import WeightRecord
 from app.schemas.health_state import (
-    BodyShapeResponse, CareState, ChangeProbabilities, HealthStateResponse, ImmediateAlert, WeightReference,
+    BodyShapeResponse, CareState, ChangeProbabilities, CheckWeight, HealthStateResponse, ImmediateAlert, WeightReference,
 )
 from app.services import bird_care_service, body_shape, health_model
 from app.services.food_record_service import eaten_by_day
 from app.services.growth_stage import ADULT, POST_GROWTH, RAPID_GROWTH, current_stage, may_be_growing
 
 NO_ENERGY = "sick"  # 새 앱의 "없어요", 출시된 앱의 "아픔"
+_VISITS = 5  # 시트에서 지울 수 있는 지난 진료 표시
 _MAX_GRAMS = 100_000  # 출시된 앱의 체중·먹이는 값 검사 없이 저장되어 말이 안 되는 값은 여기서 뺀다
 
 
@@ -82,7 +83,7 @@ async def get_health_state(db: AsyncSession, pet_id: UUID, until: date | None = 
         on = date.fromordinal(day)
         return _stage(pet, care, on) or (POST_GROWTH if may_be_growing(pet, on) else ADULT)
 
-    result = health_model.evaluate(
+    result, limits = health_model.assess(
         weight_input,
         today.toordinal(),
         food=food_input,
@@ -97,7 +98,6 @@ async def get_health_state(db: AsyncSession, pet_id: UUID, until: date | None = 
         notice = "fast_gain_maybe_egg"
     calculated = result.score is not None
     food_x = health_model.food_signal(food_input, today.toordinal(), params)
-    limits = health_model.alert_limits(weight_input, today.toordinal(), stage=stage_on, care=care, params=params)
     marked = next((c for c in reversed(care) if c.end is None and c.start <= today.toordinal()), None)
     last = all_weights[-1] if all_weights else None
 
@@ -131,11 +131,21 @@ async def get_health_state(db: AsyncSession, pet_id: UUID, until: date | None = 
             recovered_weight=limits.recovered_weight,
             usual_weight=limits.usual_weight,
             low_days=limits.low_days,
+            held_weight=limits.held_weight,
         ),
         eating_but_losing=result.eating_but_losing,
         change_from_usual=result.from_usual,
-        change_from_months_ago=result.from_months_ago,
-        care=CareState(state=marked.kind, since=date.fromordinal(marked.start)) if marked else None,
+        change_from_months_ago=result.from_before,
+        compared_months=result.months_before,
+        dropped_on=result.dropped_on and date.fromordinal(result.dropped_on),
+        check_weight=CheckWeight(date=date.fromordinal(result.odd[0]), weight=result.odd[1]) if result.odd else None,
+        care=CareState(
+            state=marked.kind,
+            since=date.fromordinal(marked.start),
+            ask_ended=marked.kind != health_model.PLANNED_LOSS and today.toordinal() - marked.start > params.care_days,
+        ) if marked else None,
+        vet_visits=[c.started_on for c in reversed(marks) if c.kind in (health_model.VET_SEEN, health_model.VET_VISIT)][:_VISITS],
+        visit_resets_usual=result.visit_resets,
     )
 
 
@@ -156,6 +166,8 @@ def _message(result: health_model.Result, only_trend: bool) -> str:
         return "planned_loss"
     if only_trend:
         return "tracking"
+    if result.unsure:
+        return "slightly_lighter"
     return "need_records" if result.records_needed else "stable"
 
 

@@ -1,3 +1,4 @@
+from datetime import date
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
@@ -18,7 +19,7 @@ async def get_health_state(
     pet: Pet = Depends(verify_pet_ownership),
     db: AsyncSession = Depends(get_db),
 ):
-    """최근 90일 기록이 평소와 다른지. 기존 건강 점수(/bhi)와는 별개다."""
+    """최근 기록이 평소와 다른지. 기존 건강 점수(/bhi)와는 별개다."""
     return await health_state_service.get_health_state(db, pet_id)
 
 
@@ -34,6 +35,17 @@ async def set_care(
     return await health_state_service.get_health_state(db, pet_id)
 
 
+@router.delete("/care", response_model=HealthStateResponse)
+async def forget_care(
+    pet_id: UUID,
+    pet: Pet = Depends(verify_pet_ownership),
+    db: AsyncSession = Depends(get_db),
+):
+    """지금 상태를 잘못 표시했다. 표시하기 전으로 돌아간다."""
+    await bird_care_service.forget_state(db, pet_id)
+    return await health_state_service.get_health_state(db, pet_id)
+
+
 @router.post("/vet-visit", response_model=HealthStateResponse)
 async def mark_vet_visit(
     pet_id: UUID,
@@ -41,6 +53,19 @@ async def mark_vet_visit(
     pet: Pet = Depends(verify_pet_ownership),
     db: AsyncSession = Depends(get_db),
 ):
-    """진료받았다는 표시. 그날의 체중이 새 평소가 된다. 같은 날을 다시 보내도 하나다."""
-    await bird_care_service.mark_vet_seen(db, pet_id, request.date)
+    """진료받았다는 표시. 줄었다고 알리는 중이면 그날의 체중이 새 평소가 된다. 같은 날을 다시 보내도 하나다."""
+    before = await health_state_service.get_health_state(db, pet_id, until=request.date)
+    await bird_care_service.mark_vet_seen(db, pet_id, request.date, resets=before.visit_resets_usual)
+    return await health_state_service.get_health_state(db, pet_id)
+
+
+@router.delete("/vet-visit/{day}", response_model=HealthStateResponse)
+async def forget_vet_visit(
+    pet_id: UUID,
+    day: date,
+    pet: Pet = Depends(verify_pet_ownership),
+    db: AsyncSession = Depends(get_db),
+):
+    """진료 표시를 거둔다. 새 평소로 삼았던 것도 없던 일이 된다."""
+    await bird_care_service.forget_vet_visit(db, pet_id, day)
     return await health_state_service.get_health_state(db, pet_id)

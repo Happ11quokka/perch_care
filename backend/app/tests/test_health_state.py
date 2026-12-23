@@ -181,7 +181,7 @@ def test_a_ten_percent_loss_held_for_120_days_is_still_shown(bird):
     for ago in range(119, -1, -7):
         b.weigh(84, last_ago=ago)
     s = b.state()
-    assert (s["message"], s["notice"], s["big_weight_drop"]) == ("changed", "big_drop", True)
+    assert (s["message"], s["notice"], s["big_weight_drop"]) == ("changed", "big_drop_held", True)
     assert s["change_from_usual"] == pytest.approx(-11 / 95)
 
 
@@ -288,8 +288,12 @@ def test_eating_as_usual_while_losing_is_said(bird):
 
 
 def test_change_over_months_is_told(bird):
-    s = bird().weigh(*[100] * 40, last_ago=60).weigh(*[92] * 7).state()
-    assert s["change_from_months_ago"] == pytest.approx(-0.08) and s["notice"] in ("losing", "slowly_losing")
+    b = bird().weigh(*[100] * 14, last_ago=60)
+    for ago in range(56, 7, -7):
+        b.weigh(100 - 9 * (60 - ago) / 53, last_ago=ago)
+    s = b.weigh(*[91] * 7).state()
+    assert (s["notice"], s["compared_months"], s["change_from_usual"]) == ("slowly_losing", 2, None)
+    assert s["change_from_months_ago"] == pytest.approx(-0.09)
     assert bird().weigh(*FLAT).state()["change_from_months_ago"] is None
 
 

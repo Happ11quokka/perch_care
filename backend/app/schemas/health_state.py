@@ -39,6 +39,8 @@ class ImmediateAlert(BaseModel):
     moods: list[str]  # 오늘 고르면 바로 알릴 기운
     recovered_weight: float | None = None  # 이 체중부터는 줄기 전으로 돌아온 값이다
     usual_weight: float | None = None  # 줄기 전의 평소. 줄어든 값 하나 뒤에 이쪽에 더 가까운 값이 오면 잘못 잰 것이다
+    # 오래전에 크게 줄고 그대로인 새(big_drop_held)는 이 체중까지 줄어야 다시 급한 알림이다
+    held_weight: float | None = None
     low_days: int = 0  # as_of 전에 이미 크게 줄어 있으면 줄어든 값의 수(2까지). 시간이 지나도 0이 되지 않는다
 
 
@@ -49,6 +51,13 @@ class CareState(BaseModel):
     """보호자가 표시한 지금 상태: 이유 중, 산란기, 수의사와 정한 감량."""
     state: CareKind
     since: date
+    ask_ended: bool = False  # 이유나 산란기로 보기에는 오래됐다. 끝났는지 묻는다
+
+
+class CheckWeight(BaseModel):
+    """앞뒤와 너무 달라 잘못 적은 것 같은 체중. 계산에서는 뺐다."""
+    date: date
+    weight: float
 
 
 def _not_in_the_future(day: date) -> date:
@@ -75,8 +84,9 @@ class HealthStateResponse(BaseModel):
     as_of: date
     status: Literal["stable", "changed", "tracking"]
     # 화면에 쓸 문구의 키. status에서 바로 문구를 고르지 말고 이 값을 쓴다.
-    # planned_loss는 수의사와 정한 감량 중이고 그밖에 알릴 것이 없다는 뜻이다.
-    message: Literal["stable", "changed", "reweigh", "tracking", "need_records", "planned_loss"]
+    # planned_loss는 수의사와 정한 감량 중이고 그밖에 알릴 것이 없다는 뜻이다. slightly_lighter는 알릴 만큼은
+    # 아니지만 몇 달 전보다 가벼워 "비슷하다"고도 하지 않는다는 뜻이다. 몇 달 전보다인지는 아래에 있다.
+    message: Literal["stable", "changed", "reweigh", "tracking", "need_records", "planned_loss", "slightly_lighter"]
     # 그 안에서 무엇을 말할지. null이면 message만큼만 말한다. 값이 늘 수 있으니 앱은 모르는 값을 더 조심스러운
     # 문구("조류 병원에 물어보세요")로 보여 준다. 뜻은 health_model.py에 있다.
     notice: str | None = None
@@ -98,6 +108,14 @@ class HealthStateResponse(BaseModel):
     recent_mood: str | None
     immediate_alert: ImmediateAlert | None = None
     eating_but_losing: bool = False  # 먹이는 그대로거나 늘었는데 체중이 줄었는지
-    change_from_usual: float | None = None  # 마지막 체중이 이 새의 평소에서 얼마나 달라졌는지. −0.07 = −7%
-    change_from_months_ago: float | None = None  # 최근 7일의 가운데값이 60~90일 전의 가운데값에서 얼마나 달라졌는지
+    # 마지막 체중이 이 새의 평소에서 얼마나 달라졌는지. −0.07 = −7%. 알림이 있으면 그 알림이 견준 평소다.
+    # 몇 달 전과 견준 알림이거나, 비슷하다고 하는데 5% 넘게 다르면 null이다. 두 숫자가 나란히 보이지 않게 한다.
+    change_from_usual: float | None = None
+    # 몇 달 전과 견준 말(slowly_losing, lighter_than_before, slightly_lighter)일 때만: 얼마나 달라졌고, 몇 달 전보다인지
+    change_from_months_ago: float | None = None
+    compared_months: int | None = None
+    dropped_on: date | None = None  # 크게 줄어든 상태가 시작된 날
+    check_weight: CheckWeight | None = None
     care: CareState | None = None
+    vet_visits: list[date] = []  # 진료받았다고 표시한 날. 최근 것부터 다섯
+    visit_resets_usual: bool = False  # 지금 진료를 표시하면 지금 체중이 새 평소가 되는지. 아니면 방문만 남는다
