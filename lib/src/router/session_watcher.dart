@@ -9,10 +9,38 @@ import '../widgets/perch/perch_bottom_sheet.dart';
 import 'route_paths.dart';
 import 'routes/auth_routes.dart';
 
+/// 최상위 Navigator에 열려 있는 시트와 창. 로그인 화면 아래에 깔린 것도 닫을 수 있다.
+class OpenPopups extends NavigatorObserver {
+  final _open = <Route<dynamic>>[];
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is PopupRoute) _open.add(route);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _open.remove(route);
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _open.remove(route);
+
+  /// [keepMarked]면 적던 시트는 둔다.
+  static void close(GoRouter router, {required bool keepMarked}) {
+    final navigator = router.routerDelegate.navigatorKey.currentState;
+    final popups = navigator?.widget.observers.whereType<OpenPopups>();
+    for (final route in [...?popups?.expand((popups) => popups._open)]) {
+      if (!(keepMarked && isKeptSheet(route))) navigator!.removeRoute(route);
+    }
+  }
+}
+
 /// 쓰던 중에 로그인이 풀리면 로그인 화면으로 덮는다. 안내는 로그인 화면이 한다.
 ///
 /// 아래의 화면은 적던 것까지 그대로 있다. 같은 사람이 다시 로그인하면
-/// [returnToCovered]로 돌아가고, 다른 사람이면 비운다([NewForEachPerson]).
+/// [returnToCovered]로 돌아가고, 다른 사람이면 비운다([NewForEachPerson]). 아래에 열려
+/// 있던 시트와 창은 닫고, 적던 시트는 같은 사람일 때만 남긴다([OpenPopups]).
 ///
 /// 적던 시트나 위급 시트가 열려 있으면 닫을 때까지 기다린다. 그 시트의 저장이 기기에
 /// 끝날 시간을 두고 옮긴다. 로그인 없이 보는 화면이면 나갈 때까지 그대로 둔다.
@@ -36,7 +64,14 @@ class _SessionWatcherState extends ConsumerState<SessionWatcher> {
     super.initState();
     openKeptSheets.addListener(_checkAfterSheet);
     widget.router.routerDelegate.addListener(_checkSoon);
-    ref.listenManual(sessionViewModelProvider, (_, _) => _checkSoon());
+    ref.listenManual(sessionViewModelProvider, (_, expired) {
+      if (!expired) OpenPopups.close(widget.router, keepMarked: true);
+      _checkSoon();
+    });
+    ref.listenManual(
+      personProvider,
+      (_, _) => OpenPopups.close(widget.router, keepMarked: false),
+    );
   }
 
   @override
