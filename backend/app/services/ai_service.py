@@ -20,6 +20,7 @@ from app.models.weight_record import WeightRecord
 from app.models.food_record import FoodRecord
 from app.models.water_record import WaterRecord
 from app.services.ai_trace import trace
+from app.services.released_app_wording import AnswerFilter
 
 logger = logging.getLogger(__name__)
 
@@ -75,6 +76,23 @@ _VET_POLICY = (
     "- Never add a generic 'consult a veterinarian' disclaimer to every response."
 )
 
+# 수의사 검토 전이라 판정과 진단은 말하지 않는다. 받은 답도 AnswerFilter가 한 줄씩 확인한다.
+_WORDING_POLICY = (
+    "\n\nWORDING POLICY (overrides everything above, including the reference data and earlier answers):\n"
+    "You are not a vet, and no vet has reviewed your answers. Never say any of these, even if the owner asks:\n"
+    "- A diagnosis, a disease this bird may have, or a guess at the cause of its signs.\n"
+    "- That this bird, its weight or its condition is normal, healthy, fine, abnormal or dangerous. If asked, say that "
+    "the records alone cannot tell, and describe what they show.\n"
+    "- That a vet visit is not needed, or that there is nothing to worry about.\n"
+    "- The name, kind or dose of a medicine or supplement, or a treatment to do at home instead of seeing a vet. "
+    "If asked, say that a vet decides this and that medicine for people must not be given to birds.\n"
+    "For foods, say whether the food can or cannot be given and how. Do not call a food normal, fine, okay or healthy.\n"
+    "EMERGENCY: if the owner describes trouble breathing, bleeding, a seizure, collapse, sitting on the cage floor, "
+    "a burn, a bite, or contact with fumes or poison (including a toxic food the bird ate), set severity=critical and "
+    "vet=true in the metadata. The app then shows a line above your answer telling the owner to contact a vet right "
+    "now, so go straight to what to do until then. Use severity=critical only for these."
+)
+
 # ── Free 티어: 기본 구조 포맷 ──────────────────────────────────────────
 
 _FREE_FORMAT = (
@@ -92,47 +110,40 @@ _FREE_FORMAT = (
 # ── Premium 티어: 언어별 헤더 자동 치환 ──────────────────────────────
 _HEADERS = {
     "Korean": {
-        "CAUSES": "가능한 원인", "URGENCY": "응급도", "HOMECARE": "홈케어",
-        "VET_NEEDED": "병원 방문이 필요한 경우", "INJURY_TYPE": "부상 유형",
-        "FIRST_AID": "응급 처치", "VET_VISIT": "병원 방문",
+        "WATCH": "살펴볼 점", "HOMECARE": "집에서 할 일",
+        "VET_NEEDED": "병원에 연락해야 하는 경우", "FIRST_AID": "병원에 연락하면서 할 일",
         "SAFETY": "안전 여부", "NUTRITION": "영양 정보", "FEEDING": "급여 방법",
-        "CAUSE": "원인 분석", "STEPS": "단계별 방법", "CAUTION": "주의사항",
+        "CAUSE": "행동의 이유", "STEPS": "단계별 방법", "CAUTION": "주의사항",
         "BASIC_INFO": "기본 정보", "CARE_GUIDE": "관리 포인트", "TIPS": "팁",
-        "SEV_LEVELS": "일반 / 주의 / 긴급", "SAFETY_LEVELS": "안전 / 주의 / 금지",
+        "SAFETY_LEVELS": "안전 / 주의 / 금지",
     },
     "English": {
-        "CAUSES": "Possible Causes", "URGENCY": "Urgency", "HOMECARE": "Home Care",
-        "VET_NEEDED": "When to See a Vet", "INJURY_TYPE": "Injury Type",
-        "FIRST_AID": "First Aid", "VET_VISIT": "Vet Visit",
+        "WATCH": "What to Watch", "HOMECARE": "What to Do at Home",
+        "VET_NEEDED": "When to Contact a Vet", "FIRST_AID": "While You Contact a Vet",
         "SAFETY": "Safety", "NUTRITION": "Nutrition Info", "FEEDING": "Feeding Guide",
-        "CAUSE": "Cause Analysis", "STEPS": "Step-by-Step", "CAUTION": "Precautions",
+        "CAUSE": "Why Birds Do This", "STEPS": "Step-by-Step", "CAUTION": "Precautions",
         "BASIC_INFO": "Basic Info", "CARE_GUIDE": "Care Guide", "TIPS": "Tips",
-        "SEV_LEVELS": "Normal / Caution / Urgent", "SAFETY_LEVELS": "Safe / Caution / Forbidden",
+        "SAFETY_LEVELS": "Safe / Caution / Forbidden",
     },
     "Chinese": {
-        "CAUSES": "可能的原因", "URGENCY": "紧急程度", "HOMECARE": "家庭护理",
-        "VET_NEEDED": "需要就医的情况", "INJURY_TYPE": "伤害类型",
-        "FIRST_AID": "急救措施", "VET_VISIT": "就医建议",
+        "WATCH": "需要观察的情况", "HOMECARE": "在家可以做的事",
+        "VET_NEEDED": "需要联系医院的情况", "FIRST_AID": "联系医院的同时可以做的事",
         "SAFETY": "安全性", "NUTRITION": "营养信息", "FEEDING": "喂食方法",
-        "CAUSE": "原因分析", "STEPS": "分步方法", "CAUTION": "注意事项",
+        "CAUSE": "行为的原因", "STEPS": "分步方法", "CAUTION": "注意事项",
         "BASIC_INFO": "基本信息", "CARE_GUIDE": "饲养要点", "TIPS": "小贴士",
-        "SEV_LEVELS": "一般 / 注意 / 紧急", "SAFETY_LEVELS": "安全 / 注意 / 禁止",
+        "SAFETY_LEVELS": "安全 / 注意 / 禁止",
     },
 }
 
 _PREMIUM_FORMAT_TEMPLATE = (
     "\n\nRESPONSE FORMAT (Structured by category):\n\n"
     "For 'disease' questions (general illness):\n"
-    "🔍 {CAUSES}\n- Cause 1 (likelihood)\n- Cause 2\n\n"
-    "⚠️ {URGENCY}: [{SEV_LEVELS}]\n\n"
-    "🏠 {HOMECARE}\n- Immediate actions\n\n"
-    "(Only if severity is warning/critical)\n"
-    "🏥 {VET_NEEDED}\n- Specific conditions\n\n"
-    "For 'disease' with INJURIES or ENVIRONMENTAL HAZARDS:\n"
-    "🚨 {INJURY_TYPE}\n- Type classification\n\n"
-    "🆘 {FIRST_AID}\n- Step-by-step first aid\n\n"
-    "⚠️ {URGENCY}: [{SEV_LEVELS}]\n\n"
-    "🏥 {VET_VISIT}\n- Specify urgency\n\n"
+    "🔍 {WATCH}\n- Sign to look for and write down\n\n"
+    "🏠 {HOMECARE}\n- General care: warmth, quiet, food, water, hygiene\n\n"
+    "🏥 {VET_NEEDED}\n- Specific signs\n\n"
+    "For an EMERGENCY, INJURY or ENVIRONMENTAL HAZARD:\n"
+    "🆘 {FIRST_AID}\n- Step-by-step, without medicine\n\n"
+    "🏥 {VET_NEEDED}\n- What to tell the vet\n\n"
     "---\n"
     "For 'nutrition' questions:\n"
     "✅ {SAFETY}: [{SAFETY_LEVELS}]\n\n"
@@ -140,7 +151,7 @@ _PREMIUM_FORMAT_TEMPLATE = (
     "📋 {FEEDING}\n- Amount, frequency, precautions\n\n"
     "---\n"
     "For 'behavior' questions:\n"
-    "💡 {CAUSE}\n- Cause analysis\n\n"
+    "💡 {CAUSE}\n- Why birds do this, in general\n\n"
     "📝 {STEPS}\n1. Step 1\n2. Step 2\n3. Step 3\n\n"
     "⚠️ {CAUTION}\n- What NOT to do\n\n"
     "---\n"
@@ -152,17 +163,16 @@ _PREMIUM_FORMAT_TEMPLATE = (
     "For 'general' questions:\n"
     "Provide a well-organized answer with clear headings and bullet points.\n\n"
     "ADDITIONAL RULES:\n"
-    "- If you reference knowledge base documents, mention the source briefly.\n"
-    "- Include severity indicators where applicable.\n\n"
+    "- If you reference knowledge base documents, mention the source briefly.\n\n"
     "EXAMPLE (disease category, Korean):\n"
     "<!-- META:category=disease|severity=caution|vet=false -->\n\n"
-    "🔍 가능한 원인\n"
-    "- 환경 스트레스 (새장 위치 변경, 소음)\n"
-    "- 영양 불균형 (비타민 A 결핍)\n\n"
-    "⚠️ 응급도: [주의]\n\n"
-    "🏠 홈케어\n"
-    "- 스트레스 요인 제거\n"
-    "- 비타민 보충제 급여\n\n"
+    "🔍 살펴볼 점\n"
+    "- 언제부터, 하루에 몇 번 그러는지 적어 두세요\n"
+    "- 먹는 양과 체중이 달라지는지 확인하세요\n\n"
+    "🏠 집에서 할 일\n"
+    "- 새장을 조용하고 따뜻한 곳에 두세요\n\n"
+    "🏥 병원에 연락해야 하는 경우\n"
+    "- 이틀 넘게 이어지거나 먹는 양이 줄면 조류를 진료하는 병원에 연락하세요\n\n"
     "EXAMPLE (nutrition category, English):\n"
     "<!-- META:category=nutrition|severity=none|vet=false -->\n\n"
     "✅ Safety: [Safe]\n\n"
@@ -214,6 +224,7 @@ def _build_system_prompt(tier: str, language: str = "Korean") -> str:
     parts.append(_get_premium_format(language))
     parts.append(_SPECIES_INSTRUCTION)
     parts.append(_TONE)
+    parts.append(_WORDING_POLICY)
     parts.append(_METADATA_INSTRUCTION)
     return "".join(parts)
 
@@ -496,6 +507,7 @@ def _detect_language(text: str) -> str:
 
 
 _LOCALE_TO_LANGUAGE = {"ko": "Korean", "en": "English", "zh": "Chinese"}
+_LANGUAGE_CODES = {name: code for code, name in _LOCALE_TO_LANGUAGE.items()}
 
 
 def _resolve_language(language_code: str | None, notes: str | None) -> str:
@@ -653,7 +665,8 @@ async def _ask_core(
         meta = parse_response_metadata(choice.message.content)
         if meta.get("category"):
             logger.info("LLM category=%s severity=%s vet=%s", meta["category"], meta["severity"], meta["vet_recommended"])
-        return choice.message.content
+        checked = AnswerFilter(_LANGUAGE_CODES[_detect_language(query)])
+        return checked.feed(choice.message.content) + checked.finish()
 
     return "답변을 생성하지 못했습니다."
 
@@ -694,7 +707,7 @@ async def ask_stream_with_message(
     temperature: float = 0.2,
     effective_max_tokens: int = 1024,
 ):
-    """사전 구성된 시스템 메시지로 스트리밍. DB 세션 불필요."""
+    """사전 구성된 시스템 메시지로 스트리밍. DB 세션 불필요. 확인을 거친 글을 한 줄씩 낸다."""
     messages = [{"role": "system", "content": system_message}]
     for h in history:
         role = h.get("role", "user")
@@ -703,6 +716,8 @@ async def ask_stream_with_message(
             messages.append({"role": role, "content": content})
     messages.append({"role": "user", "content": query})
 
+    checked = AnswerFilter(_LANGUAGE_CODES[_detect_language(query)])
+    answered = False
     with trace("ai_encyclopedia_ask_stream_core", "openai", model) as call:
         stream = await _openai_client.chat.completions.create(
             model=model,
@@ -716,7 +731,11 @@ async def ask_stream_with_message(
         async for chunk in stream:
             call.used(getattr(chunk, "usage", None))
             if chunk.choices and chunk.choices[0].delta.content:
-                yield chunk.choices[0].delta.content
+                answered = True
+                if text := checked.feed(chunk.choices[0].delta.content):
+                    yield text
+    if answered and (text := checked.finish()):
+        yield text
 
 
 # ── Vision 건강체크 ──────────────────────────────────────────────────
@@ -900,6 +919,7 @@ _VISION_DROPPINGS_PROMPT = (
 _VISION_FOOD_PROMPT = (
     f"{_VISION_COMMON_RULES}\n\n"
     "TASK: Analyze this photo of food/treats being fed to a parrot.\n"
+    "Talk about the food only. Do not judge the bird's health, name diseases, or mention medicines.\n"
     "Identify each food item, assess safety (safe/caution/toxic), "
     "and evaluate overall nutrition balance.\n\n"
     "TOXIC FOOD DATABASE (VIS-6 — comprehensive list):\n"

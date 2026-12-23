@@ -14,7 +14,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.pet import Pet
 from app.services import (
-    bhi_service,
     daily_record_service,
     food_record_service,
     health_check_service,
@@ -68,12 +67,6 @@ async def generate_health_html(
         db, pet_id, dt_from, dt_to
     )
 
-    bhi = None
-    try:
-        bhi = await bhi_service.calculate_bhi(db, pet_id, date_to)
-    except Exception:
-        logger.warning("BHI calculation failed for health report, skipping")
-
     template = _jinja_env.get_template("health_report.html")
     return template.render(
         pet=pet,
@@ -84,7 +77,6 @@ async def generate_health_html(
         waters=waters,
         dailies=dailies,
         health_checks=health_checks,
-        bhi=bhi,
         generated_at=datetime.now(timezone.utc),
         lang=language,
     )
@@ -116,13 +108,6 @@ async def generate_vet_summary_html(
     health_checks = await health_check_service.get_checks_by_date_range(
         db, pet_id, dt_from, dt_to
     )
-    abnormal_checks = [c for c in health_checks if c.status != "normal"]
-
-    bhi = None
-    try:
-        bhi = await bhi_service.calculate_bhi(db, pet_id, date_to)
-    except Exception:
-        logger.warning("BHI calculation failed for vet summary, skipping")
 
     dailies = await daily_record_service.get_records_by_range(db, pet_id, date_from, date_to)
 
@@ -133,8 +118,6 @@ async def generate_vet_summary_html(
         date_to=date_to,
         weights=weights,
         health_checks=health_checks,
-        abnormal_checks=abnormal_checks,
-        bhi=bhi,
         dailies=dailies,
         generated_at=datetime.now(timezone.utc),
         lang=language,

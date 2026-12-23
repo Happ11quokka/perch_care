@@ -190,6 +190,20 @@ def test_a_trace_holds_only_numbers(user, bird, fakes, usage, deepseek, sent, na
     assert "gpt-4o" in trace and "deepseek-flash" in trace
 
 
+@pytest.mark.parametrize("failing", [False, True])
+def test_a_photo_trace_holds_only_numbers(user, bird, fakes, usage, sent, failing):
+    fakes.ai_reply = RuntimeError(NOTES) if failing else json.dumps(
+        {"visible": True, "signs": ["body_fluffed"], "needs_vet_now": False})
+    check_photo(user, bird, "full_body")
+
+    trace = sent()
+    assert "ai_photo_signs" in trace
+    for word in [*private(user, bird), "body_fluffed", "蓬起", "full_body"]:
+        assert word not in trace and escaped(word) not in trace
+    assert ("RuntimeError" in trace) is failing
+    assert ('"input_tokens":1234' in trace) is not failing
+
+
 def test_a_trace_has_no_other_fields(user, bird, fakes, usage, sent):
     ask(user, bird, "/ai/encyclopedia")
     parts = [part for part in sent().split("\r\n") if part.startswith("{")]
