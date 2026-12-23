@@ -636,6 +636,20 @@ void main() {
       expect(find.text('Bird p1 사료'), findsNothing);
     });
 
+    testWidgets('사료 시트를 열어 둔 채 자정이 지나도 연 날의 기록으로 저장한다', (tester) async {
+      final today = DateUtils.dateOnly(DateTime.now());
+      now = () => today.add(const Duration(hours: 23, minutes: 59));
+      foods.foods = [powder];
+      await open(tester);
+      await openSheet(tester);
+      await save(tester);
+      await tap(tester, '사료 기록하기');
+      now = () => today.add(const Duration(days: 1, minutes: 1));
+      await tap(tester, '저장');
+      final saved = meals.saved.single;
+      expect((saved.date, saved.hour, saved.minute), (today, 23, 59));
+    });
+
     testWidgets('건너뛰면 사료 없이 체중만 남는다', (tester) async {
       foods.foods = [powder];
       await open(tester);

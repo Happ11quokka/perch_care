@@ -1,4 +1,6 @@
 // 알림을 눌렀을 때 열려 있던 시트와 친구 상세.
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -84,5 +86,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('시트'), findsNothing);
     expect(find.text('프로필'), findsOneWidget);
+  });
+
+  test('로그인하기 전에 누른 알림은 받은 사람이 로그인했을 때만 연다', () async {
+    String tokenOf(String user) => 'h.${base64Url.encode(utf8.encode(
+          jsonEncode({'sub': user, 'exp': 4102444800}),
+        ))}.s';
+    Future<void> signIn(String user) => TokenService.instance
+        .saveTokens(accessToken: tokenOf(user), refreshToken: 'r');
+    final router = GoRouter(
+      routes: [GoRoute(path: '/', builder: (_, _) => const SizedBox())],
+    );
+    addTearDown(router.dispose);
+
+    for (final (next, location) in [('mina', '/profile'), ('juno', null)]) {
+      await signIn('mina');
+      await TokenService.instance.expire();
+      NotificationNavigation.open(router, {'type': 'friend_request'});
+      await signIn(next);
+      expect(NotificationNavigation.takePendingLocation(), location);
+    }
   });
 }
