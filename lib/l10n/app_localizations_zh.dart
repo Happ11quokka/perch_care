@@ -187,6 +187,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get terms_agreeAll => '全部同意';
 
   @override
+  String get terms_requiredAge => '[必选] 我已年满 14 周岁';
+
+  @override
   String get terms_requiredTerms => '[必选] 服务条款';
 
   @override
@@ -2135,6 +2138,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get terms_consentTitle => '请同意以下条款以继续使用';
 
   @override
+  String get terms_changedTitle => '条款已更新，请重新同意';
+
+  @override
   String get terms_agreeAndContinue => '同意并继续';
 
   @override
@@ -2321,7 +2327,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String linkedAccounts_unlinkMessage(String provider) {
-    return '将无法再用这个 $provider 账号登录。记录会保留。';
+    return '将无法再用这个 $provider 账号登录，其他设备也会退出登录。记录会保留。';
   }
 
   @override

@@ -7,6 +7,7 @@ from pathlib import Path
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from app.limiter import limiter
+from app.utils.file_storage import UploadedImages
 import os
 
 from sqlalchemy import text
@@ -85,7 +86,7 @@ app.add_middleware(
 )
 
 # Static files for uploads
-app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")
+app.mount("/uploads", UploadedImages(directory=settings.upload_dir), name="uploads")
 
 # Routers
 app.include_router(auth.router, prefix=settings.api_v1_prefix)

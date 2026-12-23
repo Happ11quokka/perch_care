@@ -20,8 +20,10 @@ class User(Base):
     # 이메일 주인이 확인된 시각: 메일로 받은 코드로 가입했거나 비밀번호를 다시 만들었을 때, 또는
     # 이메일을 확인해 주는 소셜 로그인으로 가입했을 때. NULL은 확인한 적이 없거나 알 수 없다는 뜻이다.
     email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    # 토큰의 ver와 다르면 그 토큰은 끝난 것이다. 비밀번호가 바뀔 때 1씩 올린다.
+    # 토큰의 ver와 다르면 그 토큰은 끝난 것이다. 로그아웃시킬 때 1씩 올린다(auth_service.sign_out).
     token_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    # 마지막으로 로그아웃시킬 때 남겨 둔 기기(토큰의 sid). 이 기기의 토큰은 ver가 옛것이어도 쓸 수 있다.
+    kept_session_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 

@@ -17,5 +17,7 @@ class DeviceToken(Base):
     token: Mapped[str] = mapped_column(Text, nullable=False)
     platform: Mapped[str] = mapped_column(String(10), nullable=False)  # 'ios' | 'android'
     language: Mapped[str] = mapped_column(String(5), nullable=False, server_default="zh")  # 'ko' | 'en' | 'zh'
+    # 이 기기를 등록한 로그인(토큰의 sid). 그 로그인이 끝나면 푸시도 보내지 않는다.
+    session_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))

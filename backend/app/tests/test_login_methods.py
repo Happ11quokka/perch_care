@@ -131,11 +131,75 @@ def test_unverified_provider_email_reveals_nothing(client, fakes):
 
 @pytest.mark.parametrize("provider", ["google", "apple"])
 def test_released_app_still_links_by_email(client, fakes, provider):
-    tokens = signup(client)
-    fakes.social["s1"] = {"sub": "s1", "email": "me@example.com", "email_verified": True}
-    body = ok(client.post(f"/auth/oauth/{provider}", json={"id_token": "s1"}))
+    account = me(client, signup(client))
+    body = auto_link(client, fakes, "s1", provider)
     assert body["status"] == "authenticated"
-    assert me(client, body)["id"] == me(client, tokens)["id"]
+    assert me(client, body)["id"] == account["id"]
+
+
+def auto_link(client, fakes, sub="s1", provider="google"):
+    fakes.social[sub] = {"sub": sub, "email": "me@example.com", "email_verified": True}
+    return ok(client.post(f"/auth/oauth/{provider}", json={"id_token": sub}))
+
+
+def access(client, tokens):
+    return client.get("/pets/", headers={"Authorization": f"Bearer {tokens['access_token']}"}).status_code
+
+
+def test_linking_an_unconfirmed_address_starts_its_login_over(client, fakes, sql):
+    """가입할 때 주소를 확인하지 않은 계정은 주소의 주인이 소셜로 들어오면 그 로그인만 남는다."""
+    before = signup(client)
+    ok(client.post("/users/me/device-token", json={"token": "old", "platform": "ios"},
+                   headers={"Authorization": f"Bearer {before['access_token']}"}))
+    linked = auto_link(client, fakes)
+
+    assert access(client, before) == 401
+    assert client.post("/auth/refresh", json={"refresh_token": before["refresh_token"]}).status_code == 401
+    assert sql("SELECT * FROM device_tokens") == []
+    assert client.post("/auth/login", json={"email": "me@example.com", "password": PASSWORD}).status_code == 401
+    assert access(client, linked) == 200
+    assert me(client, linked)["has_password"] is False
+    ok(client.post("/auth/refresh", json={"refresh_token": linked["refresh_token"]}))
+    # 다음부터는 그냥 로그인이다
+    assert auto_link(client, fakes)["status"] == "authenticated"
+    assert access(client, linked) == 200
+
+
+def test_the_owner_can_make_a_password_again_by_email(client, fakes):
+    signup(client)
+    linked = auto_link(client, fakes)
+    ok(client.post("/auth/reset-password", json={"email": "me@example.com"}))
+    ok(client.post("/auth/update-password", json={
+        "email": "me@example.com", "code": fakes.emails[-1]["code"], "new_password": "changed22"}))
+    tokens = ok(client.post("/auth/login", json={"email": "me@example.com", "password": "changed22"}))
+    assert me(client, tokens)["id"] == me(client, auto_link(client, fakes))["id"]
+    assert access(client, linked) == 401  # 비밀번호를 만들면 늘 모든 기기에서 로그아웃된다
+
+    # 이제 주소를 확인했으므로 다른 소셜을 연결해도 비밀번호와 로그인이 남는다
+    auto_link(client, fakes, "a1", "apple")
+    assert access(client, tokens) == 200
+    ok(client.post("/auth/login", json={"email": "me@example.com", "password": "changed22"}))
+
+
+def test_linking_a_confirmed_address_changes_nothing_else(client, fakes):
+    ok(client.post("/auth/signup/code", json={"email": "me@example.com"}))
+    before = ok(client.post("/auth/signup/verified", json={
+        "email": "me@example.com", "password": PASSWORD, "code": fakes.emails[-1]["code"]}))
+    linked = auto_link(client, fakes)
+    assert me(client, linked)["has_password"] is True
+    assert access(client, before) == 200
+    ok(client.post("/auth/login", json={"email": "me@example.com", "password": PASSWORD}))
+
+
+def test_linking_in_settings_keeps_the_password_and_the_devices(client, fakes):
+    """설정에서 연결하는 사람은 이미 그 계정에 로그인해 있다."""
+    other = signup(client)
+    mine = ok(client.post("/auth/login", json={"email": "me@example.com", "password": PASSWORD}))
+    fakes.social["g1"] = {"sub": "g1", "email": "me@example.com", "email_verified": True}
+    ok(client.post("/users/me/social-accounts", json={"provider": "google", "id_token": "g1"},
+                   headers={"Authorization": f"Bearer {mine['access_token']}"}))
+    assert access(client, other) == access(client, mine) == 200
+    assert me(client, mine)["has_password"] is True
 
 
 # ── 연결 끊기 ─────────────────────────────────────────────────────────
