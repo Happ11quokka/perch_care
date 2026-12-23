@@ -16,6 +16,9 @@ logger = logging.getLogger(__name__)
 
 settings = get_settings()
 
+# 사용자의 글을 DeepSeek에 보낼지. 법률 검토가 끝날 때까지 끈다. API 키가 있어도 보내지 않는다.
+SEND_TO_DEEPSEEK = False
+
 DEEPSEEK_API_URL = "https://api.deepseek.com/v1/chat/completions"
 DEEPSEEK_MODEL = "deepseek-flash"
 
@@ -58,10 +61,10 @@ async def get_chinese_supplement(
 ) -> str | None:
     """Generate Chinese cultural context supplement via DeepSeek API.
 
-    Returns None on any failure (missing key, timeout, API error)
+    Returns None when switched off and on any failure (missing key, timeout, API error)
     so the main AI pipeline continues uninterrupted.
     """
-    if not settings.deepseek_api_key:
+    if not SEND_TO_DEEPSEEK or not settings.deepseek_api_key:
         return None
 
     if mode == "text":

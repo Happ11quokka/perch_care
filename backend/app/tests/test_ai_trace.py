@@ -125,6 +125,7 @@ def deepseek(monkeypatch):
     def answer(request):
         return httpx.Response(200, json={"choices": [{"message": {"content": SUPPLEMENT}}], "usage": USAGE})
 
+    monkeypatch.setattr(deepseek_service, "SEND_TO_DEEPSEEK", True)  # 다시 켜도 기록에는 숫자만 남아야 한다
     monkeypatch.setattr(deepseek_service.settings, "deepseek_api_key", "test")
     monkeypatch.setattr(deepseek_service.httpx, "AsyncClient",
                         lambda **options: real(transport=httpx.MockTransport(answer), **options))
