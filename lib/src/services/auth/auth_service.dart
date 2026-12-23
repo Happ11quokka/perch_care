@@ -222,12 +222,15 @@ class AuthService {
   }
 
   /// 새 로그인을 시작한다. 로그아웃하지 않은 앞 사람이 있으면 그 사람의 것을 먼저 치운다.
+  /// 출시된 앱에서 로그인이 풀린 채 업데이트했으면 앞 사람이 누구였는지 모른다.
   Future<void> _startSession({
     required String accessToken,
     required String refreshToken,
   }) async {
     final before = _tokenService.ownerId;
-    if (before != null && before != TokenService.userIdIn(accessToken)) {
+    if (before == null) {
+      await AccountLocalData.putAwayUnknown();
+    } else if (before != TokenService.userIdIn(accessToken)) {
       await AccountLocalData.putAway(before);
     }
     await _tokenService.saveTokens(
