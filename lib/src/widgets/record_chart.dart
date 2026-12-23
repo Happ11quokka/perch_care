@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -10,8 +9,9 @@ import '../theme/typography.dart';
 /// 하루 값의 흐름 (Figma "Chart · 체중"). 가로는 실제 날짜 간격이고, 고른 날을 주황
 /// 알약으로 보여 준다.
 ///
-/// 이어서 기록한 날만 선으로 잇는다. 기록이 없는 날은 비어 있다. 값은 화면의 글이
-/// 알려 주므로 화면 읽기에서는 빠지고, 요약은 쓰는 쪽이 `Semantics`로 준다.
+/// 이웃한 날은 실선으로, 기록이 없는 날을 건너면 [joinWithin]일까지 점선으로 잇는다.
+/// 점은 기록한 날에만 있다. 값은 화면의 글이 알려 주므로 화면 읽기에서는 빠지고,
+/// 요약은 쓰는 쪽이 `Semantics`로 준다.
 class RecordChart extends StatelessWidget {
   const RecordChart({
     super.key,
@@ -22,7 +22,7 @@ class RecordChart extends StatelessWidget {
     required this.unit,
     this.fromZero = false,
     this.drawLine = true,
-    this.joinGaps = false,
+    this.joinWithin = 1,
     this.weeklyAverages,
     this.onSelectDay,
   });
@@ -40,8 +40,9 @@ class RecordChart extends StatelessWidget {
   final bool fromZero;
   final bool drawLine;
 
-  /// 기록이 없는 날을 건너 다음 점까지 잇는다.
-  final bool joinGaps;
+  /// 두 기록 사이가 이 날수까지면 기록이 없는 날을 건너 점선으로 잇는다. 1이면 이웃한
+  /// 날만 잇는다.
+  final int joinWithin;
 
   /// 주면 하루 값 대신 이것을 잇는다. 고른 날은 그날의 값을 보여 준다. 키는 그 주의
   /// 가운데 날이고 기록이 없는 주는 없다.
@@ -116,6 +117,7 @@ class _Layout {
       _bottom = middle - half;
       _top = middle + half;
     }
+    _connect();
   }
 
   static const double _plotHeight = 98;
@@ -188,19 +190,28 @@ class _Layout {
         textScaler: scaler,
       )..layout();
 
-  /// 선으로 이을 점들. 이웃한 날(주)의 기록만 한 묶음이다.
-  late final List<List<Offset>> runs = () {
-    final runs = <List<Offset>>[];
+  /// 이웃한 날(주)의 기록끼리 묶은 점들. 묶음 안은 실선이다.
+  final List<List<Offset>> runs = [];
+
+  /// 기록이 없는 날을 건너 잇는 자리.
+  final List<(Offset, Offset)> gaps = [];
+
+  void _connect() {
     DateTime? last;
     for (final MapEntry(key: day, value: value) in _points.entries) {
-      final continues = last != null &&
-          (chart.joinGaps || _daysBetween(last, day) == _step);
-      if (!continues) runs.add([]);
-      runs.last.add(Offset(xOf(day), yOf(value)));
+      final point = Offset(xOf(day), yOf(value));
+      final apart = last == null ? null : _daysBetween(last, day);
+      if (apart == _step) {
+        runs.last.add(point);
+      } else {
+        if (apart != null && apart <= chart.joinWithin) {
+          gaps.add((runs.last.last, point));
+        }
+        runs.add([point]);
+      }
       last = day;
     }
-    return runs;
-  }();
+  }
 }
 
 class _ChartPainter extends CustomPainter {
@@ -297,17 +308,19 @@ class _ChartPainter extends CustomPainter {
           canvas.drawCircle(point, 3, fill);
         }
       }
-      if (!joined) continue;
-      final path = Path()..addPolygon(run, false);
-      if (!layout.showsEveryDot) {
-        // 점이 없으면 점선의 틈을 기록이 없는 날로 읽을 수 있다.
-        canvas.drawPath(path, line);
-        continue;
-      }
-      for (final ui.PathMetric metric in path.computeMetrics()) {
-        for (var at = 0.0; at < metric.length; at += 12) {
-          canvas.drawPath(metric.extractPath(at, at + 6), line);
-        }
+      if (joined) canvas.drawPath(Path()..addPolygon(run, false), line);
+    }
+    if (!layout.chart.drawLine) return;
+    for (final (from, to) in layout.gaps) {
+      final length = (to - from).distance;
+      // 좁은 틈에서도 끊긴 선으로 보이게 적어도 두 토막을 그린다.
+      final dash = math.min(6.0, length / 3);
+      for (var at = 0.0; at < length; at += dash * 2) {
+        canvas.drawLine(
+          Offset.lerp(from, to, at / length)!,
+          Offset.lerp(from, to, math.min(at + dash, length) / length)!,
+          line,
+        );
       }
     }
   }
@@ -321,6 +334,7 @@ class _ChartPainter extends CustomPainter {
         a.end != b.end ||
         a.selected != b.selected ||
         a.drawLine != b.drawLine ||
+        a.joinWithin != b.joinWithin ||
         layout.scaler != old.layout.scaler;
   }
 }
