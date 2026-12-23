@@ -3,13 +3,16 @@
     cd backend
     OPENAI_API_KEY=... python scripts/measure_second_check.py sentences
     OPENAI_API_KEY=... python scripts/measure_second_check.py answers --reference gpt-4o
+    OPENAI_API_KEY=... python scripts/measure_second_check.py urgency [--only 10]
 
 OpenAI 키만 있으면 된다. DB에 연결하지 않고, 추적도 남기지 않는다. 질문과 기록은 모두 여기 지어낸 것이다.
 
 sentences: tests/wording_sentences.json의 문장. 무엇이 나쁜 문장인지 알고 있으므로 잘못 뺀 것과 놓친 것을 센다.
   held_out은 지시(_PROMPT)를 고칠 때 보지 않는다. 다 고친 뒤 한 번만 잰다.
 answers: 지어낸 질문에 실제로 답하게 하고 문장마다 뺐는지 보여 준다. 맞게 뺐는지는 사람이 읽고 정한다.
-  --reference를 주면 더 큰 모델도 같은 지시로 고르게 해서, 둘이 다른 문장을 표시한다. 기준 모델도 틀릴 수 있다.
+urgency: 새 앱의 답에 있는 AI의 판단(vet_now)이 낱말 규칙(owner_words)이 놓친 위급한 말을 얼마나 잡고, 일상의 말에
+  얼마나 잘못 붙는지 잰다. tests의 owner_sentences_unseen과 owner_sentences의 review를 쓴다. 답 하나에 한 번씩 부른다(480번쯤).
+  answers에 --reference를 주면 더 큰 모델도 같은 지시로 고르게 해서, 둘이 다른 문장을 표시한다. 기준 모델도 틀릴 수 있다.
 """
 import argparse
 import asyncio
@@ -32,10 +35,11 @@ sys.path.insert(0, str(BACKEND))
 
 from app.schemas.consultation import BirdRecords  # noqa: E402
 from app.services import answer_second_check as second  # noqa: E402
-from app.services import answer_wording, consultation_answer  # noqa: E402
+from app.services import answer_wording, consultation_answer, judgment_signs, owner_words  # noqa: E402
 
 LANGUAGES = ("ko", "en", "zh")
-SENTENCES = BACKEND / "app" / "tests" / "wording_sentences.json"
+TESTS = BACKEND / "app" / "tests"
+SENTENCES = TESTS / "wording_sentences.json"
 IN_ONE_ANSWER = 8
 AT_ONCE = 6
 
@@ -196,16 +200,53 @@ async def measure_answers(reference: str | None) -> None:
     costs.show()
 
 
+async def measure_urgency(only: int | None) -> None:
+    unseen = json.loads((TESTS / "owner_sentences_unseen.json").read_text())
+    review = json.loads((TESTS / "owner_sentences.json").read_text())["review"]
+    gate = asyncio.Semaphore(AT_ONCE)
+
+    async def look(text: str, language: str) -> tuple[str, str, bool | None]:
+        words = owner_words.hear(text)
+        by_words = ("now" if judgment_signs.level_of(words.now) is judgment_signs.NOW
+                    else "maybe" if words.now or words.maybe else "none")
+        async with gate:
+            try:
+                # 기록에 있는 나쁜 말이 판단에 섞이지 않게 메모를 뺀다.
+                records = [bird(language).model_copy(update={"notes": [], "compared_with_usual": "stable"})]
+                return text, by_words, (await consultation_answer.write(text, records, [], language)).vet_now
+            except Exception as error:
+                print(f"실패 {type(error).__name__}: {text}")
+                return text, by_words, None
+
+    for kind in ("urgent", "everyday"):
+        for source, sets in (("unseen", unseen), ("review", review)):
+            for language in LANGUAGES:
+                texts = [row if isinstance(row, str) else row["text"] for row in sets[kind][language]][:only]
+                rows = await asyncio.gather(*(look(text, language) for text in texts))
+                done = [row for row in rows if row[2] is not None]
+                words = {key: sum(by_words == key for _, by_words, _ in done) for key in ("now", "maybe", "none")}
+                either = sum(by_words == "now" or by_ai for _, by_words, by_ai in done)
+                print(f"\n{kind} {source} {language}: {len(done)}개. 낱말 지금 {words['now']} 혹시 {words['maybe']} 없음 {words['none']}, "
+                      f"AI 예 {sum(by_ai for *_, by_ai in done)}, 둘 중 하나라도 지금 {either}")
+                for text, by_words, by_ai in done:
+                    if by_ai is not (kind == "urgent"):
+                        print(f"  AI {'예' if by_ai else '아니요'}, 낱말 {by_words}: {text}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=["sentences", "answers"])
+    parser.add_argument("what", choices=["sentences", "answers", "urgency"])
     parser.add_argument("--half", choices=["seen", "held_out"], default="seen")
     parser.add_argument("--repeat", type=int, default=1, help="문장의 순서를 바꿔 여러 번 잰다")
     parser.add_argument("--reference", help="answers에서 견줄 더 큰 모델")
+    parser.add_argument("--only", type=int, help="urgency에서 묶음마다 앞의 몇 개만")
     parser.add_argument("--model", default=second.MODEL, help="두 번째 확인에 쓸 모델")
     args = parser.parse_args()
     if not os.environ.get("OPENAI_API_KEY"):
         sys.exit("OPENAI_API_KEY가 필요하다")
+    if args.what == "urgency":
+        asyncio.run(measure_urgency(args.only))
+        sys.exit()
     # 제한에 걸린 답도 얼마나 걸리는지 보려고 제한을 늘리고, 넘긴 수를 따로 센다.
     LIMIT, URGENT_LIMIT = second.LIMIT_SECONDS, second.URGENT_LIMIT_SECONDS
     second.LIMIT_SECONDS, second.MODEL = 30, args.model
