@@ -318,6 +318,8 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
         rotationGesturesEnable: false,
         tiltGesturesEnable: false,
         indoorLevelPickerEnable: false,
+        // 지도의 글자를 눌러도 빈 곳을 누른 것처럼 선택을 푼다.
+        consumeSymbolTapEvents: false,
       ),
       onMapReady: _ready,
       onMapLoaded: widget.onLoaded,
