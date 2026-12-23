@@ -24,7 +24,8 @@ from app.schemas.health_check import (
     VisionMode,
     VisionPart,
 )
-from app.services import ai_service, health_check_service
+from app.services import ai_service, health_check_service, released_photo_check
+from app.services.released_app_wording import soften_check
 from app.utils.file_storage import save_image_bytes
 from app.utils.photo import read_photo_form, to_clean_jpeg
 from app.utils.security import decode_token
@@ -215,17 +216,20 @@ async def analyze_health_check_vision(
     # 7. AI Vision 분석 (실패 시 HTTPException → get_db rollback → 예약 자동 삭제)
     start_time = time.monotonic()
     try:
-        result = await ai_service.analyze_vision_health_check(
-            db=db,
-            pet_id=str(pet_id),
-            user_id=current_user.id,
-            image_base64=image_base64,
-            mime_type="image/jpeg",
-            mode=mode,
-            part=part,
-            notes=notes,
-            language=language,
-        )
+        if mode == VisionMode.food:
+            result = soften_check(mode, await ai_service.analyze_vision_health_check(
+                db=db,
+                pet_id=str(pet_id),
+                user_id=current_user.id,
+                image_base64=image_base64,
+                mime_type="image/jpeg",
+                mode=mode,
+                part=part,
+                notes=notes,
+                language=language,
+            ))
+        else:
+            result = await released_photo_check.check_photo(image_base64, mode, part, notes, language)
     except Exception as e:
         logger.error("Vision analysis failed: %s", e, exc_info=True)
         raise HTTPException(

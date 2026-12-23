@@ -15,7 +15,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.pet import Pet
 from app.schemas.visit_summary import VisitSummary
 from app.services import (
-    bhi_service,
     daily_record_service,
     food_record_service,
     health_check_service,
@@ -70,12 +69,6 @@ async def generate_health_html(
         db, pet_id, dt_from, dt_to
     )
 
-    bhi = None
-    try:
-        bhi = await bhi_service.calculate_bhi(db, pet_id, date_to)
-    except Exception:
-        logger.warning("BHI calculation failed for health report, skipping")
-
     template = _jinja_env.get_template("health_report.html")
     return template.render(
         pet=pet,
@@ -86,7 +79,6 @@ async def generate_health_html(
         waters=waters,
         dailies=dailies,
         health_checks=health_checks,
-        bhi=bhi,
         generated_at=datetime.now(timezone.utc),
         lang=language,
     )

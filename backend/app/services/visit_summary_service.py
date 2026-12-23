@@ -151,7 +151,10 @@ def _target(check: AiHealthCheck) -> str | None:
 
 def _observed(check: AiHealthCheck, language: str) -> list[str]:
     """photo_signs에 정해 둔 문장만 쓴다. 의료 문구 스위치가 켜져 있어도 같다. 없으면 빈 목록이다."""
-    seen = photo_signs.codes_of(check.result or {})
+    result = check.result or {}
+    if result.get("wording") == "observed" and "target" not in result:
+        return [photo_signs.NOT_SEEN[language]]
+    seen = photo_signs.codes_of(result)
     return photo_signs.observations(*seen, language) if seen else []
 
 

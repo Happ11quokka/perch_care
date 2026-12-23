@@ -31,7 +31,7 @@ String photoCheckSummary(
     format.format(date),
     l10n.photo_targetName(PhotoTarget.of(record)?.key ?? ''),
     if (PhotoResultText.isReviewed(record.result))
-      photoStatusStyle(l10n, record.status).$3,
+      photoStatusStyle(l10n, PhotoResultText.statusOf(record)).$3,
   ].join(' · ');
 }
 
@@ -75,9 +75,9 @@ class PhotoCheckDetails extends StatelessWidget {
         if (reviewed) ...[
           Text(l10n.photo_checkedAs(target), style: quiet),
           Text(
-            photoStatusStyle(l10n, record.status).$3,
+            photoStatusStyle(l10n, PhotoResultText.statusOf(record)).$3,
             style: PerchText.label.copyWith(
-              color: photoStatusStyle(l10n, record.status).$1,
+              color: photoStatusStyle(l10n, PhotoResultText.statusOf(record)).$1,
             ),
           ),
           if (observations.isNotEmpty)

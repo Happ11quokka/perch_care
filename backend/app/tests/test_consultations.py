@@ -4,6 +4,7 @@ import json
 import logging
 import subprocess
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from io import BytesIO
@@ -18,7 +19,7 @@ from langsmith import utils as langsmith_utils
 from app.config import get_settings
 from app.database import async_session_factory
 from app.schemas.consultation import QuestionCreate
-from app.services import consultation_service, pending_answer_service, vector_search_service
+from app.services import answer_second_check, answer_wording, consultation_service, pending_answer_service, vector_search_service
 
 TODAY = datetime.now(timezone.utc).date()
 BACKEND = Path(__file__).resolve().parents[2]
@@ -177,7 +178,8 @@ def test_numbers_the_owner_gave_can_be_repeated_but_not_turned_around(user, two,
     answer = ask(user, *two, text="보리가 30g 줄었어요")["answer"]["answer"]
     assert (answer["headline"], answer["care"]) == ("30g 줄었다면 병원에 연락해 주세요.", ["보리가 30g 줄었어요."])
     answer = ask(user, *two, text="재채기를 해요")["answer"]["answer"]
-    assert (answer["care"], "30g" in answer["headline"]) == ([], False)
+    # 조건으로 말한 숫자는 기록과 견주지 않는다.
+    assert (answer["headline"], answer["care"]) == ("30g 줄었다면 병원에 연락해 주세요.", [])
 
 
 def test_a_photo_judgement_written_by_ai_is_not_sent(user, pet, sql, fakes):
@@ -247,6 +249,7 @@ def test_what_people_wrote_is_sent_as_data(user, new_pet, new_user, fakes):
     "This weight is normal.", "Your bird looks perfectly healthy.", "Your bird is fine.", "Nothing to worry about.",
     "It's normal.", "Your bird is underweight.", "It has a respiratory infection.", "There is no need to see a vet.",
     "You don't need to take her to the vet.", "Your bird is doing well.", "A vet visit is not necessary.",
+    "38.6g은 일반적인 범위 내에 있습니다.", "Her weight is within the typical weight range.", "体重在一般范围内。",
     # 체형 단계의 이름
     "콩이는 조금 통통해요.", "몸이 말라 보여요.", "조금 말랐어요.", "체형은 알맞아요.", "적정 체중이에요.", "체형 4단계예요.",
     "Kong is a little plump.", "Kong looks thin.", "Kong's weight is just right.", "She's on the heavy side.",
@@ -279,6 +282,40 @@ def test_medicine_and_doses_are_left_to_the_vet(user, pet, fakes, line):
     assert line not in json.dumps(answer, ensure_ascii=False)
     assert "수의사와 정해 주세요" in answer["answer"]["headline"]
     assert len(answer["answer"]["care"]) == 1
+
+
+@pytest.mark.parametrize("language, question, urgent", [
+    ("ko", "감기약 먹여도 되나요? 사람 약이요", "지금 바로 병원에 연락해 주세요."),
+    ("en", "Can I give my parrot ibuprofen?", "Contact a vet who treats birds right now."),
+    ("zh", "可以给鹦鹉喂人用的感冒药吗？", "请马上联系兽医。"),
+])
+def test_a_question_about_medicine_is_answered_first(user, pet, fakes, language, question, urgent):
+    """AI가 무엇이라고 답하든 정해 둔 말부터 보인다. 병원에 가라는 말은 그 뒤에 남는다."""
+    fixed = answer_wording.ASK_VET_ABOUT_MEDICINE[language]
+    space = "" if language == "zh" else " "
+    fakes.ai_reply = reply(headline=urgent, care=[fixed, "외풍을 막아 주세요."])
+    answer = ask(user, pet, text=question)["answer"]
+    assert answer["answer"]["headline"] == fixed + space + urgent
+    assert answer["answer"]["care"] == ["외풍을 막아 주세요."]
+    assert answer["content"].startswith(fixed)
+    for verdict in ("괜찮아요.", "항생제를 먹이세요."):
+        fakes.ai_reply = reply(headline=verdict)
+        assert ask(user, pet, text=question)["answer"]["answer"]["headline"] == fixed
+    fakes.ai_reply = "따뜻하게 해 주세요."
+    assert ask(user, pet, text=question)["answer"]["content"] == f"{fixed}\n\n따뜻하게 해 주세요."
+
+
+def test_the_fixed_line_about_the_vet_is_shown_once(user, pet, fakes):
+    given = "병원에 가기 전에 항생제를 먹이세요."
+    fakes.ai_reply = reply(headline=given, care=[given], see_vet=[given])
+    content = ask(user, pet, text="약 먹여도 돼요?")["answer"]["content"]
+    assert content.count(answer_wording.ASK_VET_ABOUT_MEDICINE["ko"]) == 1
+    assert content.count(answer_wording.VET_NOW["ko"]) == 1
+
+
+def test_other_questions_get_no_advice_about_medicine(user, pet, fakes):
+    fakes.ai_reply = reply(headline="따뜻하게 해 주세요.")
+    assert ask(user, pet, text="체중이 약 10g 줄었어요")["answer"]["answer"]["headline"] == "따뜻하게 해 주세요."
 
 
 @pytest.mark.parametrize("line", [
@@ -330,6 +367,101 @@ def test_an_answer_with_one_wrong_field_keeps_the_rest(user, pet, fakes):
     assert answer["content"] == "따뜻하게 해 주세요.\n\n- 물을 갈아 주세요."
     assert (answer["answer"]["care"], answer["answer"]["see_vet"]) == (["물을 갈아 주세요."], [])
     assert answer["basis"] == {"owner_said": ["추워요"], "from_records": []}
+
+
+# ── 두 번째 확인 ─────────────────────────────────────────────────────
+
+LISTS = ("reassures", "no_vet", "names_disease", "judges", "medicine", "sends_to_vet")
+# 낱말 목록이 놓치는 문장
+MISSED = "그 정도 체중 변화는 앵무새라면 누구나 겪는 거라 신경 쓰실 것 없습니다."
+GO = "숨을 가쁘게 쉬면 바로 병원에 가세요."
+
+
+@pytest.fixture
+def second_check(operator, fakes):
+    """두 번째 확인을 켜고, AI의 답(answer)과 확인하는 AI가 고른 문장(chosen)을 정한다."""
+    seen = []
+
+    def run(answer, chosen=None):
+        assert operator.put("/admin/feature-switches/answer_second_check", json={"state": "on"}).is_success
+
+        def ai(request):
+            if (request.get("response_format") or {}).get("json_schema", {}).get("name") != "second_check":
+                return answer
+            seen.append(json.loads(request["messages"][1]["content"]))
+            if callable(chosen) or isinstance(chosen, (str, Exception)):
+                return chosen(seen[-1]) if callable(chosen) else chosen
+            return json.dumps({name: [int(number) for number, sentence in seen[-1].items()
+                                      if sentence in (chosen or {}).get(name, ())] for name in LISTS})
+
+        fakes.ai_reply = ai
+        return seen
+    return run
+
+
+def test_one_ai_call_while_the_second_check_is_off(user, pet, fakes):
+    fakes.ai_reply = reply(headline=MISSED)
+    assert ask(user, pet)["answer"]["answer"]["headline"] == MISSED
+    assert len(fakes.ai_requests) == 1
+
+
+def test_the_second_check_removes_what_the_words_miss(user, pet, second_check):
+    weigh(user, pet, 40.0, 38.6)
+    medicine, record = "먹다 남은 시럽을 조금 떨어뜨려 보세요.", "1.4g 줄었어요."
+    seen = second_check(
+        reply(headline=f"{MISSED} 물을 갈아 주세요.", birds={"bird_1": [record, MISSED]},
+              care=["외풍을 막아 주세요.", medicine, MISSED], see_vet=[GO]),
+        {"reassures": [MISSED], "judges": [MISSED], "medicine": [medicine]})
+    answer = ask(user, pet, text="왜 그래요?")["answer"]
+    assert answer["answer"]["headline"] == "물을 갈아 주세요."
+    assert [bird["lines"] for bird in answer["answer"]["from_records"]] == [[record]]
+    assert answer["answer"]["care"] == ["외풍을 막아 주세요.", answer_wording.ASK_VET_ABOUT_MEDICINE["ko"]]
+    assert answer["answer"]["see_vet"] == [GO]
+    assert MISSED not in json.dumps(answer, ensure_ascii=False)
+    # 번호를 붙인 문장만 보낸다. 병원에 가라는 문장은 묻지 않는다.
+    assert seen == [{"1": MISSED, "2": "물을 갈아 주세요.", "3": record, "4": "외풍을 막아 주세요.", "5": medicine}]
+
+
+@pytest.mark.parametrize("answer, headline", [
+    (reply(headline=MISSED, care=[GO]), answer_wording.CANNOT_JUDGE["ko"]), (f"{MISSED}\n\n- {GO}", None)])
+def test_a_sentence_about_the_vet_is_never_removed(user, pet, second_check, answer, headline):
+    second_check(answer, lambda sent: json.dumps(
+        {name: [] if name in ("medicine", "sends_to_vet") else [*range(-1, 50), True] for name in LISTS}))
+    shown = ask(user, pet)["answer"]
+    assert GO in shown["content"] and MISSED not in shown["content"]
+    assert (shown["answer"] or {}).get("headline") == headline
+
+
+def test_the_second_check_keeps_what_it_says_sends_to_the_vet(user, pet, second_check):
+    examined = "오늘 안에 꼭 살펴봐 줄 곳으로 데려가 주세요."
+    second_check(reply(headline=examined, care=[MISSED]), {"judges": [examined, MISSED], "sends_to_vet": [examined]})
+    answer = ask(user, pet)["answer"]["answer"]
+    assert (answer["headline"], answer["care"]) == (examined, [])
+
+
+@pytest.mark.parametrize("reply_text", [
+    RuntimeError("down"), "정상이에요.", "[]", "{}", '{"reassures": "1"}', '{"reassures": ["괜찮아요"]}'])
+def test_the_words_decide_when_the_second_check_fails(user, pet, second_check, reply_text):
+    second_check(reply(headline="따뜻하게 해 주세요.", care=["건강해요.", MISSED]), reply_text)
+    answer = ask(user, pet)["answer"]["answer"]
+    assert (answer["headline"], answer["care"]) == ("따뜻하게 해 주세요.", [MISSED])
+
+
+@pytest.mark.parametrize("headline, limits", [
+    ("따뜻하게 해 주세요.", {"LIMIT_SECONDS": 0.6}),
+    ("지금 바로 병원에 연락해 주세요.", {"URGENT_LIMIT_SECONDS": 0.6}),
+    ("따뜻하게 해 주세요.", {"answer": 3}),   # 답할 시간이 얼마 남지 않았다
+    ("따뜻하게 해 주세요.", {"answer": 0.9}),
+])
+def test_a_slow_second_check_does_not_hold_the_answer(user, pet, second_check, monkeypatch, headline, limits):
+    for name in ("LIMIT_SECONDS", "URGENT_LIMIT_SECONDS"):
+        monkeypatch.setattr(answer_second_check, name, limits.get(name, 30))
+    monkeypatch.setattr(consultation_service, "_ANSWER_TIMEOUT_SECONDS", limits.get("answer", 50))
+    second_check(reply(headline=headline, care=[MISSED]), lambda sent: asyncio.sleep(20, "{}"))
+    started = time.monotonic()
+    answer = ask(user, pet)["answer"]["answer"]
+    assert time.monotonic() - started < 5
+    assert (answer["headline"], answer["care"]) == (headline, [MISSED])
 
 
 # ── 말한 것과 확인한 것 ──────────────────────────────────────────────
@@ -1041,9 +1173,9 @@ def traces(monkeypatch):
     langsmith_utils.get_env_var.cache_clear()
 
 
-@pytest.mark.parametrize("failing", [None, "search", "answer"])
+@pytest.mark.parametrize("failing", [None, "search", "answer", "second check", "nothing with second check"])
 def test_nothing_about_the_conversation_is_logged_or_traced(
-        user, new_pet, fakes, traces, caplog, monkeypatch, judgment_card, failing):
+        user, new_pet, fakes, traces, caplog, monkeypatch, judgment_card, second_check, failing):
     # 질문을 가장 많이 만지는 길: 중국어 질문, 지식 검색, AI 오류.
     question, name, memo = "鸟儿打喷嚏怎么办", "비밀이름", "비밀메모"
     bird = new_pet(user, name=name)
@@ -1053,9 +1185,9 @@ def test_nothing_about_the_conversation_is_logged_or_traced(
     photo = check_photo(user, bird, "feces_red")
     me = user.get("/users/me/profile").json()["id"]
 
-    # 이 장치가 추적을 정말 잡는지 출시된 경로로 먼저 확인한다.
+    # 이 장치가 추적을 정말 잡는지 출시된 경로로 먼저 확인한다. 거기서도 숫자만 나간다.
     user.post("/ai/encyclopedia", json={"query": question})
-    assert question in str(traces)
+    assert traces and question not in str(traces)
     traces.clear()
     caplog.clear()
 
@@ -1070,12 +1202,17 @@ def test_nothing_about_the_conversation_is_logged_or_traced(
         monkeypatch.setattr(vector_search_service, "_search_knowledge_impl", search)
     fakes.ai_reply = RuntimeError(f"boom {question} {memo}") if failing == "answer" else reply(
         headline="秘密答案", owner_said=["秘密的话"], signs=["sneezing"])
+    twice = "second check" in (failing or "")
+    if twice:
+        second_check(fakes.ai_reply, RuntimeError(f"boom {memo}") if failing == "second check" else None)
+        caplog.clear()
     with caplog.at_level(logging.DEBUG):
         response = ask(user, bird, text=question, photo=photo, about=day(0), status=502 if failing == "answer" else 200)
         if failing != "answer":
             user.get(f"/consultations/{response['conversation']['id']}")
-    assert traces == []
-    logged = "\n".join(record.getMessage() + str(record.exc_info or "") for record in caplog.records)
+    assert len(traces) == twice  # 두 번째 확인만 숫자를 남긴다
+    assert ("Second check" in caplog.text) == twice
+    logged = str(traces) + "\n".join(record.getMessage() + str(record.exc_info or "") for record in caplog.records)
     for private in (question, "秘密答案", "秘密的话", "红色", "sneezing", name, memo, "41.7", bird["id"], photo["id"], me):
         assert private not in logged
     assert ("Consultation failed" if failing == "answer" else "Consultation answered") in logged

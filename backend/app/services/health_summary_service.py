@@ -38,7 +38,7 @@ async def _count_abnormals(db: AsyncSession, pet_id: UUID, since: date) -> int:
     result = await db.execute(
         select(func.count()).where(
             AiHealthCheck.pet_id == pet_id,
-            AiHealthCheck.status != "normal",
+            AiHealthCheck.status.not_in(("normal", "not_visible")),
             AiHealthCheck.checked_at >= since,
         )
     )

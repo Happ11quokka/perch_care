@@ -44,7 +44,7 @@ async def get_checks_by_status(db: AsyncSession, pet_id: UUID, check_status: str
 async def get_abnormal_checks(db: AsyncSession, pet_id: UUID, limit: int = 10) -> list[AiHealthCheck]:
     result = await db.execute(
         select(AiHealthCheck)
-        .where(AiHealthCheck.pet_id == pet_id, AiHealthCheck.status != "normal")
+        .where(AiHealthCheck.pet_id == pet_id, AiHealthCheck.status.not_in(("normal", "not_visible")))
         .order_by(AiHealthCheck.checked_at.desc())
         .limit(limit)
     )

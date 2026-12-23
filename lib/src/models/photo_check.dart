@@ -131,21 +131,30 @@ class PhotoResultText {
     }
     final findings = [
       for (final finding in _list(result['findings']))
-        if (finding is Map && finding['severity'] != 'not_visible') finding,
+        // 서버가 정한 문장은 늘 보인다. 출시된 앱으로 확인한 것은 판정하지 않는다는
+        // 뜻으로 not_visible을 쓴다.
+        if (finding is Map &&
+            (isReviewed(result) || finding['severity'] != 'not_visible'))
+          finding,
+    ];
+    final observations = [
+      for (final finding in findings)
+        if (_observation(finding) case final text when text.isNotEmpty) text,
+      for (final item in _list(result['identified_items']))
+        if (item is Map)
+          [item['name'], item['note']].whereType<String>().join(' · '),
     ];
     return PhotoResultText._(
-      observations: [
-        for (final finding in findings)
-          if (_observation(finding) case final text when text.isNotEmpty) text,
-        for (final item in _list(result['identified_items']))
-          if (item is Map)
-            [item['name'], item['note']].whereType<String>().join(' · '),
-      ],
+      observations: observations,
       causes: {
         for (final finding in findings) ..._texts(finding['possible_causes']),
         ..._texts(result['possible_conditions']),
       }.toList(),
-      nextSteps: _texts(result['recommendations']),
+      // 출시된 앱의 배설물 결과는 보이는 점을 권장 사항에도 넣는다.
+      nextSteps: [
+        for (final step in _texts(result['recommendations']))
+          if (!observations.contains(step)) step,
+      ],
       vetReason: result['vet_visit_needed'] == true
           ? result['vet_reason'] as String?
           : null,
@@ -155,6 +164,16 @@ class PhotoResultText {
   /// 서버가 정한 문장만 든 결과인지.
   static bool isReviewed(Map<String, dynamic> result) =>
       result['wording'] == 'observed';
+
+  /// 화면에 보일 상태. 출시된 앱은 `normal`을 "정상"으로 보여서, 그 앱으로 확인한
+  /// 사진은 눈에 띄는 점이 없어도 `not_visible`로 저장된다. 부위가 정말 보이지 않은
+  /// 사진에는 `target`이 없다.
+  static String statusOf(HealthCheckRecord record) =>
+      isReviewed(record.result) &&
+              record.status == 'not_visible' &&
+              PhotoTarget.fromKey(record.result['target']) != null
+          ? 'normal'
+          : record.status;
 
   /// 살펴볼 점이 있었는지. 등급 이름(정상·위험)은 검토 전에 보이지 않는다.
   static bool isNotable(String status) =>

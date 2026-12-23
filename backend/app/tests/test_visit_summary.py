@@ -122,6 +122,9 @@ def test_the_link_shows_facts_and_never_ai_text_or_the_owner(new_user, new_pet, 
             "target": "foot", "wording": "observed", "findings": [{"code": None}]}},
         "retired code": {"check_type": "part_specific", "status": "caution", "result": {
             "target": "beak", "wording": "observed", "findings": [{"code": "removed_sign"}]}},
+        # 출시된 앱으로 확인했는데 부위가 보이지 않았다.
+        "not seen": {"check_type": "part_specific", "status": "not_visible", "result": {
+            "part": "feather", "wording": "observed", "findings": [{"code": None, "observation": "저장된 글"}]}},
         "food": {"check_type": "food", "status": "toxic", "result": {"identified_items": [{"name": "아보카도"}]}},
         "failed": {"check_type": "full_body", "status": "error", "result": {"overall_status": "error"}},
     }
@@ -133,6 +136,7 @@ def test_the_link_shows_facts_and_never_ai_text_or_the_owner(new_user, new_pet, 
 
     not_included = ["AI가 쓴 글이라 내용은 넣지 않았어요"]
     assert [(c["target"], c["lines"]) for c in summary(owner, pet)["photo_checks"]] == [
+        ("깃털", ["이 사진에서는 고른 부분이 잘 보이지 않아요"]),
         ("부리", not_included),
         ("발", ["이 사진에서 눈에 띄는 점은 찾지 못했어요"]),
         ("눈", not_included),
