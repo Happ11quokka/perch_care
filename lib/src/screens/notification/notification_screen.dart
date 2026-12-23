@@ -89,7 +89,7 @@ class NotificationScreen extends ConsumerWidget {
         bottom: false,
         child: Column(
           children: [
-            if (usesLargeText(context))
+            if (usesTightText(context))
               PerchTopBar(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
                 leading: back,

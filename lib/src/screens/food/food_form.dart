@@ -210,7 +210,7 @@ class _FoodFormState extends State<FoodForm> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          if (!usesLargeText(context)) ...[
+          if (!usesTightText(context)) ...[
             _columns(
               name: Text(l10n.foodForm_columnNutrient, style: caption),
               label: Text(l10n.foodForm_columnLabel, style: caption),
@@ -290,7 +290,7 @@ class _FoodFormState extends State<FoodForm> {
     required Widget label,
     required Widget perGram,
   }) {
-    if (usesLargeText(context)) {
+    if (usesTightText(context)) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         child: Column(
