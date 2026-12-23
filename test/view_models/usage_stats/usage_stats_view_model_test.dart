@@ -108,8 +108,46 @@ void main() {
     expect(repo.server['user-a']!.enabled, isTrue);
     expect(repo.collecting, isTrue);
 
+  });
+
+  test('연결이 없어도 끄면 바로 멈추고, 다음에 서버에 보낸다', () async {
+    await start();
     repo.offline = true;
-    await expectLater(viewModel.setEnabled(false), throwsException);
-    expect(container.read(usageStatsViewModelProvider).enabled, isTrue);
+    final viewModel = container.read(usageStatsViewModelProvider.notifier);
+    await viewModel.setEnabled(false);
+    expect(container.read(usageStatsViewModelProvider).enabled, isFalse);
+    expect(repo.collecting, isFalse);
+    expect(repo.server['user-a']!.enabled, isTrue);
+
+    // 켜지 못하면 끈 채로 남는다.
+    await expectLater(viewModel.setEnabled(true), throwsException);
+    expect(container.read(usageStatsViewModelProvider).enabled, isFalse);
+
+    // 앱을 다시 켠다.
+    repo.offline = false;
+    container.invalidate(usageStatsViewModelProvider);
+    await start();
+    expect(container.read(usageStatsViewModelProvider).enabled, isFalse);
+    expect(repo.collecting, isFalse);
+    expect(repo.server['user-a']!.enabled, isFalse);
+
+    // 보낸 뒤에 다른 휴대폰에서 켜면 따른다.
+    repo.server['user-a'] = _on;
+    container.invalidate(usageStatsViewModelProvider);
+    await start();
+    expect(repo.collecting, isTrue);
+  });
+
+  test('끈 것을 보내지 못한 채 다시 켜면 켠 대로 남는다', () async {
+    await start();
+    repo.offline = true;
+    final viewModel = container.read(usageStatsViewModelProvider.notifier);
+    await viewModel.setEnabled(false);
+    repo.offline = false;
+    await viewModel.setEnabled(true);
+    container.invalidate(usageStatsViewModelProvider);
+    await start();
+    expect(repo.server['user-a']!.enabled, isTrue);
+    expect(repo.collecting, isTrue);
   });
 }

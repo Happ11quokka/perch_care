@@ -26,6 +26,9 @@ class UsageStatsViewModel extends Notifier<UsageStats> {
   /// 앞에서 바꾼 것의 저장. 다음 요청은 이것이 끝난 뒤에 보낸다.
   Future<void> _saving = Future.value();
 
+  /// 사용자가 켜고 끈 횟수. 더 나중에 고른 것이 있는지 안다.
+  int _choices = 0;
+
   @override
   UsageStats build() {
     final user = _repo.currentUserId..addListener(_refresh);
@@ -51,13 +54,18 @@ class UsageStatsViewModel extends Notifier<UsageStats> {
       _user = user;
       _saved = UsageStats.unknown;
       state = _saved;
-      await _repo.apply(null, _saved);
+      await _repo.pause();
       final known = await _repo.lastKnown(user);
       if (request != _latest) return;
-      if (known != null) await _set(_saved = known);
+      await _set(_saved = known ?? _saved);
     }
     try {
       await _saving;
+      if (await _repo.isOffUnsent(user)) {
+        // 끈 것이 먼저다. 서버의 답은 끄기 전의 것이다.
+        if (request == _latest) await setEnabled(false);
+        return;
+      }
       final stats = await _repo.fetch();
       if (request == _latest) await _set(_saved = stats);
     } catch (e) {
@@ -65,21 +73,33 @@ class UsageStatsViewModel extends Notifier<UsageStats> {
     }
   }
 
-  /// 끄면 바로 멈춘다. 저장하지 못하면 되돌리고 예외를 던진다.
+  /// 끄면 이 휴대폰에서 바로 멈추고, 서버에 보내지 못했으면 다음에 다시 보낸다.
+  /// 켠 것을 저장하지 못하면 되돌리고 예외를 던진다.
   Future<void> setEnabled(bool enabled) {
     final request = ++_latest;
+    final choice = ++_choices;
     final user = _user;
     final before = _saving;
+    final chosen = UsageStats(consented: state.consented, enabled: enabled);
     final saving = () async {
-      await _set(UsageStats(consented: state.consented, enabled: enabled));
+      await _set(chosen);
+      if (user == null) return;
+      if (!enabled) await _repo.setOffUnsent(user, true);
       await before;
       if (user != _user) return;
       try {
         final stats = await _repo.setEnabled(enabled);
+        if (choice == _choices) await _repo.setOffUnsent(user, false);
         if (user != _user) return;
         _saved = stats;
         if (request == _latest) await _set(stats);
-      } catch (_) {
+      } catch (e) {
+        if (!enabled) {
+          debugPrint('[UsageStats] off not sent: $e');
+          await _repo.setOffUnsent(user, true);
+          if (user == _user) _saved = chosen;
+          return;
+        }
         if (request == _latest) await _set(_saved);
         rethrow;
       }

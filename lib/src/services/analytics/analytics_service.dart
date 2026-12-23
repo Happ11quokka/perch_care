@@ -28,16 +28,22 @@ class AnalyticsService {
   /// 이용 통계를 켜거나 끈다. 앱은 꺼진 채로 시작한다(AndroidManifest.xml, Info.plist).
   ///
   /// 켜도 되는지는 `UsageStatsViewModel`이 정한다. Firebase는 이 값을 앱을 다시 켜도
-  /// 기억한다. 끄면 이 휴대폰의 통계용 번호와 보내지 않은 것을 지운다.
-  Future<void> setCollecting(bool collecting) async {
+  /// 기억한다. [reset]이면 이 휴대폰의 통계용 번호와 보내지 않은 것을 먼저 지운다.
+  Future<void> setCollecting(bool collecting, {bool reset = false}) async {
     _collecting = collecting;
     final waiting = [..._waiting];
     _waiting.clear();
     final analytics = _firebase;
     if (analytics == null) return;
     try {
-      await analytics.setAnalyticsCollectionEnabled(collecting);
-      if (!collecting) return await analytics.resetAnalyticsData();
+      if (reset) {
+        await analytics.setAnalyticsCollectionEnabled(false);
+        await analytics.resetAnalyticsData();
+      }
+      if (collecting || !reset) {
+        await analytics.setAnalyticsCollectionEnabled(collecting);
+      }
+      if (!collecting) return;
       for (final log in waiting) {
         await log(analytics);
       }

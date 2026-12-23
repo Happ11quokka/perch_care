@@ -1,4 +1,5 @@
 // 이용 통계: 켜기 전에는 아무것도 보내지 않고, 켠 뒤에도 번호를 보내지 않는다.
+import 'dart:convert';
 import 'dart:io';
 
 // ignore: depend_on_referenced_packages
@@ -7,10 +8,17 @@ import 'package:firebase_core/firebase_core.dart';
 // ignore: depend_on_referenced_packages
 import 'package:firebase_core_platform_interface/test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:perch_care/src/models/usage_stats.dart';
+import 'package:perch_care/src/providers/repository_providers.dart';
+import 'package:perch_care/src/repositories/usage_stats_repository.dart';
 import 'package:perch_care/src/services/analytics/analytics_service.dart';
+import 'package:perch_care/src/services/api/token_service.dart';
 import 'package:perch_care/src/services/firebase/firebase_init.dart';
+import 'package:perch_care/src/view_models/usage_stats/usage_stats_view_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 휴대폰의 Firebase 대신 받은 것을 적어 둔다.
@@ -41,6 +49,17 @@ class _Phone extends FirebaseAnalyticsPlatform {
     AnalyticsCallOptions? callOptions,
   }) async =>
       events.add((name, {...?parameters}..removeWhere((_, v) => v == null)));
+}
+
+/// 진짜 저장소. 서버의 답만 동의하고 켠 것으로 정한다.
+class _Repository extends UsageStatsRepositoryImpl {
+  @override
+  Future<UsageStats> fetch() async =>
+      const UsageStats(consented: true, enabled: true);
+
+  @override
+  Future<UsageStats> setEnabled(bool enabled) async =>
+      UsageStats(consented: true, enabled: enabled);
 }
 
 void main() {
@@ -76,7 +95,7 @@ void main() {
 
     // 동의하지 않은 것을 알게 되면 기다리던 가입도 버린다.
     await analytics.setCollecting(false);
-    expect(phone.switches, [false, 'reset']);
+    expect(phone.switches, [false]);
     await analytics.setCollecting(true);
     expect(phone.events, isEmpty);
   });
@@ -91,6 +110,67 @@ void main() {
       {for (final (_, parameters) in phone.events) ...parameters.keys},
       {'method', 'entry_count', 'species'},
     );
+  });
+
+  test('통계용 번호는 끄거나 로그아웃하거나 다른 사람이 로그인할 때만 지운다', () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final tokens = TokenService.instance;
+    Future<void> signIn(String user) => tokens.saveTokens(
+          accessToken:
+              'h.${base64Url.encode(utf8.encode(jsonEncode({'sub': user})))}.s',
+          refreshToken: 'r',
+        );
+    late ProviderContainer app;
+    Future<void> launch() async {
+      app = ProviderContainer(overrides: [
+        usageStatsRepositoryProvider.overrideWithValue(_Repository()),
+      ]);
+      addTearDown(app.dispose);
+      app.read(usageStatsViewModelProvider);
+      await pumpEventQueue();
+    }
+
+    int resets() {
+      final count = phone.switches.where((s) => s == 'reset').length;
+      phone.switches.clear();
+      return count;
+    }
+
+    await signIn('mina');
+    for (var i = 0; i < 3; i++) {
+      await launch();
+      expect(phone.switches.last, isTrue);
+      app.dispose();
+    }
+    expect(resets(), 0);
+
+    // 로그인이 풀렸다가 같은 사람이 돌아온다.
+    await launch();
+    await tokens.expire();
+    await pumpEventQueue();
+    expect(phone.switches.last, isFalse);
+    await signIn('mina');
+    await pumpEventQueue();
+    expect(phone.switches.last, isTrue);
+    expect(resets(), 0);
+
+    await tokens.expire();
+    await signIn('juno');
+    await pumpEventQueue();
+    expect(phone.switches.last, isTrue);
+    expect(resets(), 1);
+
+    final viewModel = app.read(usageStatsViewModelProvider.notifier);
+    await viewModel.setEnabled(false);
+    expect(phone.switches.last, isNot(isTrue));
+    expect(resets(), 1);
+    await viewModel.setEnabled(true);
+    expect(resets(), 0);
+
+    await tokens.clearTokens();
+    await pumpEventQueue();
+    expect(phone.switches.last, isNot(isTrue));
+    expect(resets(), 1);
   });
 
   testWidgets('화면 이름은 켠 동안만 보내고, 주소에 든 번호는 들어가지 않는다', (tester) async {

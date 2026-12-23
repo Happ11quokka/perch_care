@@ -11,6 +11,9 @@ class FakeUsageStats implements UsageStatsRepository {
     'user-a': const UsageStats(consented: true, enabled: true),
   };
   final phone = <String, UsageStats>{};
+
+  /// 끈 것을 아직 서버에 보내지 못한 사용자.
+  final unsent = <String>{};
   bool offline = false;
 
   /// 이 휴대폰이 지금 모으는지. 한 번도 정하지 않았으면 null이다.
@@ -32,6 +35,16 @@ class FakeUsageStats implements UsageStatsRepository {
     return server[currentUserId.value!] =
         UsageStats(consented: now.consented, enabled: enabled);
   }
+
+  @override
+  Future<bool> isOffUnsent(String user) async => unsent.contains(user);
+
+  @override
+  Future<void> setOffUnsent(String user, bool value) async =>
+      value ? unsent.add(user) : unsent.remove(user);
+
+  @override
+  Future<void> pause() async => collecting = false;
 
   @override
   Future<void> apply(String? user, UsageStats stats) async {
