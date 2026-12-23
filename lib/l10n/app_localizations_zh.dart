@@ -1124,7 +1124,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get angbaksa_urgentTitle => '情况紧急请不要等待';
 
   @override
-  String get angbaksa_urgentBody => '请马上联系诊治鸟类的医院。';
+  String get angbaksa_urgentBody => '如果现在有任何紧急症状，请马上联系诊治鸟类的医院。';
 
   @override
   String get angbaksa_arrived => '回答已送达';

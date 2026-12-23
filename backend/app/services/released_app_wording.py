@@ -47,7 +47,8 @@ class AnswerFilter:
         self._severity = None      # AI가 META에 적은 정도
         self._mentions_vet = False
         self._withheld = False     # 판정하는 말을 뺐다
-        self._limited = False      # 하면 안 되는 응급 안내를 뺐다
+        self._cut_first = False    # 하면 안 되는 응급 안내여서 첫 줄을 뺐다
+        self._told_now = False     # 바로 병원에 연락하라는 말이 맨 앞에 있다
         self._fixed: set[str] = set()  # 이미 넣은 정해 둔 문장
 
     def feed(self, text: str) -> str:
@@ -59,7 +60,8 @@ class AnswerFilter:
         if not self._started:  # AI가 아무것도 쓰지 않았다
             out += self._vet_first() + self._medicine_first()
         # 뺄 것을 빼고 남은 것이 없어도 빈 답을 보내지 않는다.
-        only_vet = self._maybe or not self._started and self._limited and not self._withheld
+        only_vet = self._maybe or (
+            self._cut_first and not self._withheld and answer_wording.VET_NOW[self._language] not in self._fixed)
         if self._withheld or not only_vet and (
                 not self._started or self._severity == "warning" and not self._mentions_vet):
             out += self._gap() + self._write_once(answer_wording.CANNOT_JUDGE)
@@ -87,7 +89,8 @@ class AnswerFilter:
 
         bullet = _BULLET.match(line)[0]
         checked = [
-            (sentence, reason or ("unsafe" if first_aid.breaks(sentence, self._limits) else None))
+            (sentence, "vet" if self._told_now and answer_wording.mentions_vet(sentence)
+             else reason or ("unsafe" if first_aid.breaks(sentence, self._limits) else None))
             for sentence, reason in answer_wording.reasons(line[len(bullet):], told=self._told)]
         removed = [sentence for sentence, reason in checked if reason]
         if not removed:
@@ -95,6 +98,7 @@ class AnswerFilter:
         text = ("" if self._language == "zh" else " ").join(sentence for sentence, reason in checked if not reason)
         if text.count("**") % 2:
             text = text.replace("**", "")
+        self._cut_first = self._cut_first or not self._started and any(reason == "unsafe" for _, reason in checked)
         out = self._write_once(answer_wording.VET_NOW) if any(map(answer_wording.loses_vet, removed)) else ""
         if any(ch.isalnum() for ch in text):
             out += self._write(bullet + text)
@@ -102,13 +106,12 @@ class AnswerFilter:
         if "medicine" in reasons:
             out += self._write_once(answer_wording.ASK_VET_ABOUT_MEDICINE, bullet)
         self._withheld = self._withheld or "verdict" in reasons
-        self._limited = self._limited or "unsafe" in reasons
         return out
 
     def _vet_first(self) -> str:
         if not self._urgent:
             return ""
-        self._urgent = False
+        self._urgent, self._told_now = False, True
         return self._write_once(answer_wording.VET_NOW) + self._write("")
 
     def _medicine_first(self) -> str:

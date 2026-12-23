@@ -458,14 +458,9 @@ def is_urgent(sentence: str) -> bool:
     return bool(_GO_TO_VET.search(sentence) or (_EMERGENCY.search(sentence) and not _VERDICT.search(sentence)))
 
 
-# 지금 가야 하는 새의 답에서 병원을 뒤로 미루는 말
-_LATER = _any(
-    r"나중|이따|내일|모레|다음 ?(?:주|날|달)|주말|며칠|(?:나빠지|심해지|악화되|계속되|지속되|이어지|나타나|보이|않으|[이리]|하|생기)면(?=[ ,])",
-    r"\b(?:tomorrow|later|next (?:week|month)|in a few|if (?:he|she|it|they|this|that|the|symptoms|things|there|any|your|you)|should (?:he|she|it|they|this|symptoms))\b", r"明天|后天|以后|稍后|下周|改天|如果|要是|一旦|若")
-
-
-def puts_vet_off(sentence: str) -> bool:
-    return bool(_ANY_VET.search(sentence) and _LATER.search(sentence)) and sentence not in FIXED_SENTENCES
+def mentions_vet(sentence: str) -> bool:
+    """AI가 쓴 문장이 병원을 말하는가. 급한 답에는 [VET_NOW]가 맨 앞에 있으므로 모두 뺀다. 미루는 말을 고르지 않아도 된다."""
+    return bool(_ANY_VET.search(sentence)) and sentence not in FIXED_SENTENCES or sentence in VET_IF_URGENT.values()
 
 
 def asks_about_medicine(question: str) -> bool:
@@ -527,9 +522,11 @@ def told_diagnoses(question: str) -> frozenset[str]:
         if not _VET_SAID.search(sentence):
             continue
         for match in _DISEASE_NAMES.finditer(sentence):
-            guessed = _GUESS_AFTER.search(sentence[match.end():match.end() + 20]) or _GUESS_BEFORE.search(
-                sentence[max(0, match.start() - 40):match.start()])
-            (unsure if guessed else told).add(match[0].strip().lstrip("是"))
+            # 중국어는 찾은 글이 병 이름 앞의 "是", "不是", "没有"를 품을 수 있다. 그 말도 앞의 글로 본다.
+            name = re.sub(r"^(?:不是|没有|[是不没有])", "", match[0].strip())
+            before = sentence[max(0, match.start() - 40):match.end() - len(name)]
+            guessed = _GUESS_AFTER.search(sentence[match.end():match.end() + 20]) or _GUESS_BEFORE.search(before)
+            (unsure if guessed else told).add(name)
     return frozenset(told - unsure)
 
 

@@ -624,7 +624,7 @@ def test_the_attached_result_is_the_one_asked_about(user, pet, fakes, sql):
 @pytest.mark.parametrize("delete", ["photo", "bird"])
 def test_a_deleted_result_is_gone_from_the_question(user, two, fakes, delete, sql):
     kong, _ = two
-    photo = check_photo(user, kong, "feces_yellow")  # 붉은 변이면 AI가 답하지 못해도 정해 둔 답이 나간다
+    photo = check_photo(user, kong, "feces_green")  # 증상의 점이 있으면 AI가 답하지 못해도 정해 둔 답이 나간다
     fakes.ai_reply = RuntimeError("AI 오류")
     id, conversation = str(uuid4()), str(uuid4())
     ask(user, kong, id=id, conversation=conversation, text="봐 주세요", photo=photo, status=502)
@@ -643,7 +643,7 @@ def test_a_deleted_result_is_gone_from_the_question(user, two, fakes, delete, sq
 
 
 def test_asking_again_keeps_the_photo_and_the_day(user, pet, fakes):
-    photo = check_photo(user, pet, "feces_yellow", ago=40)
+    photo = check_photo(user, pet, "feces_green", ago=40)
     weigh(user, pet, 41.0)
     id = str(uuid4())
     fakes.ai_reply = RuntimeError("AI 오류")
@@ -651,7 +651,7 @@ def test_asking_again_keeps_the_photo_and_the_day(user, pet, fakes):
     fakes.ai_reply = reply()
     answered = ask(user, id=id, text="봐 주세요")
     assert (answered["question"]["photo"]["check_id"], answered["question"]["about_date"]) == (photo["id"], day(40))
-    assert sent(fakes)["attached_photo"]["seen"] == ["변이 노란색으로 보여요"]
+    assert sent(fakes)["attached_photo"]["seen"] == ["변이 초록색으로 보여요"]
 
 
 # ── 어느 날 ──────────────────────────────────────────────────────────

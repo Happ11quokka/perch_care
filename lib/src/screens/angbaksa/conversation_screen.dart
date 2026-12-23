@@ -391,7 +391,9 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                       )
                     else
                       const Center(child: CircularProgressIndicator()),
-                    if (limit?.guidance case final guidance?)
+                    // 한도 카드에 늘 있는 한 줄뿐이면 되풀이하지 않는다.
+                    if (limit?.guidance case final guidance?
+                        when guidance.headline != l10n.angbaksa_urgentBody)
                       GuidanceBubble(key: _guidance, guidance: guidance),
                     if (limit != null)
                       QuestionLimitCard(

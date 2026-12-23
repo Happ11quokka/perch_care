@@ -420,7 +420,7 @@
   "angbaksa_failedBody": "本次提问不计入次数，请稍后重新发送。",
   "angbaksa_resend": "重新发送",
   "angbaksa_urgentTitle": "情况紧急请不要等待",
-  "angbaksa_urgentBody": "请马上联系诊治鸟类的医院。",
+  "angbaksa_urgentBody": "如果现在有任何紧急症状，请马上联系诊治鸟类的医院。",
   "angbaksa_arrived": "回答已送达",
   "angbaksa_notFound": "这段对话已删除或找不到",
   "angbaksa_loadFailed": "无法加载对话",

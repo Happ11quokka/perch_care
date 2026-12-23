@@ -410,7 +410,7 @@
   "angbaksa_failedBody": "This question was not counted. Please try sending it again shortly.",
   "angbaksa_resend": "Send again",
   "angbaksa_urgentTitle": "Do not wait if it is urgent",
-  "angbaksa_urgentBody": "Contact a vet who treats birds right away.",
+  "angbaksa_urgentBody": "If any emergency sign is happening now, contact a vet who treats birds right away.",
   "angbaksa_arrived": "The answer has arrived",
   "angbaksa_notFound": "This chat was deleted or cannot be found",
   "angbaksa_loadFailed": "Could not load the chat",

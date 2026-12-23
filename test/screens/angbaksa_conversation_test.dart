@@ -71,6 +71,8 @@ Pet _bird(String id, String name, String breed) => Pet(
       updatedAt: DateTime(2026),
     );
 
+const _ifUrgent = '지금 위급한 증상이 하나라도 있으면 바로 조류를 진료하는 병원에 연락해 주세요.';
+
 void main() {
   late FakeConsultations server;
   late List<String?> visits;
@@ -299,6 +301,8 @@ void main() {
     await open(tester, birds: ['a']);
     expect(find.text('답을 받지 못했어요'), findsOneWidget);
     expect(find.textContaining('횟수에 세지 않았어요'), findsOneWidget);
+    // 무엇을 물었든 보인다.
+    expect(find.text(_ifUrgent), findsOneWidget);
 
     server.answer = (_, _) async => limitReachedJson;
     await tester.enterText(find.byType(TextField), '다시');
@@ -306,6 +310,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('이번 달 질문 30번을 다 썼어요'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
+    expect(find.text(_ifUrgent), findsOneWidget);
+  });
+
+  testWidgets('안내가 한도 카드에 늘 있는 한 줄뿐이면 한 번만 보인다', (tester) async {
+    server.answer =
+        (_, _) async => limitWithGuidanceJson([], headline: _ifUrgent);
+    await open(tester, birds: ['a']);
+    expect(find.text('이번 달 질문 30번을 다 썼어요'), findsOneWidget);
+    expect(find.text(_ifUrgent), findsOneWidget);
   });
 
   testWidgets('질문을 다 썼어도 위급한 질문이면 정해 둔 안내가 한도 안내 위에 다 보인다', (tester) async {

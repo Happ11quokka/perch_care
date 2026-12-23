@@ -243,9 +243,13 @@ _THING_FELL = _any(
 
 # 이것만으로는 무슨 일인지 알 수 없지만, 말했다면 "혹시"다. 경우를 나누지 않고 이름만 적는다.
 _HINT = {
-    "breathing": _any(r"(?<![가-힣])숨(?!기|겨|어|바|은|긴)|호흡", r"\bbreath(?!able)\w{0,4}", r"呼吸|喘"),
-    "bleeding": _any(r"(?<![가-힣])피(?:[가도는를]|(?= ))|출혈", r"\b(?:blood|bled|bleed\w{0,3})\b", r"血"),
+    "breathing": _any(r"(?<![가-힣])숨(?!기|겨|어|바|은|긴)|호흡", r"\bbreath(?!able)\w{0,4}|\bstruggling\b", r"呼吸|喘"),
+    "bleeding": _any(r"(?<![가-힣])피(?:[가도는를]|(?= ))|출혈", r"\b(?:blood|bled|bleed\w{0,3}|gush\w{0,3})\b", r"血"),
     "fall": _any(r"떨어[지졌져진질]|넘어[지졌져진]|부딪", r"\b(?:fell|fall(?:s|ing|en)?|hit(?:s|ting)?|crash\w{0,3})\b", r"掉|摔|撞|砸"),
+    "seizure": _any(r"(?<![가-힣])죽(?:어|을 ?것|는다|겠)", r"\bdying\b", r"快死"),
+    "balance": _any(r"고개[를도]? ?못|못 ?가누|못 ?가눠|고꾸라", r"\b(?:can['’]?t|cannot)\b[^.!?]{0,14}\bhead\b|\btoppl\w{1,3}\b", r"头[^。！？]{0,3}不起"),
+    "animal_bite": _any(r"공격|(?<![가-힣])쪼(?!개|그|금)", r"\battack\w{0,3}\b", r"啄"),
+    "injury": _any(r"깔고 ?앉", r"\bsat on\b", r"坐到"),
     "droppings_fewer": _any(r"不[^。！？]{0,10}拉(?!肚|伸)"),
     "crop_not_emptying": _any(r"소낭|모이 ?주머니", r"\bcrop\b", r"嗉囊|嗉子"),
 }

@@ -185,14 +185,14 @@ async def write(
 
 
 def without_ai(question: str, app_language: str, heard: Heard) -> Written | None:
-    """AI 없이 보일 답: 병원에 연락하라는 말과 정해 둔 할 일. 지금 병원에 가야 하는 증상을 알아듣지 못했으면 None."""
-    if not heard.urgent:
+    """AI 없이 보일 답. 급하면 병원에 연락하라는 말과 정해 둔 할 일, "혹시"면 [VET_IF_URGENT] 한 줄, 들린 것이 없으면 None."""
+    if not (heard.urgent or heard.maybe):
         return None
     language = _language_of(question, app_language)
-    fixed = answer_wording.VET_NOW[language]
+    fixed = (answer_wording.VET_NOW if heard.urgent else answer_wording.VET_IF_URGENT)[language]
     written = Written(fixed, ConsultationAnswer(headline=fixed, from_records=[], care=[], see_vet=[]),
                       AnswerBasis(owner_said=[question], from_records=[]), language=language, by_ai=False)
-    return _finish(written, question, heard)
+    return _finish(written, question, heard) if heard.urgent else written
 
 
 def _finish(written: Written, question: str, heard: Heard) -> Written:
@@ -385,12 +385,11 @@ def _safe_first_aid(written: Written, heard: Heard, urgent: bool) -> Written:
     language = written.language
     limits = written.limits | heard.limits
 
-    def unsafe(sentence: str) -> bool:
-        return first_aid.breaks(sentence, limits) or urgent and answer_wording.puts_vet_off(sentence)
-
     def edit(line: str) -> str:
-        return answer_wording.replaced([(sentence, "unsafe" if unsafe(sentence) else None)
-                                        for sentence in answer_wording.SENTENCE_END.split(line)], language, keep_vet=True)
+        return answer_wording.replaced([
+            (sentence, "unsafe" if first_aid.breaks(sentence, limits) else None)
+            for sentence in answer_wording.SENTENCE_END.split(line)
+            if not (urgent and answer_wording.mentions_vet(sentence))], language, keep_vet=True)
     if limits or urgent:
         written = _edited(written, edit, if_empty="")
     if not urgent:
@@ -407,7 +406,8 @@ def _safe_first_aid(written: Written, heard: Heard, urgent: bool) -> Written:
 
 
 def _without_gap(written: Written) -> Written:
-    """하면 안 되는 안내를 빼서 첫 문장이 없어졌으면 다음 줄이 올라온다. 건강을 판단할 수 없다는 말은 여기 맞지 않는다."""
+    """하면 안 되는 안내를 빼서 첫 문장이 없어졌으면 다음 줄이 올라오고, 병원 안내 한 줄로 끝낸다.
+    건강을 판단할 수 없다는 말은 여기 맞지 않는다."""
     only_vet = answer_wording.VET_IF_URGENT[written.language]
     if not (answer := written.answer):
         return written if written.content else written._replace(content=only_vet)
@@ -415,6 +415,8 @@ def _without_gap(written: Written) -> Written:
         return written
     care, see_vet = list(answer.care), list(answer.see_vet)
     headline = care.pop(0) if care else see_vet.pop(0) if see_vet else only_vet
+    if headline != only_vet:
+        see_vet = [*(line for line in see_vet if line != only_vet), only_vet]
     answer = answer.model_copy(update={"headline": headline, "care": care, "see_vet": see_vet})
     return written._replace(content=_as_text(answer), answer=answer)
 
@@ -430,7 +432,7 @@ def _vet_last(written: Written) -> Written:
         return written
     if not (answer := written.answer):
         return written._replace(content=f"{written.content}\n\n{fixed}")
-    answer = answer.model_copy(update={"see_vet": [*answer.see_vet, fixed]})
+    answer = answer.model_copy(update={"see_vet": [*(line for line in answer.see_vet if line != fixed), fixed]})
     return written._replace(content=_as_text(answer), answer=answer)
 
 

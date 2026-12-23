@@ -44,6 +44,12 @@ class QuestionLimitCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
           ),
+          // 입력칸이 없어 위급한 증상을 적을 수 없다. 언제나 보인다.
+          Text(
+            l10n.angbaksa_urgentBody,
+            textAlign: TextAlign.center,
+            style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
+          ),
           PerchButton(
             label: l10n.angbaksa_findHospital,
             onPressed: () => unawaited(openHospitalSearch(context)),

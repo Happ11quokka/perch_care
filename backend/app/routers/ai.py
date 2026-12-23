@@ -47,10 +47,15 @@ router = APIRouter(prefix="/ai", tags=["ai"])
 
 
 def _fixed_guidance(body: AiEncyclopediaRequest) -> str | None:
-    """지금 병원에 가야 하는 증상을 말한 질문이면 AI 없이 보낼 정해 둔 글. 저장하지도 횟수에 세지도 않는다."""
+    """증상의 낱말이 있는 질문이면 AI 없이 보낼 정해 둔 글. 저장하지도 횟수에 세지도 않는다."""
     heard = released_app_wording.hear(body.query, body.history)
     fixed = consultation_answer.without_ai(body.query, "ko", heard)
     return fixed and fixed.content
+
+
+def _vet_line_if_maybe(body: AiEncyclopediaRequest) -> str | None:
+    """"혹시"인 질문의 답이 중간에 끊겼을 때 이어 보낼 한 줄."""
+    return _fixed_guidance(body) if released_app_wording.hear(body.query, body.history).maybe else None
 
 
 @router.post("/encyclopedia", response_model=AiEncyclopediaResponse)
@@ -174,6 +179,7 @@ async def encyclopedia_stream(
         meta_stripped = False
         meta_buffer = ""
         empty = []
+        shown = False  # 앱에 글이 나갔는가
         try:
             async for token in ai_service.ask_stream_with_message(
                 system_message=system_message,
@@ -193,18 +199,21 @@ async def encyclopedia_stream(
                         meta_stripped = True
                         remainder = meta_buffer.split("-->", 1)[1].lstrip("\n")
                         if remainder:
+                            shown = True
                             yield f"data: {json.dumps({'token': remainder}, ensure_ascii=False)}\n\n"
                         continue
                     # 안전장치: 200자 초과 시 메타태그 없는 것으로 판단하고 버퍼 플러시
                     if len(meta_buffer) > 200:
-                        meta_stripped = True
+                        meta_stripped = shown = True
                         yield f"data: {json.dumps({'token': meta_buffer}, ensure_ascii=False)}\n\n"
                         continue
                     continue
+                shown = True
                 yield f"data: {json.dumps({'token': token}, ensure_ascii=False)}\n\n"
 
             # 메타 태그 없이 짧게 끝난 답도 보낸다
             if not meta_stripped and (text := ai_service.parse_response_metadata(meta_buffer)["answer"]):
+                shown = True
                 yield f"data: {json.dumps({'token': text}, ensure_ascii=False)}\n\n"
 
             # 전체 응답에서 메타데이터 파싱
@@ -223,8 +232,15 @@ async def encyclopedia_stream(
 
         except Exception as e:
             logger.error(f"AI stream error: {e}", exc_info=True)
-            # 앱은 오류를 받으면 보이던 글을 지우고 다시 묻는다. 정해 둔 글을 보냈으면 답이 끝난 것으로 알린다.
-            if not accumulated and (fixed := _fixed_guidance(body)):
+            # 앱은 받은 글이 하나도 없을 때만 다시 묻고, 있으면 그 글을 답으로 남긴다. 그래서 글이 나가기 전이면 정해 둔
+            # 글로 답을 끝내고, 나간 뒤면 "혹시" 한 줄을 이어 보낸 다음 오류를 알린다(급한 답은 이미 병원부터 말했다).
+            fixed = None
+            if not shown:
+                empty.append(True)
+                fixed = _fixed_guidance(body)
+            elif line := _vet_line_if_maybe(body):
+                yield f"data: {json.dumps({'token': f'{chr(10) * 2}{line}'}, ensure_ascii=False)}\n\n"
+            if fixed:
                 async for event in _fixed_events(fixed):
                     yield event
             else:

@@ -1133,7 +1133,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get angbaksa_urgentTitle => '위급하면 기다리지 마세요';
 
   @override
-  String get angbaksa_urgentBody => '바로 조류를 진료하는 병원에 연락해 주세요.';
+  String get angbaksa_urgentBody =>
+      '지금 위급한 증상이 하나라도 있으면 바로 조류를 진료하는 병원에 연락해 주세요.';
 
   @override
   String get angbaksa_arrived => '답이 도착했어요';

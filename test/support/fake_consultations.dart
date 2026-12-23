@@ -217,10 +217,14 @@ const limitReachedJson = <String, dynamic>{
 };
 
 /// 다 썼지만 위급한 증상을 물었다.
-Map<String, dynamic> limitWithGuidanceJson(List<String> care) => {
+Map<String, dynamic> limitWithGuidanceJson(
+  List<String> care, {
+  String headline = '바로 조류를 진료하는 병원에 연락해 주세요.',
+}) =>
+    {
       ...limitReachedJson,
       'guidance': {
-        'headline': '바로 조류를 진료하는 병원에 연락해 주세요.',
+        'headline': headline,
         'from_records': <Object>[],
         'care': care,
         'see_vet': <String>[],

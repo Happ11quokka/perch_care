@@ -1201,7 +1201,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get angbaksa_urgentBody =>
-      'Contact a vet who treats birds right away.';
+      'If any emergency sign is happening now, contact a vet who treats birds right away.';
 
   @override
   String get angbaksa_arrived => 'The answer has arrived';

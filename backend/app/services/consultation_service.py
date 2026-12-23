@@ -150,7 +150,7 @@ def _run(user_id: UUID, question_id: UUID, attempt: int, language: str) -> async
 
 async def _answer(user_id: UUID, question_id: UUID, attempt: int, language: str) -> AskResponse:
     started = time.monotonic()
-    fixed = None  # AI가 답하지 못해도 보낼 답. 위급한 말이 있을 때만 있다
+    fixed = None  # AI가 답하지 못해도 보낼 답. 증상의 낱말이 있을 때만 있다
     try:
         try:
             async with asyncio.timeout(_ANSWER_TIMEOUT_SECONDS) as time_limit:

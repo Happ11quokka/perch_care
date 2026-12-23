@@ -2065,7 +2065,7 @@ abstract class AppLocalizations {
   /// No description provided for @angbaksa_urgentBody.
   ///
   /// In ko, this message translates to:
-  /// **'바로 조류를 진료하는 병원에 연락해 주세요.'**
+  /// **'지금 위급한 증상이 하나라도 있으면 바로 조류를 진료하는 병원에 연락해 주세요.'**
   String get angbaksa_urgentBody;
 
   /// No description provided for @angbaksa_arrived.

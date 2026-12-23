@@ -72,6 +72,7 @@ def test_the_app_shows_the_same_list(language):
     arb = json.loads((L10N / f"app_{language}.arb").read_text())
     assert arb["emergency_signs"].split("\n") == judgment_signs.emergency_examples(language)
     assert arb["emergency_onTheWay"].split("\n") == first_aid.on_the_way(language)
+    assert arb["angbaksa_urgentBody"] == answer_wording.VET_IF_URGENT[language]  # 한도 카드와 답을 받지 못한 화면
 
 
 def test_every_urgent_sign_has_an_example_and_is_heard():
@@ -106,7 +107,7 @@ def test_no_text_of_ours_says_to_wait(language):
     texts = [
         *judgment_signs.emergency_examples(language), *first_aid.on_the_way(language),
         *first_aid.lines(list(SIGNS), language, set()), *(getattr(level, language) for level in (BOOK, TODAY, NOW)),
-        answer_wording.VET_NOW[language], answer_wording.CANNOT_JUDGE[language],
+        answer_wording.VET_NOW[language], answer_wording.VET_IF_URGENT[language], answer_wording.CANNOT_JUDGE[language],
         answer_wording.ASK_VET_ABOUT_MEDICINE[language]]
     for target, signs in photo_signs.SIGNS.items():
         for codes in ([], *([code] for code in signs), list(signs)):
@@ -298,7 +299,9 @@ _COVER = {first_aid.NO_COVER}
     ("추워하지 않게 옷장 옆에 두세요.", _HEAT, True), ("不要给它保暖。", _HEAT, False), ("전자레인지로 데운 것은 쓰지 마세요.", _HEAT, False),
     ("不要给它加热。", _HEAT, False), ("请关掉取暖器。", _HEAT, False),
     ("억지로 먹이지 말고 물과 먹이를 가까이 두세요.", _FOOD, True), ("먹이와 물을 가까이 두지 마세요.", _FOOD, False), ("좋아하는 먹이를 주세요.", _FOOD, True),
-    ("물그릇을 씻어 주세요.", _FOOD, False),
+    ("물그릇을 씻어 주세요.", _FOOD, False), ("먹이는 아침에 주세요.", _FOOD, True), ("먹이를 하루 두 번 주세요.", _FOOD, True),
+    ("사료는 하루 두 번 나눠 주세요.", _FOOD, True), ("每天喂两次。", _FOOD, True), ("Offer fresh food twice a day.", _FOOD, True),
+    ("먹이 그릇을 빼 주세요.", _FOOD, False), ("하루에 한 번 몸무게를 재 주세요.", _FOOD, False), ("每天称一次体重。", _FOOD, False),
     ("Don't force him, but leave food and water within reach.", _FOOD, True), ("Offer fresh water and his favorite seeds.", _FOOD, True),
     ("Do not leave food near him.", _FOOD, False), ("不要强行喂食，把水和食物放在旁边。", _FOOD, True), ("不要把食物放在旁边。", _FOOD, False),
     ("새장 세 면을 수건으로 가려 주세요.", _COVER, True), ("Cover three sides of the carrier with a towel.", _COVER, True), ("用毛巾遮住笼子。", _COVER, True),
@@ -317,6 +320,38 @@ def test_no_headline_replaces_now(user, pet, fakes, headline):
     assert answer["headline"].startswith(answer_wording.VET_NOW["ko"])
     assert answer["headline"].count(answer_wording.VET_NOW["ko"]) == 1
     assert not re.search("내일|나빠지면", json.dumps(answer, ensure_ascii=False))
+
+
+@pytest.mark.parametrize("line, text", [
+    ("지금은 쉬게 하고 저녁에 병원에 전화해 보세요.", "고양이가 물었어요"), ("상태를 하루 지켜보고 병원에 가세요.", "고양이가 물었어요"),
+    ("Call a vet on Monday.", "My cat bit her"), ("Book an appointment with a clinic this week.", "My cat bit her"),
+    ("先观察一天再去医院。", "被猫咬了"), ("周一联系医院。", "被猫咬了")])
+def test_an_urgent_answer_keeps_no_other_word_about_a_vet(user, pet, fakes, line, text):
+    """미루는 말을 고르지 않는다. 병원은 맨 앞의 정해 둔 문장만 말한다."""
+    language = "ko" if "고" in text else "en" if "cat" in text else "zh"
+    now, quiet = answer_wording.VET_NOW[language], {"ko": "조용히 해 주세요.", "en": "Keep the room quiet.", "zh": "请保持安静。"}[language]
+    fakes.ai_reply = reply(headline=line, care=[quiet, line], see_vet=[line])
+    whole = ask(user, pet, text=text)["answer"]
+    assert whole["answer"]["headline"] == now and whole["answer"]["see_vet"] == [] and quiet in whole["answer"]["care"]
+    assert line not in whole["content"]
+    fakes.ai_reply = f"{line} {quiet}\n- {line}"
+    assert ask(user, pet, text=text)["answer"]["content"].count(line) == 0
+    for answer in (user.post("/ai/encyclopedia", json={"query": text}).json()["answer"], sent(user, text)[1]):
+        assert answer.startswith(now) and quiet in answer and line not in answer and answer.count(now) == 1
+
+
+def test_an_answer_that_lost_its_headline_ends_with_the_vet(user, pet, fakes):
+    """앞에서 토했다고 했으면 먹이를 두라는 말이 빠진다. 남은 할 일만으로 끝나지 않는다."""
+    fixed = answer_wording.VET_IF_URGENT["ko"]
+    fakes.ai_reply = reply(headline="먹이는 하루 두 번 주세요.", care=["몸무게를 매주 재 주세요."], see_vet=[])
+    conversation = str(uuid4())
+    ask(user, pet, text="계속 토해요", conversation=conversation)
+    answer = ask(user, pet, text="얼마나 자주 줘요?", conversation=conversation)["answer"]
+    assert answer["content"] == f"몸무게를 매주 재 주세요.\n\n- {fixed}"
+    fakes.ai_reply = "먹이는 하루 두 번 주세요.\n몸무게를 매주 재 주세요."
+    history = [{"role": "user", "content": "계속 토해요"}]
+    answer = user.post("/ai/encyclopedia", json={"query": "얼마나 자주 줘요?", "history": history}).json()["answer"]
+    assert answer == f"몸무게를 매주 재 주세요.\n\n{fixed}"
 
 
 def test_fixed_lines_do_not_push_out_the_answer(user, pet, fakes):
@@ -354,7 +389,7 @@ def test_what_the_owner_said_before_still_limits_the_answer(user, pet, fakes):
 def test_a_failed_question_is_remembered_too(user, pet, fakes):
     conversation = str(uuid4())
     fakes.ai_reply = RuntimeError("down")
-    ask(user, pet, text="먹은 걸 토했어요", conversation=conversation, status=502)
+    ask(user, pet, text="먹은 걸 토했어요", conversation=conversation)
     fakes.ai_reply = reply(care=[NEAR])
     assert NEAR not in ask(user, pet, text="뭘 준비할까요?", conversation=conversation)["answer"]["answer"]["care"]
 
@@ -481,7 +516,7 @@ def test_the_released_app_remembers_the_conversation(user, fakes):
 @pytest.mark.parametrize("text, repeated", [
     ("병원에서 결막염이라고 했어요", True), ("The vet said it is conjunctivitis", True), ("兽医说是结膜炎", True),
     ("결막염 같아요. 병원에 가야 할까요?", False), ("결막염인가요?", False), ("병원에 가기 전인데 결막염일까요?", False),
-    ("The vet said he doesn't have conjunctivitis", False), ("医生说不是结膜炎", False), ("병원에서 결막염은 아니라고 했어요", False),
+    ("The vet said he doesn't have conjunctivitis", False), ("医生说不是结膜炎", False), ("医生说它不是肺炎", False), ("医院检查出没有感染", False), ("병원에서 결막염은 아니라고 했어요", False),
     ("The vet ruled out conjunctivitis", False), ("I think it is conjunctivitis, should I see a vet?", False), ("是不是结膜炎？要去医院吗？", False)])
 def test_only_what_a_vet_said_is_repeated(text, repeated):
     told = answer_wording.told_diagnoses(text)
@@ -529,7 +564,16 @@ def test_an_urgent_word_that_may_be_harmless_is_maybe(text):
     assert outcome(text) == "maybe"
 
 
-@pytest.mark.parametrize("text", ["사과 먹어도 돼요?", "How big should the cage be?", "怎么教它说话？"])
+@pytest.mark.parametrize("text", [
+    "애가 죽어가요 도와주세요", "고개를 못 가눠요", "자꾸 앞으로 고꾸라져요", "제가 모르고 깔고 앉았어요", "까마귀가 공격했어요", "다른 새가 쪼았어요",
+    "My bird is dying please help", "He can't hold his head up", "She keeps toppling over", "I accidentally sat on him",
+    "She's struggling for air", "His toenail is gushing", "A crow attacked her in the yard",
+    "我的鸟快死了", "头抬不起来", "我不小心坐到它了", "被乌鸦啄了"])
+def test_a_broad_word_is_at_least_maybe(text):
+    assert outcome(text) != "none"
+
+
+@pytest.mark.parametrize("text", ["아기새에게 죽을 먹여도 돼요?", "해바라기씨를 쪼개 줘도 돼요?", "사과 먹어도 돼요?", "How big should the cage be?", "怎么教它说话？"])
 def test_nothing_urgent_adds_nothing(text):
     assert outcome(text) == "none"
 
@@ -614,6 +658,48 @@ def test_an_emergency_at_the_limit_gets_the_fixed_lines(user, pet, fakes, monkey
     assert ask(user, pet, text="사과 먹어도 돼요?")["guidance"] is None
     assert not fakes.ai_requests and used(user) == 0
     assert user.get(f"/consultations/{conversation}").status_code == 404  # 저장하지 않는다
+
+
+MAYBE = {"ko": "숨이 넘어갈 것 같아요", "en": "Not bleeding, but the bone is sticking out", "zh": "不吐，但是嗉囊有点怪"}
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_maybe_is_never_left_without_the_line(user, pet, fakes, monkeypatch, language):
+    """한도를 다 썼거나 AI가 실패해도 "혹시"면 한 줄은 간다. 응급 처치는 붙이지 않는다."""
+    fixed, text = answer_wording.VET_IF_URGENT[language], MAYBE[language]
+    only = {"headline": fixed, "from_records": [], "care": [], "see_vet": []}
+    assert outcome(text) == "maybe"
+    fakes.ai_reply, before = RuntimeError("down"), used(user)
+    answer = ask(user, pet, text=text)["answer"]
+    assert answer["answer"] == only and answer["content"] == fixed
+    assert user.post("/ai/encyclopedia", json={"query": text}).json()["answer"] == fixed
+    _, said, events = sent(user, text)
+    assert said == fixed and events[-1]["done"] is True and used(user) == before
+
+    monkeypatch.setattr(get_settings(), "free_encyclopedia_monthly_limit", 0)
+    fakes.ai_requests.clear()
+    assert ask(user, pet, text=text)["guidance"] == only
+    assert user.post("/ai/encyclopedia", json={"query": text}).json()["answer"] == fixed
+    status, said, events = sent(user, text)
+    assert status == 200 and said == fixed and events[-1]["done"] is True and not fakes.ai_requests
+
+
+class _Cut(str):
+    """마지막 조각에서 끊기는 답."""
+    def __getitem__(self, part):
+        if part.stop >= len(self):
+            raise RuntimeError("cut")
+        return str(self)[part]
+
+
+@pytest.mark.parametrize("query, ends", [("숨이 넘어갈 것 같아요", True), ("사과 먹어도 돼요?", False), ("고양이가 물었어요", False)])
+def test_a_stream_cut_midway_still_ends_with_the_line(user, fakes, query, ends):
+    """출시된 앱은 받은 글이 있으면 그것을 답으로 남긴다."""
+    fakes.ai_reply = _Cut("<!-- META:category=general|severity=none|vet=false -->\n살펴봐 주세요.\n조용히 해 주세요.\n나머지 글은 오지 않는다")
+    _, said, events = sent(user, query)
+    assert "error" in events[-1] and "조용히 해 주세요." in said
+    assert said.endswith(f"\n\n{answer_wording.VET_IF_URGENT['ko']}") is ends
+    assert said.startswith(answer_wording.VET_NOW["ko"]) is (query == "고양이가 물었어요")
 
 
 def sent(user, query):
