@@ -216,6 +216,17 @@ const limitReachedJson = <String, dynamic>{
   'resets_at': '2027-01-01T00:00:00Z',
 };
 
+/// 다 썼지만 위급한 증상을 물었다.
+Map<String, dynamic> limitWithGuidanceJson(List<String> care) => {
+      ...limitReachedJson,
+      'guidance': {
+        'headline': '바로 조류를 진료하는 병원에 연락해 주세요.',
+        'from_records': <Object>[],
+        'care': care,
+        'see_vet': <String>[],
+      },
+    };
+
 /// [weights]는 하루에 하나씩, 마지막이 12월 9일이다.
 Map<String, dynamic> recordsJson(
   String birdId,

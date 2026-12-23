@@ -73,6 +73,7 @@ class ConversationScreen extends ConsumerStatefulWidget {
 class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   final _input = TextEditingController();
   final _scroll = ScrollController();
+  final _guidance = GlobalKey();
   late final AppLifecycleListener _lifecycle;
   bool _visible = false;
   bool _loadingEarlier = false;
@@ -163,8 +164,19 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   void _toLatest() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
-      final end = _scroll.position.maxScrollExtent;
       final duration = AppDurations.of(context, AppDurations.normal);
+      // 위급 안내가 있으면 그 처음이 보이는 데까지만 내려간다.
+      if (_guidance.currentContext case final guidance?) {
+        unawaited(
+          Scrollable.ensureVisible(
+            guidance,
+            duration: duration,
+            curve: Curves.easeOut,
+          ),
+        );
+        return;
+      }
+      final end = _scroll.position.maxScrollExtent;
       if (duration == Duration.zero) {
         _scroll.jumpTo(end);
       } else {
@@ -256,6 +268,15 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       }
       _toLatest();
       _markSeen();
+      if (after?.limit?.guidance case final guidance?) {
+        unawaited(
+          SemanticsService.sendAnnouncement(
+            View.of(context),
+            guidance.headline,
+            Directionality.of(context),
+          ),
+        );
+      }
       final returned = after?.returned;
       if (returned != null) {
         if (returned != before?.returned) _giveBack(returned);
@@ -370,6 +391,8 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                       )
                     else
                       const Center(child: CircularProgressIndicator()),
+                    if (limit?.guidance case final guidance?)
+                      GuidanceBubble(key: _guidance, guidance: guidance),
                     if (limit != null)
                       QuestionLimitCard(
                         limit: limit.limit,

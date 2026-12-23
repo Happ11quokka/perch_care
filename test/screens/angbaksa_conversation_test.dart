@@ -308,6 +308,19 @@ void main() {
     expect(find.byType(TextField), findsNothing);
   });
 
+  testWidgets('질문을 다 썼어도 위급한 질문이면 정해 둔 안내가 한도 안내 위에 다 보인다', (tester) async {
+    final care = [for (var i = 1; i <= 7; i++) '정해 둔 할 일 $i'];
+    server.answer = (_, _) async => limitWithGuidanceJson(care);
+    await open(tester, birds: ['a']);
+    final headline = find.text('바로 조류를 진료하는 병원에 연락해 주세요.');
+    final limit = find.text('이번 달 질문 30번을 다 썼어요');
+    expect(tester.getRect(headline).bottom, lessThan(tester.getRect(limit).top));
+    // 접혀 있지 않고, 첫 줄부터 보인다.
+    expect(find.text(care.last), findsOneWidget);
+    expect(headline.hitTestable(), findsOneWidget);
+    expect(find.text('AI가 만든 답'), findsNothing);
+  });
+
   Future<void> send(WidgetTester tester, String text) async {
     await tester.enterText(find.byType(TextField), text);
     await tester.tap(find.bySemanticsLabel('메시지 보내기'));

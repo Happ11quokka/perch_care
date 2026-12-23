@@ -21,6 +21,7 @@ import 'package:perch_care/src/router/routes/auth_routes.dart';
 import 'package:perch_care/src/router/routes/first_use_routes.dart';
 import 'package:perch_care/src/screens/signup/signup_code_screen.dart';
 
+import '../../support/fake_consultations.dart';
 import '../../support/screen_checks.dart';
 import 'layout_harness.dart';
 
@@ -58,6 +59,10 @@ final _routes = <String, _Route>{
   'angbaksa': (path: RoutePaths.angbaksa, extra: null),
   'angbaksa-limit': (path: RoutePaths.angbaksa, extra: null),
   'angbaksa-chat': (path: '${RoutePaths.angbaksa}/chat?bird=layout-pet', extra: null),
+  'angbaksa-chat-limit': (
+    path: '${RoutePaths.angbaksa}/chat?bird=layout-pet',
+    extra: (question: 'www', photo: null, day: null),
+  ),
   'angbaksa-chat-old': (path: '${RoutePaths.angbaksa}/chat?conversation=layout-old', extra: null),
   'angbaksa-past-chats': (path: '${RoutePaths.angbaksa}/chats', extra: null),
   'records': (path: RoutePaths.records, extra: null),
@@ -212,7 +217,8 @@ void main() {
                 firstUseStep: FirstUseStep.values
                     .asNameMap()[entry.key.replaceFirst('first-use-', '')],
                 questionsLeft: entry.key == 'angbaksa-limit' ? 0 : 27,
-              )),
+              )..consultations.answer = (_, _) async =>
+                  limitWithGuidanceJson(List.filled(7, 'www ' * 20))),
             ));
             await layoutFrames(tester);
             layoutErrors.addAll(textProblems(isUserText: isLayoutUserText));

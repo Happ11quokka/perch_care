@@ -126,6 +126,36 @@ class _AnswerBubbleState extends State<AnswerBubble> {
   }
 }
 
+/// 이번 달 질문을 다 썼어도 위급한 질문에 보이는 정해 둔 안내. AI가 쓰지 않았고, 접지 않는다.
+class GuidanceBubble extends StatelessWidget {
+  const GuidanceBubble({super.key, required this.guidance});
+
+  final ConsultationAnswer guidance;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AngbaksaBubble(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              guidance.headline,
+              style: PerchText.label.copyWith(color: AppColors.textPrimary),
+            ),
+            if (guidance.care.isNotEmpty)
+              _Section(title: l10n.angbaksa_care, lines: guidance.care),
+            if (guidance.seeVet.isNotEmpty)
+              _Section(title: l10n.angbaksa_seeVet, lines: guidance.seeVet),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _Section extends StatelessWidget {
   const _Section({this.title, this.name, required this.lines});
 

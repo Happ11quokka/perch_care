@@ -401,6 +401,11 @@ sealed class AskResult {
         'limit_reached' => QuestionLimitReached(
               limit: json['monthly_limit'] as int,
               resetsAt: DateTime.parse(json['resets_at'] as String).toLocal(),
+              guidance: switch (json['guidance']) {
+                final Map<String, dynamic> guidance =>
+                  ConsultationAnswer.fromJson(guidance),
+                _ => null,
+              },
             ),
         'photo_unavailable' => const QuestionPhotoUnavailable(),
         _ => QuestionAnswered(
@@ -431,10 +436,17 @@ class QuestionAnswered extends AskResult {
 
 /// 이번 달 질문을 다 써서 묻지 않았다. 서버에 저장되지 않는다.
 class QuestionLimitReached extends AskResult {
-  const QuestionLimitReached({required this.limit, required this.resetsAt});
+  const QuestionLimitReached({
+    required this.limit,
+    required this.resetsAt,
+    this.guidance,
+  });
 
   final int limit;
   final DateTime resetsAt;
+
+  /// 지금 병원에 가야 하는 증상을 물었을 때 서버가 정해 둔 안내. AI가 쓴 답이 아니다.
+  final ConsultationAnswer? guidance;
 }
 
 /// 붙인 사진 결과를 지웠거나 붙일 수 없어 묻지 않았다. 서버에 저장되지 않는다.
