@@ -92,7 +92,9 @@ _WORDING_POLICY = (
     "EMERGENCY: if the owner describes trouble breathing, bleeding, a seizure, collapse, sitting on the cage floor, "
     "a burn, a bite, or contact with fumes or poison (including a toxic food the bird ate), set severity=critical and "
     "vet=true in the metadata. The app then shows a line above your answer telling the owner to contact a vet right "
-    "now, so go straight to what to do until then. Use severity=critical only for these."
+    "now, so go straight to what to do until then. Use severity=critical only for these.\n"
+    "Asking whether a medicine may be given is not an emergency by itself. Answer that question first: no medicine "
+    "without a vet, and none made for people. Do not write as if the bird has already taken it unless the owner says so."
 )
 
 # ── Free 티어: 기본 구조 포맷 ──────────────────────────────────────────
@@ -682,7 +684,7 @@ async def _ask_core(
         meta = parse_response_metadata(choice.message.content)
         if meta.get("category"):
             logger.info("LLM category=%s severity=%s vet=%s", meta["category"], meta["severity"], meta["vet_recommended"])
-        checked = AnswerFilter(_LANGUAGE_CODES[_detect_language(query)])
+        checked = AnswerFilter(_LANGUAGE_CODES[_detect_language(query)], query)
         return checked.feed(choice.message.content) + checked.finish()
 
     return "답변을 생성하지 못했습니다."
@@ -733,7 +735,7 @@ async def ask_stream_with_message(
             messages.append({"role": role, "content": content})
     messages.append({"role": "user", "content": query})
 
-    checked = AnswerFilter(_LANGUAGE_CODES[_detect_language(query)])
+    checked = AnswerFilter(_LANGUAGE_CODES[_detect_language(query)], query)
     answered = False
     with trace("ai_encyclopedia_ask_stream_core", "openai", model) as call:
         stream = await _openai_client.chat.completions.create(

@@ -23,8 +23,9 @@ class AnswerFilter:
     filter.feed(조각) + ... + filter.finish()
     """
 
-    def __init__(self, language: str):
+    def __init__(self, language: str, question: str = ""):
         self._language = language
+        self._about_medicine = answer_wording.asks_about_medicine(question)
         self._buffer = ""
         self._started = False      # 앱에 보이는 글이 나갔는가
         self._after_blank = False
@@ -50,9 +51,11 @@ class AnswerFilter:
             severity = _SEVERITY.search(tag)
             self._severity = severity and severity[1].lower()
             urgent = self._write_once(answer_wording.VET_NOW) + self._write("") if self._severity == "critical" else ""
-            return f"{tag}-->\n{urgent}{self._line(rest)}"
+            return f"{tag}-->\n{urgent}{self._medicine_first()}{self._line(rest)}"
         if not line.strip():
             return self._write("") if self._started and not self._after_blank else ""
+        if self._about_medicine:
+            return self._medicine_first() + self._line(line)
 
         bullet = _BULLET.match(line)[0]
         checked = answer_wording.reasons(line[len(bullet):])
@@ -70,6 +73,13 @@ class AnswerFilter:
             out += self._write_once(answer_wording.ASK_VET_ABOUT_MEDICINE, bullet)
         self._withheld = self._withheld or "verdict" in reasons
         return out
+
+    def _medicine_first(self) -> str:
+        """약을 물으면 AI가 무엇이라고 답하든 정해 둔 말부터 보인다."""
+        if not self._about_medicine:
+            return ""
+        self._about_medicine = False
+        return self._write_once(answer_wording.ASK_VET_ABOUT_MEDICINE) + self._write("")
 
     def _write_once(self, texts: dict[str, str], bullet: str = "") -> str:
         text = texts[self._language]
