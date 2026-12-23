@@ -66,7 +66,12 @@ async def check_photo(user_id: UUID, pet_id: UUID, data: bytes, target: str | No
         if saved:
             wanted = target or saved.result["target"]
             if (saved.result["target"], saved.result["language"], saved.result["wording"]) == (wanted, language, wording):
-                # 응답을 못 받고 다시 보낸 요청. AI를 다시 부르지 않는다.
+                # 응답을 못 받고 다시 보낸 요청. AI를 다시 부르지 않는다. 예전 결과면 할 일만 지금 기준으로 고친다.
+                if wording == "observed" and (seen := photo_signs.codes_of(saved.result)):
+                    now = photo_signs.describe(*seen, language)
+                    if saved.result != (current := saved.result | now):
+                        saved.result, saved.status = current, now["overall_status"]
+                        await db.commit()
                 return PhotoCheckResponse(outcome="checked", check=saved)
             target = wanted
 
@@ -100,7 +105,8 @@ async def check_photo(user_id: UUID, pet_id: UUID, data: bytes, target: str | No
                 return PhotoCheckResponse(outcome="retake", reason="target_not_visible")
             if assertive:
                 # 방문 요약과 대화에는 켜져 있어도 관찰 문장만 쓰므로 코드를 함께 남긴다.
-                result = await _analyze(user_id, pet_id, photo, target, language) | {"signs": codes}
+                result = await _analyze(user_id, pet_id, photo, target, language) | {
+                    "signs": codes, "advice": photo_signs.advice(photo_signs.level_of(target, codes))}
             else:
                 result = _mode(target) | photo_signs.describe(target, codes, language)
 
@@ -200,7 +206,7 @@ async def _judge(image_url: str) -> tuple[bool, str | None]:
 
 async def _observe(image_url: str, target: str) -> list[str] | None:
     """보이는 점의 코드. 글은 photo_signs에서 나온다. 그 부위가 안 보이면 None."""
-    signs = photo_signs.SIGNS[target]
+    signs = photo_signs.offered(target)
     codes = "\n".join(f"- {code}: {sign.en}" for code, sign in signs.items())
     prompt = _OBSERVE_PROMPT.format(target=target.replace("_", " "), codes=codes)
     answer = await _ask(prompt, image_url, "photo_signs", {

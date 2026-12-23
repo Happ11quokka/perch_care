@@ -241,21 +241,25 @@ def analyze(user, pet, **fields):
                      files={"image": ("photo.jpg", photo(), "image/jpeg")})
 
 
-@pytest.mark.parametrize("fields, sign, finding", [
-    ({"mode": "part_specific", "part": "eye", "language": "ko"}, "eye_wet", {"observation": "눈 주위가 젖어 있어요"}),
-    ({"mode": "full_body", "notes": "떨어졌어요"}, "body_fluffed", {"observation": "몸을 부풀리고 있어요"}),
-    ({"mode": "droppings", "language": "ko"}, "feces_loose",
-     {"component": "feces", "status": "caution", "color": is_text, "texture": "변의 모양이 잡혀 있지 않아요"}),
+@pytest.mark.parametrize("fields, sign, status, finding", [
+    ({"mode": "part_specific", "part": "eye", "language": "ko"}, "eye_wet", "warning", {"observation": "눈 주위가 젖어 있어요"}),
+    ({"mode": "full_body", "notes": "산책을 다녀왔어요"}, "body_bare", "caution", {"observation": is_text}),
+    ({"mode": "droppings", "language": "ko"}, "feces_loose", "warning",
+     {"component": "feces", "status": "warning", "color": is_text, "texture": "변의 모양이 잡혀 있지 않아요"}),
+    ({"mode": "droppings", "language": "ko"}, "feces_red", "warning",
+     {"component": "feces", "status": "warning", "color": is_text, "texture": is_text}),
 ])
-def test_photo_analysis(user, pet, fakes, fields, sign, finding):
+def test_photo_analysis(user, pet, fakes, fields, sign, status, finding):
     """앱이 읽는 모양은 그대로다. 글은 정해 둔 문장만 나가고 점수는 비운다."""
     fakes.ai_reply = json.dumps({"visible": True, "signs": [sign], "needs_vet_now": False})
     saved = ok(analyze(user, pet, **fields), 201)
-    check(saved, {"id": is_id, "pet_id": pet["id"], "check_type": fields["mode"], "status": "caution",
+    check(saved, {"id": is_id, "pet_id": pet["id"], "check_type": fields["mode"], "status": status,
                   "image_url": is_text, "confidence_score": None, "checked_at": is_time, "created_at": is_time})
-    check(saved["result"], {"mode": fields["mode"], "overall_status": "caution", "confidence_score": None,
-                            "vet_visit_needed": False, "vet_reason": None})
-    check(saved["result"]["findings"][0], {**finding, "severity": "caution"})
+    ask_vet = status == "warning"
+    check(saved["result"], {"mode": fields["mode"], "overall_status": status, "confidence_score": None,
+                            "vet_visit_needed": ask_vet,
+                            "vet_reason": is_text if sign == "feces_red" else None})
+    check(saved["result"]["findings"][0], {**finding, "severity": status})
     assert all(map(is_text, saved["result"]["recommendations"]))
     # 같은 사진을 다시 보내도 지금처럼 매번 센다.
     ok(analyze(user, pet, **fields), 201)

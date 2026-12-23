@@ -83,7 +83,7 @@ def test_part_and_sharpness_are_judged_before_the_analysis(send, ai, user, pet):
     assert ai.calls == ["photo_judgement", "photo_signs"]
 
     check = body["check"]
-    assert (check["check_type"], check["status"]) == ("droppings", "caution")
+    assert (check["check_type"], check["status"]) == ("droppings", "warning")
     assert check["result"]["target"] == "droppings"
     assert [f["observation"] for f in check["result"]["findings"]] == ["변이 초록색으로 보여요", "변의 모양이 잡혀 있지 않아요"]
     assert used(user) == 1
@@ -289,6 +289,8 @@ def test_every_sign_can_be_described_without_naming_a_condition(language):
         for codes in ([], list(signs)):
             result = photo_signs.describe(target, codes, language)
             text = " ".join([f["observation"] for f in result["findings"]] + result["recommendations"])
+            # "건강하다는 뜻은 아니에요"는 건강하다는 말이 아니다.
+            text = re.sub(r"건강하다는 뜻은 아니|not mean the bird is healthy|并不表示它是健康的", "", text)
             assert text and not re.search(definitive, text), text
 
 

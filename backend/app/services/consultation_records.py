@@ -85,4 +85,6 @@ def _change(weights: list[RecordedWeight]) -> WeightChange | None:
     if len(weights) < 2:
         return None
     first, last = weights[0], weights[-1]
-    return WeightChange(start_date=first.date, end_date=last.date, grams=round(last.weight - first.weight, 1))
+    return WeightChange(
+        start_date=first.date, end_date=last.date, grams=round(last.weight - first.weight, 1),
+        percent=round((last.weight - first.weight) / first.weight * 100, 1))

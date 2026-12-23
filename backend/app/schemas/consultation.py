@@ -45,6 +45,7 @@ class WeightChange(BaseModel):
     start_date: date
     end_date: date
     grams: float
+    percent: float | None = None  # 첫 기록에서 몇 % 달라졌는지. 예전에 저장한 답에는 없다
 
 
 class RecordedMeals(BaseModel):
@@ -103,7 +104,7 @@ class AnswerBasis(BaseModel):
 
 class Judgment(BaseModel):
     """판단 카드. 단계와 글은 judgment_signs에서 나온다."""
-    level: str  # watch, today, now
+    level: str  # book, today, now. 앱은 모르는 값을 가장 급한 것으로 본다
     step: int
     steps: int
     title: str
