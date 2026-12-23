@@ -290,6 +290,41 @@ void main() {
     verify(() => repo.getActivePet()).called(2);
   });
 
+  test('다른 새로 바꾸는 요청이 가는 중에 등록해도 등록한 새로 끝난다', () async {
+    Pet other(String id) => Pet(
+          id: id,
+          userId: 'user-1',
+          name: id,
+          species: 'bird',
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+        );
+    var onServer = other('p1');
+    when(() => repo.getActivePet(forceRefresh: any(named: 'forceRefresh')))
+        .thenAnswer((_) async => onServer);
+    when(() => repo.getMyPets())
+        .thenAnswer((_) async => [other('p1'), other('p2'), _saved]);
+    final arrived = Completer<void>();
+    when(() => repo.setActivePet(any())).thenAnswer((call) async {
+      final id = call.positionalArguments.single as String;
+      if (id == 'p2') await arrived.future;
+      onServer = id == 'new' ? _saved : other(id);
+    });
+    await container.read(petListViewModelProvider.future);
+    await container.read(activePetViewModelProvider.future);
+    final switching =
+        container.read(activePetViewModelProvider.notifier).switchPet('p2');
+
+    await toGender();
+    onServer = _saved;
+    await viewModel().skipGender();
+    arrived.complete();
+    await switching;
+
+    expect(onServer, _saved);
+    expect(container.read(activePetViewModelProvider).valueOrNull, _saved);
+  });
+
   group('종 검색', () {
     final breeds = [
       _breed('grey', '아프리칸그레이', search: ['African Grey']),

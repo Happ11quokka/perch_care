@@ -24,6 +24,7 @@ import 'package:perch_care/src/router/app_shell.dart';
 import 'package:perch_care/src/router/app_tab.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/routes/auth_routes.dart';
+import 'package:perch_care/src/router/routes/bird_routes.dart';
 import 'package:perch_care/src/router/routes/first_use_routes.dart';
 import 'package:perch_care/src/router/routes/records_tab.dart';
 import 'package:perch_care/src/router/routes/shelter_routes.dart';
@@ -32,6 +33,8 @@ import 'package:perch_care/src/screens/records/records_home_screen.dart';
 import 'package:perch_care/src/screens/shelter/shelter_setup_screen.dart';
 import 'package:perch_care/src/view_models/auth/start_destination.dart';
 import 'package:perch_care/src/view_models/first_use/first_use_view_model.dart';
+import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
+import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
 
 import '../support/first_use_fakes.dart';
 import '../support/record_screen_harness.dart';
@@ -112,6 +115,7 @@ void main() {
     when(() => auth.signOut()).thenAnswer((_) async {});
     settings = FakeNotificationSettingsRepository();
     notifications = _MockNotificationRepository();
+    when(() => notifications.currentUserId).thenReturn(ValueNotifier('a'));
     when(() => notifications.fetch()).thenAnswer((_) async => []);
     when(() => notifications.subscribe())
         .thenAnswer((_) => const Stream.empty());
@@ -164,7 +168,7 @@ void main() {
           branches: [
             tab(AppTab.angbaksa),
             StatefulShellBranch(routes: [recordsTabRoute]),
-            tab(AppTab.profile, shelterRoutes),
+            tab(AppTab.profile, [...birdRoutes, ...shelterRoutes]),
           ],
         ),
       ],
@@ -181,8 +185,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> registerBird(WidgetTester tester) async {
-    expect(find.text('첫 새 등록'), findsOneWidget);
+  Future<void> registerBird(
+    WidgetTester tester, {
+    String? title = '첫 새 등록',
+  }) async {
+    if (title != null) expect(find.text(title), findsOneWidget);
     await tester.enterText(find.byType(TextField), '콩이');
     await tester.pump();
     await tap(tester, '다음');
@@ -238,6 +245,43 @@ void main() {
     expect(find.textContaining('매일 오전 9:00'), findsOneWidget);
     await drainSnackBars(tester);
     expect(container.read(firstUseViewModelProvider), isNull);
+  });
+
+  testWidgets('연결 없이 다른 새로 바꾼 뒤 새를 등록하면 등록한 새의 체중을 잰다',
+      (tester) async {
+    final registered = [testPet('p2'), testPet('p3')];
+    bird = registered.first;
+    when(() => pets.getMyPets(forceRefresh: any(named: 'forceRefresh')))
+        .thenAnswer((_) async => [
+              ...registered,
+              if (bird!.id == 'p1') bird!,
+            ]);
+    when(() => pets.setActivePet('p3')).thenThrow(ActivePetNotSent());
+    for (final id in ['p2', 'p3']) {
+      when(() => weights.fetchLocal(petId: id)).thenAnswer((_) async => []);
+      when(() => weights.fetchAll(petId: id)).thenAnswer((_) async => []);
+    }
+    await start(tester, null);
+    router.go(AppTab.records.path);
+    await tester.pumpAndSettle();
+    await container.read(petListViewModelProvider.future);
+    await container.read(activePetViewModelProvider.notifier).switchPet('p3');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Bird p3'), findsWidgets);
+
+    router.goNamed(BirdRouteNames.register);
+    await tester.pumpAndSettle();
+    await registerBird(tester, title: null);
+    await tap(tester, '첫 체중 기록하기');
+    expect(location(), AppTab.records.path);
+    expect(find.text('Bird p1 체중'), findsOneWidget);
+    await tap(tester, '저장');
+    expect(
+      verify(() => weights.saveRecord(captureAny())).captured.single,
+      isA<WeightRecord>().having((r) => r.petId, 'petId', 'p1'),
+    );
+    await waitForPrompt(tester);
+    await tap(tester, '나중에');
   });
 
   testWidgets('쉼터 질문은 스위치가 켜졌을 때만 보인다', (tester) async {

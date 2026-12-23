@@ -256,7 +256,7 @@ class BirdRegistrationViewModel
         UnknownSpecies() => 'unknown',
       });
       ref.invalidate(petListViewModelProvider);
-      ref.invalidate(activePetViewModelProvider);
+      ref.read(activePetViewModelProvider.notifier).showRegistered(pet);
       state = state.copyWith(
         step: BirdRegistrationStep.done,
         saving: false,
