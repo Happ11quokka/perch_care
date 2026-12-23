@@ -41,8 +41,20 @@ async def forget_care(
     pet: Pet = Depends(verify_pet_ownership),
     db: AsyncSession = Depends(get_db),
 ):
-    """지금 상태를 잘못 표시했다. 표시하기 전으로 돌아간다."""
+    """지금 상태를 잘못 표시했다. 표시하지 않은 때로 돌아간다."""
     await bird_care_service.forget_state(db, pet_id)
+    return await health_state_service.get_health_state(db, pet_id)
+
+
+@router.delete("/care/{since}", response_model=HealthStateResponse)
+async def forget_past_care(
+    pet_id: UUID,
+    since: date,
+    pet: Pet = Depends(verify_pet_ownership),
+    db: AsyncSession = Depends(get_db),
+):
+    """이미 끝난 것까지, since에 시작했다고 한 상태를 거둔다."""
+    await bird_care_service.forget_state(db, pet_id, since)
     return await health_state_service.get_health_state(db, pet_id)
 
 
@@ -53,9 +65,11 @@ async def mark_vet_visit(
     pet: Pet = Depends(verify_pet_ownership),
     db: AsyncSession = Depends(get_db),
 ):
-    """진료받았다는 표시. 줄었다고 알리는 중이면 그날의 체중이 새 평소가 된다. 같은 날을 다시 보내도 하나다."""
+    """진료받았다는 표시. 줄었다고 알리는 중이면 지금 체중이 새 평소가 된다. 같은 날을 다시 보내도 하나다."""
     before = await health_state_service.get_health_state(db, pet_id, until=request.date)
-    await bird_care_service.mark_vet_seen(db, pet_id, request.date, resets=before.visit_resets_usual)
+    odd = before.check_weight and before.check_weight.date == before.last_weight_date  # 잘못 적은 것 같은 값
+    await bird_care_service.mark_vet_seen(
+        db, pet_id, request.date, resets=before.visit_resets_usual, weight=None if odd else before.last_weight)
     return await health_state_service.get_health_state(db, pet_id)
 
 

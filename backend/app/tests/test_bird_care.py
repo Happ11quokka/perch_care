@@ -4,9 +4,11 @@
 알림 규칙 하나하나는 docs/research/health-score-model/test_rules.py에 있다.
 """
 from datetime import timedelta
+from types import SimpleNamespace
 
 import pytest
 
+from app.services.bird_care_service import follow
 from app.tests.test_health_state import FLAT, TODAY, bird, clock  # noqa: F401
 
 
@@ -42,9 +44,10 @@ def seen_by_vet(b, ago=0, expect=200):
 
 
 def saved(sql, b):
-    rows = sql("SELECT kind, started_on, ended_on FROM bird_care WHERE pet_id = CAST(:p AS uuid) ORDER BY started_on, kind",
-               p=b.base.split("/")[-1])
-    return [(r["kind"], *(d and (TODAY - d).days for d in (r["started_on"], r["ended_on"]))) for r in rows]
+    """누른 것을 차례대로 따라간 (상태, 며칠 전 시작, 며칠 전 끝)."""
+    rows = sql("SELECT * FROM bird_care WHERE pet_id = CAST(:p AS uuid) ORDER BY created_at", p=b.base.split("/")[-1])
+    return [(m.kind, *(d and (TODAY - d).days for d in (m.start, m.end)))
+            for m in follow(SimpleNamespace(**r) for r in rows)]
 
 
 # ── 진료받았어요 ─────────────────────────────────────────────────────
@@ -118,6 +121,76 @@ def test_a_mistaken_state_can_be_taken_back(bird, sql):  # noqa: F811
     assert saved(sql, b) == [("laying", 20, None)]
     assert forget(b, "care")["care"] is None and forget(b, "care")["care"] is None
     assert saved(sql, b) == []
+
+
+def test_undoing_brings_back_exactly_what_the_mark_changed(bird, sql):  # noqa: F811
+    b = bird().weigh(*[95] * 14, 80, 80)
+    care(b, "laying", 2)
+    care(b, "planned_loss", 10)         # 이틀 전에 시작한 산란기를 덮었다
+    assert saved(sql, b) == [("planned_loss", 10, None)]
+    forget(b, "care")
+    assert saved(sql, b) == [("laying", 2, None)]
+    care(b, "laying", 5)                # 시작한 날만 고쳤다가 거둔다
+    forget(b, "care")
+    assert saved(sql, b) == [("laying", 2, None)]
+
+
+def test_a_state_that_had_ended_stays_ended(bird, sql):  # noqa: F811
+    b = bird().weigh(*[95] * 14, 80, 80)
+    care(b, "laying", 30)
+    care(b, None)
+    care(b, "planned_loss")             # 산란기가 끝난 바로 그날 잘못 눌렀다
+    assert forget(b, "care")["care"] is None and saved(sql, b) == [("laying", 30, 0)]
+
+
+def test_a_planned_loss_that_ended_can_still_be_taken_back(bird, sql):  # noqa: F811
+    """어제 잘못 표시하고 오늘 "없음"으로 바꿨다. 끝난 표시까지 거둬야 알림이 돌아온다."""
+    b = bird().weigh(*[95] * 14, 80, 80, last_ago=1)
+    before = b.state()
+    care(b, "laying", 20)
+    care(b, "planned_loss", 1)
+    s = care(b, None)
+    assert s["notice"] is None and s["ended_care"] == [{"state": "planned_loss", "since": day(1), "until": day(0)}]
+    s = forget(b, f"care/{day(1)}")
+    assert (s["notice"], s["ended_care"]) == (before["notice"], []) == ("big_drop", [])
+    assert saved(sql, b) == [("laying", 20, 0)]                        # "없음"은 그대로다
+    forget(b, f"care/{day(20)}")
+    assert b.state() == before
+
+
+def test_marks_are_taken_back_in_any_order(bird, sql):  # noqa: F811
+    b = bird().weigh(*FLAT)
+    care(b, "laying", 30)
+    care(b, "planned_loss", 20)
+    care(b, "weaning", 10)
+    forget(b, f"care/{day(20)}")
+    assert saved(sql, b) == [("laying", 30, 10), ("weaning", 10, None)]
+    forget(b, "care")
+    assert saved(sql, b) == [("laying", 30, None)]
+
+
+def test_only_a_recently_ended_planned_loss_is_listed(bird):  # noqa: F811
+    b = bird().weigh(*FLAT)
+    care(b, "laying", 90)
+    care(b, "planned_loss", 60)
+    assert len(care(b, None, 30)["ended_care"]) == 1
+    care(b, "planned_loss", 60)
+    assert care(b, None, 31)["ended_care"] == []
+
+
+def test_a_lower_weight_later_on_the_marked_day_still_alerts(bird, sql):  # noqa: F811
+    b = bird().weigh(*[95] * 14, 84, 84)
+    assert not seen_by_vet(b)["big_weight_drop"]
+    s = b.weigh(75).state()
+    assert s["big_weight_drop"] and s["change_from_usual"] == pytest.approx(75 / 84 - 1)
+    assert not seen_by_vet(b)["big_weight_drop"] and b.weigh(75).state()["change_from_usual"] == 0
+    assert saved(sql, b) == [("vet_seen", 0, 0)]
+
+
+def test_a_mistyped_weight_does_not_become_the_usual_at_the_mark(bird):  # noqa: F811
+    b = bird().weigh(*[95] * 14, 80, 80, last_ago=1).weigh(950)
+    seen_by_vet(b)
+    assert b.weigh(80).state()["change_from_usual"] == 0
 
 
 def test_a_state_left_on_for_two_months_is_asked_about(bird):  # noqa: F811
@@ -230,6 +303,7 @@ def test_other_users_and_nonsense_are_refused(bird, new_user):  # noqa: F811
     assert stranger.put(f"{b.base}/health-state/care", json={"state": "laying", "since": day(0)}).status_code == 404
     assert stranger.post(f"{b.base}/health-state/vet-visit", json={"date": day(0)}).status_code == 404
     assert stranger.delete(f"{b.base}/health-state/care").status_code == 404
+    assert stranger.delete(f"{b.base}/health-state/care/{day(0)}").status_code == 404
     assert stranger.delete(f"{b.base}/health-state/vet-visit/{day(0)}").status_code == 404
     forget(b, "vet-visit/yesterday", expect=422)
     care(b, "sick", expect=422)

@@ -19,7 +19,8 @@ from app.models.pet import Pet
 from app.models.user import User
 from app.models.weight_record import WeightRecord
 from app.schemas.health_state import (
-    BodyShapeResponse, CareState, ChangeProbabilities, CheckWeight, HealthStateResponse, ImmediateAlert, WeightReference,
+    BodyShapeResponse, CareState, ChangeProbabilities, CheckWeight, EndedCare, HealthStateResponse, ImmediateAlert,
+    WeightReference,
 )
 from app.services import bird_care_service, body_shape, health_model
 from app.services.food_record_service import eaten_by_day
@@ -27,6 +28,7 @@ from app.services.growth_stage import ADULT, POST_GROWTH, RAPID_GROWTH, current_
 
 NO_ENERGY = "sick"  # 새 앱의 "없어요", 출시된 앱의 "아픔"
 _VISITS = 5  # 시트에서 지울 수 있는 지난 진료 표시
+_ENDED_DAYS = 30  # 끝난 감량 표시를 이만큼 시트에서 지울 수 있다
 _MAX_GRAMS = 100_000  # 출시된 앱의 체중·먹이는 값 검사 없이 저장되어 말이 안 되는 값은 여기서 뺀다
 
 
@@ -63,13 +65,12 @@ async def get_health_state(db: AsyncSession, pet_id: UUID, until: date | None = 
                        where=(DailyRecord.mood.in_(health_model.MOODS),))
 
     marks = await bird_care_service.get_all(db, pet_id)
-    care = [health_model.Care(c.kind, c.started_on.toordinal(), c.ended_on and c.ended_on.toordinal())
-            for c in marks]
+    care = [health_model.Care(m.kind, m.start.toordinal(), m.end and m.end.toordinal(), m.weight) for m in marks]
 
     # 한국의 아침은 아직 UTC로 어제다. 시간대를 모를 때는 내일 날짜의 기록이나 표시가 있으면 그날을 오늘로 본다.
     today = latest if zone or until else max(
         [now.date(), *(rows[-1].recorded_date for rows in (all_weights, food, moods) if rows),
-         *(d for c in marks for d in (c.started_on, c.ended_on) if d and d <= latest)])
+         *(d for m in marks for d in (m.start, m.end) if d and d <= latest)])
     stage = _stage(pet, care, today)
     food_input = _food_input(food, eaten, today)
     recent_moods = [r.mood for r in moods if (today - r.recorded_date).days < params.mood_days]
@@ -144,7 +145,10 @@ async def get_health_state(db: AsyncSession, pet_id: UUID, until: date | None = 
             since=date.fromordinal(marked.start),
             ask_ended=marked.kind != health_model.PLANNED_LOSS and today.toordinal() - marked.start > params.care_days,
         ) if marked else None,
-        vet_visits=[c.started_on for c in reversed(marks) if c.kind in (health_model.VET_SEEN, health_model.VET_VISIT)][:_VISITS],
+        ended_care=[EndedCare(state=m.kind, since=m.start, until=m.end) for m in reversed(marks)
+                    if m.kind == health_model.PLANNED_LOSS and m.end and m.end <= today
+                    and (today - m.end).days <= _ENDED_DAYS],
+        vet_visits=[m.start for m in reversed(marks) if m.kind in bird_care_service.VISITS][:_VISITS],
         visit_resets_usual=result.visit_resets,
     )
 

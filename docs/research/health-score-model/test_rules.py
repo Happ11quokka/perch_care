@@ -40,6 +40,15 @@ def test_the_weight_of_the_marked_day_is_the_new_usual():
     assert result(after(88, 86, 77.4), care=[Care("vet_seen", 101, 101)]).big_drop
 
 
+def test_the_weight_at_the_moment_of_the_mark_is_the_new_usual():
+    """표시한 뒤 같은 날 더 낮게 적으면 알린다. 그 낮은 값이 새 평소가 되지 않는다."""
+    r = result(after(88, 79), care=[Care("vet_seen", 102, 102, 88)])
+    assert r.big_drop and r.from_usual == pytest.approx(79 / 88 - 1)
+    assert not result(after(88, 87), care=[Care("vet_seen", 102, 102, 88)]).big_drop
+    heavier = after(88, 90)                                            # 다시 재니 조금 무거웠다. 그것이 평소다
+    assert result(heavier + [(103, 81)], care=[Care("vet_seen", 102, 102, 88)]).big_drop
+
+
 def test_slow_loss_after_the_mark_still_counts_from_the_marked_day():
     care = [Care("vet_seen", 101, 101)]
     weights = after(88, *[88 - 0.2 * i for i in range(1, 60)])
@@ -146,6 +155,36 @@ def test_one_or_two_higher_weights_do_not_make_it_similar_again():
     assert not result(back).unsure
 
 
+MONTHS = [0, 31, 61, 92, 122, 153, 184, 214, 245, 275, 306, 337, 365]   # 달마다 같은 날
+
+
+@pytest.mark.parametrize("history", (0, 730))
+def test_a_bird_weighed_once_a_month_is_told_too(history):
+    days = [t - history + 365 * y for y in range(history // 365 + 1) for t in MONTHS[:-1]] + [365]
+    weights = [(t, round(100 * 0.97 ** (max(t, 0) / 30), 1)) for t in days]
+    said = [result(weights[:i + 1]) for i in range(len(weights))]
+    late = {r.notice for r, t in zip(said, days) if t >= 184}
+    assert late == {"losing", "lighter_than_before"}                   # 말이 없는 달이 없다
+    assert not any(r.big_drop for r in said)                           # 급한 안내는 이것으로 열지 않는다
+
+
+def test_a_monthly_bird_that_stays_is_not_told():
+    assert all(result([(t, 100) for t in range(0, end, 30)]).status == "stable" for end in (120, 400, 800))
+
+
+def test_the_urgent_slow_rule_waits_for_the_noise_too():
+    """급한 안내가 약한 안내보다 먼저 나오지 않는다."""
+    opened = {0: 0, 4: 0}
+    for seed in range(30):
+        rng = random.Random(seed)
+        swing = [(t, w * (1 + rng.gauss(0, 0.03))) for t, w in slowly(0.10, days=80, every=3)]
+        for gate in opened:
+            opened[gate] += any(evaluate(swing[:i], swing[i - 1][0], params=Params(slow_noise=gate)).big_drop
+                                for i in range(20, len(swing) + 1))
+    assert opened[4] < opened[0]
+    assert result(slowly(0.11)).big_drop                               # 오르내리지 않는 새는 그대로 10%다
+
+
 def test_a_mark_also_ends_the_comparison_with_months_ago():
     weights = loses(0.13, 180)
     last = weights[-1][0]
@@ -188,6 +227,13 @@ def test_an_old_drop_that_goes_on_falling_stays_urgent():
     assert notice(after(88, 88), today=400) == "big_drop"              # 그 뒤로 재지 않아 그대로인지 모른다
 
 
+@pytest.mark.parametrize("monthly, first", ((0.02, 96), (0.025, 92), (0.03, 92), (0.035, 92)))
+def test_a_bird_still_falling_is_never_told_it_stayed(monthly, first):
+    """한 달에 꼭 2%면 처음 나흘은 줄어든 뒤 첫 한 달과의 차이가 아직 5%가 되지 않는다."""
+    weights = after(*[round(88 * (1 - monthly) ** (i / 30), 1) for i in range(150)])
+    assert [n for n in range(first, 151) if notice(weights[:100 + n]) != "big_drop"] == []
+
+
 @pytest.mark.parametrize("wrong", (1000, 9.5, 160))
 @pytest.mark.parametrize("times", (1, 2, 3))
 @pytest.mark.parametrize("at", (0, 200))
@@ -208,6 +254,14 @@ def test_an_impossible_last_weight_asks_to_check_it():
     assert notice(after(9.5, *[100] * 20)) is None
     assert result(after(*[45] * 4)).big_drop                           # 네 번 이어지면 정말 그 체중이다
     assert result(after(88, 88, 9.5)).notice == "big_drop"             # 줄어든 상태를 가리지 않는다
+
+
+def test_a_last_weight_far_below_stays_to_be_checked():
+    """정말 그 체중이면 바로 병원에 가야 한다. 다시 재지 않았으면 며칠이 지나도 묻는다."""
+    for days in (1, 13, 14, 60):
+        r = result(after(49), today=101 + days)
+        assert (r.status, r.notice, r.reweigh) == ("changed", "check_weight", True)
+    assert notice(after(1000), today=116) is None                      # 무겁게 잘못 적은 것은 전처럼 끝난다
 
 
 def test_a_chick_may_double_quickly():
@@ -424,6 +478,18 @@ def fledgling(every, end=700):
 
 def growing(t):
     return "rapid_growth" if t < 70 else "post_growth" if t < 180 else "adult"
+
+
+def test_age_alone_does_not_end_a_recent_drop_of_a_chick():
+    """아픈 새끼가 20% 줄고 며칠 뒤 나이가 단계를 넘었다."""
+    sick = [(t, 60 + 40 * min(t, 50) / 50) for t in range(30, 65)] + [(t, 80) for t in range(65, 120)]
+    stage = lambda t: "rapid_growth" if t < 70 else "post_growth" if t < 180 else "adult"  # noqa: E731
+    said = {t: notice(sick[:i + 1], stage=stage) for i, (t, _) in enumerate(sick)}
+    assert {t: n for t, n in said.items() if 66 <= t <= 95 and n != "big_drop"} == {}
+    assert said[100] is None                                           # 오래된 고점과는 끝까지 비교하지 않는다
+    back = [x for x in sick if x[0] < 75] + [(75 + i, 97) for i in range(6)]
+    assert notice(back, stage=stage) is None
+    assert notice([x for x in sick if x[0] < 75], stage=stage, care=[Care("vet_seen", 74, 74)]) is None
 
 
 @pytest.mark.parametrize("every", (1, 2, 3, 7))

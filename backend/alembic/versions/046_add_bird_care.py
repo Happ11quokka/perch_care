@@ -24,10 +24,10 @@ def upgrade() -> None:
                   sa.ForeignKey('pets.id', ondelete='CASCADE'), nullable=False),
         sa.Column('kind', sa.String(20), nullable=False),
         sa.Column('started_on', sa.Date(), nullable=False),
-        sa.Column('ended_on', sa.Date(), nullable=True),
+        sa.Column('weight', sa.Float(), nullable=True),
         sa.Column('created_at', sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()),
-        sa.UniqueConstraint('pet_id', 'kind', 'started_on', name='uq_bird_care_start'),
     )
+    op.create_index('ix_bird_care_pet_id', 'bird_care', ['pet_id'])
 
 
 def downgrade() -> None:

@@ -51,6 +51,7 @@ class Care(NamedTuple):
     kind: str
     start: int
     end: int | None = None
+    weight: float | None = None     # VET_SEEN: 표시한 순간의 마지막 체중. 새 평소다
 
 
 @dataclass(frozen=True)
@@ -80,6 +81,7 @@ class Params:
     long_recent_days: int = 14      # 최근 이만큼의 가운데값을
     long_recent_min: int = 4        # (이보다 적게 쟀으면 sparse_days 안의 마지막 slow_base_min번)
     long_spans: tuple[tuple[int, int], ...] = ((150, 210), (330, 395))  # 이때의 가운데값과 비교한다
+    long_reach: int = 70            # 한 달에 한 번 재서 어느 쪽이든 모자라면 이만큼 안의 마지막 slow_base_min번
     long_first: int = 90            # 1년을 재지 않았으면 이만큼 넘게 지난 처음 한 달과 비교한다
     long_low: float = 0.10
     long_unsure: float = 0.07       # 이만큼 낮으면 알리지는 않지만 "비슷해요"라고도 하지 않는다. 잴 때마다
@@ -90,11 +92,12 @@ class Params:
     # 오래전에 크게 줄고 그대로인 새에게 "오늘 전화"라고 하지 않는다 [모두 제품]
     held_after: int = 90            # 줄어든 지 이만큼 지났고
     held_days: int = 60             # 최근 이만큼 동안
-    held_within: float = 0.05       # 이 안에서 그대로다
+    held_within: float = 0.05       # 이 안에서 그대로고
+    held_first: int = 30            # 줄어든 뒤 처음 이만큼보다도 그보다 더 낮지 않다
     # 잘못 적은 것으로 보는 값: 앞뒤보다 이만큼 넘게 다르고, 이어서 이 수까지 [제품]
     typo_by: float = 0.5
     typo_times: int = 3
-    typo_shown: int = 14            # 이만큼 지나면 확인해 달라고 하지 않는다
+    typo_shown: int = 14            # 이만큼 지나면 확인해 달라고 하지 않는다. 마지막 기록이 뚝 떨어진 값이면 계속 묻는다
     # 이유 중과 산란기를 켠 채 이만큼 지나면 끝났는지 묻고, 보통 규칙으로도 본다 [제품]
     care_days: int = 60
     # 조금 낮은 값이 이어질 때 [모두 제품]
@@ -111,6 +114,7 @@ class Params:
     gain_days: int = 30             # [제품]
     gain_shown: int = 7             # 알린 뒤 이만큼만 보여 준다 [제품]
     # 자랄 때와 이유한 뒤
+    young_days: int = 30            # 급성장기에 줄어든 것은 이만큼 지나야 나이로 끝난다 [제품]
     grow_days: int = 3              # 급성장기에 이만큼에 걸쳐 늘지 않으면 알린다 [제품]
     grow_window: int = 14           # 며칠에 한 번 재는 새끼는 이만큼 안에서 비교할 값을 찾는다 [제품]
     grow_noise: float = 0.01        # 그동안 이보다 작은 오르내림은 늘어난 것으로 보지 않는다 [제품]
@@ -421,7 +425,8 @@ class _Track:
             reference, goal = self._recent_high(t), reference
         if reference and w <= low * reference:
             self.drop = _Drop(reference, w, t, goal=goal)
-        elif not planned and (slow := self.slow(t, w)) and slow[0] <= low * slow[1]:
+        elif not planned and (slow := self.slow(t, w)) and slow[0] <= low * slow[1] and (
+                self._beyond_noise(slow, [*self.past[1 - p.noise_records:], (t, w)])):
             self.drop = _Drop(slow[1], w, t, lows=2)  # 가운데값끼리 비교한 것이라 다시 재 볼 필요가 없다
         if self.drop:
             self.drop = replace(self.drop, young=stage == "rapid_growth")
@@ -439,7 +444,8 @@ class _Track:
             # 어릴 때의 고점과는 끝까지 비교하지 않는다. 자란 뒤의 체중이 며칠 이어지면 그것이 평소다.
             grown = (*drop.grown, (t, w))
             grown = grown if w > (1 - p.recovered_within) * grown[0][1] else ((t, w),)
-            if len(grown) >= p.recovered_times and t - grown[0][0] >= p.recovered_span:
+            if t - drop.opened > p.young_days and (
+                    len(grown) >= p.recovered_times and t - grown[0][0] >= p.recovered_span):
                 self.drop, self.past = None, list(grown)
                 return
             drop = replace(drop, grown=grown)
@@ -490,6 +496,11 @@ class _Track:
             recent = (self._between(t - p.sparse_days + 1, t + 1) + extra)[-p.slow_base_min:]
         return recent if len(recent) >= p.slow_recent_min else None
 
+    def _last_few(self, t):
+        """한 달에 한 번 재는 새의 t일까지의 마지막 몇 번. 그것도 모자라면 None."""
+        few = self._between(t - self.p.long_reach + 1, t + 1)[-self.p.slow_base_min:]
+        return few if len(few) == self.p.slow_base_min else None
+
     def slow(self, t, w=None):
         """(최근 가운데값, 두세 달 전 가운데값). 어느 한쪽이라도 기록이 모자라면 None."""
         p = self.p
@@ -501,14 +512,19 @@ class _Track:
         recent = self._recent(t, p.slow_recent_days, p.slow_recent_min, w)
         return recent and (_median(recent), _median(before))
 
+    def _beyond_noise(self, slow, past):
+        """천천히 준 것이 이 새의 평소 오르내림보다 큰지."""
+        return slow[0] / slow[1] - 1 <= -self.p.slow_noise * _noise(past, self.p)
+
     def lighter(self, t):
         """(얼마나 달라졌는지, 몇 달 전보다). 반년 전과 1년 전 가운데 더 많이 준 쪽. 견줄 수 없으면 None."""
         p = self.p
         recent = self._recent(t, p.long_recent_days, p.long_recent_min)
-        if not recent or self.stage == "rapid_growth":
+        if self.stage == "rapid_growth" or not (recent := recent or self._last_few(t)):
             return None
         before = [(b, sum(span) / 2) for span in p.long_spans
-                  if len(b := self._between(t - span[1], t - span[0] + 1)) >= p.slow_base_min]
+                  if len(b := self._between(t - span[1], t - span[0] + 1)) >= p.slow_base_min
+                  or (b := self._last_few(t - span[0]))]
         first = self.past[0][0]
         if p.long_first <= t - first < p.long_spans[-1][0]:
             month = self._between(first, first + p.baseline_days)
@@ -537,7 +553,7 @@ class _Track:
         if planned:
             return None
         slow = self.slow(t)
-        if slow and slow[0] / slow[1] - 1 <= -max(p.slow_low, p.slow_noise * _noise(self.past[-p.noise_records:], p)):
+        if slow and slow[0] <= (1 - p.slow_low) * slow[1] and self._beyond_noise(slow, self.past[-p.noise_records:]):
             return SLOWLY_LOSING, slow[0] / slow[1] - 1, 2
         lighter = self.lighter(t)
         if lighter and lighter[0] <= -p.long_low:
@@ -549,6 +565,15 @@ class _Track:
     def loss_open(self, t, planned=False):
         """줄었다고 알리는 중인지. 그때만 진료 표시가 기준을 새로 잡는다."""
         return bool(self.drop or self.sudden or self.gentle(t, planned))
+
+    def see_vet(self, t, weight, planned):
+        """진료받았다. [weight]는 표시한 순간의 체중이다. 그 뒤에 더 낮게 적은 값은 새 평소가 아니라 그다음 기록이다."""
+        lower = self.last if weight and self.last and self.last[1] < weight else None
+        if lower:
+            self.last = (lower[0], weight)
+        self.restart(t)
+        if lower:
+            self.weigh(*lower, self.stage, planned)
 
     def restart(self, t):
         """마지막 체중을 새 평소로 삼는다. 줄어든 상태는 끝난다."""
@@ -583,11 +608,11 @@ def _follow(weights, care, stage_on, today, p) -> tuple[_Track, _Track]:
     """기록과 표시를 오늘까지 차례로 따라간 (끝, 오늘 재기 전)."""
     # 같은 날에는 끝난 표시 → 산란기 시작 → 체중 → 진료와 감량 시작. 그래야 표시한 날의 체중이 새 평소가 된다.
     events = [((t, 2), "weigh", w) for t, w in weights]
-    for kind, start, end in care:
+    for kind, start, end, weight in care:
         if kind == LAYING:
             events.append(((start, 1), "start_laying", None))
         elif kind in (VET_SEEN, PLANNED_LOSS):
-            events.append(((start, 3), kind, None))
+            events.append(((start, 3), kind, weight))
         if end is not None and kind in (LAYING, PLANNED_LOSS):
             events.append(((end, 0), f"end_{kind}", None))
     track, before = _Track(p), None
@@ -600,7 +625,7 @@ def _follow(weights, care, stage_on, today, p) -> tuple[_Track, _Track]:
             track.weigh(t, w, stage_on(t), _during(care, PLANNED_LOSS, t))
         elif what == VET_SEEN:
             if track.loss_open(t, _during(care, PLANNED_LOSS, t)):
-                track.restart(t)
+                track.see_vet(t, w, _during(care, PLANNED_LOSS, t))
         elif what == PLANNED_LOSS:
             track.restart(t)
         elif what == "start_laying":
@@ -718,7 +743,9 @@ def assess(weights, today, *, food=(), mood=None, stage="adult",
     result = Result("tracking", None, big_drop=drop is not None or track.sudden)
     result.records_needed = max(p.records_wanted - sum(t > today - p.recent_days for t, _ in raw), 0)
     result.weight_now = track.last[1] if track.last else None
-    result.odd = odd[-1] if odd and today - odd[-1][0] < p.typo_shown else None
+    if odd and (today - odd[-1][0] < p.typo_shown or track.last and odd[-1][0] > track.last[0] and (
+            odd[-1][1] < track.last[1])):
+        result.odd = odd[-1]
     result.dropped_on = drop.opened if drop else None
     result.visit_resets = track.loss_open(today, planned)
     usual = drop.usual if drop else track.last and track.usual(track.last[0], stage, planned)
@@ -767,6 +794,11 @@ def _held(weights, drop: _Drop, today, p: Params):
     if not (now and then) or len(recent) < 3:
         return None
     if any(abs(now / x - 1) > p.held_within for x in (middle, then) if x):
+        return None
+    # 석 달에 걸쳐 조금씩 줄면 위의 두 달로는 그대로로 보인다. 줄어든 뒤 처음 한 달과도 견준다
+    week = [w for t, w in since if t > today - p.slow_recent_days]
+    latest = week if len(week) >= p.slow_recent_min else recent[-p.slow_base_min:]
+    if _median(latest) < (1 - p.held_within) * _median([w for t, w in since if t <= drop.opened + p.held_first]):
         return None
     # 두 달 동안은 그대로로 보여도 더 길게 보면 아직 줄고 있다
     earlier = level(*p.long_spans[0])

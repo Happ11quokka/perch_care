@@ -54,6 +54,13 @@ class CareState(BaseModel):
     ask_ended: bool = False  # 이유나 산란기로 보기에는 오래됐다. 끝났는지 묻는다
 
 
+class EndedCare(BaseModel):
+    """최근에 끝난 정한 감량. 잘못 표시한 것이면 DELETE .../care/{since}로 거둔다."""
+    state: CareKind
+    since: date
+    until: date
+
+
 class CheckWeight(BaseModel):
     """앞뒤와 너무 달라 잘못 적은 것 같은 체중. 계산에서는 뺐다."""
     date: date
@@ -117,5 +124,6 @@ class HealthStateResponse(BaseModel):
     dropped_on: date | None = None  # 크게 줄어든 상태가 시작된 날
     check_weight: CheckWeight | None = None
     care: CareState | None = None
+    ended_care: list[EndedCare] = []
     vet_visits: list[date] = []  # 진료받았다고 표시한 날. 최근 것부터 다섯
     visit_resets_usual: bool = False  # 지금 진료를 표시하면 지금 체중이 새 평소가 되는지. 아니면 방문만 남는다
