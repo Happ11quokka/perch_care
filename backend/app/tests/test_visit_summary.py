@@ -1,7 +1,6 @@
 """병원 방문 요약: 앱 화면(JSON)과 공유 링크(HTML)에 무엇이 보이고 무엇이 보이지 않는지."""
 import re
 from datetime import date, datetime, timedelta, timezone
-from types import SimpleNamespace
 from uuid import uuid4
 
 import jwt
@@ -250,16 +249,18 @@ def test_age_says_only_what_is_known(user, new_pet, birth, expected):
     ("approximate", "2023-12-23", "2023-12-23", "3살"),
     ("approximate", None, "2023-12-23", "3살 이상"),
 ])
-def test_age_is_the_same_as_in_the_app(precision, earliest, latest, expected):
-    first, last = (value and date.fromisoformat(value) for value in (earliest, latest))
-    bird = SimpleNamespace(birth_precision=precision, birth_date=None, birth_date_earliest=None, birth_date_latest=None)
-    if precision == "approximate":
-        bird.birth_date_earliest, bird.birth_date_latest = first, last
-    else:
-        bird.birth_date = first
-    text = visit_summary_service._age(bird, date(2026, 12, 23), visit_summary_service._TEXT["ko"])
+def test_age_is_the_same_as_in_the_app(user, new_pet, monkeypatch, precision, earliest, latest, expected):
+    class On(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 12, 23, 12, tzinfo=tz)
+
+    monkeypatch.setattr(visit_summary_service, "datetime", On)
+    birth = ({"birth_date_earliest": earliest, "birth_date_latest": latest} if precision == "approximate"
+             else {"birth_date": earliest})
+    age = summary(user, new_pet(user, birth_precision=precision, **birth))["bird_facts"][1]
     # 요약은 태어난 날을 앞에 붙이고, 대략적인 나이에는 "약"을 붙인다.
-    assert text.removeprefix("약 ") == expected or text.endswith(f"생 ({expected})")
+    assert age.removeprefix("약 ") == expected or age.endswith(f"생 ({expected})")
 
 
 def test_only_the_owner_can_read_or_share(new_user, pet):

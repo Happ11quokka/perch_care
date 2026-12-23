@@ -396,14 +396,14 @@ async def overview(db: AsyncSession, me: User) -> FriendsResponse:
         .limit(MAX_REQUESTS_SHOWN)
     )
     blocked = await db.execute(
-        select(User.id, User.nickname)
+        select(User)
         .join(FriendBlock, FriendBlock.blocked_id == User.id)
         .where(FriendBlock.user_id == me.id)
         .order_by(FriendBlock.created_at.desc())
     )
     return FriendsResponse(
         requests=[FriendRequestResponse(id=id, name=_name_for_strangers(sender)) for id, sender in requests],
-        blocked=[BlockedUserResponse(id=id, name=display_name(name)) for id, name in blocked],
+        blocked=[BlockedUserResponse(id=user.id, name=_name_for_strangers(user)) for user in blocked.scalars()],
         friends=[await _describe(db, me, *friend) for friend in await _friendships(db, me.id)],
     )
 

@@ -175,6 +175,9 @@ def test_name_taken_from_the_email_is_hidden_from_strangers(mina, juno):
     assert mina.search(juno.code)["name"] is None
     assert mina.all()["requests"][0]["name"] is None
     assert mina.inbox() == [("friend_request", "친구 요청이 왔어요")]
+    # 차단한 사람도 친구가 아니다.
+    mina.answer("block", 204)
+    assert mina.all()["blocked"] == [{"id": juno.id, "name": None}]
 
 
 # ── 요청과 답 ─────────────────────────────────────────────────────────
