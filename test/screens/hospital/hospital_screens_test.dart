@@ -82,6 +82,19 @@ const _nameOnly = Hospital(
   region: HospitalRegion.busan,
 );
 
+Hospital _night(GeoPoint? location) => Hospital(
+      id: 'night',
+      name: '밤 병원',
+      region: HospitalRegion.seoul,
+      location: location,
+      phone: '02-000-0001',
+      confirmed: true,
+      verifiedUntil: DateTime(2100),
+      nightBirdCare: true,
+      nightBirdCareVerifiedOn: DateTime(2026, 12, 1),
+      nightBirdCareValidUntil: DateTime(2100),
+    );
+
 void main() {
   late _MockHospitals hospitals;
   late _MockLocation location;
@@ -485,6 +498,33 @@ void main() {
       expect(find.text(l10n.hospital_emergencyNoneTitle), findsOneWidget);
       expect(map(tester).pins.single.kind, HospitalPinKind.callFirst);
       expect(find.text(l10n.hospital_mapPinCall), findsOneWidget);
+    });
+
+    testWidgets('확인된 야간 병원이 있으면 핀을 골라도 먼저 전화하라고 알린다', (tester) async {
+      when(() => hospitals.fetchAll()).thenAnswer(
+        (_) async => HospitalDirectory(hospitals: [_night(_withPhone.location)]),
+      );
+      final l10n = await open(tester, '/hospitals?emergency=true');
+      await showMap(tester, l10n);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.emergency_callBefore), findsOneWidget);
+      map(tester).onSelected('night');
+      await tester.pumpAndSettle();
+      expect(find.text('밤 병원'), findsOneWidget);
+      expect(find.text(l10n.emergency_callBefore), findsOneWidget);
+    });
+
+    testWidgets('확인된 야간 병원의 위치를 모르면 주변에 없다고 하지 않고 목록으로 안내한다', (tester) async {
+      when(() => location.isAllowed()).thenAnswer((_) async => true);
+      when(() => hospitals.fetchAll()).thenAnswer(
+        (_) async => HospitalDirectory(hospitals: [_night(null)]),
+      );
+      final l10n = await open(tester, '/hospitals?emergency=true');
+      await showMap(tester, l10n);
+      await tester.pumpAndSettle();
+      expect(map(tester).pins, isEmpty);
+      expect(find.text(l10n.hospital_nearbyEmptyTitle), findsNothing);
+      expect(find.text(l10n.hospital_mapUnlocated(1)), findsOneWidget);
     });
 
     testWidgets('화면 읽기는 지도 속 대신 목록으로 안내한다', (tester) async {

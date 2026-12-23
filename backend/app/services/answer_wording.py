@@ -236,9 +236,9 @@ _MEDICINE = _any(
 )
 # 약이라는 말만으로는 빼지 않는다("사람 약은 위험해요"). 주라는 말이나 용량이 함께 있을 때만 본다. "약 10ml"의 약은 대략이라는 뜻이다.
 _ABOUT_MEDICINE = _any(
-    r"(?<![가-힣])약[을은이의도](?![가-힣])|사람 ?약|투약|투여|복용", r"\bmedic(?:ines?|ations?)\b|\bmeds\b|\bdrugs?\b", r"药(?!店|房)|服用")
+    r"(?<![가-힣])한?약[을은이의도](?![가-힣])|사람 ?약|투약|투여|복용", r"\bmedic(?:ines?|ations?)\b|\bmeds\b|\bdrugs?\b", r"药(?!店|房)|服用")
 # 묻는 말에서는 조사를 자주 뺀다: "약 발라도 돼요?" "약 사흘 전"과 "약 주 1회"의 약은 대략이라는 뜻이다.
-_USE_MEDICINE = _any(r"(?<![가-힣])약 ?(?:좀 |조금 )?(?:발라|바르|바를|먹|줘|주면|주어|줄까|줄 수|써|쓰|쓸|넣)")
+_USE_MEDICINE = _any(r"(?<![가-힣])한?약 ?(?:좀 |조금 )?(?:발라|바르|바를|먹|줘|주면|주어|줄까|줄 수|써|쓰|쓸|넣)")
 _DOSE = _any(
     r"\d\s*(?:ml|㎖|cc|밀리리터|毫升)",
     r"(?:\d+|반|한|두|세|네|half(?: an?)?|quarter|an?|one|two|three|four|five|ten|few|半|一|两|三|几)"
@@ -348,7 +348,7 @@ def without(text: str, unsafe: dict[str, str], language: str) -> str:
 
 
 def replaced(checked: list[tuple[str, str | None]], language: str) -> str:
-    """뺄 까닭이 있는 문장을 뺀 글. 약과 병원 이야기가 함께 없어지면 정해 둔 말을 넣는다."""
+    """뺄 까닭이 있는 문장을 뺀 글. 약이나 병원을 말하던 자리에는 정해 둔 말을 넣는다."""
     kept = []
     for sentence, reason in checked:
         if not reason:
@@ -356,6 +356,8 @@ def replaced(checked: list[tuple[str, str | None]], language: str) -> str:
             continue
         if loses_vet(sentence):
             kept.append(VET_NOW[language])
+        elif _ANY_VET.search(sentence):  # "안 가도 돼요"로 보고 뺐지만, 가라는 말을 잘못 보았을 수도 있다
+            kept.append(CANNOT_JUDGE[language])
         if reason == "medicine":
             kept.append(ASK_VET_ABOUT_MEDICINE[language])
     return ("" if language == "zh" else " ").join(dict.fromkeys(kept)).strip()

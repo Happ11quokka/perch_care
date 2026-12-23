@@ -265,15 +265,23 @@ def _accept(text: str, question: str, records: list[BirdRecords], language: str)
     birds = raw.get("birds") if isinstance(raw.get("birds"), dict) else {}
     care = check.shared_lines(_lines(raw.get("care")), 4)
     see_vet = check.shared_lines(_lines(raw.get("see_vet")), 2, may_say_danger=True)
-    from_records = []
+    from_records, dropped = [], []
     for number, bird in enumerate(records, 1):
-        lines = [line for line in check.clean(_lines(birds.get(f"bird_{number}"))) if check.about(bird, line)][:3]
+        lines = []
+        for line in check.clean(_lines(birds.get(f"bird_{number}"))):
+            (lines if check.about(bird, line) else dropped).append(line)
         if lines:
-            from_records.append(BirdFindings(bird_id=bird.bird_id, name=bird.name, lines=lines))
+            from_records.append(BirdFindings(bird_id=bird.bird_id, name=bird.name, lines=lines[:3]))
+    vet_now = answer_wording.VET_NOW[language]
+    if any(map(answer_wording.loses_vet, dropped)) and vet_now not in see_vet:
+        see_vet.append(vet_now)  # 숫자가 틀려 뺀 줄이어도 병원에 가라는 말은 남긴다
     if not headline.strip() and not (care or see_vet or from_records):
         raise UnusableAnswer
     [headline] = check.clean([headline]) or [""]
-    headline = check.shared(headline) or answer_wording.CANNOT_JUDGE[language]
+    cannot_judge = answer_wording.CANNOT_JUDGE[language]
+    headline = check.shared(headline) or cannot_judge
+    if cannot_judge in headline:  # 같은 말을 두 번 하지 않는다
+        care, see_vet = ([line for line in lines if line != cannot_judge] for lines in (care, see_vet))
     answer = ConsultationAnswer(headline=headline, from_records=from_records, care=care, see_vet=see_vet)
     return Written(
         _as_text(answer), answer,
@@ -421,8 +429,8 @@ class _Check:
 
     def about(self, bird: BirdRecords, line: str) -> bool:
         """[bird]의 칸에 있는 줄. 이 새의 기록에 있는 숫자만 쓰고 다른 새를 말하지 않아야 한다."""
-        if (answer_wording.judges(line) or answer_wording.names_medicine(line)
-                or answer_wording.recommends_amount(line)):
+        # 문장마다 본다. 뒤에 병원에 가라는 문장이 있어도 앞의 판정은 보이지 않아야 한다.
+        if any(reason for _, reason in answer_wording.reasons(line)) or answer_wording.recommends_amount(line):
             return False
         for other in self._records:
             # 이름이 같거나 한쪽에 들어 있으면 이름으로 가릴 수 없다.

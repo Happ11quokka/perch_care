@@ -104,6 +104,9 @@ class _HospitalMapViewState extends ConsumerState<HospitalMapView> {
                         ),
                       ),
                     _Legend({for (final pin in pins) pin.kind}),
+                    // 핀을 골라 전화하려는 때에도 보여야 한다. 확인된 곳이 없을 때의 안내에는 이미 있다.
+                    if (state.emergencyOnly && !state.shown.callFirst)
+                      HospitalNotice(body: l10n.emergency_callBefore),
                     if (selected == null) ..._notices(l10n, pins.length),
                     Padding(
                       padding: const EdgeInsets.symmetric(
@@ -139,7 +142,10 @@ class _HospitalMapViewState extends ConsumerState<HospitalMapView> {
               elsewhere: elsewhere,
             ),
           ),
-      ] else if (state.nearby && onMap == 0)
+      ] else if (state.nearby &&
+          onMap == 0 &&
+          // 확인된 야간 병원의 위치를 모를 뿐인데 없다고 말하지 않는다.
+          !(state.emergencyOnly && unplaced > 0))
         HospitalNotice(
           title: l10n.hospital_nearbyEmptyTitle,
           body: l10n.hospital_nearbyEmptyBody,
