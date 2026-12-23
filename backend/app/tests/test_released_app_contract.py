@@ -10,6 +10,8 @@ from uuid import UUID
 
 import pytest
 
+from app.tests.test_photo_checks import photo
+
 TODAY = "2026-03-10"
 WEEK_AGO = "2026-03-03"
 
@@ -236,7 +238,7 @@ def test_health_score(user, new_pet):
 
 def analyze(user, pet, **fields):
     return user.post(f"/pets/{pet['id']}/health-checks/analyze", data=fields,
-                     files={"image": ("photo.jpg", b"jpeg bytes", "image/jpeg")})
+                     files={"image": ("photo.jpg", photo(), "image/jpeg")})
 
 
 @pytest.mark.parametrize("fields, mode", [

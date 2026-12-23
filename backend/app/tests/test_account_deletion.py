@@ -11,6 +11,7 @@ import pytest
 from app.config import get_settings
 from app.database import async_session_factory
 from app.services import image_cleanup_service, notify_service
+from app.tests.test_photo_checks import photo
 from app.tests.test_shelters import Device, claim, new_device, switch  # noqa: F401
 
 DAY = str(date.today())
@@ -63,7 +64,7 @@ class Account:
         fakes.ai_reply = json.dumps({"findings": [], "overall_status": "normal", "confidence_score": 70,
                                      "recommendations": [], "vet_visit_needed": False})
         ok(api.post(f"{pet}/health-checks/analyze", data={"mode": "full_body"},
-                    files={"image": ("photo.jpg", b"jpeg bytes", "image/jpeg")}))
+                    files={"image": ("photo.jpg", photo(), "image/jpeg")}))
         fakes.ai_reply = "따뜻하게 해 주세요."
         ok(api.post("/ai/encyclopedia", json={"query": "추워요", "pet_id": self.pet}))
         ok(api.post("/chat/sessions", json={"first_message": "안녕", "pet_id": self.pet}))
