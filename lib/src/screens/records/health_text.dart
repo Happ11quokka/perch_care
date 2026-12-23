@@ -7,15 +7,17 @@ import '../../models/weight_history.dart';
 
 /// 건강 상태를 말로 옮긴 것. [status]는 아직 말할 수 없으면 null이다.
 ///
-/// [health]는 화면의 [weights]까지 넣고 계산한 상태일 때만 준다.
-({String? status, String line, String? note}) healthText(
+/// [health]는 화면의 [weights]까지 넣고 계산한 상태일 때만 준다. `advice`는 무엇이 달라졌고
+/// 무엇을 하면 좋은지다.
+({String? status, String line, String? advice, String? note}) healthText(
   BuildContext context,
   WeightHistory weights,
   HealthState? health,
 ) {
   final l10n = AppLocalizations.of(context);
-  final status = switch (health?.message) {
+  final status = _title(l10n, health?.notice) ?? switch (health?.message) {
     HealthMessage.stable => l10n.health_stable,
+    HealthMessage.plannedLoss => l10n.healthNotice_plannedLoss,
     HealthMessage.changed => l10n.health_changed,
     HealthMessage.reweigh => l10n.health_reweigh,
     HealthMessage.tracking || HealthMessage.needRecords || null => null,
@@ -30,7 +32,10 @@ import '../../models/weight_history.dart';
         : awaitsShape
             ? l10n.bodyShape_firstWeight
             : weightChangeText(context, weights),
+    advice: healthAdvice(l10n, health),
     note: switch (health?.message) {
+      HealthMessage.stable => l10n.health_stableNote,
+      HealthMessage.plannedLoss => l10n.healthNotice_plannedLossNote,
       HealthMessage.tracking => l10n.health_trackingOnly,
       HealthMessage.needRecords =>
         l10n.health_needRecords(health!.recordsNeeded),
@@ -38,6 +43,68 @@ import '../../models/weight_history.dart';
       _ => l10n.health_notDiagnosis,
     },
   );
+}
+
+/// 알림의 제목. 따로 없으면 null이고 [HealthMessage]의 말을 쓴다.
+String? _title(AppLocalizations l10n, HealthNotice? notice) => switch (notice) {
+      HealthNotice.noEnergy ||
+      HealthNotice.noEnergyLaying =>
+        l10n.healthNotice_noEnergy,
+      HealthNotice.bigDrop => l10n.healthNotice_bigDrop,
+      HealthNotice.afterWeaning => l10n.healthNotice_afterWeaning,
+      HealthNotice.notGaining => l10n.healthNotice_notGaining,
+      HealthNotice.losing ||
+      HealthNotice.losingWeaning =>
+        l10n.healthNotice_losing,
+      HealthNotice.slowlyLosing => l10n.healthNotice_slowlyLosing,
+      HealthNotice.fastGain ||
+      HealthNotice.fastGainMaybeEgg =>
+        l10n.healthNotice_fastGain,
+      _ => null,
+    };
+
+/// 알림에 덧붙여 권하는 말. 병 이름은 쓰지 않는다.
+String? healthAdvice(AppLocalizations l10n, HealthState? health) {
+  final advice = switch (health?.notice) {
+    HealthNotice.noEnergy => l10n.healthNotice_noEnergyAdvice,
+    HealthNotice.noEnergyLaying => l10n.healthNotice_noEnergyLayingAdvice,
+    HealthNotice.bigDrop => l10n.healthNotice_bigDropAdvice,
+    HealthNotice.bigDropFirst => l10n.healthNotice_bigDropFirstAdvice,
+    HealthNotice.bigDropReturning => l10n.healthNotice_returningAdvice,
+    HealthNotice.notGaining => l10n.healthNotice_notGainingAdvice,
+    HealthNotice.losing => l10n.healthNotice_losingAdvice,
+    HealthNotice.losingWeaning => l10n.healthNotice_losingWeaningAdvice,
+    HealthNotice.slowlyLosing => switch (health!.changeFromMonthsAgo) {
+        final change? =>
+          l10n.healthNotice_slowlyLosingAdvice((change.abs() * 100).round()),
+        null => l10n.healthNotice_losingAdvice,
+      },
+    HealthNotice.fastGainMaybeEgg => l10n.healthNotice_fastGainEggAdvice,
+    HealthNotice.afterWeaning ||
+    HealthNotice.fastGain ||
+    HealthNotice.unknown =>
+      l10n.healthNotice_askVet,
+    HealthNotice.plannedLoss || null => null,
+  };
+  return [
+    if (health?.eatingButLosing ?? false) l10n.healthNotice_eatingButLosing,
+    ?advice,
+  ].join(' ').nullIfEmpty;
+}
+
+extension on String {
+  String? get nullIfEmpty => isEmpty ? null : this;
+}
+
+/// 이 새의 평소와 견준 말. 자라는 동안에는 평소가 날마다 달라져 말하지 않는다.
+String? fromUsualText(AppLocalizations l10n, HealthState? health) {
+  final change = health?.changeFromUsual;
+  if (change == null || health!.growthStage == 'rapid_growth') return null;
+  final percent = (change.abs() * 100).round();
+  if (percent == 0) return l10n.health_sameAsUsual;
+  return change < 0
+      ? l10n.health_belowUsual(percent)
+      : l10n.health_aboveUsual(percent);
 }
 
 /// 오늘 체중, 없으면 지난 체중과 그 날짜.

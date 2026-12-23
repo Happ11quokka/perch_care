@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../models/health_state.dart';
 import '../../models/pet.dart';
 import '../../models/registered_food.dart';
 import '../../models/weight_history.dart';
@@ -38,6 +39,7 @@ import '../records/body_shape_panel.dart';
 import '../settings/settings_page.dart';
 import 'bird_avatar.dart';
 import 'bird_page.dart';
+import 'care_sheet.dart';
 import 'photo_check_details.dart';
 import 'recent_weight_chart.dart';
 
@@ -214,7 +216,7 @@ class _Profile extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.xl,
         children: [
-          _Head(bird),
+          _Head(bird, stage: records?.health?.growthStage),
           if (records != null)
             PerchCard(
               child: BodyShapePanel(
@@ -273,6 +275,7 @@ class _Profile extends ConsumerWidget {
                     ? l10n.birdRegister_adoptionNone
                     : DateFormat.yMMMMd(l10n.localeName).format(adopted),
               ),
+              _CareRow(petId: bird.id, health: records?.health),
             ],
           ),
           PerchButton.secondary(
@@ -287,9 +290,12 @@ class _Profile extends ConsumerWidget {
 
 /// 사진, 이름, 종 · 나이 · 성장 단계, 성별.
 class _Head extends ConsumerWidget {
-  const _Head(this.bird);
+  const _Head(this.bird, {this.stage});
 
   final Pet bird;
+
+  /// 이유 표시까지 넣은 단계. 모르면 나이로 정한 단계를 쓴다.
+  final String? stage;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -301,7 +307,7 @@ class _Head extends ConsumerWidget {
         UnknownSpecies() => null,
       },
       birdAgeText(l10n, bird.birth, ref.watch(todayProvider)),
-      switch (l10n.birdProfile_stage(bird.currentGrowthStage ?? '')) {
+      switch (l10n.birdProfile_stage(stage ?? bird.currentGrowthStage ?? '')) {
         '' => null,
         final stage => stage,
       },
@@ -608,6 +614,26 @@ class _InfoRow extends StatelessWidget {
                 ),
         ),
       ),
+    );
+  }
+}
+
+/// 새의 상태와 진료를 표시하는 시트를 연다. 상태를 받지 못했으면 값을 비워 둔다.
+class _CareRow extends StatelessWidget {
+  const _CareRow({required this.petId, required this.health});
+
+  final String petId;
+  final HealthState? health;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final known = health?.isReceived ?? false;
+    return BirdLinkRow(
+      label: known
+          ? '${l10n.care_title} · ${careName(l10n, health!.care?.state)}'
+          : l10n.care_title,
+      onTap: () => showCareSheet(context, petId),
     );
   }
 }

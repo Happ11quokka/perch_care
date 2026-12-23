@@ -25,6 +25,108 @@ void main() {
     expect(limits.check('a', const WeightHistory()), isNull);
   });
 
+  group('줄어든 상태는 저절로 끝나지 않는다', () {
+    // 서버의 규칙과 같은지는 docs/research/health-score-model/test_rules.py의
+    // test_the_app_can_follow_the_same_drop이 같은 표로 본다. 한쪽을 고치면 함께 고친다.
+    const none = null;
+    const first = HealthNotice.bigDropFirst;
+    const open = HealthNotice.bigDrop;
+    const returning = HealthNotice.bigDropReturning;
+
+    HealthNotice? after(AlertLimits limits, Map<int, double> days) => limits
+        .check(
+          'a',
+          WeightHistory([
+            WeightRecord(petId: 'a', date: DateTime(2026, 11, 1), weight: 100),
+            for (final MapEntry(key: day, value: grams) in days.entries)
+              WeightRecord(
+                petId: 'a',
+                date: DateTime(2026, 12, 8 + day),
+                weight: grams,
+              ),
+          ]),
+        )
+        ?.notice;
+
+    final usual = AlertLimits(
+      asOf: DateTime(2026, 12, 9),
+      weight: 90,
+      recoveredWeight: 95,
+      usualWeight: 100,
+    );
+    final low = AlertLimits(
+      asOf: DateTime(2026, 12, 9),
+      weight: 201,
+      recoveredWeight: 95,
+      usualWeight: 100,
+      lowDays: 2,
+    );
+
+    for (final (days, said) in <(Map<int, double>, HealthNotice?)>[
+      ({1: 91}, none),
+      ({1: 90}, first),
+      ({1: 88, 2: 96}, none),
+      ({1: 88, 2: 93}, open),
+      ({1: 88, 2: 88}, open),
+      ({1: 88, 2: 88, 60: 88}, open),
+      ({1: 88, 2: 88, 3: 96}, returning),
+      ({1: 88, 2: 88, 3: 96, 4: 96, 5: 96, 6: 96}, returning),
+      ({1: 88, 2: 88, 3: 96, 5: 96, 8: 96}, none),
+      ({1: 88, 2: 88, 3: 96, 5: 90, 8: 96}, returning),
+      ({1: 88, 2: 88, 3: 100, 5: 100, 8: 100, 9: 88}, first),
+    ]) {
+      test('평소였던 새 $days', () => expect(after(usual, days), said));
+    }
+
+    for (final (days, said) in <(Map<int, double>, HealthNotice?)>[
+      ({}, open),
+      ({1: 88}, open),
+      ({1: 96}, returning),
+      ({1: 96, 3: 96, 6: 96}, none),
+      ({120: 88}, open),
+    ]) {
+      test('이미 줄어 있던 새 $days', () => expect(after(low, days), said));
+    }
+
+    test('기기에 두었다가 읽어도 줄어든 상태다', () {
+      final again = AlertLimits.fromJson(low.toJson());
+      expect(after(again, {}), open);
+      expect(after(again, {1: 96, 3: 96, 6: 96}), none);
+    });
+
+    test('줄어든 값이 하나면 서버가 정한 선보다 무거울 때 끝난다', () {
+      final once = AlertLimits(
+        asOf: DateTime(2026, 12, 9),
+        weight: 94,
+        recoveredWeight: 95,
+        usualWeight: 100,
+        lowDays: 1,
+      );
+      expect(after(once, {}), first);
+      expect(after(once, {1: 94}), open);
+      expect(after(once, {1: 94.1}), none);
+    });
+  });
+
+  test('모르는 말은 더 조심스럽게 읽는다', () {
+    HealthState read(Map<String, dynamic> more) => HealthState.fromJson('a', {
+          'message': 'stable',
+          'status': 'stable',
+          'records_needed': 0,
+          'body_shape': {'unavailable': 'no_reference', 'weights_used': 0},
+          ...more,
+        });
+    expect(read({'message': 'later'}).message, HealthMessage.changed);
+    expect(read({'message': 'later'}).message.needsAttention, isTrue);
+    expect(read({'notice': 'later'}).notice, HealthNotice.unknown);
+    expect(read({}).notice, isNull); // 앞선 서버에는 없다
+    expect(read({'care': {'state': 'later', 'since': '2026-12-01'}}).care, isNull);
+    expect(
+      read({'care': {'state': 'laying', 'since': '2026-12-01'}}).care,
+      (state: CareState.laying, since: DateTime(2026, 12, 1)),
+    );
+  });
+
   test('서쪽으로 이동해 날짜가 하루 앞서도 기준을 받은 뒤에 적은 체중이면 알린다', () {
     final received = DateTime.utc(2026, 12, 9, 1);
     final limits = AlertLimits.fromJson({

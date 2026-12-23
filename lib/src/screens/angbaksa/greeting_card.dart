@@ -7,6 +7,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/angbaksa/greeting.dart';
 import '../../widgets/perch/perch.dart';
+import '../records/health_text.dart';
 import '../shelter/shelter_reading_flow.dart';
 
 /// 함께 부르는 이름: `콩이 · 보리`.
@@ -100,7 +101,7 @@ class GreetingCard extends StatelessWidget {
     if (!g.weighedToday) {
       return switch (g.topic) {
         GreetingTopic.noBird => l10n.records_noBird,
-        GreetingTopic.noEnergy => l10n.angbaksa_noEnergyWeigh(name),
+        GreetingTopic.noEnergy => l10n.angbaksa_noEnergyAsk(name),
         GreetingTopic.weightLoss ||
         GreetingTopic.weightGain ||
         GreetingTopic.reweigh =>
@@ -145,8 +146,11 @@ class GreetingCard extends StatelessWidget {
     };
   }
 
-  /// 오늘 잰 뒤에 덧붙이는 말.
+  /// 덧붙이는 말. 살펴볼 것이 있으면 오늘 안 쟀어도 무엇을 할지 말한다.
   static String? _status(AppLocalizations l10n, Greeting g) {
+    if (g.health case final health? when g.topic != GreetingTopic.noEnergy) {
+      return healthAdvice(l10n, health);
+    }
     if (!g.weighedToday) return null;
     return switch (g.topic) {
       GreetingTopic.growing => l10n.health_trackingOnly,

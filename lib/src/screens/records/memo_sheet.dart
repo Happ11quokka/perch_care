@@ -159,8 +159,21 @@ class _MemoSheetState extends State<_MemoSheet> {
                 for (final mood in Mood.values) Expanded(child: _choice(mood)),
               ],
             ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.memoSheet_noEnergyMeaning,
+            style: PerchText.caption.copyWith(color: AppColors.textSecondary),
+          ),
           if (_mood == Mood.sick) ...[
             const SizedBox(height: AppSpacing.sm),
+            if (widget.isToday)
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  l10n.healthNotice_noEnergyAdvice,
+                  style: PerchText.label.copyWith(color: AppColors.textPrimary),
+                ),
+              ),
             _AskAngbaksa(onTap: () => _save(askAngbaksa: true)),
           ],
           const SizedBox(height: AppSpacing.lg),
