@@ -170,6 +170,7 @@ Map<String, dynamic> photoJson(
   String birdId = 'a',
   String birdName = '콩이',
   List<String> lines = const ['변이 노란색으로 보여요'],
+  String? imageUrl,
 }) =>
     {
       'check_id': checkId,
@@ -180,7 +181,7 @@ Map<String, dynamic> photoJson(
       'target': 'droppings',
       'signs': ['feces_yellow'],
       'lines': lines,
-      'image_url': null,
+      'image_url': imageUrl,
     };
 
 const photoUnavailableJson = <String, dynamic>{

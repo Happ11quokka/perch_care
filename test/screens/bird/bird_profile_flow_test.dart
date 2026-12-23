@@ -40,6 +40,7 @@ import 'package:perch_care/src/view_models/records/records_calendar_view_model.d
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 
 import '../support/record_screen_harness.dart';
+import '../../support/server_photos.dart';
 
 class _Pets extends Mock implements PetRepository {}
 
@@ -419,6 +420,7 @@ void main() {
 
       expect(find.text('위급해요'), findsNothing);
       await tap(tester, '사진 확인');
+      expect(shownServerPhotos(tester), contains('/uploads/u/new.jpg'));
       expect(find.textContaining('배설물이 묽어 보여요'), findsOneWidget);
       await tap(tester, '위급해요');
       expect(find.text('위급한 증상인가요?'), findsOneWidget);

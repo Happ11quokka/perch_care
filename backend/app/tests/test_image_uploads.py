@@ -247,3 +247,41 @@ def test_stored_files_open_only_as_images(client, name, content, media_type, sho
         assert ("attachment" in response.headers.get("content-disposition", "")) is not shown
         assert response.headers["x-content-type-options"] == "nosniff"
         assert "sandbox" in response.headers["content-security-policy"]
+
+
+# ── 로그인한 주인에게만 여는 주소 (새 앱) ─────────────────────────────────
+
+@pytest.fixture
+def photo(send):
+    """올린 사진의 새 주소와 출시된 앱이 여는 주소."""
+    url = send("upload-image", picture()).json()["image_url"]
+    return url.replace("/uploads/", "/photos/", 1), "http://testserver" + url
+
+
+def test_the_owner_opens_the_photo(user, client, photo):
+    new, released = photo
+    r = user.get(new)
+    assert r.status_code == 200
+    assert r.content == client.get(released).content
+    assert r.headers["content-type"] == "image/jpeg"
+    assert r.headers["cache-control"] == "private, no-cache"
+    assert r.headers["x-content-type-options"] == "nosniff"
+    assert user.get(new, headers={"If-None-Match": r.headers["etag"]}).status_code == 304
+
+
+def test_only_the_signed_in_owner_opens_the_photo(user, new_user, client, photo):
+    new, _ = photo
+    assert client.get(new).status_code == 403
+    assert client.get(new, headers={"Authorization": "Bearer old"}).status_code == 401
+    other = new_user()
+    assert other.get(new).status_code == 404
+    me = other.get("/users/me/profile").json()["id"]
+    assert user.get(new).status_code == 200
+    kind, owner, name = new.split("/")[-3:]
+    for path in (f"{kind}/{me}/{name}", f"{kind}/{me}/..%2F{owner}%2F{name}", f"{kind}/{me}/%2E%2E"):
+        assert other.get(f"/photos/{path}").status_code == 404
+
+
+def test_released_apps_still_open_the_photo(client, photo):
+    """출시된 앱은 로그인 정보를 보내지 않고 받은 주소를 그대로 연다."""
+    assert client.get(photo[1]).status_code == 200

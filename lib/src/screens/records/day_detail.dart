@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../config/environment.dart';
+import '../../services/photo/server_photo.dart';
 import '../../models/health_check_record.dart';
 import '../../models/health_state.dart';
 import '../../models/meal.dart';
@@ -927,11 +927,10 @@ class _PhotoRow extends StatelessWidget {
                 borderRadius: AppRadius.radiusMd,
                 child: record.imageUrl == null
                     ? noImage
-                    : Image.network(
-                        Environment.resolveImageUrl(record.imageUrl!),
+                    : Image(
+                        image: ServerPhoto.sized(record.imageUrl!, 168),
                         width: 56,
                         height: 56,
-                        cacheWidth: 168,
                         fit: BoxFit.cover,
                         excludeFromSemantics: true,
                         errorBuilder: (_, _, _) => noImage,
