@@ -492,6 +492,14 @@ def test_age_alone_does_not_end_a_recent_drop_of_a_chick():
     assert notice([x for x in sick if x[0] < 75], stage=stage, care=[Care("vet_seen", 74, 74)]) is None
 
 
+@pytest.mark.parametrize("a_day", (0.2, 0.3, 0.4))
+def test_a_chick_that_goes_on_falling_stays_urgent(a_day):
+    """며칠만 보면 그대로인 것 같아도 날마다 조금씩 더 준다."""
+    sick = [(t, 60 + 40 * min(t, 50) / 50) for t in range(30, 65)] + [(65 + i, 80 - a_day * i) for i in range(86)]
+    said = {t: notice(sick[:i + 1], stage=growing) for i, (t, _) in enumerate(sick)}
+    assert {t: n for t, n in said.items() if t >= 66 and n != "big_drop"} == {}
+
+
 @pytest.mark.parametrize("every", (1, 2, 3, 7))
 def test_the_peak_before_fledging_is_never_the_usual(every):
     weights = fledgling(every)

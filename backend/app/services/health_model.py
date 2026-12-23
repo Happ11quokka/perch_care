@@ -114,7 +114,7 @@ class Params:
     gain_days: int = 30             # [제품]
     gain_shown: int = 7             # 알린 뒤 이만큼만 보여 준다 [제품]
     # 자랄 때와 이유한 뒤
-    young_days: int = 30            # 급성장기에 줄어든 것은 이만큼 지나야 나이로 끝난다 [제품]
+    young_days: int = 30            # 급성장기에 줄어든 것은 자란 뒤 이만큼 그대로여야 끝난다 [제품]
     grow_days: int = 3              # 급성장기에 이만큼에 걸쳐 늘지 않으면 알린다 [제품]
     grow_window: int = 14           # 며칠에 한 번 재는 새끼는 이만큼 안에서 비교할 값을 찾는다 [제품]
     grow_noise: float = 0.01        # 그동안 이보다 작은 오르내림은 늘어난 것으로 보지 않는다 [제품]
@@ -441,11 +441,10 @@ class _Track:
     def _follow_drop(self, t, w):
         p, drop = self.p, self.drop
         if drop.young and self.stage != "rapid_growth":
-            # 어릴 때의 고점과는 끝까지 비교하지 않는다. 자란 뒤의 체중이 며칠 이어지면 그것이 평소다.
+            # 어릴 때의 고점과는 끝까지 비교하지 않는다. 자란 뒤의 체중이 한 달 이어지면 그것이 평소다.
             grown = (*drop.grown, (t, w))
             grown = grown if w > (1 - p.recovered_within) * grown[0][1] else ((t, w),)
-            if t - drop.opened > p.young_days and (
-                    len(grown) >= p.recovered_times and t - grown[0][0] >= p.recovered_span):
+            if len(grown) >= p.recovered_times and t - grown[0][0] >= p.young_days:
                 self.drop, self.past = None, list(grown)
                 return
             drop = replace(drop, grown=grown)
