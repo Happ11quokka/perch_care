@@ -8,9 +8,9 @@ enrichment layer for premium users — failures are silently ignored.
 import logging
 
 import httpx
-from langsmith import traceable
 
 from app.config import get_settings
+from app.services.ai_trace import trace
 
 logger = logging.getLogger(__name__)
 
@@ -51,7 +51,6 @@ VISION_SUPPLEMENT_PROMPT = """你是一位熟悉中国宠物鸟饲养文化的�
 回答控制在150-300字。"""
 
 
-@traceable(name="deepseek_chinese_supplement", run_type="chain")
 async def get_chinese_supplement(
     query: str,
     mode: str = "text",
@@ -71,27 +70,29 @@ async def get_chinese_supplement(
         prompt = VISION_SUPPLEMENT_PROMPT.format(mode=mode, query=query)
 
     try:
-        async with httpx.AsyncClient(timeout=timeout) as client:
-            response = await client.post(
-                DEEPSEEK_API_URL,
-                headers={
-                    "Authorization": f"Bearer {settings.deepseek_api_key}",
-                    "Content-Type": "application/json",
-                },
-                json={
-                    # deepseek-chat은 2026-07-24 지원 종료 공지된 별칭 → 정식 이름 사용.
-                    # deepseek-flash는 기본이 thinking 모드라 명시적으로 끈다
-                    # (켜져 있으면 temperature 무시 + 추론 토큰이 max_tokens를 소모).
-                    "model": DEEPSEEK_MODEL,
-                    "thinking": {"type": "disabled"},
-                    "messages": [{"role": "user", "content": prompt}],
-                    "temperature": 0.3,
-                    "max_tokens": 500,
-                },
-            )
-            response.raise_for_status()
-            data = response.json()
-            return data["choices"][0]["message"]["content"]
+        with trace("deepseek_chinese_supplement", "deepseek", DEEPSEEK_MODEL) as call:
+            async with httpx.AsyncClient(timeout=timeout) as client:
+                response = await client.post(
+                    DEEPSEEK_API_URL,
+                    headers={
+                        "Authorization": f"Bearer {settings.deepseek_api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        # deepseek-chat은 2026-07-24 지원 종료 공지된 별칭 → 정식 이름 사용.
+                        # deepseek-flash는 기본이 thinking 모드라 명시적으로 끈다
+                        # (켜져 있으면 temperature 무시 + 추론 토큰이 max_tokens를 소모).
+                        "model": DEEPSEEK_MODEL,
+                        "thinking": {"type": "disabled"},
+                        "messages": [{"role": "user", "content": prompt}],
+                        "temperature": 0.3,
+                        "max_tokens": 500,
+                    },
+                )
+                response.raise_for_status()
+                data = response.json()
+                call.used(data.get("usage"))
+                return data["choices"][0]["message"]["content"]
     except httpx.TimeoutException:
         logger.warning("DeepSeek API timed out after %.1fs", timeout)
         return None

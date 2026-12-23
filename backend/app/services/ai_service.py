@@ -1,5 +1,5 @@
 """
-AI 백과사전 서비스 — OpenAI + LangSmith tracing + RAG + Vision
+AI 백과사전 서비스 — OpenAI + RAG + Vision
 """
 import asyncio
 import json as _json
@@ -11,7 +11,6 @@ from uuid import UUID
 from datetime import date, timedelta
 
 from openai import AsyncOpenAI
-from langsmith import traceable
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,6 +19,7 @@ from app.models.pet import Pet
 from app.models.weight_record import WeightRecord
 from app.models.food_record import FoodRecord
 from app.models.water_record import WaterRecord
+from app.services.ai_trace import trace
 
 logger = logging.getLogger(__name__)
 
@@ -621,7 +621,6 @@ async def ask(
     )
 
 
-@traceable(name="ai_encyclopedia_ask", run_type="chain")
 async def _ask_core(
     system_message: str,
     query: str,
@@ -630,7 +629,7 @@ async def _ask_core(
     temperature: float,
     effective_max_tokens: int,
 ) -> str:
-    """LangSmith에 model/effective_max_tokens가 기록되는 실제 LLM 호출."""
+    """실제 LLM 호출."""
     messages = [{"role": "system", "content": system_message}]
     for h in history:
         role = h.get("role", "user")
@@ -639,12 +638,14 @@ async def _ask_core(
             messages.append({"role": role, "content": content})
     messages.append({"role": "user", "content": query})
 
-    response = await _openai_client.chat.completions.create(
-        model=model,
-        messages=messages,
-        temperature=temperature,
-        max_tokens=effective_max_tokens,
-    )
+    with trace("ai_encyclopedia_ask", "openai", model) as call:
+        response = await _openai_client.chat.completions.create(
+            model=model,
+            messages=messages,
+            temperature=temperature,
+            max_tokens=effective_max_tokens,
+        )
+        call.used(getattr(response, "usage", None))
 
     choice = response.choices[0]
     if choice.message.content:
@@ -685,7 +686,6 @@ async def ask_stream(
         yield token
 
 
-@traceable(name="ai_encyclopedia_ask_stream_core", run_type="chain")
 async def ask_stream_with_message(
     system_message: str,
     query: str,
@@ -694,7 +694,7 @@ async def ask_stream_with_message(
     temperature: float = 0.2,
     effective_max_tokens: int = 1024,
 ):
-    """사전 구성된 시스템 메시지로 스트리밍. DB 세션 불필요. model/effective_max_tokens가 LangSmith에 기록된다."""
+    """사전 구성된 시스템 메시지로 스트리밍. DB 세션 불필요."""
     messages = [{"role": "system", "content": system_message}]
     for h in history:
         role = h.get("role", "user")
@@ -703,17 +703,20 @@ async def ask_stream_with_message(
             messages.append({"role": role, "content": content})
     messages.append({"role": "user", "content": query})
 
-    stream = await _openai_client.chat.completions.create(
-        model=model,
-        messages=messages,
-        temperature=temperature,
-        max_tokens=effective_max_tokens,
-        stream=True,
-    )
+    with trace("ai_encyclopedia_ask_stream_core", "openai", model) as call:
+        stream = await _openai_client.chat.completions.create(
+            model=model,
+            messages=messages,
+            temperature=temperature,
+            max_tokens=effective_max_tokens,
+            stream=True,
+            stream_options={"include_usage": True},  # 토큰 수는 글이 없는 마지막 조각에 온다
+        )
 
-    async for chunk in stream:
-        if chunk.choices and chunk.choices[0].delta.content:
-            yield chunk.choices[0].delta.content
+        async for chunk in stream:
+            call.used(getattr(chunk, "usage", None))
+            if chunk.choices and chunk.choices[0].delta.content:
+                yield chunk.choices[0].delta.content
 
 
 # ── Vision 건강체크 ──────────────────────────────────────────────────
@@ -1021,23 +1024,6 @@ def _build_vision_system_message(
     return "".join(parts)
 
 
-def _vision_trace_inputs(inputs: dict) -> dict:
-    """LangSmith 트레이스용 입력 가공: DB 세션 제거, 이미지를 data URI로 변환."""
-    processed = {}
-    for k, v in inputs.items():
-        if k == "db":
-            continue
-        if k == "image_base64":
-            mime = inputs.get("mime_type", "image/jpeg")
-            processed["image_preview"] = {
-                "type": "image_url",
-                "image_url": {"url": f"data:{mime};base64,{v}"},
-            }
-            continue
-        processed[k] = v
-    return processed
-
-
 def _calibrate_confidence(result: dict, mode: str) -> dict:
     """VIS-3: Confidence score 보정.
 
@@ -1100,7 +1086,6 @@ async def _fetch_previous_analyses(
         return None
 
 
-@traceable(name="ai_vision_health_check", run_type="chain", process_inputs=_vision_trace_inputs)
 async def analyze_vision_health_check(
     db: AsyncSession,
     pet_id: str | None,
@@ -1203,13 +1188,15 @@ async def analyze_vision_health_check(
 
     for attempt in range(2):
         temp = 0.2 if attempt == 0 else 0.1
-        response = await _openai_client.chat.completions.create(
-            model="gpt-4o",
-            messages=messages,
-            max_tokens=2048,
-            temperature=temp,
-            response_format={"type": "json_object"},
-        )
+        with trace("ai_vision_health_check", "openai", "gpt-4o") as call:
+            response = await _openai_client.chat.completions.create(
+                model="gpt-4o",
+                messages=messages,
+                max_tokens=2048,
+                temperature=temp,
+                response_format={"type": "json_object"},
+            )
+            call.used(getattr(response, "usage", None))
 
         raw_content = response.choices[0].message.content or "{}"
 
