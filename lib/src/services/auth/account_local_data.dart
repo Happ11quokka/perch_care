@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../daily_record/day_progress_storage.dart';
 import '../export/export_file_store.dart';
 import '../food/meal_service.dart';
+import '../health_state/alert_limits_storage.dart';
 import '../pet/pet_local_cache_service.dart';
 import '../pet/pet_service.dart';
 import '../records/month_cache.dart';
@@ -63,6 +64,7 @@ class AccountLocalData {
     },
     () => PetLocalCacheService.instance.clearAll(),
     () => HealthCheckStorageService.instance.clearAll(),
+    () => AlertLimitsStorage.instance.clear(),
     () => ChatStorageService.instance.clearAllMessages(),
     () => ExportFileStore.instance.clear(),
   ];

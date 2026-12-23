@@ -61,3 +61,10 @@ final healthStateViewModelProvider =
     AsyncNotifierProvider<HealthStateViewModel, HealthState?>(
       HealthStateViewModel.new,
     );
+
+/// 새마다 마지막으로 받은 기준. 상태를 새로 받으면 다시 읽는다.
+final alertLimitsProvider =
+    FutureProvider.autoDispose.family<AlertLimits?, String>((ref, petId) {
+  ref.watch(healthStateViewModelProvider);
+  return ref.watch(healthStateRepositoryProvider).alertLimits(petId);
+});

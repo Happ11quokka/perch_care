@@ -17,6 +17,9 @@ import '../../screens/support/record_screen_harness.dart';
 
 class _Repository implements HealthStateRepository {
   @override
+  Future<AlertLimits?> alertLimits(String petId) async => null;
+
+  @override
   final ValueNotifier<int> recordsArrived = ValueNotifier(0);
 
   /// 받은 요청. 테스트가 원하는 순서로 답한다.

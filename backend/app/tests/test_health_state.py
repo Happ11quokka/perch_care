@@ -261,3 +261,32 @@ def test_other_users_bird_is_not_found(bird, new_user):
 def test_nonsense_values_from_the_released_app_do_not_break_it(bird):
     b = bird().weigh(0, -5, 1e300, *FLAT[:7]).eat(*[0.005] * 14, last_ago=3).eat(90000)
     assert b.state()["last_weight"] == 94
+
+
+# ── 연결이 없을 때 앱이 바로 알릴 기준 ──────────────────────────────────
+
+@pytest.mark.parametrize("stage", ["adult", "post_growth", "rapid_growth"])
+@pytest.mark.parametrize("before, low, high", [
+    ([100] * 7, 90, 90.1),
+    ([40.0, 40.3, 39.8, 40.1], 36, 36.3),
+    ([95] * 14 + [75] * 3, 95, None),  # 줄어든 채면 한 번 돌아와도 아직 끝나지 않았다
+])
+def test_alert_weight_is_where_the_drop_begins(bird, stage, before, low, high):
+    b = bird(stage=stage).weigh(*before, last_ago=1)
+    alert = b.state()["immediate_alert"]
+    assert alert["moods"] == ["sick"]
+    if high:
+        assert low <= alert["weight"] < high
+    else:
+        assert alert["weight"] == low
+    assert b.weigh(alert["weight"]).state()["big_weight_drop"]
+    if high:
+        assert not b.weigh(alert["weight"] + 0.1).state()["big_weight_drop"]
+    # 오늘 잰 값은 기준을 바꾸지 않는다.
+    assert b.state()["immediate_alert"] == alert
+
+
+def test_no_alert_weight_without_earlier_records(bird):
+    assert bird().state()["immediate_alert"]["weight"] is None
+    assert bird().weigh(95).state()["immediate_alert"]["weight"] is None
+

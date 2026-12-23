@@ -527,13 +527,15 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                       ),
                       _HealthLine(
                         weights: state.weights,
-                        health: health != null &&
-                                health.includes(
-                                  state.weights,
-                                  todayMood: state.progress.note?.mood,
-                                )
-                            ? health
-                            : null,
+                        health: healthNow(
+                          state.pet!.id,
+                          state.weights,
+                          received: health,
+                          limits: ref
+                              .watch(alertLimitsProvider(state.pet!.id))
+                              .valueOrNull,
+                          todayMood: state.progress.note?.mood,
+                        ),
                         onTap: () => openBirdProfile(context, state.pet!.id),
                         // 오늘 체중이 있으면 기록 버튼은 이미 다음 단계다.
                         onReweigh: () => _record(RecordStep.weight, state),

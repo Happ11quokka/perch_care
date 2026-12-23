@@ -8,6 +8,7 @@ import '../../models/shelter_reading.dart';
 import '../../providers/pet_providers.dart';
 import '../../theme/durations.dart';
 import '../../theme/spacing.dart';
+import '../../view_models/pet/breed_name.dart';
 import '../../view_models/shelter/shelter_readings_view_model.dart';
 import '../../widgets/perch/perch.dart';
 import 'shelter_question_sheet.dart';
@@ -91,24 +92,26 @@ class ShelterReadingFlow {
   Future<void> move(String readingId, {required String from}) async {
     final to = await showPerchBottomSheet<String>(
       context,
-      builder: (context) => PerchBottomSheet(
-        title: _l10n.shelter_moveTitle,
-        actions: [
-          PerchButton.text(
-            label: _l10n.common_cancel,
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-        ],
-        child: Column(
-          children: [
-            for (final pet in _pets)
-              if (pet.id != from)
-                ShelterRow(
-                  title: pet.name,
-                  subtitle: pet.breed,
-                  onTap: () => Navigator.of(context).pop(pet.id),
-                ),
+      builder: (context) => Consumer(
+        builder: (context, ref, child) => PerchBottomSheet(
+          title: _l10n.shelter_moveTitle,
+          actions: [
+            PerchButton.text(
+              label: _l10n.common_cancel,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
           ],
+          child: Column(
+            children: [
+              for (final pet in _pets)
+                if (pet.id != from)
+                  ShelterRow(
+                    title: pet.name,
+                    subtitle: ref.watchBreedName(pet),
+                    onTap: () => Navigator.of(context).pop(pet.id),
+                  ),
+            ],
+          ),
         ),
       ),
     );

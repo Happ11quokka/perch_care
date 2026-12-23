@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../models/breed_standard.dart';
 import '../../models/pet.dart';
 import '../../models/pet_birth.dart';
+import '../../providers/locale_provider.dart';
 import '../../providers/repository_providers.dart';
 import '../../services/analytics/analytics_service.dart';
 import 'active_pet_view_model.dart';
@@ -274,10 +275,12 @@ final birdRegistrationViewModelProvider = NotifierProvider.autoDispose<
     BirdRegistrationViewModel,
     BirdRegistrationState>(BirdRegistrationViewModel.new);
 
-/// 종을 고를 때 쓰는 품종 목록.
-final breedListProvider = FutureProvider.autoDispose<List<BreedStandard>>(
-  (ref) => ref.read(breedRepositoryProvider).getBreeds(),
-);
+/// 지금 앱 언어의 품종 목록.
+final breedListProvider =
+    FutureProvider.autoDispose<List<BreedStandard>>((ref) {
+  ref.watch(localeNotifierProvider);
+  return ref.read(breedRepositoryProvider).getBreeds();
+});
 
 /// 검색어에 맞는 품종. 검색어가 없으면 자주 찾는 종만 정해진 순서로 준다.
 /// 띄어쓰기와 대소문자는 보지 않는다.
