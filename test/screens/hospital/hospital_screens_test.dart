@@ -498,6 +498,10 @@ void main() {
       expect(find.text(l10n.hospital_emergencyNoneTitle), findsOneWidget);
       expect(map(tester).pins.single.kind, HospitalPinKind.callFirst);
       expect(find.text(l10n.hospital_mapPinCall), findsOneWidget);
+      expect(find.text(l10n.emergency_callBefore), findsNothing);
+      map(tester).onSelected('phone');
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.emergency_callBefore), findsOneWidget);
     });
 
     testWidgets('확인된 야간 병원이 있으면 핀을 골라도 먼저 전화하라고 알린다', (tester) async {

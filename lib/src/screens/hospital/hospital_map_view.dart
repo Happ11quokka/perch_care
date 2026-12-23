@@ -104,8 +104,9 @@ class _HospitalMapViewState extends ConsumerState<HospitalMapView> {
                         ),
                       ),
                     _Legend({for (final pin in pins) pin.kind}),
-                    // 핀을 골라 전화하려는 때에도 보여야 한다. 확인된 곳이 없을 때의 안내에는 이미 있다.
-                    if (state.emergencyOnly && !state.shown.callFirst)
+                    // 핀을 골라 전화하려는 때에도 보여야 한다. 확인된 곳이 없다는 안내가 보일 때는 거기에 있다.
+                    if (state.emergencyOnly &&
+                        (selected != null || !state.shown.callFirst))
                       HospitalNotice(body: l10n.emergency_callBefore),
                     if (selected == null) ..._notices(l10n, pins.length),
                     Padding(

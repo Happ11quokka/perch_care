@@ -254,7 +254,8 @@ def _accept(text: str, question: str, records: list[BirdRecords], language: str)
     raw = _read(text)
     if raw is None:
         # 형식을 지키지 않은 글. 근거는 보호자가 쓴 글과 기록에서 직접 만든다.
-        lines = [check.shared(line) if line.strip() else "" for line in text.splitlines()]
+        once = _Once(language)
+        lines = [once(check.shared(line) or "") or None if line.strip() else "" for line in text.splitlines()]
         content = _joined([line for line in lines if line is not None])
         if not content:
             raise UnusableAnswer
@@ -265,23 +266,22 @@ def _accept(text: str, question: str, records: list[BirdRecords], language: str)
     birds = raw.get("birds") if isinstance(raw.get("birds"), dict) else {}
     care = check.shared_lines(_lines(raw.get("care")), 4)
     see_vet = check.shared_lines(_lines(raw.get("see_vet")), 2, may_say_danger=True)
-    from_records, dropped = [], []
+    from_records = []
     for number, bird in enumerate(records, 1):
         lines = []
         for line in check.clean(_lines(birds.get(f"bird_{number}"))):
-            (lines if check.about(bird, line) else dropped).append(line)
+            if check.about(bird, line):
+                lines.append(line)
+            elif fixed := answer_wording.vet_line(line, language):
+                see_vet.append(fixed)  # 숫자가 틀려 뺀 줄이어도 병원 이야기는 남긴다
         if lines:
             from_records.append(BirdFindings(bird_id=bird.bird_id, name=bird.name, lines=lines[:3]))
-    vet_now = answer_wording.VET_NOW[language]
-    if any(map(answer_wording.loses_vet, dropped)) and vet_now not in see_vet:
-        see_vet.append(vet_now)  # 숫자가 틀려 뺀 줄이어도 병원에 가라는 말은 남긴다
     if not headline.strip() and not (care or see_vet or from_records):
         raise UnusableAnswer
     [headline] = check.clean([headline]) or [""]
-    cannot_judge = answer_wording.CANNOT_JUDGE[language]
-    headline = check.shared(headline) or cannot_judge
-    if cannot_judge in headline:  # 같은 말을 두 번 하지 않는다
-        care, see_vet = ([line for line in lines if line != cannot_judge] for lines in (care, see_vet))
+    headline = check.shared(headline) or answer_wording.CANNOT_JUDGE[language]
+    once = _Once(language)
+    headline, care, see_vet = once(headline), once.lines(care), once.lines(see_vet)
     answer = ConsultationAnswer(headline=headline, from_records=from_records, care=care, see_vet=see_vet)
     return Written(
         _as_text(answer), answer,
@@ -289,6 +289,25 @@ def _accept(text: str, question: str, records: list[BirdRecords], language: str)
         photo_would_help=raw.get("photo_would_help") is True,
         signs=[code for code in _lines(raw.get("signs")) if code in judgment_signs.SIGNS],
         language=language)
+
+
+class _Once:
+    """정해 둔 병원 이야기는 한 답에서 처음 나온 자리에만 둔다."""
+
+    def __init__(self, language: str):
+        self._left = {answer_wording.VET_NOW[language], answer_wording.CANNOT_JUDGE[language]}
+        self._fixed = tuple(self._left)
+
+    def __call__(self, line: str) -> str:
+        for fixed in self._fixed:
+            if fixed in line:
+                if fixed not in self._left:
+                    line = line.replace(fixed, "").strip()
+                self._left.discard(fixed)
+        return line
+
+    def lines(self, lines: list[str]) -> list[str]:
+        return [kept for line in lines if (kept := self(line))]
 
 
 # ── 확인을 지난 답 고치기 ─────────────────────────────────────────────
@@ -414,7 +433,7 @@ class _Check:
         """어느 한 마리의 칸이 아닌 줄. 말하면 안 되는 문장과 기록에 없는 숫자를 뺀다. 남는 것이 없으면 None."""
         return answer_wording.clean(
             line, self._language, may_say_danger,
-            also_drop=lambda s: answer_wording.recommends_amount(s) or not self._confirmed(s)) or None
+            also_drop=lambda s: answer_wording.recommends_amount(s) or not self._confirmed(s), keep_vet=True) or None
 
     def _confirmed(self, sentence: str) -> bool:
         """g과 %는 연결된 새의 기록이나 질문에 있을 때만 둔다. 두 마리면 누구의 기록인지 분명해야 한다."""

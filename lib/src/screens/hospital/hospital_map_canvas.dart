@@ -90,6 +90,7 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
   NaverMapController? _controller;
   final _images = <String, NOverlayImage>{};
   NMarker? _selectedMarker;
+  (HospitalPin, NLatLng)? _selected;
 
   /// 지금 지도에 그려 둔 핀과 묶음.
   final _drawn = <HospitalPinGroup, NMarker>{};
@@ -167,6 +168,9 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
     );
   }
 
+  static NLatLng _at(GeoPoint point) =>
+      NLatLng(point.latitude, point.longitude);
+
   NLatLng _position(HospitalPin pin) => NLatLng(pin.latitude, pin.longitude);
 
   /// 달라진 것만 지우고 그려서, 지도를 옮길 때 그대로인 핀이 깜빡이지 않는다.
@@ -174,7 +178,12 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
     final zoom = (await map.getCameraPosition()).zoom;
     final groups = {
       for (final group in groupPins(widget.pins, zoom))
-        _drawn.keys.where((old) => listEquals(old.pins, group.pins)).firstOrNull ?? group,
+        _drawn.keys
+                .where((old) =>
+                    listEquals(old.pins, group.pins) &&
+                    _at(old.center) == _at(group.center))
+                .firstOrNull ??
+            group,
     };
     for (final gone in _drawn.keys.toSet().difference(groups)) {
       await map.deleteOverlay(_drawn.remove(gone)!.info);
@@ -190,15 +199,15 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
 
   NMarker _marker(HospitalPinGroup group) {
     final pin = group.pins.first;
+    final center = _at(group.center);
     if (group.pins.length == 1) {
       return NMarker(
         id: 'pin:${pin.id}',
-        position: _position(pin),
+        position: center,
         icon: _images[pin.kind.asset(selected: false)],
         size: _pinSize,
       )..setOnTapListener((_) => widget.onSelected(pin.id));
     }
-    final center = NLatLng(group.center.latitude, group.center.longitude);
     return NMarker(
       id: 'group:${pin.id}',
       position: center,
@@ -220,18 +229,27 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
         ));
   }
 
-  /// 묶음 속에 있어도 보이게 고른 핀은 따로 그린다.
+  /// 묶음 속에 있어도 보이게 고른 핀은 따로 그린다. 자리는 [_drawPins]가 그 병원을 둔 곳이다.
   Future<void> _drawSelected(NaverMapController map) async {
+    final chosen =
+        widget.pins.where((p) => p.id == widget.selectedId).firstOrNull;
+    final alone = _drawn.keys
+        .where((g) => g.pins.length == 1 && g.pins.first == chosen)
+        .firstOrNull;
+    final selected = chosen == null
+        ? null
+        : (chosen, alone == null ? _position(chosen) : _at(alone.center));
+    if (selected == _selected) return;
+    _selected = selected;
     if (_selectedMarker case final marker?) {
       _selectedMarker = null;
       await map.deleteOverlay(marker.info);
     }
-    final pin =
-        widget.pins.where((p) => p.id == widget.selectedId).firstOrNull;
-    if (pin == null) return;
+    if (selected == null) return;
+    final (pin, position) = selected;
     final marker = NMarker(
       id: 'selected',
-      position: _position(pin),
+      position: position,
       icon: _images[pin.kind.asset(selected: true)],
       size: _selectedPinSize,
       caption: NOverlayCaption(text: pin.name, color: AppColors.textPrimary),
@@ -304,7 +322,10 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
       onMapReady: _ready,
       onMapLoaded: widget.onLoaded,
       // 확대하거나 축소하면 묶음이 달라진다.
-      onCameraIdle: () => _do(_drawPins),
+      onCameraIdle: () {
+        _do(_drawPins);
+        _do(_drawSelected);
+      },
       onMapTapped: (_, _) => widget.onSelected(null),
     );
   }

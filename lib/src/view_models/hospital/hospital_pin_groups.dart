@@ -9,8 +9,9 @@ typedef HospitalPinGroup = ({List<HospitalPin> pins, GeoPoint center});
 /// 이보다 가까운 핀은 서로 가려서 누르기 어렵다(화면 크기 단위).
 const _tooClose = 48.0;
 
-/// 이만큼 확대하면 같은 건물 안의 병원만 겹치므로 더 묶지 않는다.
+/// 이만큼 확대하면 같은 건물 안의 병원만 겹치므로 더 묶지 않고, 따로 누를 수 있게 옆으로 벌린다.
 const _streetLevel = 18;
+const _pinWidth = 28.0;
 
 /// 지도 배율이 [zoom]일 때 겹치는 핀을 묶는다.
 ///
@@ -19,15 +20,31 @@ const _streetLevel = 18;
 List<HospitalPinGroup> groupPins(List<HospitalPin> pins, double zoom) {
   final level = zoom.floor();
   final worldWidth = 512 * math.pow(2, level).toDouble();
+  if (level >= _streetLevel) return _sideBySide(pins, worldWidth);
   final groups = <({math.Point<double> at, List<HospitalPin> pins})>[];
   for (final pin in pins) {
     final at = _onScreen(pin, worldWidth);
-    final near = level >= _streetLevel
-        ? null
-        : groups.where((g) => g.at.distanceTo(at) < _tooClose).firstOrNull;
+    final near = groups.where((g) => g.at.distanceTo(at) < _tooClose).firstOrNull;
     near == null ? groups.add((at: at, pins: [pin])) : near.pins.add(pin);
   }
   return [for (final group in groups) (pins: group.pins, center: _center(group.pins))];
+}
+
+List<HospitalPinGroup> _sideBySide(List<HospitalPin> pins, double worldWidth) {
+  final taken = <math.Point<double>>[];
+  final groups = <HospitalPinGroup>[];
+  for (final pin in pins) {
+    var at = _onScreen(pin, worldWidth);
+    var moved = 0.0;
+    while (taken.any((other) => other.distanceTo(at) < _pinWidth)) {
+      at += const math.Point(_pinWidth, 0);
+      moved += _pinWidth;
+    }
+    taken.add(at);
+    final longitude = pin.longitude + moved / worldWidth * 360;
+    groups.add((pins: [pin], center: GeoPoint(pin.latitude, longitude)));
+  }
+  return groups;
 }
 
 /// 메르카토르 도법: 세계 전체의 너비가 [worldWidth]인 지도에서의 자리.

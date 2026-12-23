@@ -330,34 +330,36 @@ def reasons(text: str, may_say_danger: bool = False) -> list[tuple[str, str | No
 
 def clean(
     text: str, language: str, may_say_danger: bool = False, also_drop: Callable[[str], bool] = lambda sentence: False,
+    keep_vet: bool = False,
 ) -> str:
     """걸린 문장을 뺀 글. 약을 말하던 자리와 병원에 가라던 자리에는 정해 둔 말을 넣는다. 남는 것이 없으면 빈 글.
 
-    [also_drop]은 부르는 쪽이 더 뺄 문장이다. 병원에 가라는 문장에는 쓰지 않는다.
+    [also_drop]은 부르는 쪽이 더 뺄 문장이다. 병원에 가라는 문장에는 쓰지 않는다. [keep_vet]은 [replaced]를 본다.
     """
     return replaced([
         (sentence, reason or ("dropped" if not is_urgent(sentence) and also_drop(sentence) else None))
         for sentence, reason in reasons(text, may_say_danger)
-    ], language)
+    ], language, keep_vet)
 
 
 def without(text: str, unsafe: dict[str, str], language: str) -> str:
     """[unsafe]에 있는 문장을 [clean]처럼 뺀 글. 병원에 가라는 문장은 거기 있어도 둔다."""
     return replaced([(sentence, None if is_urgent(sentence) else unsafe.get(sentence))
-                     for sentence in SENTENCE_END.split(text)], language)
+                     for sentence in SENTENCE_END.split(text)], language, keep_vet=True)
 
 
-def replaced(checked: list[tuple[str, str | None]], language: str) -> str:
-    """뺄 까닭이 있는 문장을 뺀 글. 약이나 병원을 말하던 자리에는 정해 둔 말을 넣는다."""
+def replaced(checked: list[tuple[str, str | None]], language: str, keep_vet: bool = False) -> str:
+    """뺄 까닭이 있는 문장을 뺀 글. 약을 말하던 자리와 병원에 가라던 자리에는 정해 둔 말을 넣는다.
+
+    [keep_vet]이면 "안 가도 돼요"로 보고 뺀 자리에도 넣는다([vet_line]). 사진 결과의 짧은 칸에는 맞지 않는다.
+    """
     kept = []
     for sentence, reason in checked:
         if not reason:
             kept.append(sentence)
             continue
-        if loses_vet(sentence):
-            kept.append(VET_NOW[language])
-        elif _ANY_VET.search(sentence):  # "안 가도 돼요"로 보고 뺐지만, 가라는 말을 잘못 보았을 수도 있다
-            kept.append(CANNOT_JUDGE[language])
+        if (fixed := vet_line(sentence, language)) and (keep_vet or fixed == VET_NOW[language]):
+            kept.append(fixed)
         if reason == "medicine":
             kept.append(ASK_VET_ABOUT_MEDICINE[language])
     return ("" if language == "zh" else " ").join(dict.fromkeys(kept)).strip()
@@ -377,6 +379,13 @@ def asks_about_medicine(question: str) -> bool:
 def loses_vet(sentence: str) -> bool:
     """이 문장을 빼면 병원 이야기가 함께 없어지는가. 그러면 [VET_NOW]를 넣는다. 가라는 말인지 확실하지 않아도 넣는다."""
     return bool(_ANY_VET.search(_NO_VET.sub(" ", sentence)))
+
+
+def vet_line(dropped: str, language: str) -> str | None:
+    """뺀 글이 병원을 말했으면 그 자리에 넣을 말. "안 가도 돼요"로 보고 뺐어도, 가라는 말을 잘못 보았을 수 있어 남긴다."""
+    if loses_vet(dropped):
+        return VET_NOW[language]
+    return CANNOT_JUDGE[language] if _ANY_VET.search(dropped) else None
 
 
 def judges(sentence: str, may_say_danger: bool = False) -> bool:

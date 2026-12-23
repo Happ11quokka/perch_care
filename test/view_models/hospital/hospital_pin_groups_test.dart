@@ -63,7 +63,11 @@ void main() {
   test('같은 건물의 병원은 끝까지 확대하면 따로 누를 수 있다', () {
     final same = [gangnamA, _pin('위층', 37.5000, 127.0360)];
     expect(_ids(same, 17), hasLength(1));
-    expect(_ids(same, 18), hasLength(2));
+    // 18배율에서 화면의 1칸은 경도 360 / (512 × 2^18)도다.
+    final [below, above] = groupPins(same, 18);
+    expect((below.center.latitude, below.center.longitude), (37.5000, 127.0360));
+    final apart = above.center.longitude - below.center.longitude;
+    expect(apart / 360 * 512 * (1 << 18), closeTo(28, 0.01)); // 핀의 너비만큼
   });
 
   test('병원이 없으면 묶음도 없다', () => expect(groupPins([], 10), isEmpty));

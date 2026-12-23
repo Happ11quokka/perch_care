@@ -314,10 +314,11 @@ def test_the_fixed_line_about_the_vet_is_shown_once(user, pet, fakes):
 
 
 @pytest.mark.parametrize("line,vet", [
-    ("지금 체중은 정상이에요. 그래도 숨을 헐떡이면 병원에 연락하세요.", True),
-    ("콩이는 감기예요. 병원에 가세요.", True),
-    ("체중이 3.5% 줄었으니 오늘 바로 병원에 연락해 주세요.", True),
-    ("지금 체중은 정상이에요.", False),
+    ("지금 체중은 정상이에요. 그래도 숨을 헐떡이면 병원에 연락하세요.", "VET_NOW"),
+    ("콩이는 감기예요. 병원에 가세요.", "VET_NOW"),
+    ("체중이 3.5% 줄었으니 오늘 바로 병원에 연락해 주세요.", "VET_NOW"),
+    ("며칠 지켜본 뒤에도 그대로면 병원에 데려가 주세요.", "CANNOT_JUDGE"),
+    ("지금 체중은 정상이에요.", None),
 ])
 def test_a_bird_line_is_dropped_whole_but_the_vet_stays(user, two, fakes, line, vet):
     """한 줄에 판정이나 기록에 없는 숫자가 있으면 줄째로 뺀다. 병원 이야기가 있었으면 정해 둔 말로 남긴다."""
@@ -325,7 +326,7 @@ def test_a_bird_line_is_dropped_whole_but_the_vet_stays(user, two, fakes, line, 
     fakes.ai_reply = reply(headline="따뜻하게 해 주세요.", birds={"bird_1": [line]})
     answer = ask(user, kong, text="괜찮을까요?")["answer"]["answer"]
     assert answer["from_records"] == []
-    assert answer["see_vet"] == ([answer_wording.VET_NOW["ko"]] if vet else [])
+    assert answer["see_vet"] == ([getattr(answer_wording, vet)["ko"]] if vet else [])
 
 
 @pytest.mark.parametrize("line", [
@@ -336,8 +337,12 @@ def test_a_dropped_line_about_the_vet_leaves_a_fixed_line(user, pet, fakes, line
     fixed = answer_wording.CANNOT_JUDGE["ko"]
     fakes.ai_reply = reply(headline="따뜻하게 해 주세요.", see_vet=[line])
     assert ask(user, pet, text="어떡하죠?")["answer"]["answer"]["see_vet"] == [fixed]
-    fakes.ai_reply = reply(headline=line, care=["따뜻하게 해 주세요."], see_vet=[line])
-    assert ask(user, pet, text="어떡하죠?")["answer"]["content"].count(fixed) == 1
+    again = f"{line} 변 사진을 찍어 가세요."
+    for given in (reply(headline=line, care=["따뜻하게 해 주세요."], see_vet=[line]),
+                  reply(headline="따뜻하게 해 주세요.", care=[line], see_vet=[again]), f"{line}\n따뜻하게 해 주세요.\n{again}"):
+        fakes.ai_reply = given
+        content = ask(user, pet, text="어떡하죠?")["answer"]["content"]
+        assert content.count(fixed) == 1 and "따뜻하게 해 주세요." in content
 
 
 def test_other_questions_get_no_advice_about_medicine(user, pet, fakes):
