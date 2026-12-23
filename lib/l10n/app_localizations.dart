@@ -448,6 +448,12 @@ abstract class AppLocalizations {
   /// **'전체 동의'**
   String get terms_agreeAll;
 
+  /// No description provided for @terms_requiredAge.
+  ///
+  /// In ko, this message translates to:
+  /// **'[필수] 만 14세 이상이에요'**
+  String get terms_requiredAge;
+
   /// No description provided for @terms_requiredTerms.
   ///
   /// In ko, this message translates to:
@@ -3826,6 +3832,12 @@ abstract class AppLocalizations {
   /// **'서비스 이용에 동의해 주세요'**
   String get terms_consentTitle;
 
+  /// No description provided for @terms_changedTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'약관이 바뀌었어요. 다시 동의해 주세요'**
+  String get terms_changedTitle;
+
   /// No description provided for @terms_agreeAndContinue.
   ///
   /// In ko, this message translates to:
@@ -4153,7 +4165,7 @@ abstract class AppLocalizations {
   /// No description provided for @linkedAccounts_unlinkMessage.
   ///
   /// In ko, this message translates to:
-  /// **'이 {provider} 계정으로는 더 로그인할 수 없어요. 기록은 그대로 남아요.'**
+  /// **'이 {provider} 계정으로는 더 로그인할 수 없고, 다른 기기에서는 로그아웃돼요. 기록은 그대로 남아요.'**
   String linkedAccounts_unlinkMessage(String provider);
 
   /// No description provided for @linkedAccounts_unlinkDone.

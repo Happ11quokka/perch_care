@@ -538,6 +538,7 @@ void main() {
       expect(find.text('g@b.com'), findsOneWidget);
 
       await tap(tester, '연결 끊기');
+      expect(find.textContaining('다른 기기에서는 로그아웃돼요'), findsOneWidget);
       verifyNever(() => auth.unlink(any()));
       await tester.tap(find.text('연결 끊기').last);
       await letToastGo(tester);

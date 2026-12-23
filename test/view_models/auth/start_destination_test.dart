@@ -39,6 +39,9 @@ void main() {
       expect(go(step), StartDestination.firstUse);
       expect(go(step, hasBird: true), StartDestination.records);
     }
+    for (final hasBird in [true, false]) {
+      expect(go(FirstUseStep.reagree, hasBird: hasBird), StartDestination.reagree);
+    }
     expect(go(FirstUseStep.weight), StartDestination.records);
     expect(go(FirstUseStep.reminder), StartDestination.records);
   });

@@ -11,7 +11,7 @@ from app.models.shelter import Shelter
 from app.models.signup_code import SignupCode
 from app.models.social_account import SocialAccount
 from app.models.user import User
-from app.services import shelter_service
+from app.services import auth_service, shelter_service
 from app.utils.file_storage import delete_user_files
 
 logger = logging.getLogger(__name__)
@@ -123,13 +123,15 @@ async def delete_user(db: AsyncSession, user_id: UUID) -> None:
 
 
 async def unlink_social_account(
-    db: AsyncSession, user_id: UUID, provider: str, account_id: UUID | None = None
+    db: AsyncSession, user_id: UUID, provider: str, session_id: str, account_id: UUID | None = None
 ) -> None:
-    """연결을 끊는다. account_id가 없으면 그 제공자의 계정을 모두 끊는다. 마지막 로그인 방법은 끊지 않는다."""
+    """연결을 끊고 session_id 말고 다른 기기는 로그아웃한다. 끊은 계정으로 열어 둔 기기가 남지 않게 한다.
+
+    account_id가 없으면 그 제공자의 계정을 모두 끊는다. 마지막 로그인 방법은 끊지 않는다.
+    """
+    user = await get_profile(db, user_id)
     # 두 연결을 동시에 끊어 로그인 방법이 하나도 남지 않는 일이 없게 한 줄로 세운다.
-    has_password = await db.scalar(
-        select(User.hashed_password.is_not(None)).where(User.id == user_id).with_for_update()
-    )
+    await db.refresh(user, with_for_update=True)
     accounts = await get_social_accounts(db, user_id)
     removing = [a for a in accounts if a.provider == provider and account_id in (None, a.id)]
     if not removing:
@@ -139,8 +141,8 @@ async def unlink_social_account(
         )
     # 새 앱에는 카카오 로그인이 없어 카카오만 남으면 들어올 수 없다.
     remaining = [a for a in accounts if a not in removing and a.provider in LOGIN_PROVIDERS]
-    if not has_password and not remaining:
+    if not user.has_password and not remaining:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Cannot unlink the last login method")
     for account in removing:
         await db.delete(account)
-    await db.flush()
+    await auth_service.sign_out(db, user, keep_session_id=session_id)

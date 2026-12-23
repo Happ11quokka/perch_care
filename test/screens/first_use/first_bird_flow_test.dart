@@ -325,4 +325,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(location(), AppTab.start.path);
   });
+
+  testWidgets('약관이 바뀌면 필수 항목만 다시 묻고 쓰던 곳으로 간다', (tester) async {
+    bird = testPet('p1');
+    await start(tester, FirstUseStep.reagree);
+    expect(find.text('약관이 바뀌었어요. 다시 동의해 주세요'), findsOneWidget);
+    expect(find.text('[선택] 소식 · 혜택 알림'), findsNothing);
+
+    // 뒤로 가도 로그아웃하지 않는다.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    verifyNever(() => auth.signOut());
+
+    await tap(tester, '전체 동의');
+    await tap(tester, '동의하고 계속하기');
+    expect(firstUse.consent!.marketing, isNull);
+    expect(location(), AppTab.start.path);
+    expect(container.read(firstUseViewModelProvider), isNull);
+  });
+
+  testWidgets('다시 동의한 뒤 새를 등록하기 전이면 남은 단계로 이어진다', (tester) async {
+    await start(tester, FirstUseStep.reagree);
+    firstUse.afterReagree = FirstUseStep.nickname;
+    await tap(tester, '전체 동의');
+    await tap(tester, '동의하고 계속하기');
+    expect(find.text('Jiwoo'), findsOneWidget);
+  });
+
+  testWidgets('다시 동의한 뒤 새가 있으면 기록 탭에서 이어진다', (tester) async {
+    bird = testPet('p1');
+    await start(tester, FirstUseStep.reagree);
+    firstUse.afterReagree = FirstUseStep.weight;
+    await tap(tester, '전체 동의');
+    await tap(tester, '동의하고 계속하기');
+    expect(location(), AppTab.records.path);
+  });
 }

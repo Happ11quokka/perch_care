@@ -3,27 +3,10 @@ import shutil
 import uuid
 from pathlib import Path
 import aiofiles
-from fastapi import UploadFile
+from starlette.staticfiles import StaticFiles
 from app.config import get_settings
 
 settings = get_settings()
-
-
-async def save_upload_file(file: UploadFile, user_id: str, sub_dir: str = "health-check-images") -> str:
-    dir_path = os.path.join(settings.upload_dir, sub_dir, user_id)
-    os.makedirs(dir_path, exist_ok=True)
-
-    ext = os.path.splitext(file.filename)[1] if file.filename else ".jpg"
-    filename = f"{uuid.uuid4()}{ext}"
-    file_path = os.path.join(dir_path, filename)
-
-    async with aiofiles.open(file_path, "wb") as f:
-        content = await file.read()
-        if len(content) > settings.max_upload_size:
-            raise ValueError(f"File size exceeds {settings.max_upload_size} bytes")
-        await f.write(content)
-
-    return f"/uploads/{sub_dir}/{user_id}/{filename}"
 
 
 async def save_image_bytes(
@@ -32,15 +15,20 @@ async def save_image_bytes(
     ext: str = ".jpg",
     sub_dir: str = "health-check-images",
 ) -> str:
-    """Raw bytes를 직접 디스크에 저장한다 (analyze에서 이미 read()한 bytes용)."""
+    """이미지를 디스크에 저장한다. 앱이 보낸 bytes는 photo.to_clean_jpeg를 거쳐서 넘긴다."""
     dir_path = os.path.join(settings.upload_dir, sub_dir, user_id)
     os.makedirs(dir_path, exist_ok=True)
 
     filename = f"{uuid.uuid4()}{ext}"
     file_path = os.path.join(dir_path, filename)
 
-    async with aiofiles.open(file_path, "wb") as f:
-        await f.write(image_bytes)
+    try:
+        async with aiofiles.open(file_path, "wb") as f:
+            await f.write(image_bytes)
+    except BaseException:  # 쓰다가 실패하면 반쪽 파일을 남기지 않는다
+        if os.path.exists(file_path):
+            os.remove(file_path)
+        raise
 
     return f"/uploads/{sub_dir}/{user_id}/{filename}"
 
@@ -78,3 +66,23 @@ def delete_user_files(user_id: str) -> None:
     """사용자가 올린 파일을 종류에 상관없이 모두 지운다. 파일은 늘 `{sub_dir}/{user_id}/`에 저장한다."""
     for folder in Path(settings.upload_dir).glob(f"*/{user_id}"):
         shutil.rmtree(folder)
+
+
+_IMAGE_TYPES = {
+    ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".gif": "image/gif",
+    ".webp": "image/webp", ".heic": "image/heic", ".heif": "image/heif",
+}
+
+
+class UploadedImages(StaticFiles):
+    """올라온 파일을 이미지로만 보여 준다. 이미지가 아닌 파일은 브라우저가 열지 않고 내려받는다."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        media_type = _IMAGE_TYPES.get(os.path.splitext(path)[1].lower())
+        response.headers["Content-Type"] = media_type or "application/octet-stream"
+        if not media_type:
+            response.headers["Content-Disposition"] = "attachment"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Content-Security-Policy"] = "default-src 'none'; sandbox"
+        return response

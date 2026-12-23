@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
-from app.limiter import limiter
+from app.limiter import client_ip, limiter
 from app.schemas.auth import (
     SignUpRequest, SignupCodeRequest, VerifiedSignUpRequest, LoginRequest, TokenResponse, RefreshRequest,
     EmailStatusRequest, EmailStatusResponse,
@@ -40,7 +40,7 @@ async def signup_verified(request: Request, body: VerifiedSignUpRequest, db: Asy
 @router.post("/login", response_model=TokenResponse)
 @limiter.limit("10/minute")
 async def login(request: Request, body: LoginRequest, db: AsyncSession = Depends(get_db)):
-    return await auth_service.login(db, body.email, body.password)
+    return await auth_service.login(db, body.email, body.password, client_ip(request), body.terms_version)
 
 
 @router.post("/email-status", response_model=EmailStatusResponse)
@@ -73,6 +73,7 @@ async def oauth_login(provider: str, request: Request, body: OAuthRequest, db: A
         # Apple은 첫 로그인 때만 앱을 통해 이름을 준다. 표시용이라 본문 값을 써도 된다.
         nickname=body.full_name or identity["name"],
         auto_link=body.auto_link,
+        terms_version=body.terms_version,
     )
 
 
@@ -81,7 +82,7 @@ async def oauth_login(provider: str, request: Request, body: OAuthRequest, db: A
 async def reset_password(request: Request, body: ResetPasswordRequest, db: AsyncSession = Depends(get_db)):
     # 헤더가 없으면 전과 같이 한국어로 보낸다.
     language = language_of(request.headers.get("Accept-Language"), default="ko")
-    return await auth_service.request_password_reset(db, body.email, language)
+    return await auth_service.request_password_reset(db, body.email, language, client_ip(request))
 
 
 @router.post("/verify-reset-code")
@@ -97,4 +98,4 @@ async def verify_reset_code(request: Request, body: VerifyResetCodeRequest, db: 
 async def update_password(request: Request, body: UpdatePasswordRequest, db: AsyncSession = Depends(get_db)):
     if not body.email:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email is required")
-    return await auth_service.update_password(db, body.email, body.code, body.new_password)
+    return await auth_service.update_password(db, body.email, body.code, body.new_password, client_ip(request))
