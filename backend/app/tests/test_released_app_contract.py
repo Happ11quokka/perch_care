@@ -389,3 +389,19 @@ def test_monthly_limit_returns_429(user, pet, sql, path):
     sql("""INSERT INTO ai_encyclopedia_logs (id, user_id, query_length, response_length, response_time_ms, model, created_at)
            SELECT gen_random_uuid(), users.id, 1, 1, 1, 'test', now() FROM users, generate_series(1, 30)""")
     assert user.post(path, json=question(pet)).status_code == 429
+
+
+def test_water_is_saved_once_a_day_and_read_by_date(user, pet):
+    """새 앱도 휴대폰에 남아 있던 음수를 이 경로로 보낸다."""
+    url = f"/pets/{pet['id']}/water-records"
+    record = {"recorded_date": TODAY, "total_ml": 12.5, "target_ml": 20.0, "count": 2}
+    first = ok(user.post(f"{url}/", json=record), 201)
+    check(first, {**record, "pet_id": pet["id"], "id": is_id, "created_at": is_time, "updated_at": is_time})
+
+    # 같은 날 다시 저장하면 그 줄이 바뀐다. count를 빼면 1이다.
+    again = ok(user.post(f"{url}/", json={"recorded_date": TODAY, "total_ml": 15.0, "target_ml": 20.0}), 201)
+    check(again, {"id": first["id"], "total_ml": 15.0, "count": 1})
+    for path in (f"by-date/{TODAY}", f"range?start={TODAY}&end={TODAY}", ""):
+        found = ok(user.get(f"{url}/{path}"))
+        check(found if isinstance(found, dict) else found[0], {"id": first["id"], "total_ml": 15.0, "target_ml": 20.0})
+    assert ok(user.get(f"{url}/by-date/2020-01-01")) is None

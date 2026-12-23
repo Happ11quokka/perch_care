@@ -41,6 +41,7 @@ class HealthState {
     this.bodyShape = const BodyShape(),
     this.recentMood,
     this.change,
+    this.limits,
   });
 
   factory HealthState.fromJson(String petId, Map<String, dynamic> json) {
@@ -57,6 +58,11 @@ class HealthState {
       bodyShape: BodyShape.fromJson(json['body_shape'] as Map<String, dynamic>),
       recentMood: json['recent_mood'] as String?,
       change: _change(json),
+      limits: switch (json['immediate_alert']) {
+        final Map<String, dynamic> alert =>
+          AlertLimits.fromJson({...alert, 'as_of': json['as_of']}),
+        _ => null,
+      },
     );
   }
 
@@ -98,6 +104,9 @@ class HealthState {
   /// 무엇이 평소와 달라졌는지. 달라지지 않았거나 알 수 없으면 null이다.
   final HealthChange? change;
 
+  /// 다음 기록을 서버가 보기 전에 앱이 견줄 기준.
+  final AlertLimits? limits;
+
   /// 화면에 보이는 체중과 오늘 고른 기운까지 넣고 계산한 상태인지.
   ///
   /// 방금 저장한 것이 아직 서버에 없으면 false다. 그때 이 상태를 보여 주면 새 체중
@@ -112,4 +121,69 @@ class HealthState {
         latest.date.day == date.day &&
         (latest.weight - lastWeight!).abs() < 0.001;
   }
+}
+
+/// 서버의 답을 기다리지 않고 바로 알릴 변화의 기준 (`immediate_alert`).
+///
+/// 크게 줄어든 체중과 "없어요"는 연결이 없어도 알린다. 기준은 서버가 정하고 앱은 견주기만
+/// 한다. 그밖의 변화는 서버의 답이 와야 안다.
+class AlertLimits {
+  const AlertLimits({required this.asOf, this.weight, this.moods = const []});
+
+  factory AlertLimits.fromJson(Map<String, dynamic> json) => AlertLimits(
+        asOf: DateTime.parse(json['as_of'] as String),
+        weight: (json['weight'] as num?)?.toDouble(),
+        moods: (json['moods'] as List).cast<String>(),
+      );
+
+  Map<String, dynamic> toJson() =>
+      {'as_of': asOf.toIso8601String(), 'weight': weight, 'moods': moods};
+
+  /// 기준을 정한 날. 그보다 앞선 날의 체중에는 쓸 수 없다.
+  final DateTime asOf;
+
+  /// 이보다 무겁지 않으면 크게 줄어든 것이다. 견줄 기록이 없던 새는 null이다.
+  final double? weight;
+  final List<String> moods;
+
+  /// 화면의 기록이 기준에 닿았으면 그 상태. 아니면 null이다.
+  HealthState? check(
+    String petId,
+    WeightHistory weights, {
+    String? todayMood,
+  }) {
+    final latest = weights.latest;
+    final limit = weight;
+    final noEnergy = moods.contains(todayMood);
+    final dropped = latest != null &&
+        limit != null &&
+        !latest.date.isBefore(DateTime(asOf.year, asOf.month, asOf.day)) &&
+        latest.weight <= limit + 0.001;
+    if (!noEnergy && !dropped) return null;
+    return HealthState(
+      petId: petId,
+      message: noEnergy ? HealthMessage.changed : HealthMessage.reweigh,
+      change: noEnergy ? HealthChange.noEnergy : HealthChange.weightLoss,
+      lastWeight: latest?.weight,
+      lastWeightDate: latest?.date,
+      recentMood: todayMood,
+    );
+  }
+}
+
+/// 화면의 기록에 맞는 상태. 서버의 답이 아직 앞선 기록의 것이면 [limits]로 알 수 있는
+/// 것만 말하고, 그것도 아니면 null이다.
+HealthState? healthNow(
+  String petId,
+  WeightHistory weights, {
+  required HealthState? received,
+  required AlertLimits? limits,
+  String? todayMood,
+}) {
+  if (received != null &&
+      received.petId == petId &&
+      received.includes(weights, todayMood: todayMood)) {
+    return received;
+  }
+  return limits?.check(petId, weights, todayMood: todayMood);
 }

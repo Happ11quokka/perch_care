@@ -159,6 +159,9 @@ class _Foods extends Fake implements RegisteredFoodRepository {
 
 class _Health extends Fake implements HealthStateRepository {
   @override
+  Future<AlertLimits?> alertLimits(String petId) async => null;
+
+  @override
   final ValueNotifier<int> recordsArrived = ValueNotifier(0);
   @override
   Future<HealthState?> fetch(String petId) async => null;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../models/body_shape.dart';
@@ -6,6 +7,7 @@ import '../../models/pet.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../view_models/pet/breed_name.dart';
 import '../../widgets/perch/perch.dart';
 import '../../widgets/pressable_scale.dart';
 import 'body_shape_panel.dart' show trimmedWeight;
@@ -70,17 +72,20 @@ Future<void> _showReferenceSheet(BuildContext context, Pet pet, String range) {
   final l10n = AppLocalizations.of(context);
   return showPerchBottomSheet<void>(
     context,
-    builder: (context) => PerchBottomSheet(
-      title: l10n.graph_referenceTitle(pet.breed ?? l10n.graph_thisBreed),
-      actions: [
-        PerchButton.secondary(
-          label: l10n.common_confirm,
-          onPressed: () => Navigator.of(context).pop(),
+    builder: (context) => Consumer(
+      builder: (context, ref, child) => PerchBottomSheet(
+        title: l10n.graph_referenceTitle(
+            ref.watchBreedName(pet) ?? l10n.graph_thisBreed),
+        actions: [
+          PerchButton.secondary(
+            label: l10n.common_confirm,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+        child: Text(
+          l10n.graph_referenceBody(range),
+          style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
         ),
-      ],
-      child: Text(
-        l10n.graph_referenceBody(range),
-        style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
       ),
     ),
   );
