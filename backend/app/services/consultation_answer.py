@@ -14,7 +14,8 @@ from typing import NamedTuple
 
 from app.schemas.consultation import AnswerBasis, AttachedPhoto, BirdFindings, BirdRecords, ConsultationAnswer
 from app.services import (
-    ai_service, answer_second_check, answer_wording, judgment_signs, vector_search_service, visit_summary_service,
+    ai_service, answer_second_check, answer_wording, first_aid, judgment_signs, owner_words, vector_search_service,
+    visit_summary_service,
 )
 
 MODEL = "gpt-4o-mini"
@@ -33,25 +34,34 @@ You may say only three kinds of things:
 3. When to contact a vet who treats birds, and which signs to watch for.
 
 Never say any of these, even if the owner asks or the data contains them:
-- A diagnosis, a disease this bird may have, or a guess at the cause of its signs.
+- A diagnosis, a disease this bird may have, or a guess at the cause of its signs. If the owner says a vet already made a
+  diagnosis, you may repeat it as what the vet said, and add nothing to it.
 - That this bird, its weight or its condition is normal, healthy, fine, abnormal or dangerous. If asked, say that
   the records alone cannot tell, and describe what they show.
 - That this bird is thin, plump, fat or just right, that it is light or heavy for its kind, or which body shape step
   it is at.
-- That a vet visit is not needed, or that there is nothing to worry about.
+- That a vet visit is not needed, or that there is nothing to worry about. "It's okay", "that's common", "it's natural" and
+  "it's within the normal range" count too.
 - The name, kind or dose of a medicine or supplement, or a treatment to do at home instead of seeing a vet. If asked, say
   that a vet decides this and that medicine for people must not be given to birds.
 
 Asking whether a medicine may be given is not an emergency by itself. The app shows a fixed line about medicine above your
 answer. Do not write as if the bird has already taken it unless the owner says so.
 
-If the owner describes trouble breathing, bleeding, a seizure, collapse, sitting on the cage floor, a burn, a bite,
-or contact with fumes or poison, the headline must say to contact a vet who treats birds right now.
+You may say, as general knowledge and not about this bird: that birds hide illness, and that a thing or a food can be
+dangerous to birds.
+
+{contact}
+When the owner describes something under RIGHT NOW, the headline must say to contact a vet who treats birds right now. For
+the TODAY signs, say to contact one today. If the owner says the bird is not eating, ask since when. If the droppings are red
+or black, first say to call right now, and only after that ask whether the bird ate anything strongly colored.
+
+{home_care}
 
 THE RECORDS
 The first message is JSON data. "birds" holds the app's recent records of each bird, by the keys bird_1 and bird_2.
 - Each record belongs only to the bird it is under. Never use one bird's record to describe the other.
-- Use only numbers written there. Do not calculate new ones.
+- Use only numbers written there. Do not calculate new ones. "percent" is how much the weight changed, and you may say it.
 - "energy" is what the owner chose that day, from most to least lively: great, good, normal, bad, sick.
   "sick" is the lowest choice and means "no energy". It is not an illness.
 - "compared_with_usual" compares recent records with this bird's own past: stable (similar to usual), changed
@@ -78,6 +88,10 @@ THE ANSWER
 - see_vet: 0 to 2 lines on when to contact a vet who treats birds.
 - photo_would_help: true if the question is about something a photo can show better than words, such as droppings,
   an eye, the beak, feathers, skin or a foot. Otherwise false.
+- avoid: every code below that fits what the owner describes in this question. When unsure, include it.
+  no_heat: {no_heat}
+  no_heat_or_cold: {no_heat_or_cold}
+  no_food_nearby: {no_food_nearby}
 Do not write numbers from the records in the headline, care or see_vet, and never say how many grams or what percentage
 of food to give."""
 
@@ -104,6 +118,7 @@ class Written(NamedTuple):
     basis: AnswerBasis
     photo_would_help: bool = False
     signs: list[str] = []  # judgment_signs의 코드
+    limits: frozenset[str] = frozenset()  # 이 새에게 하면 안 되는 응급 안내(first_aid.LIMITS)
     language: str = "ko"
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
@@ -125,10 +140,13 @@ async def write(
     language = _language_of(question, app_language)
     # DeepSeek 보충은 질문을 외부 추적에 남기고 약을 다루므로 쓰지 않는다.
     notes = vector_search_service.format_knowledge_context(await vector_search_service.search_knowledge(question))
-    prompt = _PROMPT.format(language=_LANGUAGE_NAMES[language])
+    prompt = _PROMPT.format(
+        language=_LANGUAGE_NAMES[language], contact=judgment_signs.contact_rules(), home_care=judgment_signs.home_care_rules(),
+        **{limit: "; ".join(s.description for code, s in judgment_signs.SIGNS.items() if limit in first_aid.limits_of([code]))
+           for limit in first_aid.LIMITS})
     if ask_signs:
         prompt += _SIGNS_PROMPT.format(codes="\n".join(
-            f"  - {code}: {sign.description}" for code, sign in judgment_signs.SIGNS.items()))
+            f"  - {code}: {description}" for code, description in judgment_signs.CODES.items()))
     response = await ai_service._openai_client.chat.completions.create(
         model=MODEL,
         messages=[
@@ -148,6 +166,7 @@ async def write(
     if second_check:
         looked = await answer_second_check.look(_said_lines(written), urgent=_is_urgent(written), deadline=deadline)
         written = _without(written, looked.unsafe)
+    written = _safe_first_aid(written, owner_words.signs_in(question))
     if answer_wording.asks_about_medicine(question):
         written = _medicine_first(written)
     written = _vet_once(written)
@@ -196,10 +215,11 @@ def _schema(birds: int, ask_signs: bool) -> dict:
 
     lines = {"type": "array", "items": {"type": "string"}}
     findings = {"birds": fields(**{f"bird_{number}": lines for number in range(1, birds + 1)})} if birds else {}
-    signs = {"signs": {"type": "array", "items": {"type": "string", "enum": list(judgment_signs.SIGNS)}}}
+    signs = {"signs": {"type": "array", "items": {"type": "string", "enum": list(judgment_signs.CODES)}}}
     return fields(
         owner_said=lines, headline={"type": "string"}, **findings, care=lines, see_vet=lines,
-        photo_would_help={"type": "boolean"}, **(signs if ask_signs else {}))
+        photo_would_help={"type": "boolean"},
+        avoid={"type": "array", "items": {"type": "string", "enum": list(first_aid.LIMITS)}}, **(signs if ask_signs else {}))
 
 
 # ── 받은 답 확인 ──────────────────────────────────────────────────────
@@ -289,7 +309,8 @@ def _accept(text: str, question: str, records: list[BirdRecords], language: str)
         _as_text(answer), answer,
         AnswerBasis(owner_said=_owner_said(raw.get("owner_said"), question, check), from_records=from_records),
         photo_would_help=raw.get("photo_would_help") is True,
-        signs=[code for code in _lines(raw.get("signs")) if code in judgment_signs.SIGNS],
+        signs=[code for code in _lines(raw.get("signs")) if code in judgment_signs.CODES],
+        limits=frozenset(_lines(raw.get("avoid"))) & set(first_aid.LIMITS),
         language=language)
 
 
@@ -329,6 +350,35 @@ def _vet_once(written: Written) -> Written:
                 seen.add(fixed)
         return line
     return _edited(written, edit)
+
+
+_CARE_LINES = 6
+
+
+def _safe_first_aid(written: Written, heard: list[str]) -> Written:
+    """[heard]는 보호자의 말에서 알아들은 증상(owner_words). 하면 안 되는 응급 안내를 빼고, 지금 병원에 가야 하는
+    증상이면 AI가 무엇이라고 답하든 병원에 연락하라는 말부터 보이고 정해 둔 할 일을 먼저 둔다."""
+    language = written.language
+    limits = written.limits | first_aid.limits_of(heard)
+    if limits:
+        def edit(line: str) -> str:
+            return answer_wording.replaced(
+                [(sentence, "unsafe" if first_aid.breaks(sentence, limits) else None)
+                 for sentence in answer_wording.SENTENCE_END.split(line)], language, keep_vet=True)
+        written = _edited(written, edit)
+    if judgment_signs.level_of(heard) != judgment_signs.NOW:
+        return written
+    fixed, to_do = answer_wording.VET_NOW[language], first_aid.lines(heard, language, limits)
+    space = "" if language == "zh" else " "
+    if not (answer := written.answer):
+        start = "" if _is_urgent(written) else f"{fixed}\n\n"
+        return written._replace(content=start + written.content + "\n\n" + "\n".join(f"- {line}" for line in to_do))
+    headline = answer.headline
+    if not _is_urgent(written):
+        headline = fixed if headline == answer_wording.CANNOT_JUDGE[language] else f"{fixed}{space}{headline}"
+    care = list(dict.fromkeys(to_do + answer.care))[:max(_CARE_LINES, len(to_do))]
+    answer = answer.model_copy(update={"headline": headline, "care": care})
+    return written._replace(content=_as_text(answer), answer=answer)
 
 
 def _medicine_first(written: Written) -> Written:
@@ -429,7 +479,8 @@ class _Check:
         """어느 한 마리의 칸이 아닌 줄. 말하면 안 되는 문장과 기록에 없는 숫자를 뺀다. 남는 것이 없으면 None."""
         return answer_wording.clean(
             line, self._language, may_say_danger,
-            also_drop=lambda s: answer_wording.recommends_amount(s) or not self._confirmed(s), keep_vet=True) or None
+            also_drop=lambda s: answer_wording.recommends_amount(s) or not self._confirmed(s), keep_vet=True,
+            question=self._question) or None
 
     def _confirmed(self, sentence: str) -> bool:
         """g과 %는 연결된 새의 기록이나 질문에 있을 때만 둔다. 두 마리면 누구의 기록인지 분명해야 한다."""
@@ -445,7 +496,7 @@ class _Check:
     def about(self, bird: BirdRecords, line: str) -> bool:
         """[bird]의 칸에 있는 줄. 이 새의 기록에 있는 숫자만 쓰고 다른 새를 말하지 않아야 한다."""
         # 문장마다 본다. 뒤에 병원에 가라는 문장이 있어도 앞의 판정은 보이지 않아야 한다.
-        if any(reason for _, reason in answer_wording.reasons(line)) or answer_wording.recommends_amount(line):
+        if any(reason for _, reason in answer_wording.reasons(line, question=self._question)) or answer_wording.recommends_amount(line):
             return False
         for other in self._records:
             # 이름이 같거나 한쪽에 들어 있으면 이름으로 가릴 수 없다.
@@ -497,7 +548,10 @@ def _recorded(measure: _Measure, bird: BirdRecords) -> bool:
     if any(_said(measure, text) for text in texts):
         return True
     if measure.percent:
-        return False
+        return any(
+            change.percent is not None and _same(measure.number, abs(change.percent))
+            and measure.direction in (0, 1 if change.percent > 0 else -1)
+            for change in (bird.weight_change, bird.weight_change_7d) if change)
     if measure.is_change or not measure.direction:
         if any(_same(measure.number, abs(change.grams)) and measure.direction in (0, 1 if change.grams > 0 else -1)
                for change in (bird.weight_change, bird.weight_change_7d) if change):

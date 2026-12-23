@@ -80,7 +80,7 @@ def test_other_questions_get_no_advice_about_medicine(user, fakes, question):
 def test_only_the_sentences_about_medicine_are_replaced(user, fakes):
     text = answers(user, "따뜻하게 해 주세요. 항생제를 먹이세요. 2방울씩 하루 두 번이면 돼요. 물도 갈아 주세요.", fakes)
     assert text == ("따뜻하게 해 주세요. 물도 갈아 주세요.\n"
-                    "약의 종류와 양은 조류를 진료하는 수의사와 정해 주세요. 사람이 먹는 약은 먹이지 마세요.")
+                    + ASK_VET_ABOUT_MEDICINE["ko"])
 
 
 @pytest.mark.parametrize("language", VET_NOW)
@@ -99,7 +99,7 @@ def test_an_urgent_sentence_is_kept_or_replaced(user, fakes):
 
 
 def test_a_serious_question_always_mentions_the_vet(user, fakes):
-    assert "병원에 연락해 주세요" in answers(user, "따뜻하게 해 주세요.", fakes, severity="warning", vet="true")
+    assert "진료하는 병원에 물어보는" in answers(user, "따뜻하게 해 주세요.", fakes, severity="warning", vet="true")
 
 
 @pytest.mark.parametrize("text", [
@@ -147,8 +147,8 @@ def test_a_photo_shows_only_what_is_visible(analyze):
     assert (result["mode"], result["part"], result["vet_visit_needed"], result["vet_reason"]) == (
         "part_specific", "eye", True, None)
     assert [(f["area"], f["observation"], f["severity"]) for f in result["findings"]] == [
-        ("eye", "눈 주위가 부어 보여요", "warning"), ("eye", "눈 주위가 젖어 있어요", "caution")]
-    assert result["recommendations"] == ["조류를 진료하는 병원에 이 사진을 보여 주고 물어보세요."]
+        ("eye", "눈 주위가 부어 보여요", "warning"), ("eye", "눈 주위가 젖어 있어요", "warning")]
+    assert result["recommendations"][0].startswith("오늘 조류를 진료하는 병원에 전화해")
 
 
 @pytest.mark.parametrize("mode", ["full_body", "part_specific", "droppings"])
@@ -166,7 +166,7 @@ def test_nothing_seen_is_not_called_normal(analyze, mode, language, nothing):
 def test_droppings_use_the_rows_of_the_released_app(analyze):
     result = analyze("droppings", seen("feces_green", "feces_loose"))["result"]
     assert [(f["component"], f["color"], f["texture"], f["status"]) for f in result["findings"]] == [
-        ("feces", "변이 초록색으로 보여요", "-", "not_visible"), ("feces", "-", "변의 모양이 잡혀 있지 않아요", "caution")]
+        ("feces", "변이 초록색으로 보여요", "-", "not_visible"), ("feces", "-", "변의 모양이 잡혀 있지 않아요", "warning")]
     assert result["possible_conditions"] == []
 
 

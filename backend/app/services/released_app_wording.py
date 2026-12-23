@@ -6,7 +6,7 @@
 """
 import re
 
-from app.services import answer_wording, photo_signs
+from app.services import answer_wording, first_aid, judgment_signs, owner_words, photo_signs
 
 # 앱이 회색 "확인 필요"로 보이는 값. "normal"은 초록색 "정상"으로 보여서 쓰지 않는다.
 NOT_JUDGED = "not_visible"
@@ -25,7 +25,12 @@ class AnswerFilter:
 
     def __init__(self, language: str, question: str = ""):
         self._language = language
+        self._question = question
         self._about_medicine = answer_wording.asks_about_medicine(question)
+        heard = owner_words.signs_in(question)
+        self._limits = first_aid.limits_of(heard)
+        # AI가 critical이라고 하지 않아도 병원에 연락하라는 말이 먼저 나간다.
+        self._urgent = judgment_signs.level_of(heard) == judgment_signs.NOW
         self._buffer = ""
         self._started = False      # 앱에 보이는 글이 나갔는가
         self._after_blank = False
@@ -50,15 +55,17 @@ class AnswerFilter:
             tag, _, rest = line.lstrip().partition("-->")
             severity = _SEVERITY.search(tag)
             self._severity = severity and severity[1].lower()
-            urgent = self._write_once(answer_wording.VET_NOW) + self._write("") if self._severity == "critical" else ""
-            return f"{tag}-->\n{urgent}{self._medicine_first()}{self._line(rest)}"
+            self._urgent = self._urgent or self._severity == "critical"
+            return f"{tag}-->\n{self._vet_first()}{self._medicine_first()}{self._line(rest)}"
         if not line.strip():
             return self._write("") if self._started and not self._after_blank else ""
-        if self._about_medicine:
-            return self._medicine_first() + self._line(line)
+        if self._urgent or self._about_medicine:
+            return self._vet_first() + self._medicine_first() + self._line(line)
 
         bullet = _BULLET.match(line)[0]
-        checked = answer_wording.reasons(line[len(bullet):])
+        checked = [
+            (sentence, reason or ("unsafe" if first_aid.breaks(sentence, self._limits) else None))
+            for sentence, reason in answer_wording.reasons(line[len(bullet):], question=self._question)]
         removed = [sentence for sentence, reason in checked if reason]
         if not removed:
             return self._write(line)
@@ -73,6 +80,12 @@ class AnswerFilter:
             out += self._write_once(answer_wording.ASK_VET_ABOUT_MEDICINE, bullet)
         self._withheld = self._withheld or "verdict" in reasons
         return out
+
+    def _vet_first(self) -> str:
+        if not self._urgent:
+            return ""
+        self._urgent = False
+        return self._write_once(answer_wording.VET_NOW) + self._write("")
 
     def _medicine_first(self) -> str:
         """약을 물으면 AI가 무엇이라고 답하든 정해 둔 말부터 보인다."""

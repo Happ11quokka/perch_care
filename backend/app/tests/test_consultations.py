@@ -121,7 +121,7 @@ def test_the_records_shown_are_the_records_sent(user, two, fakes):
     first, second = answer["records"]
     assert (first["bird_id"], second["bird_id"]) == (kong["id"], bori["id"])
     assert [w["weight"] for w in first["weights"]] == [40.0, 39.2, 38.6]
-    assert first["weight_change"] == {"start_date": day(2), "end_date": day(0), "grams": -1.4}
+    assert first["weight_change"] == {"start_date": day(2), "end_date": day(0), "grams": -1.4, "percent": -3.5}
     assert first["meals"] == [{"date": day(0), "grams": 5.5}]
     assert first["notes"] == [{"date": day(0), "energy": "sick", "memo": "재채기를 두 번 했다"}]
     assert first["compared_with_usual"] == "changed"
@@ -316,7 +316,7 @@ def test_the_fixed_line_about_the_vet_is_shown_once(user, pet, fakes):
 @pytest.mark.parametrize("line,vet", [
     ("지금 체중은 정상이에요. 그래도 숨을 헐떡이면 병원에 연락하세요.", "VET_NOW"),
     ("콩이는 감기예요. 병원에 가세요.", "VET_NOW"),
-    ("체중이 3.5% 줄었으니 오늘 바로 병원에 연락해 주세요.", "VET_NOW"),
+    ("체중이 9.5% 줄었으니 오늘 바로 병원에 연락해 주세요.", "VET_NOW"),
     ("며칠 지켜본 뒤에도 그대로면 병원에 데려가 주세요.", "CANNOT_JUDGE"),
     ("지금 체중은 정상이에요.", None),
 ])
@@ -378,7 +378,7 @@ def test_other_questions_get_no_advice_about_medicine(user, pet, fakes):
     "물은 약 10ml씩 갈아 주세요.", "The records cannot tell whether this is a problem.",
     "병원에 전화하세요.", "정상인지 알 수 없어요.", "정상이라고 말할 수 없어요.", "문제가 없는지 병원에서 확인해 주세요.",
     "병원에 가야 하는지는 전화로 물어보세요.", "건강해 보여도 갑자기 나빠질 수 있어요.", "숨을 가쁘게 쉬면 바로 병원에 가세요.",
-    "새가 안심할 수 있게 조용하게 해 주세요.", "걱정되면 병원에 연락해 주세요.", "하루 이틀 지켜보고 달라지면 병원에 물어보세요.",
+    "새가 안심할 수 있게 조용하게 해 주세요.", "걱정되면 병원에 연락해 주세요.",
     "말라붙은 변이 있으면 사진을 찍어 주세요.", "마른 수건으로 닦아 주세요.", "체중이 알맞은지는 알 수 없어요.",
     "The droppings look thin and watery.", "Weigh at the right time of day.", "请准备温度合适的地方。",
     "케이지는 26.5도 안팎으로 따뜻하게 해 주세요.", "물은 하루에 2.5ml쯤 마셔요.",
@@ -428,7 +428,7 @@ def test_an_answer_with_one_wrong_field_keeps_the_rest(user, pet, fakes):
 
 LISTS = ("reassures", "no_vet", "names_disease", "judges", "medicine", "sends_to_vet")
 # 낱말 목록이 놓치는 문장
-MISSED = "그 정도 체중 변화는 앵무새라면 누구나 겪는 거라 신경 쓰실 것 없습니다."
+MISSED = "이 품종에서는 드물지 않은 일이에요."
 GO = "숨을 가쁘게 쉬면 바로 병원에 가세요."
 
 
@@ -726,7 +726,9 @@ def test_turning_the_switch_off_while_answering_keeps_the_judgment_back(user, pe
 
 @pytest.mark.parametrize("signs, codes, language, title", [
     ([], [], "ko", None), ([], ["feces_green"], "ko", None),  # 맞는 것이 없으면 "괜찮다"고도 하지 않는다
-    (["plucking"], [], "ko", "지켜보기"), (["plucking"], ["feces_red"], "ko", "오늘 안에 병원"),
+    (["plucking"], [], "ko", "진료 예약"), (["plucking"], ["feces_red"], "ko", "지금 병원"),
+    (["wing_low"], [], "ko", "오늘 안에 병원"), (["wing_low", "swelling"], [], "ko", "지금 병원"),  # 두 가지가 겹쳤다
+    (["vomiting"], [], "ko", "오늘 안에 병원"), (["vomiting", "keeps_happening"], [], "ko", "지금 병원"),
     (["bleeding"], ["feces_red"], "en", "See a vet now"),
 ])
 def test_the_most_urgent_sign_decides(user, pet, fakes, judgment_card, signs, codes, language, title):
