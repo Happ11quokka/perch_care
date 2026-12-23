@@ -2,12 +2,15 @@
 
 새 로그인만 남고, 주인에게 메일로 알린다. 지워진 로그인으로 다시 들어오면 새 앱은 빈 계정을 만들지 않는다.
 """
+import asyncio
 from datetime import datetime, timedelta, timezone
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.services import auth_service
 from app.tests.test_login_methods import LINKS, PASSWORD, access, link, me, ok, signed_in, signup
 from app.utils import email
 
@@ -97,9 +100,9 @@ def test_google_then_apple_then_a_password_by_email(client, fakes, account):
 # ── 주인에게 보내는 메일 ─────────────────────────────────────────────────
 
 @pytest.mark.parametrize("header, name, words", [
-    (None, "카카오", ["지우고", "로그아웃", "비밀번호", "연결", "답장"]),
-    ("en-US,en;q=0.9", "Kakao", ["removed", "logged out", "password", "link it again", "reply"]),
-    ("zh-Hans-CN", "Kakao", ["移除", "退出登录", "密码", "重新关联", "回复"]),
+    (None, "카카오", ["확인한 기록이 없어서", "지우고", "로그아웃", "비밀번호", "설정의 ‘연결된 계정’", "답장"]),
+    ("en-US,en;q=0.9", "Kakao", ["no record", "removed", "logged out", "password", "link it again", "Settings > Linked accounts", "reply"]),
+    ("zh-Hans-CN", "Kakao", ["没有此邮箱的验证记录", "移除", "退出登录", "密码", "重新关联", "“设置”的“关联账号”", "回复"]),
 ])
 def test_the_owner_is_told_by_mail(client, fakes, account, header, name, words):
     ok(released(client, fakes, "kakao", "k1", headers={"Accept-Language": header} if header else {}))
@@ -301,9 +304,9 @@ def test_a_reset_that_fails_changes_nothing(client, fakes, account, sql, problem
 
 
 @pytest.mark.parametrize("header, words", [
-    (None, ["비밀번호를 다시 만들", "끊고", "로그아웃", "다시 연결", "답장"]),
-    ("en-US,en;q=0.9", ["password was reset", "unlinked", "logged out", "link it again", "reply"]),
-    ("zh-Hans-CN", ["重新设置了密码", "解除", "退出登录", "重新关联", "回复"]),
+    (None, ["비밀번호를 다시 만들", "확인한 기록이 없어서", "끊고", "로그아웃", "설정의 ‘연결된 계정’", "다시 연결", "답장"]),
+    ("en-US,en;q=0.9", ["password was reset", "no record", "unlinked", "logged out", "link it again", "Settings > Linked accounts", "reply"]),
+    ("zh-Hans-CN", ["重新设置了密码", "没有此邮箱的验证记录", "解除", "退出登录", "重新关联", "“设置”的“关联账号”", "回复"]),
 ])
 def test_the_owner_is_told_about_a_reset_by_mail(client, fakes, account, header, words):
     reset(client, fakes, headers={"Accept-Language": header} if header else {})
@@ -335,18 +338,128 @@ def test_a_mail_that_cannot_be_sent_does_not_fail_the_reset(client, fakes, accou
     assert ME not in caplog.text and fakes.emails[-1]["code"] not in caplog.text
 
 
-def test_a_login_cannot_be_linked_while_the_password_is_being_reset(client, fakes, monkeypatch, sql):
-    tokens = signup(client)
+# ── 비밀번호를 다시 만드는 것과 겹친 요청 ─────────────────────────────────────
+
+def during_the_reset(client, fakes, monkeypatch, request: dict):
+    """재설정이 연결을 지우고 아직 저장하지 않은 때에 request를 보낸다. (기다렸는지, request의 응답)을 준다."""
     code = reset_code(client, fakes)
+    set_password = auth_service._set_password
 
-    class Identities(dict):
-        def get(self, token):  # 제공자의 답을 기다리는 사이에 주인이 비밀번호를 다시 만든다
-            ok(update_password(client, code))
-            return super().get(token)
+    async def run():
+        removed, go_on = asyncio.Event(), asyncio.Event()
 
-    from app.utils import security
-    identities = Identities(a1={"sub": "a1", "email": HIDDEN, "email_verified": True})
-    monkeypatch.setattr(security, "verify_apple_id_token", identities.get)
-    late = signed_in(client, tokens).post(LINKS, json={"provider": "apple", "id_token": "a1"})
-    assert late.status_code == 401
+        async def paused(*args):
+            removed.set()
+            await go_on.wait()
+            await set_password(*args)
+
+        monkeypatch.setattr(auth_service, "_set_password", paused)
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url=str(client.base_url)) as api:
+            resetting = asyncio.create_task(api.post("/auth/update-password", json={
+                "email": ME, "code": code, "new_password": "changed22"}))
+            await asyncio.wait_for(removed.wait(), 10)
+            other = asyncio.create_task(api.request(**request))
+            await asyncio.wait({other}, timeout=1)
+            waited = not other.done()
+            go_on.set()
+            ok(await resetting)
+            return waited, await other
+
+    return asyncio.run(run())
+
+
+def test_a_login_cannot_slip_in_while_the_password_is_being_reset(client, fakes, monkeypatch, sql):
+    # 지울 연결이 있으면 unlinked_logins의 외래 키도 기다리게 하므로, 연결이 없는 계정으로 본다.
+    tokens = signup(client)
+    fakes.social["g7"] = {"sub": "g7", "email": "g7@example.com", "email_verified": True}
+    waited, late = during_the_reset(client, fakes, monkeypatch, {
+        "method": "POST", "url": LINKS, "json": {"provider": "google", "id_token": "g7"},
+        "headers": {"Authorization": f"Bearer {tokens['access_token']}"}})
+    assert (waited, late.status_code) == (True, 401)
     assert sql("SELECT provider FROM social_accounts") == []
+
+
+def test_a_device_cannot_register_while_the_password_is_being_reset(client, fakes, monkeypatch, sql):
+    tokens = signup(client)
+    waited, late = during_the_reset(client, fakes, monkeypatch, {
+        "method": "POST", "url": "/users/me/device-token", "json": {"token": "old", "platform": "ios"},
+        "headers": {"Authorization": f"Bearer {tokens['access_token']}"}})
+    assert (waited, late.status_code) == (True, 401)
+    assert sql("SELECT token FROM device_tokens") == []
+
+
+# ── 대소문자만 다른 주소 ────────────────────────────────────────────────────
+
+def test_an_address_in_another_case_is_the_same_account(client, fakes, sql):
+    account = me(client, signup(client, "Me@Example.com"))
+    linked = ok(released(client, fakes))
+    assert me(client, linked)["id"] == account["id"]
+
+    again = client.post("/auth/signup", json={"email": "ME@example.com", "password": PASSWORD})
+    assert (again.status_code, again.json()) == (409, {"detail": "Signup failed"})
+    assert sql("SELECT email FROM users") == [{"email": "Me@Example.com"}]  # 저장된 주소는 그대로다
+
+
+def test_google_comes_back_to_the_account_after_a_reset_in_another_case(client, fakes, sql):
+    tokens = signup(client, "Me@Example.com")
+    fakes.social["g1"] = {"sub": "g1", "email": ME, "email_verified": True}
+    ok(signed_in(client, tokens).post(LINKS, json={"provider": "google", "id_token": "g1"}))
+    account = me(client, reset(client, fakes))
+    assert me(client, ok(released(client, fakes)))["id"] == account["id"]
+    assert me(client, reset(client, fakes))["id"] == account["id"]
+    assert len(sql("SELECT id FROM users")) == 1
+
+
+def test_two_accounts_that_differ_only_in_case_stay_apart(client, fakes, sql):
+    """전에 만들어진 두 계정. 적은 그대로의 주소가 먼저다."""
+    addresses = ("Me@Example.com", ME)
+    ids = {}
+    for n, address in enumerate(addresses):
+        signup(client, f"u{n}@example.com")
+        sql("UPDATE users SET email = :to WHERE email = :of", to=address, of=f"u{n}@example.com")
+
+    for n, address in enumerate(addresses):
+        ids[address] = me(client, ok(client.post("/auth/login", json={"email": address, "password": PASSWORD})))["id"]
+        assert me(client, ok(released(client, fakes, "google", f"g{n}", address)))["id"] == ids[address]
+    assert len(set(ids.values())) == 2
+
+    for n, address in enumerate(addresses):
+        ok(client.post("/auth/reset-password", json={"email": address}))
+        code, new = fakes.emails[-1], {"email": address, "password": f"changed{n}{n}"}
+        assert code["to"] == address
+        ok(client.post("/auth/verify-reset-code", json={"email": address, "code": code["code"]}))
+        # 한 계정에 보낸 코드로 다른 계정의 비밀번호를 바꿀 수 없다
+        assert client.post("/auth/update-password", json={
+            "email": addresses[1 - n], "code": code["code"], "new_password": "stolen222"}).status_code == 400
+        ok(client.post("/auth/update-password", json={
+            "email": address, "code": code["code"], "new_password": new["password"]}))
+        assert me(client, ok(client.post("/auth/login", json=new)))["id"] == ids[address]
+
+
+# ── 메일의 언어 ──────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("saved, header, code_language, word", [
+    (None, None, "ko", "비밀번호를"), ("zh", None, "zh", "密码"), ("zh", "en-US", "en", "password"),
+])
+def test_mail_follows_the_app_then_the_saved_language(client, fakes, account, sql, saved, header, code_language, word):
+    sql("UPDATE users SET language = :saved", saved=saved)
+    headers = {"Accept-Language": header} if header else {}
+    ok(client.post("/auth/reset-password", json={"email": ME}, headers=headers))
+    assert fakes.emails[-1]["language"] == code_language
+    ok(update_password(client, fakes.emails[-1]["code"], headers=headers))
+    assert word in fakes.notices[-1]["subject"]
+
+
+@pytest.mark.parametrize("saved, word", [(None, "로그인이"), ("zh", "登录方式")])
+def test_the_linking_mail_follows_the_saved_language_without_a_header(client, fakes, account, sql, saved, word):
+    sql("UPDATE users SET language = :saved", saved=saved)
+    ok(released(client, fakes))
+    assert word in fakes.notices[-1]["subject"]
+
+
+def test_asking_for_a_code_answers_the_same_whether_or_not_there_is_an_account(client, fakes, account, sql):
+    sql("UPDATE users SET language = 'zh'")
+    answers = [client.post("/auth/reset-password", json={"email": e}) for e in (ME, "nobody@example.com")]
+    assert answers[0].status_code == answers[1].status_code == 200
+    assert answers[0].json() == answers[1].json()
+    assert [m["to"] for m in fakes.emails] == [ME]

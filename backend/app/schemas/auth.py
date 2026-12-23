@@ -41,7 +41,7 @@ class SignUpRequest(BaseModel):
 
 class SignupCodeRequest(BaseModel):
     email: NewEmail
-    language: str = "ko"  # 메일 언어: ko, en, zh
+    language: str | None = None  # 메일 언어: ko, en, zh. 없으면 Accept-Language, 그것도 없으면 ko
 
 
 class VerifiedSignUpRequest(SignUpRequest):

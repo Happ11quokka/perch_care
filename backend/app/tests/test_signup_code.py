@@ -200,6 +200,12 @@ def test_mail_language(phone, fakes, monkeypatch, language, word):
     assert word in mailer._SIGNUP_TEXT.get(language, mailer._SIGNUP_TEXT["en"])[0]
 
 
+@pytest.mark.parametrize("header, language", [(None, "ko"), ("zh-Hans-CN", "zh")])
+def test_mail_language_without_one_in_the_body(phone, fakes, header, language):
+    ok(phone().post(CODE, json={"email": EMAIL}, headers={"Accept-Language": header} if header else {}))
+    assert fakes.emails[-1]["language"] == language
+
+
 # ── 이메일이 확인됐는지 ────────────────────────────────────────────────
 
 def test_released_app_signup_is_recorded_as_not_verified_until_a_reset(client, fakes, sql):
