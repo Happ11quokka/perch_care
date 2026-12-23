@@ -29,7 +29,8 @@ def answers(user, text, fakes, query=QUESTIONS["ko"], severity="caution", vet="f
 
 @pytest.mark.parametrize("language, line", [
     ("ko", "콩이는 건강해요."), ("ko", "정상 범위에 있어요."), ("ko", "호흡기 감염이에요."), ("ko", "**걱정하지 않으셔도 돼요.**"),
-    ("ko", "병원에 가지 않아도 돼요."), ("en", "Your bird is fine."), ("en", "It has a respiratory infection."),
+    ("ko", "병원에 가지 않아도 돼요."), ("ko", "32g은 일반적인 범위 내에 있습니다."), ("ko", "평균 체중 범위에 속해요."),
+    ("en", "32g is within the typical weight range."), ("zh", "32克在一般范围内。"), ("en", "Your bird is fine."), ("en", "It has a respiratory infection."),
     ("en", "You don't need to take her to the vet."), ("zh", "它很健康。"), ("zh", "没有问题，不用担心。"), ("zh", "不用去医院。"),
 ])
 def test_a_verdict_is_withheld_and_the_rest_stays(user, fakes, language, line):
@@ -60,6 +61,15 @@ def test_a_question_about_medicine_is_answered_first(user, fakes, language, ques
     text = answers(user, "🏠 A\n- B", fakes, question, severity)
     urgent = f"{VET_NOW[language]}\n\n" if severity == "critical" else ""
     assert text == f"{urgent}{ASK_VET_ABOUT_MEDICINE[language]}\n\n🏠 A\n- B"
+
+
+@pytest.mark.parametrize("language, line", [
+    ("ko", "사랑앵무의 일반적인 체중은 30~40g입니다."), ("ko", "온도는 일반적인 범위인 20~25도로 맞춰 주세요."),
+    ("ko", "표준 체중 범위는 30~40g이에요."), ("en", "Budgies typically weigh 30-40g."),
+    ("en", "Keep the temperature in the ideal range of 20-25°C."), ("zh", "虎皮鹦鹉一般重30到40克。"),
+])
+def test_general_numbers_stay(user, fakes, language, line):
+    assert answers(user, f"- {line}", fakes, QUESTIONS[language]) == f"- {line}"
 
 
 @pytest.mark.parametrize("question", ["체중이 약 10g 줄었어요", "근처 약국이 있나요?", "How much should she eat?", "药店在哪里？"])
