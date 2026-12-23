@@ -150,6 +150,7 @@ async def write(
         written = _without(written, looked.unsafe)
     if answer_wording.asks_about_medicine(question):
         written = _medicine_first(written)
+    written = _vet_once(written)
     usage = getattr(response, "usage", None)
     return written._replace(
         signs=written.signs if ask_signs else [],
@@ -254,8 +255,7 @@ def _accept(text: str, question: str, records: list[BirdRecords], language: str)
     raw = _read(text)
     if raw is None:
         # 형식을 지키지 않은 글. 근거는 보호자가 쓴 글과 기록에서 직접 만든다.
-        once = _Once(language)
-        lines = [once(check.shared(line) or "") or None if line.strip() else "" for line in text.splitlines()]
+        lines = [check.shared(line) if line.strip() else "" for line in text.splitlines()]
         content = _joined([line for line in lines if line is not None])
         if not content:
             raise UnusableAnswer
@@ -279,9 +279,11 @@ def _accept(text: str, question: str, records: list[BirdRecords], language: str)
     if not headline.strip() and not (care or see_vet or from_records):
         raise UnusableAnswer
     [headline] = check.clean([headline]) or [""]
-    headline = check.shared(headline) or answer_wording.CANNOT_JUDGE[language]
-    once = _Once(language)
-    headline, care, see_vet = once(headline), once.lines(care), once.lines(see_vet)
+    cannot_judge = answer_wording.CANNOT_JUDGE[language]
+    said = check.shared(headline)
+    if said == cannot_judge:
+        see_vet.append(said)  # 약을 물으면 첫 문장이 바뀐다. 병원 이야기는 거기 있어야 남는다
+    headline = said or cannot_judge
     answer = ConsultationAnswer(headline=headline, from_records=from_records, care=care, see_vet=see_vet)
     return Written(
         _as_text(answer), answer,
@@ -289,25 +291,6 @@ def _accept(text: str, question: str, records: list[BirdRecords], language: str)
         photo_would_help=raw.get("photo_would_help") is True,
         signs=[code for code in _lines(raw.get("signs")) if code in judgment_signs.SIGNS],
         language=language)
-
-
-class _Once:
-    """정해 둔 병원 이야기는 한 답에서 처음 나온 자리에만 둔다."""
-
-    def __init__(self, language: str):
-        self._left = {answer_wording.VET_NOW[language], answer_wording.CANNOT_JUDGE[language]}
-        self._fixed = tuple(self._left)
-
-    def __call__(self, line: str) -> str:
-        for fixed in self._fixed:
-            if fixed in line:
-                if fixed not in self._left:
-                    line = line.replace(fixed, "").strip()
-                self._left.discard(fixed)
-        return line
-
-    def lines(self, lines: list[str]) -> list[str]:
-        return [kept for line in lines if (kept := self(line))]
 
 
 # ── 확인을 지난 답 고치기 ─────────────────────────────────────────────
@@ -329,7 +312,23 @@ def _without(written: Written, unsafe: dict[str, str]) -> Written:
     if not unsafe:
         return written
     language = written.language
-    return _edited(written, lambda line: answer_wording.without(line, unsafe, language))
+    checked = _edited(written, lambda line: answer_wording.without(line, unsafe, language))
+    if written.answer and answer_wording.without(written.answer.headline, unsafe, language) == answer_wording.CANNOT_JUDGE[language]:
+        checked.answer.see_vet.append(answer_wording.CANNOT_JUDGE[language])  # [_accept]와 같은 까닭
+    return checked
+
+
+def _vet_once(written: Written) -> Written:
+    """정해 둔 병원 이야기는 한 답에서 처음 나온 자리에만 둔다. 답을 다 고친 뒤에 부른다."""
+    seen = set()
+
+    def edit(line: str) -> str:
+        for fixed in (answer_wording.VET_NOW[written.language], answer_wording.CANNOT_JUDGE[written.language]):
+            if fixed in line:
+                line = line.replace(fixed, "").strip() if fixed in seen else line
+                seen.add(fixed)
+        return line
+    return _edited(written, edit)
 
 
 def _medicine_first(written: Written) -> Written:
@@ -340,11 +339,7 @@ def _medicine_first(written: Written) -> Written:
         return rest._replace(content=f"{fixed}\n\n{rest.content}")
     headline = "" if answer.headline == answer_wording.CANNOT_JUDGE[written.language] else answer.headline
     space = "" if written.language == "zh" else " "
-    urgent = answer_wording.VET_NOW[written.language]  # 약 이야기를 뺀 줄마다 들어갔을 수 있다
-    answer = answer.model_copy(update={
-        "headline": f"{fixed}{space}{headline}".strip(),
-        **{name: [line for line in getattr(answer, name) if line != urgent or urgent not in headline]
-           for name in ("care", "see_vet")}})
+    answer = answer.model_copy(update={"headline": f"{fixed}{space}{headline}".strip()})
     return rest._replace(content=_as_text(answer), answer=answer)
 
 
@@ -358,9 +353,10 @@ def _edited(written: Written, edit: Callable[[str], str]) -> Written:
         kept = [edit(line) for line in written.content.splitlines()]
         kept = [line for line, was in zip(kept, written.content.splitlines()) if not was or any(ch.isalnum() for ch in line)]
         return written._replace(content=_joined(kept) or cannot_judge)
+    headline = edit(before.headline) or cannot_judge  # 보이는 차례대로 고친다
     from_records = [bird.model_copy(update={"lines": kept}) for bird in before.from_records if (kept := lines(bird.lines))]
     answer = ConsultationAnswer(
-        headline=edit(before.headline) or cannot_judge, from_records=from_records,
+        headline=headline, from_records=from_records,
         care=lines(before.care), see_vet=lines(before.see_vet))
     # 형식을 지킨 답의 근거는 답에 있는 기록과 같다.
     return written._replace(content=_as_text(answer), answer=answer,

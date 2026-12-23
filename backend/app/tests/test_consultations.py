@@ -345,6 +345,29 @@ def test_a_dropped_line_about_the_vet_leaves_a_fixed_line(user, pet, fakes, line
         assert content.count(fixed) == 1 and "따뜻하게 해 주세요." in content
 
 
+@pytest.mark.parametrize("given", [
+    dict(headline="콩이는 건강해요.", see_vet=["며칠 지켜본 뒤에도 그대로면 병원에 데려가 주세요."]),
+    dict(headline="콩이는 건강해요.", birds={"bird_1": ["며칠 지켜본 뒤에도 그대로면 병원에 데려가 주세요."]}),
+    dict(headline="며칠 지켜본 뒤에도 그대로면 병원에 데려가 주세요."),
+])
+@pytest.mark.parametrize("second", [False, True])
+def test_a_medicine_answer_keeps_the_vet(user, pet, fakes, second_check, given, second):
+    """첫 문장이 약 안내로 바뀌어도, 뺀 병원 이야기를 대신하는 말은 한 번 남는다."""
+    if second:
+        second_check(reply(**given))
+    else:
+        fakes.ai_reply = reply(**given)
+    answer = ask(user, pet, text="타이레놀 줘도 돼요?")["answer"]
+    assert answer["answer"]["headline"] == answer_wording.ASK_VET_ABOUT_MEDICINE["ko"]
+    assert answer["answer"]["see_vet"] == [answer_wording.CANNOT_JUDGE["ko"]]
+    assert answer["content"].count(answer_wording.CANNOT_JUDGE["ko"]) == 1
+
+
+def test_the_vet_line_is_shown_once_after_the_second_check(user, pet, second_check):
+    second_check(reply(headline=MISSED, see_vet=["병원에 안 가도 돼요."]), {"reassures": [MISSED]})
+    assert ask(user, pet)["answer"]["content"].count(answer_wording.CANNOT_JUDGE["ko"]) == 1
+
+
 def test_other_questions_get_no_advice_about_medicine(user, pet, fakes):
     fakes.ai_reply = reply(headline="따뜻하게 해 주세요.")
     assert ask(user, pet, text="체중이 약 10g 줄었어요")["answer"]["answer"]["headline"] == "따뜻하게 해 주세요."
