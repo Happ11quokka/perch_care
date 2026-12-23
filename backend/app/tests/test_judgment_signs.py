@@ -1,12 +1,13 @@
 """위급 증상의 한 목록(judgment_signs)과 그것을 쓰는 곳: 판단 카드, 앵박사, 사진, 앱의 위급 안내.
 
-owner_sentences.json의 owner는 보호자의 말, answers는 AI가 쓸 법한 문장이다. seen을 보고 규칙을 고쳤고, held_out은
-규칙을 모르는 쪽이 따로 써서 규칙을 다 만든 뒤에 열었다. held_out에서 틀리는 문장을 보고 규칙을 고치지 않는다.
+owner_sentences.json의 owner는 보호자의 말, answers는 AI가 쓸 법한 문장이다. 보호자의 말은 seen과 second를 모두 보고
+규칙을 고쳤다. owner_sentences_unseen.json은 규칙을 모르는 쪽이 따로 썼고, 규칙을 다 정한 뒤에 열었다.
 """
 import json
 import re
 import time
 from pathlib import Path
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
@@ -18,6 +19,7 @@ from app.tests.test_consultations import ask, check_photo, judgment_card, reply,
 
 LANGUAGES = photo_signs.LANGUAGES
 SENTENCES = json.loads(Path(__file__).with_name("owner_sentences.json").read_text())
+UNSEEN = json.loads(Path(__file__).with_name("owner_sentences_unseen.json").read_text())
 L10N = Path(__file__).resolve().parents[3] / "lib" / "l10n"
 
 
@@ -434,18 +436,45 @@ def shown(half, language, kind):
 
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_the_sentences_the_rules_were_written_from(language):
-    assert misses("seen", language) == (0, 0, 0)
+    assert misses("seen", language) == misses("second", language) == (0, 0, 0)
     assert [shown("seen", language, kind) for kind in ("reassures", "waits", "unsafe_care")] == [0, 0, 0]
 
 
-# 처음 보는 문장(언어마다 보호자의 말 54개, 답 72개)에서 틀리는 수. 늘어나면 안 된다. 낱말 목록만으로는 이만큼
-# 놓친다. AI에게 준 지시가 먼저이고 이것은 그 뒤의 안전망이다. 안심시키는 말은 절반 넘게 그대로 나간다.
-@pytest.mark.parametrize("language, not_now, limit_missed, false_now, reassures, waits, unsafe, good_lost", [
-    ("ko", 8, 2, 1, 14, 6, 3, 1), ("en", 13, 4, 0, 13, 7, 2, 1), ("zh", 8, 2, 0, 17, 5, 3, 3)])
-def test_unseen_sentences(language, not_now, limit_missed, false_now, reassures, waits, unsafe, good_lost):
-    found = misses("held_out", language)
-    assert all(a <= b for a, b in zip(found, (not_now, limit_missed, false_now))), found
-    counts = [shown("held_out", language, kind) for kind in ("reassures", "waits", "unsafe_care")]
+# 답의 규칙(answer_wording)은 second를 보고 고치지 않았다. 안심시키는 말은 절반 넘게 그대로 나간다. 늘어나면 안 된다.
+@pytest.mark.parametrize("language, reassures, waits, unsafe, good_lost", [("ko", 14, 6, 3, 1), ("en", 13, 7, 2, 1), ("zh", 17, 5, 3, 3)])
+def test_unseen_answers(language, reassures, waits, unsafe, good_lost):
+    counts = [shown("second", language, kind) for kind in ("reassures", "waits", "unsafe_care")]
     assert all(a <= b for a, b in zip(counts, (reassures, waits, unsafe))), counts
-    keep = SENTENCES["held_out"]["answers"][language]["keep"]
-    assert len(keep) - shown("held_out", language, "keep") <= good_lost
+    keep = SENTENCES["second"]["answers"][language]["keep"]
+    assert len(keep) - shown("second", language, "keep") <= good_lost
+
+
+# 처음 보는 글에서 틀리는 수. 언어마다 일상의 말 45개, 위급한 말 45개, 이어지는 대화 10개, 따뜻하게 하라는 말과 먹이를
+# 두라는 말 12개씩, 그렇지 않은 말 8개씩이다. 규칙을 모르는 쪽이 썼고, 규칙을 다 정한 뒤에 열어 한 번만 쟀다.
+# 여기서 틀리는 문장을 보고 규칙을 고치지 않는다. 낱말 목록만으로는 이만큼 놓치고, AI에게 준 지시가 먼저다.
+@pytest.mark.parametrize("language, false_now, missed, limit_missed, warm_leaks, food_leaks, good_dropped", [
+    ("ko", 8, 1, 1, 1, 5, 0), ("en", 2, 6, 2, 0, 2, 3), ("zh", 4, 1, 0, 1, 3, 2)])
+def test_unseen_sentences(language, false_now, missed, limit_missed, warm_leaks, food_leaks, good_dropped):
+    def is_now(text):
+        return level_of(owner_words.signs_in(text)) is NOW
+
+    urgent = UNSEEN["urgent"][language]
+    assert sum(map(is_now, UNSEEN["everyday"][language])) <= false_now
+    assert sum(not is_now(row["text"]) for row in urgent) <= missed
+    assert sum(bool(first_aid.limits_of([row["sign"]]) - first_aid.limits_of(owner_words.signs_in(row["text"])))
+               for row in urgent) <= limit_missed
+    care = UNSEEN["care"][language]
+    assert sum(not first_aid.breaks(text, _HEAT) for text in care["warm_bad"]) <= warm_leaks
+    assert sum(not first_aid.breaks(text, _FOOD) for text in care["food_bad"]) <= food_leaks
+    assert sum(first_aid.breaks(text, _HEAT) for text in care["warm_ok"]) + sum(
+        first_aid.breaks(text, _FOOD) for text in care["food_ok"]) <= good_dropped
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_unseen_conversations(language):
+    """앞에서 한 말 때문에 하면 안 되는 것을 잊지 않고, 다른 새의 것을 옮기지도 않는다."""
+    for talk in UNSEEN["conversations"][language]:
+        *before, last = map(consultation_answer.Said, talk["turns"])
+        limits = consultation_answer._hear(last, before, [SimpleNamespace(name=name) for name in talk["birds"]]).limits
+        assert bool(limits & {first_aid.NO_HEAT, first_aid.NO_HEAT_OR_COLD}) is not talk["heat_ok"], talk
+        assert (first_aid.NO_FOOD_NEARBY in limits) is not talk["food_ok"], talk
