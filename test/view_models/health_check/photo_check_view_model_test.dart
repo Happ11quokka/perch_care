@@ -243,6 +243,29 @@ void main() {
       'vet_reason': '감염입니다',
     };
 
+    test('무엇을 할지는 advice로 정하고, 모르는 값은 가장 급한 것으로 본다', () {
+      PhotoAdvice of(String status, [String? advice]) => PhotoAdvice.of(
+            HealthCheckRecord(
+              id: 'c1',
+              petId: 'p1',
+              mode: 'full_body',
+              result: {if (advice != null) 'advice': advice},
+              status: status,
+              checkedAt: DateTime(2026, 12, 9),
+            ),
+          );
+      expect(of('warning', 'call_now'), PhotoAdvice.callNow);
+      expect(of('warning', 'ask_today'), PhotoAdvice.askToday);
+      expect(of('normal', '새 서버의 값'), PhotoAdvice.callNow);
+      // advice가 없는 예전 결과.
+      expect(of('normal'), PhotoAdvice.none);
+      expect(of('not_visible'), PhotoAdvice.none);
+      expect(of('caution'), PhotoAdvice.compare);
+      expect(of('critical'), PhotoAdvice.askToday);
+      expect(of('새 상태'), PhotoAdvice.askToday);
+      expect(PhotoResultText.isNotable('새 상태'), isTrue);
+    });
+
     test('스위치가 꺼져 있으면 AI가 쓴 글을 모두 가린다', () {
       final text = PhotoResultText.of(
         _record(PhotoTarget.eye, result: written),

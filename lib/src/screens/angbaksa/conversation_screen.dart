@@ -480,6 +480,9 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         newRecords = fingerprint != shown;
         shown = fingerprint;
       }
+      if (judging && message.judgment == null) {
+        widgets.add(_Note(l10n.angbaksa_noJudgment));
+      }
       if (message.judgment case final judgment? when judging) {
         widgets.add(
           JudgmentCard(

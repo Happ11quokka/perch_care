@@ -173,7 +173,12 @@ class Judgment {
         title: json['title'] as String,
       );
 
+  /// 서버 `judgment_signs`의 단계: book, today, now.
   final String level;
+
+  /// 모르는 단계도 가장 급한 것으로 본다.
+  bool get isNow => !isBook && level != 'today';
+  bool get isBook => level == 'book';
 
   /// [steps]칸 가운데 몇 칸인지.
   final int step;

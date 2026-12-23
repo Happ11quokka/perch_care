@@ -27,21 +27,32 @@ class PhotoCheckResultBody extends ConsumerWidget {
       assertiveAllowed:
           ref.watch(featureEnabledProvider(AppFeature.assertiveMedicalText)),
     );
+    final callNow = PhotoAdvice.of(record) == PhotoAdvice.callNow;
+    final nextStep = _Section(
+      title: callNow ? l10n.photo_callNowTitle : l10n.photo_nextStep,
+      lines: [
+        if (text.vetReason case final reason?) reason,
+        ...text.nextSteps,
+      ],
+      urgent: callNow,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (text.withheld)
-          PerchCard(child: _Line(photoStatusNotice(l10n, record.status)))
+          PerchCard(
+            child: _Line(
+              callNow
+                  ? l10n.photo_noticeCallNow
+                  : photoStatusNotice(l10n, record.status),
+            ),
+          )
         else ...[
+          // 바로 전화할 점이면 할 일부터 보인다.
+          if (callNow) nextStep,
           _Section(title: l10n.photo_seen, lines: text.observations),
           _Section(title: l10n.photo_possibleCauses, lines: text.causes),
-          _Section(
-            title: l10n.photo_nextStep,
-            lines: [
-              if (text.vetReason case final reason?) reason,
-              ...text.nextSteps,
-            ],
-          ),
+          if (!callNow) nextStep,
         ],
         const SizedBox(height: AppSpacing.md),
         Text(
@@ -62,7 +73,18 @@ String photoStatusNotice(AppLocalizations l10n, String status) {
 }
 
 /// 검토 전에 "정상·주의·위험" 대신 쓰는 표시: 글자색, 바탕색, 이름.
-(Color, Color, String) photoStatusStyle(AppLocalizations l10n, String status) {
+(Color, Color, String) photoStatusStyle(
+  AppLocalizations l10n,
+  HealthCheckRecord record,
+) {
+  if (PhotoAdvice.of(record) == PhotoAdvice.callNow) {
+    return (
+      AppColors.statusDangerText,
+      AppColors.surfaceSunken,
+      l10n.photo_statusCallNow,
+    );
+  }
+  final status = PhotoResultText.statusOf(record);
   if (PhotoResultText.isNotable(status)) {
     return (
       AppColors.statusCaution,
@@ -78,10 +100,15 @@ String photoStatusNotice(AppLocalizations l10n, String status) {
 }
 
 class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.lines});
+  const _Section({
+    required this.title,
+    required this.lines,
+    this.urgent = false,
+  });
 
   final String title;
   final List<String> lines;
+  final bool urgent;
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +123,11 @@ class _Section extends StatelessWidget {
               header: true,
               child: Text(
                 title,
-                style: PerchText.label.copyWith(color: AppColors.textSecondary),
+                style: PerchText.label.copyWith(
+                  color: urgent
+                      ? AppColors.statusDangerText
+                      : AppColors.textSecondary,
+                ),
               ),
             ),
             for (final line in lines) ...[

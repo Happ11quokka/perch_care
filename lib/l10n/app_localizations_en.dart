@@ -915,6 +915,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get angbaksa_noJudgment =>
+      'No level card does not mean your bird is okay. If you are worried, call a vet.';
+
+  @override
   String get angbaksa_nearbyHospital => 'Bird vets nearby';
 
   @override
@@ -1979,12 +1983,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photo_nextStep => 'What to do next';
 
   @override
+  String get photo_callNowTitle => 'Call right now';
+
+  @override
   String get photo_noticeNotable =>
-      'There was something to look at. Show the photo to a vet who treats birds and ask about it.';
+      'There was something to look at. Call a vet who treats birds, show the photo and ask about it.';
+
+  @override
+  String get photo_noticeCallNow =>
+      'Call a vet who treats birds right now. You can show the photo on the way.';
 
   @override
   String get photo_noticeNothing =>
-      'Nothing stood out. If something seems different from usual, ask a vet who treats birds.';
+      'Nothing stood out. This does not mean the bird is healthy. If something seems different from usual, ask a vet who treats birds.';
 
   @override
   String get photo_noticeUnclear =>
@@ -1998,6 +2009,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photo_statusUnclear => 'Hard to tell';
+
+  @override
+  String get photo_statusCallNow => 'Something to call about now';
+
+  @override
+  String get photo_nothingNote =>
+      'This does not mean the bird is healthy. If you are worried, ask a vet.';
 
   @override
   String get photo_disclaimer =>
@@ -4066,6 +4084,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get emergency_callBefore =>
       'Even an open clinic may not see birds. Call before you go and ask if they can see your bird now.';
+
+  @override
+  String get emergency_signsTitle => 'Call right now if you see any of these';
+
+  @override
+  String get emergency_signs =>
+      'Trouble breathing\nBleeding that does not stop\nA seizure, collapse or no response\nLosing balance or a tilted head\nSitting on the cage floor or unable to perch\nNot eating at all\nUnable to swallow\nBreathed smoke or fumes, or ate something harmful\nBitten or scratched by a cat or dog, even with no visible wound\nFell or hit something\nA burn or scald\nA deep wound or what looks like a broken bone\nAn injured eye\nUnable to use a leg or wing\nStraining and unable to lay an egg\nSomething sticking out of the vent\nRed or black droppings\nNo droppings, or far fewer than usual\nToo hot: panting with wings held out\nA hand-fed chick whose crop does not empty';
+
+  @override
+  String get emergency_notListed =>
+      'If it is not listed but you are worried, call anyway.';
+
+  @override
+  String get emergency_onTheWayTitle => 'On the way to the vet';
+
+  @override
+  String get emergency_onTheWay =>
+      'Keep the bird in a dark, quiet carrier with three sides covered by a towel.\nDo not press on the chest, and handle the bird as little as you can.\nDo not force food or water.\nDo not give medicine that was not prescribed.\nDo not put a greasy ointment on the wound.\nDo not give oil or rub it on to help the egg out.';
 
   @override
   String get hospital_emergency => 'Emergency';

@@ -47,6 +47,28 @@ class _NoQuestionsLeft implements AiQuotaRepository {
       );
 }
 
+class _UrgentPhoto extends PhotoCheckViewModel {
+  @override
+  PhotoCheckState build(String arg) => PhotoCheckDone(
+        Uint8List(0),
+        HealthCheckRecord(
+          id: 'check',
+          mode: 'droppings',
+          result: const {
+            'target': 'droppings',
+            'wording': 'observed',
+            'advice': 'call_now',
+            'findings': [
+              {'code': 'feces_red', 'observation': '변에 붉은 부분이 보여요'},
+            ],
+            'recommendations': ['지금 바로 병원에 전화해 주세요.'],
+          },
+          status: 'warning',
+          checkedAt: DateTime(2026, 12, 23),
+        ),
+      );
+}
+
 class _PhotoResult extends PhotoCheckViewModel {
   @override
   PhotoCheckState build(String arg) => PhotoCheckDone(
@@ -130,6 +152,7 @@ void main() {
     WidgetTester tester,
     String path, {
     String language = 'ko',
+    PhotoCheckViewModel Function() photo = _PhotoResult.new,
   }) async {
     tester.view
       ..devicePixelRatio = 1
@@ -145,7 +168,7 @@ void main() {
         aiQuotaRepositoryProvider.overrideWithValue(_NoQuestionsLeft()),
         activePetViewModelProvider.overrideWith(ControllableActivePet.new),
         petListViewModelProvider.overrideWith(_NoPets.new),
-        photoCheckViewModelProvider.overrideWith(_PhotoResult.new),
+        photoCheckViewModelProvider.overrideWith(photo),
       ],
       child: MaterialApp.router(
         theme: AppTheme.light,
@@ -195,6 +218,10 @@ void main() {
     await tester.tap(find.text(l10n.emergency_button));
     await tester.pumpAndSettle();
     expect(find.text(l10n.emergency_callBefore), findsOneWidget);
+    for (final sign in l10n.emergency_signs.split('\n')) {
+      expect(find.text(sign), findsOneWidget);
+    }
+    expect(find.text(l10n.emergency_notListed), findsOneWidget);
     await tester.tap(find.text(l10n.angbaksa_findHospital).last);
     await tester.pumpAndSettle();
 
@@ -233,6 +260,17 @@ void main() {
     await tester.tap(find.byTooltip(l10n.a11y_goBack));
     await tester.pumpAndSettle();
     expect(find.text(l10n.photo_resultTitle), findsOneWidget);
+  });
+
+  testWidgets('바로 전화할 점이 보인 사진은 할 일을 먼저 보이고 병원으로 잇는다', (tester) async {
+    final l10n = await open(tester, '/photo', photo: _UrgentPhoto.new);
+    expect(
+      tester.getTopLeft(find.text(l10n.photo_callNowTitle)).dy,
+      lessThan(tester.getTopLeft(find.text(l10n.photo_seen)).dy),
+    );
+    await tester.tap(find.text(l10n.angbaksa_findHospital));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.hospital_emergencyNoneTitle), findsOneWidget);
   });
 
   testWidgets('급할 때는 병원이 문을 연 것만으로 진료 중이라고 하지 않는다', (tester) async {

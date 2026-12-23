@@ -13,8 +13,9 @@ import '../../widgets/pressable_scale.dart';
 
 /// 위급 안내 시트를 연다 (Figma S16). 찾기를 누르면 응급 필터를 켠 병원 목록으로 간다.
 ///
-/// 서버, 위치, 질문 한도와 상관없이 열린다. 증상과 처치는 수의사 검토(#47) 전이라 적지
-/// 않는다.
+/// 서버, 위치, 질문 한도와 상관없이 열린다. 증상과 할 일은 서버 `judgment_signs`,
+/// `first_aid`의 표와 같은 글이다(서버 테스트가 맞춘다). 문헌을 읽고 쓴 것이고 수의사
+/// 검토(#47) 전이다. 보온과 먹이는 증상에 따라 달라 여기에는 적지 않는다.
 Future<void> showEmergencySheet(BuildContext context) async {
   final find = await showPerchBottomSheet<bool>(
     context, keep: true,
@@ -23,14 +24,6 @@ Future<void> showEmergencySheet(BuildContext context) async {
       return PerchBottomSheet(
         title: l10n.emergency_title,
         actions: [
-          PerchButton(
-            label: l10n.angbaksa_findHospital,
-            icon: const PerchIcon(
-              PerchIconData.map,
-              color: AppColors.onBrandPrimary,
-            ),
-            onPressed: () => Navigator.pop(sheet, true),
-          ),
           PerchButton.text(
             label: l10n.common_close,
             onPressed: () => Navigator.pop(sheet),
@@ -46,6 +39,30 @@ Future<void> showEmergencySheet(BuildContext context) async {
                 style:
                     PerchText.bodyS.copyWith(color: AppColors.textSecondary),
               ),
+            const SizedBox(height: AppSpacing.xs),
+            // 증상 목록이 길어 병원 찾기를 그 위에 둔다.
+            PerchButton(
+              label: l10n.angbaksa_findHospital,
+              icon: const PerchIcon(
+                PerchIconData.map,
+                color: AppColors.onBrandPrimary,
+              ),
+              onPressed: () => Navigator.pop(sheet, true),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _Lines(
+              title: l10n.emergency_signsTitle,
+              lines: l10n.emergency_signs.split('\n'),
+            ),
+            Text(
+              l10n.emergency_notListed,
+              style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _Lines(
+              title: l10n.emergency_onTheWayTitle,
+              lines: l10n.emergency_onTheWay.split('\n'),
+            ),
           ],
         ),
       );
@@ -53,6 +70,40 @@ Future<void> showEmergencySheet(BuildContext context) async {
   );
   if (find == true && context.mounted) {
     await openHospitalSearch(context, emergency: true);
+  }
+}
+
+class _Lines extends StatelessWidget {
+  const _Lines({required this.title, required this.lines});
+
+  final String title;
+  final List<String> lines;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = PerchText.bodyS.copyWith(color: AppColors.textPrimary);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xs,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: PerchText.label.copyWith(color: AppColors.textSecondary),
+          ),
+        ),
+        for (final line in lines)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpacing.sm,
+            children: [
+              ExcludeSemantics(child: Text('•', style: style)),
+              Expanded(child: Text(line, style: style)),
+            ],
+          ),
+      ],
+    );
   }
 }
 

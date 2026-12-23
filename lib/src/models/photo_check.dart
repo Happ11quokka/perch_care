@@ -106,6 +106,31 @@ class PhotoAccessDeniedException implements Exception {
   const PhotoAccessDeniedException();
 }
 
+/// 사진 결과를 보고 무엇을 할지. 서버 `photo_signs`의 advice와 같다. 급한 순서로 뒤에 온다.
+enum PhotoAdvice {
+  none('none'),
+  compare('compare'),
+  askToday('ask_today'),
+  callNow('call_now');
+
+  const PhotoAdvice(this.key);
+
+  final String key;
+
+  /// 모르는 값은 가장 급한 것으로 본다. 이 값이 없는 예전 결과는 `status`로 읽는다.
+  static PhotoAdvice of(HealthCheckRecord record) {
+    final advice = record.result['advice'];
+    if (advice != null) {
+      return values.firstWhere((v) => v.key == advice, orElse: () => callNow);
+    }
+    return switch (record.status) {
+      'normal' || 'not_visible' || 'error' => none,
+      'caution' => compare,
+      _ => askToday,
+    };
+  }
+}
+
 /// 저장된 사진 결과에서 지금 보여도 되는 글.
 ///
 /// 수의사 검토 전에는(`AppFeature.assertiveMedicalText` 꺼짐) 서버가 정한 문장
@@ -175,9 +200,10 @@ class PhotoResultText {
           ? 'normal'
           : record.status;
 
-  /// 살펴볼 점이 있었는지. 등급 이름(정상·위험)은 검토 전에 보이지 않는다.
+  /// 살펴볼 점이 있었는지. 모르는 상태도 있는 것으로 본다. 등급 이름(정상·위험)은
+  /// 검토 전에 보이지 않는다.
   static bool isNotable(String status) =>
-      const {'caution', 'warning', 'critical'}.contains(status);
+      !const {'normal', 'not_visible', 'error'}.contains(status);
 
   final List<String> observations;
   final List<String> causes;

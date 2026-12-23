@@ -36,9 +36,8 @@ class JudgmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final urgent = judgment.step == judgment.steps;
-    final watching = judgment.step == 1;
-    final (title, bar) = watching
+    final urgent = judgment.isNow;
+    final (title, bar) = judgment.isBook
         ? (AppColors.textPrimary, AppColors.textSecondary)
         : urgent
             ? (AppColors.statusDangerText, AppColors.statusDanger)
@@ -99,29 +98,28 @@ class JudgmentCard extends StatelessWidget {
                   ),
               ],
             ),
-          if (!watching)
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                // 글자만큼만 차지해 나란히 두고, 자리가 모자라면 아래로 내린다.
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              // 글자만큼만 차지해 나란히 두고, 자리가 모자라면 아래로 내린다.
+              IntrinsicWidth(
+                child: PerchButton.secondary(
+                  label: l10n.angbaksa_nearbyHospital,
+                  size: PerchButtonSize.small,
+                  icon: const PerchIcon(PerchIconData.map, size: 20),
+                  onPressed: () =>
+                      openHospitalSearch(context, emergency: urgent),
+                ),
+              ),
+              if (onVisitSummary != null)
                 IntrinsicWidth(
-                  child: PerchButton.secondary(
-                    label: l10n.angbaksa_nearbyHospital,
-                    size: PerchButtonSize.small,
-                    icon: const PerchIcon(PerchIconData.map, size: 20),
-                    onPressed: () =>
-                        openHospitalSearch(context, emergency: urgent),
+                  child: PerchButton.text(
+                    label: l10n.angbaksa_visitSummary,
+                    onPressed: onVisitSummary,
                   ),
                 ),
-                if (onVisitSummary != null)
-                  IntrinsicWidth(
-                    child: PerchButton.text(
-                      label: l10n.angbaksa_visitSummary,
-                      onPressed: onVisitSummary,
-                    ),
-                  ),
-              ],
-            ),
+            ],
+          ),
         ],
       ),
     );

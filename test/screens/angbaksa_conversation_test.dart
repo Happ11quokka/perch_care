@@ -397,7 +397,16 @@ void main() {
   });
 
   group('판단 카드', () {
-    Future<void> openJudged(WidgetTester tester, {required bool judging}) {
+    Future<void> openJudged(
+      WidgetTester tester, {
+      required bool judging,
+      Map<String, dynamic>? judgment = const {
+        'level': 'now',
+        'step': 3,
+        'steps': 3,
+        'title': '지금 병원',
+      },
+    }) {
       server.answer = (id, text) async => answeredJson(
             conversationJson('c', {'a': '콩이'}),
             questionJson(id, text, photo: photoJson('p')),
@@ -409,7 +418,7 @@ void main() {
                   {'bird_id': 'a', 'name': '콩이', 'lines': ['3일 동안 1.4g 줄었어요']},
                 ],
               },
-              judgment: {'level': 'now', 'step': 3, 'steps': 3, 'title': '지금 병원'},
+              judgment: judgment,
             ),
           );
       return open(tester, birds: ['a'], judging: judging);
@@ -424,6 +433,35 @@ void main() {
       await tester.tap(find.text('가까운 조류 병원'));
       await tester.pumpAndSettle();
       expect(hospitals.last.queryParameters, {'emergency': 'true'});
+    });
+
+    for (final (level, emergency) in const [
+      ('book', false),
+      ('today', false),
+      ('모르는 단계', true),
+    ]) {
+      testWidgets('$level 단계에서도 병원을 찾는다', (tester) async {
+        await openJudged(
+          tester,
+          judging: true,
+          judgment: {'level': level, 'step': 1, 'steps': 3, 'title': '제목'},
+        );
+        await tester.tap(find.text('가까운 조류 병원'));
+        await tester.pumpAndSettle();
+        expect(
+          hospitals.last.queryParameters,
+          emergency ? {'emergency': 'true'} : isEmpty,
+        );
+      });
+    }
+
+    testWidgets('카드가 없으면 괜찮다는 뜻이 아니라고 알린다', (tester) async {
+      final note = find.textContaining('괜찮다는 뜻은 아니에요');
+      await openJudged(tester, judging: true, judgment: null);
+      expect(note, findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await openJudged(tester, judging: false, judgment: null);
+      expect(note, findsNothing);
     });
 
     testWidgets('꺼져 있으면 서버가 보내도 답과 안내 문구만 보인다', (tester) async {

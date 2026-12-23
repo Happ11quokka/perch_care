@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../models/photo_check.dart';
+import '../../router/hospital_navigation.dart';
 import '../../router/photo_check_navigation.dart';
 import '../../theme/colors.dart';
 import '../../theme/radius.dart';
@@ -83,10 +84,25 @@ class _PhotoCheckScreenState extends ConsumerState<PhotoCheckScreen> {
           onClose: close,
           trailing: const EmergencyButton(),
           actions: [
-            PerchButton(
-              label: l10n.photo_askMore,
-              onPressed: () => close(askAngbaksa: true),
-            ),
+            // 바로 전화할 점이면 묻기보다 병원이 먼저다.
+            if (PhotoAdvice.of(record) == PhotoAdvice.callNow) ...[
+              PerchButton(
+                label: l10n.angbaksa_findHospital,
+                icon: const PerchIcon(
+                  PerchIconData.map,
+                  color: AppColors.onBrandPrimary,
+                ),
+                onPressed: () => openHospitalSearch(context, emergency: true),
+              ),
+              PerchButton.secondary(
+                label: l10n.photo_askMore,
+                onPressed: () => close(askAngbaksa: true),
+              ),
+            ] else
+              PerchButton(
+                label: l10n.photo_askMore,
+                onPressed: () => close(askAngbaksa: true),
+              ),
             PerchButton.text(label: l10n.common_close, onPressed: close),
           ],
           children: [

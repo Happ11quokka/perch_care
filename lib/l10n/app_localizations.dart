@@ -1642,6 +1642,12 @@ abstract class AppLocalizations {
   /// **'기록에서 본 것: {lines}'**
   String angbaksa_judgmentRecords(String lines);
 
+  /// No description provided for @angbaksa_noJudgment.
+  ///
+  /// In ko, this message translates to:
+  /// **'단계 카드가 없다고 괜찮다는 뜻은 아니에요. 걱정되면 병원에 전화해 주세요.'**
+  String get angbaksa_noJudgment;
+
   /// No description provided for @angbaksa_nearbyHospital.
   ///
   /// In ko, this message translates to:
@@ -3322,16 +3328,28 @@ abstract class AppLocalizations {
   /// **'이렇게 해 보세요'**
   String get photo_nextStep;
 
+  /// No description provided for @photo_callNowTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 바로 전화해 주세요'**
+  String get photo_callNowTitle;
+
   /// No description provided for @photo_noticeNotable.
   ///
   /// In ko, this message translates to:
-  /// **'살펴볼 점이 있었어요. 조류를 진료하는 병원에 사진을 보여 주고 물어보세요.'**
+  /// **'살펴볼 점이 있었어요. 조류를 진료하는 병원에 전화해 사진을 보여 주고 물어보세요.'**
   String get photo_noticeNotable;
+
+  /// No description provided for @photo_noticeCallNow.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 바로 조류를 진료하는 병원에 전화해 주세요. 사진은 가는 길에 보여 주면 돼요.'**
+  String get photo_noticeCallNow;
 
   /// No description provided for @photo_noticeNothing.
   ///
   /// In ko, this message translates to:
-  /// **'눈에 띄는 점은 찾지 못했어요. 평소와 다른 모습이 있으면 조류를 진료하는 병원에 물어보세요.'**
+  /// **'눈에 띄는 점은 찾지 못했어요. 건강하다는 뜻은 아니에요. 평소와 다른 모습이 있으면 조류를 진료하는 병원에 물어보세요.'**
   String get photo_noticeNothing;
 
   /// No description provided for @photo_noticeUnclear.
@@ -3357,6 +3375,18 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'알기 어려움'**
   String get photo_statusUnclear;
+
+  /// No description provided for @photo_statusCallNow.
+  ///
+  /// In ko, this message translates to:
+  /// **'바로 전화할 점 있음'**
+  String get photo_statusCallNow;
+
+  /// No description provided for @photo_nothingNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'건강하다는 뜻은 아니에요. 걱정되면 병원에 물어보세요.'**
+  String get photo_nothingNote;
 
   /// No description provided for @photo_disclaimer.
   ///
@@ -6513,6 +6543,36 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'문을 연 병원이라도 새를 보지 않을 수 있어요. 가기 전에 전화해서 지금 새를 볼 수 있는지 꼭 물어보세요.'**
   String get emergency_callBefore;
+
+  /// No description provided for @emergency_signsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이런 증상이면 지금 바로 전화하세요'**
+  String get emergency_signsTitle;
+
+  /// No description provided for @emergency_signs.
+  ///
+  /// In ko, this message translates to:
+  /// **'숨쉬기 힘들어해요\n피가 멈추지 않아요\n발작하거나 쓰러졌거나 반응이 없어요\n균형을 잃거나 고개가 기울었어요\n바닥에 주저앉아 있거나 횃대에 앉지 못해요\n전혀 먹지 않아요\n삼키지 못해요\n연기나 독성 물질을 들이마셨거나 해로운 것을 먹었어요\n고양이나 개에게 물리거나 할퀴였어요. 상처가 안 보여도요\n떨어지거나 부딪혔어요\n데었어요\n깊은 상처가 있거나 뼈가 부러진 것 같아요\n눈을 다쳤어요\n다리나 날개를 쓰지 못해요\n알을 낳지 못하고 힘을 주고 있어요\n총배설강(배설하는 곳)에서 무언가 빠져나와 있어요\n변이 붉거나 검어요\n변이 없거나 크게 줄었어요\n더워서 헐떡이며 날개를 벌리고 있어요\n손으로 먹이는 새끼의 소낭이 비지 않아요'**
+  String get emergency_signs;
+
+  /// No description provided for @emergency_notListed.
+  ///
+  /// In ko, this message translates to:
+  /// **'여기에 없어도 걱정되면 전화하세요.'**
+  String get emergency_notListed;
+
+  /// No description provided for @emergency_onTheWayTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'병원에 가는 동안'**
+  String get emergency_onTheWayTitle;
+
+  /// No description provided for @emergency_onTheWay.
+  ///
+  /// In ko, this message translates to:
+  /// **'어둡고 조용한 이동장에 두고, 세 면을 수건으로 가려 주세요.\n가슴을 누르지 말고, 되도록 만지지 마세요.\n억지로 먹이거나 물을 넣지 마세요.\n처방받지 않은 약은 주지 마세요.\n상처에 기름진 연고를 바르지 마세요.\n알이 나오게 하려고 기름을 먹이거나 바르지 마세요.'**
+  String get emergency_onTheWay;
 
   /// No description provided for @hospital_emergency.
   ///

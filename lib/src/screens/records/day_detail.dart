@@ -898,8 +898,7 @@ class _PhotoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final (color, _, status) = 
-        photoStatusStyle(l10n, PhotoResultText.statusOf(record));
+    final (color, _, status) = photoStatusStyle(l10n, record);
     // 예전 AI의 판정은 검토되지 않아 보여 주지 않는다.
     final reviewed = PhotoResultText.isReviewed(record.result);
     const noImage = SizedBox.square(

@@ -10,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:perch_care/l10n/app_localizations.dart';
 import 'package:perch_care/src/models/first_use.dart';
+import 'package:perch_care/src/models/health_check_record.dart';
+import 'package:perch_care/src/models/photo_check.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/router/app_router.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
@@ -201,6 +203,38 @@ void _flows(String language) {
     await tester.tapTooltip(l10n.friend_more);
     await tester.tapText(l10n.angbaksa_delete);
     await tester.tapText(l10n.common_delete);
+    await tester.finish();
+  });
+
+  testWidgets('바로 전화할 사진: 결과에서 병원 찾기, 위급 안내의 끝까지', (tester) async {
+    final world = LayoutWorld()
+      ..photoOutcome = PhotoChecked(HealthCheckRecord(
+        id: 'check-2',
+        petId: layoutPet.id,
+        mode: 'droppings',
+        status: 'warning',
+        checkedAt: DateTime(2026, 12, 9),
+        result: {
+          'wording': 'observed',
+          'target': 'droppings',
+          'advice': 'call_now',
+          'findings': const [
+            {'code': 'feces_red', 'observation': 'www'},
+          ],
+          'recommendations': [l10n.photo_noticeCallNow],
+        },
+      ));
+    await start(tester, world, RoutePaths.angbaksa);
+    await tester.tapLabel(l10n.angbaksa_photo);
+    await tester.tapLabel(l10n.photo_shutter);
+    expect(find.text(l10n.photo_callNowTitle), findsOneWidget);
+    await tester.tapText(l10n.emergency_button);
+    await tester.ensureVisible(
+      find.text(l10n.emergency_onTheWay.split('\n').last),
+    );
+    await tester.settle();
+    await tester.tapText(l10n.common_close);
+    await tester.tapText(l10n.angbaksa_findHospital);
     await tester.finish();
   });
 

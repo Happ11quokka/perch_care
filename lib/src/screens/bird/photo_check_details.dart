@@ -31,7 +31,7 @@ String photoCheckSummary(
     format.format(date),
     l10n.photo_targetName(PhotoTarget.of(record)?.key ?? ''),
     if (PhotoResultText.isReviewed(record.result))
-      photoStatusStyle(l10n, PhotoResultText.statusOf(record)).$3,
+      photoStatusStyle(l10n, record).$3,
   ].join(' · ');
 }
 
@@ -75,9 +75,9 @@ class PhotoCheckDetails extends StatelessWidget {
         if (reviewed) ...[
           Text(l10n.photo_checkedAs(target), style: quiet),
           Text(
-            photoStatusStyle(l10n, PhotoResultText.statusOf(record)).$3,
+            photoStatusStyle(l10n, record).$3,
             style: PerchText.label.copyWith(
-              color: photoStatusStyle(l10n, PhotoResultText.statusOf(record)).$1,
+              color: photoStatusStyle(l10n, record).$1,
             ),
           ),
           if (observations.isNotEmpty)
@@ -85,6 +85,8 @@ class PhotoCheckDetails extends StatelessWidget {
               '${l10n.photo_seen}: ${observations.join(' ')}',
               style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
             ),
+          if (PhotoResultText.statusOf(record) == 'normal')
+            Text(l10n.photo_nothingNote, style: quiet),
           Text(l10n.photo_disclaimer, style: quiet),
         ] else
           Text(l10n.birdPhotos_oldResult, style: quiet),
