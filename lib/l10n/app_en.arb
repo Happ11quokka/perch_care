@@ -58,6 +58,8 @@
   "account_exists": "There's already an account with this email",
   "account_existsBody": "Sign in to the same account?",
   "account_noMethodBody": "You can't use your original sign-in method on this device. Create a password to sign in with your email.",
+  "account_unlinked": "This login is no longer linked to your account",
+  "account_unlinkedBody": "Log in with your account's email, then link this login again in Settings. If you don't have a password, tap ‘I forgot my password’ to create one.",
   "account_continueGoogle": "Continue with Google",
   "account_continueApple": "Continue with Apple",
   "account_createPassword": "Create a password",

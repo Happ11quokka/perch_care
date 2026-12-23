@@ -148,6 +148,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can\'t use your original sign-in method on this device. Create a password to sign in with your email.';
 
   @override
+  String get account_unlinked =>
+      'This login is no longer linked to your account';
+
+  @override
+  String get account_unlinkedBody =>
+      'Log in with your account\'s email, then link this login again in Settings. If you don\'t have a password, tap ‘I forgot my password’ to create one.';
+
+  @override
   String get account_continueGoogle => 'Continue with Google';
 
   @override

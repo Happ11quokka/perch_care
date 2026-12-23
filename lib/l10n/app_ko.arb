@@ -58,6 +58,8 @@
   "account_exists": "이 이메일로 가입한 계정이 있어요",
   "account_existsBody": "같은 계정으로 이어서 로그인할까요?",
   "account_noMethodBody": "이 기기에서는 가입한 방식으로 로그인할 수 없어요. 비밀번호를 만들면 이메일로 로그인할 수 있어요.",
+  "account_unlinked": "이 로그인은 계정과 연결이 끊어졌어요",
+  "account_unlinkedBody": "쓰던 계정의 이메일로 로그인한 뒤 설정에서 다시 연결해 주세요. 비밀번호가 없으면 ‘비밀번호를 잊었어요’에서 만들 수 있어요.",
   "account_continueGoogle": "Google 계정으로 계속하기",
   "account_continueApple": "Apple로 계속하기",
   "account_createPassword": "비밀번호 만들기",

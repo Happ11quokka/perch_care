@@ -165,6 +165,17 @@ void main() {
       expect(existing.methods, [LoginMethod.email, LoginMethod.apple]);
     });
 
+    test('계정에서 지워진 로그인이면 unlinked로 전달한다', () async {
+      when(() => service.signInWithGoogle(idToken: any(named: 'idToken')))
+          .thenAnswer((_) async =>
+              SocialLoginResult.accountExists(email: '', loginMethods: []));
+
+      final result = await repo.signInWithGoogle(idToken: 'tok');
+
+      expect((result as LoginAccountExists).unlinked, isTrue);
+      expect(result.methods, isEmpty);
+    });
+
     test('signupRequired maps to LoginSignupRequired', () async {
       when(() => service.signInWithGoogle(idToken: any(named: 'idToken')))
           .thenAnswer((_) async => SocialLoginResult.signupNeeded(

@@ -15,6 +15,7 @@ enum AccountExistsChoice { google, apple, email, createPassword }
 /// 같은 이메일로 이미 가입한 계정이 있을 때 원래 방법을 안내한다 (Figma O3x).
 ///
 /// 여기서 계정을 연결하지 않는다. 연결은 로그인한 뒤 설정에서만 한다.
+/// 계정에서 지워진 소셜 로그인이면 이메일 로그인을 안내한다.
 /// '다른 방법 보기'나 바깥을 누르면 null.
 Future<AccountExistsChoice?> showAccountExistsSheet(
   BuildContext context,
@@ -35,6 +36,26 @@ class _AccountExistsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     void choose(AccountExistsChoice choice) => Navigator.pop(context, choice);
+
+    if (account.unlinked) {
+      return PerchBottomSheet(
+        title: l10n.account_unlinked,
+        actions: [
+          PerchButton(
+            label: l10n.login_continueEmail,
+            onPressed: () => choose(AccountExistsChoice.email),
+          ),
+          PerchButton.text(
+            label: l10n.account_otherMethods,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
+        child: Text(
+          l10n.account_unlinkedBody,
+          style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
+        ),
+      );
+    }
 
     final buttons = [
       for (final method in account.methods)

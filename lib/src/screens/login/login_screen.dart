@@ -90,6 +90,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         await _signIn(LoginMethod.google);
       case AccountExistsChoice.apple:
         await _signIn(LoginMethod.apple);
+      case AccountExistsChoice.email when account.unlinked:
+        context.pushNamed(RouteNames.emailLogin);
       case AccountExistsChoice.email:
         context.pushNamed(RouteNames.emailPassword, extra: account.email);
       case AccountExistsChoice.createPassword:

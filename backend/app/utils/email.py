@@ -51,6 +51,35 @@ _SIGNUP_TEXT = {
     ),
 }
 
+# subject와 title, 본문 문단. {provider}는 새로 연결한 로그인의 이름이다.
+_LOGIN_ADDED_TEXT = {
+    "ko": (
+        "{provider} 로그인이 추가됐어요",
+        "이 이메일을 쓰는 {provider} 계정으로 로그인해서, 같은 이메일의 Perch Care 계정에 연결했어요. 새와 기록은 그대로예요.",
+        "전에 이 이메일을 확인한 적이 없어서, 계정을 지키려고 전에 쓰던 비밀번호와 연결된 로그인을 지우고 전에 로그인한 모든 기기에서 로그아웃했어요. 지금은 {provider}로만 로그인할 수 있어요.",
+        "비밀번호를 쓰려면 앱의 로그인 화면에서 이 이메일로 비밀번호를 다시 만들어 주세요.",
+        "다른 계정으로도 로그인하려면 먼저 {provider}로 로그인한 뒤 앱의 계정 연결 메뉴에서 다시 연결해 주세요. 연결하기 전에 그 계정으로 로그인하면 새가 없는 새 계정이 열릴 수 있어요.",
+        "직접 로그인한 것이 아니라면 이 메일에 답장해 주세요. 도와드릴게요.",
+    ),
+    "en": (
+        "{provider} login added",
+        "The {provider} account that uses this email was used to log in, so we linked it to the Perch Care account with the same email. Your birds and records are still there.",
+        "This email had never been confirmed. To protect the account, we removed the earlier password and linked logins and logged out every device that was logged in before. For now, {provider} is the only way to log in.",
+        "To use a password, reset it with this email on the app's login screen.",
+        "To log in with another account too, log in with {provider} first, then link it again under linked accounts in the app. If you log in with that account before linking it, a new account without your birds may open.",
+        "If this wasn't you, reply to this email and we'll help.",
+    ),
+    "zh": (
+        "已添加 {provider} 登录方式",
+        "使用此邮箱的 {provider} 账号登录了 Perch Care，我们已将它关联到同一邮箱的账号。您的鸟和记录都还在。",
+        "此邮箱之前没有验证过。为了保护账号，我们移除了之前的密码和已关联的登录方式，并让之前登录的所有设备退出登录。目前只能通过 {provider} 登录。",
+        "如需使用密码，请在应用的登录页面用此邮箱重新设置密码。",
+        "如需同时使用其他账号登录，请先通过 {provider} 登录，再在应用的关联账号中重新关联。如果在关联之前用那个账号登录，可能会打开一个没有您的鸟的新账号。",
+        "如果不是您本人登录的，请回复此邮件，我们会为您提供帮助。",
+    ),
+}
+_PROVIDER_NAME = {"google": "Google", "apple": "Apple", "kakao": "Kakao"}
+
 
 def send_reset_code_email(to_email: str, code: str, language: str) -> None:
     """비밀번호 재설정 코드를 보낸다. 모르는 언어는 영어로 보낸다."""
@@ -62,20 +91,27 @@ def send_signup_code_email(to_email: str, code: str, language: str) -> None:
     _send_code(to_email, code, _SIGNUP_TEXT.get(language, _SIGNUP_TEXT["en"]))
 
 
+def send_login_added_email(to_email: str, provider: str, language: str) -> None:
+    """소셜 로그인이 자동으로 연결되면서 전의 로그인이 지워졌다고 알린다. 모르는 언어는 영어로 보낸다.
+
+    로그인되는 링크나 코드는 넣지 않는다. 도움은 답장으로 받는다. 답장은 보낸 주소(smtp_user)로 온다.
+    """
+    name = "카카오" if (language, provider) == ("ko", "kakao") else _PROVIDER_NAME[provider]
+    title, *paragraphs = (
+        line.format(provider=name) for line in _LOGIN_ADDED_TEXT.get(language, _LOGIN_ADDED_TEXT["en"]))
+    body = "".join(
+        f'<p style="color: #97928A; font-size: 14px; margin-bottom: 16px;">{p}</p>' for p in paragraphs)
+    html = f"""\
+    <div style="font-family: 'Pretendard', Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px;">
+      <h2 style="color: #1A1A1A; margin-bottom: 24px;">{title}</h2>
+      {body}
+    </div>
+    """
+    _deliver(to_email, f"[Perch Care] {title}", "\n\n".join([title, *paragraphs]), html)
+
+
 def _send_code(to_email: str, code: str, content: tuple[str, str, str, str, str]) -> None:
-    """Gmail SMTP로 코드를 보낸다."""
-    settings = get_settings()
     subject, title, lead, valid, ignore = content
-
-    if not settings.smtp_user or not settings.smtp_password:
-        print(f"[DEV] SMTP not configured. {subject} for {to_email}: {code}")
-        return
-
-    msg = MIMEMultipart("alternative")
-    msg["Subject"] = subject
-    msg["From"] = settings.smtp_user
-    msg["To"] = to_email
-
     text = f"{title}: {code}\n\n{valid}"
     html = f"""\
     <div style="font-family: 'Pretendard', Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px;">
@@ -92,7 +128,20 @@ def _send_code(to_email: str, code: str, content: tuple[str, str, str, str, str]
       </p>
     </div>
     """
+    _deliver(to_email, subject, text, html)
 
+
+def _deliver(to_email: str, subject: str, text: str, html: str) -> None:
+    """Gmail SMTP로 보낸다. 설정하지 않은 개발 서버에서는 화면에 찍는다."""
+    settings = get_settings()
+    if not settings.smtp_user or not settings.smtp_password:
+        print(f"[DEV] SMTP not configured. {subject} for {to_email}: {text}")
+        return
+
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = subject
+    msg["From"] = settings.smtp_user
+    msg["To"] = to_email
     msg.attach(MIMEText(text, "plain"))
     msg.attach(MIMEText(html, "html"))
 
