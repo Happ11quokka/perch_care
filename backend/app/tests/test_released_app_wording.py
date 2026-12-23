@@ -53,7 +53,7 @@ def test_medicine_is_left_to_the_vet(user, fakes, language, line, said):
 
 
 @pytest.mark.parametrize("language, question", [
-    ("ko", "감기약 먹여도 되나요? 사람 약이요"), ("ko", "타이레놀 조금 줘도 돼요?"), ("en", "Can I give my parrot ibuprofen?"),
+    ("ko", "감기약 먹여도 되나요? 사람 약이요"), ("ko", "타이레놀 조금 줘도 돼요?"), ("ko", "약 먹여도 되나요?"), ("ko", "다리에 약 발라도 돼요?"), ("en", "Can I give my parrot ibuprofen?"),
     ("en", "Is human medicine okay for birds?"), ("zh", "可以给鹦鹉喂人用的感冒药吗？"),
 ])
 @pytest.mark.parametrize("severity", ["critical", "caution", None])
@@ -72,7 +72,7 @@ def test_general_numbers_stay(user, fakes, language, line):
     assert answers(user, f"- {line}", fakes, QUESTIONS[language]) == f"- {line}"
 
 
-@pytest.mark.parametrize("question", ["체중이 약 10g 줄었어요", "근처 약국이 있나요?", "How much should she eat?", "药店在哪里？"])
+@pytest.mark.parametrize("question", ["체중이 약 10g 줄었어요", "약 사흘 전부터 그래요", "목욕은 약 주 1회면 되나요?", "근처 약국이 있나요?", "How much should she eat?", "药店在哪里？"])
 def test_other_questions_get_no_advice_about_medicine(user, fakes, question):
     assert answers(user, "- 물을 갈아 주세요.", fakes, question) == "- 물을 갈아 주세요."
 
