@@ -227,6 +227,8 @@ _MEDICINE = _any(
 # 약이라는 말만으로는 빼지 않는다("사람 약은 위험해요"). 주라는 말이나 용량이 함께 있을 때만 본다. "약 10ml"의 약은 대략이라는 뜻이다.
 _ABOUT_MEDICINE = _any(
     r"(?<![가-힣])약[을은이의도](?![가-힣])|사람 ?약|투약|투여|복용", r"\bmedic(?:ines?|ations?)\b|\bmeds\b|\bdrugs?\b", r"药(?!店|房)|服用")
+# 묻는 말에서는 조사를 자주 뺀다: "약 발라도 돼요?" "약 사흘 전"과 "약 주 1회"의 약은 대략이라는 뜻이다.
+_USE_MEDICINE = _any(r"(?<![가-힣])약 ?(?:좀 |조금 )?(?:발라|바르|바를|먹|줘|주면|주어|줄까|줄 수|써|쓰|쓸|넣)")
 _DOSE = _any(
     r"\d\s*(?:ml|㎖|cc|밀리리터|毫升)",
     r"(?:\d+|반|한|두|세|네|half(?: an?)?|quarter|an?|one|two|three|four|five|ten|few|半|一|两|三|几)"
@@ -339,7 +341,7 @@ def is_urgent(sentence: str) -> bool:
 
 
 def asks_about_medicine(question: str) -> bool:
-    return bool(_MEDICINE.search(question) or _ABOUT_MEDICINE.search(question))
+    return bool(_MEDICINE.search(question) or _ABOUT_MEDICINE.search(question) or _USE_MEDICINE.search(question))
 
 
 def loses_vet(sentence: str) -> bool:
