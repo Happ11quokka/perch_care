@@ -343,7 +343,7 @@ void main() {
     expect((server.asked.last.photo, server.asked.last.text), ('p', '이거예요'));
     expect(server.asked.last.conversation, server.asked.first.conversation);
     expect(find.text('보리 · 배설물 사진 확인'), findsNothing);
-    expect(find.text('보리 · 배설물로 분석했어요'), findsOneWidget);
+    expect(find.text('보리 · AI가 배설물로 분석했어요'), findsOneWidget);
     expect(find.text('변이 노란색으로 보여요'), findsOneWidget);
   });
 

@@ -423,7 +423,7 @@ void main() {
       await tap(tester, '위급해요');
       expect(find.text('위급한 증상인가요?'), findsOneWidget);
       await tap(tester, '닫기');
-      expect(find.text('사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.'), findsOneWidget);
+      expect(find.text('AI가 사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.'), findsOneWidget);
 
       await tap(tester, '지난 사진 결과 모두 보기');
       expect(find.text('위급해요'), findsOneWidget);

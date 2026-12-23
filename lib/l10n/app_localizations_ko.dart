@@ -1067,6 +1067,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get angbaksa_more => '더보기';
 
   @override
+  String get angbaksa_aiNotice => '앵박사는 AI예요. AI가 만든 답은 틀릴 수 있어요';
+
+  @override
+  String get angbaksa_aiAnswer => 'AI가 만든 답';
+
+  @override
   String get angbaksa_answerNote => '앵박사의 답은 기록과 일반적인 돌봄 정보예요. 진단이 아니에요';
 
   @override
@@ -1827,7 +1833,7 @@ class AppLocalizationsKo extends AppLocalizations {
       'droppings': '배설물로',
       'other': '사진으로',
     });
-    return '$_temp0 분석했어요';
+    return 'AI가 $_temp0 분석했어요';
   }
 
   @override
@@ -1876,7 +1882,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get photo_statusUnclear => '알기 어려움';
 
   @override
-  String get photo_disclaimer => '사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.';
+  String get photo_disclaimer => 'AI가 사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.';
 
   @override
   String streak_days(int count) {

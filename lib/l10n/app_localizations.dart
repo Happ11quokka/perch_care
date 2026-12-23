@@ -1942,6 +1942,18 @@ abstract class AppLocalizations {
   /// **'더보기'**
   String get angbaksa_more;
 
+  /// No description provided for @angbaksa_aiNotice.
+  ///
+  /// In ko, this message translates to:
+  /// **'앵박사는 AI예요. AI가 만든 답은 틀릴 수 있어요'**
+  String get angbaksa_aiNotice;
+
+  /// No description provided for @angbaksa_aiAnswer.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI가 만든 답'**
+  String get angbaksa_aiAnswer;
+
   /// No description provided for @angbaksa_answerNote.
   ///
   /// In ko, this message translates to:
@@ -3223,7 +3235,7 @@ abstract class AppLocalizations {
   /// No description provided for @photo_checkedAs.
   ///
   /// In ko, this message translates to:
-  /// **'{target, select, full_body{전체 모습으로} eye{눈으로} beak{부리로} feather{깃털로} foot{발로} droppings{배설물로} other{사진으로}} 분석했어요'**
+  /// **'AI가 {target, select, full_body{전체 모습으로} eye{눈으로} beak{부리로} feather{깃털로} foot{발로} droppings{배설물로} other{사진으로}} 분석했어요'**
   String photo_checkedAs(String target);
 
   /// No description provided for @photo_change.
@@ -3313,7 +3325,7 @@ abstract class AppLocalizations {
   /// No description provided for @photo_disclaimer.
   ///
   /// In ko, this message translates to:
-  /// **'사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.'**
+  /// **'AI가 사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.'**
   String get photo_disclaimer;
 
   /// No description provided for @streak_days.

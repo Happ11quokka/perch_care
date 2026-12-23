@@ -147,6 +147,14 @@ def test_the_link_shows_facts_and_never_ai_text_or_the_owner(new_user, new_pet, 
         assert hidden not in html, hidden
 
 
+@pytest.mark.parametrize("language, notice", [
+    ("ko", "AI가 사진 한 장만 보고"), ("en", "AI chose these sentences"), ("zh", "由 AI 仅根据一张照片"),
+])
+def test_the_link_says_ai_looked_at_the_photos(user, pet, client, photo_check, language, notice):
+    photo_check(target="droppings", wording="observed", findings=[{"code": "feces_red"}])
+    assert notice in page(client, share(user, pet, language))
+
+
 def test_health_state_and_food_stay_out(user, pet, client, weigh):
     """앱이 계산한 상태와 사료 기록은 보호자가 링크로 보내기로 한 것이 아니다."""
     for days, weight in ((3, 95), (2, 95), (1, 95), (0, 80)):

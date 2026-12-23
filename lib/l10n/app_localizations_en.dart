@@ -1128,6 +1128,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get angbaksa_more => 'Show more';
 
   @override
+  String get angbaksa_aiNotice =>
+      'Dr. Parrot is an AI. Its answers can be wrong';
+
+  @override
+  String get angbaksa_aiAnswer => 'Answer written by AI';
+
+  @override
   String get angbaksa_answerNote =>
       'Answers use your records and general care information. They are not a diagnosis';
 
@@ -1921,7 +1928,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'droppings': 'droppings',
       'other': 'photo',
     });
-    return 'Checked as $_temp0';
+    return 'Checked by AI as $_temp0';
   }
 
   @override
@@ -1972,7 +1979,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photo_disclaimer =>
-      'This is based on one photo only. It is not a diagnosis.';
+      'AI wrote this from one photo only. It is not a diagnosis.';
 
   @override
   String streak_days(int count) {

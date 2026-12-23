@@ -171,6 +171,94 @@ void main() {
     await finish(tester);
   });
 
+  testWidgets('첫 화면, 답, 사진 결과, 방문 요약은 AI가 만들었다고 읽는다', (tester) async {
+    /// AI라는 말이 든 이름. 화면 끝까지 내려가며 읽는다.
+    Future<List<String>> aboutAi(String path, [LayoutWorld? world]) async {
+      await open(tester, path, world ?? LayoutWorld());
+      final scroll = find.byType(Scrollable);
+      if (scroll.evaluate().isNotEmpty) {
+        await tester.drag(scroll.first, const Offset(0, -2000), warnIfMissed: false);
+        await layoutFrames(tester);
+      }
+      return [
+        for (final label in spoken(tester))
+          if (label.contains('AI')) label,
+      ];
+    }
+
+    expect(
+      await aboutAi(RoutePaths.angbaksa),
+      contains(contains(l10n.angbaksa_aiNotice)),
+    );
+    await finish(tester);
+
+    // 질문을 다 써도 남는다.
+    expect(
+      await aboutAi(RoutePaths.angbaksa, LayoutWorld(questionsLeft: 0)),
+      contains(contains(l10n.angbaksa_aiNotice)),
+    );
+    await finish(tester);
+
+    final world = LayoutWorld();
+    world.consultations.stored.add(
+      conversationJson('two', {layoutPet.id: layoutPet.name}, messages: [
+        questionJson('q1', '첫 질문', photo: photoJson('p', birdId: layoutPet.id)),
+        answerJson('a1', text: '따뜻하게 해 주세요'),
+        questionJson('q2', '다음 질문'),
+        answerJson('a2', text: '물을 바꿔 주세요'),
+      ]),
+    );
+    final conversation =
+        await aboutAi('${RoutePaths.angbaksa}/chat?conversation=two', world);
+    // 답마다, 그리고 붙인 사진 결과에.
+    expect(
+      conversation.where((label) => label.contains(l10n.angbaksa_aiAnswer)),
+      hasLength(2),
+    );
+    expect(
+      conversation,
+      contains(contains(l10n.photo_checkedAs('droppings'))),
+    );
+    await finish(tester);
+
+    await open(
+      tester,
+      '${RoutePaths.records}/photo-check?petId=layout-pet',
+      LayoutWorld(),
+    );
+    await tester.tap(find.bySemanticsLabel(l10n.photo_shutter));
+    await layoutFrames(tester);
+    expect(spoken(tester), contains(contains(l10n.photo_disclaimer)));
+    expect(l10n.photo_disclaimer, contains('AI'));
+    await finish(tester);
+
+    for (final path in [
+      '${RoutePaths.profile}/bird/layout-pet/photos?open=check-1',
+      '${RoutePaths.records}/vet-summary?petId=layout-pet',
+    ]) {
+      expect(
+        await aboutAi(path),
+        contains(contains(l10n.photo_disclaimer)),
+        reason: path,
+      );
+      await finish(tester);
+    }
+  });
+
+  test('AI가 만들었다는 말은 세 언어에 모두 있다', () {
+    for (final language in ['ko', 'en', 'zh']) {
+      final l10n = lookupAppLocalizations(Locale(language));
+      for (final text in [
+        l10n.angbaksa_aiNotice,
+        l10n.angbaksa_aiAnswer,
+        l10n.photo_checkedAs('eye'),
+        l10n.photo_disclaimer,
+      ]) {
+        expect(text, contains('AI'), reason: language);
+      }
+    }
+  });
+
   testWidgets('새로 나타난 입력 오류를 읽는다', (tester) async {
     await open(tester, '${RoutePaths.records}/food/new/manual', LayoutWorld());
     tester.takeAnnouncements();

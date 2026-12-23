@@ -241,7 +241,7 @@ def test_excel_keeps_dates_and_numbers_and_explains_itself(user, pet, record):
     assert table[0] == HEADERS
     assert table[1] == [float((date(2026, 3, 4) - date(1899, 12, 30)).days), "코코", 38.6]
     notes = [row[0] for row in sheet(r, 2)]
-    assert "한 줄" in notes[0] and "마지막 값" in notes[1] and "진단이 아니에요" in notes[3]
+    assert "한 줄" in notes[0] and "마지막 값" in notes[1] and "AI가" in notes[3] and "진단이 아니에요" in notes[3]
     # 넣지 않은 항목은 설명도 없다.
     assert len(sheet(export(user, pet, format="xlsx", items=["weight"]), 2)) == 2
 

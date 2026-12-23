@@ -214,6 +214,12 @@ class _AngbaksaHomeScreenState extends ConsumerState<AngbaksaHomeScreen> {
                           ? null
                           : () => _onGreetingAction(greeting, action!),
                     ),
+                    Text(
+                      l10n.angbaksa_aiNotice,
+                      textAlign: TextAlign.center,
+                      style: PerchText.caption
+                          .copyWith(color: AppColors.textSecondary),
+                    ),
                     if (exhausted)
                       QuestionLimitCard(
                         limit: quota.questions.limit,
