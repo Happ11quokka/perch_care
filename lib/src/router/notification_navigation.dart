@@ -55,6 +55,10 @@ class NotificationNavigation {
 
   static String? _pendingLocation;
   static String? _pendingFor;
+  static VoidCallback? _afterSheet;
+
+  /// 로그인한 뒤에 열 알림이 있다.
+  static bool get hasPending => _pendingLocation != null;
 
   /// 스플래시가 끝나기 전이거나 로그인 전이면 위치만 기억한다. 스플래시나 로그인이
   /// 끝날 때 [takePendingLocation]으로 가져가 연다.
@@ -66,6 +70,12 @@ class NotificationNavigation {
     final starting = current.isEmpty || current.uri.path == RoutePaths.splash;
     if (!starting && TokenService.instance.isLoggedIn) {
       // 시트와 창은 탭 위에 남아 새 화면을 덮는다. 적던 시트는 사용자가 닫을 때까지 둔다.
+      // 탭을 덮는 화면 위의 시트는 그 화면과 함께 사라지므로 닫은 뒤에 옮긴다.
+      if (openKeptSheets.value > 0 &&
+          current.matches.last is! ShellRouteMatch) {
+        _openAfterSheet(router, data);
+        return;
+      }
       if (openKeptSheets.value == 0) {
         router.routerDelegate.navigatorKey.currentState
             ?.popUntil((route) => route is! PopupRoute);
@@ -77,9 +87,24 @@ class NotificationNavigation {
     _pendingFor = TokenService.instance.ownerId;
     // 쓰던 중에 로그인이 풀렸으면 라우터가 로그인 화면으로 보낸다. 이미 로그인·가입
     // 화면이면 입력하던 것을 잃지 않게 그대로 둔다.
-    if (!starting && !isPublicPath(current.uri.path)) {
+    // `current.uri`는 위에 덮인 화면을 세지 않는다.
+    if (!starting && !isPublicPath(current.last.matchedLocation)) {
       router.go(location);
     }
+  }
+
+  /// 여러 번 누르면 마지막 것만 연다.
+  static void _openAfterSheet(GoRouter router, Map<String, dynamic> data) {
+    if (_afterSheet case final earlier?) openKeptSheets.removeListener(earlier);
+    void whenClosed() {
+      if (openKeptSheets.value > 0) return;
+      openKeptSheets.removeListener(whenClosed);
+      _afterSheet = null;
+      open(router, data);
+    }
+
+    _afterSheet = whenClosed;
+    openKeptSheets.addListener(whenClosed);
   }
 
   /// 앞 사람의 알림이면 열지 않는다.

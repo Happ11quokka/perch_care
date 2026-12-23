@@ -63,8 +63,9 @@ class _Pets extends Mock implements PetRepository {
 }
 
 class _Auth extends Mock implements AuthRepository {
-  _Auth(this.server);
+  _Auth(this.server, this.session);
   final _Server server;
+  final _Session session;
 
   @override
   Future<LoginAuthenticated> signInWithEmail({
@@ -72,6 +73,9 @@ class _Auth extends Mock implements AuthRepository {
     required String password,
   }) async {
     server.user.value = email;
+    session
+      ..owner = email
+      ..expired.value = false;
     return LoginAuthenticated(null);
   }
 
@@ -123,6 +127,8 @@ class _Friends extends FakeFriends {
 class _Session implements SessionRepository {
   @override
   final ValueNotifier<bool> expired = ValueNotifier(false);
+  @override
+  String? owner = 'a';
   int stopped = 0;
   @override
   Future<void> stopNotifications() async => stopped++;
@@ -138,7 +144,7 @@ void main() {
     session = _Session();
     container = ProviderContainer(overrides: [
       petRepositoryProvider.overrideWithValue(_Pets(server)),
-      authRepositoryProvider.overrideWithValue(_Auth(server)),
+      authRepositoryProvider.overrideWithValue(_Auth(server, session)),
       notificationRepositoryProvider.overrideWithValue(_Inbox(server)),
       friendRepositoryProvider.overrideWithValue(_Friends(server)),
       sessionRepositoryProvider.overrideWithValue(session),
@@ -218,10 +224,23 @@ void main() {
     expect(container.read(sessionViewModelProvider), isTrue);
     expect(session.stopped, 1);
 
-    session.expired.value = false;
     server.answer = Completer<void>().future;
     await signIn('b');
     expect(shownUsers(), isEmpty);
     expect(container.read(sessionViewModelProvider), isFalse);
+  });
+
+  test('같은 사람이 다시 로그인하면 보던 값을 둔 채 다시 읽는다', () async {
+    container.listen(sessionViewModelProvider, (_, _) {});
+    shownUsers();
+    await pumpEventQueue();
+
+    server.user.value = null;
+    session.expired.value = true;
+    await pumpEventQueue();
+    server.answer = Completer<void>().future;
+    await signIn('a');
+    expect(shownUsers(), {'a'});
+    expect(container.read(activePetViewModelProvider).isLoading, isTrue);
   });
 }

@@ -9,7 +9,10 @@ import '../widgets/perch/perch_bottom_sheet.dart';
 import 'route_paths.dart';
 import 'routes/auth_routes.dart';
 
-/// 쓰던 중에 로그인이 풀리면 로그인 화면으로 보낸다. 안내는 로그인 화면이 한다.
+/// 쓰던 중에 로그인이 풀리면 로그인 화면으로 덮는다. 안내는 로그인 화면이 한다.
+///
+/// 아래의 화면은 적던 것까지 그대로 있다. 같은 사람이 다시 로그인하면
+/// [returnToCovered]로 돌아가고, 다른 사람이면 비운다([NewForEachPerson]).
 ///
 /// 적던 시트나 위급 시트가 열려 있으면 닫을 때까지 기다린다. 그 시트의 저장이 기기에
 /// 끝날 시간을 두고 옮긴다. 로그인 없이 보는 화면이면 나갈 때까지 그대로 둔다.
@@ -61,9 +64,51 @@ class _SessionWatcherState extends ConsumerState<SessionWatcher> {
     if (!ref.read(sessionViewModelProvider) || openKeptSheets.value > 0) return;
     final shown = widget.router.routerDelegate.currentConfiguration;
     if (shown.isEmpty || isPublicPath(shown.last.matchedLocation)) return;
-    widget.router.go(RoutePaths.login);
+    unawaited(widget.router.push(RoutePaths.login));
   }
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// 로그인 화면이 덮은 화면으로 돌아간다. 덮은 화면이 없으면 false.
+bool returnToCovered(GoRouter router) {
+  final shown = router.routerDelegate.currentConfiguration;
+  final login = shown.matches
+      .whereType<ImperativeRouteMatch>()
+      .where((page) => page.matchedLocation == RoutePaths.login)
+      .firstOrNull;
+  if (login == null) return false;
+  router.restore(shown.remove(login));
+  return true;
+}
+
+/// 다른 사람이 로그인하면 [child]를 새로 만든다.
+///
+/// 탭 화면은 로그인 화면 아래에도 이동한 뒤에도 같은 것이라, 앞 사람이 적던 글과 보던
+/// 자리가 남는다. 안에 GlobalKey가 있어 key만 바꾸면 옮겨지므로 한 프레임 동안 뺀다.
+class NewForEachPerson extends ConsumerStatefulWidget {
+  const NewForEachPerson({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<NewForEachPerson> createState() => _NewForEachPersonState();
+}
+
+class _NewForEachPersonState extends ConsumerState<NewForEachPerson> {
+  bool _away = false;
+
+  void _renew() {
+    setState(() => _away = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _away = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(personProvider, (_, _) => _renew());
+    return _away ? const SizedBox.shrink() : widget.child;
+  }
 }

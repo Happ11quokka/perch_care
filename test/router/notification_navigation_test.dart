@@ -17,29 +17,33 @@ void main() {
   });
   tearDown(() => TokenService.instance.clearTokens());
 
-  Future<GoRouter> open(WidgetTester tester, {required bool keep}) async {
+  /// [covering]이면 탭바를 덮는 화면에서 시트를 연다.
+  Future<GoRouter> open(
+    WidgetTester tester, {
+    required bool keep,
+    bool covering = false,
+  }) async {
+    Widget page(BuildContext context) => Scaffold(
+          body: TextButton(
+            onPressed: () => showPerchBottomSheet<void>(
+              context,
+              keep: keep,
+              builder: (_) => const PerchBottomSheet(child: Text('시트')),
+            ),
+            child: const Text('열기'),
+          ),
+        );
     final router = GoRouter(
-      initialLocation: '/records',
+      initialLocation: covering ? '/hospital' : '/records',
       routes: [
         ShellRoute(
           builder: (_, _, child) => child,
           routes: [
-            GoRoute(
-              path: '/records',
-              builder: (context, _) => Scaffold(
-                body: TextButton(
-                  onPressed: () => showPerchBottomSheet<void>(
-                    context,
-                    keep: keep,
-                    builder: (_) => const PerchBottomSheet(child: Text('시트')),
-                  ),
-                  child: const Text('열기'),
-                ),
-              ),
-            ),
+            GoRoute(path: '/records', builder: (context, _) => page(context)),
             GoRoute(path: '/profile', builder: (_, _) => const Text('프로필')),
           ],
         ),
+        GoRoute(path: '/hospital', builder: (context, _) => page(context)),
       ],
     );
     addTearDown(router.dispose);
@@ -63,5 +67,22 @@ void main() {
     NotificationNavigation.open(router, {'type': 'friend_request'});
     await tester.pumpAndSettle();
     expect(find.text('시트'), findsOneWidget);
+
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(find.text('프로필'), findsOneWidget);
+  });
+
+  testWidgets('탭을 덮는 화면의 적던 시트는 닫은 뒤에 알림의 화면을 연다', (tester) async {
+    final router = await open(tester, keep: true, covering: true);
+    NotificationNavigation.open(router, {'type': 'daily_reminder'});
+    NotificationNavigation.open(router, {'type': 'friend_request'});
+    await tester.pumpAndSettle();
+    expect(find.text('시트'), findsOneWidget);
+
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(find.text('시트'), findsNothing);
+    expect(find.text('프로필'), findsOneWidget);
   });
 }
