@@ -22,13 +22,7 @@ class PhotoPicker {
   /// [recover]로 되찾을 수 있다.
   Future<Uint8List?> pick({required bool fromCamera, String? purpose}) async {
     final XFile? photo;
-    final prefs = await SharedPreferences.getInstance();
-    if (purpose == null) {
-      await prefs.remove(_lostKey);
-    } else {
-      final now = DateTime.now().millisecondsSinceEpoch;
-      await prefs.setString(_lostKey, '$now $purpose');
-    }
+    await _remember(purpose);
     try {
       // 크기를 줄이면 HEIC도 JPEG로 바뀌어 온다. 촬영 위치도 요청하지 않는다.
       photo = await _picker.pickImage(
@@ -43,9 +37,24 @@ class PhotoPicker {
       if (e.code.contains('_access_')) throw const PhotoAccessDeniedException();
       rethrow;
     } finally {
-      await prefs.remove(_lostKey);
+      await _remember(null);
     }
     return photo == null ? null : _read(photo);
+  }
+
+  /// 적어 두지 못해도 사진은 고를 수 있어야 한다.
+  static Future<void> _remember(String? purpose) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (purpose == null) {
+        await prefs.remove(_lostKey);
+      } else {
+        final now = DateTime.now().millisecondsSinceEpoch;
+        await prefs.setString(_lostKey, '$now $purpose');
+      }
+    } catch (e) {
+      debugPrint('[PhotoPicker] remember failed: ${e.runtimeType}');
+    }
   }
 
   /// 앱이 꺼져 돌려받지 못한 [purpose]의 사진. 다른 데 쓰려던 사진이나 오래된 것은 버린다.
