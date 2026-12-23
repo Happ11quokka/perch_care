@@ -56,7 +56,8 @@ The first message is JSON data. "birds" holds the app's recent records of each b
   "sick" is the lowest choice and means "no energy". It is not an illness.
 - "compared_with_usual" compares recent records with this bird's own past: stable (similar to usual), changed
   (different from usual), reweigh (weigh once more to be sure), tracking (still growing, only the trend is shown),
-  need_records (too few records to compare). It is not a health judgement.
+  need_records (too few records to compare), planned_loss (on a diet agreed with a vet, so slow loss is expected).
+  It is not a health judgement.
 - An empty list means nothing was recorded, not that nothing happened. The day of "end" may not be over yet.
 - "asked_day", when present, is the day the question is about.
 - "attached_photo", when present, is what the app saw in a photo of the bird it names, and the question comes with it.

@@ -35,8 +35,9 @@ from app.models.friend import FriendBlock, FriendCode, FriendNudge, FriendReques
 from app.models.pending_answer import PendingAnswer
 from app.models.deleted_record import DeletedRecord
 from app.models.kept_streak_day import KeptStreakDay
+from app.models.bird_care import BirdCare
 
 # KnowledgeChunk uses separate VectorBase — NOT registered in main Base.metadata
 # Import it directly where needed: from app.models.knowledge_chunk import KnowledgeChunk
 
-__all__ = ["Base", "User", "Pet", "WeightRecord", "WeightMeasurement", "DailyRecord", "FoodRecord", "FoodMeal", "RegisteredFood", "FoodLabelReading", "WaterRecord", "AiHealthCheck", "Schedule", "Notification", "SocialAccount", "AiEncyclopediaLog", "DeviceToken", "AiVisionLog", "AiChatSession", "AiChatSessionBird", "AiChatMessage", "PetInsight", "BreedStandard", "PasswordResetCode", "SignupCode", "UnlinkedLogin", "DemoUsageLog", "FeatureSwitch", "FeatureTester", "Hospital", "HospitalChange", "HospitalReport", "HolidayOverride", "NotificationSettings", "PushOutbox", "Shelter", "ShelterBird", "ShelterReading", "TermsAgreement", "FirstUseStep", "DeletedRecord", "KeptStreakDay", "PendingAnswer", "FriendBlock", "FriendCode", "FriendNudge", "FriendRequest", "Friendship"]
+__all__ = ["Base", "User", "Pet", "WeightRecord", "WeightMeasurement", "DailyRecord", "FoodRecord", "FoodMeal", "RegisteredFood", "FoodLabelReading", "WaterRecord", "AiHealthCheck", "Schedule", "Notification", "SocialAccount", "AiEncyclopediaLog", "DeviceToken", "AiVisionLog", "AiChatSession", "AiChatSessionBird", "AiChatMessage", "PetInsight", "BreedStandard", "PasswordResetCode", "SignupCode", "UnlinkedLogin", "DemoUsageLog", "FeatureSwitch", "FeatureTester", "Hospital", "HospitalChange", "HospitalReport", "HolidayOverride", "NotificationSettings", "PushOutbox", "Shelter", "ShelterBird", "ShelterReading", "TermsAgreement", "FirstUseStep", "DeletedRecord", "KeptStreakDay", "BirdCare", "PendingAnswer", "FriendBlock", "FriendCode", "FriendNudge", "FriendRequest", "Friendship"]

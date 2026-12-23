@@ -1,7 +1,7 @@
-from datetime import date
-from typing import Literal
+from datetime import date, datetime, timedelta, timezone
+from typing import Annotated, Literal
 
-from pydantic import BaseModel
+from pydantic import AfterValidator, BaseModel
 
 
 class ChangeProbabilities(BaseModel):
@@ -33,8 +33,41 @@ class BodyShapeResponse(BaseModel):
 
 class ImmediateAlert(BaseModel):
     """서버의 답을 기다리지 않고 앱이 바로 알릴 기준. 서버의 답이 오면 그것을 따른다."""
-    weight: float | None  # as_of 날이나 그 뒤에 잰 체중(g)이 이보다 무겁지 않으면 크게 줄어든 것이다
+    # as_of 날이나 그 뒤에 잰 체중(g)이 이보다 무겁지 않으면 크게 줄어든 것이다. 이미 줄어 있으면 돌아온
+    # 값 하나로는 끝나지 않아서, 나올 수 있는 어떤 체중보다도 크다.
+    weight: float | None
     moods: list[str]  # 오늘 고르면 바로 알릴 기운
+    recovered_weight: float | None = None  # 이 체중부터는 줄기 전으로 돌아온 값이다
+    usual_weight: float | None = None  # 줄기 전의 평소. 줄어든 값 하나 뒤에 이쪽에 더 가까운 값이 오면 잘못 잰 것이다
+    low_days: int = 0  # as_of 전에 이미 크게 줄어 있으면 줄어든 값의 수(2까지). 시간이 지나도 0이 되지 않는다
+
+
+CareKind = Literal["weaning", "laying", "planned_loss"]
+
+
+class CareState(BaseModel):
+    """보호자가 표시한 지금 상태: 이유 중, 산란기, 수의사와 정한 감량."""
+    state: CareKind
+    since: date
+
+
+def _not_in_the_future(day: date) -> date:
+    # 서버는 UTC라 앞선 시간대의 "오늘"까지 받는다.
+    if day > datetime.now(timezone.utc).date() + timedelta(days=1):
+        raise ValueError("must not be in the future")
+    return day
+
+
+MarkedDay = Annotated[date, AfterValidator(_not_in_the_future)]
+
+
+class CareStateUpdate(BaseModel):
+    state: CareKind | None  # null이면 앞의 상태가 since에 끝났다
+    since: MarkedDay
+
+
+class VetVisit(BaseModel):
+    date: MarkedDay
 
 
 class HealthStateResponse(BaseModel):
@@ -42,7 +75,11 @@ class HealthStateResponse(BaseModel):
     as_of: date
     status: Literal["stable", "changed", "tracking"]
     # 화면에 쓸 문구의 키. status에서 바로 문구를 고르지 말고 이 값을 쓴다.
-    message: Literal["stable", "changed", "reweigh", "tracking", "need_records"]
+    # planned_loss는 수의사와 정한 감량 중이고 그밖에 알릴 것이 없다는 뜻이다.
+    message: Literal["stable", "changed", "reweigh", "tracking", "need_records", "planned_loss"]
+    # 그 안에서 무엇을 말할지. null이면 message만큼만 말한다. 값이 늘 수 있으니 앱은 모르는 값을 더 조심스러운
+    # 문구("조류 병원에 물어보세요")로 보여 준다. 뜻은 health_model.py에 있다.
+    notice: str | None = None
     reweigh: bool
     big_weight_drop: bool
     no_energy: bool
@@ -60,3 +97,7 @@ class HealthStateResponse(BaseModel):
     food_change: float | None
     recent_mood: str | None
     immediate_alert: ImmediateAlert | None = None
+    eating_but_losing: bool = False  # 먹이는 그대로거나 늘었는데 체중이 줄었는지
+    change_from_usual: float | None = None  # 마지막 체중이 이 새의 평소에서 얼마나 달라졌는지. −0.07 = −7%
+    change_from_months_ago: float | None = None  # 최근 7일의 가운데값이 60~90일 전의 가운데값에서 얼마나 달라졌는지
+    care: CareState | None = None

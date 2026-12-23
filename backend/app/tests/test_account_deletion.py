@@ -65,6 +65,8 @@ class Account:
                                            "food_id": food, "grams": 5}))
         ok(api.post(f"{pet}/water-records/", json={"recorded_date": DAY, "total_ml": 5, "target_ml": 10, "count": 1}))
         ok(api.post(f"{pet}/daily-records/", json={"recorded_date": DAY, "notes": "잘 놀았다", "mood": "good"}))
+        ok(api.put(f"{pet}/health-state/care", json={"state": "laying", "since": DAY}))
+        ok(api.post(f"{pet}/health-state/vet-visit", json={"date": DAY}))
         ok(api.post(f"{pet}/schedules/", json={"title": "병원", "start_time": f"{DAY}T01:00:00Z",
                                                "end_time": f"{DAY}T02:00:00Z", "color": "#FF9A42"}))
         fakes.ai_reply = json.dumps({"visible": True, "signs": [], "needs_vet_now": False})

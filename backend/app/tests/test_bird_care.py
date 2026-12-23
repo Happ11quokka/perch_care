@@ -1,0 +1,174 @@
+"""보호자가 표시하는 새의 상태와 진료 표시: PUT .../health-state/care, POST .../health-state/vet-visit.
+
+알림 규칙 하나하나는 docs/research/health-score-model/test_rules.py에 있다.
+"""
+from datetime import timedelta
+
+import pytest
+
+from app.tests.test_health_state import FLAT, TODAY, bird, clock  # noqa: F401
+
+
+def day(ago):
+    return str(TODAY - timedelta(days=ago))
+
+
+@pytest.fixture(autouse=True)
+def today(monkeypatch):
+    """표시의 "아직 오지 않은 날"도 건강 상태와 같은 오늘로 본다."""
+    from datetime import datetime, timezone
+
+    from app.schemas import health_state
+
+    class Now(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 9, 12, tzinfo=timezone.utc)
+
+    monkeypatch.setattr(health_state, "datetime", Now)
+
+
+def care(b, state, ago=0, expect=200):
+    r = b.api.put(f"{b.base}/health-state/care", json={"state": state, "since": day(ago)})
+    assert r.status_code == expect, r.text
+    return r.json()
+
+
+def seen_by_vet(b, ago=0, expect=200):
+    r = b.api.post(f"{b.base}/health-state/vet-visit", json={"date": day(ago)})
+    assert r.status_code == expect, r.text
+    return r.json()
+
+
+def saved(sql, b):
+    rows = sql("SELECT kind, started_on, ended_on FROM bird_care WHERE pet_id = CAST(:p AS uuid) ORDER BY started_on, kind",
+               p=b.base.split("/")[-1])
+    return [(r["kind"], *(d and (TODAY - d).days for d in (r["started_on"], r["ended_on"]))) for r in rows]
+
+
+# ── 진료받았어요 ─────────────────────────────────────────────────────
+
+def test_a_vet_visit_ends_the_drop_and_a_new_one_alerts_again(bird):  # noqa: F811
+    b = bird().weigh(*[95] * 14, 80, 80, last_ago=5)
+    assert b.state()["notice"] == "big_drop"
+    s = seen_by_vet(b, ago=5)
+    assert (s["message"], s["notice"], s["big_weight_drop"]) == ("need_records", None, False)
+    assert s["immediate_alert"]["low_days"] == 0 and s["immediate_alert"]["weight"] == 72
+    assert b.weigh(80, 80, 80, 80, last_ago=1).state()["message"] == "stable"
+    s = b.weigh(71).state()
+    assert (s["message"], s["notice"], s["big_weight_drop"]) == ("reweigh", "big_drop_first", True)
+
+
+def test_marking_the_same_day_twice_is_one_mark(bird, sql):  # noqa: F811
+    b = bird().weigh(*[95] * 14, 80, 80)
+    assert seen_by_vet(b) == seen_by_vet(b)
+    assert saved(sql, b) == [("vet_seen", 0, 0)]
+
+
+def test_the_limit_starts_from_the_weight_of_the_marked_day(bird):  # noqa: F811
+    b = bird().weigh(*[95] * 14, 80, 80)
+    alert = seen_by_vet(b)["immediate_alert"]
+    assert (alert["weight"], alert["low_days"]) == (72, 0)
+
+
+# ── 새의 상태 ─────────────────────────────────────────────────────────
+
+def test_one_state_at_a_time(bird, sql):  # noqa: F811
+    b = bird().weigh(*FLAT)
+    assert b.state()["care"] is None
+    assert care(b, "laying", 10)["care"] == {"state": "laying", "since": day(10)}
+    assert care(b, "planned_loss", 3)["care"] == {"state": "planned_loss", "since": day(3)}
+    assert saved(sql, b) == [("laying", 10, 3), ("planned_loss", 3, None)]
+    assert care(b, None)["care"] is None
+    assert saved(sql, b) == [("laying", 10, 3), ("planned_loss", 3, 0)]
+
+
+def test_correcting_a_mark(bird, sql):  # noqa: F811
+    b = bird().weigh(*FLAT)
+    care(b, "laying")
+    care(b, None)                       # 같은 날 거두면 없던 일이다
+    assert saved(sql, b) == []
+    care(b, "weaning", 10)
+    care(b, "weaning", 6)               # 시작한 날만 고쳤다
+    care(b, "weaning", 6)
+    assert saved(sql, b) == [("weaning", 6, None)]
+    care(b, "weaning", 20)
+    assert saved(sql, b) == [("weaning", 20, None)]
+
+
+def test_a_state_does_not_remove_the_vet_visit(bird, sql):  # noqa: F811
+    b = bird().weigh(*FLAT)
+    seen_by_vet(b, ago=2)
+    care(b, "planned_loss", 5)
+    care(b, None, 0)
+    assert saved(sql, b) == [("planned_loss", 5, 0), ("vet_seen", 2, 2)]
+
+
+def test_planned_loss_quiets_slow_loss_but_not_a_fast_one_or_no_energy(bird):  # noqa: F811
+    slow = [95 - 0.25 * t for t in range(50)]
+    b = bird().weigh(*[95] * 14, *slow, last_ago=1)
+    assert b.state()["notice"] == "big_drop"
+    s = care(b, "planned_loss", 50)
+    assert (s["status"], s["message"], s["notice"], s["reweigh"]) == ("stable", "planned_loss", "planned_loss", False)
+    s = b.weigh(73).state()             # 82.75g에서 하루 만에
+    assert s["message"] == "reweigh" and s["big_weight_drop"]
+    b = bird().weigh(*[95] * 14, *slow)
+    care(b, "planned_loss", 50)
+    s = b.feel("sick").state()
+    assert (s["message"], s["notice"]) == ("changed", "no_energy")
+
+
+def test_laying_keeps_alerts_and_makes_no_energy_more_urgent(bird):  # noqa: F811
+    b = bird(gender="female").weigh(*[95] * 14, 80, 80)
+    s = care(b, "laying", 1)
+    assert (s["message"], s["notice"]) == ("changed", "big_drop")
+    assert b.feel("sick").state()["notice"] == "no_energy_laying"
+
+
+def test_weaning_mark_wins_over_the_age_table(bird):  # noqa: F811
+    """왕관앵무는 70일부터 후속성장기로 보지만, 60일에 이유를 시작했다고 하면 그때부터다."""
+    b = bird(stage=None, birth_precision="day", birth_date=day(60)).weigh(*[60] * 5)
+    assert b.state()["growth_stage"] == "rapid_growth" and b.state()["notice"] == "not_gaining"
+    assert care(b, "weaning", 6)["growth_stage"] == "post_growth"
+    s = care(b, None)
+    assert s["growth_stage"] == "post_growth" and s["notice"] is None
+
+
+def test_a_week_after_weaning_five_percent_is_reported(bird):  # noqa: F811
+    b = bird(stage="post_growth").weigh(*[80] * 10, last_ago=2)
+    care(b, "weaning", 12)
+    care(b, None, 1)
+    assert b.weigh(76).state()["notice"] == "after_weaning"
+
+
+# ── 막아야 하는 것 ─────────────────────────────────────────────────────
+
+def test_other_users_and_nonsense_are_refused(bird, new_user):  # noqa: F811
+    b = bird()
+    stranger = new_user()
+    assert stranger.put(f"{b.base}/health-state/care", json={"state": "laying", "since": day(0)}).status_code == 404
+    assert stranger.post(f"{b.base}/health-state/vet-visit", json={"date": day(0)}).status_code == 404
+    care(b, "sick", expect=422)
+    care(b, "laying", ago=-2, expect=422)
+    seen_by_vet(b, ago=-2, expect=422)
+    assert b.api.put(f"{b.base}/health-state/care", json={"since": day(0)}).status_code == 422
+
+
+def test_a_mark_made_in_the_morning_counts_at_once(bird, user, clock):  # noqa: F811
+    """한국의 아침은 UTC로 아직 어제다. 시간대를 몰라도 방금 한 표시가 바로 듣는다."""
+    b = bird().weigh(*[95] * 14, 80, 80)
+    clock(2026, 12, 9, 23)
+    s = seen_by_vet(b, ago=-1)
+    assert (s["as_of"], s["big_weight_drop"]) == ("2026-12-10", False)
+    assert care(b, "laying", ago=-1)["care"] == {"state": "laying", "since": "2026-12-10"}
+    user.put("/users/me/notification-settings", json={"timezone": "America/New_York"})
+    s = b.state()                       # 그곳은 아직 9일이라 시작하지 않았다
+    assert s["care"] is None and s["big_weight_drop"]
+
+
+def test_marks_go_with_the_bird(bird, sql):  # noqa: F811
+    b = bird()
+    care(b, "laying")
+    seen_by_vet(b)
+    assert b.api.delete(b.base).status_code in (200, 204)
+    assert saved(sql, b) == []

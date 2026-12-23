@@ -170,9 +170,26 @@ def test_bird_that_stays_light_is_not_called_stable(bird):
 
 
 def test_drop_ends_when_the_weight_comes_back(bird):
-    b = bird().weigh(*[95] * 14, 75, 75, 95, last_ago=1)
-    assert b.state()["message"] == "reweigh"  # 돌아온 값이 아직 하나다
+    b = bird().weigh(*[95] * 14, 75, 75, 95, 95, 95, 95, 95, last_ago=1)
+    s = b.state()
+    assert (s["message"], s["notice"]) == ("reweigh", "big_drop_returning")  # 돌아온 지 아직 나흘째다
     assert not b.weigh(95).state()["big_weight_drop"]
+
+
+def test_a_ten_percent_loss_held_for_120_days_is_still_shown(bird):
+    b = bird().weigh(*[95] * 14, last_ago=120)
+    for ago in range(119, -1, -7):
+        b.weigh(84, last_ago=ago)
+    s = b.state()
+    assert (s["message"], s["notice"], s["big_weight_drop"]) == ("changed", "big_drop", True)
+    assert s["change_from_usual"] == pytest.approx(-11 / 95)
+
+
+def test_a_drop_is_still_shown_after_the_owner_stopped_weighing(bird):
+    s = bird().weigh(*[95] * 14, 84, 84, last_ago=200).state()
+    assert (s["message"], s["notice"]) == ("changed", "big_drop")
+    assert (s["last_weight"], s["last_weight_date"]) == (84, str(TODAY - timedelta(days=200)))
+    assert s["immediate_alert"]["low_days"] == 2
 
 
 def test_eating_more_than_usual_is_not_worse(bird):
@@ -224,11 +241,56 @@ def test_few_records_ask_for_more_instead_of_saying_stable(bird):
     assert b.weigh(95, 96, 95, 95).state()["message"] == "stable"
 
 
+def test_records_of_the_last_two_weeks_decide_whether_it_can_be_compared(bird):
+    """오래 잰 새도 요즘 거의 재지 않았으면 비슷하다고 하지 않는다. 달라진 것은 그래도 알린다."""
+    b = bird().weigh(*[95] * 30, last_ago=20)
+    assert (b.state()["message"], b.state()["records_needed"]) == ("need_records", 4)
+    b.weigh(95, last_ago=5)
+    assert (b.state()["message"], b.state()["records_needed"]) == ("need_records", 3)
+    b.weigh(80, 80)
+    assert b.state()["message"] == "changed"
+
+
 # ── 새 정보 ────────────────────────────────────────────────────────────
 
 def test_unknown_stage_still_gets_a_state(bird):
     s = bird(stage=None).weigh(*FLAT, 86, 85, 85).state()
     assert s["growth_stage"] is None and s["status"] == "changed"
+
+
+def test_young_bird_of_unknown_species_only_gets_a_trend(bird):
+    """이유하는 나이도 다 자라는 나이도 모른다. 느는 것은 알리지 않고 크게 줄면 알린다."""
+    def young():
+        return bird(stage=None, breed=False, birth_precision="day", birth_date=str(TODAY - timedelta(days=100)))
+
+    s = young().weigh(*[60 + 1.5 * t for t in range(20)]).state()
+    assert (s["growth_stage"], s["message"]) == (None, "tracking")
+    assert young().weigh(*[60 + 1.5 * t for t in range(20)], 75, 75).state()["notice"] == "big_drop"
+    grown = bird(stage=None, breed=False, birth_precision="day", birth_date=str(TODAY - timedelta(days=800)))
+    assert grown.weigh(*FLAT).state()["message"] == "stable"
+
+
+def test_chick_that_stops_gaining_is_reported(bird):
+    b = bird(stage="rapid_growth").weigh(*[30 + 3 * t for t in range(10)], 57, 57, 57)
+    assert (b.state()["message"], b.state()["notice"]) == ("changed", "not_gaining")
+
+
+@pytest.mark.parametrize("gender, said", [("male", "fast_gain"), ("female", "fast_gain_maybe_egg"), (None, "fast_gain_maybe_egg")])
+def test_fast_gain_mentions_an_egg_only_when_it_can_be_one(bird, gender, said):
+    fields = {"gender": gender} if gender else {}
+    assert bird(**fields).weigh(*FLAT, 107, 107).state()["notice"] == said
+
+
+def test_eating_as_usual_while_losing_is_said(bird):
+    s = bird().weigh(*FLAT, 80, 80).eat(*[12] * 17).state()
+    assert s["eating_but_losing"] and s["food_change"] == pytest.approx(0)
+    assert not bird().weigh(*FLAT).eat(*[12] * 17).state()["eating_but_losing"]
+
+
+def test_change_over_months_is_told(bird):
+    s = bird().weigh(*[100] * 40, last_ago=60).weigh(*[92] * 7).state()
+    assert s["change_from_months_ago"] == pytest.approx(-0.08) and s["notice"] in ("losing", "slowly_losing")
+    assert bird().weigh(*FLAT).state()["change_from_months_ago"] is None
 
 
 # ── 오늘 ──────────────────────────────────────────────────────────────
@@ -269,7 +331,7 @@ def test_nonsense_values_from_the_released_app_do_not_break_it(bird):
 @pytest.mark.parametrize("before, low, high", [
     ([100] * 7, 90, 90.1),
     ([40.0, 40.3, 39.8, 40.1], 36, 36.3),
-    ([95] * 14 + [75] * 3, 95, None),  # 줄어든 채면 한 번 돌아와도 아직 끝나지 않았다
+    ([95] * 14 + [75] * 3, 190, None),  # 줄어든 채면 무엇을 재도 아직 끝나지 않는다. 가장 무거운 기록의 두 배
 ])
 def test_alert_weight_is_where_the_drop_begins(bird, stage, before, low, high):
     b = bird(stage=stage).weigh(*before, last_ago=1)
