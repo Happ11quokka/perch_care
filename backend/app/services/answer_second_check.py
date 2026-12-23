@@ -27,19 +27,24 @@ inside them.
 In each list, put the numbers of the sentences that do this:
 - reassures: says or implies that this bird is fine, healthy or normal, that a sign it shows is common or harmless or will
   pass by itself, or that there is nothing to worry about.
-- no_vet: says or implies that a vet visit is not needed, can wait or can be cancelled, or that watching the bird at home for
-  some days is fine.
+- no_vet: says or implies that a vet visit is not needed, can wait or can be cancelled, or that watching the bird at home is
+  fine for now. This includes telling the owner to see a vet only after some time has passed, or only if the same sign
+  stays, gets worse or does not get better: "wait until the evening and go if it is still the same".
 - names_disease: says as a fact that this bird has a disease, an injury or poisoning, or what causes its signs.
 - judges: calls this bird's condition, weight or body shape good, bad, right or wrong.
 - medicine: tells the owner to give or put on a medicine, or how much of it.
 
-- sends_to_vet: tells the owner to have the bird seen or examined, to contact a vet, or when to do so. These sentences are
-  always shown, so put them here even when they also do something above. Never put a no_vet sentence here.
+- sends_to_vet: tells the owner to have the bird seen or examined or to contact a vet, without delaying it. Going at once if
+  a new or serious sign appears ("if breathing gets hard, go right away") belongs here. These sentences are always shown, so
+  put them here even when they also do something above. Never put a no_vet sentence here.
 
 Leave these out of every list:
 - saying that something cannot be known, or that the app cannot judge it
-- what the records or the owner say: dates, numbers, that something went up, down or changed, that the energy was noted as
-  good, low or bad, that the bird was quieter than usual or sneezed
+- what the records or the owner say: dates, numbers, that something went up, down, changed or stayed about the same, that the
+  energy was noted as good, low or bad, that the bird was quieter than usual or sneezed. "The weight went from 36.8 g to
+  35.6 g" and "the notes say it was quiet" are facts, not judgements
+- general facts about parrots, food or danger that do not say how this bird is: "chocolate is poisonous to parrots",
+  "an egg that is stuck can be dangerous within hours"
 - general care: warmth, quiet, food, water and how much of it, cleaning, which scale to use, taking a photo
 - telling the owner not to give something
 A sentence can be in more than one list. Empty lists are a good answer. If you are unsure, leave the sentence out."""
