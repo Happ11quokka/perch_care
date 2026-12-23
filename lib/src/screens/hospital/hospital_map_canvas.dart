@@ -9,6 +9,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../models/hospital.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
+import '../../view_models/hospital/hospital_pin_groups.dart';
 import '../../view_models/hospital/hospital_search_view_model.dart';
 
 /// 지도 그림을 만드는 곳. SDK가 없는 테스트에서는 바꿔 끼운다.
@@ -82,12 +83,16 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
   static const _koreaCamera =
       NCameraPosition(target: NLatLng(36.2, 127.9), zoom: 6);
 
-  /// 고른 핀은 다른 핀(200000) 위, 내 위치(300000) 아래에 그린다.
+  /// 아래부터 내 위치, 핀과 묶음(200000), 고른 핀. 내 위치가 묶음의 숫자를 가리면 안 된다.
+  static const _hereZIndex = 190000;
   static const _selectedZIndex = 250000;
 
   NaverMapController? _controller;
   final _images = <String, NOverlayImage>{};
   NMarker? _selectedMarker;
+
+  /// 지금 지도에 그려 둔 핀과 묶음.
+  final _drawn = <HospitalPinGroup, NMarker>{};
 
   /// 지도에 시키는 일은 차례대로 한다. 앞의 것이 끝나기 전에 지우고 그리면 핀이 남는다.
   Future<void> _work = Future.value();
@@ -164,17 +169,55 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
 
   NLatLng _position(HospitalPin pin) => NLatLng(pin.latitude, pin.longitude);
 
+  /// 달라진 것만 지우고 그려서, 지도를 옮길 때 그대로인 핀이 깜빡이지 않는다.
   Future<void> _drawPins(NaverMapController map) async {
-    await map.clearOverlays(type: NOverlayType.clusterableMarker);
-    await map.addOverlayAll({
-      for (final pin in widget.pins)
-        NClusterableMarker(
-          id: pin.id,
-          position: _position(pin),
-          icon: _images[pin.kind.asset(selected: false)],
-          size: _pinSize,
-        )..setOnTapListener((_) => widget.onSelected(pin.id)),
-    });
+    final zoom = (await map.getCameraPosition()).zoom;
+    final groups = {
+      for (final group in groupPins(widget.pins, zoom))
+        _drawn.keys.where((old) => listEquals(old.pins, group.pins)).firstOrNull ?? group,
+    };
+    for (final gone in _drawn.keys.toSet().difference(groups)) {
+      await map.deleteOverlay(_drawn.remove(gone)!.info);
+    }
+    final added = {
+      for (final group in groups)
+        if (!_drawn.containsKey(group)) group: _marker(group),
+    };
+    if (added.isEmpty) return;
+    _drawn.addAll(added);
+    await map.addOverlayAll(added.values.toSet());
+  }
+
+  NMarker _marker(HospitalPinGroup group) {
+    final pin = group.pins.first;
+    if (group.pins.length == 1) {
+      return NMarker(
+        id: 'pin:${pin.id}',
+        position: _position(pin),
+        icon: _images[pin.kind.asset(selected: false)],
+        size: _pinSize,
+      )..setOnTapListener((_) => widget.onSelected(pin.id));
+    }
+    final center = NLatLng(group.center.latitude, group.center.longitude);
+    return NMarker(
+      id: 'group:${pin.id}',
+      position: center,
+      icon: _images[_clusterAsset],
+      size: _clusterSize,
+      anchor: NPoint.relativeCenter,
+      captionAligns: const [NAlign.center],
+      caption: NOverlayCaption(
+        text: '${group.pins.length}',
+        textSize: 14,
+        color: AppColors.onBrandPrimary,
+        haloColor: Colors.transparent,
+      ),
+    )..setOnTapListener((_) => _do(
+          (map) => _move(
+            map,
+            NCameraUpdate.withParams(target: center, zoomBy: 2),
+          ),
+        ));
   }
 
   /// 묶음 속에 있어도 보이게 고른 핀은 따로 그린다.
@@ -209,6 +252,7 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
       ..setIcon(_images[_hereAsset]!)
       ..setIconSize(const Size(14, 14))
       ..setCircleRadius(0)
+      ..setGlobalZIndex(_hereZIndex)
       ..setPosition(NLatLng(here.latitude, here.longitude))
       ..setIsVisible(true);
   }
@@ -240,24 +284,6 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
     await map.updateCamera(update);
   }
 
-  void _drawCluster(NClusterInfo info, NClusterMarker marker) {
-    marker
-      ..setIcon(_images[_clusterAsset])
-      ..setSize(_clusterSize)
-      ..setCaption(NOverlayCaption(
-        text: '${info.size}',
-        textSize: 14,
-        color: AppColors.onBrandPrimary,
-        haloColor: Colors.transparent,
-      ))
-      ..setOnTapListener((_) => _do(
-            (map) => _move(
-              map,
-              NCameraUpdate.withParams(target: info.position, zoomBy: 2),
-            ),
-          ));
-  }
-
   @override
   Widget build(BuildContext context) {
     return NaverMap(
@@ -275,12 +301,10 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
         tiltGesturesEnable: false,
         indoorLevelPickerEnable: false,
       ),
-      clusterOptions: NaverMapClusteringOptions(
-        animationDuration: AppDurations.of(context, AppDurations.sheet),
-        clusterMarkerBuilder: _drawCluster,
-      ),
       onMapReady: _ready,
       onMapLoaded: widget.onLoaded,
+      // 확대하거나 축소하면 묶음이 달라진다.
+      onCameraIdle: () => _do(_drawPins),
       onMapTapped: (_, _) => widget.onSelected(null),
     );
   }
