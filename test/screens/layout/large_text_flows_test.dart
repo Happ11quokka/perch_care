@@ -89,6 +89,17 @@ void _flows(String language) {
     await tester.finish();
   });
 
+  testWidgets('바뀐 약관에 다시 동의', (tester) async {
+    final world = LayoutWorld(
+      firstUse: FakeFirstUseRepository(step: FirstUseStep.reagree),
+    );
+    await start(tester, world, firstUsePath);
+    await tester.tapText(l10n.terms_agreeAll);
+    await tester.tapText(l10n.terms_agreeAndContinue);
+    expect(world.firstUse!.consent, isNotNull);
+    await tester.finish();
+  });
+
   testWidgets('체중, 사료 등록, 사료, 메모', (tester) async {
     final world = LayoutWorld();
     await start(tester, world, RoutePaths.records);

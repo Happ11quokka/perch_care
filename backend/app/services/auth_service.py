@@ -1,6 +1,6 @@
 import logging
 import secrets
-from uuid import UUID
+from uuid import UUID, uuid4
 from datetime import datetime, timedelta, timezone
 from sqlalchemy import delete, select, exists, func, text
 from sqlalchemy.exc import IntegrityError
@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from fastapi import HTTPException, status
 from fastapi.concurrency import run_in_threadpool
-from app.limiter import EmailLimit
+from app.limiter import EmailLimit, PlaceAndEmailLimit
 from app.models.device_token import DeviceToken
 from app.models.user import User
 from app.models.pet import Pet
@@ -29,27 +29,42 @@ _CODE_NAME = {PasswordResetCode: "reset code", SignupCode: "signup code"}
 
 # 이메일 주소마다 코드를 새로 받는 횟수
 _signup_code_limit = EmailLimit("signup-code", "5/hour;10/day")
-_reset_code_limit = EmailLimit("reset-code", "5/hour;10/day")
-# 연달아 틀린 횟수. 로그인하거나 비밀번호를 다시 만들면 0이 된다.
-_login_limit = EmailLimit("login", "20/hour")
+# 메일이 나가는 횟수라 로그인보다 적게 둔다.
+_reset_code_limit = PlaceAndEmailLimit("reset-code", per_place="5/hour;10/day", overall="25/hour;50/day")
+# 틀린 비밀번호의 수. 로그인하면 그곳의 수가, 비밀번호를 다시 만들면 합친 수까지 0이 된다.
+_login_limit = PlaceAndEmailLimit("login", per_place="20/hour", overall="100/hour")
 
 
-def _session(user: User, has_pets: bool) -> dict:
-    """로그인·가입·갱신 응답의 토큰."""
+def _session(user: User, has_pets: bool, session_id: str | None = None) -> dict:
+    """로그인·가입·갱신 응답의 토큰. 갱신이면 쓰던 session_id를 넘긴다."""
+    session_id = session_id or uuid4().hex
     return {
-        "access_token": create_access_token(str(user.id), user.token_version),
-        "refresh_token": create_refresh_token(str(user.id), user.token_version),
+        "access_token": create_access_token(str(user.id), user.token_version, session_id),
+        "refresh_token": create_refresh_token(str(user.id), user.token_version, session_id),
         "token_type": "bearer",
         "has_pets": has_pets,
     }
 
 
-async def _login_session(db: AsyncSession, user: User) -> dict:
+async def _login_session(db: AsyncSession, user: User, terms_version: str | None = None) -> dict:
     """로그인 응답. 새 앱이 어디로 갈지 정하도록 첫 사용 흐름의 다음 단계도 담는다."""
     return {
         **_session(user, await _user_has_pets(db, user.id)),
-        "next_step": await first_use_service.next_step(db, user.id, starting=True),
+        "next_step": await first_use_service.next_step(db, user.id, starting=True, terms_version=terms_version),
     }
+
+
+async def sign_out(db: AsyncSession, user: User, *, keep_session_id: str | None = None) -> None:
+    """모든 기기에서 로그아웃한다. keep_session_id를 주면 그 기기만 남긴다."""
+    user.token_version = User.token_version + 1
+    user.kept_session_id = keep_session_id
+    # 로그아웃된 기기에는 푸시도 보내지 않는다. 앱은 다시 켜거나 로그인할 때 토큰을 다시 등록한다.
+    devices = delete(DeviceToken).where(DeviceToken.user_id == user.id)
+    if keep_session_id:
+        devices = devices.where(DeviceToken.session_id.is_distinct_from(keep_session_id))
+    await db.execute(devices)
+    await db.flush()
+    await db.refresh(user)
 
 
 async def _set_password(db: AsyncSession, user: User, password: str) -> None:
@@ -58,11 +73,7 @@ async def _set_password(db: AsyncSession, user: User, password: str) -> None:
     지금 기기만 로그인을 유지해야 하면 이 함수를 부른 뒤 _session()으로 새 토큰을 만들어 준다.
     """
     user.hashed_password = hash_password(password)
-    user.token_version = User.token_version + 1
-    # 로그아웃된 기기에는 푸시도 보내지 않는다. 앱은 다시 켜거나 로그인할 때 토큰을 다시 등록한다.
-    await db.execute(delete(DeviceToken).where(DeviceToken.user_id == user.id))
-    await db.flush()
-    await db.refresh(user)
+    await sign_out(db, user)
 
 
 async def _user_has_pets(db: AsyncSession, user_id: UUID) -> bool:
@@ -171,15 +182,17 @@ async def signup_verified(
     return await _login_session(db, user)
 
 
-async def login(db: AsyncSession, email: str, password: str) -> dict:
-    _login_limit.hit(email)
+async def login(db: AsyncSession, email: str, password: str, place: str, terms_version: str | None = None) -> dict:
     user = await _find_user_by_email(db, email)
 
+    # 여기부터 셀 때까지 await가 없어야 한다. 있으면 동시에 온 요청이 한도를 함께 지나간다.
+    _login_limit.check(email, place)
     if not user or not user.hashed_password or not verify_password(password, user.hashed_password):
+        _login_limit.count(email, place)
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
-    _login_limit.clear(email)
+    _login_limit.clear_place(email, place)
 
-    return await _login_session(db, user)
+    return await _login_session(db, user, terms_version)
 
 
 async def refresh_tokens(db: AsyncSession, refresh_token: str) -> dict:
@@ -192,15 +205,15 @@ async def refresh_tokens(db: AsyncSession, refresh_token: str) -> dict:
     user = result.scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
-    if not is_current_token(payload, user.token_version):
+    if not is_current_token(payload, user):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid refresh token")
 
     has_pets = await _user_has_pets(db, user.id)
 
-    return _session(user, has_pets)
+    return _session(user, has_pets, payload.get("sid"))
 
 
-async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: str | None = None, nickname: str | None = None, auto_link: bool = True) -> dict:
+async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: str | None = None, nickname: str | None = None, auto_link: bool = True, terms_version: str | None = None) -> dict:
     # Look up by social account
     result = await db.execute(
         select(SocialAccount).where(
@@ -217,7 +230,7 @@ async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: 
         if not user:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
 
-        return {"status": "authenticated", **await _login_session(db, user)}
+        return {"status": "authenticated", **await _login_session(db, user, terms_version)}
 
     # === Auto-create user for new OAuth users ===
 
@@ -253,6 +266,12 @@ async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: 
     existing_user = result.scalar_one_or_none()
 
     if existing_user:
+        await db.refresh(existing_user, with_for_update=True)
+        if existing_user.email_verified_at is None:
+            # 가입할 때 주소를 확인하지 않아 그 비밀번호를 주소의 주인이 만들었는지 알 수 없다.
+            # 지금 들어온 사람은 주소를 확인받았으므로 이 로그인만 남긴다. 비밀번호는 메일로 다시 만들 수 있다.
+            existing_user.hashed_password = None
+            await sign_out(db, existing_user)
         # Link social account to existing user
         new_social = SocialAccount(
             user_id=existing_user.id,
@@ -263,7 +282,7 @@ async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: 
         db.add(new_social)
         await db.flush()
 
-        return {"status": "authenticated", **await _login_session(db, existing_user)}
+        return {"status": "authenticated", **await _login_session(db, existing_user, terms_version)}
 
     # Create new user + social account
     # 새 앱은 바로 뒤에 이름을 묻는다. 친구에게 보일 이름이라 이메일 앞부분으로 채우지 않는다.
@@ -288,7 +307,7 @@ async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: 
 
     if not auto_link:
         await first_use_service.mark(db, new_user.id)
-    return {"status": "authenticated", **await _login_session(db, new_user)}
+    return {"status": "authenticated", **await _login_session(db, new_user, terms_version)}
 
 
 async def _get_code(db: AsyncSession, model: type, email: str):
@@ -343,10 +362,10 @@ async def _check_code(db: AsyncSession, model: type, email: str, code: str):
     return stored
 
 
-async def request_password_reset(db: AsyncSession, email: str, language: str) -> dict:
+async def request_password_reset(db: AsyncSession, email: str, language: str, place: str) -> dict:
     """Generate a 6-digit reset code and store it in DB (10 min expiry)."""
     email = email.strip().lower()
-    _reset_code_limit.hit(email)
+    _reset_code_limit.hit(email, place)
     user = await _find_user_by_email(db, email)
 
     if not user:
@@ -371,7 +390,7 @@ async def verify_reset_code(db: AsyncSession, email: str, code: str) -> dict:
     return {"message": "Code verified successfully"}
 
 
-async def update_password(db: AsyncSession, email: str, code: str, new_password: str) -> dict:
+async def update_password(db: AsyncSession, email: str, code: str, new_password: str, place: str) -> dict:
     """Verify code again and update the user's password. 모든 기기에서 로그아웃된다."""
     email = email.strip().lower()
     stored = await _check_code(db, PasswordResetCode, email, code)
@@ -384,6 +403,6 @@ async def update_password(db: AsyncSession, email: str, code: str, new_password:
     if user.email_verified_at is None:
         user.email_verified_at = datetime.now(timezone.utc)  # 메일로 받은 코드를 썼다
     await _set_password(db, user, new_password)
-    _login_limit.clear(email)
+    _login_limit.clear(email, place)
 
     return {"message": "Password updated successfully"}

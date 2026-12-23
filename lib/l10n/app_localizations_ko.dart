@@ -188,6 +188,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get terms_agreeAll => '전체 동의';
 
   @override
+  String get terms_requiredAge => '[필수] 만 14세 이상이에요';
+
+  @override
   String get terms_requiredTerms => '[필수] 이용약관';
 
   @override
@@ -2163,6 +2166,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get terms_consentTitle => '서비스 이용에 동의해 주세요';
 
   @override
+  String get terms_changedTitle => '약관이 바뀌었어요. 다시 동의해 주세요';
+
+  @override
   String get terms_agreeAndContinue => '동의하고 계속하기';
 
   @override
@@ -2350,7 +2356,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String linkedAccounts_unlinkMessage(String provider) {
-    return '이 $provider 계정으로는 더 로그인할 수 없어요. 기록은 그대로 남아요.';
+    return '이 $provider 계정으로는 더 로그인할 수 없고, 다른 기기에서는 로그아웃돼요. 기록은 그대로 남아요.';
   }
 
   @override

@@ -1,5 +1,6 @@
 import 'dart:async';
 import '../../models/account.dart';
+import '../../data/terms_content.dart';
 import '../../models/first_use.dart';
 import '../api/api_client.dart';
 import '../api/token_service.dart';
@@ -125,7 +126,11 @@ class AuthService {
   }) async {
     final response = await _api.post(
       '/auth/login',
-      body: {'email': email, 'password': password},
+      body: {
+        'email': email,
+        'password': password,
+        'terms_version': TermsContent.version,
+      },
       auth: false,
     );
 
@@ -143,7 +148,11 @@ class AuthService {
     final response = await _api.post(
       '/auth/oauth/google',
       // 같은 이메일의 다른 계정에 자동으로 연결하지 않는다 (#32)
-      body: {'id_token': idToken, 'auto_link': false},
+      body: {
+        'id_token': idToken,
+        'auto_link': false,
+        'terms_version': TermsContent.version,
+      },
       auth: false,
     );
 
@@ -164,6 +173,7 @@ class AuthService {
       body: {
         'id_token': idToken,
         'auto_link': false,
+        'terms_version': TermsContent.version,
         if (userIdentifier != null) 'user_identifier': userIdentifier,
         if (fullName != null) 'full_name': fullName,
         if (email != null) 'email': email,

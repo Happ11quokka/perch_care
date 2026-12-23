@@ -97,7 +97,7 @@ void main() {
     await submit();
     expect(find.text(l10n.terms_consentTitle), findsOneWidget);
 
-    // 필수 하나만 동의하면 넘어가지 못한다. 글을 읽고 와도 고른 것은 남는다.
+    // 필수 가운데 하나라도 빠지면 넘어가지 못한다. 글을 읽고 와도 고른 것은 남는다.
     await tester.tap(find.text(l10n.terms_requiredTerms));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.terms_agreeAndContinue));
@@ -111,6 +111,12 @@ void main() {
     verifyNever(() => auth.sendSignupCode(any(), language: any(named: 'language')));
 
     await tester.tap(find.text(l10n.terms_requiredPrivacy));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.terms_agreeAndContinue));
+    await tester.pumpAndSettle();
+    verifyNever(() => auth.sendSignupCode(any(), language: any(named: 'language')));
+
+    await tester.tap(find.text('[필수] 만 14세 이상이에요'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.terms_agreeAndContinue));
     await tester.pumpAndSettle();

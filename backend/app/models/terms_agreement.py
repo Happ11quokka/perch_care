@@ -20,7 +20,7 @@ class TermsAgreement(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    kind: Mapped[str] = mapped_column(String(20), nullable=False)  # terms, privacy, marketing
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)  # age_14, terms, privacy, marketing
     version: Mapped[str] = mapped_column(String(10), nullable=False)  # 화면에 보여 준 글의 시행일
     agreed: Mapped[bool] = mapped_column(Boolean, nullable=False)
     created_at: Mapped[datetime] = mapped_column(

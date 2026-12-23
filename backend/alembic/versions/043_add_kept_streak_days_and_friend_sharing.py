@@ -1,7 +1,7 @@
 """Keep the streak days of deleted birds, and let people choose what friends see
 
 Revision ID: 043
-Revises: 041
+Revises: 042
 Create Date: 2026-12-23
 """
 from typing import Sequence, Union
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import UUID
 
 revision: str = '043'
-down_revision: Union[str, None] = '041'
+down_revision: Union[str, None] = '042'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

@@ -11,6 +11,7 @@ import pytest
 from app.config import get_settings
 from app.database import async_session_factory
 from app.services import image_cleanup_service, notify_service
+from app.tests.test_photo_checks import photo
 from app.tests.test_shelters import Device, claim, new_device, switch  # noqa: F401
 
 DAY = str(date.today())
@@ -69,14 +70,14 @@ class Account:
         fakes.ai_reply = json.dumps({"findings": [], "overall_status": "normal", "confidence_score": 70,
                                      "recommendations": [], "vet_visit_needed": False})
         ok(api.post(f"{pet}/health-checks/analyze", data={"mode": "full_body"},
-                    files={"image": ("photo.jpg", b"jpeg bytes", "image/jpeg")}))
+                    files={"image": ("photo.jpg", photo(), "image/jpeg")}))
         fakes.ai_reply = "따뜻하게 해 주세요."
         ok(api.post("/ai/encyclopedia", json={"query": "추워요", "pet_id": self.pet}))
         ok(api.post("/chat/sessions", json={"first_message": "안녕", "pet_id": self.pet}))
         ok(api.post("/consultations/questions", json={
             "id": str(uuid4()), "conversation_id": str(uuid4()), "text": "안녕", "bird_ids": [self.pet]}))
         ok(api.post("/users/me/first-use/terms", json={"agreements": [
-            {"kind": kind, "version": "2026-03-07", "agreed": True} for kind in ("terms", "privacy", "marketing")]}))
+            {"kind": kind, "version": "2026-03-07", "agreed": True} for kind in ("age_14", "terms", "privacy", "marketing")]}))
         ok(api.post("/users/me/device-token", json={"token": f"fcm-{self.id}", "platform": "ios", "language": "ko"}))
         fakes.social[self.id] = {"sub": f"google-{self.id}", "email": self.email, "email_verified": True}
         ok(api.post("/users/me/social-accounts", json={"provider": "google", "id_token": self.id}))

@@ -31,6 +31,16 @@ class FakeFirstUseRepository implements FirstUseRepository {
     return step = FirstUseStep.nickname;
   }
 
+  /// 다시 동의한 뒤에 이어질 단계.
+  FirstUseStep? afterReagree;
+
+  @override
+  Future<FirstUseStep?> reagree(TermsConsent consent) async {
+    if (offline) throw Exception('offline');
+    this.consent = consent;
+    return step = afterReagree;
+  }
+
   @override
   Future<String?> suggestedNickname() async => socialName;
 

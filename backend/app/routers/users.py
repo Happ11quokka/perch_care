@@ -7,7 +7,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, get_session_id
 from app.models.user import User
 from app.schemas.user import ProfileResponse, ProfileUpdateRequest, SocialAccountResponse, SocialAccountLinkRequest
 from app.schemas.device_token import DeviceTokenCreate, DeviceTokenDelete
@@ -85,15 +85,18 @@ async def unlink_social_account(
     provider: str,
     account_id: UUID | None = None,
     current_user: User = Depends(get_current_user),
+    session_id: str = Depends(get_session_id),
     db: AsyncSession = Depends(get_db),
 ):
-    await user_service.unlink_social_account(db, current_user.id, provider, account_id)
+    """이 기기만 로그인을 유지하고 다른 기기는 로그아웃된다."""
+    await user_service.unlink_social_account(db, current_user.id, provider, session_id, account_id)
 
 
 @router.post("/me/device-token", status_code=200)
 async def register_device_token(
     request: DeviceTokenCreate,
     current_user: User = Depends(get_current_user),
+    session_id: str = Depends(get_session_id),
     db: AsyncSession = Depends(get_db),
 ):
     """기기를 지금 로그인한 사용자에게 등록한다. 이전 사용자에게 남아 있던 등록은 지운다."""
@@ -102,7 +105,7 @@ async def register_device_token(
     await db.execute(delete(DeviceToken).where(
         DeviceToken.token == request.token, DeviceToken.user_id != current_user.id,
     ))
-    values = {"platform": request.platform, "language": request.language,
+    values = {"platform": request.platform, "language": request.language, "session_id": session_id,
               "updated_at": datetime.now(timezone.utc)}
     await db.execute(
         insert(DeviceToken)

@@ -31,7 +31,7 @@ async def get_current_user(
     user = result.scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
-    if not is_current_token(payload, user.token_version):
+    if not is_current_token(payload, user):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
 
     return user
@@ -40,6 +40,17 @@ async def get_current_user(
 async def get_current_user_id(current_user: User = Depends(get_current_user)) -> UUID:
     """user_id만 필요한 곳에서 쓴다."""
     return current_user.id
+
+
+async def get_session_id(credentials: HTTPAuthorizationCredentials = Depends(security)) -> str:
+    """이 요청을 보낸 로그인. 로그인을 확인하지는 않으므로 get_current_user와 함께 쓴다.
+
+    세션이 적혀 있지 않은 예전 토큰이면 401이다. 앱은 토큰을 갱신하고 다시 보내며, 갱신한 토큰에는 적혀 있다.
+    """
+    session_id = (decode_token(credentials.credentials) or {}).get("sid")
+    if not session_id:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
+    return session_id
 
 
 async def verify_pet_ownership(
