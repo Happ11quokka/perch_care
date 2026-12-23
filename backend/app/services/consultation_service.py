@@ -142,26 +142,35 @@ def _run(user_id: UUID, question_id: UUID, attempt: int, language: str) -> async
 
 async def _answer(user_id: UUID, question_id: UUID, attempt: int, language: str) -> AskResponse:
     started = time.monotonic()
+    fixed = None  # AI가 답하지 못해도 보낼 답. 위급한 말이 있을 때만 있다
     try:
-        async with asyncio.timeout(_ANSWER_TIMEOUT_SECONDS) as time_limit:
-            async with async_session_factory() as db:
-                question = await db.get(AiChatMessage, question_id)
-                if question is None:
-                    raise HTTPException(status.HTTP_404_NOT_FOUND, "Chat session not found")
-                session = await chat_service.get_session_by_id(db, question.session_id, user_id)
-                bird_ids = [bird.id for bird in (await _birds_of(db, [session]))[session.id] if bird.id]
-                earlier = await _earlier(db, session.id)
-                said_before = await _said_before(db, question)
-                photo = (await _photos(db, [question])).get(question.id)
-                features = await enabled_features(db, user_id)
-                judging = Feature.JUDGMENT_CARD in features
-                read = [await recent_records(db, user_id, bird_id, language, question.about_date)
-                        for bird_id in bird_ids]
-            records = [bird for bird in read if bird is not None]
-            seen = photo if photo and not photo.deleted else None
-            written = await consultation_answer.write(
-                question.content, records, earlier, language, said_before=said_before, photo=seen, ask_signs=judging,
-                second_check=Feature.ANSWER_SECOND_CHECK in features, deadline=time_limit.when())
+        try:
+            async with asyncio.timeout(_ANSWER_TIMEOUT_SECONDS) as time_limit:
+                async with async_session_factory() as db:
+                    question = await db.get(AiChatMessage, question_id)
+                    if question is None:
+                        raise HTTPException(status.HTTP_404_NOT_FOUND, "Chat session not found")
+                    session = await chat_service.get_session_by_id(db, question.session_id, user_id)
+                    bird_ids = [bird.id for bird in (await _birds_of(db, [session]))[session.id] if bird.id]
+                    earlier = await _earlier(db, session.id)
+                    said_before = await _said_before(db, question)
+                    photo = (await _photos(db, [question])).get(question.id)
+                    features = await enabled_features(db, user_id)
+                    judging = Feature.JUDGMENT_CARD in features
+                    read = [await recent_records(db, user_id, bird_id, language, question.about_date)
+                            for bird_id in bird_ids]
+                records = [bird for bird in read if bird is not None]
+                seen = photo if photo and not photo.deleted else None
+                fixed = consultation_answer.without_ai(
+                    question.content, records, language, said_before=said_before, photo=seen)
+                written = await consultation_answer.write(
+                    question.content, records, earlier, language, said_before=said_before, photo=seen, ask_signs=judging,
+                    second_check=Feature.ANSWER_SECOND_CHECK in features, deadline=time_limit.when())
+        except Exception as e:
+            if fixed is None:
+                raise
+            _log_failure(started, e)
+            written = fixed
         elapsed_ms = int((time.monotonic() - started) * 1000)
         details = {
             "answer": written.answer.model_dump(mode="json") if written.answer else None,
@@ -180,14 +189,18 @@ async def _answer(user_id: UUID, question_id: UUID, attempt: int, language: str)
         await pending_answer_service.give_up(question_id, attempt)
         raise
     except Exception as e:
-        # 오류 글에 질문이나 기록이 섞여 나올 수 있어 종류만 남긴다.
-        logger.error("Consultation failed: model=%s ms=%d error=%s",
-                     consultation_answer.MODEL, int((time.monotonic() - started) * 1000), type(e).__name__)
+        _log_failure(started, e)
         await pending_answer_service.give_up(question_id, attempt)
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "답을 만들지 못했어요. 잠시 후 다시 시도해 주세요.") from None
     logger.info("Consultation answered: model=%s ms=%d prompt_tokens=%s completion_tokens=%s",
                 consultation_answer.MODEL, elapsed_ms, written.prompt_tokens, written.completion_tokens)
     return response
+
+
+def _log_failure(started: float, error: Exception) -> None:
+    # 오류 글에 질문이나 기록이 섞여 나올 수 있어 종류만 남긴다.
+    logger.error("Consultation failed: model=%s ms=%d error=%s",
+                 consultation_answer.MODEL, int((time.monotonic() - started) * 1000), type(error).__name__)
 
 
 async def _start(db: AsyncSession, user_id: UUID, id: UUID, birds: list[Pet], text: str) -> AiChatSession:
@@ -285,9 +298,12 @@ async def _save(user_id, session_id, question_id, attempt, written, details, ela
             metadata_=details)
         db.add(answer)
         tokens = [n for n in (written.prompt_tokens, written.completion_tokens) if n is not None]
-        await quota_service.complete_question(
-            db, question_id, response_length=len(written.content), elapsed_ms=elapsed_ms,
-            tokens=sum(tokens) if tokens else None)
+        if written.by_ai:
+            await quota_service.complete_question(
+                db, question_id, response_length=len(written.content), elapsed_ms=elapsed_ms,
+                tokens=sum(tokens) if tokens else None)
+        else:
+            await quota_service.release_question(db, question_id)
         await db.flush()
         response = await _answered(
             db, await chat_service.get_session_by_id(db, session_id, user_id),

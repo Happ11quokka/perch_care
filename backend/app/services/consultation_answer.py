@@ -130,6 +130,7 @@ class Written(NamedTuple):
     language: str = "ko"
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
+    by_ai: bool = True  # False면 정해 둔 말만 있다. 이번 달 횟수에 세지 않는다
 
 
 class UnusableAnswer(Exception):
@@ -170,29 +171,39 @@ async def write(
             "name": "consultation", "strict": True, "schema": _schema(len(records), ask_signs),
         }},
     )
-    heard = _hear(Said(question, photo), said_before, records)
-    try:
-        written = _accept(response.choices[0].message.content or "", question, records, language)
-    except UnusableAnswer:
-        if not heard.urgent:
-            raise
-        # AI의 답이 비었거나 잘렸어도 병원에 연락하라는 말과 할 일은 보낸다.
-        fixed = answer_wording.VET_NOW[language]
-        written = Written(fixed, ConsultationAnswer(headline=fixed, from_records=[], care=[], see_vet=[]),
-                          AnswerBasis(owner_said=[question], from_records=[]), language=language)
+    written = _accept(response.choices[0].message.content or "", question, records, language)
     looked = answer_second_check.Looked()
     if second_check:
         looked = await answer_second_check.look(_said_lines(written), urgent=_is_urgent(written), deadline=deadline)
         written = _without(written, looked.unsafe)
-    written = _safe_first_aid(written, heard)
-    if answer_wording.asks_about_medicine(question):
-        written = _medicine_first(written)
-    written = _vet_once(written)
+    written = _finish(written, question, _hear(Said(question, photo), said_before, records))
     usage = getattr(response, "usage", None)
     return written._replace(
         signs=written.signs if ask_signs else [],
         prompt_tokens=usage and usage.prompt_tokens + looked.prompt_tokens,
         completion_tokens=usage and usage.completion_tokens + looked.completion_tokens)
+
+
+def without_ai(
+    question: str, records: list[BirdRecords], app_language: str,
+    *, said_before: list[Said] = [], photo: AttachedPhoto | None = None,
+) -> Written | None:
+    """AI가 답하지 못했을 때 보일 답: 병원에 연락하라는 말과 정해 둔 할 일. 지금 병원에 가야 하는 증상이 없으면 None."""
+    heard = _hear(Said(question, photo), said_before, records)
+    if not heard.urgent:
+        return None
+    language = _language_of(question, app_language)
+    fixed = answer_wording.VET_NOW[language]
+    written = Written(fixed, ConsultationAnswer(headline=fixed, from_records=[], care=[], see_vet=[]),
+                      AnswerBasis(owner_said=[question], from_records=[]), language=language, by_ai=False)
+    return _finish(written, question, heard)
+
+
+def _finish(written: Written, question: str, heard: "_Heard") -> Written:
+    written = _safe_first_aid(written, heard)
+    if answer_wording.asks_about_medicine(question):
+        written = _medicine_first(written)
+    return _vet_once(written)
 
 
 class _Heard(NamedTuple):

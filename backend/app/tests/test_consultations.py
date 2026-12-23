@@ -624,7 +624,7 @@ def test_the_attached_result_is_the_one_asked_about(user, pet, fakes, sql):
 @pytest.mark.parametrize("delete", ["photo", "bird"])
 def test_a_deleted_result_is_gone_from_the_question(user, two, fakes, delete, sql):
     kong, _ = two
-    photo = check_photo(user, kong, "feces_red")
+    photo = check_photo(user, kong, "feces_yellow")  # 붉은 변이면 AI가 답하지 못해도 정해 둔 답이 나간다
     fakes.ai_reply = RuntimeError("AI 오류")
     id, conversation = str(uuid4()), str(uuid4())
     ask(user, kong, id=id, conversation=conversation, text="봐 주세요", photo=photo, status=502)
@@ -643,7 +643,7 @@ def test_a_deleted_result_is_gone_from_the_question(user, two, fakes, delete, sq
 
 
 def test_asking_again_keeps_the_photo_and_the_day(user, pet, fakes):
-    photo = check_photo(user, pet, "feces_red", ago=40)
+    photo = check_photo(user, pet, "feces_yellow", ago=40)
     weigh(user, pet, 41.0)
     id = str(uuid4())
     fakes.ai_reply = RuntimeError("AI 오류")
@@ -651,7 +651,7 @@ def test_asking_again_keeps_the_photo_and_the_day(user, pet, fakes):
     fakes.ai_reply = reply()
     answered = ask(user, id=id, text="봐 주세요")
     assert (answered["question"]["photo"]["check_id"], answered["question"]["about_date"]) == (photo["id"], day(40))
-    assert sent(fakes)["attached_photo"]["seen"] == ["변에 붉은 부분이 보여요"]
+    assert sent(fakes)["attached_photo"]["seen"] == ["변이 노란색으로 보여요"]
 
 
 # ── 어느 날 ──────────────────────────────────────────────────────────
@@ -1264,9 +1264,9 @@ def test_nothing_about_the_conversation_is_logged_or_traced(
         second_check(fakes.ai_reply, RuntimeError(f"boom {memo}") if failing == "second check" else None)
         caplog.clear()
     with caplog.at_level(logging.DEBUG):
-        response = ask(user, bird, text=question, photo=photo, about=day(0), status=502 if failing == "answer" else 200)
-        if failing != "answer":
-            user.get(f"/consultations/{response['conversation']['id']}")
+        # 붉은 변 사진이 있어 AI가 답하지 못해도 정해 둔 답이 나간다.
+        response = ask(user, bird, text=question, photo=photo, about=day(0))
+        user.get(f"/consultations/{response['conversation']['id']}")
     assert len(traces) == twice  # 두 번째 확인만 숫자를 남긴다
     assert ("Second check" in caplog.text) == twice
     logged = str(traces) + "\n".join(record.getMessage() + str(record.exc_info or "") for record in caplog.records)
