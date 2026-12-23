@@ -10,9 +10,9 @@ enum PerchButtonSize {
   /// 화면·시트 아래의 큰 버튼 (높이 56).
   large(56, AppRadius.radiusLg, AppSpacing.lg, AppSpacing.sm, PerchText.button),
 
-  /// 확인 창 버튼 (높이 44).
+  /// 카드의 주 버튼과 확인 창 버튼 (높이 44).
   medium(
-      44, AppRadius.radiusMd, AppSpacing.md, AppSpacing.xs, PerchText.button),
+      44, AppRadius.radiusMd, AppSpacing.xl, AppSpacing.xs, PerchText.button),
 
   /// 카드 안 행동 버튼 (높이 44, 작은 글씨).
   small(44, AppRadius.radiusMd, AppSpacing.md, AppSpacing.xs, PerchText.label);

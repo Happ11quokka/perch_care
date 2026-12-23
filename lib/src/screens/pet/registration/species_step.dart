@@ -10,6 +10,7 @@ import '../../../theme/typography.dart';
 import '../../../utils/credential_rules.dart';
 import '../../../utils/korean_particle.dart';
 import '../../../view_models/pet/bird_registration_view_model.dart';
+import '../../../view_models/pet/breed_name.dart';
 import '../../../widgets/perch/perch.dart';
 import '../../../widgets/pressable_scale.dart';
 import 'option_tile.dart';
@@ -58,13 +59,6 @@ class SpeciesPicker extends ConsumerWidget {
   final ValueChanged<SpeciesAnswer> onSelect;
   final bool onSheet;
 
-  static String _label(BreedStandard breed, AppLocalizations l10n) =>
-      switch (breed.breedVariant) {
-        'standard' => breed.baseName,
-        'exhibition' => l10n.birdRegister_speciesExhibition(breed.baseName),
-        _ => breed.displayName,
-      };
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -110,8 +104,8 @@ class SpeciesPicker extends ConsumerWidget {
                   else
                     for (final breed in searchBreeds(known, typed))
                       row(
-                        _label(breed, l10n),
-                        KnownBreed(breed.id, _label(breed, l10n)),
+                        breed.nameIn(l10n),
+                        KnownBreed(breed.id, breed.nameIn(l10n)),
                       ),
                   if (typed.isNotEmpty &&
                       !breeds.isLoading &&

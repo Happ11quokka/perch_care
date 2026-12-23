@@ -225,26 +225,33 @@ class _TimeRow extends StatelessWidget {
             horizontal: AppSpacing.lg,
             vertical: AppSpacing.xs,
           ),
-          child: Row(
-            children: [
-              if (stacked)
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [name, value],
+          child: LayoutBuilder(
+            builder: (context, constraints) => Row(
+              children: [
+                if (stacked)
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [name, value],
+                    ),
+                  )
+                else ...[
+                  // 값이 오른쪽 끝에 붙도록 이름이 남는 자리를 모두 갖는다.
+                  Expanded(child: name),
+                  const SizedBox(width: AppSpacing.sm),
+                  ConstrainedBox(
+                    constraints:
+                        BoxConstraints(maxWidth: constraints.maxWidth * 0.5),
+                    child: value,
                   ),
-                )
-              else ...[
-                Flexible(child: name),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(child: value),
+                ],
+                const SizedBox(width: AppSpacing.xs),
+                PerchIcon(
+                  PerchIconData.chevronRight,
+                  color: onTap == null ? color : AppColors.textSecondary,
+                ),
               ],
-              const SizedBox(width: AppSpacing.xs),
-              PerchIcon(
-                PerchIconData.chevronRight,
-                color: onTap == null ? color : AppColors.textSecondary,
-              ),
-            ],
+            ),
           ),
         ),
       ),

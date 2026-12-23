@@ -99,7 +99,7 @@ class _FormState extends ConsumerState<_Form> {
     final l10n = AppLocalizations.of(context);
     _species.text = switch (_info.species) {
       KnownBreed(:final breedId, :final label) =>
-        ref.read(breedNameProvider((id: breedId, saved: label))) ?? '',
+        ref.read(breedNameProvider((id: breedId, saved: label, l10n: l10n))) ?? '',
       TypedSpecies(:final name) => name,
       UnknownSpecies() => '',
     };
@@ -209,13 +209,13 @@ class _FormState extends ConsumerState<_Form> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (_info.species case KnownBreed(:final breedId, :final label)) {
       ref.listen(
-        breedNameProvider((id: breedId, saved: label)),
+        breedNameProvider((id: breedId, saved: label, l10n: l10n)),
         (_, _) => _showAnswers(),
       );
     }
-    final l10n = AppLocalizations.of(context);
     final quiet = PerchText.caption.copyWith(color: AppColors.textSecondary);
     final genderLabels = [
       ('male', l10n.pet_genderMale),

@@ -326,3 +326,16 @@ def test_expired_and_broken_links_get_a_plain_page(user, pet, client):
 def test_link_is_encrypted_behind_the_proxy(user, pet):
     r = user.post(f"/reports/share/vet-summary/{pet['id']}", headers={"X-Forwarded-Proto": "https"})
     assert r.json()["share_url"].startswith("https://testserver/api/v1/reports/view/")
+
+
+@pytest.mark.parametrize("variant, language, expected", [
+    ("exhibition", "ko", "사랑앵무 (전시형)"),
+    ("exhibition", "zh", "虎皮鹦鹉（展示型）"),
+    ("exhibition", "en", "Budgerigar (exhibition)"),
+    ("standard", "ko", "사랑앵무"),
+])
+def test_breed_form_is_written_in_the_readers_language(user, new_pet, variant, language, expected):
+    breeds = user.get("/breed-standards/", headers={"Accept-Language": "en"}).json()
+    breed = next(b for b in breeds if b["breed_variant"] == variant)
+    bird = new_pet(user, breed_id=breed["id"])
+    assert summary(user, bird, language)["bird_facts"][0] == expected

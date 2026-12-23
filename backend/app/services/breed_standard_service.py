@@ -69,7 +69,21 @@ def _popular_rank(breed: BreedStandard) -> int | None:
     return _POPULAR.index(breed.breed_name_en) + 1
 
 
+_EXHIBITION = {"ko": "{} (전시형)", "zh": "{}（展示型）", "en": "{} (exhibition)"}
+
+
+def name_for_reading(breed: BreedStandard, locale: str) -> str:
+    """사람이 읽는 문서에 적는 종 이름. 앱의 BreedLabel.nameIn과 같게 적는다."""
+    name = {"ko": breed.breed_name_ko, "zh": breed.breed_name_zh}.get(locale, breed.breed_name_en)
+    if breed.breed_variant == "exhibition":
+        return _EXHIBITION.get(locale, _EXHIBITION["en"]).format(name)
+    if breed.breed_variant and breed.breed_variant != "standard":
+        return f"{name} ({breed.breed_variant})"
+    return name
+
+
 def _get_localized_name(breed: BreedStandard, locale: str) -> str:
+    """API의 display_name. 출시된 앱과 새 앱이 이 모양("이름 (standard)")에 기대므로 바꾸지 않는다."""
     locale_map = {
         'ko': breed.breed_name_ko,
         'zh': breed.breed_name_zh,

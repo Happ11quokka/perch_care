@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../config/environment.dart';
 import '../firebase/firebase_init.dart';
 
 /// 이벤트 로깅 + 인앱 리뷰 유도.
@@ -29,7 +30,10 @@ class AnalyticsService {
   ///
   /// 켜도 되는지는 `UsageStatsViewModel`이 정한다. Firebase는 이 값을 앱을 다시 켜도
   /// 기억한다. [reset]이면 이 휴대폰의 통계용 번호와 보내지 않은 것을 먼저 지운다.
-  Future<void> setCollecting(bool collecting, {bool reset = false}) async {
+  ///
+  /// 시험용 서버에 붙은 앱은 모으지 않는다. 개편 전후를 비교하는 숫자에 섞이지 않게 한다.
+  Future<void> setCollecting(bool allowed, {bool reset = false}) async {
+    final collecting = allowed && !Environment.isTestServer;
     _collecting = collecting;
     final waiting = [..._waiting];
     _waiting.clear();

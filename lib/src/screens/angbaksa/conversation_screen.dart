@@ -337,14 +337,14 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           children: [
             _TopBar(onDelete: state?.conversation == null ? null : _delete),
             if (names.isNotEmpty)
-              Padding(
+              Container(
+                width: double.infinity,
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.lg,
                   vertical: AppSpacing.sm,
                 ),
                 child: Text(
                   l10n.angbaksa_talkingAbout(names),
-                  textAlign: TextAlign.center,
                   style: PerchText.caption
                       .copyWith(color: AppColors.textSecondary),
                 ),

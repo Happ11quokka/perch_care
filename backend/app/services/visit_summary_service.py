@@ -175,7 +175,7 @@ async def memos(db: AsyncSession, pet_id: UUID, start: date, end: date, language
 
 def _species(pet: Pet, language: str) -> str:
     if pet.breed_standard:
-        return breed_standard_service._get_localized_name(pet.breed_standard, language)
+        return breed_standard_service.name_for_reading(pet.breed_standard, language)
     if pet.breed:
         return pet.breed
     # 종을 모르면 "bird"로 저장된다.
