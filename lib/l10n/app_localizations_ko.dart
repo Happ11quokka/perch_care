@@ -118,6 +118,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reset_codeRequired => '6자리 코드를 모두 입력해 주세요';
 
   @override
+  String get reset_linkAgain => '전에 연결한 Apple·Google은 다시 연결해야 할 수 있어요';
+
+  @override
   String get reset_submit => '바꾸기';
 
   @override

@@ -59,9 +59,12 @@ def test_mixed_case_account_can_log_in_and_reset(client, fakes):
     ok(client.post("/auth/login", json={**login, "password": "changed22"}))
 
 
-def test_exact_address_wins_over_a_case_variant(client):
+def test_exact_address_wins_over_a_case_variant(client, sql):
+    """이제는 새로 생기지 않지만 전에 만들어진 계정이 있을 수 있다."""
     first = me(client, signup(client, "Me@Example.com"))
-    second = me(client, signup(client, "me@example.com"))
+    other = me(client, signup(client, "other@example.com"))
+    sql("UPDATE users SET email = 'me@example.com' WHERE id = :id", id=other["id"])
+    second = {**other, "email": "me@example.com"}
     for account in (first, second):
         tokens = ok(client.post("/auth/login", json={"email": account["email"], "password": PASSWORD}))
         assert me(client, tokens)["id"] == account["id"]

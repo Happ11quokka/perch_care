@@ -53,12 +53,8 @@ async def link_social_account(
     provider_id: str,
     provider_email: str | None = None,
 ) -> SocialAccount:
-    # 소셜 토큰을 확인하는 사이에 이 로그인이 끝났으면 연결하지 않는다. 앱은 토큰을 갱신하고 다시 보낸다.
-    user = await get_profile(db, user_id)
-    version = user.token_version
-    await db.refresh(user, with_for_update=True)
-    if user.token_version != version:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
+    # 소셜 토큰을 확인하는 사이에 이 로그인이 끝났으면 연결하지 않는다.
+    await auth_service.lock_session(db, await get_profile(db, user_id))
 
     # Check if this social account is already linked to any user
     result = await db.execute(
@@ -141,7 +137,7 @@ async def unlink_social_account(
     """
     user = await get_profile(db, user_id)
     # 두 연결을 동시에 끊어 로그인 방법이 하나도 남지 않는 일이 없게 한 줄로 세운다.
-    await db.refresh(user, with_for_update=True)
+    await auth_service.lock_user(db, user)
     accounts = await get_social_accounts(db, user_id)
     removing = [a for a in accounts if a.provider == provider and account_id in (None, a.id)]
     if not removing:

@@ -118,6 +118,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reset_codeRequired => '请输入完整的6位验证码';
 
   @override
+  String get reset_linkAgain => '之前关联的 Apple 或 Google 可能需要重新关联';
+
+  @override
   String get reset_submit => '修改';
 
   @override

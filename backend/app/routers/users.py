@@ -15,7 +15,7 @@ from app.schemas.notification_settings import NotificationSettingsResponse, Noti
 from app.schemas.streak import StreakResponse
 from app.schemas.usage_stats import UsageStatsResponse, UsageStatsUpdate
 from app.models.device_token import DeviceToken
-from app.services import notification_settings_service, streak_service, usage_stats_service, user_service
+from app.services import auth_service, notification_settings_service, streak_service, usage_stats_service, user_service
 from app.utils.security import verify_social_identity
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -101,6 +101,8 @@ async def register_device_token(
     db: AsyncSession = Depends(get_db),
 ):
     """기기를 지금 로그인한 사용자에게 등록한다. 이전 사용자에게 남아 있던 등록은 지운다."""
+    # 로그아웃되면서 지운 등록이 겹친 요청으로 되살아나지 않게 한다.
+    await auth_service.lock_session(db, current_user)
     # 같은 기기의 등록이 겹쳐도 한 사용자에게만 남도록 차례로 처리한다.
     await db.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(request.token, 0))))
     await db.execute(delete(DeviceToken).where(
