@@ -154,6 +154,7 @@ async def encyclopedia_stream(
         accumulated = []
         meta_stripped = False
         meta_buffer = ""
+        empty = []
         try:
             async for token in ai_service.ask_stream_with_message(
                 system_message=system_message,
@@ -162,6 +163,7 @@ async def encyclopedia_stream(
                 model=model,
                 temperature=temperature,
                 effective_max_tokens=effective_max_tokens,
+                on_empty=lambda: empty.append(True),
             ):
                 accumulated.append(token)
                 # 메타데이터 태그가 응답 첫 부분에 포함 — 클라이언트에 보내지 않음
@@ -210,8 +212,8 @@ async def encyclopedia_stream(
             try:
                 async with async_session_factory() as log_session:
                     if reservation_id:
-                        if len(full_response) == 0:
-                            # AI 실패(토큰 0개): 예약 삭제 → 쿼터 슬롯 반환
+                        if empty or not full_response:
+                            # AI 실패(토큰 0개, 정해 둔 말만 나갔다): 예약 삭제 → 쿼터 슬롯 반환
                             await log_session.execute(
                                 delete(AiEncyclopediaLog)
                                 .where(AiEncyclopediaLog.id == reservation_id)

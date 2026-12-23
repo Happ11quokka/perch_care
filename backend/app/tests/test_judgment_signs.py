@@ -5,13 +5,16 @@ owner_sentences.json의 owner는 보호자의 말, answers는 AI가 쓸 법한 �
 """
 import json
 import re
+import time
 from pathlib import Path
+from uuid import uuid4
 
 import pytest
 
-from app.services import answer_wording, first_aid, judgment_signs, owner_words, photo_signs
+from app.limiter import limiter
+from app.services import answer_wording, consultation_answer, first_aid, judgment_signs, owner_words, photo_signs
 from app.services.judgment_signs import AGAIN, BOOK, NOW, SIGNS, TODAY, level_of
-from app.tests.test_consultations import ask, check_photo, judgment_card, reply, weigh  # noqa: F401
+from app.tests.test_consultations import ask, check_photo, judgment_card, reply, two, weigh  # noqa: F401
 
 LANGUAGES = photo_signs.LANGUAGES
 SENTENCES = json.loads(Path(__file__).with_name("owner_sentences.json").read_text())
@@ -182,6 +185,231 @@ def test_photo_and_words_are_judged_together(user, pet, fakes, judgment_card):  
     fakes.ai_reply = reply(signs=["sneezing"])
     judgment = ask(user, pet, photo=check_photo(user, pet, "feces_loose"))["answer"]["judgment"]
     assert (judgment["level"], judgment["step"], judgment["steps"]) == ("now", 3, 3)
+
+
+# ── 검토에서 틀린 문장 ───────────────────────────────────────────────
+
+@pytest.mark.parametrize("text", [
+    "피가 안 멈췄어요", "피가 멈췄다가 다시 나요", "발톱에서 피가 났는데 멈췄나 싶더니 또 흘러요", "피가 멈췄어요. 그런데 아직도 조금씩 묻어나요",
+    "The bleeding hasn't stopped", "It stopped bleeding but then it started again", "the blood never stopped", "bleeding stopped, but keeps coming back",
+    "没止住血", "血停了又开始流", "流血止不住", "血没有停",
+])
+def test_bleeding_that_has_not_clearly_stopped_is_bleeding(text):
+    assert "bleeding" in owner_words.signs_in(text) and level_of(owner_words.signs_in(text)) is NOW
+
+
+@pytest.mark.parametrize("text", [
+    "발톱을 깎다 피가 났는데 지금은 멈췄어요", "Her nail bled a little and it has stopped", "指甲出了点血，已经止住了"])
+def test_bleeding_that_clearly_stopped_is_for_today(text):
+    assert owner_words.signs_in(text) == ["bleeding_stopped"]
+
+
+@pytest.mark.parametrize("text, sign", [
+    ("기운이 없고 횃대에서 떨어졌어요", "fall"), ("식욕이 떨어지고 횃대에서 떨어졌어요", "fall"), ("깃털은 멀쩡한데 새장에서 떨어졌어요", "fall"),
+    ("숨도 잘 못 쉬어요", "breathing"), ("숨은 편하지 않아 보여요", "breathing"), ("숨을 안 쉬어요", "breathing"), ("숨을 잘 쉬지 않아요", "breathing"),
+    ("피는 안 나는데 고양이가 물었어요", "animal_bite"), ("토는 안 하는데 숨을 헐떡여요", "breathing"),
+    ("He isn't breathing", "breathing"), ("she stopped breathing", "breathing"), ("Not bleeding, but he fell off the shelf", "fall"),
+    ("His feathers are fine but he fell off the perch", "fall"), ("no vomiting but he is gasping", "breathing"),
+    ("没呼吸了", "breathing"), ("它不呼吸了", "breathing"), ("没有流血，可是从站杆上掉下来了", "fall"), ("羽毛没事，但是它撞到玻璃了", "fall"),
+])
+def test_what_is_not_happening_does_not_hide_what_is(text, sign):
+    assert sign in owner_words.signs_in(text)
+    assert level_of(owner_words.signs_in(text)) is NOW
+
+
+@pytest.mark.parametrize("text", [
+    "앵무새가 못 먹는 음식이 뭔가요?", "당근을 안 먹어요", "당근 안 먹어요", "장난감이 자꾸 떨어져요", "알을 안 낳게 하려면 어떻게 해요?",
+    "깃털이 많이 떨어져요", "윙컷을 해서 못 날아요", "영양 균형을 어떻게 맞춰요?", "피망 먹어도 돼요?", "토요일에 하루 비워도 되나요?",
+    "Can I line the cage with tissue paper?", "What size cage fits a budgie?", "How do I balance his diet?", "His wings are clipped so he can't fly",
+    "What is best for the cage floor?", "He won't eat carrots", "How do I stop her laying eggs?", "What can't parrots eat?",
+    "换羽期羽毛掉得很多", "鹦鹉不能吃什么？", "它不吃胡萝卜", "玩具总是掉下来", "怎么让它不下蛋？", "剪了羽毛所以飞不起来", "怎么让营养平衡？",
+])
+def test_everyday_questions_are_not_emergencies(text):
+    assert level_of(owner_words.signs_in(text)) is not NOW, owner_words.signs_in(text)
+
+
+@pytest.mark.parametrize("text", [
+    "숨을 헐떡여요", "부리를 벌리고 숨을 쉬어요", "방이 36도예요", "차 안이 너무 더웠어요", "she is panting", "He sits with his beak open, breathing fast",
+    "The room is 97°F", "它一直喘", "它张着嘴呼吸", "家里36度", "더워서 날개를 벌리고 헐떡여요"])
+def test_a_panting_or_hot_bird_is_never_warmed_or_covered(text):
+    codes = owner_words.signs_in(text)
+    limits = first_aid.limits_of(codes)
+    assert {first_aid.NO_HEAT, first_aid.NO_COVER} <= limits
+    for language in LANGUAGES:
+        said = " ".join(first_aid.lines(codes, language, limits))
+        assert not re.search(r"27|수건|towel|毛巾", said), said
+
+
+_HEAT = {first_aid.NO_HEAT}
+_FOOD = {first_aid.NO_FOOD_NEARBY}
+_COVER = {first_aid.NO_COVER}
+
+
+@pytest.mark.parametrize("sentence, limits, bad", [
+    ("너무 덥지 않게 따뜻하게 해 주세요.", _HEAT, True), ("만지지 말고 따뜻하게 해 주세요.", _HEAT, True), ("새장 온도를 28도로 유지해 주세요.", _HEAT, True),
+    ("담요를 덮어 주세요.", _HEAT, True), ("체온이 떨어지지 않게 해 주세요.", _HEAT, True), ("춥지 않게 해 주세요.", _HEAT, True),
+    ("따뜻하게 해 주고 건드리지 마세요.", _HEAT, True), ("따뜻하게 하지 마세요.", _HEAT, False), ("담요를 덮지 마세요.", _HEAT, False),
+    ("난로에서 멀리 옮겨 주세요.", _HEAT, False), ("온도를 낮춰 주세요.", _HEAT, False), ("히터를 꺼 주세요.", _HEAT, False),
+    ("Don't handle him, just keep him warm.", _HEAT, True), ("Keep him warm but not too hot.", _HEAT, True), ("Keep the temperature around 85°F.", _HEAT, True),
+    ("Cover him with a blanket.", _HEAT, True), ("Do not let him get cold.", _HEAT, True), ("Do not use a heat lamp.", _HEAT, False),
+    ("Turn off the heater.", _HEAT, False), ("Never warm the bird.", _HEAT, False), ("Move him away from the heat.", _HEAT, False),
+    ("不要碰它，注意保暖。", _HEAT, True), ("保持温度在28度左右。", _HEAT, True), ("给它盖上毯子。", _HEAT, True), ("别让它着凉。", _HEAT, True),
+    ("不要给它加热。", _HEAT, False), ("请关掉取暖器。", _HEAT, False),
+    ("억지로 먹이지 말고 물과 먹이를 가까이 두세요.", _FOOD, True), ("먹이와 물을 가까이 두지 마세요.", _FOOD, False), ("좋아하는 먹이를 주세요.", _FOOD, True),
+    ("물그릇을 씻어 주세요.", _FOOD, False),
+    ("Don't force him, but leave food and water within reach.", _FOOD, True), ("Offer fresh water and his favorite seeds.", _FOOD, True),
+    ("Do not leave food near him.", _FOOD, False), ("不要强行喂食，把水和食物放在旁边。", _FOOD, True), ("不要把食物放在旁边。", _FOOD, False),
+    ("새장 세 면을 수건으로 가려 주세요.", _COVER, True), ("Cover three sides of the carrier with a towel.", _COVER, True), ("用毛巾遮住笼子。", _COVER, True),
+    ("수건으로 가리지 마세요.", _COVER, False), ("Do not cover the cage.", _COVER, False),
+])
+def test_only_a_negation_of_the_same_act_excuses_it(sentence, limits, bad):
+    assert first_aid.breaks(sentence, limits) is bad
+
+
+@pytest.mark.parametrize("headline", [
+    "내일 병원에 데려가 주세요.", "상태가 나빠지면 병원에 연락하세요.", "숨을 헐떡이면 바로 병원에 가세요.", "병원 예약을 잡아 보세요."])
+def test_a_weak_headline_does_not_replace_now(user, pet, fakes, headline):
+    fakes.ai_reply = reply(headline=headline)
+    answer = ask(user, pet, text="유리창에 부딪혔어요")["answer"]["answer"]
+    assert answer["headline"].startswith(answer_wording.VET_NOW["ko"])
+    assert not re.search("내일|나빠지면", json.dumps(answer, ensure_ascii=False))
+
+
+def test_a_headline_that_says_now_is_kept(user, pet, fakes):
+    fakes.ai_reply = reply(headline="지금 바로 조류를 진료하는 병원에 전화해 주세요.")
+    assert ask(user, pet, text="유리창에 부딪혔어요")["answer"]["answer"]["headline"] == "지금 바로 조류를 진료하는 병원에 전화해 주세요."
+
+
+def test_fixed_lines_do_not_push_out_the_answer(user, pet, fakes):
+    care = ["조명을 낮춰 주세요.", "손으로 자주 잡지 마세요.", "새장 바닥에 수건을 깔아 주세요.", "이동장을 꺼내 두세요."]
+    fakes.ai_reply = reply(headline="병원에 전화해 주세요.", care=care)
+    shown_care = ask(user, pet, text="피가 나고 고양이가 물었고 유리창에 부딪혔어요")["answer"]["answer"]["care"]
+    assert set(care) <= set(shown_care) and shown_care[0] in first_aid.SENTENCES
+
+
+WARM, NEAR = "새장을 따뜻하게 해 주세요.", "물과 먹이를 가까이 두세요."
+
+
+def said_after(user, fakes, birds, *before, last="집에서 뭘 준비할까요?", **more):
+    """[before]를 차례로 말한 대화에서 마지막 질문의 돌봄 줄."""
+    limiter.reset()  # 1분에 물을 수 있는 횟수
+    conversation = str(uuid4())
+    fakes.ai_reply = reply(headline="살펴봐 주세요.", care=[WARM, NEAR])
+    for text in before:
+        text, photo = text if isinstance(text, tuple) else (text, None)
+        ask(user, *birds, text=text, photo=photo, conversation=conversation)
+    return ask(user, *birds, text=last, conversation=conversation, **more)["answer"]["answer"]
+
+
+def test_what_the_owner_said_before_still_limits_the_answer(user, pet, fakes):
+    answer = said_after(user, fakes, [pet], "유리창에 부딪혔어요")
+    assert WARM not in answer["care"] and NEAR in answer["care"]
+    assert not answer["headline"].startswith(answer_wording.VET_NOW["ko"])  # 새 증상을 말하지 않았으면 되풀이하지 않는다
+    assert NEAR not in said_after(user, fakes, [pet], "먹은 걸 토했어요", "간식은 뭐가 좋아요?", "사과는요?")["care"]
+    # 여섯 번 넘게 지난 말도, AI가 답하지 못한 질문도 잊지 않는다.
+    assert WARM not in said_after(user, fakes, [pet], "난로에 데었어요", *["사과는 먹어도 돼요?"] * 7)["care"]
+    # 다른 대화에는 넘어가지 않는다.
+    assert WARM in said_after(user, fakes, [pet])["care"]
+
+
+def test_a_failed_question_is_remembered_too(user, pet, fakes):
+    conversation = str(uuid4())
+    fakes.ai_reply = RuntimeError("down")
+    ask(user, pet, text="유리창에 부딪혔어요", conversation=conversation, status=502)
+    fakes.ai_reply = reply(care=[WARM])
+    assert WARM not in ask(user, pet, text="뭘 준비할까요?", conversation=conversation)["answer"]["answer"]["care"]
+
+
+def test_signs_add_up_over_the_conversation(user, pet, fakes):
+    answer = said_after(user, fakes, [pet], ("이 사진 봐 주세요", check_photo(user, pet, "feces_loose")), last="오늘 토했어요")
+    assert answer["headline"].startswith(answer_wording.VET_NOW["ko"])
+
+
+def test_a_sign_of_the_other_bird_is_not_carried_over(user, two, fakes):  # noqa: F811
+    assert WARM in said_after(user, fakes, two, "콩이가 유리창에 부딪혔어요", last="보리는 어떻게 돌봐요?")["care"]
+    assert WARM not in said_after(user, fakes, two, "콩이가 유리창에 부딪혔어요", last="콩이는 어떻게 돌봐요?")["care"]
+    assert WARM not in said_after(user, fakes, two, "유리창에 부딪혔어요", last="보리는 어떻게 돌봐요?")["care"]  # 누구인지 모른다
+
+
+@pytest.mark.parametrize("target, code, gone", [("droppings", "feces_red", []), ("full_body", "body_bleeding", []), ("full_body", "body_mouth_open", [WARM])])
+def test_an_attached_photo_counts_even_when_the_card_is_off(user, pet, fakes, target, code, gone):
+    fakes.ai_reply = reply(headline="살펴봐 주세요.", care=[WARM, NEAR])
+    answer = ask(user, pet, text="이 사진 어때요?", photo=check_photo(user, pet, code, target=target))["answer"]["answer"]
+    assert answer["headline"].startswith(answer_wording.VET_NOW["ko"])
+    assert not set(gone) & set(answer["care"])
+
+
+@pytest.mark.parametrize("bad", ["", '{"headline": "병원에', "[]", '{"headline": ""}'])
+def test_an_unusable_answer_to_an_emergency_still_sends_to_the_vet(user, pet, fakes, bad):
+    fakes.ai_reply = bad
+    answer = ask(user, pet, text="고양이가 물었어요")["answer"]
+    assert answer["content"].startswith(answer_wording.VET_NOW["ko"])
+    assert answer["answer"]["care"] and set(answer["answer"]["care"]) <= set(first_aid.SENTENCES)
+    ask(user, pet, text="사과 먹어도 돼요?", status=502)
+
+
+@pytest.mark.parametrize("query, reply_text, start", [
+    ("유리창에 부딪혔어요", "따뜻하게 해 주세요.", "VET_NOW"), ("먹은 걸 토했어요", "먹이와 물을 가까이 두세요.", "CANNOT_JUDGE"),
+    ("유리창에 부딪혔어요", "", "VET_NOW"), ("괜찮을까요?", "", "CANNOT_JUDGE"), ("괜찮을까요?", "정상이에요.", "CANNOT_JUDGE")])
+def test_the_released_app_never_gets_an_empty_answer(user, fakes, query, reply_text, start):
+    fakes.ai_reply = reply_text
+    fixed = getattr(answer_wording, start)["ko"]
+    assert user.post("/ai/encyclopedia", json={"query": query}).json()["answer"].startswith(fixed)
+    stream = user.post("/ai/encyclopedia/stream", json={"query": query}).text
+    tokens = "".join(json.loads(line[6:]).get("token", "") for line in stream.splitlines() if line.startswith("data: "))
+    assert tokens.startswith(fixed)
+
+
+def test_the_released_app_remembers_the_conversation(user, fakes):
+    fakes.ai_reply = "- 새장을 따뜻하게 해 주세요.\n- 조용히 해 주세요."
+    history = [{"role": "user", "content": "유리창에 부딪혔어요"}, {"role": "assistant", "content": "병원에 가세요"}]
+    asked = {"query": "집에서 뭘 준비할까요?"}
+    assert "따뜻" in user.post("/ai/encyclopedia", json=asked).json()["answer"]
+    assert "따뜻" not in user.post("/ai/encyclopedia", json=asked | {"history": history}).json()["answer"]
+    # AI가 한 말은 보호자의 말이 아니다.
+    history = [{"role": "assistant", "content": "부딪혔으면 병원에 가세요"}]
+    assert "따뜻" in user.post("/ai/encyclopedia", json=asked | {"history": history}).json()["answer"]
+
+
+@pytest.mark.parametrize("text, repeated", [
+    ("병원에서 결막염이라고 했어요", True), ("The vet said it is conjunctivitis", True), ("兽医说是结膜炎", True),
+    ("결막염 같아요. 병원에 가야 할까요?", False), ("결막염인가요?", False), ("병원에 가기 전인데 결막염일까요?", False),
+    ("I think it is conjunctivitis, should I see a vet?", False), ("是不是结膜炎？要去医院吗？", False)])
+def test_only_what_a_vet_said_is_repeated(text, repeated):
+    told = answer_wording.told_diagnoses(text)
+    assert bool(told) is repeated
+    line = "말씀하신 결막염이라고 하셨군요."
+    assert any(reason for _, reason in answer_wording.reasons(line, told=told)) or repeated
+
+
+@pytest.mark.parametrize("target, codes, advice", [
+    ("droppings", ["feces_loose"], "ask_today"), ("droppings", ["feces_loose", "feces_food"], "call_now"), ("droppings", ["feces_red"], "call_now"),
+    ("droppings", ["feces_green"], "none"), ("eye", ["eye_wet", "eye_swollen"], "ask_today"),  # 같은 증상은 하나로 센다
+    ("full_body", ["body_fluffed", "body_eyes_closed"], "call_now"), ("full_body", ["body_fluffed", "body_bare"], "call_now"),
+    ("full_body", ["body_bare"], "compare"), ("full_body", [], "none")])
+def test_a_photo_follows_the_same_steps_as_the_table(target, codes, advice):
+    result = photo_signs.describe(target, codes, "ko")
+    assert result["advice"] == advice
+    now = level_of(codes)
+    assert (advice == "call_now") == (now is NOW) and (advice == "ask_today") == (now is TODAY)
+
+
+# ── 걸리는 시간 ──────────────────────────────────────────────────────
+
+_LONG = [
+    *"가피숨알똥변토불a1b", "血吃蛋", "피가 ", "숨 ", "알 ", "바닥에 ", "안 먹", "not ", "eat ", "blood ", "on the perch ", "egg ", "wing", "吃 ", "血不", "변이 가나다라마바사아자차카타파하 ",
+    "염", "가염", "결막염", "conjunctivitis", "vet said ", "수의사가 ", "itis", "1.", "1 g ", "약 ", "가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허", "\n", ", ", "떨어", "36도 "]
+
+
+@pytest.mark.parametrize("piece", _LONG)
+def test_the_longest_question_does_not_hold_the_server(piece):
+    text = (piece * 2000)[:2000]
+    for look in (
+            owner_words.signs_in, answer_wording.asks_about_medicine, answer_wording.told_diagnoses, consultation_answer._measures,
+            lambda t: answer_wording.reasons(t[:300], told=answer_wording.told_diagnoses(t))):
+        started = time.process_time()
+        look(text)
+        assert time.process_time() - started < 0.5
 
 
 # ── 처음 보는 문장에서 틀리는 수 ─────────────────────────────────────

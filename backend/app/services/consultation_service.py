@@ -31,7 +31,7 @@ from app.schemas.consultation import (
 from app.services import (
     chat_service, consultation_answer, judgment_signs, pending_answer_service, pet_service, photo_signs, quota_service,
 )
-from app.services.consultation_answer import Earlier
+from app.services.consultation_answer import Earlier, Said
 from app.services.consultation_records import recent_records
 from app.services.feature_switch_service import Feature, enabled_features
 from app.services.record_reminder_service import OLD_APP_TIMEZONE
@@ -40,6 +40,7 @@ logger = logging.getLogger(__name__)
 
 _ANSWER_TIMEOUT_SECONDS = 50  # 앱은 60초를 기다린다
 _EARLIER_QUESTIONS = 6
+_REMEMBERED_QUESTIONS = 50  # 응급 안내에서 하면 안 되는 일을 가리려고 다시 읽는 보호자의 말
 
 _running: set[asyncio.Task] = set()  # 이 서버가 지금 답하는 질문
 
@@ -150,6 +151,7 @@ async def _answer(user_id: UUID, question_id: UUID, attempt: int, language: str)
                 session = await chat_service.get_session_by_id(db, question.session_id, user_id)
                 bird_ids = [bird.id for bird in (await _birds_of(db, [session]))[session.id] if bird.id]
                 earlier = await _earlier(db, session.id)
+                said_before = await _said_before(db, question)
                 photo = (await _photos(db, [question])).get(question.id)
                 features = await enabled_features(db, user_id)
                 judging = Feature.JUDGMENT_CARD in features
@@ -158,7 +160,7 @@ async def _answer(user_id: UUID, question_id: UUID, attempt: int, language: str)
             records = [bird for bird in read if bird is not None]
             seen = photo if photo and not photo.deleted else None
             written = await consultation_answer.write(
-                question.content, records, earlier, language, photo=seen, ask_signs=judging,
+                question.content, records, earlier, language, said_before=said_before, photo=seen, ask_signs=judging,
                 second_check=Feature.ANSWER_SECOND_CHECK in features, deadline=time_limit.when())
         elapsed_ms = int((time.monotonic() - started) * 1000)
         details = {
@@ -258,6 +260,17 @@ async def _earlier(db: AsyncSession, session_id: UUID) -> list[Earlier]:
         select(AiChatMessage).where(AiChatMessage.id.in_([a.reply_to_id for a in answers])))}
     photos = {id: photo for id, photo in (await _photos(db, list(questions.values()))).items() if not photo.deleted}
     return [Earlier(questions[a.reply_to_id].content, photos.get(a.reply_to_id), a.content) for a in reversed(answers)]
+
+
+async def _said_before(db: AsyncSession, question: AiChatMessage) -> list[Said]:
+    """이 대화에서 보호자가 한 다른 말. 답하지 못한 질문과 [_earlier]보다 오래된 질문도 있다."""
+    others = (await db.scalars(
+        select(AiChatMessage).where(
+            AiChatMessage.session_id == question.session_id, AiChatMessage.role == "user", AiChatMessage.id != question.id)
+        .order_by(AiChatMessage.created_at.desc()).limit(_REMEMBERED_QUESTIONS)
+    )).all()
+    photos = await _photos(db, others)
+    return [Said(q.content, photo if (photo := photos.get(q.id)) and not photo.deleted else None) for q in others]
 
 
 async def _save(user_id, session_id, question_id, attempt, written, details, elapsed_ms) -> AskResponse:

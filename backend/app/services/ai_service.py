@@ -7,6 +7,7 @@ import logging
 import os
 import re
 from collections import Counter
+from collections.abc import Callable
 from uuid import UUID
 from datetime import date, timedelta
 
@@ -680,16 +681,15 @@ async def _ask_core(
         )
         call.used(getattr(response, "usage", None))
 
-    choice = response.choices[0]
-    if choice.message.content:
+    content = response.choices[0].message.content or ""
+    if content:
         # CB-3: 응답에서 카테고리 추출 후 로깅 (검증용)
-        meta = parse_response_metadata(choice.message.content)
+        meta = parse_response_metadata(content)
         if meta.get("category"):
             logger.info("LLM category=%s severity=%s vet=%s", meta["category"], meta["severity"], meta["vet_recommended"])
-        checked = AnswerFilter(_LANGUAGE_CODES[_detect_language(query)], query)
-        return checked.feed(choice.message.content) + checked.finish()
-
-    return "답변을 생성하지 못했습니다."
+    # 빈 답이어도 정해 둔 말은 나간다.
+    checked = AnswerFilter(_LANGUAGE_CODES[_detect_language(query)], query, history)
+    return checked.feed(content) + checked.finish()
 
 
 async def ask_stream(
@@ -727,8 +727,12 @@ async def ask_stream_with_message(
     model: str,
     temperature: float = 0.2,
     effective_max_tokens: int = 1024,
+    on_empty: Callable[[], None] = lambda: None,
 ):
-    """사전 구성된 시스템 메시지로 스트리밍. DB 세션 불필요. 확인을 거친 글을 한 줄씩 낸다."""
+    """사전 구성된 시스템 메시지로 스트리밍. DB 세션 불필요. 확인을 거친 글을 한 줄씩 낸다.
+
+    AI가 아무것도 쓰지 않았으면 정해 둔 말만 내고 [on_empty]를 부른다.
+    """
     messages = [{"role": "system", "content": system_message}]
     for h in history:
         role = h.get("role", "user")
@@ -737,7 +741,7 @@ async def ask_stream_with_message(
             messages.append({"role": role, "content": content})
     messages.append({"role": "user", "content": query})
 
-    checked = AnswerFilter(_LANGUAGE_CODES[_detect_language(query)], query)
+    checked = AnswerFilter(_LANGUAGE_CODES[_detect_language(query)], query, history)
     answered = False
     with trace("ai_encyclopedia_ask_stream_core", "openai", model) as call:
         stream = await _openai_client.chat.completions.create(
@@ -755,7 +759,9 @@ async def ask_stream_with_message(
                 answered = True
                 if text := checked.feed(chunk.choices[0].delta.content):
                     yield text
-    if answered and (text := checked.finish()):
+    if not answered:
+        on_empty()
+    if text := checked.finish():
         yield text
 
 

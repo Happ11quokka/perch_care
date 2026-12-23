@@ -4093,7 +4093,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emergency_signs =>
-      'Trouble breathing\nBleeding that does not stop\nA seizure, collapse or no response\nLosing balance or a tilted head\nSitting on the cage floor or unable to perch\nNot eating at all\nUnable to swallow\nBreathed smoke or fumes, or ate something harmful\nBitten or scratched by a cat or dog, even with no visible wound\nFell or hit something\nA burn or scald\nA deep wound or what looks like a broken bone\nAn injured eye\nUnable to use a leg or wing\nStraining and unable to lay an egg\nSomething sticking out of the vent\nRed or black droppings\nNo droppings, or far fewer than usual\nToo hot: panting with wings held out\nA hand-fed chick whose crop does not empty';
+      'Trouble breathing\nBleeding that does not stop\nA seizure, collapse or no response\nLosing balance or a tilted head\nSitting on the cage floor or unable to perch\nNot eating at all\nUnable to swallow\nBreathed smoke, fumes or toxic substances, or ate something harmful\nBitten or scratched by a cat or dog, even with no visible wound\nFell or hit something\nA burn or scald\nA deep wound or what looks like a broken bone\nAn injured eye\nUnable to use a leg or wing\nStraining and unable to lay an egg\nSomething sticking out of the vent\nRed or black droppings\nNo droppings, or far fewer than usual\nToo hot: panting with wings held out\nA hand-fed chick whose crop does not empty';
 
   @override
   String get emergency_notListed =>

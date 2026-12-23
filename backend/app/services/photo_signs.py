@@ -189,9 +189,13 @@ def offered(target: str) -> dict[str, Sign]:
 
 
 def level_of(target: str, codes: list[str]) -> str:
-    level = max((SIGNS[target][code].level for code in codes if code in SIGNS[target]), key=_ORDER.index, default=NEUTRAL)
-    # 아픈 새의 대표적인 모습 둘이 함께 보인다.
-    return CALL_NOW if {"body_fluffed", "body_eyes_closed"} <= set(codes) else level
+    """점마다의 단계와, 겹칠 때 올리는 표(judgment_signs)의 단계 가운데 급한 쪽."""
+    from app.services import judgment_signs  # 저쪽이 이 파일의 목록을 읽는다
+
+    known = [code for code in codes if code in SIGNS[target]]
+    together = judgment_signs.level_of(known)
+    levels = {judgment_signs.NOW: CALL_NOW, judgment_signs.TODAY: ASK_VET, judgment_signs.BOOK: WATCH, None: NEUTRAL}
+    return max([levels[together], *(SIGNS[target][code].level for code in known)], key=_ORDER.index)
 
 
 def advice(level: str) -> str:

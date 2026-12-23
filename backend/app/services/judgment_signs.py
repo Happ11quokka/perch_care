@@ -75,7 +75,7 @@ SIGNS: dict[str, Sign] = {
         NOW, "contact with fumes, smoke or poison, or eating something harmful (such as an overheated nonstick coating, "
              "paint, cigarette or barbecue smoke, hair spray, insecticide, disinfectant, a heavy metal, some house plants, "
              "tobacco, chocolate, alcohol, avocado, salt, or medicine for people)",
-        ("연기나 독성 물질을 들이마셨거나 해로운 것을 먹었어요", "Breathed smoke or fumes, or ate something harmful",
+        ("연기나 독성 물질을 들이마셨거나 해로운 것을 먹었어요", "Breathed smoke, fumes or toxic substances, or ate something harmful",
          "吸入烟雾或有毒物质，或吃了有害的东西")),
     "animal_bite": Sign(
         NOW, "a bite or scratch from a cat, a dog or another animal, even when no wound can be seen",
@@ -132,6 +132,8 @@ SIGNS: dict[str, Sign] = {
 }
 # 증상이 아니라, 위의 rises인 증상이 되풀이되는지.
 AGAIN = "keeps_happening"
+# 증상이 아니라, 헐떡이거나 더운 곳에 있다는 말. 단계는 바꾸지 않고, 따뜻하게 하거나 덮으라는 말만 막는다(first_aid).
+HOT = "hot"
 CODES = {code: sign.description for code, sign in SIGNS.items()} | {
     AGAIN: "vomiting, sneezing, a runny nose, an eye problem, low energy or fluffing up that keeps coming back or does not stop",
 }
@@ -164,9 +166,14 @@ _PHOTO_SIGNS = {
 _NOT_A_SIGN = {code for signs in photo_signs.SIGNS.values() for code, sign in signs.items() if sign.level == photo_signs.NEUTRAL}
 
 
+def signs_of(codes: list[str]) -> list[str]:
+    """[codes]의 사진에서 고른 점을 이 표의 증상으로 바꾼 것. 있는 그대로의 모습은 뺀다."""
+    return list(dict.fromkeys(_PHOTO_SIGNS.get(code, code) for code in codes if code not in _NOT_A_SIGN))
+
+
 def level_of(codes: list[str]) -> Level | None:
     """[codes]는 이 표의 증상과 사진에서 고른 점. 겹치면 올리기만 하고 내리지 않는다. 증상이 없으면 None."""
-    found = {_PHOTO_SIGNS.get(code, code) for code in codes} - _NOT_A_SIGN - {AGAIN}
+    found = set(signs_of(codes)) - {AGAIN, HOT}
     if not found:
         return None
     if found - SIGNS.keys():
@@ -219,6 +226,8 @@ def home_care_rules() -> str:
         "- For a bird that may be unwell, warmth is only a stopgap while contacting a vet. Never suggest keeping it warm and "
         "watching it, or for days, and do not explain how to set up a heating device.\n"
         "- Never suggest warmth for: " + _described_where(lambda sign: sign.temperature) + ".\n"
+        "- For a bird that is panting, breathing with its beak open, or in a hot place, suggest neither warmth nor covering "
+        "the cage.\n"
         "- After a fall, a crash or a blow to the head, suggest neither warmth nor cooling.\n"
         "- Never suggest keeping food or water close to the bird for: "
         + _described_where(lambda sign: not sign.food_nearby) + ".\n"

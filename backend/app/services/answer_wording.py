@@ -383,10 +383,10 @@ FIXED_SENTENCES = frozenset(
 _AT_ONCE = re.compile(r".{1,300}", re.DOTALL)  # 끝없이 이어지는 글을 한 번에 보면 서버가 오래 멈춘다
 
 
-def reasons(text: str, may_say_danger: bool = False, question: str = "") -> list[tuple[str, str | None]]:
+def reasons(text: str, may_say_danger: bool = False, told: frozenset[str] = frozenset()) -> list[tuple[str, str | None]]:
     """문장마다 그대로 둘지(None), 왜 뺄지("verdict", "medicine").
 
-    [question]은 보호자의 질문. 수의사가 내린 진단이라며 거기 적은 병 이름은 되받아 말할 수 있다.
+    [told]는 보호자가 수의사에게 들었다는 병 이름([told_diagnoses]). 되받아 말할 수 있다.
     """
     # 앞에서 약을 말했으면 "2방울씩 하루 두 번"처럼 약 이름이 없는 문장도 용량이다.
     about_medicine = bool(_MEDICINE.search(text) or _ABOUT_MEDICINE.search(text))
@@ -397,14 +397,14 @@ def reasons(text: str, may_say_danger: bool = False, question: str = "") -> list
             continue
         medicine = names_medicine(sentence) or (
             about_medicine and not is_urgent(sentence) and bool(_DOSE.search(sentence)))
-        judged = judges(_without_told_diagnosis(sentence, question), may_say_danger)
+        judged = judges(_without_told_diagnosis(sentence, told), may_say_danger)
         found.append((sentence, "medicine" if medicine else "verdict" if judged else None))
     return found
 
 
 def clean(
     text: str, language: str, may_say_danger: bool = False, also_drop: Callable[[str], bool] = lambda sentence: False,
-    keep_vet: bool = False, question: str = "",
+    keep_vet: bool = False, told: frozenset[str] = frozenset(),
 ) -> str:
     """걸린 문장을 뺀 글. 약을 말하던 자리와 병원에 가라던 자리에는 정해 둔 말을 넣는다. 남는 것이 없으면 빈 글.
 
@@ -412,7 +412,7 @@ def clean(
     """
     return replaced([
         (sentence, reason or ("dropped" if not is_urgent(sentence) and also_drop(sentence) else None))
-        for sentence, reason in reasons(text, may_say_danger, question)
+        for sentence, reason in reasons(text, may_say_danger, told)
     ], language, keep_vet)
 
 
@@ -449,6 +449,27 @@ def is_urgent(sentence: str) -> bool:
             or suggests_unsafe_care(sentence)):
         return False
     return bool(_GO_TO_VET.search(sentence) or (_EMERGENCY.search(sentence) and not _VERDICT.search(sentence)))
+
+
+# 미루거나 조건을 다는 말. 이것이 있으면 지금 가라는 말이 아니다.
+_AT_ONCE_VET = _any(r"지금|바로|당장|즉시|서둘러|한시", r"\b(?:now|right away|immediately|at once|asap|as soon as possible|straight away|urgently|emergency)\b", r"马上|立刻|立即|现在|赶紧|赶快")
+_CONDITION = _any(
+    r"[가-힣]면(?=[ ,])|때(?:는|에는)?(?=[ ,])|경우|나중|이따|내일|모레|다음 ?(?:주|날|달)|주말|며칠|예약", r"\b(?:if|when|whenever|unless|once|should (?:he|she|it|they|this)|in case|tomorrow|later|next (?:week|day|month)|after|until|in (?:a|the) (?:few|morning)|appointment)\b",
+    r"如果|要是|若|一旦|万一|的话|明天|后天|以后|之后|稍后|下周|改天|预约|等")
+# 지금 가야 하는 새의 답에서 병원을 뒤로 미루는 말
+_LATER = _any(
+    r"나중|이따|내일|모레|다음 ?(?:주|날|달)|주말|며칠|(?:나빠지|심해지|악화되|계속되|지속되|이어지|나타나|보이|않으|[이리]|하|생기)면(?=[ ,])",
+    r"\b(?:tomorrow|later|next (?:week|month)|in a few|if (?:he|she|it|they|this|that|the|symptoms|things|there|any|your|you)|should (?:he|she|it|they|this|symptoms))\b", r"明天|后天|以后|稍后|下周|改天|如果|要是|一旦|若")
+
+
+def says_now(text: str) -> bool:
+    """조건도 미룸도 없이 지금 병원에 가라는 문장이 있는가."""
+    return any(is_urgent(sentence) and _AT_ONCE_VET.search(sentence) and not _CONDITION.search(sentence)
+               for sentence in SENTENCE_END.split(text))
+
+
+def puts_vet_off(sentence: str) -> bool:
+    return bool(_ANY_VET.search(sentence) and _LATER.search(sentence)) and sentence not in FIXED_SENTENCES
 
 
 def asks_about_medicine(question: str) -> bool:
@@ -489,15 +510,38 @@ def suggests_unsafe_care(sentence: str) -> bool:
 _TOLD = _any(
     r"하셨|들으셨|말씀|진단(?:을|이)? ?(?:받|나|하)|라고 (?:하|했|들)|판정",
     r"\b(?:you (?:said|mentioned|told)|(?:the|your) vet (?:said|told|diagnosed|found)|diagnosed|diagnosis)\b", r"您?说|诊断|告诉|提到|确诊")
-_VETS = _any(_VET_KO, _VET_EN, _VET_ZH)
-_DISEASE_NAMES = _any(r"[가-힣]*" + _DISEASE_KO, r"\b\w*" + _DISEASE_EN, r"[一-鿿]{0,2}" + _DISEASE_ZH)
+_DISEASE_NAMES = _any(r"[가-힣]{0,8}" + _DISEASE_KO, r"\b\w{0,20}" + _DISEASE_EN, r"[一-鿿]{0,2}" + _DISEASE_ZH)
+# 수의사가 말했다는 표현. "병원에 가야 할까요?"는 아니다.
+_VET_SAID = _any(
+    r"(?:병원|수의사|의사|원장|선생님|응급실|진료|검진)(?:에서는?|이|가|께서|님이?|님께서|한테서?|에게서?|선생님이?)? ?[^.!?\n]{0,40}(?:했|하(?:셨|시|더|네|고)|라고|래요?|대요?|랍니다|답니다|진단|판정|들었|나왔)|진단(?:을|이)? ?(?:받|나왔|내)",
+    r"\b(?:vets?|veterinarians?|doctor|clinic|hospital)\b[^.!?\n]{0,30}\b(?:said|says|told|diagnosed|confirmed|found|thinks)\b|\b(?:was|been|got|is) diagnosed\b|\bdiagnosed (?:with|by)\b",
+    r"(?:兽医|医生|医院|大夫)[^。！？\n]{0,8}(?:说|诊断|告诉|确诊|查出|检查出)|确诊|诊断(?:为|是|出)")
+# 보호자의 짐작이나 아니라는 말. 병 이름 바로 곁에 있을 때만 본다.
+_GUESS_AFTER = re.compile(
+    r"^[^.!?。！？\n]{0,6}?(?:같[아은]|일까|인가|인지|인건|일지|아닌가|아니|의심|일 수|걱정|검색|맞나|이면|라면)|^[^.!?\n]{0,12}\b(?:or not|maybe|\?)|^(?:吗|吧|嘛|呢)|^[^。！？\n]{0,4}(?:怀疑|排除)", re.IGNORECASE)
+_GUESS_BEFORE = re.compile(
+    r"(?:혹시|아마|제 ?생각)[^.!?\n]{0,14}$|\b(?:i (?:think|guess|suspect|worry)|might|maybe|could|may|perhaps|possibl\w{1,2}|worried|afraid|is it|isn['’]?t|not|no|if|ruled out|looks like)\b[^.!?\n]{0,24}$"
+    r"|(?:是不是|会不会|可能|怀疑|担心|好像|应该|不是|没有|排除|如果|网上)[^。！？\n]{0,8}$", re.IGNORECASE)
 
 
-def _without_told_diagnosis(sentence: str, question: str) -> str:
+def told_diagnoses(question: str) -> frozenset[str]:
+    """보호자가 수의사에게 들었다고 적은 병 이름. 보호자가 짐작한 것은 넣지 않는다. 질문마다 한 번만 부른다."""
+    told = set()
+    for sentence in re.split(r"(?<=[.!?。！？\n])", question[:2000]):
+        if not _VET_SAID.search(sentence):
+            continue
+        for match in _DISEASE_NAMES.finditer(sentence):
+            if not _GUESS_AFTER.search(sentence[match.end():match.end() + 20]) and not _GUESS_BEFORE.search(
+                    sentence[max(0, match.start() - 40):match.start()]):
+                told.add(match[0].strip())
+    return frozenset(told)
+
+
+def _without_told_diagnosis(sentence: str, told: frozenset[str]) -> str:
     """보호자가 "병원에서 결막염이래요"라고 했으면, 그 말을 되받는 문장에서 그 병 이름을 지운다."""
-    if not (question and _VETS.search(question) and _TOLD.search(sentence)):
+    if not (told and _TOLD.search(sentence)):
         return sentence
-    for name in {match[0] for match in _DISEASE_NAMES.finditer(question)}:
+    for name in told:
         sentence = re.sub(
             r"(?:diagnosed with |diagnosis is |has |have |诊断为|确诊为?|患有|得了|是)?" + re.escape(name), " ", sentence, flags=re.IGNORECASE)
     return sentence

@@ -178,6 +178,19 @@ def test_failed_change_keeps_the_first_result_and_its_count(send, ai, user, pet)
     assert used(user) == 1
 
 
+def test_an_old_result_sent_again_follows_the_present_rules(send, ai, user, pet, sql):
+    """규칙이 바뀌기 전에 저장된 결과. 다시 보내면 AI를 부르지 않고 단계와 할 일만 지금의 것이 된다."""
+    ai.signs = ["feces_loose", "feces_food"]  # 오늘 병원에 갈 점이 둘
+    first = ok(send())["check"]
+    assert first["result"]["advice"] == "call_now"
+    sql("""UPDATE ai_health_checks SET status = 'warning', result = (result::jsonb || CAST(:old AS jsonb))""",
+        old=json.dumps({"advice": "ask_today", "recommendations": ["예전 글"]}))
+    assert history(user, pet)[0]["result"]["advice"] == "ask_today"
+    ai.calls.clear()
+    assert ok(send())["check"]["result"] == first["result"]
+    assert ai.calls == []
+
+
 def test_deleting_the_result_does_not_return_the_count(send, ai, user, pet):
     check = ok(send())["check"]
     assert user.delete(f"/pets/{pet['id']}/health-checks/{check['id']}").status_code == 204

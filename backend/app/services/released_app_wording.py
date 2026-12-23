@@ -15,6 +15,8 @@ _BULLET = re.compile(r"\s*(?:(?:[-*•]|\d+[.)]|#+)\s+)*")
 _SEVERITY = re.compile(r"severity\s*=\s*(\w+)", re.IGNORECASE)
 _VET = re.compile(r"병원|수의사|\bvets?\b|veterinar|clinic|hospital|医院|兽医", re.IGNORECASE)
 
+_REMEMBERED = 40  # 앱은 10개까지 보낸다
+
 # ── 백과사전 ─────────────────────────────────────────────────────────
 
 class AnswerFilter:
@@ -23,14 +25,18 @@ class AnswerFilter:
     filter.feed(조각) + ... + filter.finish()
     """
 
-    def __init__(self, language: str, question: str = ""):
+    def __init__(self, language: str, question: str = "", history: list[dict[str, str]] = []):
+        """[history]는 앱이 함께 보낸 이 대화의 앞부분. 보호자가 한 말만 본다."""
         self._language = language
-        self._question = question
+        self._told = answer_wording.told_diagnoses(question)
         self._about_medicine = answer_wording.asks_about_medicine(question)
         heard = owner_words.signs_in(question)
-        self._limits = first_aid.limits_of(heard)
+        before = [code for said in history[-_REMEMBERED:] if said.get("role") == "user"
+                  for code in owner_words.signs_in(said.get("content") or "")]
+        self._limits = first_aid.limits_of(heard + before)
+        new = set(heard) - {judgment_signs.AGAIN, judgment_signs.HOT}
         # AI가 critical이라고 하지 않아도 병원에 연락하라는 말이 먼저 나간다.
-        self._urgent = judgment_signs.level_of(heard) == judgment_signs.NOW
+        self._urgent = bool(new) and judgment_signs.level_of(heard + before) is judgment_signs.NOW
         self._buffer = ""
         self._started = False      # 앱에 보이는 글이 나갔는가
         self._after_blank = False
@@ -45,8 +51,10 @@ class AnswerFilter:
 
     def finish(self) -> str:
         out = self._line(self._buffer)
-        if self._withheld or (self._severity == "warning" and not self._mentions_vet):
-            out += self._line("")
+        if not self._started:  # AI가 아무것도 쓰지 않았다
+            out += self._vet_first() + self._medicine_first()
+        if self._withheld or not self._started or (self._severity == "warning" and not self._mentions_vet):
+            out += self._write("") if self._started and not self._after_blank else ""
             out += self._write_once(answer_wording.CANNOT_JUDGE)
         return out
 
@@ -65,7 +73,7 @@ class AnswerFilter:
         bullet = _BULLET.match(line)[0]
         checked = [
             (sentence, reason or ("unsafe" if first_aid.breaks(sentence, self._limits) else None))
-            for sentence, reason in answer_wording.reasons(line[len(bullet):], question=self._question)]
+            for sentence, reason in answer_wording.reasons(line[len(bullet):], told=self._told)]
         removed = [sentence for sentence, reason in checked if reason]
         if not removed:
             return self._write(line)
@@ -78,7 +86,7 @@ class AnswerFilter:
         reasons = {reason for _, reason in checked}
         if "medicine" in reasons:
             out += self._write_once(answer_wording.ASK_VET_ABOUT_MEDICINE, bullet)
-        self._withheld = self._withheld or "verdict" in reasons
+        self._withheld = self._withheld or bool(reasons & {"verdict", "unsafe"})
         return out
 
     def _vet_first(self) -> str:
