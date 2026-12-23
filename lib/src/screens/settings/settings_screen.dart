@@ -21,6 +21,7 @@ import '../../theme/spacing.dart';
 import '../../utils/error_handler.dart';
 import '../../view_models/account/account_view_model.dart';
 import '../../view_models/auth/auth_view_model.dart';
+import '../../view_models/usage_stats/usage_stats_view_model.dart';
 import '../../widgets/perch/perch.dart';
 import '../export/record_export_sheet.dart';
 import 'language_sheet.dart';
@@ -51,10 +52,25 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _setUsageStats(
+    BuildContext context,
+    WidgetRef ref,
+    bool on,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      await ref.read(usageStatsViewModelProvider.notifier).setEnabled(on);
+    } catch (_) {
+      if (!context.mounted) return;
+      PerchToast.show(context, l10n.notificationSettings_saveFailed);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final account = ref.watch(accountViewModelProvider).valueOrNull;
+    final usageStats = ref.watch(usageStatsViewModelProvider);
     void open(String route, {Object? extra}) =>
         context.pushNamed(route, extra: extra);
 
@@ -99,6 +115,17 @@ class SettingsScreen extends ConsumerWidget {
             value: languageName(l10n, ref.watch(localeNotifierProvider)),
             onTap: () => showLanguageSheet(context),
           ),
+          // 동의하기 전에는 모으지 않으므로 끌 것도 없다.
+          if (usageStats.consented)
+            SettingsRow(
+              label: l10n.settings_usageStats,
+              hint: l10n.settings_usageStatsHint,
+              trailing: PerchToggle(
+                value: usageStats.enabled,
+                semanticLabel: l10n.settings_usageStats,
+                onChanged: (on) => _setUsageStats(context, ref, on),
+              ),
+            ),
         ],
       ),
       SettingsGroup(

@@ -67,6 +67,7 @@ import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
 
 import '../../support/fake_consultations.dart';
 import '../../support/fake_friends.dart';
+import '../../support/fake_usage_stats.dart';
 import '../support/first_use_fakes.dart';
 
 class _ImageMock extends Mock implements LocalImageStorageService {}
@@ -599,6 +600,7 @@ List<Override> _overrides(LayoutWorld world) {
     hospitalRepositoryProvider.overrideWithValue(hospitals),
     locationRepositoryProvider.overrideWithValue(location),
     notificationRepositoryProvider.overrideWithValue(_Notifications(world)),
+    usageStatsRepositoryProvider.overrideWithValue(FakeUsageStats()),
     notificationSettingsRepositoryProvider
         .overrideWithValue(world.notificationSettings ?? notificationSettings),
     activePetViewModelProvider.overrideWith(() => _ActiveFixture(world)),

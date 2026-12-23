@@ -2451,6 +2451,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settings_usageStats => 'Share usage statistics';
+
+  @override
+  String get settings_usageStatsHint =>
+      'Helps us improve the app. Names and records are not sent';
+
+  @override
   String get settings_version => 'Version';
 
   @override

@@ -756,6 +756,8 @@
   "settings_languageDevice": "Use device language",
   "settings_contact": "Contact us",
   "settings_contactCopied": "Couldn't open a mail app, so the address was copied\n{email}",
+  "settings_usageStats": "Share usage statistics",
+  "settings_usageStatsHint": "Helps us improve the app. Names and records are not sent",
   "settings_version": "Version",
   "logout_title": "Log out?",
   "logout_message": "Your records will be back when you log in again.",

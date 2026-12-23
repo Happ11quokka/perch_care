@@ -25,6 +25,7 @@ import '../repositories/report_share_repository.dart';
 import '../repositories/session_repository.dart';
 import '../repositories/shelter_repository.dart';
 import '../repositories/streak_repository.dart';
+import '../repositories/usage_stats_repository.dart';
 import '../repositories/weight_repository.dart';
 import 'service_providers.dart';
 
@@ -136,4 +137,8 @@ final locationRepositoryProvider = Provider<LocationRepository>(
 
 final externalAppRepositoryProvider = Provider<ExternalAppRepository>(
   (ref) => ExternalAppRepositoryImpl(),
+);
+
+final usageStatsRepositoryProvider = Provider<UsageStatsRepository>(
+  (ref) => UsageStatsRepositoryImpl(),
 );

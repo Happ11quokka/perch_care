@@ -2301,6 +2301,12 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get settings_usageStats => '이용 통계 보내기';
+
+  @override
+  String get settings_usageStatsHint => '앱을 고치는 데 쓰고, 이름이나 기록은 보내지 않아요';
+
+  @override
   String get settings_version => '버전';
 
   @override

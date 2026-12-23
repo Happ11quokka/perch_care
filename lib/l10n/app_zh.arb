@@ -766,6 +766,8 @@
   "settings_languageDevice": "跟随系统语言",
   "settings_contact": "联系我们",
   "settings_contactCopied": "无法打开邮件应用，已复制地址\n{email}",
+  "settings_usageStats": "发送使用统计",
+  "settings_usageStatsHint": "用于改进应用，不会发送名字或记录",
   "settings_version": "版本",
   "logout_title": "要退出登录吗？",
   "logout_message": "重新登录后，记录会原样恢复。",

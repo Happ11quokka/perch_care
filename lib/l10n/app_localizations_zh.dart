@@ -2283,6 +2283,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get settings_usageStats => '发送使用统计';
+
+  @override
+  String get settings_usageStatsHint => '用于改进应用，不会发送名字或记录';
+
+  @override
   String get settings_version => '版本';
 
   @override

@@ -13,8 +13,9 @@ from app.schemas.user import ProfileResponse, ProfileUpdateRequest, SocialAccoun
 from app.schemas.device_token import DeviceTokenCreate, DeviceTokenDelete
 from app.schemas.notification_settings import NotificationSettingsResponse, NotificationSettingsUpdate
 from app.schemas.streak import StreakResponse
+from app.schemas.usage_stats import UsageStatsResponse, UsageStatsUpdate
 from app.models.device_token import DeviceToken
-from app.services import notification_settings_service, streak_service, user_service
+from app.services import notification_settings_service, streak_service, usage_stats_service, user_service
 from app.utils.security import verify_social_identity
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -149,6 +150,25 @@ async def update_notification_settings(
 ):
     """보낸 항목만 바꾼다. 앱이 켜질 때 시간대와 언어도 이 경로로 보낸다."""
     return await notification_settings_service.update_settings(db, current_user, request)
+
+
+@router.get("/me/usage-stats", response_model=UsageStatsResponse)
+async def get_usage_stats(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """앱이 이용 통계를 모아도 되는지."""
+    return await usage_stats_service.get(db, current_user)
+
+
+@router.put("/me/usage-stats", response_model=UsageStatsResponse)
+async def update_usage_stats(
+    request: UsageStatsUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    current_user.usage_stats_enabled = request.enabled
+    return await usage_stats_service.get(db, current_user)
 
 
 @router.get("/me/streak", response_model=StreakResponse)

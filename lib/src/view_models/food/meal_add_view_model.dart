@@ -18,7 +18,7 @@ class MealAddViewModel extends AsyncNotifier<void> {
     try {
       final saved = await ref.read(mealRepositoryProvider).save(meal);
       try {
-        AnalyticsService.instance.logFoodRecorded(meal.petId, 1);
+        AnalyticsService.instance.logFoodRecorded(1);
       } catch (_) {
         // Firebase 미초기화(예: 테스트) 환경에서는 무시
       }

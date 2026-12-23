@@ -842,6 +842,8 @@
   "settings_contact": "문의하기",
   "settings_contactCopied": "메일 앱을 열 수 없어 주소를 복사했어요\n{email}",
   "@settings_contactCopied": {"placeholders": {"email": {"type": "String"}}},
+  "settings_usageStats": "이용 통계 보내기",
+  "settings_usageStatsHint": "앱을 고치는 데 쓰고, 이름이나 기록은 보내지 않아요",
   "settings_version": "버전",
   "logout_title": "로그아웃할까요?",
   "logout_message": "다시 로그인하면 기록을 그대로 불러와요.",

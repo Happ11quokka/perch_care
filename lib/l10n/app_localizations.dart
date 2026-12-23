@@ -4078,6 +4078,18 @@ abstract class AppLocalizations {
   /// **'메일 앱을 열 수 없어 주소를 복사했어요\n{email}'**
   String settings_contactCopied(String email);
 
+  /// No description provided for @settings_usageStats.
+  ///
+  /// In ko, this message translates to:
+  /// **'이용 통계 보내기'**
+  String get settings_usageStats;
+
+  /// No description provided for @settings_usageStatsHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'앱을 고치는 데 쓰고, 이름이나 기록은 보내지 않아요'**
+  String get settings_usageStatsHint;
+
   /// No description provided for @settings_version.
   ///
   /// In ko, this message translates to:
