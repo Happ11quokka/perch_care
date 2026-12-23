@@ -703,6 +703,17 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get bodyShape_title => '체형';
+
+  @override
+  String bodyShape_position(int number) {
+    return '체형 5단계 중 $number단계';
+  }
+
+  @override
+  String get bodyShape_howToMethod => '계산 방법 보기';
+
+  @override
   String bodyShape_step(int number, String name) {
     return '체형 $number단계 · $name';
   }

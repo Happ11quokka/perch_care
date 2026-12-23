@@ -1384,6 +1384,24 @@ abstract class AppLocalizations {
   /// **'{count}번 더 기록하면 평소와 비교할 수 있어요'**
   String health_needRecords(int count);
 
+  /// No description provided for @bodyShape_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'체형'**
+  String get bodyShape_title;
+
+  /// No description provided for @bodyShape_position.
+  ///
+  /// In ko, this message translates to:
+  /// **'체형 5단계 중 {number}단계'**
+  String bodyShape_position(int number);
+
+  /// No description provided for @bodyShape_howToMethod.
+  ///
+  /// In ko, this message translates to:
+  /// **'계산 방법 보기'**
+  String get bodyShape_howToMethod;
+
   /// No description provided for @bodyShape_step.
   ///
   /// In ko, this message translates to:

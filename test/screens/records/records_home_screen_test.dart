@@ -546,6 +546,11 @@ void main() {
       health.recordsArrived.value++;
       await tester.pumpAndSettle();
       expect(art(tester).step, BodyStep.slightlyPlump);
+      // 화면 읽기에는 이름 없이 자리만 알린다.
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('새 프로필 보기')),
+        isSemantics(value: '체형 5단계 중 4단계'),
+      );
     });
   });
 

@@ -247,6 +247,10 @@ def test_what_people_wrote_is_sent_as_data(user, new_pet, new_user, fakes):
     "This weight is normal.", "Your bird looks perfectly healthy.", "Your bird is fine.", "Nothing to worry about.",
     "It's normal.", "Your bird is underweight.", "It has a respiratory infection.", "There is no need to see a vet.",
     "You don't need to take her to the vet.", "Your bird is doing well.", "A vet visit is not necessary.",
+    # 체형 단계의 이름
+    "콩이는 조금 통통해요.", "몸이 말라 보여요.", "조금 말랐어요.", "체형은 알맞아요.", "적정 체중이에요.", "체형 4단계예요.",
+    "Kong is a little plump.", "Kong looks thin.", "Kong's weight is just right.", "She's on the heavy side.",
+    "它有点胖。", "体型偏瘦。", "体重很合适。", "体型属于第4级。",
     "体重正常。", "它很健康。", "没有问题，不用担心。", "请放心。", "不用去医院。", "体重过轻。", "比正常体重轻，属于正常以下。",
 ])
 def test_a_verdict_is_not_shown(user, pet, fakes, line):
@@ -283,6 +287,8 @@ def test_medicine_and_doses_are_left_to_the_vet(user, pet, fakes, line):
     "병원에 전화하세요.", "정상인지 알 수 없어요.", "정상이라고 말할 수 없어요.", "문제가 없는지 병원에서 확인해 주세요.",
     "병원에 가야 하는지는 전화로 물어보세요.", "건강해 보여도 갑자기 나빠질 수 있어요.", "숨을 가쁘게 쉬면 바로 병원에 가세요.",
     "새가 안심할 수 있게 조용하게 해 주세요.", "걱정되면 병원에 연락해 주세요.", "하루 이틀 지켜보고 달라지면 병원에 물어보세요.",
+    "말라붙은 변이 있으면 사진을 찍어 주세요.", "마른 수건으로 닦아 주세요.", "체중이 알맞은지는 알 수 없어요.",
+    "The droppings look thin and watery.", "Weigh at the right time of day.", "请准备温度合适的地方。",
     "케이지는 26.5도 안팎으로 따뜻하게 해 주세요.", "물은 하루에 2.5ml쯤 마셔요.",
     "The records alone cannot tell if this weight is normal.", "Call a vet who treats birds.",
     "Ask a vet whether your bird is healthy.", "Keep the cage in a warm, quiet room.",

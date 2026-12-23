@@ -733,6 +733,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bodyShape_title => 'Body shape';
+
+  @override
+  String bodyShape_position(int number) {
+    return 'Body shape, step $number of 5';
+  }
+
+  @override
+  String get bodyShape_howToMethod => 'See how it works';
+
+  @override
   String bodyShape_step(int number, String name) {
     return 'Body shape $number of 5 · $name';
   }

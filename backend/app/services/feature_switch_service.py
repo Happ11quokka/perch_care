@@ -18,12 +18,14 @@ class Feature(StrEnum):
     SHELTER = "shelter"
     JUDGMENT_CARD = "judgment_card"
     ASSERTIVE_MEDICAL_TEXT = "assertive_medical_text"
+    BODY_SHAPE_NAMES = "body_shape_names"  # TODO(#47): 검토가 끝나면 이 스위치 하나로 켠다
 
 
 LABELS = {
     Feature.SHELTER: "Lopi 쉼터",
     Feature.JUDGMENT_CARD: "앵박사 판단 카드",
     Feature.ASSERTIVE_MEDICAL_TEXT: "단정적인 의료 문구",
+    Feature.BODY_SHAPE_NAMES: "체형 단계 이름 (마름~과체중)",
 }
 
 

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../models/app_feature.dart';
 import '../../models/body_shape.dart';
 import '../../models/health_state.dart';
 import '../../models/pet.dart';
@@ -10,6 +12,7 @@ import '../../theme/durations.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../view_models/feature_switch/feature_switch_view_model.dart';
 import '../../widgets/bird_art.dart';
 import '../../widgets/perch/perch.dart';
 import 'health_text.dart';
@@ -17,8 +20,9 @@ import 'health_text.dart';
 /// 체형 단계와 계산 방법 (Figma B1 "체형 카드"의 내용).
 ///
 /// 단계를 보여 줄 수 없는 새(자라는 새, 품종이나 나이를 모르는 새)는 체중 추이만
-/// 보여 준다. 바탕은 없다. 카드로 쓸 때는 `PerchCard`로 감싼다.
-class BodyShapePanel extends StatefulWidget {
+/// 보여 준다. 단계의 이름과 범위 비교는 수의사 검토(#47) 전이라 [AppFeature.bodyShapeNames]
+/// 가 꺼져 있고, 그동안은 새 그림과 다섯 칸의 자리만 보인다. 바탕은 없다. 카드로 쓸 때는 `PerchCard`로 감싼다.
+class BodyShapePanel extends ConsumerStatefulWidget {
   const BodyShapePanel({
     super.key,
     required this.pet,
@@ -37,16 +41,17 @@ class BodyShapePanel extends StatefulWidget {
   final HealthState? health;
 
   @override
-  State<BodyShapePanel> createState() => _BodyShapePanelState();
+  ConsumerState<BodyShapePanel> createState() => _BodyShapePanelState();
 }
 
-class _BodyShapePanelState extends State<BodyShapePanel> {
+class _BodyShapePanelState extends ConsumerState<BodyShapePanel> {
   bool _open = false;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final weights = widget.weights;
+    final named = ref.watch(featureEnabledProvider(AppFeature.bodyShapeNames));
     final health =
         widget.health?.petId == widget.pet.id ? widget.health : null;
     // 체중을 모두 지웠는데 서버의 앞선 답이 남아 있을 수 있다.
@@ -82,7 +87,12 @@ class _BodyShapePanelState extends State<BodyShapePanel> {
         Text(
           step == null
               ? l10n.bodyShape_trend
-              : l10n.bodyShape_step(step.number, _name(l10n, step)),
+              : named
+                  ? l10n.bodyShape_step(step.number, _name(l10n, step))
+                  : l10n.bodyShape_title,
+          semanticsLabel: step == null || named
+              ? null
+              : l10n.bodyShape_position(step.number),
           style: PerchText.titleS.copyWith(color: AppColors.textPrimary),
         ),
         if (step != null) _StepBar(step),
@@ -103,7 +113,7 @@ class _BodyShapePanelState extends State<BodyShapePanel> {
         ),
         if (step != null) ...[
           _Toggle(
-            label: l10n.bodyShape_howTo,
+            label: named ? l10n.bodyShape_howTo : l10n.bodyShape_howToMethod,
             open: _open,
             onTap: () => setState(() => _open = !_open),
           ),
@@ -112,7 +122,7 @@ class _BodyShapePanelState extends State<BodyShapePanel> {
             curve: AppCurves.enter,
             alignment: Alignment.topCenter,
             child: _open
-                ? _Details(step: step, shape: shape!)
+                ? _Details(step: step, shape: shape!, named: named)
                 : const SizedBox(width: double.infinity),
           ),
         ],
@@ -129,7 +139,7 @@ String _name(AppLocalizations l10n, BodyStep step) => switch (step) {
       BodyStep.overweight => l10n.bodyShape_overweight,
     };
 
-/// 다섯 칸 중 지금 단계만 진하다. 뜻은 제목이 말한다.
+/// 다섯 칸 중 지금 단계만 진하다. 화면 읽기에는 제목이 자리를 말한다.
 class _StepBar extends StatelessWidget {
   const _StepBar(this.step);
 
@@ -203,12 +213,17 @@ class _Toggle extends StatelessWidget {
   }
 }
 
-/// 이 품종의 다섯 구간, 지금 체중과의 비교, 계산 방법.
+/// 계산 방법. [named]면 이 품종의 다섯 구간과 지금 체중과의 비교도 보여 준다.
 class _Details extends StatelessWidget {
-  const _Details({required this.step, required this.shape});
+  const _Details({
+    required this.step,
+    required this.shape,
+    required this.named,
+  });
 
   final BodyStep step;
   final BodyShape shape;
+  final bool named;
 
   @override
   Widget build(BuildContext context) {
@@ -219,36 +234,38 @@ class _Details extends StatelessWidget {
       spacing: 10,
       children: [
         const Divider(height: 1, thickness: 1, color: AppColors.surfaceDivider),
-        Column(
-          spacing: AppSpacing.xs,
-          children: [
-            for (final (s, grams) in [
-              (BodyStep.thin, l10n.bodyShape_below(trimmedWeight(range.min))),
-              (
-                BodyStep.slightlyLight,
-                l10n.bodyShape_range(trimmedWeight(range.min), trimmedWeight(range.idealMin)),
-              ),
-              (
-                BodyStep.justRight,
-                l10n.bodyShape_range(trimmedWeight(range.idealMin), trimmedWeight(range.idealMax)),
-              ),
-              (
-                BodyStep.slightlyPlump,
-                l10n.bodyShape_range(trimmedWeight(range.idealMax), trimmedWeight(range.max)),
-              ),
-              (BodyStep.overweight, l10n.bodyShape_above(trimmedWeight(range.max))),
-            ])
-              _StepRow(
-                label: l10n.bodyShape_row(s.number, _name(l10n, s)),
-                grams: grams,
-                current: s == step,
-              ),
-          ],
-        ),
-        Text(
-          _comparison(l10n, range),
-          style: PerchText.body.copyWith(color: AppColors.textPrimary),
-        ),
+        if (named) ...[
+          Column(
+            spacing: AppSpacing.xs,
+            children: [
+              for (final (s, grams) in [
+                (BodyStep.thin, l10n.bodyShape_below(trimmedWeight(range.min))),
+                (
+                  BodyStep.slightlyLight,
+                  l10n.bodyShape_range(trimmedWeight(range.min), trimmedWeight(range.idealMin)),
+                ),
+                (
+                  BodyStep.justRight,
+                  l10n.bodyShape_range(trimmedWeight(range.idealMin), trimmedWeight(range.idealMax)),
+                ),
+                (
+                  BodyStep.slightlyPlump,
+                  l10n.bodyShape_range(trimmedWeight(range.idealMax), trimmedWeight(range.max)),
+                ),
+                (BodyStep.overweight, l10n.bodyShape_above(trimmedWeight(range.max))),
+              ])
+                _StepRow(
+                  label: l10n.bodyShape_row(s.number, _name(l10n, s)),
+                  grams: grams,
+                  current: s == step,
+                ),
+            ],
+          ),
+          Text(
+            _comparison(l10n, range),
+            style: PerchText.body.copyWith(color: AppColors.textPrimary),
+          ),
+        ],
         _Caption(l10n.bodyShape_method),
         _Caption(
           shape.weightsUsed < 3

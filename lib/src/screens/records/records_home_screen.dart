@@ -622,6 +622,7 @@ class _BirdStage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final duration = AppDurations.of(context, AppDurations.normal);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 160),
@@ -632,7 +633,12 @@ class _BirdStage extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Semantics(
                 button: true,
-                label: AppLocalizations.of(context).a11y_openBirdProfile,
+                label: l10n.a11y_openBirdProfile,
+                value: switch (step) {
+                  final step? when !faint =>
+                    l10n.bodyShape_position(step.number),
+                  _ => null,
+                },
                 child: PressableScale(
                   onTap: onTap,
                   child: Stack(

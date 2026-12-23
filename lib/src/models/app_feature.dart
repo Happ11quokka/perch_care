@@ -4,7 +4,10 @@
 enum AppFeature {
   shelter('shelter'),
   judgmentCard('judgment_card'),
-  assertiveMedicalText('assertive_medical_text');
+  assertiveMedicalText('assertive_medical_text'),
+
+  /// 체형 단계의 이름(마름~과체중)과 범위 비교. 꺼져 있으면 다섯 단계의 그림만 보인다.
+  bodyShapeNames('body_shape_names');
 
   const AppFeature(this.key);
 

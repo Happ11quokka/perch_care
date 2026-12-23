@@ -702,6 +702,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get bodyShape_title => '体型';
+
+  @override
+  String bodyShape_position(int number) {
+    return '体型，共5级，第$number级';
+  }
+
+  @override
+  String get bodyShape_howToMethod => '查看计算方法';
+
+  @override
   String bodyShape_step(int number, String name) {
     return '体型第$number级 · $name';
   }
