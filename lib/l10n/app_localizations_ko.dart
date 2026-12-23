@@ -3347,7 +3347,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '체중, 사료 기록, 메모와 기운, 사진과 확인 결과가 모두 지워지고 되돌릴 수 없어요. 보낸 병원 방문 요약 링크도 열리지 않아요.';
 
   @override
-  String get birdDelete_streak => '이 새만 기록한 날은 연속 기록에서 빠져요.';
+  String get birdDelete_streak => '이 새만 기록한 날도 연속 기록에 그대로 남아요.';
 
   @override
   String get birdDelete_kept => '등록한 사료와 앵박사와 나눈 대화는 남아요.';

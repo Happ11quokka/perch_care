@@ -1069,7 +1069,7 @@
   "birdDelete_title": "Delete {name}?",
   "@birdDelete_title": {"placeholders": {"name": {"type": "String"}}},
   "birdDelete_message": "All weights, meals, notes, moods, photos and photo results will be deleted. This can't be undone. Vet summary links you shared will stop working.",
-  "birdDelete_streak": "Days when you recorded only this bird will drop out of your streak.",
+  "birdDelete_streak": "Days when you recorded only this bird still count toward your streak.",
   "birdDelete_kept": "Saved foods and your chats with Dr. Parrot stay.",
   "birdDelete_done": "{name} deleted",
   "@birdDelete_done": {"placeholders": {"name": {"type": "String"}}},

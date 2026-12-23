@@ -79,6 +79,19 @@ def days(together):
     return count
 
 
+def test_deleting_a_bird_keeps_the_days_together(together, at):
+    mina, juno = together
+    for person in together:
+        person.bird.weigh_daily(1, 5)
+    at("2026-12-05 21:00")
+    before = seen(mina, juno)
+    assert (before["together_days"], before["recorded_today"]) == (5, True)
+    juno.bird.delete()
+    assert seen(mina, juno) == {**before, "state": None}
+    assert days(together) == 5
+    act(mina, juno, "poke", 409)  # 오늘 기록한 사람이다
+
+
 # ── 요청과 답 ─────────────────────────────────────────────────────────
 
 def test_ask_and_accept(friends):

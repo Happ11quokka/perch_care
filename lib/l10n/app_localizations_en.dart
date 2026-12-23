@@ -3607,7 +3607,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get birdDelete_streak =>
-      'Days when you recorded only this bird will drop out of your streak.';
+      'Days when you recorded only this bird still count toward your streak.';
 
   @override
   String get birdDelete_kept =>

@@ -9,7 +9,7 @@ from app.models.pet import Pet
 from app.models.user import User
 from app.models.breed_standard import BreedStandard
 from app.schemas.pet import PetCreate, PetUpdate
-from app.services import image_cleanup_service
+from app.services import image_cleanup_service, streak_service
 
 
 # 응답의 current_growth_stage가 품종을 본다.
@@ -128,7 +128,7 @@ async def update_pet(db: AsyncSession, pet_id: UUID, user_id: UUID, data: PetUpd
 async def delete_pet(db: AsyncSession, pet_id: UUID, user_id: UUID) -> None:
     """새와 그 새의 기록, 건강 체크 사진 파일을 지운다. 되돌릴 수 없다.
 
-    활성 새를 지우면 남은 새 중 목록의 첫 새가 활성 새가 된다.
+    활성 새를 지우면 남은 새 중 목록의 첫 새가 활성 새가 된다. 연속 기록은 줄지 않는다.
     """
     await _lock_birds_of(db, user_id)
     # 잠그면 지우는 동안 저장되던 사진 결과가 아래 목록에서 빠지지 않는다.
@@ -140,6 +140,7 @@ async def delete_pet(db: AsyncSession, pet_id: UUID, user_id: UUID) -> None:
     was_active = pet.is_active
     # 새 이름이 든 알림이다. 남기면 누르는 사람을 없는 새로 보낸다.
     await db.execute(delete(Notification).where(Notification.pet_id == pet_id, Notification.user_id == user_id))
+    await streak_service.keep_days_of(db, pet)
     await db.delete(pet)
     await db.flush()
     if was_active and (remaining := await get_my_pets(db, user_id)):

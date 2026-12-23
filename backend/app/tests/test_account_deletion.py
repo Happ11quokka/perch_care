@@ -47,6 +47,12 @@ class Account:
 
     def use_everything(self, fakes, client, sql, new_device):  # noqa: F811
         api = self.api
+        # 연속 기록에 센 날은 지운 새의 것도 남는다.
+        gone = f"/pets/{ok(api.post('/pets/', json={'name': '두부', 'species': '앵무새'}))['id']}"
+        ok(api.post(f"{gone}/weight-measurements/", json={
+            "id": str(uuid4()), "recorded_date": DAY, "weight": 40.0,
+            "entered_at": f"{DAY}T08:00:00+09:00", "utc_offset_minutes": 540}))
+        ok(api.delete(gone))
         self.pet = ok(api.post("/pets/", json={"name": "코코", "species": "앵무새", "growth_stage": "adult"}))["id"]
         pet = f"/pets/{self.pet}"
         ok(api.post(f"{pet}/weight-measurements/", json={
@@ -128,6 +134,7 @@ def test_nothing_about_the_person_is_left(two, client, sql):
         "ai_chat_sessions", "ai_chat_session_birds", "terms_agreements", "first_use_steps", "notification_settings", "device_tokens",
         "social_accounts", "password_reset_codes", "signup_codes", "feature_testers", "shelters", "shelter_birds",
         "shelter_readings", "notifications", "push_outbox", "friend_codes", "friendships", "friend_nudges",
+        "kept_streak_days",
     }
     assert files_of(leaving.id) and files_of(staying.id)
     messages = len(sql("SELECT id FROM ai_chat_messages"))

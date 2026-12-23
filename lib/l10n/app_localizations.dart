@@ -5821,7 +5821,7 @@ abstract class AppLocalizations {
   /// No description provided for @birdDelete_streak.
   ///
   /// In ko, this message translates to:
-  /// **'이 새만 기록한 날은 연속 기록에서 빠져요.'**
+  /// **'이 새만 기록한 날도 연속 기록에 그대로 남아요.'**
   String get birdDelete_streak;
 
   /// No description provided for @birdDelete_kept.

@@ -572,7 +572,7 @@ void main() {
       for (final word in [
         '체중, 사료 기록, 메모와 기운, 사진과 확인 결과',
         '병원 방문 요약 링크',
-        '연속 기록에서 빠져요',
+        '연속 기록에 그대로 남아요',
         '앵박사와 나눈 대화는 남아요',
       ]) {
         expect(find.textContaining(word), findsOneWidget);

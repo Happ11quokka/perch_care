@@ -1079,7 +1079,7 @@
   "birdDelete_title": "删除{name}吗？",
   "@birdDelete_title": {"placeholders": {"name": {"type": "String"}}},
   "birdDelete_message": "体重、食物记录、备注和精神、照片及查看结果都会被删除，且无法恢复。已分享的就诊摘要链接也将无法打开。",
-  "birdDelete_streak": "只记录了这只鸟的日子将不再计入连续记录。",
+  "birdDelete_streak": "只记录了这只鸟的日子仍会计入连续记录。",
   "birdDelete_kept": "已登记的食物和与鹦鹉博士的对话会保留。",
   "birdDelete_done": "已删除{name}",
   "@birdDelete_done": {"placeholders": {"name": {"type": "String"}}},

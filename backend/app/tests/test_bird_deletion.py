@@ -1,8 +1,6 @@
 """새 삭제와 사진 결과 삭제: 무엇이 함께 사라지고 무엇이 남는지."""
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
 
@@ -104,20 +102,6 @@ def test_shared_links_stop_working(user, pet, client, kind):
     assert client.get(link).status_code == 200
     delete(user, pet)
     assert client.get(link).status_code == 404
-
-
-def test_days_with_only_this_bird_leave_the_streak(user, pet, new_pet):
-    """바꾸려면 streak_service와 앱의 삭제 안내 문구(birdDelete_streak)를 함께 바꾼다."""
-    new_pet(user, name="두부")
-    now = datetime.now(timezone.utc)
-    r = user.post(f"/pets/{pet['id']}/weight-measurements/", json={
-        "id": str(uuid4()), "recorded_date": str(now.date()), "weight": 38.9,
-        "entered_at": now.isoformat(), "utc_offset_minutes": 0})
-    assert r.status_code == 201, r.text
-    assert user.get("/users/me/streak").json()["current"] == 1
-    delete(user, pet)
-    streak = user.get("/users/me/streak").json()
-    assert (streak["current"], streak["best"]) == (0, 0)
 
 
 def test_shelter_goes_on_with_the_birds_that_are_left(user, pet, new_pet, device):  # noqa: F811

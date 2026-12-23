@@ -3314,7 +3314,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '体重、食物记录、备注和精神、照片及查看结果都会被删除，且无法恢复。已分享的就诊摘要链接也将无法打开。';
 
   @override
-  String get birdDelete_streak => '只记录了这只鸟的日子将不再计入连续记录。';
+  String get birdDelete_streak => '只记录了这只鸟的日子仍会计入连续记录。';
 
   @override
   String get birdDelete_kept => '已登记的食物和与鹦鹉博士的对话会保留。';
