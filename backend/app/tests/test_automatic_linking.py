@@ -7,8 +7,10 @@ from datetime import datetime, timedelta, timezone
 
 import httpx
 import pytest
+from sqlalchemy import text
 from fastapi.testclient import TestClient
 
+from app.database import async_session_factory
 from app.main import app
 from app.services import auth_service
 from app.tests.test_login_methods import LINKS, PASSWORD, access, link, me, ok, signed_in, signup
@@ -369,7 +371,6 @@ def during_the_reset(client, fakes, monkeypatch, request: dict):
 
 
 def test_a_login_cannot_slip_in_while_the_password_is_being_reset(client, fakes, monkeypatch, sql):
-    # 지울 연결이 있으면 unlinked_logins의 외래 키도 기다리게 하므로, 연결이 없는 계정으로 본다.
     tokens = signup(client)
     fakes.social["g7"] = {"sub": "g7", "email": "g7@example.com", "email_verified": True}
     waited, late = during_the_reset(client, fakes, monkeypatch, {
@@ -386,6 +387,37 @@ def test_a_device_cannot_register_while_the_password_is_being_reset(client, fake
         "headers": {"Authorization": f"Bearer {tokens['access_token']}"}})
     assert (waited, late.status_code) == (True, 401)
     assert sql("SELECT token FROM device_tokens") == []
+
+
+@pytest.mark.parametrize("what", ["reset", "device", "link", "unlink", "auto link"])
+def test_a_running_answer_does_not_hold_up_the_account(client, fakes, account, what):
+    """AI 답을 기다리는 요청은 사용자를 가리키는 줄을 넣은 채 트랜잭션을 열어 둔다."""
+    tokens = ok(released(client, fakes, "apple", "a1", HIDDEN))
+    for sub, address in (("g1", ME), ("g7", "g7@example.com")):
+        fakes.social[sub] = {"sub": sub, "email": address, "email_verified": True}
+    method, url, body = {
+        "reset": ("POST", "/auth/update-password",
+                  {"email": ME, "code": reset_code(client, fakes), "new_password": "changed22"}),
+        "device": ("POST", "/users/me/device-token", {"token": "phone", "platform": "ios"}),
+        "link": ("POST", LINKS, {"provider": "google", "id_token": "g7"}),
+        "unlink": ("DELETE", f"{LINKS}/apple", None),
+        "auto link": ("POST", "/auth/oauth/google", {"id_token": "g1"}),
+    }[what]
+
+    async def run():
+        async with (async_session_factory() as answering,
+                    httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url=str(client.base_url)) as api):
+            await answering.execute(text(
+                "INSERT INTO unlinked_logins (provider, provider_id, user_id, created_at)"
+                " VALUES ('test', 'open', :id, now())"), {"id": account["id"]})
+            sent = asyncio.create_task(api.request(
+                method, url, json=body, headers={"Authorization": f"Bearer {tokens['access_token']}"}))
+            await asyncio.wait({sent}, timeout=3)
+            finished = sent.done()
+            await answering.rollback()
+            return finished, (await sent).is_success
+
+    assert asyncio.run(run()) == (True, True)
 
 
 # ── 대소문자만 다른 주소 ────────────────────────────────────────────────────
@@ -438,23 +470,38 @@ def test_two_accounts_that_differ_only_in_case_stay_apart(client, fakes, sql):
 
 # ── 메일의 언어 ──────────────────────────────────────────────────────────
 
-@pytest.mark.parametrize("saved, header, code_language, word", [
-    (None, None, "ko", "비밀번호를"), ("zh", None, "zh", "密码"), ("zh", "en-US", "en", "password"),
-])
-def test_mail_follows_the_app_then_the_saved_language(client, fakes, account, sql, saved, header, code_language, word):
+def speaks(sql, account, saved, devices):
+    """설정에 저장된 언어와, 오래된 것부터 등록한 기기의 언어."""
     sql("UPDATE users SET language = :saved", saved=saved)
+    for n, language in enumerate(devices):
+        sql("INSERT INTO device_tokens (id, user_id, token, platform, language, created_at, updated_at)"
+            " VALUES (gen_random_uuid(), :user, :token, 'ios', :language, now(), now() + :n * interval '1 minute')",
+            user=account["id"], token=f"phone{n}", language=language, n=n)
+
+
+LANGUAGES = pytest.mark.parametrize("saved, devices, header, language", [
+    (None, [], None, "ko"),
+    (None, ["zh", "en"], None, "en"),  # 출시된 앱만 쓴 사람은 기기에만 언어가 있다
+    ("zh", ["en"], None, "zh"),
+    ("zh", ["zh"], "en-US", "en"),
+])
+
+
+@LANGUAGES
+def test_the_language_of_the_reset_mails(client, fakes, account, sql, saved, devices, header, language):
+    speaks(sql, account, saved, devices)
     headers = {"Accept-Language": header} if header else {}
     ok(client.post("/auth/reset-password", json={"email": ME}, headers=headers))
-    assert fakes.emails[-1]["language"] == code_language
+    assert fakes.emails[-1]["language"] == language
     ok(update_password(client, fakes.emails[-1]["code"], headers=headers))
-    assert word in fakes.notices[-1]["subject"]
+    assert email._PASSWORD_RESET_TEXT[language][0] in fakes.notices[-1]["subject"]
 
 
-@pytest.mark.parametrize("saved, word", [(None, "로그인이"), ("zh", "登录方式")])
-def test_the_linking_mail_follows_the_saved_language_without_a_header(client, fakes, account, sql, saved, word):
-    sql("UPDATE users SET language = :saved", saved=saved)
-    ok(released(client, fakes))
-    assert word in fakes.notices[-1]["subject"]
+@LANGUAGES
+def test_the_language_of_the_linking_mail(client, fakes, account, sql, saved, devices, header, language):
+    speaks(sql, account, saved, devices)
+    ok(released(client, fakes, headers={"Accept-Language": header} if header else {}))
+    assert email._LOGIN_ADDED_TEXT[language][0].format(provider="Google") in fakes.notices[-1]["subject"]
 
 
 def test_asking_for_a_code_answers_the_same_whether_or_not_there_is_an_account(client, fakes, account, sql):

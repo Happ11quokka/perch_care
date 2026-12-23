@@ -69,13 +69,22 @@ async def sign_out(db: AsyncSession, user: User, *, keep_session_id: str | None 
     await db.refresh(user)
 
 
+async def lock_user(db: AsyncSession, user: User) -> None:
+    """사용자 줄을 잠그고 다시 읽는다. 로그인 방법을 바꾸는 일은 모두 이 잠금으로 한 줄로 세운다.
+
+    AI 답을 기다리는 요청은 사용자를 가리키는 줄을 넣은 채 트랜잭션을 열어 둔다(외래 키의 FOR KEY SHARE).
+    그것까지 기다리지 않게 FOR NO KEY UPDATE를 쓴다. 사용자를 지우거나 id, email을 바꾸는 곳에는 쓰지 않는다.
+    """
+    await db.refresh(user, with_for_update={"key_share": True})
+
+
 async def lock_session(db: AsyncSession, user: User) -> None:
     """이 로그인으로 무엇을 저장하기 전에 부른다. 그 사이에 로그아웃됐으면 401이고, 앱은 토큰을 갱신하고 다시 보낸다.
 
     사용자 줄을 잠그므로 비밀번호를 다시 만드는 것처럼 로그인을 정리하는 일과 겹치지 않는다.
     """
     version = user.token_version
-    await db.refresh(user, with_for_update=True)
+    await lock_user(db, user)
     if user.token_version != version:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
 
@@ -113,9 +122,15 @@ async def _find_user_by_email(db: AsyncSession, email: str) -> User | None:
     return result.scalar_one_or_none()
 
 
-def _mail_language(language: str | None, user: User) -> str:
-    """메일의 언어: 요청의 언어(출시된 앱은 로그인 전에 보내지 않는다), 저장된 언어, 한국어."""
-    return language or user.language or "ko"
+async def _mail_language(db: AsyncSession, language: str | None, user: User) -> str:
+    """메일의 언어: 요청의 언어, 설정에 저장된 언어, 마지막에 등록한 기기의 언어, 한국어.
+
+    출시된 앱은 로그인 전에 언어를 보내지 않고 기기에만 남긴다. sign_out이 기기를 지우기 전에 부른다.
+    """
+    return language or user.language or await db.scalar(
+        select(DeviceToken.language).where(DeviceToken.user_id == user.id)
+        .order_by(DeviceToken.updated_at.desc()).limit(1)
+    ) or "ko"
 
 
 async def _other_login_methods(db: AsyncSession, user: User, provider: str) -> list[str]:
@@ -303,9 +318,10 @@ async def oauth_login(
             return {"status": "account_exists", "provider": provider, "provider_email": None, "login_methods": []}
 
     if existing_user:
-        await db.refresh(existing_user, with_for_update=True)
+        await lock_user(db, existing_user)
         unconfirmed = existing_user.email_verified_at is None
         if unconfirmed:
+            language = await _mail_language(db, language, existing_user)
             # 가입할 때 주소를 확인하지 않아 전의 비밀번호와 로그인이 주소의 주인 것인지 알 수 없다.
             # 지금 들어온 사람은 주소를 확인받았으므로 이 로그인만 남긴다. 비밀번호는 메일로 다시 만들 수 있다.
             await _keep_only_the_next_login(db, existing_user)
@@ -331,8 +347,7 @@ async def oauth_login(
             await db.commit()
             from app.utils.email import send_login_added_email
             background.add_task(
-                _send_notice, "login added", send_login_added_email, existing_user.email, provider,
-                _mail_language(language, existing_user))
+                _send_notice, "login added", send_login_added_email, existing_user.email, provider, language)
         return {"status": "authenticated", **session}
 
     # Create new user + social account
@@ -435,13 +450,13 @@ async def request_password_reset(db: AsyncSession, email: str, language: str | N
     if not user:
         return {"message": "If that email exists, a reset code has been sent."}
 
+    language = await _mail_language(db, language, user)
     # 저장된 주소로 적는다. 대소문자만 다른 두 계정이 있어도 코드는 메일을 받은 계정에만 쓸 수 있다.
     code = await _issue_code(db, PasswordResetCode, user.email)
 
     from app.utils.email import send_reset_code_email
     # 실패하면 503이다. 가입 여부는 /auth/email-status가 이미 알려 주는 만큼만 드러난다.
-    await _send_code(db, PasswordResetCode, send_reset_code_email, user.email, code,
-                     _mail_language(language, user))
+    await _send_code(db, PasswordResetCode, send_reset_code_email, user.email, code, language)
     return {"message": "If that email exists, a reset code has been sent."}
 
 
@@ -470,7 +485,8 @@ async def update_password(
 
     await db.delete(stored)
     # 같은 때에 설정에서 연결하는 로그인이 정리를 비켜 가지 않게 한 줄로 세운다.
-    await db.refresh(user, with_for_update=True)
+    await lock_user(db, user)
+    language = await _mail_language(db, language, user)
     removed = False
     if user.email_verified_at is None:
         # 전에 연결한 사람이 주소의 주인인지 알 수 없다. 메일로 받은 코드를 쓴 지금부터는 확인된 주소다.
@@ -482,7 +498,6 @@ async def update_password(
         # 바뀐 것이 저장된 뒤에, 그리고 응답을 보낸 뒤에 메일을 보낸다.
         await db.commit()
         from app.utils.email import send_password_reset_email
-        background.add_task(
-            _send_notice, "password reset", send_password_reset_email, user.email, _mail_language(language, user))
+        background.add_task(_send_notice, "password reset", send_password_reset_email, user.email, language)
 
     return {"message": "Password updated successfully"}

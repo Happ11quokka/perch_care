@@ -16,7 +16,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 def _app_language(request: Request) -> str | None:
-    """앱이 알려 준 언어. 출시된 앱은 로그인 전에 보내지 않아 None이고, 그때는 계정에 저장된 언어를 쓴다."""
+    """앱이 알려 준 언어. 출시된 앱은 로그인 전에 보내지 않아 None이고, 그때는 auth_service._mail_language가 정한다."""
     header = request.headers.get("Accept-Language")
     return language_of(header) if header else None
 

@@ -137,7 +137,7 @@ async def unlink_social_account(
     """
     user = await get_profile(db, user_id)
     # 두 연결을 동시에 끊어 로그인 방법이 하나도 남지 않는 일이 없게 한 줄로 세운다.
-    await db.refresh(user, with_for_update=True)
+    await auth_service.lock_user(db, user)
     accounts = await get_social_accounts(db, user_id)
     removing = [a for a in accounts if a.provider == provider and account_id in (None, a.id)]
     if not removing:
