@@ -3139,7 +3139,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hospital_locationReason =>
-      'Your location is only used to work out the distance to each clinic. It is not saved or sent to our server.';
+      'Your location is only used to work out the distance to each clinic and to show where you are on the map. It is not saved or sent to our server. If you open the map, the area shown on screen is sent to NAVER, so NAVER may be able to tell roughly where you are.';
 
   @override
   String get hospital_locationUse => 'Use my location';
@@ -4159,6 +4159,64 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hospital_phoneOutdated =>
       'This number was checked a while ago and may have changed';
+
+  @override
+  String get hospital_viewMap => 'Map';
+
+  @override
+  String get hospital_viewList => 'List';
+
+  @override
+  String hospital_mapCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bird clinics',
+      one: '1 bird clinic',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hospital_mapFromNaver =>
+      'This map is provided by NAVER. While you use it, the area shown on screen is sent to NAVER.';
+
+  @override
+  String get hospital_mapUnavailable =>
+      'The map isn\'t available right now, so here is the list';
+
+  @override
+  String get hospital_mapSlow =>
+      'The map hasn\'t fully loaded yet. You can see the same clinics in the list.';
+
+  @override
+  String hospital_mapUnlocated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count clinics are not on the map because their exact locations are unknown. You can find them in the list.',
+      one:
+          '1 clinic is not on the map because its exact location is unknown. You can find it in the list.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hospital_mapShowList => 'Show as a list';
+
+  @override
+  String get hospital_mapReader =>
+      'Clinic map. With a screen reader, you can find the same clinics in the list.';
+
+  @override
+  String get hospital_mapPinConfirmed => 'Confirmed';
+
+  @override
+  String get hospital_mapPinCheck => 'Needs checking';
+
+  @override
+  String get hospital_mapPinCall => 'Call first';
 
   @override
   String get graph_periodLabel => 'Graph period';

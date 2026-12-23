@@ -14,13 +14,14 @@ import '../../widgets/pressable_scale.dart';
 import 'hospital_actions.dart';
 import 'hospital_text.dart';
 
-/// 목록의 병원 하나 (Figma "HospitalCard"). 누르면 상세를 연다.
+/// 목록이나 지도 아래의 병원 하나 (Figma "HospitalCard"). 누르면 상세를 연다.
 class HospitalCard extends ConsumerWidget {
   const HospitalCard(
     this.hospital, {
     super.key,
     this.distance,
     this.emergency = false,
+    this.onMap = false,
   });
 
   final Hospital hospital;
@@ -30,6 +31,9 @@ class HospitalCard extends ConsumerWidget {
 
   /// 급해서 찾는 중이다. 병원이 문을 연 것만으로 "진료 중"이라고 하지 않는다.
   final bool emergency;
+
+  /// 지도에서 고른 병원이다. 화면에 하나뿐이라 전화를 주 버튼으로 보여 준다.
+  final bool onMap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -104,6 +108,7 @@ class HospitalCard extends ConsumerWidget {
                       icon: PerchIconData.phone,
                       label: l10n.hospital_call,
                       onSunken: closed,
+                      primary: onMap,
                       onTap: () => callHospital(context, ref, hospital),
                     ),
                   _CardAction(
@@ -127,16 +132,19 @@ class _CardAction extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onSunken,
+    this.primary = false,
     required this.onTap,
   });
 
   final PerchIconData icon;
   final String label;
   final bool onSunken;
+  final bool primary;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final color = primary ? AppColors.onBrandPrimary : AppColors.textPrimary;
     return Semantics(
       container: true,
       button: true,
@@ -150,19 +158,19 @@ class _CardAction extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: onSunken ? AppColors.surfacePage : AppColors.surfaceSunken,
+            gradient: primary ? AppColors.brandGradient : null,
             borderRadius: AppRadius.radiusMd,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: AppSpacing.xs,
             children: [
-              PerchIcon(icon),
+              PerchIcon(icon, color: color),
               Flexible(
                 child: Text(
                   label,
                   textAlign: TextAlign.center,
-                  style:
-                      PerchText.label.copyWith(color: AppColors.textPrimary),
+                  style: PerchText.label.copyWith(color: color),
                 ),
               ),
             ],

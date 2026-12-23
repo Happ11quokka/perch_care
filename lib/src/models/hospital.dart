@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+
 /// 위도와 경도.
 class GeoPoint {
   const GeoPoint(this.latitude, this.longitude);
@@ -20,6 +22,36 @@ class GeoPoint {
             math.pow(math.sin(dLng / 2), 2);
     return 2 * earthRadius * math.asin(math.min(1, math.sqrt(a)));
   }
+}
+
+/// 지도에 보일 네모난 범위.
+@immutable
+class GeoBounds {
+  const GeoBounds(this.southWest, this.northEast);
+
+  /// [points]가 모두 들어가는 범위. 한 점이나 가까운 점들이어도 [minSpan]도보다 좁아지지 않는다.
+  factory GeoBounds.around(List<GeoPoint> points, {required double minSpan}) {
+    (double, double) range(Iterable<double> values) {
+      final low = values.reduce(math.min), high = values.reduce(math.max);
+      final spare = math.max(0.0, minSpan - (high - low)) / 2;
+      return (low - spare, high + spare);
+    }
+
+    final (south, north) = range(points.map((p) => p.latitude));
+    final (west, east) = range(points.map((p) => p.longitude));
+    return GeoBounds(GeoPoint(south, west), GeoPoint(north, east));
+  }
+
+  static const korea = GeoBounds(GeoPoint(33.0, 124.5), GeoPoint(38.7, 131.95));
+
+  final GeoPoint southWest;
+  final GeoPoint northEast;
+
+  bool contains(GeoPoint p) =>
+      p.latitude >= southWest.latitude &&
+      p.latitude <= northEast.latitude &&
+      p.longitude >= southWest.longitude &&
+      p.longitude <= northEast.longitude;
 }
 
 /// 서버가 쓰는 지역 코드(이름이 곧 코드다).

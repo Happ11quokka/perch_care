@@ -242,6 +242,18 @@ void _flows(String language) {
     await tester.finish();
   });
 
+  testWidgets('지도에서 병원을 고르고, 응급으로 바꾸고, 목록으로 돌아온다', (tester) async {
+    await start(tester, LayoutWorld(), '${RoutePaths.angbaksa}/hospitals');
+    await tester.tapText(l10n.hospital_viewMap);
+    await tester.tapText('핀 h1');
+    await tester.tapText(l10n.hospital_directions);
+    await tester.back();
+    await tester.tapText('빈 곳');
+    await tester.tapText(l10n.hospital_emergency);
+    await tester.tapText(l10n.hospital_mapShowList);
+    await tester.finish();
+  });
+
   testWidgets('친구: 요청 받기, 코드로 찾아 요청하기, 끊기', (tester) async {
     final world = LayoutWorld();
     await start(tester, world, RoutePaths.profile);

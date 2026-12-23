@@ -21,12 +21,15 @@ import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/routes/hospital_routes.dart';
 import 'package:perch_care/src/screens/angbaksa/angbaksa_home_screen.dart';
 import 'package:perch_care/src/screens/health_check/photo_check_screen.dart';
+import 'package:perch_care/src/screens/hospital/hospital_map_canvas.dart';
 import 'package:perch_care/src/services/maps/map_links.dart';
 import 'package:perch_care/src/theme/app_theme.dart';
 import 'package:perch_care/src/view_models/health_check/photo_check_view_model.dart';
+import 'package:perch_care/src/view_models/hospital/hospital_search_view_model.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
 
+import '../support/fake_hospital_map.dart';
 import '../support/record_screen_harness.dart';
 
 class _MockHospitals extends Mock implements HospitalRepository {}
@@ -83,6 +86,7 @@ void main() {
   late _MockHospitals hospitals;
   late _MockLocation location;
   late _MockApps apps;
+  late FakeMaps maps;
 
   setUpAll(() {
     registerFallbackValue(MapApp.kakao);
@@ -93,6 +97,7 @@ void main() {
     hospitals = _MockHospitals();
     location = _MockLocation();
     apps = _MockApps();
+    maps = FakeMaps();
     when(() => hospitals.fetchAll()).thenAnswer(
       (_) async => const HospitalDirectory(hospitals: [_withPhone, _nameOnly]),
     );
@@ -122,6 +127,8 @@ void main() {
         hospitalRepositoryProvider.overrideWithValue(hospitals),
         locationRepositoryProvider.overrideWithValue(location),
         externalAppRepositoryProvider.overrideWithValue(apps),
+        mapRepositoryProvider.overrideWithValue(maps),
+        hospitalMapCanvasProvider.overrideWithValue(FakeHospitalMap.new),
         aiQuotaRepositoryProvider.overrideWithValue(_NoQuestionsLeft()),
         activePetViewModelProvider.overrideWith(ControllableActivePet.new),
         petListViewModelProvider.overrideWith(_NoPets.new),
@@ -358,5 +365,136 @@ void main() {
     await tester.tap(find.text(l10n.hospital_showDriver));
     await tester.pumpAndSettle();
     expect(find.text(_withPhone.address!), findsNWidgets(2));
+  });
+
+  group('지도', () {
+    Future<void> showMap(WidgetTester tester, AppLocalizations l10n) =>
+        // 선택된 모양의 폭을 재는 글자가 뒤에 하나 더 있다.
+        tester.tap(find.text(l10n.hospital_viewMap).last);
+
+    FakeHospitalMap map(WidgetTester tester) =>
+        tester.widget(find.byType(FakeHospitalMap));
+
+    testWidgets('지도를 눌러야 시작하고, 핀을 누르면 요약에서 전화하고 상세를 연다', (tester) async {
+      final l10n = await open(tester, '/hospitals');
+      expect(maps.starts, 0);
+      await showMap(tester, l10n);
+      await tester.pumpAndSettle();
+      expect(maps.starts, 1);
+      expect(find.text(l10n.hospital_mapFromNaver), findsOneWidget);
+      expect(find.text(l10n.hospital_mapUnlocated(1)), findsOneWidget);
+      expect(find.text(l10n.hospital_mapPinCheck), findsOneWidget);
+      expect(find.text(_withPhone.name), findsNothing);
+
+      await tester.tap(find.text('핀 phone'));
+      await tester.pumpAndSettle();
+      expect(map(tester).selectedId, 'phone');
+      expect(find.text(_withPhone.name), findsOneWidget);
+      expect(find.text(l10n.hospital_pending), findsOneWidget);
+      expect(find.text(l10n.hospital_mapFromNaver), findsOneWidget);
+      await tester.tap(find.text(l10n.hospital_call));
+      await tester.pumpAndSettle();
+      verify(() => apps.dial(_withPhone.phone!)).called(1);
+
+      await tester.tap(find.text('빈 곳'));
+      await tester.pumpAndSettle();
+      expect(find.text(_withPhone.name), findsNothing);
+
+      await tester.tap(find.text('핀 phone'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_withPhone.name));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.hospital_detailTitle), findsOneWidget);
+    });
+
+    testWidgets('목록과 같은 조건을 쓰고, 좌표 없는 병원은 목록으로 잇는다', (tester) async {
+      final l10n = await open(tester, '/hospitals');
+      await showMap(tester, l10n);
+      await tester.pumpAndSettle();
+      final everywhere = map(tester).areaKey;
+
+      await tester.tap(find.text(l10n.hospital_regionChip('전국')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.hospital_regionCount('부산', '1')));
+      await tester.pumpAndSettle();
+      expect(map(tester).pins, isEmpty);
+      expect(map(tester).areaKey, isNot(everywhere));
+      expect(map(tester).area.contains(HospitalRegion.busan.center), isTrue);
+
+      await tester.tap(find.text(l10n.hospital_mapShowList));
+      await tester.pumpAndSettle();
+      expect(find.byType(FakeHospitalMap), findsNothing);
+      expect(find.text(_nameOnly.name), findsOneWidget);
+    });
+
+    testWidgets('내 주변을 누르면 나를 보여 주고, 거부하면 까닭과 고른 지역을 보여 준다',
+        (tester) async {
+      final l10n = await open(tester, '/hospitals');
+      await showMap(tester, l10n);
+      await tester.pumpAndSettle();
+      expect(map(tester).here, isNull);
+
+      Future<void> nearMe() async {
+        await tester.tap(find.text(l10n.hospital_nearMe));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.hospital_locationUse));
+        await tester.pumpAndSettle();
+      }
+
+      when(() => location.current())
+          .thenThrow(const LocationException(LocationProblem.denied));
+      await nearMe();
+      expect(find.text(l10n.hospital_locationDenied), findsOneWidget);
+      expect(map(tester).here, isNull);
+      expect(map(tester).area.contains(_withPhone.location!), isTrue);
+
+      const here = GeoPoint(37.5665, 126.978);
+      when(() => location.current())
+          .thenAnswer((_) async => const DevicePosition(here));
+      await nearMe();
+      expect(map(tester).here, here);
+      expect(map(tester).area.contains(here), isTrue);
+    });
+
+    testWidgets('지도를 쓸 수 없으면 알리고 목록을 그대로 쓴다', (tester) async {
+      maps.available = false;
+      final l10n = await open(tester, '/hospitals');
+      await showMap(tester, l10n);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.hospital_mapUnavailable), findsOneWidget);
+      expect(find.byType(FakeHospitalMap), findsNothing);
+      expect(find.text(_withPhone.name), findsOneWidget);
+
+      // 보는 중에 사용량을 넘겨도 같다.
+      maps.available = true;
+      await showMap(tester, l10n);
+      await tester.pumpAndSettle();
+      expect(find.byType(FakeHospitalMap), findsOneWidget);
+      expect(find.text(l10n.hospital_mapUnavailable), findsNothing);
+      maps.refuse();
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.hospital_mapUnavailable), findsOneWidget);
+      expect(find.text(_withPhone.name), findsOneWidget);
+    });
+
+    testWidgets('응급이면 확인된 곳이 없다고 밝히고 먼저 전화해 볼 병원을 찍는다', (tester) async {
+      final l10n = await open(tester, '/hospitals?emergency=true');
+      expect(maps.starts, 0); // 급할 때는 목록부터 연다
+      await showMap(tester, l10n);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.hospital_emergencyNoneTitle), findsOneWidget);
+      expect(map(tester).pins.single.kind, HospitalPinKind.callFirst);
+      expect(find.text(l10n.hospital_mapPinCall), findsOneWidget);
+    });
+
+    testWidgets('화면 읽기는 지도 속 대신 목록으로 안내한다', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final l10n = await open(tester, '/hospitals');
+      await showMap(tester, l10n);
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel(l10n.hospital_mapReader), findsOneWidget);
+      expect(find.bySemanticsLabel('핀 phone'), findsNothing);
+      semantics.dispose();
+    });
   });
 }

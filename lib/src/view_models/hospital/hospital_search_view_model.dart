@@ -12,6 +12,25 @@ import '../../repositories/location_repository.dart';
 /// 목록 한 줄. 병원이나 기기의 위치를 모르면 [meters]는 null이다.
 typedef HospitalResult = ({Hospital hospital, double? meters});
 
+enum HospitalPinKind {
+  confirmed,
+
+  /// 확인 예정이거나 확인한 지 오래됐다.
+  needsCheck,
+
+  /// 응급: 밤에 새를 본다고 확인된 곳이 없어서 먼저 전화해 볼 병원.
+  callFirst,
+}
+
+/// 지도의 핀 하나.
+typedef HospitalPin = ({
+  String id,
+  String name,
+  double latitude,
+  double longitude,
+  HospitalPinKind kind,
+});
+
 /// 보고 있는 목록이 얼마나 새것인지.
 enum HospitalListFreshness {
   /// 방금 서버에서 받았다.
@@ -43,6 +62,9 @@ class HospitalSearchState {
   /// "내 주변"으로 보는 직선거리.
   static const nearbyMeters = 50000.0;
 
+  /// 가까운 곳을 볼 때 지도에 함께 들어오게 할 병원 수.
+  static const _nearestOnMap = 5;
+
   final HospitalDirectory directory;
   final HospitalListFreshness freshness;
 
@@ -67,6 +89,10 @@ class HospitalSearchState {
 
   /// 위치를 얻지 못한 까닭. 지역으로 찾게 안내한다.
   final LocationProblem? locationProblem;
+
+  /// 위치를 처음 찾는 중이거나 찾지 못해서 알려야 한다.
+  bool get locationPending =>
+      locating ? position == null : locationProblem != null;
 
   /// 지금 조건에 맞는 병원. 목록과 지도가 함께 쓴다. 거리를 알면 가까운 순이고, 거리를
   /// 모르는 병원은 뒤에 온다. 내 주변에서는 가까운 지역의 병원만 뒤에 붙인다.
@@ -98,6 +124,65 @@ class HospitalSearchState {
         return order != 0 ? order : a.hospital.name.compareTo(b.hospital.name);
       });
     return (results: all, elsewhere: all.isNotEmpty);
+  }
+
+  /// 화면에 보일 병원. 목록과 지도가 함께 쓴다. 응급에 확인된 곳이 없으면 [callFirst]이고,
+  /// 이때는 확인된 곳이 아니라고 밝혀야 한다.
+  ({List<HospitalResult> results, bool callFirst, bool elsewhere}) get shown {
+    final confirmed = results;
+    if (!emergencyOnly || confirmed.isNotEmpty) {
+      return (results: confirmed, callFirst: false, elsewhere: false);
+    }
+    final (results: others, :elsewhere) = callFirst;
+    return (results: others, callFirst: true, elsewhere: elsewhere);
+  }
+
+  /// [shown] 가운데 좌표를 아는 병원.
+  List<HospitalPin> get pins {
+    final (:results, :callFirst, elsewhere: _) = shown;
+    return [
+      for (final (:hospital, meters: _) in results)
+        if (hospital.location case final at?)
+          (
+            id: hospital.id,
+            name: hospital.name,
+            latitude: at.latitude,
+            longitude: at.longitude,
+            kind: callFirst
+                ? HospitalPinKind.callFirst
+                : hospital.confirmed && !hospital.confirmationOutdatedAt(asOf)
+                    ? HospitalPinKind.confirmed
+                    : HospitalPinKind.needsCheck,
+          ),
+    ];
+  }
+
+  /// [shown] 가운데 좌표를 몰라 지도에 없는 병원 수.
+  int get shownWithoutPlace =>
+      shown.results.where((r) => r.hospital.location == null).length;
+
+  /// 지도에 그릴 내 위치. 지도는 한국뿐이라 밖이면 null이다.
+  GeoPoint? get here => switch (position?.point) {
+        final point? when GeoBounds.korea.contains(point) => point,
+        _ => null,
+      };
+
+  /// 조건을 바꿨을 때 지도가 보여 줄 범위. 내 주변이면 나와 가까운 병원, 아니면 고른 지역의
+  /// 병원이 모두 들어간다.
+  GeoBounds get mapArea {
+    final (:results, callFirst: _, :elsewhere) = shown;
+    final places = [for (final r in results) ?r.hospital.location];
+    final origin = nearby ? here : null;
+    final points = [
+      ?origin,
+      ...nearby || elsewhere ? places.take(_nearestOnMap) : places,
+    ];
+    if (points.isNotEmpty) {
+      return GeoBounds.around(points, minSpan: places.isEmpty ? 0.3 : 0.03);
+    }
+    return region == null || nearby
+        ? GeoBounds.korea
+        : GeoBounds.around([region!.center], minSpan: 0.8);
   }
 
   bool _canCallFirst(Hospital h) =>
@@ -201,7 +286,7 @@ class HospitalSearchState {
       );
 }
 
-/// 병원 찾기. 목록과 상세가 함께 쓰고, 지도(#40)도 이 상태를 쓴다.
+/// 병원 찾기. 목록과 상세가 함께 쓰고, 지도도 이 상태를 쓴다.
 class HospitalSearchViewModel
     extends AutoDisposeAsyncNotifier<HospitalSearchState> {
   HospitalRepository get _repo => ref.read(hospitalRepositoryProvider);

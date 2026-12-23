@@ -5053,7 +5053,7 @@ abstract class AppLocalizations {
   /// No description provided for @hospital_locationReason.
   ///
   /// In ko, this message translates to:
-  /// **'내 위치에서 병원까지의 거리를 계산할 때만 써요. 위치는 저장하거나 서버로 보내지 않아요.'**
+  /// **'내 위치에서 병원까지의 거리를 계산하고 지도에 내 위치를 보여 줄 때만 써요. 위치는 저장하거나 Perch Care 서버로 보내지 않아요. 지도를 열면 화면에 보이는 지역이 네이버로 전달돼서, 내가 있는 동네를 네이버가 짐작할 수 있어요.'**
   String get hospital_locationReason;
 
   /// No description provided for @hospital_locationUse.
@@ -6633,6 +6633,78 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'전에 확인한 번호라 바뀌었을 수 있어요'**
   String get hospital_phoneOutdated;
+
+  /// No description provided for @hospital_viewMap.
+  ///
+  /// In ko, this message translates to:
+  /// **'지도'**
+  String get hospital_viewMap;
+
+  /// No description provided for @hospital_viewList.
+  ///
+  /// In ko, this message translates to:
+  /// **'목록'**
+  String get hospital_viewList;
+
+  /// No description provided for @hospital_mapCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'조류 진료 {count}곳'**
+  String hospital_mapCount(int count);
+
+  /// No description provided for @hospital_mapFromNaver.
+  ///
+  /// In ko, this message translates to:
+  /// **'네이버가 제공하는 지도예요. 지도를 쓰면 화면에 보이는 지역이 네이버로 전달돼요.'**
+  String get hospital_mapFromNaver;
+
+  /// No description provided for @hospital_mapUnavailable.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금은 지도를 볼 수 없어서 목록으로 보여 드려요'**
+  String get hospital_mapUnavailable;
+
+  /// No description provided for @hospital_mapSlow.
+  ///
+  /// In ko, this message translates to:
+  /// **'지도가 아직 다 나오지 않았어요. 같은 병원을 목록에서 볼 수 있어요.'**
+  String get hospital_mapSlow;
+
+  /// No description provided for @hospital_mapUnlocated.
+  ///
+  /// In ko, this message translates to:
+  /// **'정확한 위치를 몰라 지도에 없는 병원이 {count}곳 있어요. 목록에서 볼 수 있어요.'**
+  String hospital_mapUnlocated(int count);
+
+  /// No description provided for @hospital_mapShowList.
+  ///
+  /// In ko, this message translates to:
+  /// **'목록으로 보기'**
+  String get hospital_mapShowList;
+
+  /// No description provided for @hospital_mapReader.
+  ///
+  /// In ko, this message translates to:
+  /// **'병원 지도예요. 화면 읽기를 쓰면 같은 병원을 목록에서 볼 수 있어요.'**
+  String get hospital_mapReader;
+
+  /// No description provided for @hospital_mapPinConfirmed.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인된 병원'**
+  String get hospital_mapPinConfirmed;
+
+  /// No description provided for @hospital_mapPinCheck.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인이 필요한 병원'**
+  String get hospital_mapPinCheck;
+
+  /// No description provided for @hospital_mapPinCall.
+  ///
+  /// In ko, this message translates to:
+  /// **'먼저 전화해 볼 병원'**
+  String get hospital_mapPinCall;
 
   /// No description provided for @graph_periodLabel.
   ///

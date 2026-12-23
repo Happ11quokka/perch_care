@@ -15,6 +15,7 @@ import '../repositories/health_check_repository.dart';
 import '../repositories/health_state_repository.dart';
 import '../repositories/hospital_repository.dart';
 import '../repositories/location_repository.dart';
+import '../repositories/map_repository.dart';
 import '../repositories/meal_repository.dart';
 import '../repositories/notification_repository.dart';
 import '../repositories/notification_settings_repository.dart';
@@ -133,6 +134,10 @@ final hospitalRepositoryProvider = Provider<HospitalRepository>(
 
 final locationRepositoryProvider = Provider<LocationRepository>(
   (ref) => LocationRepositoryImpl(),
+);
+
+final mapRepositoryProvider = Provider<MapRepository>(
+  (ref) => MapRepositoryImpl(),
 );
 
 final externalAppRepositoryProvider = Provider<ExternalAppRepository>(

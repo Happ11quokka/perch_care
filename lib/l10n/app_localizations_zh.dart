@@ -2883,7 +2883,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hospital_locationTitle => '先看离您近的医院？';
 
   @override
-  String get hospital_locationReason => '您的位置仅用于计算到医院的距离，不会保存，也不会发送到服务器。';
+  String get hospital_locationReason =>
+      '您的位置仅用于计算到医院的距离，并在地图上显示您所在的位置，不会保存，也不会发送到我们的服务器。打开地图时，屏幕上显示的区域会发送给 NAVER，因此 NAVER 可能会推测出您的大致位置。';
 
   @override
   String get hospital_locationUse => '用我的位置查找';
@@ -3791,6 +3792,46 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hospital_phoneOutdated => '这是以前确认的电话，可能已变更';
+
+  @override
+  String get hospital_viewMap => '地图';
+
+  @override
+  String get hospital_viewList => '列表';
+
+  @override
+  String hospital_mapCount(int count) {
+    return '$count 家鸟类诊疗医院';
+  }
+
+  @override
+  String get hospital_mapFromNaver => '地图由 NAVER 提供。使用地图时，屏幕上显示的区域会发送给 NAVER。';
+
+  @override
+  String get hospital_mapUnavailable => '暂时无法显示地图，先为您显示列表';
+
+  @override
+  String get hospital_mapSlow => '地图尚未完全加载。您可以在列表中查看相同的医院。';
+
+  @override
+  String hospital_mapUnlocated(int count) {
+    return '有 $count 家医院因准确位置未知而未显示在地图上，可在列表中查看。';
+  }
+
+  @override
+  String get hospital_mapShowList => '以列表显示';
+
+  @override
+  String get hospital_mapReader => '医院地图。使用屏幕朗读时，可在列表中查看相同的医院。';
+
+  @override
+  String get hospital_mapPinConfirmed => '已确认的医院';
+
+  @override
+  String get hospital_mapPinCheck => '需要确认的医院';
+
+  @override
+  String get hospital_mapPinCall => '请先致电的医院';
 
   @override
   String get graph_periodLabel => '图表时段';
