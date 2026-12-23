@@ -1040,6 +1040,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  void _logButton(String id) =>
+      AnalyticsService.instance.logButtonTap(id, screen: RouteNames.home);
+
   Widget _buildAiHealthCheckBanner() {
     final l10n = AppLocalizations.of(context);
     return Semantics(
@@ -1047,7 +1050,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       label: l10n.hc_title,
       child: PressableScale(
       key: _aiHealthCheckKey,
-      onTap: () => context.pushNamed(RouteNames.healthCheck),
+      onTap: () {
+        _logButton('photo_check_open');
+        context.pushNamed(RouteNames.healthCheck);
+      },
       child: Container(
         width: double.infinity,
         constraints: const BoxConstraints(minHeight: 80),
@@ -1201,6 +1207,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   iconPath: 'assets/images/home_vector/weight.svg',
                   hasData: _hasWeightData,
                   onTap: () async {
+                    _logButton('weight_record_open');
                     await context.pushNamed(RouteNames.weightRecord);
                     ref.read(homeViewModelProvider.notifier).refreshBhi();
                   },
@@ -1217,6 +1224,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   iconPath: 'assets/images/home_vector/eat.svg',
                   hasData: _hasFoodData,
                   onTap: () async {
+                    _logButton('food_record_open');
                     await context.pushNamed(RouteNames.foodRecord);
                     ref.read(homeViewModelProvider.notifier).refreshBhi();
                   },

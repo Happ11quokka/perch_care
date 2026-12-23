@@ -14,6 +14,7 @@ import '../../widgets/analog_time_picker.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/app_snack_bar.dart';
 import '../../widgets/coach_mark_overlay.dart';
+import '../../services/analytics/record_input_log.dart';
 import '../../services/coach_mark/coach_mark_service.dart';
 import '../../theme/durations.dart';
 import '../../router/route_names.dart';
@@ -55,6 +56,10 @@ class _FoodRecordScreenState extends ConsumerState<FoodRecordScreen> {
   final _addButtonKey = GlobalKey();
   final _saveButtonKey = GlobalKey();
   final _scrollController = ScrollController();
+
+  /// 지금 앱에서 이 화면은 홈의 사료 카드로만 연다.
+  final _inputLog =
+      RecordInputLog.start(recordType: 'food', entryPoint: 'home_card');
 
   @override
   void initState() {
@@ -688,7 +693,8 @@ class _FoodRecordScreenState extends ConsumerState<FoodRecordScreen> {
         _entries = [..._entries, result];
       }
     });
-    await _saveEntries();
+    // 삭제할 때의 저장은 세지 않는다.
+    if (await _saveEntries()) _inputLog.saved();
   }
 
   void _handleBack() {
@@ -918,6 +924,7 @@ class _FoodRecordScreenState extends ConsumerState<FoodRecordScreen> {
                       key: _saveButtonKey,
                       onTap: () async {
                         final saved = await _saveEntries();
+                        if (saved) _inputLog.saved();
                         if (!saved || !context.mounted) return;
                         AppSnackBar.success(
                           context,

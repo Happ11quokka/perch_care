@@ -849,6 +849,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       child: GestureDetector(
       key: isFirst ? _firstPetCardKey : null,
       onTap: () async {
+        // 이미 고른 새를 다시 누른 것은 바꾼 것이 아니다.
+        if (!isSelected) {
+          AnalyticsService.instance
+              .logButtonTap('pet_switch', screen: RouteNames.profile);
+        }
         // 활성 펫 전환은 ActivePetViewModel이 SSOT·영속화 담당
         await ref.read(activePetViewModelProvider.notifier).switchPet(pet.id);
       },

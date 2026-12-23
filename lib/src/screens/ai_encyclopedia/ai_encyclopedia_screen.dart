@@ -196,12 +196,12 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
     super.dispose();
   }
 
-  void _handleSend() async {
+  void _handleSend({String source = 'typed'}) async {
     if (_isSending) return;
     final text = _inputController.text.trim();
     if (text.isEmpty) return;
 
-    AnalyticsService.instance.logAiChatSent();
+    AnalyticsService.instance.logAiChatSent(source: source);
 
     final history = _buildCleanHistory();
     final petId = _activePet?.id;
@@ -866,7 +866,11 @@ class _AIEncyclopediaScreenState extends ConsumerState<AIEncyclopediaScreen>
                 child: GestureDetector(
                 onTap: () {
                   _inputController.text = q;
-                  _handleSend();
+                  AnalyticsService.instance.logButtonTap(
+                    'chat_suggestion',
+                    screen: RouteNames.aiEncyclopedia,
+                  );
+                  _handleSend(source: 'suggestion');
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(

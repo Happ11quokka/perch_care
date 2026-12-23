@@ -8,6 +8,7 @@ import '../../config/environment.dart';
 import '../../models/ai_health_check.dart';
 import '../../router/route_names.dart';
 import '../../theme/colors.dart';
+import '../../services/analytics/analytics_service.dart';
 import '../../services/storage/health_check_storage_service.dart';
 import '../../providers/pet_providers.dart';
 import '../../providers/repository_providers.dart';
@@ -182,8 +183,13 @@ class _HealthCheckHistoryScreenState
             icon: const Icon(Icons.local_hospital_outlined,
                 color: AppColors.mediumGray),
             tooltip: l10n.report_vetSummary,
-            onPressed: () =>
-                context.pushNamed(RouteNames.vetSummary),
+            onPressed: () {
+              AnalyticsService.instance.logButtonTap(
+                'vet_summary_open',
+                screen: RouteNames.healthCheckHistory,
+              );
+              context.pushNamed(RouteNames.vetSummary);
+            },
           ),
           IconButton(
             key: _shareButtonKey,

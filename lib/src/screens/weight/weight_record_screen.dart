@@ -13,6 +13,7 @@ import '../../widgets/app_snack_bar.dart';
 import '../../widgets/analog_time_picker.dart';
 import '../../widgets/weight_range_indicator.dart';
 import '../../widgets/coach_mark_overlay.dart';
+import '../../services/analytics/record_input_log.dart';
 import '../../services/coach_mark/coach_mark_service.dart';
 import '../../theme/durations.dart';
 import '../../models/breed_standard.dart';
@@ -51,6 +52,10 @@ class WeightRecordScreen extends ConsumerStatefulWidget {
 class _WeightRecordScreenState extends ConsumerState<WeightRecordScreen> {
   final _weightController = TextEditingController();
   final _weightFocusNode = FocusNode();
+
+  /// 지금 앱에서 이 화면은 홈의 체중 카드로만 연다.
+  final _inputLog =
+      RecordInputLog.start(recordType: 'weight', entryPoint: 'home_card');
 
   DateTime _selectedDate = DateTime.now();
   TimeOfDay _selectedTime = TimeOfDay.now();
@@ -348,6 +353,7 @@ class _WeightRecordScreenState extends ConsumerState<WeightRecordScreen> {
       );
       // ViewModel: 로컬 저장 + 백엔드 fire-and-forget + 실패 시 enqueue 처리
       await ref.read(weightAddViewModelProvider.notifier).saveRecord(record);
+      _inputLog.saved();
 
       await _loadRecords();
       if (mounted) {

@@ -41,6 +41,7 @@ import '../services/api/token_service.dart';
 import '../services/analytics/analytics_service.dart';
 import '../theme/durations.dart';
 import '../widgets/bottom_nav_bar.dart';
+import 'branch_screen_views.dart';
 import 'route_names.dart';
 import 'route_paths.dart';
 
@@ -56,6 +57,7 @@ CustomTransitionPage<void> _fadePage(
   final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   return CustomTransitionPage<void>(
     key: state.pageKey,
+    name: state.name,
     transitionDuration: reduce ? Duration.zero : AppDurations.pageFade,
     reverseTransitionDuration:
         reduce ? Duration.zero : AppDurations.pageFadeExit,
@@ -99,6 +101,10 @@ const _publicPaths = {
 /// 앱의 라우터 설정
 class AppRouter {
   AppRouter._();
+
+  static final _branchObservers = [
+    for (var i = 0; i < 3; i++) BranchScreenObserver(),
+  ];
 
   static final GoRouter router = GoRouter(
     initialLocation: '/',
@@ -172,19 +178,25 @@ class AppRouter {
           );
         },
         navigatorContainerBuilder: (context, navigationShell, children) =>
-            _AnimatedBranchContainer(
+            BranchScreenViews(
           currentIndex: navigationShell.currentIndex,
-          children: children,
+          observers: _branchObservers,
+          child: _AnimatedBranchContainer(
+            currentIndex: navigationShell.currentIndex,
+            children: children,
+          ),
         ),
         branches: [
           // Branch 0: 홈 탭 및 홈에서 접근하는 상세 화면들
           StatefulShellBranch(
+            observers: [_branchObservers[0]],
             routes: [
               GoRoute(
                 path: RoutePaths.home,
                 name: RouteNames.home,
-                pageBuilder: (context, state) => const NoTransitionPage(
-                  child: HomeScreen(),
+                pageBuilder: (context, state) => NoTransitionPage(
+                  name: state.name,
+                  child: const HomeScreen(),
                 ),
                 routes: [
                   GoRoute(
@@ -391,12 +403,14 @@ class AppRouter {
           ),
           // Branch 1: 체중 탭 및 체중 관련 상세 화면들
           StatefulShellBranch(
+            observers: [_branchObservers[1]],
             routes: [
               GoRoute(
                 path: RoutePaths.weightDetail,
                 name: RouteNames.weightDetail,
-                pageBuilder: (context, state) => const NoTransitionPage(
-                  child: WeightDetailScreen(),
+                pageBuilder: (context, state) => NoTransitionPage(
+                  name: state.name,
+                  child: const WeightDetailScreen(),
                 ),
                 routes: [
                   GoRoute(
@@ -431,12 +445,14 @@ class AppRouter {
           ),
           // Branch 2: AI 백과사전 탭
           StatefulShellBranch(
+            observers: [_branchObservers[2]],
             routes: [
               GoRoute(
                 path: RoutePaths.aiEncyclopedia,
                 name: RouteNames.aiEncyclopedia,
-                pageBuilder: (context, state) => const NoTransitionPage(
-                  child: AIEncyclopediaScreen(),
+                pageBuilder: (context, state) => NoTransitionPage(
+                  name: state.name,
+                  child: const AIEncyclopediaScreen(),
                 ),
               ),
             ],
