@@ -389,7 +389,7 @@ def test_what_the_owner_said_before_still_limits_the_answer(user, pet, fakes):
 def test_a_failed_question_is_remembered_too(user, pet, fakes):
     conversation = str(uuid4())
     fakes.ai_reply = RuntimeError("down")
-    ask(user, pet, text="먹은 걸 토했어요", conversation=conversation)
+    ask(user, pet, text="먹은 걸 토했어요", conversation=conversation, status=502)
     fakes.ai_reply = reply(care=[NEAR])
     assert NEAR not in ask(user, pet, text="뭘 준비할까요?", conversation=conversation)["answer"]["answer"]["care"]
 
@@ -665,16 +665,15 @@ MAYBE = {"ko": "숨이 넘어갈 것 같아요", "en": "Not bleeding, but the bo
 
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_maybe_is_never_left_without_the_line(user, pet, fakes, monkeypatch, language):
-    """한도를 다 썼거나 AI가 실패해도 "혹시"면 한 줄은 간다. 응급 처치는 붙이지 않는다."""
+    """한도를 다 썼거나 AI가 실패해도 "혹시"면 한 줄은 간다. 응급 처치는 붙이지 않고, 다시 물을 길을 막지 않는다."""
     fixed, text = answer_wording.VET_IF_URGENT[language], MAYBE[language]
     only = {"headline": fixed, "from_records": [], "care": [], "see_vet": []}
     assert outcome(text) == "maybe"
     fakes.ai_reply, before = RuntimeError("down"), used(user)
-    answer = ask(user, pet, text=text)["answer"]
-    assert answer["answer"] == only and answer["content"] == fixed
+    ask(user, pet, text=text, status=502)  # 새 앱은 오류 화면에 늘 한 줄이 있고, 거기서 다시 보낸다
     assert user.post("/ai/encyclopedia", json={"query": text}).json()["answer"] == fixed
     _, said, events = sent(user, text)
-    assert said == fixed and events[-1]["done"] is True and used(user) == before
+    assert said == "" and "error" in events[-1] and used(user) == before  # 출시된 앱이 /encyclopedia로 다시 묻는다
 
     monkeypatch.setattr(get_settings(), "free_encyclopedia_monthly_limit", 0)
     fakes.ai_requests.clear()

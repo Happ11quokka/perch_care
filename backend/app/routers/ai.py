@@ -46,9 +46,11 @@ limiter = Limiter(key_func=_get_user_rate_limit_key)
 router = APIRouter(prefix="/ai", tags=["ai"])
 
 
-def _fixed_guidance(body: AiEncyclopediaRequest) -> str | None:
+def _fixed_guidance(body: AiEncyclopediaRequest, *, only_urgent: bool = False) -> str | None:
     """증상의 낱말이 있는 질문이면 AI 없이 보낼 정해 둔 글. 저장하지도 횟수에 세지도 않는다."""
     heard = released_app_wording.hear(body.query, body.history)
+    if only_urgent and not heard.urgent:
+        return None
     fixed = consultation_answer.without_ai(body.query, "ko", heard)
     return fixed and fixed.content
 
@@ -232,12 +234,13 @@ async def encyclopedia_stream(
 
         except Exception as e:
             logger.error(f"AI stream error: {e}", exc_info=True)
-            # 앱은 받은 글이 하나도 없을 때만 다시 묻고, 있으면 그 글을 답으로 남긴다. 그래서 글이 나가기 전이면 정해 둔
-            # 글로 답을 끝내고, 나간 뒤면 "혹시" 한 줄을 이어 보낸 다음 오류를 알린다(급한 답은 이미 병원부터 말했다).
+            # 앱은 받은 글이 하나도 없을 때만 /encyclopedia로 다시 묻고, 있으면 그 글을 답으로 남긴다. 그래서 글이 나가기
+            # 전이면 급할 때만 정해 둔 글로 끝내고("혹시"는 다시 물은 답이나 그 오류에 한 줄이 붙는다), 나간 뒤면 "혹시"
+            # 한 줄을 이어 보낸 다음 오류를 알린다(급한 답은 이미 병원부터 말했다).
             fixed = None
             if not shown:
                 empty.append(True)
-                fixed = _fixed_guidance(body)
+                fixed = _fixed_guidance(body, only_urgent=True)
             elif line := _vet_line_if_maybe(body):
                 yield f"data: {json.dumps({'token': f'{chr(10) * 2}{line}'}, ensure_ascii=False)}\n\n"
             if fixed:

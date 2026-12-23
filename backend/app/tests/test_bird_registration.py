@@ -191,7 +191,7 @@ def test_registering_does_not_change_other_birds(user, register):
 def test_assistant_knows_age_is_rough(user, register, fakes):
     bird = register("Cockatiel", **approximate(18 * 30, 6 * 30))
     user.post("/ai/encyclopedia", json={"query": "How old is my bird?", "pet_id": bird["id"]})
-    assert any("about 6-18 months (owner's estimate)" in str(r) for r in fakes.ai_requests)
+    assert any("about 6-18 months (owner's estimate)" in str(m["content"]) for r in fakes.ai_requests for m in r["messages"])
 
 
 def test_report_shows_only_known_month(client, user, register):

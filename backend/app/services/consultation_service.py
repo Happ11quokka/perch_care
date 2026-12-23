@@ -150,7 +150,7 @@ def _run(user_id: UUID, question_id: UUID, attempt: int, language: str) -> async
 
 async def _answer(user_id: UUID, question_id: UUID, attempt: int, language: str) -> AskResponse:
     started = time.monotonic()
-    fixed = None  # AI가 답하지 못해도 보낼 답. 증상의 낱말이 있을 때만 있다
+    fixed = None  # AI가 답하지 못해도 보낼 답. 급할 때만 있다. "혹시"면 다시 보낼 수 있게 오류로 끝내고, 그 화면에 한 줄이 늘 있다
     try:
         try:
             async with asyncio.timeout(_ANSWER_TIMEOUT_SECONDS) as time_limit:
@@ -169,7 +169,7 @@ async def _answer(user_id: UUID, question_id: UUID, attempt: int, language: str)
                             for bird_id in (bird.id for bird in birds) if bird_id]
                 records = [bird for bird in read if bird is not None]
                 seen = photo if photo and not photo.deleted else None
-                fixed = consultation_answer.without_ai(question.content, language, heard)
+                fixed = consultation_answer.without_ai(question.content, language, heard) if heard.urgent else None
                 written = await consultation_answer.write(
                     question.content, records, earlier, language, heard=heard, photo=seen, ask_signs=judging,
                     second_check=Feature.ANSWER_SECOND_CHECK in features, deadline=time_limit.when())
