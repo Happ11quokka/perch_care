@@ -442,6 +442,8 @@ void main() {
       await open(tester, '/photos?open=new');
       await tap(tester, '삭제');
       expect(find.textContaining('되돌릴 수 없어요'), findsOneWidget);
+      expect(find.textContaining('지난 대화에는 이 사진에 대한 이야기가 남아요'), findsOneWidget);
+      expect(find.textContaining('따로 지울 수 있어요'), findsOneWidget);
       await tap(tester, '삭제');
       expect(find.text('결과를 삭제하지 못했어요. 다시 시도해 주세요'), findsOneWidget);
       expect(find.textContaining('· 배설물 ·'), findsNWidgets(2));
@@ -573,7 +575,8 @@ void main() {
         '체중, 사료 기록, 메모와 기운, 사진과 확인 결과',
         '병원 방문 요약 링크',
         '연속 기록에 그대로 남아요',
-        '앵박사와 나눈 대화는 남아요',
+        '지난 대화에도 이 새의 이름과 이야기가 남아요',
+        '따로 지울 수 있어요',
       ]) {
         expect(find.textContaining(word), findsOneWidget);
       }

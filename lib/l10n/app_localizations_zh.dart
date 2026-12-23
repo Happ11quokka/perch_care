@@ -2381,7 +2381,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get faq_deleteBirdQ => '删除鸟后，记录会怎样？';
 
   @override
-  String get faq_deleteBirdA => '该鸟的体重、食物和照片记录会一并删除，且无法恢复。';
+  String get faq_deleteBirdA =>
+      '该鸟的体重、食物和照片记录会一并删除，且无法恢复。连续记录不会减少。与鹦鹉博士以前的对话会保留，可以另行删除。';
 
   @override
   String get faq_deleteAccountQ => '注销账号后，记录会怎样？';
@@ -3287,7 +3288,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get birdPhotos_deleteTitle => '删除此结果吗？';
 
   @override
-  String get birdPhotos_deleteMessage => '照片和查看结果将被删除，且无法恢复。';
+  String get birdPhotos_deleteMessage =>
+      '照片和查看结果将被删除，且无法恢复。\n\n与鹦鹉博士以前的对话中，关于这张照片的内容会保留。可以在“以前的对话”中另行删除。';
 
   @override
   String get birdPhotos_deleted => '已删除结果';
@@ -3317,7 +3319,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get birdDelete_streak => '只记录了这只鸟的日子仍会计入连续记录。';
 
   @override
-  String get birdDelete_kept => '已登记的食物和与鹦鹉博士的对话会保留。';
+  String get birdDelete_kept =>
+      '已登记的食物会保留。与鹦鹉博士以前的对话中，也会保留这只鸟的名字和相关内容。可以在“以前的对话”中另行删除。';
 
   @override
   String birdDelete_done(String name) {

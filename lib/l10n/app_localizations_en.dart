@@ -2563,7 +2563,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faq_deleteBirdA =>
-      'All of that bird\'s weight, food and photo records are deleted with it, and this can\'t be undone.';
+      'All of that bird\'s weight, food and photo records are deleted with it, and this can\'t be undone. Your streak doesn\'t go down. Past chats with Dr. Parrot stay, and you can delete them separately.';
 
   @override
   String get faq_deleteAccountQ =>
@@ -3577,7 +3577,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get birdPhotos_deleteMessage =>
-      'The photo and its result will be deleted. This can\'t be undone.';
+      'The photo and its result will be deleted. This can\'t be undone.\n\nPast chats with Dr. Parrot keep what was said about this photo. You can delete those chats separately in Past chats.';
 
   @override
   String get birdPhotos_deleted => 'Result deleted';
@@ -3611,7 +3611,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get birdDelete_kept =>
-      'Saved foods and your chats with Dr. Parrot stay.';
+      'Saved foods stay. Past chats with Dr. Parrot also keep this bird\'s name and what was said about it. You can delete those chats separately in Past chats.';
 
   @override
   String birdDelete_done(String name) {

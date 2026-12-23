@@ -4243,7 +4243,7 @@ abstract class AppLocalizations {
   /// No description provided for @faq_deleteBirdA.
   ///
   /// In ko, this message translates to:
-  /// **'해당 새의 체중·사료·사진 기록이 모두 함께 삭제되며, 삭제 후에는 되돌릴 수 없어요.'**
+  /// **'해당 새의 체중·사료·사진 기록이 모두 함께 삭제되며, 삭제 후에는 되돌릴 수 없어요. 연속 기록은 줄지 않아요. 앵박사와 나눈 지난 대화는 남고, 따로 지울 수 있어요.'**
   String get faq_deleteBirdA;
 
   /// No description provided for @faq_deleteAccountQ.
@@ -5773,7 +5773,7 @@ abstract class AppLocalizations {
   /// No description provided for @birdPhotos_deleteMessage.
   ///
   /// In ko, this message translates to:
-  /// **'사진과 확인 결과가 지워지고 되돌릴 수 없어요.'**
+  /// **'사진과 확인 결과가 지워지고 되돌릴 수 없어요.\n\n앵박사와 나눈 지난 대화에는 이 사진에 대한 이야기가 남아요. 대화는 ‘지난 대화’에서 따로 지울 수 있어요.'**
   String get birdPhotos_deleteMessage;
 
   /// No description provided for @birdPhotos_deleted.
@@ -5827,7 +5827,7 @@ abstract class AppLocalizations {
   /// No description provided for @birdDelete_kept.
   ///
   /// In ko, this message translates to:
-  /// **'등록한 사료와 앵박사와 나눈 대화는 남아요.'**
+  /// **'등록한 사료는 남아요. 앵박사와 나눈 지난 대화에도 이 새의 이름과 이야기가 남아요. 대화는 ‘지난 대화’에서 따로 지울 수 있어요.'**
   String get birdDelete_kept;
 
   /// No description provided for @birdDelete_done.

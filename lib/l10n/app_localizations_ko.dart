@@ -2403,7 +2403,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get faq_deleteBirdA =>
-      '해당 새의 체중·사료·사진 기록이 모두 함께 삭제되며, 삭제 후에는 되돌릴 수 없어요.';
+      '해당 새의 체중·사료·사진 기록이 모두 함께 삭제되며, 삭제 후에는 되돌릴 수 없어요. 연속 기록은 줄지 않아요. 앵박사와 나눈 지난 대화는 남고, 따로 지울 수 있어요.';
 
   @override
   String get faq_deleteAccountQ => '탈퇴하면 기록은 어떻게 돼요?';
@@ -3320,7 +3320,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get birdPhotos_deleteTitle => '이 결과를 삭제할까요?';
 
   @override
-  String get birdPhotos_deleteMessage => '사진과 확인 결과가 지워지고 되돌릴 수 없어요.';
+  String get birdPhotos_deleteMessage =>
+      '사진과 확인 결과가 지워지고 되돌릴 수 없어요.\n\n앵박사와 나눈 지난 대화에는 이 사진에 대한 이야기가 남아요. 대화는 ‘지난 대화’에서 따로 지울 수 있어요.';
 
   @override
   String get birdPhotos_deleted => '결과를 삭제했어요';
@@ -3350,7 +3351,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get birdDelete_streak => '이 새만 기록한 날도 연속 기록에 그대로 남아요.';
 
   @override
-  String get birdDelete_kept => '등록한 사료와 앵박사와 나눈 대화는 남아요.';
+  String get birdDelete_kept =>
+      '등록한 사료는 남아요. 앵박사와 나눈 지난 대화에도 이 새의 이름과 이야기가 남아요. 대화는 ‘지난 대화’에서 따로 지울 수 있어요.';
 
   @override
   String birdDelete_done(String name) {
