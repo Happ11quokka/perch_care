@@ -980,30 +980,62 @@ void main() {
       expect(find.byType(WeightGraph), findsOneWidget);
     });
 
-    testWidgets('오늘 체중이 없으면 재자고 하고, 재면 이어서 펼친다', (tester) async {
+    testWidgets('오늘 체중이 없어도 잠그지 않고, 거기서 재도 접히지 않는다', (tester) async {
       records = [record(1, 38.6)];
       final (container, router) = await openTabs(tester);
       // 지운 새의 알림이면 보고 있는 새의 그래프다.
       router.go(birdGraphPath('gone'));
       await tester.pumpAndSettle();
       expect(container.read(activePetViewModelProvider).value!.id, 'p1');
-      expect(find.byType(WeightGraph), findsNothing);
-      await tap(tester, '체중 재기');
+      expect(find.byType(WeightGraph), findsOneWidget);
+      expect(find.text('체중 재기'), findsNothing);
+
+      await tap(tester, '체중 추가');
       await save(tester);
       expect(find.byType(WeightGraph), findsOneWidget);
+      // 이제 캘린더도 열렸다.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(WeightGraph), findsNothing);
+      expect(find.text('체중 재기'), findsNothing);
     });
 
-    testWidgets('잠긴 캘린더를 떠나면 나중에 저절로 펼치지 않는다', (tester) async {
-      records = [record(1, 38.6)];
+    testWidgets('그래프에서 나가면 캘린더는 전처럼 잠겨 있다', (tester) async {
+      birds = ['p1', 'p2'];
+      records = [record(1, 38.6), record(1, 50).copyWith(petId: 'p2')];
       final (_, router) = await openTabs(tester);
-      router.go(birdGraphPath());
+
+      Future<void> openGraph() async {
+        router.go(AppTab.angbaksa.path);
+        await tester.pumpAndSettle();
+        router.go(birdGraphPath('p1'));
+        await tester.pumpAndSettle();
+        expect(find.byType(WeightGraph), findsOneWidget);
+      }
+
+      void expectLocked() {
+        expect(find.byType(WeightGraph), findsNothing);
+        expect(find.text('체중 재기'), findsOneWidget);
+      }
+
+      await openGraph();
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
+      expectLocked();
+
+      await openGraph();
       await tester.tap(find.text('기록').first);
       await tester.pumpAndSettle();
-      await tap(tester, '체중 기록하기');
-      await save(tester);
-      expect(find.byType(WeightGraph), findsNothing);
-      expect(find.text('사료 기록하기'), findsOneWidget);
+      await tester.tap(find.text('캘린더').last);
+      await tester.pumpAndSettle();
+      expectLocked();
+
+      await openGraph();
+      for (final bird in ['Bird p2', 'Bird p1']) {
+        await tester.tap(find.text(bird).first);
+        await tester.pumpAndSettle();
+        expectLocked();
+      }
     });
   });
 

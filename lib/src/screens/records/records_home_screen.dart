@@ -281,20 +281,13 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
     final state = ref.read(recordsHomeViewModelProvider).valueOrNull;
     if (state?.pet?.id != petId) return;
 
+    _forgetRequest();
     if (request!.task == RecordsTask.graph) {
-      // 잠겨 있으면 잠긴 까닭을 보여 주고, 오늘 체중을 재면 이어서 펼친다.
-      if (ref.read(calendarUnlockedProvider) != true) {
-        if (_section != _Section.calendar) {
-          setState(() => _section = _Section.calendar);
-        }
-        return;
-      }
-      _forgetRequest();
-      _openToday(state!.today);
+      ref.read(recordsCalendarViewModelProvider.notifier).openGraph(petId);
+      setState(() => _section = _Section.calendar);
       return;
     }
 
-    _forgetRequest();
     setState(() => _section = _Section.record);
     final step = request.task == RecordsTask.weigh
         ? RecordStep.weight
@@ -417,6 +410,9 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                       selected: _section,
                       onChanged: (section) {
                         _forgetRequest();
+                        ref
+                            .read(recordsCalendarViewModelProvider.notifier)
+                            .leaveGraph();
                         setState(() => _section = section);
                       },
                       items: [

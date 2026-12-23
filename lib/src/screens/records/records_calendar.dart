@@ -23,7 +23,7 @@ import 'weight_change_text.dart';
 /// 기록 탭의 캘린더 (R1). [pet]이 오늘 체중을 재기 전에는 잠겨 있다 (R0). 고른 날을
 /// 펼치면 [DayDetailView]가 된다 (R2).
 ///
-/// 병원 방문 요약은 잠겨 있어도 열린다.
+/// 병원 방문 요약과 주간 요약 알림으로 연 그래프는 잠겨 있어도 열린다.
 class RecordsCalendar extends ConsumerWidget {
   const RecordsCalendar({
     super.key,
@@ -44,7 +44,8 @@ class RecordsCalendar extends ConsumerWidget {
     final calendar = ref.read(recordsCalendarViewModelProvider.notifier);
     final weighed = {for (final r in weights.records) r.date};
 
-    if (ref.watch(calendarUnlockedProvider) != true) {
+    if (ref.watch(calendarUnlockedProvider) != true &&
+        view.graphPetId != pet.id) {
       final locked = _scrollable(
         Stack(
           fit: StackFit.expand,
