@@ -32,6 +32,9 @@ class PushNotificationService {
 
   bool _isInitialized = false;
 
+  /// 진행 중인 토큰 삭제. [unregister]가 기다리기를 그만둔 뒤에도 끝나지 않았을 수 있다.
+  Future<void>? _deleting;
+
   final _openedNotificationIds = ValueNotifier<Set<String>>(const {});
 
   /// 앱을 켠 뒤 푸시로 연 앱 안 알림의 id. 알림함이 읽음으로 바꾼다.
@@ -43,6 +46,8 @@ class PushNotificationService {
   /// 앱 시작과 로그인 때마다 부른다. 이미 초기화했으면 이 기기만 지금
   /// 로그인한 사용자로 다시 등록한다.
   Future<void> initialize() async {
+    // 늦게 끝난 삭제가 새로 받은 토큰을 지우지 않게 한다.
+    await _deleting;
     if (_isInitialized) {
       final token = await _messaging.getToken();
       if (token != null) await _registerToken(token);
@@ -141,7 +146,9 @@ class PushNotificationService {
       if (kDebugMode) debugPrint('[Push] Failed to unregister: $e');
     }
     try {
-      await _messaging.deleteToken().timeout(_unregisterTimeout);
+      final deleting = _messaging.deleteToken();
+      _deleting = deleting.then((_) {}, onError: (_) {});
+      await deleting.timeout(_unregisterTimeout);
     } catch (e) {
       if (kDebugMode) debugPrint('[Push] Failed to delete token: $e');
     }

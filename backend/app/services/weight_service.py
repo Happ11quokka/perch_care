@@ -346,24 +346,24 @@ async def days_changed_by_old_server(
     return changed
 
 
-async def follow_old_server(db: AsyncSession, pet_id: UUID) -> int:
-    """이전 서버가 바꾼 날의 측정을 대표값에 맞춘다. 맞춘 날의 수를 돌려준다."""
-    await lock_weights(db, pet_id)
+async def follow_old_server(
+    db: AsyncSession, pet_id: UUID, changed: list[tuple[date, WeightRecord | None, WeightMeasurement | None]]
+) -> None:
+    """이전 서버가 바꾼 날의 측정을 대표값에 맞춘다. 잰 값은 덮어쓰지 않고 이전 서버의 값을 더한다.
+
+    [changed]는 `lock_weights` 뒤에 `days_changed_by_old_server`로 읽은 것이다. 출시된 앱에서 그날 다시 잰
+    것과 앞의 값을 고친 것은 이전 서버에 똑같이 남는다. 고친 것이었으면 옛값이 한 줄 남는다.
+    """
     now = datetime.now(timezone.utc)
-    changed = await days_changed_by_old_server(db, pet_id)
     for day, record, chosen in changed:
         if record is None:
             await _empty_day(db, pet_id, day)
             continue
-        if record.weight > 0 or chosen is None or chosen.weight <= 0:  # 0 이하는 잰 체중을 바꾸지 않는다
-            if chosen is not None and chosen.source == MANUAL:
-                chosen.weight, chosen.memo, chosen.edited_at = record.weight, record.memo, now
-            else:
-                db.add(WeightMeasurement(
-                    pet_id=pet_id, recorded_date=day, weight=record.weight, memo=record.memo, created_at=now))
+        if record.weight > 0 or chosen is None or chosen.weight <= 0:  # 0 이하는 잰 체중을 가리지 않는다
+            db.add(WeightMeasurement(
+                pet_id=pet_id, recorded_date=day, weight=record.weight, memo=record.memo, created_at=now))
             await db.flush()
         await refresh_daily(db, pet_id, day)
-    return len(changed)
 
 
 async def get_monthly_averages(db: AsyncSession, pet_id: UUID, year: int) -> list[dict]:

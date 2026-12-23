@@ -12,7 +12,6 @@ import '../../router/navigation_extensions.dart';
 import '../../router/route_paths.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
-import '../../theme/large_text.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../utils/credential_rules.dart';
@@ -218,21 +217,26 @@ class _FormState extends ConsumerState<_Form> {
     }
     final l10n = AppLocalizations.of(context);
     final quiet = PerchText.caption.copyWith(color: AppColors.textSecondary);
+    final genderLabels = [
+      ('male', l10n.pet_genderMale),
+      ('female', l10n.pet_genderFemale),
+      ('unknown', l10n.pet_genderUnknown),
+    ];
     final genders = [
-      for (final (value, label) in [
-        ('male', l10n.pet_genderMale),
-        ('female', l10n.pet_genderFemale),
-        ('unknown', l10n.pet_genderUnknown),
-      ])
+      for (final (value, label) in genderLabels)
         OptionTile(
           label: label,
           selected: _info.gender == value,
           onTap: () => _change(_info.copyWith(gender: value)),
         ),
     ];
-    // 글자가 크거나 화면이 좁으면 세 칸에 들어가지 않으므로 세로로 쌓는다.
+    // 한 답이라도 셋으로 나눈 칸에 들어가지 않으면 세로로 쌓는다.
+    final tile = (MediaQuery.sizeOf(context).width -
+            2 * AppSpacing.lg -
+            2 * AppSpacing.sm) /
+        3;
     final stacked =
-        usesLargeText(context) || MediaQuery.sizeOf(context).width < 340;
+        genderLabels.any((g) => !OptionTile.fits(context, g.$2, tile));
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(

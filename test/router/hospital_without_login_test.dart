@@ -21,6 +21,8 @@ class _Session implements SessionRepository {
   @override
   final ValueNotifier<bool> expired = ValueNotifier(true);
   @override
+  String? owner = 'a';
+  @override
   Future<void> stopNotifications() async {}
 }
 

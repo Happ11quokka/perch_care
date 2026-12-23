@@ -98,6 +98,16 @@ class ActivePetViewModel extends AsyncViewModel<Pet?> with UserScoped<Pet?> {
     }
   }
 
+  /// 방금 등록한 [pet]을 지금 새로 보여 준다. 서버는 등록하면서 이미 활성으로 바꿨다.
+  ///
+  /// 전에 고르고 못 보낸 새는 잊는다. 보내는 중이었으면 이 새를 이어서 보내, 늦게
+  /// 도착한 요청이 서버의 활성 새를 되돌려도 이 새로 끝난다.
+  void showRegistered(Pet pet) {
+    _chosen = _sending ? pet.id : null;
+    state = AsyncData(pet);
+    ref.invalidateSelf();
+  }
+
   /// 펫 목록 provider가 이미 들고 있는 전체 Pet 객체에서 동기 조회.
   Pet? _findPetLocally(String petId) {
     final pets = ref.read(petListViewModelProvider).valueOrNull;

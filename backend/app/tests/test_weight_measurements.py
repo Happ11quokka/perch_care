@@ -1,5 +1,6 @@
 """체중 측정과 하루 대표값. 화면이 아니라 앱이 받는 응답으로 확인한다."""
 import asyncio
+import json
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -274,7 +275,18 @@ def test_existing_records_move_without_invented_times(weights, pet, sql):
     assert len(weights.all(start=DAY)) == 2
 
 
-def test_changes_by_the_old_server_reach_the_measurements(weights, pet, sql):
+@pytest.fixture
+def old_server(pet, sql):
+    """이전 서버의 저장. 대표값만 바꾸고 시:분은 버린다."""
+    def save(day, weight, memo=None):
+        sql("""INSERT INTO weight_records (id, pet_id, recorded_date, weight, memo, created_at, updated_at)
+               VALUES (gen_random_uuid(), CAST(:pet AS uuid), CAST(:day AS text)::date, :weight, :memo, now(), now())
+               ON CONFLICT ON CONSTRAINT uq_weight_pet_date DO UPDATE SET weight = :weight, memo = :memo""",
+            pet=pet["id"], day=day, weight=weight, memo=memo)
+    return save
+
+
+def test_changes_by_the_old_server_reach_the_measurements(weights, pet, sql, old_server, tmp_path):
     """이전 서버는 weight_records만 바꾼다. 다시 새 서버로 넘어온 뒤 스크립트로 맞춘다."""
     for day in ("2026-12-01", "2026-12-02", "2026-12-04"):
         weights.old_save(90.0, day=day)
@@ -283,12 +295,6 @@ def test_changes_by_the_old_server_reach_the_measurements(weights, pet, sql):
     add_shelter(sql, pet, 91.0, "06:00:00")
     asyncio.run(_refresh(pet, DAY))
     assert asyncio.run(align_weights.run()) == 0
-
-    def old_server(day, weight):
-        sql("""INSERT INTO weight_records (id, pet_id, recorded_date, weight, created_at, updated_at)
-               VALUES (gen_random_uuid(), CAST(:pet AS uuid), CAST(:day AS text)::date, :weight, now(), now())
-               ON CONFLICT ON CONSTRAINT uq_weight_pet_date DO UPDATE SET weight = :weight, memo = NULL""",
-            pet=pet["id"], day=day, weight=weight)
 
     old_server("2026-12-01", 95.0)
     sql("DELETE FROM weight_records WHERE recorded_date = '2026-12-02'")
@@ -300,15 +306,50 @@ def test_changes_by_the_old_server_reach_the_measurements(weights, pet, sql):
     assert asyncio.run(align_weights.run()) == 5
     assert weights.all() == before  # 보여 주기만 한다
 
-    assert asyncio.run(align_weights.run(apply=True)) == 5
+    assert asyncio.run(align_weights.run(tmp_path / "before")) == 5
     assert weights.all() == [
-        ("2026-12-01", None, 95.0),
-        ("2026-12-03", "07:00:00", 80.0), ("2026-12-03", "20:00:00", 85.0),
+        ("2026-12-01", None, 90.0), ("2026-12-01", None, 95.0),
+        ("2026-12-03", None, 85.0), ("2026-12-03", "07:00:00", 80.0), ("2026-12-03", "20:00:00", 90.0),
         ("2026-12-04", None, 90.0),
         (DAY, None, 88.0), (DAY, "06:00:00", 91.0),
     ]
-    assert [weights.daily(d) for d in ("2026-12-01", "2026-12-02", "2026-12-04", DAY)] == [95.0, None, 90.0, 88.0]
-    assert asyncio.run(align_weights.run(apply=True)) == 0
+    assert [weights.daily(d) for d in ("2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", DAY)] == [
+        95.0, None, 85.0, 90.0, 88.0]
+    assert asyncio.run(align_weights.run(tmp_path / "again")) == 0
+
+
+def test_following_the_old_server_keeps_what_was_measured(weights, old_server, tmp_path):
+    """옛 서버에서는 저녁에 다시 잰 값이 아침 값의 줄을 바꾼다."""
+    morning = weights.add(38.9, "07:00:00", memo="아침")
+    old_server(DAY, 38.2, memo="저녁")
+    phone_edit = ago()
+
+    backup = tmp_path / "before"
+    assert asyncio.run(align_weights.run(backup)) == 1
+    assert weights.all() == [(DAY, None, 38.2), (DAY, "07:00:00", 38.9)]
+    assert weights.daily() == 38.2
+    kept = [json.loads(line) for line in backup.read_text().splitlines()]
+    assert [(row["table"], row["weight"], row["memo"]) for row in kept] == [
+        ("weight_records", 38.2, "저녁"), ("weight_measurements", 38.9, "아침")]
+    assert kept[1]["id"] == morning["id"] and kept[1]["measured_time"] == "07:00:00"
+
+    # 맞추기 전에 휴대폰에서 고친 것이 늦게 도착해도 받는다.
+    assert weights.edit(morning["id"], 39.0, "07:10:00", edited_at=phone_edit)["weight"] == 39.0
+
+
+def test_a_save_while_following_the_old_server_wins(weights, old_server, tmp_path, monkeypatch):
+    m = weights.add(38.9, "07:00:00")
+    old_server(DAY, 38.2)
+    lock = weight_service.lock_weights
+
+    async def edited_just_before(db, pet_id):
+        monkeypatch.setattr(weight_service, "lock_weights", lock)
+        weights.edit(m["id"], 41.0, "07:00:00")
+        await lock(db, pet_id)
+
+    monkeypatch.setattr(weight_service, "lock_weights", edited_just_before)
+    asyncio.run(align_weights.run(tmp_path / "before"))
+    assert weights.all() == [(DAY, "07:00:00", 41.0)] and weights.daily() == 41.0
 
 
 async def _refresh(pet, day):

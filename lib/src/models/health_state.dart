@@ -1,5 +1,6 @@
 import 'body_shape.dart';
 import 'weight_history.dart';
+import 'weight_record.dart';
 
 /// 건강 상태 줄에 쓸 말. 어떤 말을 할지는 서버가 정한다.
 enum HealthMessage {
@@ -60,7 +61,11 @@ class HealthState {
       change: _change(json),
       limits: switch (json['immediate_alert']) {
         final Map<String, dynamic> alert =>
-          AlertLimits.fromJson({...alert, 'as_of': json['as_of']}),
+          AlertLimits.fromJson({
+            ...alert,
+            'as_of': json['as_of'],
+            'received_at': DateTime.now().toIso8601String(),
+          }),
         _ => null,
       },
     );
@@ -128,19 +133,32 @@ class HealthState {
 /// 크게 줄어든 체중과 "없어요"는 연결이 없어도 알린다. 기준은 서버가 정하고 앱은 견주기만
 /// 한다. 그밖의 변화는 서버의 답이 와야 안다.
 class AlertLimits {
-  const AlertLimits({required this.asOf, this.weight, this.moods = const []});
+  const AlertLimits({
+    required this.asOf,
+    this.receivedAt,
+    this.weight,
+    this.moods = const [],
+  });
 
   factory AlertLimits.fromJson(Map<String, dynamic> json) => AlertLimits(
         asOf: DateTime.parse(json['as_of'] as String),
+        receivedAt: DateTime.tryParse(json['received_at'] as String? ?? ''),
         weight: (json['weight'] as num?)?.toDouble(),
         moods: (json['moods'] as List).cast<String>(),
       );
 
-  Map<String, dynamic> toJson() =>
-      {'as_of': asOf.toIso8601String(), 'weight': weight, 'moods': moods};
+  Map<String, dynamic> toJson() => {
+        'as_of': asOf.toIso8601String(),
+        if (receivedAt != null) 'received_at': receivedAt!.toIso8601String(),
+        'weight': weight,
+        'moods': moods,
+      };
 
   /// 기준을 정한 날. 그보다 앞선 날의 체중에는 쓸 수 없다.
   final DateTime asOf;
+
+  /// 이 휴대폰이 기준을 받은 때.
+  final DateTime? receivedAt;
 
   /// 이보다 무겁지 않으면 크게 줄어든 것이다. 견줄 기록이 없던 새는 null이다.
   final double? weight;
@@ -157,7 +175,7 @@ class AlertLimits {
     final noEnergy = moods.contains(todayMood);
     final dropped = latest != null &&
         limit != null &&
-        !latest.date.isBefore(DateTime(asOf.year, asOf.month, asOf.day)) &&
+        _isNew(latest) &&
         latest.weight <= limit + 0.001;
     if (!noEnergy && !dropped) return null;
     return HealthState(
@@ -168,6 +186,19 @@ class AlertLimits {
       lastWeightDate: latest?.date,
       recentMood: todayMood,
     );
+  }
+
+  /// 서버가 기준을 정할 때 보지 못한 체중인지. 서쪽으로 이동하면 받은 뒤에 적어도 날짜가
+  /// 하루 앞설 수 있다.
+  bool _isNew(WeightRecord record) {
+    if (!record.date.isBefore(DateTime(asOf.year, asOf.month, asOf.day))) {
+      return true;
+    }
+    final (written, received) = (record.createdAt, receivedAt);
+    return written != null &&
+        received != null &&
+        written.isAfter(received) &&
+        !record.date.isBefore(DateTime(asOf.year, asOf.month, asOf.day - 1));
   }
 }
 

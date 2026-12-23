@@ -12,9 +12,9 @@ class RegisteredFoodService {
 
   final _api = ApiClient.instance;
 
-  /// 지금 로그인한 사용자의 목록.
+  /// 이 휴대폰의 기록 주인의 목록. 로그인이 풀린 동안에도 그 사람의 목록이다.
   SyncedList<RegisteredFood> get local => SyncedList(
-        'registered_foods_${TokenService.instance.userId ?? ''}',
+        'registered_foods_${TokenService.instance.ownerId ?? ''}',
         fromJson: RegisteredFood.fromJson,
         changes: LocalChanges(
           idOf: (food) => food.id,

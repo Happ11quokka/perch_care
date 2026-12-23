@@ -25,6 +25,30 @@ void main() {
     expect(limits.check('a', const WeightHistory()), isNull);
   });
 
+  test('서쪽으로 이동해 날짜가 하루 앞서도 기준을 받은 뒤에 적은 체중이면 알린다', () {
+    final received = DateTime.utc(2026, 12, 9, 1);
+    final limits = AlertLimits.fromJson({
+      'as_of': '2026-12-09',
+      'received_at': received.toIso8601String(),
+      'weight': 36,
+      'moods': <String>[],
+    });
+    WeightHistory written(int day, Duration after) => WeightHistory([
+          WeightRecord(
+            petId: 'a',
+            date: DateTime(2026, 12, day),
+            weight: 30,
+            createdAt: received.add(after),
+          ),
+        ]);
+    const hour = Duration(hours: 1);
+    expect(limits.check('a', written(8, hour))?.change, HealthChange.weightLoss);
+    expect(limits.check('a', written(8, -hour)), isNull);
+    expect(limits.check('a', written(7, hour)), isNull);
+    final again = AlertLimits.fromJson(limits.toJson());
+    expect(again.check('a', written(8, hour)), isNotNull);
+  });
+
   test('기운이 없으면 체중과 관계없이 알린다', () {
     final alert =
         limits.check('a', const WeightHistory(), todayMood: 'sick')!;

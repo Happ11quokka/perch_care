@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -129,77 +130,84 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final idle = _busy == null;
-    return Scaffold(
-      backgroundColor: AppColors.surfacePage,
-      body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(24, 96, 24, 32),
-              sliver: SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SvgPicture.asset(
-                      'assets/images/logo_perch.svg',
-                      width: 56,
-                      height: 56,
-                      excludeFromSemantics: true,
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        l10n.login_headline,
-                        style: PerchText.titleL
-                            .copyWith(color: AppColors.textPrimary),
+    return PopScope(
+      // 로그인이 풀려 덮은 화면은 다시 로그인해야 보인다. 뒤로 가면 앱을 나간다.
+      canPop: !Navigator.canPop(context),
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) SystemNavigator.pop();
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.surfacePage,
+        body: SafeArea(
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(24, 96, 24, 32),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SvgPicture.asset(
+                        'assets/images/logo_perch.svg',
+                        width: 56,
+                        height: 56,
+                        excludeFromSemantics: true,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: AppSpacing.lg),
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          l10n.login_headline,
+                          style: PerchText.titleL
+                              .copyWith(color: AppColors.textPrimary),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xl,
-                  0,
-                  AppSpacing.xl,
-                  AppSpacing.massive,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Apple 로그인은 Apple 플랫폼에서만 동작한다 (감사 F10).
-                    if (canStartAppleSignIn) ...[
-                      SocialLoginButton.apple(
-                        label: l10n.login_apple,
-                        loading: _busy == LoginMethod.apple,
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    0,
+                    AppSpacing.xl,
+                    AppSpacing.massive,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Apple 로그인은 Apple 플랫폼에서만 동작한다 (감사 F10).
+                      if (canStartAppleSignIn) ...[
+                        SocialLoginButton.apple(
+                          label: l10n.login_apple,
+                          loading: _busy == LoginMethod.apple,
+                          onPressed:
+                              idle ? () => _signIn(LoginMethod.apple) : null,
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                      SocialLoginButton.google(
+                        label: l10n.login_google,
+                        loading: _busy == LoginMethod.google,
                         onPressed:
-                            idle ? () => _signIn(LoginMethod.apple) : null,
+                            idle ? () => _signIn(LoginMethod.google) : null,
                       ),
                       const SizedBox(height: 10),
+                      PerchButton.text(
+                        label: l10n.login_continueEmail,
+                        onPressed: idle
+                            ? () => context.pushNamed(RouteNames.emailLogin)
+                            : null,
+                      ),
                     ],
-                    SocialLoginButton.google(
-                      label: l10n.login_google,
-                      loading: _busy == LoginMethod.google,
-                      onPressed:
-                          idle ? () => _signIn(LoginMethod.google) : null,
-                    ),
-                    const SizedBox(height: 10),
-                    PerchButton.text(
-                      label: l10n.login_continueEmail,
-                      onPressed: idle
-                          ? () => context.pushNamed(RouteNames.emailLogin)
-                          : null,
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

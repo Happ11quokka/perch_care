@@ -92,6 +92,17 @@ void main() {
 
   tearDownAll(() => dir.delete(recursive: true));
 
+  Future<void> signIn(String user) async {
+    final sub = base64Url.encode(utf8.encode(jsonEncode({'sub': user})));
+    server = (request) async => request.url.path.endsWith('/auth/login')
+        ? http.Response(
+            jsonEncode({'access_token': 'h.$sub.s', 'refresh_token': 'r'}),
+            200,
+          )
+        : throw const SocketException('offline');
+    await auth.signInWithEmail(email: '$user@x.y', password: 'pw');
+  }
+
   Future<void> recordOffline(String pet) async {
     await weights.saveRecord(
       WeightRecord(petId: pet, date: DateTime(2026, 12, 1), weight: 40),
@@ -218,18 +229,6 @@ void main() {
     );
     expect(sync.pendingCount, 1);
 
-    String token(String user) =>
-        'h.${base64Url.encode(utf8.encode(jsonEncode({'sub': user})))}.s';
-    Future<void> signIn(String user) async {
-      server = (request) async => request.url.path.endsWith('/auth/login')
-          ? http.Response(
-              jsonEncode({'access_token': token(user), 'refresh_token': 'r'}),
-              200,
-            )
-          : throw const SocketException('offline');
-      await auth.signInWithEmail(email: '$user@x.y', password: 'pw');
-    }
-
     await signIn('user-e');
     expect(prefs.getString('account_user-d'), isNull);
     expect(await PetLocalCacheService.instance.getPets(), isEmpty);
@@ -240,6 +239,37 @@ void main() {
     await signIn('user-d');
     expect(sync.pendingCount, 1);
     expect(await photoOf('pet-d', ImageOwnerType.petProfile), photo);
+  });
+
+  test('누구의 것인지 모르면 다음 사람에게 보이지 않게 하고, 다시 받을 수 없는 것은 지킨다', () async {
+    // 출시된 앱에서 로그인이 풀린 채 업데이트했다.
+    await TokenService.instance.clearTokens();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('chat_history_pet-g', '[]');
+    await PetLocalCacheService.instance.upsertPet(
+      const PetProfileCache(id: 'pet-g', name: '콩이'),
+    );
+    await images.saveImage(
+      ownerType: ImageOwnerType.petProfile,
+      ownerId: 'pet-g',
+      imageBytes: photo,
+    );
+
+    await signIn('user-h');
+    expect(await PetLocalCacheService.instance.getPets(), isEmpty);
+    expect(prefs.getString('chat_history_pet-g'), '[]');
+    server = (_) async => http.Response('', 204);
+    await auth.deleteAccount();
+    expect(await photoOf('pet-g', ImageOwnerType.petProfile), photo);
+
+    // 그 새의 주인이 로그인했다가 탈퇴하면 지운다.
+    await signIn('user-g');
+    await PetLocalCacheService.instance.upsertPet(
+      const PetProfileCache(id: 'pet-g', name: '콩이'),
+    );
+    server = (_) async => http.Response('', 204);
+    await auth.deleteAccount();
+    expect(await photoOf('pet-g', ImageOwnerType.petProfile), isNull);
   });
 
   test('탈퇴했다는 답만 놓쳤으면 다시 눌렀을 때 끝까지 지운다', () async {

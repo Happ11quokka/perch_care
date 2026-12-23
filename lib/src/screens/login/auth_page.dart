@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../repositories/auth_repository.dart';
 import '../../router/navigation_extensions.dart';
+import '../../router/notification_navigation.dart';
 import '../../router/route_paths.dart';
+import '../../router/session_watcher.dart';
 import '../../router/start_location.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../view_models/auth/session_view_model.dart';
 import '../../view_models/auth/start_destination.dart';
 import '../../widgets/perch/perch.dart';
 
@@ -166,9 +170,19 @@ void showAuthError(BuildContext context, String message) => PerchToast.show(
 
 /// 로그인·가입에 성공한 뒤 이동.
 ///
-/// 로그인 전에 알림을 눌렀으면 그 화면을 연다. 새를 등록하기 전이면 첫 사용 흐름을 먼저 한다.
+/// 쓰던 중에 로그인이 풀렸고 같은 사람이면 덮어 둔 화면으로 돌아간다. 로그인 전에 알림을
+/// 눌렀으면 그 화면을 연다. 새를 등록하기 전이면 첫 사용 흐름을 먼저 한다.
 void goAfterLogin(BuildContext context, LoginAuthenticated outcome) {
-  context.go(startLocation(
-    startDestination(isLoggedIn: true, firstUseStep: outcome.firstUseStep),
-  ));
+  final destination =
+      startDestination(isLoggedIn: true, firstUseStep: outcome.firstUseStep);
+  final resumed = ProviderScope.containerOf(context, listen: false)
+      .read(sessionViewModelProvider.notifier)
+      .resumed;
+  if (resumed &&
+      destination != StartDestination.reagree &&
+      !NotificationNavigation.hasPending &&
+      returnToCovered(GoRouter.of(context))) {
+    return;
+  }
+  context.go(startLocation(destination));
 }

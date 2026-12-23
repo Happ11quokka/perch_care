@@ -3,6 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.tests.test_password_reset_limit import at_the_same_time, wrong
+from app.tests.test_sessions import later, tries  # noqa: F401 — fixtures
 from app.utils import email as mailer
 
 EMAIL = "me@example.com"
@@ -152,12 +153,29 @@ def test_invalid_address(phone, fakes, email):
     assert fakes.emails == []
 
 
-def test_codes_per_address_are_limited(phone, request_code, signup, fakes):
-    codes = [request_code() for _ in range(5)]
-    assert phone().post(CODE, json={"email": "ME@example.com"}).status_code == 429
+def test_codes_per_address_and_place_are_limited(tries, request_code, signup, fakes):
+    assert tries(CODE, {"email": EMAIL}, 6, "10.1.0.1") == [200] * 5 + [429]
+    assert tries(CODE, {"email": "ME@example.com"}, 1, "10.1.0.1") == [429]
     assert len(fakes.emails) == 5
-    ok(signup(codes[-1]))  # 마지막 코드는 계속 쓸 수 있다
-    request_code("other@example.com")
+    ok(signup(fakes.emails[-1]["code"]))  # 마지막 코드는 계속 쓸 수 있다
+    assert tries(CODE, {"email": "other@example.com"}, 1, "10.1.0.1") == [200]
+
+
+def test_codes_can_be_requested_from_another_place(client, tries, fakes, signup):
+    tries(CODE, {"email": EMAIL}, 6, "10.1.0.1")
+    assert tries(CODE, {"email": EMAIL}, 1, "10.1.0.2") == [200]
+    ok(signup(fakes.emails[-1]["code"]))
+
+
+def test_codes_per_address_are_limited_over_all_places(client, tries, later):
+    """메일함이 코드로 차지 않게 어디서 요청하든 이메일 하나에 시간당 25번, 하루 50번까지 보낸다."""
+    for hour in range(2):
+        for place in range(5):
+            assert tries(CODE, {"email": EMAIL}, 5, f"10.1.{hour}.{place}") == [200] * 5
+            later(-61 * 2)
+        assert tries(CODE, {"email": EMAIL}, 1, "10.1.9.1") == [429]
+        later(3600)
+    assert tries(CODE, {"email": EMAIL}, 1, "10.1.9.1") == [429]
 
 
 def test_mail_failure_is_reported(phone, monkeypatch):

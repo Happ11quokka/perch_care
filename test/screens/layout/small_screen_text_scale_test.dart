@@ -36,6 +36,20 @@ final _scenarios = <_Scenario>[
           size: size,
           scale: scale,
         ),
+  // 안드로이드에 흔한 폭과, 위아래로 쌓기 전의 가장 큰 글자.
+  for (final language in ['ko', 'en', 'zh'])
+    for (final (width, height, scale) in const [
+      (360.0, 800.0, 1.0),
+      (360.0, 800.0, 1.25),
+      (390.0, 844.0, 1.25),
+      (320.0, 568.0, 1.25),
+    ])
+      (
+        label: '$language ${width.toInt()}x${height.toInt()} @${scale}x',
+        language: language,
+        size: Size(width, height),
+        scale: scale,
+      ),
 ];
 
 typedef _Route = ({String path, Object? extra});

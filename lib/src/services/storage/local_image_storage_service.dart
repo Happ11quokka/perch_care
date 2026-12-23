@@ -141,22 +141,39 @@ class LocalImageStorageService {
   }
 
   // 주인이 적히지 않은 이미지는 이 칸이 생기기 전의 것이다. 그때는 로그아웃하면 모두 지웠으므로
-  // 지금 로그인한 사용자의 것이다.
+  // 지금 로그인한 사용자의 것이다. 다만 로그인이 풀린 채 업데이트했으면 누구의 것인지 모르고
+  // ([_unknownOwner]), 이 사용자나 이 사용자의 새에 딸린 사진일 때만 이 사용자의 것으로 본다.
+  // `also`는 그 새와 건강 확인의 ID다.
+
+  static const _unknownOwner = '';
+
+  /// 앞 사람을 모르는 채 새로 로그인한다. 새 ID로 찾는 사진은 그 새의 주인에게만 보인다.
+  Future<void> markOwnerUnknown() =>
+      _db!.update(_tableName, {'user_id': _unknownOwner}, where: 'user_id IS NULL');
 
   /// 로그아웃. 이 휴대폰에만 있는 사진이라 지우지 않고 주인을 적어 둔다.
-  Future<void> keepForUser(String userId) async {
-    await _db!.update(_tableName, {'user_id': userId}, where: 'user_id IS NULL');
+  Future<void> keepForUser(
+    String userId, {
+    Set<String> also = const {},
+  }) async {
+    final ids = [userId, ...also];
+    await _db!.update(
+      _tableName,
+      {'user_id': userId},
+      where: 'user_id IS NULL OR (user_id = ? AND owner_id IN '
+          '(${List.filled(ids.length, '?').join(', ')}))',
+      whereArgs: [_unknownOwner, ...ids],
+    );
     _memoryCache.clear();
   }
 
   /// 탈퇴. 이 사용자의 이미지를 모두 지운다.
-  Future<void> deleteForUser(String userId) async {
-    await _db!.delete(
-      _tableName,
-      where: 'user_id = ? OR user_id IS NULL',
-      whereArgs: [userId],
-    );
-    _memoryCache.clear();
+  Future<void> deleteForUser(
+    String userId, {
+    Set<String> also = const {},
+  }) async {
+    await keepForUser(userId, also: also);
+    await _db!.delete(_tableName, where: 'user_id = ?', whereArgs: [userId]);
   }
 
   /// LRU 캐시 크기 초과 시 가장 오래된 항목 제거

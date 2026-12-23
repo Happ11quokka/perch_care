@@ -270,8 +270,14 @@ void main() {
   });
 
   test('로그인이 풀린 동안 등록한 것도 그 사람의 계정으로만 간다', () async {
+    final before = await foods.register(_pellet);
+    await sync.processQueue();
     await TokenService.instance.expire();
     final food = await foods.register(_pellet);
+    expect(
+      (await foods.fetchLocal()).map((f) => f.id),
+      unorderedEquals([before.id, food.id]),
+    );
     await meals.save(_meal(food, 6));
     expect(sync.pendingCount, greaterThan(0));
 
@@ -279,7 +285,7 @@ void main() {
     await sync.processQueue();
     expect(sync.pendingCount, 0);
     expect(await foods.fetchLocal(), isEmpty);
-    expect(server.foods, isEmpty);
+    expect(server.foods.keys, [before.id]);
 
     await _logout();
     await _login('user-a');

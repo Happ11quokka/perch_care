@@ -3,11 +3,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
 
 import 'package:perch_care/l10n/app_localizations.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
+import 'package:perch_care/src/models/first_use.dart';
+import 'package:perch_care/src/models/pet.dart';
+import 'package:perch_care/src/repositories/auth_repository.dart';
+import 'package:perch_care/src/repositories/first_use_repository.dart';
+import 'package:perch_care/src/repositories/pet_repository.dart';
 import 'package:perch_care/src/repositories/session_repository.dart';
+import 'package:perch_care/src/router/app_shell.dart';
+import 'package:perch_care/src/router/app_tab.dart';
 import 'package:perch_care/src/router/route_paths.dart';
+import 'package:perch_care/src/router/routes/auth_routes.dart';
 import 'package:perch_care/src/router/session_watcher.dart';
 import 'package:perch_care/src/screens/login/login_screen.dart';
 import 'package:perch_care/src/widgets/perch/perch.dart';
@@ -16,7 +25,40 @@ class _Session implements SessionRepository {
   @override
   final ValueNotifier<bool> expired = ValueNotifier(false);
   @override
+  String? owner = 'a';
+  @override
   Future<void> stopNotifications() async {}
+}
+
+class _Pets extends Mock implements PetRepository {
+  @override
+  Future<Pet?> getActivePet({bool forceRefresh = false}) async => null;
+  @override
+  Future<List<Pet>> getMyPets({bool forceRefresh = false}) async => const [];
+}
+
+class _FirstUse extends Mock implements FirstUseRepository {
+  @override
+  Future<void> remember(FirstUseStep? step) async {}
+}
+
+/// 이메일이 곧 사용자다.
+class _Auth extends Mock implements AuthRepository {
+  _Auth(this.session);
+  final _Session session;
+
+  @override
+  Future<bool> isEmailRegistered(String email) async => true;
+  @override
+  Future<LoginAuthenticated> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    session
+      ..owner = email
+      ..expired.value = false;
+    return LoginAuthenticated(null);
+  }
 }
 
 void main() {
@@ -104,5 +146,110 @@ void main() {
     session.expired.value = true;
     await tester.pumpAndSettle();
     expect(find.text('적기'), findsOneWidget);
+  });
+
+  group('적던 화면을 덮었다가', () {
+    final l10n = lookupAppLocalizations(const Locale('ko'));
+
+    /// 시작 탭에 글을 적고, 탭바를 덮는 화면에도 적은 뒤에 로그인이 풀린다.
+    Future<void> expireWhileWriting(WidgetTester tester) async {
+      session = _Session()..owner = 'mina@example.com';
+      final root = GlobalKey<NavigatorState>();
+      StatefulShellBranch tab(AppTab tab) => StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: tab.path,
+                builder: (_, _) => TextField(key: Key(tab.name)),
+              ),
+            ],
+          );
+      router = GoRouter(
+        navigatorKey: root,
+        initialLocation: AppTab.start.path,
+        routes: [
+          ...authRoutes,
+          StatefulShellRoute(
+            builder: (_, _, shell) => AppShell(navigationShell: shell),
+            navigatorContainerBuilder: (_, shell, children) =>
+                AnimatedBranchContainer(
+              currentIndex: shell.currentIndex,
+              children: children,
+            ),
+            branches: AppTab.values.map(tab).toList(),
+          ),
+          GoRoute(
+            path: '/form',
+            builder: (_, _) =>
+                const Scaffold(body: TextField(key: Key('form'))),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sessionRepositoryProvider.overrideWithValue(session),
+            authRepositoryProvider.overrideWithValue(_Auth(session)),
+            petRepositoryProvider.overrideWithValue(_Pets()),
+            firstUseRepositoryProvider.overrideWithValue(_FirstUse()),
+          ],
+          child: MaterialApp.router(
+            locale: const Locale('ko'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+            builder: (_, child) => SessionWatcher(router: router, child: child!),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(Key(AppTab.start.name)), '재채기를 해요');
+      router.push('/form');
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('form')), '콩이');
+      session.expired.value = true;
+      await tester.pump(const Duration(milliseconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.text('콩이'), findsNothing);
+      await tester.pump(const Duration(seconds: 5));
+    }
+
+    Future<void> signIn(WidgetTester tester, String email) async {
+      await tester.tap(find.text(l10n.login_continueEmail));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), email);
+      await tester.tap(find.text(l10n.email_continue));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'password1');
+      await tester.tap(find.text(l10n.login_button));
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginScreen), findsNothing);
+    }
+
+    testWidgets('같은 사람이 로그인하면 적던 그대로 돌아온다', (tester) async {
+      await expireWhileWriting(tester);
+      await signIn(tester, 'mina@example.com');
+      expect(find.text('콩이'), findsOneWidget);
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.text('재채기를 해요'), findsOneWidget);
+    });
+
+    testWidgets('다른 사람이 로그인하면 적던 것이 없다', (tester) async {
+      await expireWhileWriting(tester);
+      await signIn(tester, 'juno@example.com');
+      expect(find.byKey(Key(AppTab.start.name)), findsOneWidget);
+      expect(find.text('콩이', skipOffstage: false), findsNothing);
+      expect(find.text('재채기를 해요', skipOffstage: false), findsNothing);
+    });
+
+    testWidgets('로그인하기 전에는 뒤로 가도 보이지 않는다', (tester) async {
+      await expireWhileWriting(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.text('콩이'), findsNothing);
+    });
   });
 }

@@ -48,6 +48,24 @@ class OptionTile extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  static const _padding = AppSpacing.lg;
+  static const _border = 1.5;
+  static final _selectedStyle =
+      PerchText.body.copyWith(fontWeight: FontWeight.w600);
+
+  /// 폭이 [width]인 칸에 답이 한 줄로 들어가는지. 고른 답은 굵어서 더 넓다.
+  static bool fits(BuildContext context, String label, double width) {
+    final text = TextPainter(
+      text: TextSpan(text: label, style: _selectedStyle),
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
+      locale: Localizations.localeOf(context),
+    )..layout();
+    final needed = text.width + 2 * (_padding + _border);
+    text.dispose();
+    return needed <= width;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -61,7 +79,7 @@ class OptionTile extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 52),
           alignment: Alignment.centerLeft,
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
+            horizontal: _padding,
             vertical: AppSpacing.sm,
           ),
           decoration: BoxDecoration(
@@ -69,15 +87,13 @@ class OptionTile extends StatelessWidget {
             borderRadius: AppRadius.radiusLg,
             border: Border.all(
               color: selected ? AppColors.textPrimary : AppColors.surfaceSunken,
-              width: 1.5,
+              width: _border,
             ),
           ),
           child: Text(
             label,
-            style: PerchText.body.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: selected ? FontWeight.w600 : null,
-            ),
+            style: (selected ? _selectedStyle : PerchText.body)
+                .copyWith(color: AppColors.textPrimary),
           ),
         ),
       ),

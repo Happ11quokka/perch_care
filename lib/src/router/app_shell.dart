@@ -5,6 +5,7 @@ import '../theme/durations.dart';
 import '../widgets/perch/perch_tab_bar.dart';
 import '../widgets/today_watcher.dart';
 import 'app_tab.dart';
+import 'session_watcher.dart';
 
 /// 하단 탭바와 탭 화면을 담는 틀.
 ///
@@ -36,7 +37,7 @@ class AppShell extends StatelessWidget {
           return true;
         },
         child: Scaffold(
-          body: TodayWatcher(child: navigationShell),
+          body: TodayWatcher(child: NewForEachPerson(child: navigationShell)),
           bottomNavigationBar: PerchTabBar(
             current: AppTab.values[navigationShell.currentIndex],
             onSelected: (tab) => navigationShell.goBranch(
