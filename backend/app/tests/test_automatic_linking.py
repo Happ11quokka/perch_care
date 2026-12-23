@@ -1,7 +1,9 @@
-"""확인한 적 없는 이메일의 계정에 소셜 로그인이 자동으로 연결될 때 (출시된 앱).
+"""확인한 적 없는 이메일의 계정에 소셜 로그인이 자동으로 연결되거나(출시된 앱) 비밀번호를 다시 만들 때.
 
 새 로그인만 남고, 주인에게 메일로 알린다. 지워진 로그인으로 다시 들어오면 새 앱은 빈 계정을 만들지 않는다.
 """
+from datetime import datetime, timedelta, timezone
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -22,6 +24,23 @@ def released(client, fakes, provider="google", sub="g1", address=ME, **options):
 
 def new_app(client, fakes, provider, sub, address=ME):
     return ok(released(client, fakes, provider, sub, address, body={"auto_link": False}))
+
+
+def reset_code(client, fakes):
+    ok(client.post("/auth/reset-password", json={"email": ME}))
+    return fakes.emails[-1]["code"]
+
+
+def update_password(client, code, **options):
+    return client.post("/auth/update-password", json={"email": ME, "code": code, "new_password": "changed22"}, **options)
+
+
+def reset(client, fakes, **options):
+    """메일로 받은 코드로 비밀번호를 다시 만들고 로그인한다."""
+    # 출시된 앱도 쓰는 응답이라 형태가 바뀌면 안 된다
+    assert ok(update_password(client, reset_code(client, fakes), **options)) == {
+        "message": "Password updated successfully"}
+    return ok(client.post("/auth/login", json={"email": ME, "password": "changed22"}))
 
 
 @pytest.fixture
@@ -200,3 +219,134 @@ def test_a_session_that_ended_meanwhile_cannot_link_a_login(client, fakes, monke
                        headers={"Authorization": f"Bearer {tokens['access_token']}"})
     assert late.status_code == 401
     assert [r["provider"] for r in sql("SELECT provider FROM social_accounts")] == ["google"]
+
+
+# ── 비밀번호를 다시 만들 때 ─────────────────────────────────────────────────
+
+def test_a_reset_leaves_only_the_new_password(client, fakes, account):
+    before = ok(released(client, fakes, "apple", "a1", HIDDEN))
+    tokens = reset(client, fakes)
+
+    profile = me(client, tokens)
+    assert (profile["id"], tokens["has_pets"], profile["has_password"]) == (account["id"], True, True)
+    assert profile["social_accounts"] == []
+    assert access(client, before) == 401
+    assert client.post("/auth/refresh", json={"refresh_token": before["refresh_token"]}).status_code == 401
+
+
+def test_a_login_removed_by_a_reset_is_shown_another_way_in(client, fakes, account, sql):
+    tokens = reset(client, fakes)
+    body = new_app(client, fakes, "apple", "a1", HIDDEN)
+    assert (body["status"], body["provider_email"], body["login_methods"]) == ("account_exists", None, [])
+    assert body["access_token"] is None and ME not in str(body)
+    assert len(sql("SELECT id FROM users")) == 1
+
+    ok(signed_in(client, tokens).post(LINKS, json={"provider": "apple", "id_token": "a1"}))
+    again = new_app(client, fakes, "apple", "a1", HIDDEN)
+    assert (again["status"], me(client, again)["id"]) == ("authenticated", account["id"])
+
+
+def test_logins_added_after_a_reset_stay(client, fakes, account):
+    """정리는 한 번뿐이다. 그 뒤의 자동 연결도, 다음 재설정도 아무것도 지우지 않는다."""
+    password = reset(client, fakes)
+    google = ok(released(client, fakes))
+    apple = ok(released(client, fakes, "apple", "a2"))
+    assert [access(client, t) for t in (password, google, apple)] == [200] * 3
+
+    tokens = reset(client, fakes)
+    profile = me(client, tokens)
+    assert profile["id"] == account["id"]
+    assert sorted(a["provider"] for a in profile["social_accounts"]) == ["apple", "google"]
+    assert len(fakes.notices) == 1
+
+
+def test_a_confirmed_account_keeps_its_logins_on_a_reset(client, fakes):
+    ok(client.post("/auth/signup/code", json={"email": ME}))
+    tokens = ok(client.post("/auth/signup/verified", json={
+        "email": ME, "code": fakes.emails[-1]["code"], "password": PASSWORD}))
+    link(signed_in(client, tokens), fakes, "apple", "a1")
+    assert [a["provider"] for a in me(client, reset(client, fakes))["social_accounts"]] == ["apple"]
+    assert fakes.notices == []
+
+
+def test_an_old_google_account_can_make_a_password_and_link_google_again(client, fakes, sql):
+    """전에 구글로 가입한 계정. 주소가 같아 새 앱은 이메일 로그인을, 출시된 앱은 같은 계정을 연다."""
+    account = me(client, ok(released(client, fakes)))
+    sql("UPDATE users SET email_verified_at = NULL")
+    reset(client, fakes)
+    body = new_app(client, fakes, "google", "g1")
+    assert (body["status"], body["provider_email"], body["login_methods"]) == ("account_exists", ME, ["email"])
+
+    google = ok(released(client, fakes))
+    assert me(client, google)["id"] == account["id"]
+    assert sql("SELECT * FROM unlinked_logins") == []  # 다시 연결됐다
+
+
+@pytest.mark.parametrize("problem, status", [("wrong", 400), ("expired", 400), ("too many", 429)])
+def test_a_reset_that_fails_changes_nothing(client, fakes, account, sql, problem, status):
+    before = ok(released(client, fakes, "apple", "a1", HIDDEN))
+    code = reset_code(client, fakes)
+    if problem == "wrong":
+        code = "000000" if code != "000000" else "111111"
+    elif problem == "expired":
+        sql("UPDATE password_reset_codes SET expires_at = :at", at=datetime.now(timezone.utc) - timedelta(minutes=1))
+    else:
+        sql("UPDATE password_reset_codes SET attempts = 5")
+    assert update_password(client, code).status_code == status
+
+    assert [a["provider"] for a in me(client, before)["social_accounts"]] == ["apple"]
+    ok(client.post("/auth/login", json={"email": ME, "password": PASSWORD}))
+    assert sql("SELECT email_verified_at FROM users") == [{"email_verified_at": None}]
+    assert sql("SELECT * FROM unlinked_logins") == [] and fakes.notices == []
+
+
+@pytest.mark.parametrize("header, words", [
+    (None, ["비밀번호를 다시 만들", "끊고", "로그아웃", "다시 연결", "답장"]),
+    ("en-US,en;q=0.9", ["password was reset", "unlinked", "logged out", "link it again", "reply"]),
+    ("zh-Hans-CN", ["重新设置了密码", "解除", "退出登录", "重新关联", "回复"]),
+])
+def test_the_owner_is_told_about_a_reset_by_mail(client, fakes, account, header, words):
+    reset(client, fakes, headers={"Accept-Language": header} if header else {})
+    [mail] = fakes.notices
+    assert mail["to"] == ME
+    for body in (mail["text"], mail["html"]):
+        assert [w for w in words if w not in body] == []
+        assert "http" not in body and "{" not in body and ME not in body
+        assert fakes.emails[-1]["code"] not in body
+
+
+def test_a_reset_that_removes_no_login_is_not_mailed(client, fakes):
+    signup(client)
+    reset(client, fakes)
+    assert fakes.notices == []
+
+
+def test_a_mail_that_cannot_be_sent_does_not_fail_the_reset(client, fakes, account, sql, monkeypatch, caplog):
+    left = []
+
+    def fail(*mail):
+        left.append(sql("SELECT provider FROM social_accounts"))  # 이미 저장한 뒤에 보낸다
+        raise OSError(f"mail server refused {ME}")
+
+    monkeypatch.setattr(email, "_deliver", fail)
+    assert me(client, reset(client, fakes))["social_accounts"] == []
+    assert left == [[]]
+    assert "Failed to send password reset notice: OSError" in caplog.text
+    assert ME not in caplog.text and fakes.emails[-1]["code"] not in caplog.text
+
+
+def test_a_login_cannot_be_linked_while_the_password_is_being_reset(client, fakes, monkeypatch, sql):
+    tokens = signup(client)
+    code = reset_code(client, fakes)
+
+    class Identities(dict):
+        def get(self, token):  # 제공자의 답을 기다리는 사이에 주인이 비밀번호를 다시 만든다
+            ok(update_password(client, code))
+            return super().get(token)
+
+    from app.utils import security
+    identities = Identities(a1={"sub": "a1", "email": HIDDEN, "email_verified": True})
+    monkeypatch.setattr(security, "verify_apple_id_token", identities.get)
+    late = signed_in(client, tokens).post(LINKS, json={"provider": "apple", "id_token": "a1"})
+    assert late.status_code == 401
+    assert sql("SELECT provider FROM social_accounts") == []

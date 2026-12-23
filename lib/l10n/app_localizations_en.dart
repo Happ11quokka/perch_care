@@ -119,6 +119,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reset_codeRequired => 'Enter all 6 digits';
 
   @override
+  String get reset_linkAgain => 'You may need to link Apple or Google again';
+
+  @override
   String get reset_submit => 'Change password';
 
   @override

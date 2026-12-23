@@ -78,6 +78,30 @@ _LOGIN_ADDED_TEXT = {
         "如果不是您本人登录的，请回复此邮件，我们会为您提供帮助。",
     ),
 }
+# subject와 title, 본문 문단.
+_PASSWORD_RESET_TEXT = {
+    "ko": (
+        "비밀번호를 다시 만들었어요",
+        "메일로 보낸 코드로 이 이메일의 Perch Care 계정 비밀번호를 다시 만들었어요. 새와 기록은 그대로예요.",
+        "전에 이 이메일을 확인한 적이 없어서, 계정을 지키려고 연결돼 있던 소셜 로그인을 끊고 모든 기기에서 로그아웃했어요. 이제 이 이메일과 새 비밀번호로 로그인해 주세요.",
+        "소셜 계정으로도 로그인하려면 먼저 이메일로 로그인한 뒤 앱의 계정 연결 메뉴에서 다시 연결해 주세요. 연결하기 전에 그 계정으로 로그인하면 새가 없는 새 계정이 열릴 수 있어요.",
+        "직접 바꾼 것이 아니라면 이 메일에 답장해 주세요. 도와드릴게요.",
+    ),
+    "en": (
+        "Your password was reset",
+        "The password was reset for the Perch Care account with this email, using the code we sent here. Your birds and records are still there.",
+        "This email had never been confirmed. To protect the account, we unlinked the social logins that were linked before and logged out every device. Now log in with this email and your new password.",
+        "To log in with a social account too, log in with your email first, then link it again under linked accounts in the app. If you log in with that account before linking it, a new account without your birds may open.",
+        "If this wasn't you, reply to this email and we'll help.",
+    ),
+    "zh": (
+        "密码已重新设置",
+        "已使用我们发送到此邮箱的验证码，为此邮箱的 Perch Care 账号重新设置了密码。您的鸟和记录都还在。",
+        "此邮箱之前没有验证过。为了保护账号，我们解除了之前关联的社交账号登录方式，并让所有设备退出登录。现在请使用此邮箱和新密码登录。",
+        "如需同时使用社交账号登录，请先用邮箱登录，再在应用的关联账号中重新关联。如果在关联之前用那个账号登录，可能会打开一个没有您的鸟的新账号。",
+        "如果不是您本人操作的，请回复此邮件，我们会为您提供帮助。",
+    ),
+}
 _PROVIDER_NAME = {"google": "Google", "apple": "Apple", "kakao": "Kakao"}
 
 
@@ -97,8 +121,19 @@ def send_login_added_email(to_email: str, provider: str, language: str) -> None:
     로그인되는 링크나 코드는 넣지 않는다. 도움은 답장으로 받는다. 답장은 보낸 주소(smtp_user)로 온다.
     """
     name = "카카오" if (language, provider) == ("ko", "kakao") else _PROVIDER_NAME[provider]
-    title, *paragraphs = (
-        line.format(provider=name) for line in _LOGIN_ADDED_TEXT.get(language, _LOGIN_ADDED_TEXT["en"]))
+    _send_notice(to_email, *(
+        line.format(provider=name) for line in _LOGIN_ADDED_TEXT.get(language, _LOGIN_ADDED_TEXT["en"])))
+
+
+def send_password_reset_email(to_email: str, language: str) -> None:
+    """비밀번호를 다시 만들면서 전에 연결된 소셜 로그인이 지워졌다고 알린다. 모르는 언어는 영어로 보낸다.
+
+    링크나 코드를 넣지 않고 도움은 답장으로 받는다. send_login_added_email과 같다.
+    """
+    _send_notice(to_email, *_PASSWORD_RESET_TEXT.get(language, _PASSWORD_RESET_TEXT["en"]))
+
+
+def _send_notice(to_email: str, title: str, *paragraphs: str) -> None:
     body = "".join(
         f'<p style="color: #97928A; font-size: 14px; margin-bottom: 16px;">{p}</p>' for p in paragraphs)
     html = f"""\

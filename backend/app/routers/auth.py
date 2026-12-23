@@ -100,7 +100,11 @@ async def verify_reset_code(request: Request, body: VerifyResetCodeRequest, db: 
 
 @router.post("/update-password")
 @limiter.limit("5/minute")
-async def update_password(request: Request, body: UpdatePasswordRequest, db: AsyncSession = Depends(get_db)):
+async def update_password(
+    request: Request, body: UpdatePasswordRequest, background: BackgroundTasks, db: AsyncSession = Depends(get_db),
+):
     if not body.email:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email is required")
-    return await auth_service.update_password(db, body.email, body.code, body.new_password, client_ip(request))
+    return await auth_service.update_password(
+        db, body.email, body.code, body.new_password, client_ip(request), background,
+        language=language_of(request.headers.get("Accept-Language"), default="ko"))

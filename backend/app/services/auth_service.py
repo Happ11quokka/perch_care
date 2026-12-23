@@ -207,8 +207,8 @@ async def refresh_tokens(db: AsyncSession, refresh_token: str) -> dict:
     return _session(user, has_pets, payload.get("sid"))
 
 
-async def _keep_only_the_next_login(db: AsyncSession, user: User) -> None:
-    """비밀번호와 연결된 소셜 로그인을 모두 지우고 모든 기기에서 로그아웃한다. 바로 뒤에 새 로그인을 연결한다.
+async def _remove_social_logins(db: AsyncSession, user: User) -> bool:
+    """연결된 소셜 로그인을 모두 지운다. 지운 것이 있으면 True. 로그아웃은 부르는 쪽에서 한다.
 
     지운 소셜 로그인은 적어 둔다. 그 로그인으로 다시 들어오면 빈 새 계정을 만들지 않고 안내한다.
     """
@@ -219,17 +219,22 @@ async def _keep_only_the_next_login(db: AsyncSession, user: User) -> None:
         note = insert(UnlinkedLogin).values(rows)
         await db.execute(note.on_conflict_do_update(
             index_elements=["provider", "provider_id"], set_={"user_id": note.excluded.user_id}))
+    return bool(rows)
+
+
+async def _keep_only_the_next_login(db: AsyncSession, user: User) -> None:
+    """비밀번호와 연결된 소셜 로그인을 모두 지우고 모든 기기에서 로그아웃한다. 바로 뒤에 새 로그인을 연결한다."""
+    await _remove_social_logins(db, user)
     user.hashed_password = None
     await sign_out(db, user)
 
 
-def _send_login_added(to_email: str, provider: str, language: str) -> None:
-    """이미 로그인한 뒤에 보내는 안내라, 못 보내도 기록만 남긴다."""
-    from app.utils.email import send_login_added_email
+def _send_notice(name: str, send, *args: str) -> None:
+    """이미 끝난 일을 알리는 메일이라, 못 보내도 기록만 남긴다."""
     try:
-        send_login_added_email(to_email, provider, language)
+        send(*args)
     except Exception as e:
-        logger.error("Failed to send login added notice: %s", type(e).__name__)
+        logger.error("Failed to send %s notice: %s", name, type(e).__name__)
 
 
 async def oauth_login(
@@ -303,13 +308,18 @@ async def oauth_login(
             provider_email=email,
         )
         db.add(new_social)
+        # 전에 지운 로그인을 다시 연결한 것일 수 있다.
+        await db.execute(delete(UnlinkedLogin).where(
+            UnlinkedLogin.provider == provider, UnlinkedLogin.provider_id == provider_id))
         await db.flush()
 
         session = await _login_session(db, existing_user, terms_version)
         if unconfirmed and provider_confirmed_email:
             # 연결이 저장된 뒤에, 그리고 응답을 보낸 뒤에 메일을 보낸다.
             await db.commit()
-            background.add_task(_send_login_added, existing_user.email, provider, language)
+            from app.utils.email import send_login_added_email
+            background.add_task(
+                _send_notice, "login added", send_login_added_email, existing_user.email, provider, language)
         return {"status": "authenticated", **session}
 
     # Create new user + social account
@@ -427,8 +437,13 @@ async def verify_reset_code(db: AsyncSession, email: str, code: str) -> dict:
     return {"message": "Code verified successfully"}
 
 
-async def update_password(db: AsyncSession, email: str, code: str, new_password: str, place: str) -> dict:
-    """Verify code again and update the user's password. 모든 기기에서 로그아웃된다."""
+async def update_password(
+    db: AsyncSession, email: str, code: str, new_password: str, place: str, background: BackgroundTasks, language: str,
+) -> dict:
+    """Verify code again and update the user's password. 모든 기기에서 로그아웃된다.
+
+    이메일을 확인한 적 없는 계정이면 전에 연결된 소셜 로그인도 한 번 지우고 메일로 알린다.
+    """
     email = email.strip().lower()
     stored = await _check_code(db, PasswordResetCode, email, code)
 
@@ -437,9 +452,19 @@ async def update_password(db: AsyncSession, email: str, code: str, new_password:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
     await db.delete(stored)
+    # 같은 때에 설정에서 연결하는 로그인이 정리를 비켜 가지 않게 한 줄로 세운다.
+    await db.refresh(user, with_for_update=True)
+    removed = False
     if user.email_verified_at is None:
-        user.email_verified_at = datetime.now(timezone.utc)  # 메일로 받은 코드를 썼다
+        # 전에 연결한 사람이 주소의 주인인지 알 수 없다. 메일로 받은 코드를 쓴 지금부터는 확인된 주소다.
+        removed = await _remove_social_logins(db, user)
+        user.email_verified_at = datetime.now(timezone.utc)
     await _set_password(db, user, new_password)
     _login_limit.clear(email, place)
+    if removed:
+        # 바뀐 것이 저장된 뒤에, 그리고 응답을 보낸 뒤에 메일을 보낸다.
+        await db.commit()
+        from app.utils.email import send_password_reset_email
+        background.add_task(_send_notice, "password reset", send_password_reset_email, user.email, language)
 
     return {"message": "Password updated successfully"}

@@ -49,6 +49,7 @@
   },
   "reset_codeLabel": "6位验证码",
   "reset_codeRequired": "请输入完整的6位验证码",
+  "reset_linkAgain": "之前关联的 Apple 或 Google 可能需要重新关联",
   "reset_submit": "修改",
   "reset_resend": "重新获取验证码",
   "reset_tooMany": "尝试次数过多，请稍后重新获取验证码",
