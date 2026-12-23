@@ -435,19 +435,27 @@ void main() {
   });
 
   group('새의 상태', () {
-    void care(BirdCare? care, {String? stage, double? change}) {
+    void care(
+      BirdCare? care, {
+      String? stage,
+      double? change,
+      HealthNotice? notice,
+      BodyShape shape = const BodyShape(
+        step: BodyStep.justRight,
+        weight: 50,
+        weightsUsed: 5,
+        reference: (min: 35, idealMin: 42, idealMax: 58, max: 65),
+      ),
+    }) {
       weigh({0: 50});
       health.state = HealthState(
         petId: 'b',
-        message: HealthMessage.stable,
+        message: notice == null ? HealthMessage.stable : HealthMessage.changed,
+        notice: notice,
+        changeFromMonthsAgo: -0.09,
         lastWeight: 50,
         lastWeightDate: DateUtils.dateOnly(DateTime.now()),
-        bodyShape: const BodyShape(
-          step: BodyStep.justRight,
-          weight: 50,
-          weightsUsed: 5,
-          reference: (min: 35, idealMin: 42, idealMax: 58, max: 65),
-        ),
+        bodyShape: shape,
         care: care,
         growthStage: stage,
         changeFromUsual: change,
@@ -482,6 +490,18 @@ void main() {
       await tap(tester, '산란기');
       await tap(tester, '저장');
       expect(health.sent.single.$1, CareState.laying);
+    });
+
+    testWidgets('천천히 줄 때 %와 오늘 체중을 두 번 말하지 않는다', (tester) async {
+      care(
+        null,
+        notice: HealthNotice.slowlyLosing,
+        shape: const BodyShape(unavailable: BodyShapeUnavailable.noReference),
+      );
+      await open(tester);
+      expect(find.text('체중이 천천히 줄고 있어요'), findsOneWidget);
+      expect(find.textContaining('% 가벼워요'), findsOneWidget);
+      expect(find.textContaining('오늘 50.0g'), findsOneWidget);
     });
 
     testWidgets('이 새의 평소에서 얼마나 달라졌는지가 체형보다 앞에 있다', (tester) async {

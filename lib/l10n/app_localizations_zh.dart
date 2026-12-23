@@ -730,6 +730,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthNotice_bigDrop => '比平时轻了 10% 以上';
 
   @override
+  String get healthNotice_bigDropPartly => '大幅下降后还没有完全恢复';
+
+  @override
   String get healthNotice_bigDropAdvice => '请今天给鸟类医院打电话。体重恢复之前会一直提醒。';
 
   @override
@@ -766,6 +769,44 @@ class AppLocalizationsZh extends AppLocalizations {
   String healthNotice_slowlyLosingAdvice(int percent) {
     return '比两三个月前轻了 $percent%。请继续称重，下次就诊时告诉医生。';
   }
+
+  @override
+  String get healthNotice_yearAgo => '一年前';
+
+  @override
+  String healthNotice_monthsAgo(int months) {
+    return '约 $months 个月前';
+  }
+
+  @override
+  String get healthNotice_lighter => '比以前轻了';
+
+  @override
+  String get healthNotice_nextVisit => '请在下次就诊时告诉医生。';
+
+  @override
+  String healthNotice_lighterFact(String before, int percent) {
+    return '比$before轻 $percent%。';
+  }
+
+  @override
+  String get healthNotice_bigDropHeld => '体重仍比平时低很多';
+
+  @override
+  String healthNotice_bigDropHeldAdvice(String month, int percent) {
+    return '$month下降后一直没有变化，比之前轻 $percent%。如果已经就诊，或现在就是平时体重，请标记。';
+  }
+
+  @override
+  String get healthNotice_checkWeight => '请确认体重';
+
+  @override
+  String healthNotice_checkWeightAdvice(String date, String weight) {
+    return '$date记录的 $weight 克和其他记录相差很大。如果写错了，请改正。';
+  }
+
+  @override
+  String get healthNotice_checkWeightCall => '如果没有写错，请现在就给鸟类医院打电话。';
 
   @override
   String get healthNotice_fastGain => '一个月内增加了 10% 以上';
@@ -835,7 +876,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get care_vetVisit => '已经就诊';
 
   @override
-  String get care_vetVisitNote => '记为今天已就诊，并把现在的体重当作新的平时体重。再下降 10% 以上会重新提醒。';
+  String get care_vetVisitNote => '只记录就诊日期，用来比较的平时体重不变。';
+
+  @override
+  String get care_vetVisitResets => '把现在的体重当作新的平时体重，并结束这次提醒。再下降 10% 以上会重新提醒。';
+
+  @override
+  String get care_vetVisitLaying => '结束这次提醒。如果比产蛋前重，仍以产蛋前的体重作为平时体重。';
+
+  @override
+  String get care_usualNow => '现在就是平时体重';
+
+  @override
+  String get care_confirmTitle => '要标记为今天吗？';
+
+  @override
+  String get care_confirm => '标记';
+
+  @override
+  String care_marked(String date) {
+    return '$date标记：就诊或平时体重';
+  }
+
+  @override
+  String get care_undo => '撤销';
+
+  @override
+  String get care_undone => '已取消标记';
+
+  @override
+  String get care_wrong => '标记错了';
+
+  @override
+  String get care_weaningEnded => '断奶结束了吗？';
+
+  @override
+  String get care_layingEnded => '产蛋期结束了吗？';
 
   @override
   String get care_saved => '已保存';

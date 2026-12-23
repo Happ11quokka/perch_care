@@ -22,6 +22,16 @@ String careName(AppLocalizations l10n, CareState? state) => switch (state) {
       null => l10n.care_none,
     };
 
+/// 켜 둔 지 오래된 상태에 묻는 말. 물을 것이 없으면 null이다.
+String? careEndedQuestion(AppLocalizations l10n, HealthState? health) =>
+    health?.asksIfCareEnded != true
+        ? null
+        : switch (health!.care?.state) {
+            CareState.weaning => l10n.care_weaningEnded,
+            CareState.laying => l10n.care_layingEnded,
+            _ => null,
+          };
+
 /// 새의 상태(이유 중, 산란기, 정한 감량)나 진료받은 것을 표시하는 시트.
 ///
 /// Figma에 없어 있는 부품만으로 만들었다. 새 프로필과 체중 알림에서 연다.
@@ -50,13 +60,25 @@ class _CareSheetState extends ConsumerState<_CareSheet> {
   DateTime? _date;
   bool _saving = false;
 
+  /// [done]이 있으면 시트를 닫지 않고 그 말을 띄운다. 바로 되돌릴 수 있게 한다.
   Future<void> _send(
-    Future<void> Function(BirdProfileViewModel bird) send,
-  ) async {
+    Future<void> Function(BirdProfileViewModel bird) send, {
+    String? done,
+  }) async {
     setState(() => _saving = true);
     try {
       await send(ref.read(birdProfileViewModelProvider(widget.petId).notifier));
-      if (mounted) Navigator.of(context).pop(true);
+      if (!mounted) return;
+      if (done == null) {
+        Navigator.of(context).pop(true);
+        return;
+      }
+      PerchToast.show(context, done);
+      setState(() {
+        _saving = false;
+        _choice = null;
+        _date = null;
+      });
     } catch (_) {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -66,6 +88,23 @@ class _CareSheetState extends ConsumerState<_CareSheet> {
         duration: AppDurations.snackBarDisplay,
       );
     }
+  }
+
+  /// 무엇이 바뀌는지 보여 주고 되묻는다.
+  Future<void> _markVisit(String effect) async {
+    final l10n = AppLocalizations.of(context);
+    final yes = await showPerchConfirmDialog(
+      context,
+      title: l10n.care_confirmTitle,
+      message: effect,
+      confirmLabel: l10n.care_confirm,
+      destructive: false,
+    );
+    if (!yes || !mounted) return;
+    await _send(
+      (bird) => bird.markVetVisit(ref.read(todayProvider)),
+      done: l10n.care_saved,
+    );
   }
 
   Future<void> _pickDate(String title, DateTime first, DateTime current) async {
@@ -104,6 +143,15 @@ class _CareSheetState extends ConsumerState<_CareSheet> {
       CareState.plannedLoss => l10n.care_plannedLossNote,
       null => null,
     };
+    // 무엇이 바뀌는지 모르면(연결이 없으면) 표시하지 않는다.
+    final received = health != null && health.isReceived;
+    final effect = !received || !health.visitResetsUsual
+        ? l10n.care_vetVisitNote
+        : now?.state == CareState.laying
+            ? l10n.care_vetVisitLaying
+            : l10n.care_vetVisitResets;
+    final visitedToday = received &&
+        health.vetVisits.any((day) => DateUtils.isSameDay(day, today));
     final caption = PerchText.caption.copyWith(color: AppColors.textSecondary);
 
     return PerchBottomSheet(
@@ -149,15 +197,68 @@ class _CareSheetState extends ConsumerState<_CareSheet> {
                 ),
               ),
             ),
+          if (now != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: InlineAction(
+                label: l10n.care_wrong,
+                onTap: _saving
+                    ? null
+                    : () => _send(
+                          (bird) => bird.forgetCare(),
+                          done: l10n.care_undone,
+                        ),
+              ),
+            ),
           const Divider(height: 1, thickness: 1, color: AppColors.surfaceDivider),
-          PerchButton.secondary(
-            label: l10n.care_vetVisit,
-            onPressed:
-                _saving ? null : () => _send((bird) => bird.markVetVisit(today)),
-          ),
-          Text(l10n.care_vetVisitNote, style: caption),
+          // 다녀온 날에 다시 재서 알림이 나왔으면 그 체중으로 다시 표시할 수 있다.
+          if (!visitedToday || health.visitResetsUsual) ...[
+            PerchButton.secondary(
+              label: health?.notice == HealthNotice.bigDropHeld
+                  ? l10n.care_usualNow
+                  : l10n.care_vetVisit,
+              onPressed:
+                  _saving || !received ? null : () => _markVisit(effect),
+            ),
+            Text(effect, style: caption),
+          ],
+          if (received)
+            for (final day in health.vetVisits)
+              _Visit(
+                day,
+                onUndo: _saving
+                    ? null
+                    : () => _send(
+                          (bird) => bird.forgetVetVisit(day),
+                          done: l10n.care_undone,
+                        ),
+              ),
         ],
       ),
+    );
+  }
+}
+
+/// 표시한 날과 되돌리기. 잘못 누른 것을 나중에도 거둘 수 있다.
+class _Visit extends StatelessWidget {
+  const _Visit(this.day, {required this.onUndo});
+
+  final DateTime day;
+  final VoidCallback? onUndo;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpacing.md,
+      children: [
+        Text(
+          l10n.care_marked(DateFormat.yMMMd(l10n.localeName).format(day)),
+          style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
+        ),
+        InlineAction(label: l10n.care_undo, onTap: onUndo),
+      ],
     );
   }
 }

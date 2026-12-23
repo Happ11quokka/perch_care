@@ -733,6 +733,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthNotice_bigDrop => '평소보다 10% 이상 줄었어요';
 
   @override
+  String get healthNotice_bigDropPartly => '크게 줄어든 뒤 아직 다 돌아오지 않았어요';
+
+  @override
   String get healthNotice_bigDropAdvice =>
       '오늘 조류 병원에 전화해 주세요. 체중이 돌아올 때까지 계속 알려 드려요.';
 
@@ -772,6 +775,44 @@ class AppLocalizationsKo extends AppLocalizations {
   String healthNotice_slowlyLosingAdvice(int percent) {
     return '두세 달 전보다 $percent% 가벼워요. 계속 재 보고, 다음 진료 때 이야기해 주세요.';
   }
+
+  @override
+  String get healthNotice_yearAgo => '1년 전';
+
+  @override
+  String healthNotice_monthsAgo(int months) {
+    return '약 $months개월 전';
+  }
+
+  @override
+  String get healthNotice_lighter => '전보다 가벼워졌어요';
+
+  @override
+  String get healthNotice_nextVisit => '다음 진료 때 이야기해 주세요.';
+
+  @override
+  String healthNotice_lighterFact(String before, int percent) {
+    return '$before보다 $percent% 가벼워요.';
+  }
+
+  @override
+  String get healthNotice_bigDropHeld => '평소보다 크게 줄어든 채예요';
+
+  @override
+  String healthNotice_bigDropHeldAdvice(String month, int percent) {
+    return '$month에 줄어든 뒤 그대로예요. 그 전보다 $percent% 가벼워요. 진료받았거나 지금이 평소 체중이면 표시해 주세요.';
+  }
+
+  @override
+  String get healthNotice_checkWeight => '체중을 확인해 주세요';
+
+  @override
+  String healthNotice_checkWeightAdvice(String date, String weight) {
+    return '$date에 적은 ${weight}g이 다른 기록과 크게 달라요. 잘못 적었으면 고쳐 주세요.';
+  }
+
+  @override
+  String get healthNotice_checkWeightCall => '맞게 적었다면 지금 조류 병원에 전화해 주세요.';
 
   @override
   String get healthNotice_fastGain => '한 달 사이 10% 이상 늘었어요';
@@ -844,8 +885,44 @@ class AppLocalizationsKo extends AppLocalizations {
   String get care_vetVisit => '진료받았어요';
 
   @override
-  String get care_vetVisitNote =>
-      '오늘 진료받은 것으로 적고, 지금 체중을 새 평소로 삼아요. 다시 10% 이상 줄면 새로 알려 드려요.';
+  String get care_vetVisitNote => '다녀온 날만 적어요. 비교하는 평소 체중은 바뀌지 않아요.';
+
+  @override
+  String get care_vetVisitResets =>
+      '지금 체중을 새 평소로 삼고 이 알림을 끝내요. 여기서 다시 10% 이상 줄면 새로 알려 드려요.';
+
+  @override
+  String get care_vetVisitLaying =>
+      '이 알림을 끝내요. 산란 전 평소보다 무거우면 산란 전 체중을 그대로 평소로 써요.';
+
+  @override
+  String get care_usualNow => '지금이 평소 체중이에요';
+
+  @override
+  String get care_confirmTitle => '오늘 날짜로 표시할까요?';
+
+  @override
+  String get care_confirm => '표시하기';
+
+  @override
+  String care_marked(String date) {
+    return '$date에 진료·평소 체중 표시';
+  }
+
+  @override
+  String get care_undo => '되돌리기';
+
+  @override
+  String get care_undone => '표시를 거뒀어요';
+
+  @override
+  String get care_wrong => '잘못 표시했어요';
+
+  @override
+  String get care_weaningEnded => '이유가 끝났나요?';
+
+  @override
+  String get care_layingEnded => '산란기가 끝났나요?';
 
   @override
   String get care_saved => '저장했어요';

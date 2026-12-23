@@ -705,6 +705,10 @@ class _HealthLine extends StatelessWidget {
     final attention = health?.message.needsAttention ?? false;
     final text = healthText(context, weights, health);
     final note = text.note;
+    final l10n = AppLocalizations.of(context);
+    final question = health?.notice?.canBeMarked ?? false
+        ? l10n.healthNotice_mark
+        : careEndedQuestion(l10n, health);
 
     return PerchCard(
       padding: const EdgeInsets.symmetric(
@@ -758,11 +762,8 @@ class _HealthLine extends StatelessWidget {
                         color: AppColors.textSecondary,
                       ),
                     ),
-                  if (health?.notice?.canBeMarked ?? false)
-                    InlineAction(
-                      label: AppLocalizations.of(context).healthNotice_mark,
-                      onTap: onMark,
-                    ),
+                  if (question != null)
+                    InlineAction(label: question, onTap: onMark),
                 ],
               ),
             ),

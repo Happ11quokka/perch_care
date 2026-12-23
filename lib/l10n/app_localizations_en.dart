@@ -764,6 +764,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthNotice_bigDrop => '10% or more below usual';
 
   @override
+  String get healthNotice_bigDropPartly =>
+      'Not yet back to the usual weight after a big drop';
+
+  @override
   String get healthNotice_bigDropAdvice =>
       'Please call a bird vet today. We will keep showing this until the weight comes back.';
 
@@ -804,6 +808,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String healthNotice_slowlyLosingAdvice(int percent) {
     return '$percent% lighter than two to three months ago. Keep weighing and mention it at the next vet visit.';
   }
+
+  @override
+  String get healthNotice_yearAgo => 'a year ago';
+
+  @override
+  String healthNotice_monthsAgo(int months) {
+    return 'about $months months ago';
+  }
+
+  @override
+  String get healthNotice_lighter => 'Lighter than before';
+
+  @override
+  String get healthNotice_nextVisit =>
+      'Please mention it at the next vet visit.';
+
+  @override
+  String healthNotice_lighterFact(String before, int percent) {
+    return '$percent% lighter than $before.';
+  }
+
+  @override
+  String get healthNotice_bigDropHeld => 'Still well below the usual weight';
+
+  @override
+  String healthNotice_bigDropHeldAdvice(String month, int percent) {
+    return 'It dropped in $month and has stayed there, $percent% lighter than before. If a vet has seen your bird or this is its usual weight now, please mark it.';
+  }
+
+  @override
+  String get healthNotice_checkWeight => 'Please check a weight';
+
+  @override
+  String healthNotice_checkWeightAdvice(String date, String weight) {
+    return 'The $weight g entered on $date is very different from the other records. Please correct it if it was a typo.';
+  }
+
+  @override
+  String get healthNotice_checkWeightCall =>
+      'If it is right, call a bird vet now.';
 
   @override
   String get healthNotice_fastGain => 'Up 10% or more within a month';
@@ -881,7 +925,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get care_vetVisitNote =>
-      'This marks a vet visit today and uses the current weight as the new usual. We will alert you again if it drops another 10%.';
+      'This only notes the visit. The usual weight we compare with does not change.';
+
+  @override
+  String get care_vetVisitResets =>
+      'This uses the current weight as the new usual and ends this alert. We will alert you again if it drops another 10%.';
+
+  @override
+  String get care_vetVisitLaying =>
+      'This ends the alert. If your bird is heavier than before laying, the weight before laying stays the usual.';
+
+  @override
+  String get care_usualNow => 'This is the usual weight now';
+
+  @override
+  String get care_confirmTitle => 'Mark this for today?';
+
+  @override
+  String get care_confirm => 'Mark';
+
+  @override
+  String care_marked(String date) {
+    return 'Marked on $date: vet visit or usual weight';
+  }
+
+  @override
+  String get care_undo => 'Undo';
+
+  @override
+  String get care_undone => 'Mark removed';
+
+  @override
+  String get care_wrong => 'I marked this by mistake';
+
+  @override
+  String get care_weaningEnded => 'Has weaning ended?';
+
+  @override
+  String get care_layingEnded => 'Has laying ended?';
 
   @override
   String get care_saved => 'Saved';

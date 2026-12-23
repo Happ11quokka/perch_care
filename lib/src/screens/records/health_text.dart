@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../models/body_shape.dart';
@@ -15,12 +16,16 @@ import '../../models/weight_history.dart';
   HealthState? health,
 ) {
   final l10n = AppLocalizations.of(context);
-  final status = _title(l10n, health?.notice) ?? switch (health?.message) {
+  final status = _title(l10n, health) ?? switch (health?.message) {
     HealthMessage.stable => l10n.health_stable,
     HealthMessage.plannedLoss => l10n.healthNotice_plannedLoss,
     HealthMessage.changed => l10n.health_changed,
     HealthMessage.reweigh => l10n.health_reweigh,
-    HealthMessage.tracking || HealthMessage.needRecords || null => null,
+    HealthMessage.tracking ||
+    HealthMessage.needRecords ||
+    HealthMessage.slightlyLighter ||
+    null =>
+      null,
   };
   // 체중만 있으면 체형을 알 수 있는 새의 첫 기록 전.
   final awaitsShape = weights.isEmpty &&
@@ -36,6 +41,8 @@ import '../../models/weight_history.dart';
     note: switch (health?.message) {
       HealthMessage.stable => l10n.health_stableNote,
       HealthMessage.plannedLoss => l10n.healthNotice_plannedLossNote,
+      HealthMessage.slightlyLighter =>
+        _lighterThanBefore(l10n, health!) ?? l10n.health_notDiagnosis,
       HealthMessage.tracking => l10n.health_trackingOnly,
       HealthMessage.needRecords =>
         l10n.health_needRecords(health!.recordsNeeded),
@@ -46,17 +53,26 @@ import '../../models/weight_history.dart';
 }
 
 /// 알림의 제목. 따로 없으면 null이고 [HealthMessage]의 말을 쓴다.
-String? _title(AppLocalizations l10n, HealthNotice? notice) => switch (notice) {
+String? _title(AppLocalizations l10n, HealthState? health) =>
+    switch (health?.notice) {
       HealthNotice.noEnergy ||
       HealthNotice.noEnergyLaying =>
         l10n.healthNotice_noEnergy,
-      HealthNotice.bigDrop => l10n.healthNotice_bigDrop,
+      // 조금 돌아온 새에게 "10% 이상 줄었어요"와 "7% 가벼워요"를 함께 말하지 않는다.
+      HealthNotice.bigDrop => switch (health!.changeFromUsual) {
+          final change? when _percent(change) < 10 =>
+            l10n.healthNotice_bigDropPartly,
+          _ => l10n.healthNotice_bigDrop,
+        },
+      HealthNotice.bigDropHeld => l10n.healthNotice_bigDropHeld,
+      HealthNotice.checkWeight => l10n.healthNotice_checkWeight,
       HealthNotice.afterWeaning => l10n.healthNotice_afterWeaning,
       HealthNotice.notGaining => l10n.healthNotice_notGaining,
       HealthNotice.losing ||
       HealthNotice.losingWeaning =>
         l10n.healthNotice_losing,
       HealthNotice.slowlyLosing => l10n.healthNotice_slowlyLosing,
+      HealthNotice.lighterThanBefore => l10n.healthNotice_lighter,
       HealthNotice.fastGain ||
       HealthNotice.fastGainMaybeEgg =>
         l10n.healthNotice_fastGain,
@@ -71,13 +87,39 @@ String? healthAdvice(AppLocalizations l10n, HealthState? health) {
     HealthNotice.bigDrop => l10n.healthNotice_bigDropAdvice,
     HealthNotice.bigDropFirst => l10n.healthNotice_bigDropFirstAdvice,
     HealthNotice.bigDropReturning => l10n.healthNotice_returningAdvice,
+    HealthNotice.bigDropHeld => switch ((
+        health!.droppedOn,
+        health.changeFromUsual,
+      )) {
+        (final on?, final change?) => l10n.healthNotice_bigDropHeldAdvice(
+            DateFormat.yMMMM(l10n.localeName).format(on),
+            _percent(change),
+          ),
+        _ => l10n.healthNotice_askVet,
+      },
+    HealthNotice.checkWeight => switch (health!.checkWeight) {
+        final wrong? => [
+            l10n.healthNotice_checkWeightAdvice(
+              DateFormat.MMMd(l10n.localeName).format(wrong.date),
+              trimmedWeight(wrong.weight),
+            ),
+            // 그 뒤에 다시 재지 않았으면 정말 그 체중일 수도 있다.
+            if (health.message == HealthMessage.reweigh)
+              l10n.healthNotice_checkWeightCall,
+          ].join(' '),
+        null => l10n.healthNotice_askVet,
+      },
     HealthNotice.notGaining => l10n.healthNotice_notGainingAdvice,
     HealthNotice.losing => l10n.healthNotice_losingAdvice,
     HealthNotice.losingWeaning => l10n.healthNotice_losingWeaningAdvice,
     HealthNotice.slowlyLosing => switch (health!.changeFromMonthsAgo) {
         final change? =>
-          l10n.healthNotice_slowlyLosingAdvice((change.abs() * 100).round()),
+          l10n.healthNotice_slowlyLosingAdvice(_percent(change)),
         null => l10n.healthNotice_losingAdvice,
+      },
+    HealthNotice.lighterThanBefore => switch (_lighterThanBefore(l10n, health!)) {
+        final fact? => '$fact ${l10n.healthNotice_nextVisit}',
+        null => l10n.healthNotice_askVet,
       },
     HealthNotice.fastGainMaybeEgg => l10n.healthNotice_fastGainEggAdvice,
     HealthNotice.afterWeaning ||
@@ -92,6 +134,24 @@ String? healthAdvice(AppLocalizations l10n, HealthState? health) {
   ].join(' ').nullIfEmpty;
 }
 
+/// "1년 전보다 12% 가벼워요."
+String? _lighterThanBefore(AppLocalizations l10n, HealthState health) =>
+    switch ((health.changeFromMonthsAgo, health.comparedMonths)) {
+      (final change?, final months?) => l10n.healthNotice_lighterFact(
+          months == 12
+              ? l10n.healthNotice_yearAgo
+              : l10n.healthNotice_monthsAgo(months),
+          _percent(change),
+        ),
+      _ => null,
+    };
+
+int _percent(double change) => (change.abs() * 100).round();
+
+/// 30.0 → 30, 62.5 → 62.5
+String trimmedWeight(double grams) =>
+    grams.toStringAsFixed(grams == grams.roundToDouble() ? 0 : 1);
+
 extension on String {
   String? get nullIfEmpty => isEmpty ? null : this;
 }
@@ -100,7 +160,7 @@ extension on String {
 String? fromUsualText(AppLocalizations l10n, HealthState? health) {
   final change = health?.changeFromUsual;
   if (change == null || health!.growthStage == 'rapid_growth') return null;
-  final percent = (change.abs() * 100).round();
+  final percent = _percent(change);
   if (percent == 0) return l10n.health_sameAsUsual;
   return change < 0
       ? l10n.health_belowUsual(percent)

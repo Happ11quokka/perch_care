@@ -106,7 +106,8 @@ class _BodyShapePanelState extends ConsumerState<BodyShapePanel> {
           spacing: AppSpacing.xs,
           children: [
             Text(
-              text.line,
+              // 오늘 체중은 아래의 추이가 말한다.
+              step == null && text.status != null ? text.status! : text.line,
               style: PerchText.body.copyWith(color: AppColors.textSecondary),
             ),
             // 상태만 말한 줄에는 추이가 없다.
@@ -303,10 +304,6 @@ class _Details extends StatelessWidget {
         : l10n.bodyShape_heavier(grams, percent);
   }
 }
-
-/// 30.0 → 30, 62.5 → 62.5
-String trimmedWeight(double grams) =>
-    grams.toStringAsFixed(grams == grams.roundToDouble() ? 0 : 1);
 
 class _StepRow extends StatelessWidget {
   const _StepRow({

@@ -69,6 +69,18 @@ class _HealthRepository implements HealthStateRepository {
     state = after;
   }
 
+  /// 되돌린 뒤의 상태.
+  HealthState? undone;
+
+  @override
+  Future<void> forgetCare(String petId) async => state = undone;
+
+  @override
+  Future<void> forgetVetVisit(String petId, DateTime day) async {
+    visits.remove(day);
+    state = undone;
+  }
+
   AlertLimits? limits;
 
   @override
@@ -446,13 +458,26 @@ void main() {
       HealthMessage message, {
       HealthNotice? notice,
       double? months,
+      double usual = -0.12,
       bool eating = false,
+      bool resets = false,
+      bool asks = false,
+      BirdCare? care,
+      List<DateTime> visits = const [],
     }) => HealthState(
           petId: 'p1',
           message: message,
           notice: notice,
           changeFromMonthsAgo: months,
+          comparedMonths: months == null ? null : 6,
+          changeFromUsual: usual,
+          droppedOn: DateTime(2026, 3, 4),
+          checkWeight: (date: DateTime(2026, 12, 3), weight: 950),
           eatingButLosing: eating,
+          visitResetsUsual: resets,
+          asksIfCareEnded: asks,
+          care: care,
+          vetVisits: visits,
           lastWeight: 38.9,
           lastWeightDate: DateUtils.dateOnly(records.last.date),
           limits: AlertLimits(asOf: DateTime.now()),
@@ -467,6 +492,9 @@ void main() {
         (HealthNotice.losing, '계속 재 보세요'),
         (HealthNotice.losingWeaning, '이유 중에는 조금 줄 수 있어요'),
         (HealthNotice.slowlyLosing, '두세 달 전보다 8% 가벼워요'),
+        (HealthNotice.lighterThanBefore, '약 6개월 전보다 8% 가벼워요. 다음 진료 때'),
+        (HealthNotice.bigDropHeld, '2026년 3월에 줄어든 뒤 그대로예요. 그 전보다 12% 가벼워요. 진료받았거나 지금이 평소 체중이면'),
+        (HealthNotice.checkWeight, '12월 3일에 적은 950g이 다른 기록과 크게 달라요'),
         (HealthNotice.notGaining, '조류 병원에 물어보세요'),
         (HealthNotice.fastGainMaybeEgg, '알 때문일 수도'),
         (HealthNotice.unknown, '조류 병원에 물어보세요'),
@@ -493,19 +521,85 @@ void main() {
 
     testWidgets('진료받았다고 표시하면 알림이 끝난다. 연결이 없으면 그대로다', (tester) async {
       records = [record(0, 38.9)];
-      health.state = judged(HealthMessage.changed, notice: HealthNotice.bigDrop);
+      health.state =
+          judged(HealthMessage.changed, notice: HealthNotice.bigDrop, resets: true);
       await open(tester);
       await tap(tester, '진료받았거나 이유가 있나요?');
       await tap(tester, '진료받았어요');
+      // 무엇이 바뀌는지 되묻는다. 취소하면 아무것도 하지 않는다.
+      expect(find.textContaining('지금 체중을 새 평소로 삼고'), findsNWidgets(2));
+      await tap(tester, '취소');
+      expect(health.visits, isEmpty);
+      expect(find.textContaining('저장하지 못했어요'), findsNothing);
+      await tap(tester, '진료받았어요');
+      await tap(tester, '표시하기');
       expect(health.visits, isEmpty);
       expect(find.textContaining('저장하지 못했어요'), findsOneWidget);
       await tester.pumpAndSettle(const Duration(seconds: 5));
 
-      health.after = judged(HealthMessage.stable);
+      final before = health.state;
+      final today = DateUtils.dateOnly(DateTime.now());
+      health
+        ..after = judged(HealthMessage.stable, visits: [today])
+        ..undone = before;
       await tap(tester, '진료받았어요');
-      expect(DateUtils.isSameDay(health.visits.single, DateTime.now()), isTrue);
+      await tap(tester, '표시하기');
+      expect(health.visits.single, today);
       expect(find.textContaining('10% 이상 줄었어요'), findsNothing);
       expect(find.textContaining('체중 기록은 평소와 비슷해요'), findsOneWidget);
+      // 시트가 열린 채라 바로 되돌릴 수 있고, 되돌리면 알림이 다시 나온다.
+      expect(find.text('진료받았어요'), findsNothing);
+      await tap(tester, '되돌리기');
+      expect(health.visits, isEmpty);
+      expect(find.textContaining('10% 이상 줄었어요'), findsOneWidget);
+      expect(find.text('진료받았어요'), findsOneWidget);
+    });
+
+    testWidgets('알릴 것이 없을 때는 방문만 적는다고 말한다', (tester) async {
+      records = [record(0, 38.9)];
+      health.state = judged(
+        HealthMessage.stable,
+        asks: true,
+        care: (state: CareState.laying, since: DateTime(2026, 9, 1)),
+        visits: [DateTime(2026, 11, 2)],
+      );
+      await open(tester);
+      await tap(tester, '산란기가 끝났나요?'); // 켠 지 오래된 상태는 끝났는지 묻는다
+      expect(find.textContaining('비교하는 평소 체중은 바뀌지 않아요'), findsOneWidget);
+      expect(find.textContaining('2026년 11월 2일에'), findsOneWidget);
+      health.undone = judged(HealthMessage.stable);
+      await tap(tester, '잘못 표시했어요');
+      expect(find.text('산란기가 끝났나요?'), findsNothing);
+      expect(find.text('잘못 표시했어요'), findsNothing);
+    });
+
+    testWidgets('오래전에 줄고 그대로면 지금이 평소라고 표시할 수 있다', (tester) async {
+      records = [record(0, 38.9)];
+      health.state =
+          judged(HealthMessage.changed, notice: HealthNotice.bigDropHeld, resets: true);
+      await open(tester);
+      expect(find.textContaining('전화해 주세요'), findsNothing);
+      await tap(tester, '진료받았거나 이유가 있나요?');
+      expect(find.text('지금이 평소 체중이에요'), findsOneWidget);
+    });
+
+    testWidgets('조금 돌아온 새에게는 10% 넘게 줄었다고 하지 않는다', (tester) async {
+      records = [record(0, 38.9)];
+      health.state =
+          judged(HealthMessage.changed, notice: HealthNotice.bigDrop, usual: -0.07);
+      await open(tester);
+      expect(find.textContaining('아직 다 돌아오지 않았어요'), findsOneWidget);
+      expect(find.textContaining('10% 이상'), findsNothing);
+      expect(find.textContaining('오늘 조류 병원에 전화'), findsOneWidget);
+    });
+
+    testWidgets('조금 가벼워진 새는 비슷하다고도, 살펴보라고도 하지 않는다', (tester) async {
+      records = [record(0, 38.9)];
+      health.state = judged(HealthMessage.slightlyLighter, months: -0.08);
+      await open(tester);
+      expect(find.text('약 6개월 전보다 8% 가벼워요.'), findsOneWidget);
+      expect(find.textContaining('비슷해요'), findsNothing);
+      expect(health.state!.message.needsAttention, isFalse);
     });
 
     testWidgets('정한 감량이라고 표시하면 그렇게 말한다', (tester) async {

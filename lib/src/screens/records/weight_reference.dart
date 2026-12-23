@@ -10,7 +10,7 @@ import '../../theme/typography.dart';
 import '../../view_models/pet/breed_name.dart';
 import '../../widgets/perch/perch.dart';
 import '../../widgets/pressable_scale.dart';
-import 'body_shape_panel.dart' show trimmedWeight;
+import 'health_text.dart' show trimmedWeight;
 
 /// 품종의 성체 참고 체중. 누르면 설명(S10)을 연다. 보여 줄 수 없으면 까닭을 말한다.
 ///

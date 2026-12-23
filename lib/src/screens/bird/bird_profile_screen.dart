@@ -631,7 +631,8 @@ class _CareRow extends StatelessWidget {
     final known = health?.isReceived ?? false;
     return BirdLinkRow(
       label: known
-          ? '${l10n.care_title} · ${careName(l10n, health!.care?.state)}'
+          ? '${l10n.care_title} · '
+              '${careEndedQuestion(l10n, health) ?? careName(l10n, health!.care?.state)}'
           : l10n.care_title,
       onTap: () => showCareSheet(context, petId),
     );

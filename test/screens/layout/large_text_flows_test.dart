@@ -330,6 +330,14 @@ void _flows(String language) {
     }
     await tester.tapText(l10n.common_save);
     expect(health.care?.state, CareState.plannedLoss);
+    await tester.tapText(l10n.healthNotice_mark);
+    await tester.tapText(l10n.care_vetVisit);
+    await tester.tapText(l10n.care_confirm);
+    expect(health.visits, isNotEmpty);
+    await tester.tapText(l10n.care_undo);
+    expect(health.visits, isEmpty);
+    await tester.tapText(l10n.care_wrong);
+    expect(health.care, isNull);
     await tester.finish();
   });
 

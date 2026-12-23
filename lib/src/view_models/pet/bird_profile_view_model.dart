@@ -171,6 +171,11 @@ class BirdProfileViewModel extends AutoDisposeFamilyNotifier<void, String> {
   Future<void> markVetVisit(DateTime day) =>
       _mark((health) => health.markVetVisit(arg, day));
 
+  /// 잘못 누른 상태와 진료 표시를 거둔다. 못 하면 예외를 던진다.
+  Future<void> forgetCare() => _mark((health) => health.forgetCare(arg));
+  Future<void> forgetVetVisit(DateTime day) =>
+      _mark((health) => health.forgetVetVisit(arg, day));
+
   Future<void> _mark(Future<void> Function(HealthStateRepository) send) async {
     final link = ref.keepAlive();
     try {

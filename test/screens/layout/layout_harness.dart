@@ -366,6 +366,7 @@ class LayoutHealth extends Fake implements HealthStateRepository {
   final List<WeightRecord> Function() world;
   HealthNotice? notice;
   BirdCare? care;
+  List<DateTime> visits = [];
 
   @override
   final Listenable recordsArrived = ValueNotifier(0);
@@ -380,8 +381,18 @@ class LayoutHealth extends Fake implements HealthStateRepository {
             notice == null ? HealthMessage.stable : HealthMessage.changed,
         notice: notice,
         eatingButLosing: notice == HealthNotice.bigDrop,
-        changeFromUsual: -0.12,
-        changeFromMonthsAgo: -0.08,
+        // 서버처럼 몇 달 전과 견준 알림에는 평소와의 차이가 없다.
+        changeFromUsual: notice == HealthNotice.lighterThanBefore ||
+                notice == HealthNotice.slowlyLosing
+            ? null
+            : -0.12,
+        changeFromMonthsAgo: -0.12,
+        comparedMonths: 12,
+        droppedOn: DateTime(2026, 9, 1),
+        checkWeight: (date: DateTime(2026, 12, 9), weight: 1040.4),
+        asksIfCareEnded: care != null,
+        vetVisits: visits,
+        visitResetsUsual: true,
         growthStage: 'post_growth',
         care: care,
         lastWeight: world().lastOrNull?.weight,
@@ -393,6 +404,15 @@ class LayoutHealth extends Fake implements HealthStateRepository {
   Future<void> setCare(String petId, CareState? state, DateTime since) async {
     care = state == null ? null : (state: state, since: since);
   }
+
+  @override
+  Future<void> markVetVisit(String petId, DateTime day) async => visits = [day];
+
+  @override
+  Future<void> forgetVetVisit(String petId, DateTime day) async => visits = [];
+
+  @override
+  Future<void> forgetCare(String petId) async => care = null;
 }
 
 const _longLine = 'Weigh at the same time every morning before the first meal';

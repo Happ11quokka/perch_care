@@ -189,7 +189,10 @@ GreetingTopic _topic(WeightHistory weights, HealthState? health) {
     HealthMessage.tracking => GreetingTopic.growing,
     HealthMessage.needRecords => GreetingTopic.fewRecords,
     HealthMessage.stable => GreetingTopic.usual,
-    HealthMessage.plannedLoss || null => GreetingTopic.unknown,
+    HealthMessage.plannedLoss ||
+    HealthMessage.slightlyLighter ||
+    null =>
+      GreetingTopic.unknown,
   };
 }
 

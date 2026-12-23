@@ -88,6 +88,26 @@ void main() {
       test('이미 줄어 있던 새 $days', () => expect(after(low, days), said));
     }
 
+    test('오래전에 줄고 그대로인 새는 다시 줄 때만 급하게 알린다', () {
+      final held = AlertLimits.fromJson(AlertLimits(
+        asOf: DateTime(2026, 12, 9),
+        weight: 201,
+        recoveredWeight: 95,
+        usualWeight: 100,
+        lowDays: 2,
+        heldWeight: 79.2,
+        droppedOn: DateTime(2026, 3, 4),
+      ).toJson());
+      final said = held.check('a', on(9, 88))!;
+      expect((said.message, said.notice),
+          (HealthMessage.changed, HealthNotice.bigDropHeld));
+      expect(said.changeFromUsual, closeTo(-0.12, 1e-9));
+      expect(said.droppedOn, DateTime(2026, 3, 4));
+      expect(after(held, {1: 79.3}), HealthNotice.bigDropHeld);
+      expect(after(held, {1: 79.2}), open);
+      expect(after(held, {1: 96}), returning);
+    });
+
     test('기기에 두었다가 읽어도 줄어든 상태다', () {
       final again = AlertLimits.fromJson(low.toJson());
       expect(after(again, {}), open);
@@ -117,6 +137,20 @@ void main() {
           ...more,
         });
     expect(read({'message': 'later'}).message, HealthMessage.changed);
+    final full = read({
+      'compared_months': 12,
+      'change_from_months_ago': -0.12,
+      'dropped_on': '2026-03-04',
+      'check_weight': {'date': '2026-12-03', 'weight': 950},
+      'care': {'state': 'laying', 'since': '2026-09-01', 'ask_ended': true},
+      'vet_visits': ['2026-11-02'],
+      'visit_resets_usual': true,
+    });
+    expect((full.comparedMonths, full.droppedOn, full.checkWeight?.weight),
+        (12, DateTime(2026, 3, 4), 950));
+    expect((full.asksIfCareEnded, full.vetVisits.single, full.visitResetsUsual),
+        (true, DateTime(2026, 11, 2), true));
+    expect(read({}).vetVisits, isEmpty);
     expect(read({'message': 'later'}).message.needsAttention, isTrue);
     expect(read({'notice': 'later'}).notice, HealthNotice.unknown);
     expect(read({}).notice, isNull); // 앞선 서버에는 없다

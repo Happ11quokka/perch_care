@@ -13,7 +13,10 @@ enum HealthMessage {
   needRecords('need_records'),
 
   /// 수의사와 정한 감량 중이고 그밖에 알릴 것이 없다.
-  plannedLoss('planned_loss');
+  plannedLoss('planned_loss'),
+
+  /// 알릴 만큼은 아니지만 몇 달 전보다 가벼워 "비슷하다"고도 하지 않는다.
+  slightlyLighter('slightly_lighter');
 
   const HealthMessage(this.key);
 
@@ -37,14 +40,23 @@ enum HealthNotice {
   bigDrop('big_drop'),
   bigDropFirst('big_drop_first'),
   bigDropReturning('big_drop_returning'),
+
+  /// 석 달도 더 전에 크게 줄었고 최근 두 달은 그대로다.
+  bigDropHeld('big_drop_held'),
   afterWeaning('after_weaning'),
   notGaining('not_gaining'),
   losing('losing'),
   losingWeaning('losing_weaning'),
   slowlyLosing('slowly_losing'),
+
+  /// 반년 전이나 1년 전보다 가볍다.
+  lighterThanBefore('lighter_than_before'),
   fastGain('fast_gain'),
   fastGainMaybeEgg('fast_gain_maybe_egg'),
   plannedLoss('planned_loss'),
+
+  /// 앞뒤와 너무 달라 잘못 적은 것 같은 체중이 있다.
+  checkWeight('check_weight'),
 
   /// 이 앱이 모르는 말. 병원에 물어보라고 한다.
   unknown('');
@@ -61,7 +73,9 @@ enum HealthNotice {
   bool get canBeMarked => switch (this) {
         bigDrop ||
         bigDropReturning ||
+        bigDropHeld ||
         slowlyLosing ||
+        lighterThanBefore ||
         losing ||
         notGaining =>
           true,
@@ -110,8 +124,14 @@ class HealthState {
     this.eatingButLosing = false,
     this.changeFromUsual,
     this.changeFromMonthsAgo,
+    this.comparedMonths,
+    this.droppedOn,
+    this.checkWeight,
     this.growthStage,
     this.care,
+    this.asksIfCareEnded = false,
+    this.vetVisits = const [],
+    this.visitResetsUsual = false,
     this.limits,
   });
 
@@ -131,19 +151,39 @@ class HealthState {
       eatingButLosing: json['eating_but_losing'] == true,
       changeFromUsual: (json['change_from_usual'] as num?)?.toDouble(),
       changeFromMonthsAgo: (json['change_from_months_ago'] as num?)?.toDouble(),
+      comparedMonths: json['compared_months'] as int?,
+      droppedOn: _date(json['dropped_on']),
+      checkWeight: switch (json['check_weight']) {
+        {'date': final String date, 'weight': final num weight} => (
+            date: DateTime.parse(date),
+            weight: weight.toDouble(),
+          ),
+        _ => null,
+      },
       growthStage: json['growth_stage'] as String?,
       care: _care(json['care'] as Map<String, dynamic>?),
+      asksIfCareEnded:
+          (json['care'] as Map<String, dynamic>?)?['ask_ended'] == true,
+      vetVisits: [
+        for (final day in json['vet_visits'] as List? ?? const [])
+          DateTime.parse(day as String),
+      ],
+      visitResetsUsual: json['visit_resets_usual'] == true,
       limits: switch (json['immediate_alert']) {
         final Map<String, dynamic> alert =>
           AlertLimits.fromJson({
             ...alert,
             'as_of': json['as_of'],
+            'dropped_on': json['dropped_on'],
             'received_at': DateTime.now().toIso8601String(),
           }),
         _ => null,
       },
     );
   }
+
+  static DateTime? _date(Object? json) =>
+      json == null ? null : DateTime.parse(json as String);
 
   static BirdCare? _care(Map<String, dynamic>? json) {
     final state =
@@ -161,11 +201,14 @@ class HealthState {
       case HealthNotice.afterWeaning ||
             HealthNotice.losing ||
             HealthNotice.losingWeaning ||
-            HealthNotice.slowlyLosing:
+            HealthNotice.slowlyLosing ||
+            HealthNotice.lighterThanBefore:
         return HealthChange.weightLoss;
       case HealthNotice.fastGain || HealthNotice.fastGainMaybeEgg:
         return HealthChange.weightGain;
-      case HealthNotice.notGaining || HealthNotice.unknown:
+      case HealthNotice.notGaining ||
+            HealthNotice.checkWeight ||
+            HealthNotice.unknown:
         return null;
       default:
     }
@@ -209,17 +252,34 @@ class HealthState {
   /// 먹이는 그대로거나 늘었는데 체중이 줄었는지.
   final bool eatingButLosing;
 
-  /// 마지막 체중이 이 새의 평소에서 달라진 비율. −0.07이면 7% 가볍다.
+  /// 마지막 체중이 이 새의 평소에서 달라진 비율. −0.07이면 7% 가볍다. 알림이 있으면 그
+  /// 알림이 견준 평소이고, 몇 달 전과 견준 알림에는 없다.
   final double? changeFromUsual;
 
-  /// 최근 일주일이 두세 달 전에서 달라진 비율.
+  /// 몇 달 전과 견준 알림일 때 달라진 비율과 그 몇 달.
   final double? changeFromMonthsAgo;
+  final int? comparedMonths;
+
+  /// 크게 줄어든 상태가 시작된 날.
+  final DateTime? droppedOn;
+
+  /// 잘못 적은 것 같은 체중 ([HealthNotice.checkWeight]).
+  final ({DateTime date, double weight})? checkWeight;
 
   /// 보호자의 이유 표시까지 넣은 성장 단계.
   final String? growthStage;
 
   /// 지금 표시된 상태. 없음이면 null이고, 서버의 답이 아니면([isReceived]) 모르는 것이다.
   final BirdCare? care;
+
+  /// 이유나 산란기로 보기에는 오래됐다. 끝났는지 묻는다.
+  final bool asksIfCareEnded;
+
+  /// 진료받았다고 표시한 날. 최근 것부터다.
+  final List<DateTime> vetVisits;
+
+  /// 지금 진료를 표시하면 지금 체중이 새 평소가 되는지. 아니면 방문만 남는다.
+  final bool visitResetsUsual;
 
   /// 서버가 준 상태인지. 아니면 [AlertLimits]로 앱이 알아낸 것이다.
   bool get isReceived => limits != null;
@@ -255,6 +315,8 @@ class AlertLimits {
     this.recoveredWeight,
     this.usualWeight,
     this.lowDays = 0,
+    this.heldWeight,
+    this.droppedOn,
     this.moods = const [],
   });
 
@@ -266,6 +328,8 @@ class AlertLimits {
         recoveredWeight: (json['recovered_weight'] as num?)?.toDouble(),
         usualWeight: (json['usual_weight'] as num?)?.toDouble(),
         lowDays: json['low_days'] as int? ?? 0,
+        heldWeight: (json['held_weight'] as num?)?.toDouble(),
+        droppedOn: DateTime.tryParse(json['dropped_on'] as String? ?? ''),
         moods: (json['moods'] as List).cast<String>(),
       );
 
@@ -276,6 +340,8 @@ class AlertLimits {
         'recovered_weight': recoveredWeight,
         'usual_weight': usualWeight,
         'low_days': lowDays,
+        'held_weight': heldWeight,
+        'dropped_on': droppedOn?.toIso8601String(),
         'moods': moods,
       };
 
@@ -297,6 +363,12 @@ class AlertLimits {
 
   /// 기준을 받을 때 이미 크게 줄어 있었으면 줄어든 값의 수(2까지).
   final int lowDays;
+
+  /// 오래전에 줄고 그대로인 새([HealthNotice.bigDropHeld])가 다시 급해지는 체중.
+  final double? heldWeight;
+
+  /// 이미 줄어 있으면 그때.
+  final DateTime? droppedOn;
   final List<String> moods;
 
   /// 화면의 기록이 기준에 닿았으면 그 상태. 아니면 null이다.
@@ -306,21 +378,33 @@ class AlertLimits {
     String? todayMood,
   }) {
     final latest = weights.latest;
-    final drop = latest == null ? null : _drop(weights);
+    var drop = latest == null ? null : _drop(weights);
+    if ((drop, heldWeight) case (HealthNotice.bigDrop, final held?)
+        when latest!.weight > held + 0.001) {
+      drop = HealthNotice.bigDropHeld;
+    }
     final notice =
         moods.contains(todayMood) ? HealthNotice.noEnergy : drop;
     if (notice == null) return null;
     return HealthState(
       petId: petId,
-      message: notice == HealthNotice.noEnergy || notice == HealthNotice.bigDrop
-          ? HealthMessage.changed
-          : HealthMessage.reweigh,
+      message: switch (notice) {
+        HealthNotice.noEnergy ||
+        HealthNotice.bigDrop ||
+        HealthNotice.bigDropHeld =>
+          HealthMessage.changed,
+        _ => HealthMessage.reweigh,
+      },
       change: notice == HealthNotice.noEnergy
           ? HealthChange.noEnergy
           : HealthChange.weightLoss,
       notice: notice,
       lastWeight: latest?.weight,
       lastWeightDate: latest?.date,
+      changeFromUsual: notice == HealthNotice.bigDropHeld
+          ? latest!.weight / usualWeight! - 1
+          : null,
+      droppedOn: notice == HealthNotice.bigDropHeld ? droppedOn : null,
       recentMood: todayMood,
     );
   }

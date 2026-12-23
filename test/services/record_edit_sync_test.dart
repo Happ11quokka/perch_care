@@ -42,6 +42,9 @@ class _FakeServer {
   final deleted = <String>{};
   Map<String, dynamic>? note;
 
+  /// 진료 표시. 있으면 건강 상태의 기준이 달라진다.
+  final visits = <String>[];
+
   /// 저장, 수정, 삭제 요청: `POST w1`처럼 방법과 ID.
   final changes = <String>[];
 
@@ -68,13 +71,15 @@ class _FakeServer {
     if (path.endsWith('/users/me/streak')) return _json(streak);
     if (user != 'user-a') return http.Response('{}', 404);
     if (path.contains('/health-state')) {
+      if (request.method == 'POST') visits.add(path);
+      if (request.method == 'DELETE') visits.clear();
       return _json({
         'message': 'stable',
         'records_needed': 0,
         'body_shape': {'weights_used': 0},
         'as_of': '2026-12-08',
         'immediate_alert': {
-          'weight': 35.0,
+          'weight': visits.isEmpty ? 35.0 : 27.0,
           'moods': ['sick'],
         },
       });
@@ -550,6 +555,18 @@ void main() {
       await sync.processQueue();
       server.streak = {...server.streak, 'last_run': null, 'recent_days': []};
       expect((await streaks.fetch())!.countedOn(_day), isFalse);
+    });
+
+    test('진료 표시를 되돌리면 연결 없이 알릴 기준도 앞의 것으로 돌아간다', () async {
+      final health = HealthStateRepositoryImpl();
+      await health.fetch(_petId);
+      Future<double?> limit() async =>
+          (await health.alertLimits(_petId))!.weight;
+      final before = await limit();
+      await health.markVetVisit(_petId, _day);
+      expect(await limit(), isNot(before));
+      await health.forgetVetVisit(_petId, _day);
+      expect(await limit(), before);
     });
 
     test('고치거나 지운 것이 서버에 닿기 전에는 건강 상태를 주지 않는다', () async {
