@@ -137,6 +137,7 @@ sequenceDiagram
 | `AnalyticsService` | ViewModel, 화면 | 결과를 기다리지 않고 화면의 상태도 바꾸지 않는다 |
 | 공유 시트, 링크 열기, 사진 고르기 | 화면 | 시스템 창을 띄우는 일이라 화면의 일이다 |
 | 휴대폰에 둔 사진(`LocalImageStorageService`) | ViewModel | `localImageStorageServiceProvider`로 바꿔 끼울 수 있다 |
+| 서버에 올린 사진(`ServerPhoto`) | 화면 | `NetworkImage`처럼 `Image`에 넘기는 `ImageProvider`이고, 화면이 그릴 때 받는다 |
 | 시작 절차 | `splash_screen.dart`, `onboarding_screen.dart` | 서비스 자체를 준비한다 |
 | 가상 쉼터(`VirtualShelter`) | `shelter_device_screen.dart`, `virtual_shelter_panel.dart` | 시험용 기기를 손으로 움직이는 칸이다 |
 | 상태가 없는 한 번의 요청 | 화면 → Repository (`hospital_actions.dart`, `angbaksa_home_screen.dart`) | 화면에 남길 상태가 없다 |

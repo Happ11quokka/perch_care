@@ -126,14 +126,11 @@ class SettingsScreen extends ConsumerWidget {
           ),
           // 동의하기 전에는 모으지 않으므로 끌 것도 없다.
           if (usageStats.consented)
-            SettingsRow(
+            SettingsToggleRow(
               label: l10n.settings_usageStats,
               hint: l10n.settings_usageStatsHint,
-              trailing: PerchToggle(
-                value: usageStats.enabled,
-                semanticLabel: l10n.settings_usageStats,
-                onChanged: (on) => _setUsageStats(context, ref, on),
-              ),
+              value: usageStats.enabled,
+              onChanged: (on) => _setUsageStats(context, ref, on),
             ),
         ],
       ),
