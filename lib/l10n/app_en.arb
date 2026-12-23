@@ -49,6 +49,7 @@
   },
   "reset_codeLabel": "6-digit code",
   "reset_codeRequired": "Enter all 6 digits",
+  "reset_linkAgain": "You may need to link Apple or Google again",
   "reset_submit": "Change password",
   "reset_resend": "Resend code",
   "reset_tooMany": "Too many attempts. Wait a moment, then request a new code",

@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../repositories/auth_repository.dart';
 import '../../router/route_paths.dart';
+import '../../theme/colors.dart';
+import '../../theme/typography.dart';
 import '../../utils/credential_rules.dart';
 import '../../utils/error_handler.dart';
 import '../../view_models/auth/auth_view_model.dart';
@@ -149,6 +151,10 @@ class _ForgotPasswordResetScreenState
             },
             onSubmitted: (_) => _submit(),
           ),
+        ),
+        Text(
+          l10n.reset_linkAgain,
+          style: PerchText.caption.copyWith(color: AppColors.textSecondary),
         ),
       ],
     );

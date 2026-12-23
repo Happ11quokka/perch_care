@@ -15,6 +15,12 @@ from app.utils.security import verify_social_identity
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
+def _app_language(request: Request) -> str | None:
+    """앱이 알려 준 언어. 출시된 앱은 로그인 전에 보내지 않아 None이고, 그때는 auth_service._mail_language가 정한다."""
+    header = request.headers.get("Accept-Language")
+    return language_of(header) if header else None
+
+
 @router.post("/signup", response_model=TokenResponse)
 @limiter.limit("5/minute")
 async def signup(request: Request, body: SignUpRequest, db: AsyncSession = Depends(get_db)):
@@ -26,7 +32,8 @@ async def signup(request: Request, body: SignUpRequest, db: AsyncSession = Depen
 @limiter.limit("5/minute;20/hour")
 async def request_signup_code(request: Request, body: SignupCodeRequest, db: AsyncSession = Depends(get_db)):
     """새 앱의 가입 1단계: 이메일로 6자리 코드를 보낸다. 가입한 주소면 409."""
-    return await auth_service.request_signup_code(db, body.email, body.language, client_ip(request))
+    return await auth_service.request_signup_code(
+        db, body.email, body.language or _app_language(request) or "ko", client_ip(request))
 
 
 @router.post("/signup/verified", response_model=TokenResponse)
@@ -78,16 +85,14 @@ async def oauth_login(
         nickname=body.full_name or identity["name"],
         auto_link=body.auto_link,
         terms_version=body.terms_version,
-        language=language_of(request.headers.get("Accept-Language"), default="ko"),
+        language=_app_language(request),
     )
 
 
 @router.post("/reset-password")
 @limiter.limit("3/minute")
 async def reset_password(request: Request, body: ResetPasswordRequest, db: AsyncSession = Depends(get_db)):
-    # 헤더가 없으면 전과 같이 한국어로 보낸다.
-    language = language_of(request.headers.get("Accept-Language"), default="ko")
-    return await auth_service.request_password_reset(db, body.email, language, client_ip(request))
+    return await auth_service.request_password_reset(db, body.email, _app_language(request), client_ip(request))
 
 
 @router.post("/verify-reset-code")
@@ -100,7 +105,11 @@ async def verify_reset_code(request: Request, body: VerifyResetCodeRequest, db: 
 
 @router.post("/update-password")
 @limiter.limit("5/minute")
-async def update_password(request: Request, body: UpdatePasswordRequest, db: AsyncSession = Depends(get_db)):
+async def update_password(
+    request: Request, body: UpdatePasswordRequest, background: BackgroundTasks, db: AsyncSession = Depends(get_db),
+):
     if not body.email:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email is required")
-    return await auth_service.update_password(db, body.email, body.code, body.new_password, client_ip(request))
+    return await auth_service.update_password(
+        db, body.email, body.code, body.new_password, client_ip(request), background,
+        language=_app_language(request))

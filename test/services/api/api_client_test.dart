@@ -49,6 +49,20 @@ void main() {
     );
   });
 
+  test('로그인 전에 보내는 요청에도 앱의 언어를 알린다', () async {
+    ApiClient.languageCodeResolver = () => 'zh';
+    addTearDown(() => ApiClient.languageCodeResolver = null);
+    final seen = <Map<String, String>>[];
+    _installClient(MockClient((request) async {
+      seen.add(request.headers);
+      return http.Response('{}', 200);
+    }));
+    await ApiClient.instance
+        .post('/auth/reset-password', body: {'email': 'a@b.c'}, auth: false);
+    expect(seen.single['Accept-Language'], 'zh');
+    expect(seen.single, isNot(contains('Authorization')));
+  });
+
   group('F01 — retry after refresh uses the new access token', () {
     for (final method in ['GET', 'POST', 'PUT', 'DELETE', 'POST_AI']) {
       test('$method retries with Bearer new', () async {

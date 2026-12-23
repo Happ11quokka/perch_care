@@ -38,6 +38,7 @@ class ApiClient {
   Map<String, String> get _headers {
     return {
       'Content-Type': 'application/json',
+      'Accept-Language': acceptLanguage,
     };
   }
 
