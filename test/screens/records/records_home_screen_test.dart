@@ -50,6 +50,11 @@ import '../support/record_screen_harness.dart';
 class _MockWeightRepository extends Mock implements WeightRepository {}
 
 class _HealthRepository implements HealthStateRepository {
+  AlertLimits? limits;
+
+  @override
+  Future<AlertLimits?> alertLimits(String petId) async => limits;
+
   @override
   final ValueNotifier<int> recordsArrived = ValueNotifier(0);
 
@@ -386,6 +391,35 @@ void main() {
     final weight = await save(tester);
     expect((weight.date, weight.recordedHour, weight.recordedMinute),
         (today, 23, 59));
+  });
+
+  testWidgets('연결이 없어도 크게 줄어든 체중은 바로 알리고, 서버의 답이 오면 그것을 따른다', (tester) async {
+    health.limits = AlertLimits(
+        asOf: DateTime.now(), weight: 35, moods: const ['sick']);
+    records = [record(1, 38.9)];
+    await open(tester);
+    Future<void> weigh(String grams) async {
+      await openSheet(tester);
+      final shown = records.last.weight.toStringAsFixed(1);
+      await tester.tap(find.text(shown));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), grams);
+      await save(tester);
+    }
+
+    await weigh('35.0');
+    expect(find.text('한 번 더 재볼까요? · 오늘 35.0g'), findsOneWidget);
+    expect(find.text('기록을 비교한 결과이며 진단이 아니에요'), findsOneWidget);
+
+    health.state = HealthState(
+      petId: 'p1',
+      message: HealthMessage.stable,
+      lastWeight: 35,
+      lastWeightDate: DateTime.now(),
+    );
+    health.recordsArrived.value++;
+    await tester.pumpAndSettle();
+    expect(find.textContaining('평소와 비슷해요 · 오늘 35.0g'), findsOneWidget);
   });
 
   testWidgets('저장한 체중이 서버에 도착하면 건강 상태로 바뀐다', (tester) async {

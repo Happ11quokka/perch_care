@@ -19,7 +19,7 @@ from app.models.pet import Pet
 from app.models.user import User
 from app.models.weight_record import WeightRecord
 from app.schemas.health_state import (
-    BodyShapeResponse, ChangeProbabilities, HealthStateResponse, WeightReference,
+    BodyShapeResponse, ChangeProbabilities, HealthStateResponse, ImmediateAlert, WeightReference,
 )
 from app.services import body_shape, health_model
 from app.services.food_record_service import eaten_by_day
@@ -73,8 +73,9 @@ async def get_health_state(db: AsyncSession, pet_id: UUID) -> HealthStateRespons
     recent_moods = [r.mood for r in moods if (today - r.recorded_date).days < params.mood_days]
     mood = recent_moods[-1] if recent_moods else None
 
+    weight_input = [(r.recorded_date.toordinal(), r.weight) for r in weights]
     result = health_model.evaluate(
-        [(r.recorded_date.toordinal(), r.weight) for r in weights],
+        weight_input,
         today.toordinal(),
         food=food_input,
         mood=mood,
@@ -115,6 +116,11 @@ async def get_health_state(db: AsyncSession, pet_id: UUID) -> HealthStateRespons
         last_weight_date=weights[-1].recorded_date if weights else None,
         food_change=None if food_x is None else math.expm1(food_x),
         recent_mood=mood,
+        immediate_alert=ImmediateAlert(
+            weight=health_model.alert_weight(
+                weight_input, today.toordinal(), stage=stage or ADULT, params=params),
+            moods=[NO_ENERGY],
+        ),
     )
 
 

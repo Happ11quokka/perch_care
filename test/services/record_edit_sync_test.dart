@@ -72,6 +72,11 @@ class _FakeServer {
         'message': 'stable',
         'records_needed': 0,
         'body_shape': {'weights_used': 0},
+        'as_of': '2026-12-08',
+        'immediate_alert': {
+          'weight': 35.0,
+          'moods': ['sick'],
+        },
       });
     }
     if (path.contains('/daily-records')) {
@@ -552,6 +557,8 @@ void main() {
       final saved = await weights.saveRecord(_weight(38.9, date: _past));
       await sync.processQueue();
       expect(await health.fetch(_petId), isNotNull);
+      final limits = (await health.alertLimits(_petId))!;
+      expect((limits.weight, limits.moods.single), (35, 'sick'));
 
       server.online = false;
       await weights.editRecord(saved, weight: 30, time: null);

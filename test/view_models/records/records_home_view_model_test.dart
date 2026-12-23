@@ -60,6 +60,9 @@ class _Streaks extends Fake implements StreakRepository {
 
 class _Arrivals extends Fake implements HealthStateRepository {
   @override
+  Future<AlertLimits?> alertLimits(String petId) async => null;
+
+  @override
   final ValueNotifier<int> recordsArrived = ValueNotifier(0);
 
   @override

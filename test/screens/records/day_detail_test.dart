@@ -192,6 +192,9 @@ class _Calendar extends Fake implements CalendarRepository {
 }
 
 class _Health extends Fake implements HealthStateRepository {
+  @override
+  Future<AlertLimits?> alertLimits(String petId) async => null;
+
   _Health(this.store);
   final _Store store;
 

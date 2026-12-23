@@ -25,6 +25,8 @@ import '../../view_models/angbaksa/bird_today_view_model.dart';
 import '../../view_models/food/registered_foods_view_model.dart';
 import '../../view_models/health_check/bird_photo_checks_view_model.dart';
 import '../../view_models/pet/bird_profile_view_model.dart';
+import '../../view_models/pet/bird_registration_view_model.dart';
+import '../../view_models/pet/breed_name.dart';
 import '../../view_models/pet/pet_list_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/perch/perch.dart';
@@ -293,9 +295,10 @@ class _Head extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final facts = [
-      switch (BirdInfo.of(bird).species.fields.breed) {
-        final breed? when breed.isNotEmpty => breed,
-        _ => null,
+      switch (BirdInfo.of(bird).species) {
+        KnownBreed() => ref.watchBreedName(bird),
+        TypedSpecies(:final name) => name,
+        UnknownSpecies() => null,
       },
       birdAgeText(l10n, bird.birth, ref.watch(todayProvider)),
       switch (l10n.birdProfile_stage(bird.currentGrowthStage ?? '')) {

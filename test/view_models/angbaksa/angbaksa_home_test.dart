@@ -46,6 +46,11 @@ class _Meals extends Fake implements MealRepository {
 }
 
 class _Health implements HealthStateRepository {
+  AlertLimits? limits;
+
+  @override
+  Future<AlertLimits?> alertLimits(String petId) async => limits;
+
   final answers = <String, Map<String, dynamic>>{};
 
   @override
@@ -281,6 +286,22 @@ void main() {
         _state('changed', w, noEnergy: true, mood: 'sick'),
       );
       expect(after.topic, GreetingTopic.noEnergy);
+    });
+
+    test('기운이 없다고 적었으면 연결이 없어도 먼저 말한다', () async {
+      health.limits =
+          AlertLimits(asOf: DateTime(2026, 12, 8), moods: const ['sick']);
+      when(() => daily.fetchLocal('a', any())).thenAnswer(
+        (_) async => DayProgress(
+          note: DailyRecord(
+            petId: 'a',
+            recordedDate: DateTime(2026, 12, 9),
+            mood: 'sick',
+          ),
+        ),
+      );
+      final said = await greet([_weight(9, 38)], null);
+      expect(said.topic, GreetingTopic.noEnergy);
     });
 
     test('다른 기기에서 쟀을 수 있어 서버를 보기 전에는 안 쟀다고 하지 않는다', () async {

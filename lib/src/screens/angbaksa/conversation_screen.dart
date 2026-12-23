@@ -25,6 +25,7 @@ import '../../view_models/angbaksa/bird_today_view_model.dart';
 import '../../view_models/angbaksa/consult_birds_view_model.dart';
 import '../../view_models/angbaksa/conversation_view_model.dart';
 import '../../view_models/feature_switch/feature_switch_view_model.dart';
+import '../../view_models/pet/breed_name.dart';
 import '../../widgets/perch/perch.dart';
 import '../hospital/emergency_sheet.dart';
 import '../profile/bird_age_text.dart';
@@ -627,7 +628,7 @@ class _BirdCard extends ConsumerWidget {
     final about = bird.id == null
         ? (bird.name.isEmpty ? '' : l10n.angbaksa_birdDeleted)
         : [
-            ?pet?.breed,
+            if (pet != null) ?ref.watchBreedName(pet),
             ?birdAgeText(l10n, pet?.birth, ref.watch(todayProvider)),
           ].join(' · ');
     return PerchCard(

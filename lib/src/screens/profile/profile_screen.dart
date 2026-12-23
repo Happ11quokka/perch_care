@@ -20,6 +20,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/account/account_view_model.dart';
 import '../../view_models/friend/friends_view_model.dart';
+import '../../view_models/pet/breed_name.dart';
 import '../../view_models/streak/streak_view_model.dart';
 import '../../widgets/perch/perch.dart';
 import '../friends/friend_code.dart';
@@ -241,7 +242,7 @@ class _Birds extends ConsumerWidget {
       rows: [
         for (final bird in birds.valueOrNull ?? const <Pet>[])
           SettingsRow(
-            label: [bird.name, ?bird.breed].join(' · '),
+            label: [bird.name, ?ref.watchBreedName(bird)].join(' · '),
             value: birdAgeText(l10n, bird.birth, today),
             onTap: () => openBirdProfile(context, bird.id),
           ),
