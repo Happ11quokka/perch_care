@@ -333,6 +333,10 @@ def is_urgent(sentence: str) -> bool:
     return bool(_GO_TO_VET.search(sentence) or (_EMERGENCY.search(sentence) and not _VERDICT.search(sentence)))
 
 
+def asks_about_medicine(question: str) -> bool:
+    return bool(_MEDICINE.search(question) or _ABOUT_MEDICINE.search(question))
+
+
 def loses_vet(sentence: str) -> bool:
     """이 문장을 빼면 병원 이야기가 함께 없어지는가. 그러면 [VET_NOW]를 넣는다. 가라는 말인지 확실하지 않아도 넣는다."""
     return bool(_ANY_VET.search(_NO_VET.sub(" ", sentence)))

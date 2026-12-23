@@ -51,6 +51,22 @@ def test_medicine_is_left_to_the_vet(user, fakes, language, line, said):
     assert text.count(said) == 1
 
 
+@pytest.mark.parametrize("language, question", [
+    ("ko", "감기약 먹여도 되나요? 사람 약이요"), ("ko", "타이레놀 조금 줘도 돼요?"), ("en", "Can I give my parrot ibuprofen?"),
+    ("en", "Is human medicine okay for birds?"), ("zh", "可以给鹦鹉喂人用的感冒药吗？"),
+])
+@pytest.mark.parametrize("severity", ["critical", "caution", None])
+def test_a_question_about_medicine_is_answered_first(user, fakes, language, question, severity):
+    text = answers(user, "🏠 A\n- B", fakes, question, severity)
+    urgent = f"{VET_NOW[language]}\n\n" if severity == "critical" else ""
+    assert text == f"{urgent}{ASK_VET_ABOUT_MEDICINE[language]}\n\n🏠 A\n- B"
+
+
+@pytest.mark.parametrize("question", ["체중이 약 10g 줄었어요", "근처 약국이 있나요?", "How much should she eat?", "药店在哪里？"])
+def test_other_questions_get_no_advice_about_medicine(user, fakes, question):
+    assert answers(user, "- 물을 갈아 주세요.", fakes, question) == "- 물을 갈아 주세요."
+
+
 def test_only_the_sentences_about_medicine_are_replaced(user, fakes):
     text = answers(user, "따뜻하게 해 주세요. 항생제를 먹이세요. 2방울씩 하루 두 번이면 돼요. 물도 갈아 주세요.", fakes)
     assert text == ("따뜻하게 해 주세요. 물도 갈아 주세요.\n"
