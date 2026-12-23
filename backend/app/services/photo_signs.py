@@ -98,6 +98,12 @@ _NOTHING_SEEN = {
     "en": "Nothing stood out in this photo",
     "zh": "这张照片中没有发现明显的地方",
 }
+# 출시된 앱으로 확인했는데 고른 부위가 보이지 않은 사진. 결과에 target이 없다.
+NOT_SEEN = {
+    "ko": "이 사진에서는 고른 부분이 잘 보이지 않아요",
+    "en": "That part is hard to see in this photo",
+    "zh": "这张照片中看不清所选的部位",
+}
 _NEXT_STEP = {
     NEUTRAL: {
         "ko": "사진 한 장으로는 알 수 없는 것이 많아요. 평소와 다른 모습이 있으면 조류를 진료하는 병원에 물어보세요.",

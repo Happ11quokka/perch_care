@@ -229,7 +229,6 @@ _CLAUSES = re.compile(r"[,，;；]\s*|(?<=[고며])\s|(?<=지만)\s|(?<=는데)\
 # "38.6g으로 줄었어요"의 38.6은 줄어든 양이 아니라 그때의 체중이다.
 _VALUE_AFTER = re.compile(r"\s*(?:g(?:rams?)?|그램|克)?\s*(?:(?:정도)?(?:으로|에서|이었|이던|이에|인|였|보다)|on\b|to\b|到|降|增|减)", re.IGNORECASE)
 _VALUE_BEFORE = re.compile(r"(?:\b(?:to|from|at|was|is|weigh(?:s|ed)?|than)|到|至|从|为|是)\s*$", re.IGNORECASE)
-_SENTENCE_END = re.compile(r"(?<=[.!?])\s+|(?<=[。！？])")
 
 
 def _accept(text: str, question: str, records: list[BirdRecords], language: str) -> Written:
@@ -328,23 +327,15 @@ class _Check:
         return list(dict.fromkeys(kept))[:limit]
 
     def shared(self, line: str, may_say_danger: bool = False) -> str | None:
-        """어느 한 마리의 칸이 아닌 줄. 말하면 안 되는 문장을 빼고, 남는 것이 없으면 None.
-
-        약 이름이나 용량이 나온 줄에는 정해 둔 말을 넣는다. "먹이지 마세요"였을 수도 있어서다.
-        """
-        if answer_wording.names_medicine(line):
-            return answer_wording.ASK_VET_ABOUT_MEDICINE[self._language]
-        kept = [
-            sentence for sentence in _SENTENCE_END.split(line)
-            if not answer_wording.judges(sentence, may_say_danger) and not answer_wording.recommends_amount(sentence)
-            and self._confirmed(sentence)
-        ]
-        return " ".join(kept).strip() or None
+        """어느 한 마리의 칸이 아닌 줄. 말하면 안 되는 문장과 기록에 없는 숫자를 뺀다. 남는 것이 없으면 None."""
+        return answer_wording.clean(
+            line, self._language, may_say_danger,
+            also_drop=lambda s: answer_wording.recommends_amount(s) or not self._confirmed(s)) or None
 
     def _confirmed(self, sentence: str) -> bool:
         """g과 %는 연결된 새의 기록이나 질문에 있을 때만 둔다. 두 마리면 누구의 기록인지 분명해야 한다."""
         birds = [bird for bird in self._records if len(self._records) == 1 or bird.name in sentence]
-        for measure in _measures(sentence, in_care=True):
+        for measure in _measures(answer_wording.without_general_numbers(sentence), in_care=True):
             if len(birds) == 1 and _recorded(measure, birds[0]):
                 continue
             of_a_bird = len(self._records) > 1 and any(_recorded(measure, bird) for bird in self._records)

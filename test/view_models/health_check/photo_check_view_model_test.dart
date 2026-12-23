@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:perch_care/src/models/consultation.dart';
 import 'package:perch_care/src/models/health_check_record.dart';
 import 'package:perch_care/src/models/photo_check.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
@@ -279,6 +280,49 @@ void main() {
       expect(text.withheld, isFalse);
       expect(text.observations, ['눈 주위가 젖어 있어요']);
       expect(text.nextSteps, ['병원에 물어보세요']);
+    });
+
+    // 출시된 앱은 normal을 "정상"으로 보여서 그 앱의 결과에는 not_visible을 쓴다.
+    HealthCheckRecord fromReleasedApp(Map<String, dynamic> result) =>
+        HealthCheckRecord(
+          id: 'c1',
+          petId: 'p1',
+          mode: 'droppings',
+          result: {'wording': 'observed', ...result},
+          status: 'not_visible',
+          checkedAt: DateTime(2026, 12, 9),
+        );
+
+    test('출시된 앱으로 확인한 사진에 눈에 띄는 점이 없으면 그렇게 말한다', () {
+      final record = fromReleasedApp({
+        'target': 'droppings',
+        'findings': [
+          {
+            'code': null,
+            'observation': '눈에 띄는 점은 찾지 못했어요',
+            'severity': 'not_visible',
+            'color': '-',
+            'texture': '-',
+          },
+        ],
+        'recommendations': ['눈에 띄는 점은 찾지 못했어요', '병원에 물어보세요'],
+      });
+      final text = PhotoResultText.of(record, assertiveAllowed: false);
+      expect(text.observations, ['눈에 띄는 점은 찾지 못했어요']);
+      expect(text.nextSteps, ['병원에 물어보세요']);
+      expect(PhotoResultText.statusOf(record), 'normal');
+    });
+
+    test('출시된 앱으로 확인한 사진에 부위가 보이지 않았으면 알기 어렵다고 말한다', () {
+      final record = fromReleasedApp({
+        'findings': [
+          {'code': null, 'observation': '잘 보이지 않아요', 'severity': 'not_visible'},
+        ],
+      });
+      final text = PhotoResultText.of(record, assertiveAllowed: false);
+      expect(text.observations, ['잘 보이지 않아요']);
+      expect(PhotoResultText.statusOf(record), 'not_visible');
+      expect(AttachedPhoto.of(record, birdId: 'p1'), isNull);
     });
   });
 }

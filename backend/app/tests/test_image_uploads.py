@@ -16,7 +16,7 @@ from app.main import app
 ROUTES = ["analyze", "upload-image"]
 CHUNK = 64 * 1024
 HTML = b"<script>alert(1)</script>"
-ANALYSIS = {"findings": [], "overall_status": "normal", "confidence_score": 80, "recommendations": []}
+OBSERVED = {"visible": True, "signs": [], "needs_vet_now": False}  # AI의 답
 
 
 def picture(fmt="JPEG", size=(64, 48), color="green", mode="RGB", **save) -> bytes:
@@ -35,7 +35,7 @@ def used(api):
 
 @pytest.fixture(autouse=True)
 def reply(fakes):
-    fakes.ai_reply = json.dumps(ANALYSIS)
+    fakes.ai_reply = json.dumps(OBSERVED)
 
 
 @pytest.fixture
@@ -63,8 +63,8 @@ def test_analyze_keeps_the_released_response(send, client, fakes, user, pet):
     body = r.json()
     assert set(body) == {"id", "pet_id", "check_type", "image_url", "result", "confidence_score", "status",
                          "checked_at", "created_at"}
-    assert (body["check_type"], body["status"]) == ("full_body", "normal")
-    assert body["result"].items() >= ANALYSIS.items()
+    assert (body["check_type"], body["status"]) == ("full_body", "not_visible")
+    assert body["result"].keys() >= {"findings", "overall_status", "confidence_score", "recommendations"}
     assert show(client, r).headers["content-type"] == "image/jpeg"
     assert used(user) == 1
 

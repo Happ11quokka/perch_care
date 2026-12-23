@@ -17,6 +17,7 @@ from app.models.user import User
 from app.models.ai_encyclopedia_log import AiEncyclopediaLog
 from app.schemas.ai import AiEncyclopediaRequest, AiEncyclopediaResponse
 from app.services import ai_service, pet_service
+from app.services.released_app_wording import soften_check
 from app.services.quota_service import (
     check_encyclopedia_quota,
     check_vision_access,
@@ -181,6 +182,10 @@ async def encyclopedia_stream(
                     continue
                 yield f"data: {json.dumps({'token': token}, ensure_ascii=False)}\n\n"
 
+            # 메타 태그 없이 짧게 끝난 답도 보낸다
+            if not meta_stripped and (text := ai_service.parse_response_metadata(meta_buffer)["answer"]):
+                yield f"data: {json.dumps({'token': text}, ensure_ascii=False)}\n\n"
+
             # 전체 응답에서 메타데이터 파싱
             full_raw = "".join(accumulated)
             parsed = ai_service.parse_response_metadata(full_raw)
@@ -288,7 +293,7 @@ async def analyze_vision_no_pet(
     start_time = time.monotonic()
     # AI 실패 시 HTTPException → get_db rollback → 예약 자동 삭제
     try:
-        result = await ai_service.analyze_vision_health_check(
+        result = soften_check(mode, await ai_service.analyze_vision_health_check(
             db=db,
             pet_id=None,
             user_id=current_user.id,
@@ -298,7 +303,7 @@ async def analyze_vision_no_pet(
             part=part,
             notes=notes,
             language=language,
-        )
+        ))
     except Exception as e:
         logger.error("Vision analysis (no pet) failed: %s", e, exc_info=True)
         raise HTTPException(
