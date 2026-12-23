@@ -192,3 +192,5 @@ class AskResponse(BaseModel):
     answer: ConversationMessage | None = None
     monthly_limit: int | None = None
     resets_at: datetime | None = None
+    # limit_reached인데 지금 병원에 가야 하는 증상을 말했을 때 한도 안내 위에 보이는 정해 둔 글. AI가 쓰지 않았고 저장하지 않는다
+    guidance: ConsultationAnswer | None = None

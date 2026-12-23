@@ -31,16 +31,18 @@ from app.schemas.consultation import (
 from app.services import (
     chat_service, consultation_answer, judgment_signs, pending_answer_service, pet_service, photo_signs, quota_service,
 )
-from app.services.consultation_answer import Earlier, Said
+from app.services.consultation_answer import Earlier
 from app.services.consultation_records import recent_records
 from app.services.feature_switch_service import Feature, enabled_features
+from app.services.owner_signs import Heard, Said, hear
 from app.services.record_reminder_service import OLD_APP_TIMEZONE
 
 logger = logging.getLogger(__name__)
 
 _ANSWER_TIMEOUT_SECONDS = 50  # 앱은 60초를 기다린다
 _EARLIER_QUESTIONS = 6
-_REMEMBERED_QUESTIONS = 50  # 응급 안내에서 하면 안 되는 일을 가리려고 다시 읽는 보호자의 말
+# 응급 안내에서 하면 안 되는 일을 가리려고 다시 읽는 보호자의 말. 오래된 증상은 지금의 답을 바꾸지 않는다.
+_REMEMBERED_QUESTIONS, _REMEMBERED_FOR = 50, timedelta(hours=48)
 
 _running: set[asyncio.Task] = set()  # 이 서버가 지금 답하는 질문
 
@@ -81,10 +83,16 @@ async def ask(user_id: UUID, body: QuestionCreate, language: str) -> AskResponse
         text = question.content if question is not None else body.text
         if not await quota_service.renew_question(
                 db, user_id, body.id, length=len(text), model=consultation_answer.MODEL):
+            if question is not None:
+                photo = (await _photos(db, [question])).get(question.id)
+            heard = await _hear(db, session, birds if session is None else (await _birds_of(db, [session]))[session.id],
+                                text, photo, question)
+            fixed = consultation_answer.without_ai(text, language, heard)
             await pending_answer_service.drop(db, body.id)
             await db.commit()
             return AskResponse(outcome="limit_reached", resets_at=resets_at,
-                               monthly_limit=get_settings().free_encyclopedia_monthly_limit)
+                               monthly_limit=get_settings().free_encyclopedia_monthly_limit,
+                               guidance=fixed and fixed.answer)
         if session is None:
             session = await _start(db, user_id, body.conversation_id, birds, text)
         if question is None:
@@ -151,20 +159,19 @@ async def _answer(user_id: UUID, question_id: UUID, attempt: int, language: str)
                     if question is None:
                         raise HTTPException(status.HTTP_404_NOT_FOUND, "Chat session not found")
                     session = await chat_service.get_session_by_id(db, question.session_id, user_id)
-                    bird_ids = [bird.id for bird in (await _birds_of(db, [session]))[session.id] if bird.id]
+                    birds = (await _birds_of(db, [session]))[session.id]
                     earlier = await _earlier(db, session.id)
-                    said_before = await _said_before(db, question)
                     photo = (await _photos(db, [question])).get(question.id)
+                    heard = await _hear(db, session, birds, question.content, photo, question)
                     features = await enabled_features(db, user_id)
                     judging = Feature.JUDGMENT_CARD in features
                     read = [await recent_records(db, user_id, bird_id, language, question.about_date)
-                            for bird_id in bird_ids]
+                            for bird_id in (bird.id for bird in birds) if bird_id]
                 records = [bird for bird in read if bird is not None]
                 seen = photo if photo and not photo.deleted else None
-                fixed = consultation_answer.without_ai(
-                    question.content, records, language, said_before=said_before, photo=seen)
+                fixed = consultation_answer.without_ai(question.content, language, heard)
                 written = await consultation_answer.write(
-                    question.content, records, earlier, language, said_before=said_before, photo=seen, ask_signs=judging,
+                    question.content, records, earlier, language, heard=heard, photo=seen, ask_signs=judging,
                     second_check=Feature.ANSWER_SECOND_CHECK in features, deadline=time_limit.when())
         except Exception as e:
             if fixed is None:
@@ -275,15 +282,28 @@ async def _earlier(db: AsyncSession, session_id: UUID) -> list[Earlier]:
     return [Earlier(questions[a.reply_to_id].content, photos.get(a.reply_to_id), a.content) for a in reversed(answers)]
 
 
-async def _said_before(db: AsyncSession, question: AiChatMessage) -> list[Said]:
-    """이 대화에서 보호자가 한 다른 말. 답하지 못한 질문과 [_earlier]보다 오래된 질문도 있다."""
-    others = (await db.scalars(
-        select(AiChatMessage).where(
-            AiChatMessage.session_id == question.session_id, AiChatMessage.role == "user", AiChatMessage.id != question.id)
-        .order_by(AiChatMessage.created_at.desc()).limit(_REMEMBERED_QUESTIONS)
-    )).all()
-    photos = await _photos(db, others)
-    return [Said(q.content, photo if (photo := photos.get(q.id)) and not photo.deleted else None) for q in others]
+async def _hear(
+    db: AsyncSession, session: AiChatSession | None, birds: list[Pet] | list[ConversationBird], text: str,
+    photo: AttachedPhoto | None, question: AiChatMessage | None,
+) -> Heard:
+    """이 질문과, 이 대화에서 보호자가 그 앞 48시간 동안 한 다른 말에서 알아들은 것. 답하지 못한 질문도 있다.
+    [question]이 None이면 저장하지 않은 새 질문이다."""
+    def seen(photo: AttachedPhoto | None) -> AttachedPhoto | None:
+        return photo if photo and not photo.deleted else None
+
+    before = []
+    if session is not None:
+        asked_at = question.created_at if question else datetime.now(timezone.utc)
+        others = (await db.scalars(
+            select(AiChatMessage).where(
+                AiChatMessage.session_id == session.id, AiChatMessage.role == "user",
+                AiChatMessage.created_at > asked_at - _REMEMBERED_FOR,
+                *([AiChatMessage.id != question.id] if question else []))
+            .order_by(AiChatMessage.created_at.desc()).limit(_REMEMBERED_QUESTIONS)
+        )).all()
+        photos = await _photos(db, others)
+        before = [Said(q.content, seen(photos.get(q.id))) for q in others]
+    return hear(Said(text, seen(photo)), before, [bird.name for bird in birds])
 
 
 async def _save(user_id, session_id, question_id, attempt, written, details, elapsed_ms) -> AskResponse:

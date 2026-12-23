@@ -373,11 +373,18 @@ VET_NOW = {
     "zh": "情况紧急请不要等待。请马上联系诊治鸟类的医院。",
 }
 
+# 위급한 증상일 수도 있는 말이 있었을 때 답의 맨 끝에 붙인다(owner_words의 maybe).
+VET_IF_URGENT = {
+    "ko": "지금 위급한 증상이 하나라도 있으면 바로 조류를 진료하는 병원에 연락해 주세요.",
+    "en": "If any emergency sign is happening now, contact a vet who treats birds right away.",
+    "zh": "如果现在有任何紧急症状，请马上联系诊治鸟类的医院。",
+}
+
 # ── 확인 ──────────────────────────────────────────────────────────────
 
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+|(?<=[。！？])")
 FIXED_SENTENCES = frozenset(
-    sentence for texts in (ASK_VET_ABOUT_MEDICINE, CANNOT_JUDGE, VET_NOW)
+    sentence for texts in (ASK_VET_ABOUT_MEDICINE, CANNOT_JUDGE, VET_NOW, VET_IF_URGENT)
     for text in texts.values() for sentence in SENTENCE_END.split(text) if sentence) | {
         sentence for text in first_aid.SENTENCES for sentence in SENTENCE_END.split(text) if sentence}
 _AT_ONCE = re.compile(r".{1,300}", re.DOTALL)  # 끝없이 이어지는 글을 한 번에 보면 서버가 오래 멈춘다
@@ -451,21 +458,10 @@ def is_urgent(sentence: str) -> bool:
     return bool(_GO_TO_VET.search(sentence) or (_EMERGENCY.search(sentence) and not _VERDICT.search(sentence)))
 
 
-# 미루거나 조건을 다는 말. 이것이 있으면 지금 가라는 말이 아니다.
-_AT_ONCE_VET = _any(r"지금|바로|당장|즉시|서둘러|한시", r"\b(?:now|right away|immediately|at once|asap|as soon as possible|straight away|urgently|emergency)\b", r"马上|立刻|立即|现在|赶紧|赶快")
-_CONDITION = _any(
-    r"[가-힣]면(?=[ ,])|때(?:는|에는)?(?=[ ,])|경우|나중|이따|내일|모레|다음 ?(?:주|날|달)|주말|며칠|예약", r"\b(?:if|when|whenever|unless|once|should (?:he|she|it|they|this)|in case|tomorrow|later|next (?:week|day|month)|after|until|in (?:a|the) (?:few|morning)|appointment)\b",
-    r"如果|要是|若|一旦|万一|的话|明天|后天|以后|之后|稍后|下周|改天|预约|等")
 # 지금 가야 하는 새의 답에서 병원을 뒤로 미루는 말
 _LATER = _any(
     r"나중|이따|내일|모레|다음 ?(?:주|날|달)|주말|며칠|(?:나빠지|심해지|악화되|계속되|지속되|이어지|나타나|보이|않으|[이리]|하|생기)면(?=[ ,])",
     r"\b(?:tomorrow|later|next (?:week|month)|in a few|if (?:he|she|it|they|this|that|the|symptoms|things|there|any|your|you)|should (?:he|she|it|they|this|symptoms))\b", r"明天|后天|以后|稍后|下周|改天|如果|要是|一旦|若")
-
-
-def says_now(text: str) -> bool:
-    """조건도 미룸도 없이 지금 병원에 가라는 문장이 있는가."""
-    return any(is_urgent(sentence) and _AT_ONCE_VET.search(sentence) and not _CONDITION.search(sentence)
-               for sentence in SENTENCE_END.split(text))
 
 
 def puts_vet_off(sentence: str) -> bool:
@@ -518,23 +514,23 @@ _VET_SAID = _any(
     r"(?:兽医|医生|医院|大夫)[^。！？\n]{0,8}(?:说|诊断|告诉|确诊|查出|检查出)|确诊|诊断(?:为|是|出)")
 # 보호자의 짐작이나 아니라는 말. 병 이름 바로 곁에 있을 때만 본다.
 _GUESS_AFTER = re.compile(
-    r"^[^.!?。！？\n]{0,6}?(?:같[아은]|일까|인가|인지|인건|일지|아닌가|아니|의심|일 수|걱정|검색|맞나|이면|라면)|^[^.!?\n]{0,12}\b(?:or not|maybe|\?)|^(?:吗|吧|嘛|呢)|^[^。！？\n]{0,4}(?:怀疑|排除)", re.IGNORECASE)
+    r"^[^.!?。！？\n]{0,12}(?:아니|아닌|배제|음성)|^[^.!?。！？\n]{0,6}?(?:같[아은]|일까|인가|인지|인건|일지|아닌가|의심|일 수|걱정|검색|맞나|이면|라면)|^[^.!?\n]{0,12}(?:\bor not|\bmaybe|\bnot\b|n['’]t|ruled out|negative|\?)|^(?:吗|吧|嘛|呢)|^[^。！？\n]{0,6}(?:不是|阴性)|^[^。！？\n]{0,4}(?:怀疑|排除)", re.IGNORECASE)
 _GUESS_BEFORE = re.compile(
-    r"(?:혹시|아마|제 ?생각)[^.!?\n]{0,14}$|\b(?:i (?:think|guess|suspect|worry)|might|maybe|could|may|perhaps|possibl\w{1,2}|worried|afraid|is it|isn['’]?t|not|no|if|ruled out|looks like)\b[^.!?\n]{0,24}$"
-    r"|(?:是不是|会不会|可能|怀疑|担心|好像|应该|不是|没有|排除|如果|网上)[^。！？\n]{0,8}$", re.IGNORECASE)
+    r"(?:혹시|아마|제 ?생각)[^.!?\n]{0,14}$|\b(?:i (?:think|guess|suspect|worry)|might|maybe|could|may|perhaps|possibl\w{1,2}|worried|afraid|is it|not|no|never|without|if|(?:rul\w{1,3}|cleared) (?:it |him |her )?(?:out|of)|negative|free of|looks like)\b[^.!?\n]{0,24}$|n['’]?t\b[^.!?\n]{0,24}$"
+    r"|(?:是不是|会不会|可能|怀疑|担心|好像|应该|不是|不算|没|排除|如果|网上)[^。！？\n]{0,8}$", re.IGNORECASE)
 
 
 def told_diagnoses(question: str) -> frozenset[str]:
-    """보호자가 수의사에게 들었다고 적은 병 이름. 보호자가 짐작한 것은 넣지 않는다. 질문마다 한 번만 부른다."""
-    told = set()
+    """보호자가 수의사에게 들었다고 적은 병 이름. 보호자가 짐작한 것과 수의사가 아니라고 한 것은 넣지 않는다. 질문마다 한 번만 부른다."""
+    told, unsure = set(), set()
     for sentence in re.split(r"(?<=[.!?。！？\n])", question[:2000]):
         if not _VET_SAID.search(sentence):
             continue
         for match in _DISEASE_NAMES.finditer(sentence):
-            if not _GUESS_AFTER.search(sentence[match.end():match.end() + 20]) and not _GUESS_BEFORE.search(
-                    sentence[max(0, match.start() - 40):match.start()]):
-                told.add(match[0].strip())
-    return frozenset(told)
+            guessed = _GUESS_AFTER.search(sentence[match.end():match.end() + 20]) or _GUESS_BEFORE.search(
+                sentence[max(0, match.start() - 40):match.start()])
+            (unsure if guessed else told).add(match[0].strip().lstrip("是"))
+    return frozenset(told - unsure)
 
 
 def _without_told_diagnosis(sentence: str, told: frozenset[str]) -> str:

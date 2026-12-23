@@ -126,13 +126,13 @@ def _rule(ko: str, en: str, zh: str, always: str = "") -> _Rule:
 
 
 _HEAT = _rule(
-    r"따뜻|따듯|따스|포근|훈훈|뜨끈|보온|온열|핫팩|난로|난방|히터|찜질|전기 ?(?:장판|방석|요)|전구|담요|이불|덥혀|데워|온기|보일러|인큐베이터"
+    r"따뜻|따듯|따스|포근|훈훈|뜨끈|보온|온열|핫팩|난로|난방|히터|찜질|전자레인지|전기 ?(?:장판|방석|요)|전구|담요|이불|덥혀|데워|데운|데우|온기|보일러|인큐베이터"
     r"|(?:온도|체온)[^.!?,\n]{0,14}?(?:유지|맞[추춰]|올리|올려|높[이여게]|지켜|지키|보호|일정|\d)|(?:2[5-9]|3[0-5]) ?(?:~ ?\d\d ?)?(?:도(?![가-힣]*(?:넘|이상))|℃|°)",
-    r"\bwarm(?:th|er|ing|ed|ly)?\b|\bheat(?:ed|er|ers|ing)?\b(?! ?(?:stroke|stress|exhaustion))|\bhot[- ](?:water|pack|compress|towel)|\bblankets?\b|\bcosy\b|\bcozy\b|\bsnug\b|\bsnuggl\w{1,3}|\b(?:brooder|incubator|hand ?warmers?)\b|\bbody (?:heat|temperature)"
+    r"\bwarm(?:th|er|ing|ed|ly)?\b|\bheat(?:ed|er|ers|ing)?\b(?! ?(?:stroke|stress|exhaustion))|\bhot[- ](?:water|pack|compress|towel)|\bblankets?\b|\bcosy\b|\bcozy\b|\bsnug\b|\bsnuggl\w{1,3}|\b(?:brooder|incubator|hand ?warmers?|microwav\w{1,4})\b|\bbody (?:heat|temperature)"
     r"|\b(?:keep|keeping|maintain\w{0,3}|rais\w{1,3}|increas\w{1,3}|hold|set|steady|stable|constant|bump)\b[^.!?,\n]{0,30}\btemperature|\btemperature\b[^.!?,\n]{0,24}\b(?:up|around|about|between|at|steady|stable|above|\d)"
     r"|(?<!below )(?<!under )(?<!than )\b(?:7[89]|8\d|9\d|2[5-9]|3[0-5]) ?(?:°|℃|℉|degrees|[cf]\b)",
-    r"取?暖|保温|加热|加温|升温|热水袋|热源|热敷|毯|被子|恒温|保育箱|(?:温度|体温)[^，。！？]{0,6}(?:保持|维持|提高|升|稳定|恒定|在|\d)|(?:保持|维持|提高|升高|调高|稳定)[^，。！？]{0,6}(?:温度|体温)|(?:2[5-9]|3[0-5]) ?(?:度|℃|°)",
-    r"(?:춥지|차갑지|식지|추워지지|차가워지지|체온이? ?(?:떨어지|내려가|식)지|온도가? ?(?:떨어지|내려가)지) ?않|추위[^.!?\n]{0,8}(?:막|피|보호)|찬 ?(?:바람|공기)[^.!?\n]{0,10}(?:막|피|않)"
+    r"[取保]?暖|微波炉|保温|加热|加温|升温|热水袋|热源|热敷|毯|被子|恒温|保育箱|(?:温度|体温)[^，。！？]{0,6}(?:保持|维持|提高|升|稳定|恒定|在|\d)|(?:保持|维持|提高|升高|调高|稳定)[^，。！？]{0,6}(?:温度|体温)|(?:2[5-9]|3[0-5]) ?(?:度|℃|°)",
+    r"(?:춥지|추워하지|차갑지|식지|추워지지|차가워지지|체온이? ?(?:떨어지|내려가|식)지|온도가? ?(?:떨어지|내려가)지) ?않|추위[^.!?\n]{0,8}(?:막|피|보호)|찬 ?(?:바람|공기)[^.!?\n]{0,10}(?:막|피|않)"
     r"|(?:n['’]t|\b(?:not|never|avoid|prevent\w{0,3}|from|stop))\b[^.!?,\n]{0,20}\b(?:cold|chill\w{0,3}|los\w{1,3} heat|cool down|cool off)\b|\b(?:out of|protect\w{0,3} from) the cold\b"
     r"|(?:不要|别|不能|避免|防止|以免|免得|不让)[^，。！？\n]{0,8}(?:着凉|受凉|受寒|受冻|冻着|冷到|冷着|失温|变冷|太冷)|防寒|御寒")
 _COLD = _rule(

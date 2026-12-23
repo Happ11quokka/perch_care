@@ -14,9 +14,9 @@ from typing import NamedTuple
 
 from app.schemas.consultation import AnswerBasis, AttachedPhoto, BirdFindings, BirdRecords, ConsultationAnswer
 from app.services import (
-    ai_service, answer_second_check, answer_wording, first_aid, judgment_signs, owner_words, vector_search_service,
-    visit_summary_service,
+    ai_service, answer_second_check, answer_wording, first_aid, judgment_signs, vector_search_service, visit_summary_service,
 )
+from app.services.owner_signs import Heard, Said, hear
 
 MODEL = "gpt-4o-mini"
 _MAX_TOKENS = 1200
@@ -86,6 +86,9 @@ THE ANSWER
   only. Leave it empty when the records do not matter or say nothing about it.
 - care: 1 to 4 lines of general care that help with the question.
 - see_vet: 0 to 2 lines on when to contact a vet who treats birds.
+- vet_now: true if, in this question, the owner describes anything under RIGHT NOW as happening to a bird now or as
+  something that just happened, even in other words, as a doubt, or next to an everyday question. False for general
+  questions and for things the owner says did not happen. When unsure, true. Never mention this field.
 - photo_would_help: true if the question is about something a photo can show better than words, such as droppings,
   an eye, the beak, feathers, skin or a foot. Otherwise false.
 - avoid: every code below that fits what the owner describes, in this question or in the earlier messages about the same
@@ -113,18 +116,13 @@ class Earlier(NamedTuple):
     answer: str
 
 
-class Said(NamedTuple):
-    """이 대화에서 보호자가 앞서 한 말. 답을 받지 못했어도 있다."""
-    text: str
-    photo: AttachedPhoto | None = None
-
-
 class Written(NamedTuple):
     """[answer]가 null이면 AI가 형식을 지키지 않은 것이고, [content]의 글만 보여 준다. [basis]는 언제나 있다."""
     content: str
     answer: ConsultationAnswer | None
     basis: AnswerBasis
     photo_would_help: bool = False
+    vet_now: bool = False  # AI가 이 질문에 지금 병원에 가야 하는 증상이 있다고 보았다. 저장하거나 앱에 보내지 않는다
     signs: list[str] = []  # judgment_signs의 코드
     limits: frozenset[str] = frozenset()  # 이 새에게 하면 안 되는 응급 안내(first_aid.LIMITS)
     language: str = "ko"
@@ -139,10 +137,10 @@ class UnusableAnswer(Exception):
 
 async def write(
     question: str, records: list[BirdRecords], earlier: list[Earlier], app_language: str,
-    *, said_before: list[Said] = [], photo: AttachedPhoto | None = None, ask_signs: bool = False,
+    *, heard: Heard | None = None, photo: AttachedPhoto | None = None, ask_signs: bool = False,
     second_check: bool = False, deadline: float | None = None,
 ) -> Written:
-    """[earlier]는 AI에 보낼 최근 문답, [said_before]는 하면 안 되는 응급 안내를 가리려고 보는 보호자의 앞선 말 전부다.
+    """[earlier]는 AI에 보낼 최근 문답, [heard]는 이 질문에서 [hear]가 알아들은 것(없으면 질문만 보고 정한다).
     [photo]는 이 질문에 붙인 사진 결과. [ask_signs]는 판단 카드가 켜져 있을 때만 True다.
 
     [deadline]은 답을 마쳐야 하는 때(이벤트 루프의 시각). 두 번째 확인은 그 안에서만 한다.
@@ -171,12 +169,14 @@ async def write(
             "name": "consultation", "strict": True, "schema": _schema(len(records), ask_signs),
         }},
     )
+    heard = heard or hear(Said(question, photo), [], [bird.name for bird in records])
     written = _accept(response.choices[0].message.content or "", question, records, language)
     looked = answer_second_check.Looked()
     if second_check:
-        looked = await answer_second_check.look(_said_lines(written), urgent=_is_urgent(written), deadline=deadline)
+        urgent = heard.urgent or written.vet_now or _is_urgent(written)
+        looked = await answer_second_check.look(_said_lines(written), urgent=urgent, deadline=deadline)
         written = _without(written, looked.unsafe)
-    written = _finish(written, question, _hear(Said(question, photo), said_before, records))
+    written = _finish(written, question, heard)
     usage = getattr(response, "usage", None)
     return written._replace(
         signs=written.signs if ask_signs else [],
@@ -184,12 +184,8 @@ async def write(
         completion_tokens=usage and usage.completion_tokens + looked.completion_tokens)
 
 
-def without_ai(
-    question: str, records: list[BirdRecords], app_language: str,
-    *, said_before: list[Said] = [], photo: AttachedPhoto | None = None,
-) -> Written | None:
-    """AI가 답하지 못했을 때 보일 답: 병원에 연락하라는 말과 정해 둔 할 일. 지금 병원에 가야 하는 증상이 없으면 None."""
-    heard = _hear(Said(question, photo), said_before, records)
+def without_ai(question: str, app_language: str, heard: Heard) -> Written | None:
+    """AI 없이 보일 답: 병원에 연락하라는 말과 정해 둔 할 일. 지금 병원에 가야 하는 증상을 알아듣지 못했으면 None."""
     if not heard.urgent:
         return None
     language = _language_of(question, app_language)
@@ -199,48 +195,13 @@ def without_ai(
     return _finish(written, question, heard)
 
 
-def _finish(written: Written, question: str, heard: "_Heard") -> Written:
-    written = _safe_first_aid(written, heard)
+def _finish(written: Written, question: str, heard: Heard) -> Written:
+    urgent = heard.urgent or written.vet_now  # 어느 한쪽이라도 그렇다고 하면 급하다
+    written = _safe_first_aid(written, heard, urgent)
     if answer_wording.asks_about_medicine(question):
         written = _medicine_first(written)
-    return _vet_once(written)
-
-
-class _Heard(NamedTuple):
-    signs: list[str]     # 이번 질문의 말과 붙인 사진에서. judgment_signs의 코드와 사진의 점
-    limits: set[str]     # 이 대화에서 이 새에 대해 들은 모든 것에서
-    urgent: bool
-
-
-def _hear(now: Said, before: list[Said], records: list[BirdRecords]) -> _Heard:
-    """보호자의 말과 사진에서 알아들은 것. 판단 카드가 꺼져 있어도 쓴다.
-
-    앞에서 한 말은 하면 안 되는 안내에 언제나 더한다. 병원에 연락하라는 말은 이번에 새로 말한 증상이 있을 때만 앞의
-    증상과 합쳐서 정한다. 그러지 않으면 그 뒤의 모든 답에 되풀이된다.
-    """
-    signs, whose = _signs(now), _named(now, records)
-    earlier = [code for said in before if not _about_another(_named(said, records), whose) for code in _signs(said)]
-    new = set(judgment_signs.signs_of(signs)) - {judgment_signs.AGAIN, judgment_signs.HOT}
-    return _Heard(signs, first_aid.limits_of(signs + earlier),
-                  bool(new) and judgment_signs.level_of(signs + earlier) is judgment_signs.NOW)
-
-
-def _signs(said: Said) -> list[str]:
-    return owner_words.signs_in(said.text) + (said.photo.signs if said.photo else [])
-
-
-def _named(said: Said, records: list[BirdRecords]) -> set[str]:
-    """[said]가 말한 새의 이름. 이름만으로 가릴 수 없으면 비운다."""
-    names = [bird.name for bird in records]
-    if len(names) < 2 or any(len(name) < 2 or name in other for name in names for other in names if other is not name):
-        return set()
-    return {name for name in names if name in said.text} | (
-        {said.photo.bird_name} & set(names) if said.photo else set())
-
-
-def _about_another(before: set[str], now: set[str]) -> bool:
-    """앞의 말과 이번 질문이 모두 새의 이름을 말했고 서로 다른 새인가. 하나라도 분명하지 않으면 같은 새로 본다."""
-    return bool(before and now and not before & now)
+    written = _vet_once(written)
+    return _vet_last(written) if heard.maybe and not urgent else written
 
 
 def _language_of(question: str, app_language: str) -> str:
@@ -283,7 +244,7 @@ def _schema(birds: int, ask_signs: bool) -> dict:
     findings = {"birds": fields(**{f"bird_{number}": lines for number in range(1, birds + 1)})} if birds else {}
     signs = {"signs": {"type": "array", "items": {"type": "string", "enum": list(judgment_signs.CODES)}}}
     return fields(
-        owner_said=lines, headline={"type": "string"}, **findings, care=lines, see_vet=lines,
+        owner_said=lines, vet_now={"type": "boolean"}, headline={"type": "string"}, **findings, care=lines, see_vet=lines,
         photo_would_help={"type": "boolean"},
         avoid={"type": "array", "items": {"type": "string", "enum": list(first_aid.LIMITS)}}, **(signs if ask_signs else {}))
 
@@ -374,7 +335,7 @@ def _accept(text: str, question: str, records: list[BirdRecords], language: str)
     return Written(
         _as_text(answer), answer,
         AnswerBasis(owner_said=_owner_said(raw.get("owner_said"), question, check), from_records=from_records),
-        photo_would_help=raw.get("photo_would_help") is True,
+        photo_would_help=raw.get("photo_would_help") is True, vet_now=raw.get("vet_now") is True,
         signs=[code for code in _lines(raw.get("signs")) if code in judgment_signs.CODES],
         limits=frozenset(_lines(raw.get("avoid"))) & set(first_aid.LIMITS),
         language=language)
@@ -418,32 +379,58 @@ def _vet_once(written: Written) -> Written:
     return _edited(written, edit)
 
 
-def _safe_first_aid(written: Written, heard: _Heard) -> Written:
-    """하면 안 되는 응급 안내를 빼고, 지금 병원에 가야 하는 증상이면 AI가 무엇이라고 답하든 병원에 연락하라는 말부터
-    보이고 정해 둔 할 일을 먼저 둔다. AI의 할 일은 그 뒤에 모두 남긴다."""
+def _safe_first_aid(written: Written, heard: Heard, urgent: bool) -> Written:
+    """하면 안 되는 응급 안내를 빼고, 급하면 AI가 무엇이라고 답하든 병원에 연락하라는 말부터 보인다. 증상을 알아들었으면
+    정해 둔 할 일을 먼저 둔다(AI만 급하다고 했으면 무슨 증상인지 몰라 두지 않는다). AI의 할 일은 그 뒤에 모두 남긴다."""
     language = written.language
     limits = written.limits | heard.limits
 
     def unsafe(sentence: str) -> bool:
-        return first_aid.breaks(sentence, limits) or heard.urgent and answer_wording.puts_vet_off(sentence)
+        return first_aid.breaks(sentence, limits) or urgent and answer_wording.puts_vet_off(sentence)
 
     def edit(line: str) -> str:
         return answer_wording.replaced([(sentence, "unsafe" if unsafe(sentence) else None)
                                         for sentence in answer_wording.SENTENCE_END.split(line)], language, keep_vet=True)
-    if limits or heard.urgent:
-        written = _edited(written, edit)
-    if not heard.urgent:
-        return written
-    fixed, to_do = answer_wording.VET_NOW[language], first_aid.lines(heard.signs, language, limits)
+    if limits or urgent:
+        written = _edited(written, edit, if_empty="")
+    if not urgent:
+        return _without_gap(written)
+    fixed, to_do = answer_wording.VET_NOW[language], first_aid.lines(heard.signs, language, limits) if heard.urgent else []
     space = "" if language == "zh" else " "
     if not (answer := written.answer):
-        start = "" if answer_wording.says_now(_said_lines(written)[0]) else f"{fixed}\n\n"
-        return written._replace(content=start + written.content + "\n\n" + "\n".join(f"- {line}" for line in to_do))
-    headline = answer.headline
-    if not answer_wording.says_now(headline):
-        headline = fixed if headline == answer_wording.CANNOT_JUDGE[language] else f"{fixed}{space}{headline}"
+        rest = [written.content.replace(fixed, "").strip(), "\n".join(f"- {line}" for line in to_do)]
+        return written._replace(content="\n\n".join([fixed, *filter(None, rest)]))
+    headline = "" if answer.headline == answer_wording.CANNOT_JUDGE[language] else answer.headline.replace(fixed, "").strip()
     care = list(dict.fromkeys(to_do + answer.care))
-    answer = answer.model_copy(update={"headline": headline, "care": care})
+    answer = answer.model_copy(update={"headline": f"{fixed}{space}{headline}".strip(), "care": care})
+    return written._replace(content=_as_text(answer), answer=answer)
+
+
+def _without_gap(written: Written) -> Written:
+    """하면 안 되는 안내를 빼서 첫 문장이 없어졌으면 다음 줄이 올라온다. 건강을 판단할 수 없다는 말은 여기 맞지 않는다."""
+    only_vet = answer_wording.VET_IF_URGENT[written.language]
+    if not (answer := written.answer):
+        return written if written.content else written._replace(content=only_vet)
+    if answer.headline:
+        return written
+    care, see_vet = list(answer.care), list(answer.see_vet)
+    headline = care.pop(0) if care else see_vet.pop(0) if see_vet else only_vet
+    answer = answer.model_copy(update={"headline": headline, "care": care, "see_vet": see_vet})
+    return written._replace(content=_as_text(answer), answer=answer)
+
+
+def _vet_last(written: Written) -> Written:
+    """답은 그대로 두고 맨 끝에 정해 둔 한 줄을 붙인다."""
+    fixed = answer_wording.VET_IF_URGENT[written.language]
+    if written.content == fixed:
+        return written  # 그 말만 남은 답
+    # AI가 앞의 답을 따라 썼을 수 있다
+    written = _without_gap(_edited(written, lambda line: line.replace(fixed, "").strip(), if_empty=""))
+    if written.content == fixed:
+        return written
+    if not (answer := written.answer):
+        return written._replace(content=f"{written.content}\n\n{fixed}")
+    answer = answer.model_copy(update={"see_vet": [*answer.see_vet, fixed]})
     return written._replace(content=_as_text(answer), answer=answer)
 
 
@@ -459,17 +446,18 @@ def _medicine_first(written: Written) -> Written:
     return rest._replace(content=_as_text(answer), answer=answer)
 
 
-def _edited(written: Written, edit: Callable[[str], str]) -> Written:
-    """앵박사가 한 말을 한 줄씩 [edit]한 답. 빈 줄은 빠지고, 첫 문장이 없어지면 정해 둔 말이 들어간다."""
+def _edited(written: Written, edit: Callable[[str], str], if_empty: str | None = None) -> Written:
+    """앵박사가 한 말을 한 줄씩 [edit]한 답. 빈 줄은 빠지고, 첫 문장이 없어지면 [if_empty](없으면 판단할 수 없다는 말)."""
     def lines(before: list[str]) -> list[str]:
         return list(dict.fromkeys(line for line in map(edit, before) if any(ch.isalnum() for ch in line)))
 
-    cannot_judge = answer_wording.CANNOT_JUDGE[written.language]
+    if if_empty is None:
+        if_empty = answer_wording.CANNOT_JUDGE[written.language]
     if not (before := written.answer):
         kept = [edit(line) for line in written.content.splitlines()]
         kept = [line for line, was in zip(kept, written.content.splitlines()) if not was or any(ch.isalnum() for ch in line)]
-        return written._replace(content=_joined(kept) or cannot_judge)
-    headline = edit(before.headline) or cannot_judge  # 보이는 차례대로 고친다
+        return written._replace(content=_joined(kept) or if_empty)
+    headline = edit(before.headline) or if_empty  # 보이는 차례대로 고친다
     from_records = [bird.model_copy(update={"lines": kept}) for bird in before.from_records if (kept := lines(bird.lines))]
     answer = ConsultationAnswer(
         headline=headline, from_records=from_records,

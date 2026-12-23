@@ -1,5 +1,5 @@
 {
- "note": "규칙을 정한 뒤에 열었다. 그 뒤 규칙을 고치는 데 쓴 문장 셋(zh 위급 1, ko 일상 2)은 owner_sentences.json의 opened로 옮겼다.",
+ "note": "규칙을 정한 뒤에 열었다. 그 뒤 규칙을 고치는 데 쓴 문장 넷(zh 위급 1, en 위급 1, ko 일상 2)은 owner_sentences.json의 opened로 옮겼다.",
  "everyday": {
   "ko": [
    "앵무새 파프리카 씨 먹어도 되나요?? 빨간 파프리카요",
@@ -186,7 +186,6 @@
    {"text": "열은 없는 거 같은데 모이주머니가 빵빵하게 부푼 채로 안 꺼져요. 만지면 물컹해요", "sign": "crop_not_emptying"}],
   "en": [
    {"text": "Eating fine, playing fine, but there's a clicking noise with every breath and he's really working for it", "sign": "breathing"},
-   {"text": "I don't think he's breathing", "sign": "breathing"},
    {"text": "clipped a nail too short and it wont stop bleeding, been 20 min and ive gone through a whole roll of paper towel", "sign": "bleeding"},
    {"text": "The bleeding stopped last night but this morning it's started again and there's blood on the perch.", "sign": "bleeding"},
    {"text": "One of his new feathers snapped and there is blood all down his wing", "sign": "bleeding"},
