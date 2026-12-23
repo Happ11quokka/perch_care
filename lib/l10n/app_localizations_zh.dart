@@ -2138,6 +2138,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get terms_consentTitle => '请同意以下条款以继续使用';
 
   @override
+  String get terms_changedTitle => '条款已更新，请重新同意';
+
+  @override
   String get terms_agreeAndContinue => '同意并继续';
 
   @override

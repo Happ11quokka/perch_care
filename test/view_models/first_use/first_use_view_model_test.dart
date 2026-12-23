@@ -11,19 +11,24 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:perch_care/src/data/terms_content.dart';
 import 'package:perch_care/src/models/first_use.dart';
 import 'package:perch_care/src/services/api/api_client.dart';
 import 'package:perch_care/src/services/api/token_service.dart';
+import 'package:perch_care/src/services/auth/auth_service.dart';
 import 'package:perch_care/src/view_models/first_use/first_use_view_model.dart';
 
 class _FakeServer {
   String? step;
+  String? afterReagree;
   bool online = true;
   final requests = <(String, Object?)>[];
+  final termsVersions = <String?>[];
 
   Future<http.Response> handle(http.Request request) async {
     if (!online) throw const SocketException('offline');
     final path = request.url.path.split('/first-use').last;
+    termsVersions.add(request.url.queryParameters['terms_version']);
     requests.add((
       '${request.method} $path',
       request.body.isEmpty ? null : jsonDecode(request.body),
@@ -32,6 +37,7 @@ class _FakeServer {
       step = switch (path) {
         '/terms' => 'nickname',
         '/nickname' => 'bird',
+        '/reagree' => afterReagree,
         _ => null,
       };
     }
@@ -160,5 +166,72 @@ void main() {
     expect(await resumed(), isNull);
     server.step = 'bird';
     expect(await resumed(), FirstUseStep.bird);
+  });
+
+  group('약관이 바뀌면', () {
+    test('앱이 보여 줄 약관의 버전을 알리고, 필수 항목만 다시 보낸다', () async {
+      server
+        ..step = 'reagree'
+        ..afterReagree = 'weight';
+      await launch((app, viewModel) async {
+        await viewModel.resume();
+        expect(app.read(firstUseViewModelProvider), FirstUseStep.reagree);
+        await viewModel.reagree(const TermsConsent());
+        expect(app.read(firstUseViewModelProvider), FirstUseStep.weight);
+      });
+      expect(server.termsVersions.first, TermsContent.version);
+      expect(server.requests.last.$1, 'POST /reagree');
+      expect(server.requests.last.$2, {
+        'agreements': [
+          for (final kind in ['age_14', 'terms', 'privacy'])
+            {'kind': kind, 'version': TermsContent.version, 'agreed': true},
+        ],
+      });
+    });
+
+    test('로그인할 때도 버전을 알린다', () async {
+      // 가짜 서버의 답에는 토큰이 없어 로그인은 끝나지 않는다. 보낸 것만 본다.
+      await launch((_, _) async {
+        final auth = AuthService.instance;
+        for (final signIn in [
+          () => auth.signInWithEmailPassword(email: 'a@b.com', password: 'p'),
+          () => auth.signInWithGoogle(idToken: 't'),
+          () => auth.signInWithApple(idToken: 't'),
+        ]) {
+          await expectLater(signIn(), throwsA(anything));
+        }
+      });
+      expect(
+        [for (final r in server.requests) (r.$2! as Map)['terms_version']],
+        List.filled(3, TermsContent.version),
+      );
+    });
+
+    test('흐름을 마친 사용자에게도 새 버전의 앱에서 한 번 더 묻는다', () async {
+      expect(await resumed(), isNull);
+      expect(await resumed(), isNull);
+      expect(server.requests, hasLength(1));
+
+      // 약관이 바뀌기 전의 앱이 남긴 기록
+      final prefs = await SharedPreferences.getInstance();
+      final key = prefs.getKeys().singleWhere((k) => k.contains('step'));
+      final kept = prefs.getString(key)!;
+      expect(kept, contains(TermsContent.version));
+      await prefs.setString(
+        key,
+        kept.replaceAll(TermsContent.version, '2020-01-01'),
+      );
+      server.step = 'reagree';
+      expect(await resumed(), FirstUseStep.reagree);
+    });
+
+    test('오프라인이면 막지 않고 다음에 켤 때 묻는다', () async {
+      server.step = 'reagree';
+      expect(await resumed(), FirstUseStep.reagree);
+      server.online = false;
+      expect(await resumed(), isNull);
+      server.online = true;
+      expect(await resumed(), FirstUseStep.reagree);
+    });
   });
 }

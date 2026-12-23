@@ -3,7 +3,7 @@ from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints, field_validator
 
-from app.schemas.first_use import Agreements
+from app.schemas.first_use import Agreements, TermsVersion
 
 
 def _validate_password_strength(password: str) -> str:
@@ -54,6 +54,8 @@ class VerifiedSignUpRequest(SignUpRequest):
 class LoginRequest(BaseModel):
     email: str
     password: str
+    # 새 앱이 보여 줄 약관의 버전. 보내면 다시 동의받을 때 next_step이 reagree다.
+    terms_version: TermsVersion | None = None
 
 
 class TokenResponse(BaseModel):
@@ -91,6 +93,7 @@ class OAuthRequest(BaseModel):
     # 같은 이메일의 기존 계정에 자동으로 연결할지. 이 항목을 보내지 않는 출시된 앱(2.1.1 이하)은
     # 자동 연결에 의존하므로 기본값을 바꾸지 않는다. 새 앱은 false를 보낸다.
     auto_link: bool = True
+    terms_version: TermsVersion | None = None  # LoginRequest와 같다
 
 
 class OAuthLoginResponse(BaseModel):

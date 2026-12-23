@@ -35,7 +35,14 @@ enum _Consent {
 
 /// 약관 동의 시트의 내용. 필수 항목을 모두 골라야 [onAgreed]를 부를 수 있다.
 class TermsConsentSheet extends StatefulWidget {
-  const TermsConsentSheet({super.key, required this.onAgreed});
+  const TermsConsentSheet({
+    super.key,
+    required this.onAgreed,
+    this.changed = false,
+  });
+
+  /// 약관이 바뀌어 다시 묻는지. 필수 항목만 묻고 소식 수신은 지금 설정을 둔다.
+  final bool changed;
 
   /// null이면 저장하는 중이라 누를 수 없다.
   final ValueChanged<TermsConsent>? onAgreed;
@@ -49,10 +56,13 @@ class _TermsConsentSheetState extends State<TermsConsentSheet> {
 
   final _agreed = <_Consent>{};
 
-  bool get _allAgreed => _agreed.length == _Consent.values.length;
+  Set<_Consent> get _items =>
+      widget.changed ? _required : _Consent.values.toSet();
+
+  bool get _allAgreed => _agreed.length == _items.length;
 
   void _toggleAll() => setState(
-        () => _allAgreed ? _agreed.clear() : _agreed.addAll(_Consent.values),
+        () => _allAgreed ? _agreed.clear() : _agreed.addAll(_items),
       );
 
   void _toggle(_Consent item) => setState(
@@ -64,14 +74,18 @@ class _TermsConsentSheetState extends State<TermsConsentSheet> {
     final l10n = AppLocalizations.of(context);
     final onAgreed = widget.onAgreed;
     return PerchBottomSheet(
-      title: l10n.terms_consentTitle,
+      title: widget.changed
+          ? l10n.terms_changedTitle
+          : l10n.terms_consentTitle,
       actions: [
         PerchButton(
           label: l10n.terms_agreeAndContinue,
           onPressed: onAgreed != null && _agreed.containsAll(_required)
               ? () => onAgreed(
                     TermsConsent(
-                      marketing: _agreed.contains(_Consent.marketing),
+                      marketing: widget.changed
+                          ? null
+                          : _agreed.contains(_Consent.marketing),
                     ),
                   )
               : null,
@@ -95,7 +109,8 @@ class _TermsConsentSheetState extends State<TermsConsentSheet> {
             (_Consent.age, l10n.terms_requiredAge),
             (_Consent.terms, l10n.terms_requiredTerms),
             (_Consent.privacy, l10n.terms_requiredPrivacy),
-            (_Consent.marketing, l10n.terms_optionalMarketing),
+            if (!widget.changed)
+              (_Consent.marketing, l10n.terms_optionalMarketing),
           ])
             Row(
               children: [

@@ -2279,6 +2279,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get terms_consentTitle => 'Please agree to continue';
 
   @override
+  String get terms_changedTitle => 'Our terms have changed. Please agree again';
+
+  @override
   String get terms_agreeAndContinue => 'Agree and continue';
 
   @override

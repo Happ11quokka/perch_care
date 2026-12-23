@@ -44,5 +44,5 @@ class NicknameRequest(BaseModel):
 
 
 class FirstUseResponse(BaseModel):
-    # terms, nickname, bird, weight, reminder. null이면 첫 사용 흐름이 없거나 끝났다.
+    # terms, nickname, bird, weight, reminder. 바뀐 약관에 다시 동의해야 하면 reagree. null이면 할 것이 없다.
     next_step: str | None

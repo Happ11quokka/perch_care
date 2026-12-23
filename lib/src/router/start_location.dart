@@ -19,6 +19,9 @@ String startLocation(StartDestination destination) {
     case StartDestination.firstUse:
       NotificationNavigation.takePendingLocation();
       return firstUsePath;
+    case StartDestination.reagree:
+      // 누른 알림은 동의한 뒤에 연다.
+      return firstUsePath;
     case StartDestination.login:
       return RoutePaths.login;
     case StartDestination.intro:

@@ -713,6 +713,7 @@
   "shelter_virtualQueued": "Couldn't send it. It will be sent next time",
   "shelter_notRegistered": "This device is no longer connected. Connect it again",
   "terms_consentTitle": "Please agree to continue",
+  "terms_changedTitle": "Our terms have changed. Please agree again",
   "terms_agreeAndContinue": "Agree and continue",
   "nickname_title": "What name should\nfriends see?",
   "nickname_note": "You can change it later",

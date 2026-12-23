@@ -46,11 +46,11 @@ def _session(user: User, has_pets: bool, session_id: str | None = None) -> dict:
     }
 
 
-async def _login_session(db: AsyncSession, user: User) -> dict:
+async def _login_session(db: AsyncSession, user: User, terms_version: str | None = None) -> dict:
     """로그인 응답. 새 앱이 어디로 갈지 정하도록 첫 사용 흐름의 다음 단계도 담는다."""
     return {
         **_session(user, await _user_has_pets(db, user.id)),
-        "next_step": await first_use_service.next_step(db, user.id, starting=True),
+        "next_step": await first_use_service.next_step(db, user.id, starting=True, terms_version=terms_version),
     }
 
 
@@ -182,7 +182,7 @@ async def signup_verified(
     return await _login_session(db, user)
 
 
-async def login(db: AsyncSession, email: str, password: str, place: str) -> dict:
+async def login(db: AsyncSession, email: str, password: str, place: str, terms_version: str | None = None) -> dict:
     user = await _find_user_by_email(db, email)
 
     # 여기부터 셀 때까지 await가 없어야 한다. 있으면 동시에 온 요청이 한도를 함께 지나간다.
@@ -192,7 +192,7 @@ async def login(db: AsyncSession, email: str, password: str, place: str) -> dict
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
     _login_limit.clear_place(email, place)
 
-    return await _login_session(db, user)
+    return await _login_session(db, user, terms_version)
 
 
 async def refresh_tokens(db: AsyncSession, refresh_token: str) -> dict:
@@ -213,7 +213,7 @@ async def refresh_tokens(db: AsyncSession, refresh_token: str) -> dict:
     return _session(user, has_pets, payload.get("sid"))
 
 
-async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: str | None = None, nickname: str | None = None, auto_link: bool = True) -> dict:
+async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: str | None = None, nickname: str | None = None, auto_link: bool = True, terms_version: str | None = None) -> dict:
     # Look up by social account
     result = await db.execute(
         select(SocialAccount).where(
@@ -230,7 +230,7 @@ async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: 
         if not user:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
 
-        return {"status": "authenticated", **await _login_session(db, user)}
+        return {"status": "authenticated", **await _login_session(db, user, terms_version)}
 
     # === Auto-create user for new OAuth users ===
 
@@ -282,7 +282,7 @@ async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: 
         db.add(new_social)
         await db.flush()
 
-        return {"status": "authenticated", **await _login_session(db, existing_user)}
+        return {"status": "authenticated", **await _login_session(db, existing_user, terms_version)}
 
     # Create new user + social account
     # 새 앱은 바로 뒤에 이름을 묻는다. 친구에게 보일 이름이라 이메일 앞부분으로 채우지 않는다.
@@ -307,7 +307,7 @@ async def oauth_login(db: AsyncSession, provider: str, provider_id: str, email: 
 
     if not auto_link:
         await first_use_service.mark(db, new_user.id)
-    return {"status": "authenticated", **await _login_session(db, new_user)}
+    return {"status": "authenticated", **await _login_session(db, new_user, terms_version)}
 
 
 async def _get_code(db: AsyncSession, model: type, email: str):

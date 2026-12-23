@@ -3820,6 +3820,12 @@ abstract class AppLocalizations {
   /// **'서비스 이용에 동의해 주세요'**
   String get terms_consentTitle;
 
+  /// No description provided for @terms_changedTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'약관이 바뀌었어요. 다시 동의해 주세요'**
+  String get terms_changedTitle;
+
   /// No description provided for @terms_agreeAndContinue.
   ///
   /// In ko, this message translates to:

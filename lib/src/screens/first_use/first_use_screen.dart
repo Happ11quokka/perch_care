@@ -12,12 +12,14 @@ import '../../router/route_names.dart';
 import '../../router/route_paths.dart';
 import '../../router/routes/bird_routes.dart';
 import '../../router/routes/first_use_routes.dart';
+import '../../router/start_location.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
 import '../../theme/typography.dart';
 import '../../utils/credential_rules.dart';
 import '../../utils/error_handler.dart';
 import '../../view_models/auth/auth_view_model.dart';
+import '../../view_models/auth/start_destination.dart';
 import '../../view_models/feature_switch/feature_switch_view_model.dart';
 import '../../view_models/first_use/first_use_view_model.dart';
 import '../../widgets/perch/perch.dart';
@@ -29,6 +31,8 @@ import 'terms_consent.dart';
 ///
 /// 어느 단계인지는 [firstUseViewModelProvider]가 정한다. 첫 체중과 알림은 기록 탭에서
 /// 이어진다. 약관과 이름에서 뒤로 가면 로그아웃하고 로그인 화면으로 간다.
+///
+/// 약관이 바뀌었을 때 다시 동의받는 화면이기도 하다. 동의하면 하던 곳으로 간다.
 class FirstUseScreen extends ConsumerStatefulWidget {
   const FirstUseScreen({super.key});
 
@@ -56,6 +60,15 @@ class _FirstUseScreenState extends ConsumerState<FirstUseScreen> {
     }
   }
 
+  /// 다시 동의했다. 새를 등록하기 전이면 이 화면에서 이어 가고, 아니면 하던 곳으로 간다.
+  void _goOn() {
+    final step = ref.read(firstUseViewModelProvider);
+    if (step?.isBeforeBird ?? false) return;
+    context.go(
+      startLocation(startDestination(isLoggedIn: true, firstUseStep: step)),
+    );
+  }
+
   void _recordFirstWeight(Pet bird) {
     if (ref.read(featureEnabledProvider(AppFeature.shelter))) {
       context.push(firstUseShelterPath, extra: bird);
@@ -73,6 +86,8 @@ class _FirstUseScreenState extends ConsumerState<FirstUseScreen> {
     ref.watch(featureEnabledProvider(AppFeature.shelter));
 
     final body = switch (_shown) {
+      // 이미 쓰던 사용자라 뒤로 가도 로그아웃하지 않는다. 앱을 나갔다 켜면 다시 묻는다.
+      FirstUseStep.reagree => _TermsStep(changed: true, onDone: _goOn),
       FirstUseStep.terms => _BackHandler(
           onBack: _logout,
           child: const _TermsStep(),
@@ -118,8 +133,12 @@ class _BackHandler extends StatelessWidget {
 }
 
 /// 소셜 로그인으로 처음 들어온 사람의 약관 동의. 이메일은 가입 화면이 먼저 받는다.
+/// [changed]면 바뀐 약관에 다시 동의받는다.
 class _TermsStep extends ConsumerStatefulWidget {
-  const _TermsStep();
+  const _TermsStep({this.changed = false, this.onDone});
+
+  final bool changed;
+  final VoidCallback? onDone;
 
   @override
   ConsumerState<_TermsStep> createState() => _TermsStepState();
@@ -131,7 +150,11 @@ class _TermsStepState extends ConsumerState<_TermsStep> {
   Future<void> _agree(TermsConsent consent) async {
     setState(() => _saving = true);
     try {
-      await ref.read(firstUseViewModelProvider.notifier).agreeToTerms(consent);
+      final viewModel = ref.read(firstUseViewModelProvider.notifier);
+      await (widget.changed
+          ? viewModel.reagree(consent)
+          : viewModel.agreeToTerms(consent));
+      if (mounted) widget.onDone?.call();
     } catch (e) {
       if (mounted) _showError(context, e);
     } finally {
@@ -167,7 +190,10 @@ class _TermsStepState extends ConsumerState<_TermsStep> {
                   constraints: BoxConstraints(
                     maxHeight: MediaQuery.sizeOf(context).height * 0.9,
                   ),
-                  child: TermsConsentSheet(onAgreed: _saving ? null : _agree),
+                  child: TermsConsentSheet(
+                    changed: widget.changed,
+                    onAgreed: _saving ? null : _agree,
+                  ),
                 ),
               ],
             ),

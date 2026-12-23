@@ -3,8 +3,9 @@ import '../data/terms_content.dart';
 /// 첫 사용 흐름의 단계. 다음에 할 단계는 서버가 정한다.
 ///
 /// 이름은 서버의 `next_step` 값과 같다. [bird]까지는 앱을 쓰기 전에 거치고, 그 뒤는
-/// 기록 탭에서 이어 간다.
+/// 기록 탭에서 이어 간다. [reagree]는 흐름과 따로, 약관이 바뀌었을 때 새가 있어도 거친다.
 enum FirstUseStep {
+  reagree,
   terms,
   nickname,
   bird,
@@ -20,17 +21,17 @@ enum FirstUseStep {
 
 /// 약관 화면의 답. 만 14세 이상임을 확인하고 필수 약관에 모두 동의해야 만들 수 있다.
 class TermsConsent {
-  const TermsConsent({required this.marketing});
+  const TermsConsent({this.marketing});
 
-  /// 선택 동의: 소식과 혜택 알림.
-  final bool marketing;
+  /// 선택 동의: 소식과 혜택 알림. 묻지 않았으면 null이고 지금 설정이 그대로 남는다.
+  final bool? marketing;
 
   List<Map<String, dynamic>> toJson() => [
         for (final (kind, agreed) in [
           ('age_14', true),
           ('terms', true),
           ('privacy', true),
-          ('marketing', marketing),
+          if (marketing case final marketing?) ('marketing', marketing),
         ])
           {'kind': kind, 'version': TermsContent.version, 'agreed': agreed},
       ];

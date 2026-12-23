@@ -40,7 +40,7 @@ async def signup_verified(request: Request, body: VerifiedSignUpRequest, db: Asy
 @router.post("/login", response_model=TokenResponse)
 @limiter.limit("10/minute")
 async def login(request: Request, body: LoginRequest, db: AsyncSession = Depends(get_db)):
-    return await auth_service.login(db, body.email, body.password, client_ip(request))
+    return await auth_service.login(db, body.email, body.password, client_ip(request), body.terms_version)
 
 
 @router.post("/email-status", response_model=EmailStatusResponse)
@@ -73,6 +73,7 @@ async def oauth_login(provider: str, request: Request, body: OAuthRequest, db: A
         # Apple은 첫 로그인 때만 앱을 통해 이름을 준다. 표시용이라 본문 값을 써도 된다.
         nickname=body.full_name or identity["name"],
         auto_link=body.auto_link,
+        terms_version=body.terms_version,
     )
 
 

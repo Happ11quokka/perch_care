@@ -2155,6 +2155,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get terms_consentTitle => '서비스 이용에 동의해 주세요';
 
   @override
+  String get terms_changedTitle => '약관이 바뀌었어요. 다시 동의해 주세요';
+
+  @override
   String get terms_agreeAndContinue => '동의하고 계속하기';
 
   @override

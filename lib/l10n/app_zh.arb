@@ -723,6 +723,7 @@
   "shelter_virtualQueued": "未能发送，下次会重新发送",
   "shelter_notRegistered": "此设备的连接已断开，请重新连接",
   "terms_consentTitle": "请同意以下条款以继续使用",
+  "terms_changedTitle": "条款已更新，请重新同意",
   "terms_agreeAndContinue": "同意并继续",
   "nickname_title": "请设置一个\n好友能看到的名字",
   "nickname_note": "以后可以修改",
