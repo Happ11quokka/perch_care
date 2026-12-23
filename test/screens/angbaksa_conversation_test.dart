@@ -34,6 +34,7 @@ import 'package:perch_care/src/view_models/feature_switch/feature_switch_view_mo
 import 'package:perch_care/src/widgets/perch/perch.dart';
 
 import '../support/fake_consultations.dart';
+import '../support/server_photos.dart';
 
 class _Quota extends Mock implements AiQuotaRepository {}
 
@@ -321,7 +322,12 @@ void main() {
             text,
             photo: server.asked.last.photo == null
                 ? null
-                : photoJson('p', birdId: 'b', birdName: '보리'),
+                : photoJson(
+                    'p',
+                    birdId: 'b',
+                    birdName: '보리',
+                    imageUrl: '/uploads/u/p.jpg',
+                  ),
           ),
           answerJson('답 $id', suggestPhoto: server.asked.last.photo == null),
         );
@@ -343,7 +349,8 @@ void main() {
     expect((server.asked.last.photo, server.asked.last.text), ('p', '이거예요'));
     expect(server.asked.last.conversation, server.asked.first.conversation);
     expect(find.text('보리 · 배설물 사진 확인'), findsNothing);
-    expect(find.text('보리 · 배설물로 분석했어요'), findsOneWidget);
+    expect(find.text('보리 · AI가 배설물로 분석했어요'), findsOneWidget);
+    expect(shownServerPhotos(tester), ['/uploads/u/p.jpg']);
     expect(find.text('변이 노란색으로 보여요'), findsOneWidget);
   });
 

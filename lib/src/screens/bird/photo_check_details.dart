@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../config/environment.dart';
+import '../../services/photo/server_photo.dart';
 import '../../models/health_check_record.dart';
 import '../../models/photo_check.dart';
 import '../../theme/colors.dart';
@@ -153,11 +153,10 @@ class _Photo extends StatelessWidget {
 
     return ClipRRect(
       borderRadius: AppRadius.radiusMd,
-      child: Image.network(
-        Environment.resolveImageUrl(url),
+      child: Image(
+        image: ServerPhoto.sized(url, large ? 1080 : 168),
         width: large ? double.infinity : 56,
         height: large ? 220 : 56,
-        cacheWidth: large ? 1080 : 168,
         fit: BoxFit.cover,
         semanticLabel: AppLocalizations.of(context).birdProfile_photo,
         errorBuilder: (context, _, _) => _missing(context, failed: true),

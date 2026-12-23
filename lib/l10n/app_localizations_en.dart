@@ -469,7 +469,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationSettings_weeklySummaryHint =>
-      'A recap of the week\'s records';
+      'A reminder to look back after a week with records';
 
   @override
   String get notificationSettings_marketing => 'News and offers';
@@ -1140,6 +1140,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get angbaksa_more => 'Show more';
+
+  @override
+  String get angbaksa_aiNotice =>
+      'Dr. Parrot is an AI. Its answers can be wrong';
+
+  @override
+  String get angbaksa_aiAnswer => 'Answer written by AI';
 
   @override
   String get angbaksa_answerNote =>
@@ -1935,7 +1942,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'droppings': 'droppings',
       'other': 'photo',
     });
-    return 'Checked as $_temp0';
+    return 'Checked by AI as $_temp0';
   }
 
   @override
@@ -1986,7 +1993,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photo_disclaimer =>
-      'This is based on one photo only. It is not a diagnosis.';
+      'AI wrote this from one photo only. It is not a diagnosis.';
 
   @override
   String streak_days(int count) {
@@ -2453,6 +2460,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String settings_contactCopied(String email) {
     return 'Couldn\'t open a mail app, so the address was copied\n$email';
   }
+
+  @override
+  String get settings_usageStats => 'Share usage statistics';
+
+  @override
+  String get settings_usageStatsHint =>
+      'Helps us improve the app. Names and records are not sent';
 
   @override
   String get settings_version => 'Version';

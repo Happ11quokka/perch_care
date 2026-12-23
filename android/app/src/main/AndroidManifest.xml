@@ -1,8 +1,13 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- 병원까지의 거리 계산에만 쓴다. 대략적인 위치만 허용해도 된다. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <!-- 이용 통계 라이브러리가 넣는 광고 번호 권한을 뺀다. 광고 번호는 쓰지 않는다. -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove"/>
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove"/>
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove"/>
     <!-- 위치 기능이 없는 기기에도 설치할 수 있게 한다. -->
     <uses-feature android:name="android.hardware.location" android:required="false"/>
     <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
@@ -46,6 +51,14 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- 이용 통계는 꺼진 채로 시작하고, 동의한 사용자일 때 앱이 켠다(AnalyticsService.setCollecting).
+             광고와 기기의 고유 번호는 켠 뒤에도 쓰지 않는다. -->
+        <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
+        <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />
+        <meta-data android:name="google_analytics_ssaid_collection_enabled" android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_ad_storage" android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_ad_user_data" android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_ad_personalization_signals" android:value="false" />
         <!-- 프로필 사진 자르기 화면(image_cropper). 앱이 직접 선언해야 열린다. -->
         <activity
             android:name="com.yalantis.ucrop.UCropActivity"

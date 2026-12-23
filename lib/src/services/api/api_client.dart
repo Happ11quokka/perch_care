@@ -66,6 +66,17 @@ class ApiClient {
     return _handleResponse(response);
   }
 
+  /// 파일을 돌려주는 GET 요청.
+  Future<Uint8List> getFile(String path) async {
+    final uri = Uri.parse('$_baseUrl$path');
+    final response = await _makeRequest(
+      () => _httpClient.get(uri, headers: _authHeaders),
+      timeout: _fileTimeout,
+    );
+    if (response.statusCode != 200) _handleError(response);
+    return response.bodyBytes;
+  }
+
   /// POST 요청
   Future<dynamic> post(String path, {Map<String, dynamic>? body, bool auth = true}) async {
     final uri = Uri.parse('$_baseUrl$path');

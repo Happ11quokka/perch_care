@@ -454,7 +454,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notificationSettings_weeklySummary => '每周总结';
 
   @override
-  String get notificationSettings_weeklySummaryHint => '为您整理一周的记录';
+  String get notificationSettings_weeklySummaryHint => '有记录的一周结束后，提醒您回顾';
 
   @override
   String get notificationSettings_marketing => '资讯与优惠通知';
@@ -1073,6 +1073,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get angbaksa_more => '展开';
+
+  @override
+  String get angbaksa_aiNotice => '鹦鹉博士是 AI，回答可能有误';
+
+  @override
+  String get angbaksa_aiAnswer => 'AI 生成的回答';
 
   @override
   String get angbaksa_answerNote => '回答基于您的记录和一般护理信息，并非诊断';
@@ -1829,7 +1835,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'droppings': '粪便',
       'other': '照片',
     });
-    return '按$_temp0查看';
+    return 'AI 按$_temp0查看';
   }
 
   @override
@@ -1875,7 +1881,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get photo_statusUnclear => '难以判断';
 
   @override
-  String get photo_disclaimer => '这是仅根据一张照片写的内容，不是诊断。';
+  String get photo_disclaimer => '这是 AI 仅根据一张照片写的内容，不是诊断。';
 
   @override
   String streak_days(int count) {
@@ -2286,6 +2292,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String settings_contactCopied(String email) {
     return '无法打开邮件应用，已复制地址\n$email';
   }
+
+  @override
+  String get settings_usageStats => '发送使用统计';
+
+  @override
+  String get settings_usageStatsHint => '用于改进应用，不会发送名字或记录';
 
   @override
   String get settings_version => '版本';

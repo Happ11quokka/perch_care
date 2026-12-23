@@ -174,10 +174,14 @@ class SettingsRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    label,
-                    style:
-                        PerchText.bodyS.copyWith(color: AppColors.textPrimary),
+                  // 스위치는 옆의 이름을 스스로 읽으므로 두 번 읽지 않게 한다.
+                  ExcludeSemantics(
+                    excluding: trailing is PerchToggle,
+                    child: Text(
+                      label,
+                      style: PerchText.bodyS
+                          .copyWith(color: AppColors.textPrimary),
+                    ),
                   ),
                   if (hint case final hint?)
                     Text(

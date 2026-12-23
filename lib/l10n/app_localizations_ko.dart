@@ -455,7 +455,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notificationSettings_weeklySummary => '주간 요약';
 
   @override
-  String get notificationSettings_weeklySummaryHint => '한 주의 기록을 정리해 알려 드려요';
+  String get notificationSettings_weeklySummaryHint =>
+      '기록한 주가 끝나면 돌아보라고 알려 드려요';
 
   @override
   String get notificationSettings_marketing => '소식 · 혜택 알림';
@@ -1078,6 +1079,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get angbaksa_more => '더보기';
+
+  @override
+  String get angbaksa_aiNotice => '앵박사는 AI예요. AI가 만든 답은 틀릴 수 있어요';
+
+  @override
+  String get angbaksa_aiAnswer => 'AI가 만든 답';
 
   @override
   String get angbaksa_answerNote => '앵박사의 답은 기록과 일반적인 돌봄 정보예요. 진단이 아니에요';
@@ -1840,7 +1847,7 @@ class AppLocalizationsKo extends AppLocalizations {
       'droppings': '배설물로',
       'other': '사진으로',
     });
-    return '$_temp0 분석했어요';
+    return 'AI가 $_temp0 분석했어요';
   }
 
   @override
@@ -1889,7 +1896,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get photo_statusUnclear => '알기 어려움';
 
   @override
-  String get photo_disclaimer => '사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.';
+  String get photo_disclaimer => 'AI가 사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.';
 
   @override
   String streak_days(int count) {
@@ -2303,6 +2310,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String settings_contactCopied(String email) {
     return '메일 앱을 열 수 없어 주소를 복사했어요\n$email';
   }
+
+  @override
+  String get settings_usageStats => '이용 통계 보내기';
+
+  @override
+  String get settings_usageStatsHint => '앱을 고치는 데 쓰고, 이름이나 기록은 보내지 않아요';
 
   @override
   String get settings_version => '버전';

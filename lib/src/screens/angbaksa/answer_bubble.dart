@@ -41,6 +41,11 @@ class _AnswerBubbleState extends State<AnswerBubble> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Text(
+              l10n.angbaksa_aiAnswer,
+              style: PerchText.caption.copyWith(color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: AppSpacing.xs),
             ...content,
             if (canExpand)
               Semantics(

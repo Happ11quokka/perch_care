@@ -1,5 +1,3 @@
-import asyncio
-import logging
 from uuid import UUID
 from datetime import date
 
@@ -7,7 +5,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import async_session_factory, get_db
+from app.database import get_db
 from app.dependencies import get_current_user, get_current_user_id
 from app.models.user import User
 from app.schemas.pet import PetCreate, PetUpdate, PetResponse
@@ -15,34 +13,7 @@ from app.schemas.health_summary import HealthSummaryResponse
 from app.schemas.pet_insight import PetInsightResponse
 from app.services import pet_service
 from app.services.health_summary_service import get_health_summary
-from app.services.insights_service import generate_weekly_insight, get_latest_insight
-from app.services.notification_settings_service import get_language
-
-logger = logging.getLogger(__name__)
-
-_pending_insight_keys: set[tuple[UUID, str]] = set()
-
-
-async def _generate_insight_in_background(
-    pet_id: UUID, user_id: UUID, language: str, insight_type: str,
-) -> None:
-    """백그라운드로 인사이트 생성. 새 DB 세션을 사용 (요청 세션은 이미 닫힘)."""
-    key = (pet_id, insight_type)
-    try:
-        async with async_session_factory() as db:
-            await generate_weekly_insight(db, pet_id, user_id, language)
-            await db.commit()
-            logger.info(
-                "Lazy insight generated: pet=%s, type=%s, lang=%s",
-                pet_id, insight_type, language,
-            )
-    except Exception as e:
-        logger.warning(
-            "Lazy insight generation failed: pet=%s, type=%s, error=%s",
-            pet_id, insight_type, e,
-        )
-    finally:
-        _pending_insight_keys.discard(key)
+from app.services.insights_service import get_latest_insight
 
 router = APIRouter(prefix="/pets", tags=["pets"])
 
@@ -132,23 +103,6 @@ async def get_pet_insights(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """주간 건강 인사이트.
-
-    Lazy generation: DB에 인사이트가 없으면 백그라운드로 생성을 트리거하고 즉시 None 반환.
-    다음 호출 시 결과 반환됨. cron(`weekly_insights.py`)을 기다리지 않아도 됨.
-    """
+    """주간 인사이트. 새로 만들지 않는다. null이면 출시된 앱의 홈 화면은 이 칸을 그리지 않는다."""
     await pet_service.get_pet_by_id(db, pet_id, current_user.id)
-
-    insight = await get_latest_insight(db, pet_id, type)
-    if insight:
-        return insight
-
-    # 백그라운드 생성 트리거 (in-memory dedup으로 동일 펫 중복 호출 방지)
-    key = (pet_id, type)
-    if key not in _pending_insight_keys:
-        _pending_insight_keys.add(key)
-        language = await get_language(db, current_user.id)
-        asyncio.create_task(
-            _generate_insight_in_background(pet_id, current_user.id, language, type)
-        )
-    return None
+    return await get_latest_insight(db, pet_id, type)

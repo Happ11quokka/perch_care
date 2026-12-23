@@ -967,7 +967,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationSettings_weeklySummaryHint.
   ///
   /// In ko, this message translates to:
-  /// **'한 주의 기록을 정리해 알려 드려요'**
+  /// **'기록한 주가 끝나면 돌아보라고 알려 드려요'**
   String get notificationSettings_weeklySummaryHint;
 
   /// No description provided for @notificationSettings_marketing.
@@ -1965,6 +1965,18 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'더보기'**
   String get angbaksa_more;
+
+  /// No description provided for @angbaksa_aiNotice.
+  ///
+  /// In ko, this message translates to:
+  /// **'앵박사는 AI예요. AI가 만든 답은 틀릴 수 있어요'**
+  String get angbaksa_aiNotice;
+
+  /// No description provided for @angbaksa_aiAnswer.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI가 만든 답'**
+  String get angbaksa_aiAnswer;
 
   /// No description provided for @angbaksa_answerNote.
   ///
@@ -3247,7 +3259,7 @@ abstract class AppLocalizations {
   /// No description provided for @photo_checkedAs.
   ///
   /// In ko, this message translates to:
-  /// **'{target, select, full_body{전체 모습으로} eye{눈으로} beak{부리로} feather{깃털로} foot{발로} droppings{배설물로} other{사진으로}} 분석했어요'**
+  /// **'AI가 {target, select, full_body{전체 모습으로} eye{눈으로} beak{부리로} feather{깃털로} foot{발로} droppings{배설물로} other{사진으로}} 분석했어요'**
   String photo_checkedAs(String target);
 
   /// No description provided for @photo_change.
@@ -3337,7 +3349,7 @@ abstract class AppLocalizations {
   /// No description provided for @photo_disclaimer.
   ///
   /// In ko, this message translates to:
-  /// **'사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.'**
+  /// **'AI가 사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.'**
   String get photo_disclaimer;
 
   /// No description provided for @streak_days.
@@ -4083,6 +4095,18 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'메일 앱을 열 수 없어 주소를 복사했어요\n{email}'**
   String settings_contactCopied(String email);
+
+  /// No description provided for @settings_usageStats.
+  ///
+  /// In ko, this message translates to:
+  /// **'이용 통계 보내기'**
+  String get settings_usageStats;
+
+  /// No description provided for @settings_usageStatsHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'앱을 고치는 데 쓰고, 이름이나 기록은 보내지 않아요'**
+  String get settings_usageStatsHint;
 
   /// No description provided for @settings_version.
   ///

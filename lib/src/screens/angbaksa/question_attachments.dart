@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../config/environment.dart';
+import '../../services/photo/server_photo.dart';
 import '../../models/consultation.dart';
 import '../../theme/colors.dart';
 import '../../theme/radius.dart';
@@ -154,11 +154,10 @@ class PhotoBubble extends StatelessWidget {
                       ? l10n.birdPhotos_expired
                       : l10n.birdPhotos_notStored,
                 )
-              : Image.network(
-                  Environment.resolveImageUrl(url),
+              : Image(
+                  image: ServerPhoto.sized(url, 564),
                   width: 188,
                   height: 140,
-                  cacheWidth: 564,
                   fit: BoxFit.cover,
                   semanticLabel:
                       l10n.dayDetail_photoOf(l10n.photo_targetName(photo.target)),

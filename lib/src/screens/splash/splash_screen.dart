@@ -24,6 +24,7 @@ import '../../view_models/auth/start_destination.dart';
 import '../../view_models/feature_switch/feature_switch_view_model.dart';
 import '../../view_models/first_use/first_use_view_model.dart';
 import '../../view_models/notification/user_locale_sync.dart';
+import '../../view_models/usage_stats/usage_stats_view_model.dart';
 
 /// 스플래시 (Figma O1): 흰 바탕에 로고. 그동안 서비스를 초기화한다.
 class SplashScreen extends ConsumerStatefulWidget {
@@ -124,6 +125,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     ref.read(featureSwitchViewModelProvider);
     // 시간대와 언어를 서버에 알린다. 서버가 알림 시각, 날짜, 알림 언어를 정할 때 쓴다.
     ref.read(userLocaleSyncProvider);
+    // 동의한 사용자일 때만 이용 통계를 켠다.
+    ref.read(usageStatsViewModelProvider);
 
     // 6. Riverpod provider 사전 로드 — 첫 화면을 바로 그린다.
     // 활성 펫/펫 목록은 서로 독립 요청이므로 병렬 조회 (순차 대비 왕복 1단계 절감).

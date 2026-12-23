@@ -38,6 +38,7 @@ import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
 import 'package:perch_care/src/widgets/record_chart.dart';
 
 import '../support/record_screen_harness.dart';
+import '../../support/server_photos.dart';
 
 /// 기기에만 저장하는 기록 전부. 저장소마다 이 하나를 읽고 고친다.
 class _Store {
@@ -603,6 +604,7 @@ void main() {
           result: const {'target': 'droppings'},
           status: 'normal',
           checkedAt: at,
+          imageUrl: '/uploads/u/$id.jpg',
         );
     store
       ..online = false
@@ -620,6 +622,7 @@ void main() {
       scrollable: detailScroll,
     );
     expect(find.text('사진 추가'), findsNothing);
+    expect(shownServerPhotos(tester), ['/uploads/u/1.jpg']);
     store.online = true;
     await tapText(tester, '다시 시도');
     expect(find.text('남긴 메모가 없어요'), findsOneWidget);

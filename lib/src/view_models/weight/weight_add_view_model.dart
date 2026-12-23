@@ -25,7 +25,7 @@ class WeightAddViewModel extends AsyncNotifier<void> {
     try {
       final local = await _repo.saveRecord(record);
       try {
-        AnalyticsService.instance.logWeightRecorded(record.petId);
+        AnalyticsService.instance.logWeightRecorded();
       } catch (_) {
         // Firebase 미초기화(예: 테스트) 환경에서는 무시
       }

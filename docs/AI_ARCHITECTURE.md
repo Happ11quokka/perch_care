@@ -127,7 +127,7 @@ JSON 파싱이 실패하면 temperature를 낮춰(0.2 → 0.1) 1회 재시도하
 
 - **Backend**: FastAPI + SQLAlchemy(async) + Alembic 마이그레이션, `backend/Dockerfile`(python:3.12-slim, `alembic upgrade head && uvicorn`)로 컨테이너화, Railway에 배포. 로컬 개발은 `backend/docker-compose.yml`(pgvector/pgvector:pg16 이미지 + api 서비스)로 재현한다.
 - **DB**: PostgreSQL + pgvector 확장. 메인 앱 데이터(`pets`, `weight_records` 등)와 `knowledge_chunks`(RAG 벡터)가 같은 Railway PostgreSQL 인스턴스에 공존하며, `vector_session_factory`로 세션만 분리해 사용한다.
-- **크론**: APScheduler 기반 `daily_reminder`(매일 17:00 KST, 오늘 기록 없는 사용자에게 FCM 푸시)와 `weekly_insights`.
+- **크론**: APScheduler 기반 `daily_reminder`(매일 17:00 KST, 오늘 기록 없는 사용자에게 FCM 푸시)와 `weekly_insights`(지난 한 주에 기록이 있는 사용자에게 돌아보라는 알림. AI를 부르지 않는다).
 - **외부 AI**: OpenAI(GPT 응답 생성 + 임베딩 + Vision), DeepSeek(중국어 문화 보충), LangSmith(트레이싱).
 - **Client**: Flutter 앱(iOS/macOS/Android)이 JWT + HTTPS로 백엔드와 통신하고, AI 채팅·비전 분석은 SSE로 토큰 단위 스트리밍을 받는다.
 

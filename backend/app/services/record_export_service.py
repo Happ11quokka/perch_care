@@ -39,7 +39,7 @@ _TEXT = {
         "weight": "체중을 여러 번 잰 날은 직접 잰 값 중 마지막 값이에요. "
                   "직접 잰 값이 없으면 체중계가 자동으로 잰 첫 값이에요.",
         "food": "사료는 그날 먹은 양을 모두 더한 값이에요.",
-        "photo": "사진 확인 결과는 사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.",
+        "photo": "사진 확인 결과는 AI가 사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.",
     },
     "en": {
         "sheet": "Records", "notes": "Notes",
@@ -48,7 +48,7 @@ _TEXT = {
         "weight": "On days with several weights, this is the last one measured by hand. "
                   "If there is none, it is the first one the scale took automatically.",
         "food": "Food is the total amount eaten that day.",
-        "photo": "Each photo check is based on one photo only. It is not a diagnosis.",
+        "photo": "AI wrote each photo check from one photo only. It is not a diagnosis.",
     },
     "zh": {
         "sheet": "记录", "notes": "说明",
@@ -56,7 +56,7 @@ _TEXT = {
         "row": "每只鸟每天一行。空白表示没有记录或不知道食量。",
         "weight": "一天测量多次时，显示最后一次手动测量的数值。没有手动测量时，显示体重秤自动测量的第一个数值。",
         "food": "食物是当天吃的总量。",
-        "photo": "照片查看结果仅根据一张照片写成，不是诊断。",
+        "photo": "照片查看结果由 AI 仅根据一张照片写成，不是诊断。",
     },
 }
 

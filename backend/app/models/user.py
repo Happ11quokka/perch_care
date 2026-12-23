@@ -27,6 +27,8 @@ class User(Base):
     # 친구에게 보일지: 대략적인 상태(안정, 변화 있음)와 오늘 기록했는지. 서버의 `friend_service`가 지킨다.
     shares_state: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=true())
     shares_recorded_today: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=true())
+    # 설정에서 이용 통계를 끄면 false. 모아도 되는지는 usage_stats_service가 동의와 함께 정한다.
+    usage_stats_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default="true")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 

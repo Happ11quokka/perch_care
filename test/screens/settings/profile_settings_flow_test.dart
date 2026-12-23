@@ -13,6 +13,7 @@ import 'package:perch_care/src/models/friend.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/models/pet_birth.dart';
 import 'package:perch_care/src/models/streak.dart';
+import 'package:perch_care/src/models/usage_stats.dart';
 import 'package:perch_care/src/providers/locale_provider.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/providers/service_providers.dart';
@@ -32,6 +33,7 @@ import 'package:perch_care/src/services/storage/local_image_storage_service.dart
 import 'package:perch_care/src/widgets/perch/perch.dart';
 
 import '../../support/fake_friends.dart';
+import '../../support/fake_usage_stats.dart';
 
 class _MockAuth extends Mock implements AuthRepository {}
 
@@ -103,6 +105,7 @@ void main() {
   late List<Pet> birds;
   late Streak? streak;
   late FakeFriends friends;
+  late FakeUsageStats usageStats;
 
   setUpAll(() => registerFallbackValue(_google));
 
@@ -118,6 +121,7 @@ void main() {
     );
     birds = [_pet('토리')];
     friends = FakeFriends();
+    usageStats = FakeUsageStats();
     streak = _streak(best: 21, length: 12);
     auth = _MockAuth();
     when(() => auth.localAccount()).thenAnswer((_) async => null);
@@ -171,6 +175,7 @@ void main() {
           streakRepositoryProvider.overrideWithValue(_Streaks(streak)),
           friendRepositoryProvider.overrideWithValue(friends),
           notificationRepositoryProvider.overrideWithValue(EmptyInbox()),
+          usageStatsRepositoryProvider.overrideWithValue(usageStats),
           featureSwitchRepositoryProvider.overrideWithValue(_NoSwitches()),
           localImageStorageServiceProvider.overrideWithValue(images),
           appVersionProvider.overrideWith((_) async => '1.2.3'),
@@ -247,6 +252,38 @@ void main() {
       expect(find.byType(ProfileScreen), findsOneWidget);
       expect(find.text('로피집사'), findsOneWidget);
       await letToastGo(tester);
+    });
+  });
+
+  group('이용 통계', () {
+    PerchToggle toggle(WidgetTester tester) =>
+        tester.widget(find.byType(PerchToggle));
+
+    testWidgets('설정에서 끄고 켤 수 있고, 저장하지 못하면 알린다', (tester) async {
+      await open(tester, '/settings');
+      expect(find.text('이용 통계 보내기'), findsOneWidget);
+      expect(toggle(tester).value, isTrue);
+      expect(usageStats.collecting, isTrue);
+
+      await tester.tap(find.byType(PerchToggle));
+      await tester.pumpAndSettle();
+      expect(toggle(tester).value, isFalse);
+      expect(usageStats.server['user-a']!.enabled, isFalse);
+      expect(usageStats.collecting, isFalse);
+
+      usageStats.offline = true;
+      await tester.tap(find.byType(PerchToggle));
+      await tester.pumpAndSettle();
+      expect(toggle(tester).value, isFalse);
+      expect(find.text('바꾸지 못했어요. 다시 시도해 주세요'), findsOneWidget);
+      await letToastGo(tester);
+    });
+
+    testWidgets('동의하지 않은 사용자에게는 보이지 않는다', (tester) async {
+      usageStats.server['user-a'] = UsageStats.unknown;
+      await open(tester, '/settings');
+      expect(find.text('언어'), findsOneWidget);
+      expect(find.text('이용 통계 보내기'), findsNothing);
     });
   });
 
