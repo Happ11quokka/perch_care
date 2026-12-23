@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../models/hospital.dart';
+import '../../repositories/location_repository.dart';
 import '../../router/route_names.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
@@ -219,6 +220,165 @@ class HospitalLinkRow extends StatelessWidget {
             PerchIconData.chevronRight,
             color: AppColors.textSecondary,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 위치를 처음 찾는 중이거나, 찾지 못한 까닭. [HospitalSearchState.locationPending]일 때 쓴다.
+class HospitalLocationNotice extends ConsumerWidget {
+  const HospitalLocationNotice(this.state, {super.key});
+
+  final HospitalSearchState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final viewModel = ref.read(hospitalSearchViewModelProvider.notifier);
+    final problem = state.locationProblem;
+    if (state.locating || problem == null) {
+      return HospitalNotice(
+        title: l10n.hospital_locating,
+        child: const LinearProgressIndicator(
+          color: AppColors.brandPrimary,
+          backgroundColor: AppColors.surfaceSunken,
+        ),
+      );
+    }
+    final inSettings =
+        problem == LocationProblem.blocked || problem == LocationProblem.off;
+    return HospitalNotice(
+      title: switch (problem) {
+        LocationProblem.denied => l10n.hospital_locationDenied,
+        LocationProblem.blocked => l10n.hospital_locationBlocked,
+        LocationProblem.off => l10n.hospital_locationOff,
+        LocationProblem.notFound => l10n.hospital_locationNotFound,
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.md,
+        children: [
+          HospitalRegionChips(
+            state: state,
+            onSelected: viewModel.selectRegion,
+          ),
+          if (problem != LocationProblem.denied)
+            PerchButton.secondary(
+              label: inSettings ? l10n.hospital_openSettings : l10n.hc_retry,
+              size: PerchButtonSize.small,
+              onPressed: inSettings
+                  ? viewModel.openLocationSettings
+                  : viewModel.showNearby,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 응급 필터에 맞는 병원이 없다. 확인된 곳이 거의 없는 동안에는 이것이 보통의 화면이다.
+class HospitalNoneConfirmed extends ConsumerWidget {
+  const HospitalNoneConfirmed(this.state, {super.key, required this.callable});
+
+  final HospitalSearchState state;
+
+  /// 아래에 전화해 볼 병원이 있다.
+  final bool callable;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    if (state.directory.hospitals.isEmpty) {
+      return HospitalNotice(title: l10n.hospital_listEmpty);
+    }
+    final total = state.confirmedTotal;
+    return HospitalNotice(
+      title: total == 0
+          ? l10n.hospital_emergencyNoneTitle
+          : l10n.hospital_emergencyNoneHereTitle,
+      body: callable
+          ? l10n.hospital_emergencyNoneBody
+          : total == 0
+          ? l10n.hospital_emergencyNoPhones
+          : null,
+      child: total == 0
+          ? null
+          : PerchButton.secondary(
+              label: l10n.hospital_emergencySeeConfirmed(total),
+              size: PerchButtonSize.small,
+              onPressed: () => ref
+                  .read(hospitalSearchViewModelProvider.notifier)
+                  .selectRegion(null),
+            ),
+    );
+  }
+}
+
+/// 확인된 목록이 아니라는 것을 카드 앞에서 밝힌다.
+class HospitalCallFirstHeader extends StatelessWidget {
+  const HospitalCallFirstHeader({
+    super.key,
+    required this.count,
+    required this.elsewhere,
+  });
+
+  final int count;
+  final bool elsewhere;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xs,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.hospital_callFirstTitle(count),
+            style: PerchText.titleS.copyWith(color: AppColors.textPrimary),
+          ),
+        ),
+        if (elsewhere)
+          Text(
+            l10n.hospital_callFirstElsewhere,
+            style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
+          ),
+      ],
+    );
+  }
+}
+
+/// 목록 사이나 지도 아래의 안내 카드.
+class HospitalNotice extends StatelessWidget {
+  const HospitalNotice({super.key, this.title, this.body, this.child});
+
+  final String? title;
+  final String? body;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    return PerchCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.md,
+        children: [
+          if (title case final title?)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                title,
+                style: PerchText.label.copyWith(color: AppColors.textPrimary),
+              ),
+            ),
+          if (body case final body?)
+            Text(
+              body,
+              style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
+            ),
+          ?child,
         ],
       ),
     );

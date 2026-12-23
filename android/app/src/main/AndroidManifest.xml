@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- 병원까지의 거리 계산에만 쓴다. 대략적인 위치만 허용해도 된다. -->
+    <!-- 병원까지의 거리를 계산하고 병원 지도에 내 위치를 그릴 때만 쓴다. 대략적인 위치만 허용해도 된다. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <!-- 이용 통계 라이브러리가 넣는 광고 번호 권한을 뺀다. 광고 번호는 쓰지 않는다. -->

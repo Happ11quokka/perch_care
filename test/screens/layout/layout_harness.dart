@@ -57,6 +57,7 @@ import 'package:perch_care/src/repositories/notification_settings_repository.dar
 import 'package:perch_care/src/repositories/pet_repository.dart';
 import 'package:perch_care/src/repositories/report_share_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
+import 'package:perch_care/src/screens/hospital/hospital_map_canvas.dart';
 import 'package:perch_care/src/services/api/token_service.dart';
 import 'package:perch_care/src/services/firebase/firebase_init.dart';
 import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
@@ -68,6 +69,7 @@ import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
 import '../../support/fake_consultations.dart';
 import '../../support/fake_friends.dart';
 import '../../support/fake_usage_stats.dart';
+import '../support/fake_hospital_map.dart';
 import '../support/first_use_fakes.dart';
 
 class _ImageMock extends Mock implements LocalImageStorageService {}
@@ -599,6 +601,8 @@ List<Override> _overrides(LayoutWorld world) {
     reportShareRepositoryProvider.overrideWithValue(reports),
     hospitalRepositoryProvider.overrideWithValue(hospitals),
     locationRepositoryProvider.overrideWithValue(location),
+    mapRepositoryProvider.overrideWithValue(FakeMaps()),
+    hospitalMapCanvasProvider.overrideWithValue(FakeHospitalMap.new),
     notificationRepositoryProvider.overrideWithValue(_Notifications(world)),
     usageStatsRepositoryProvider.overrideWithValue(FakeUsageStats()),
     notificationSettingsRepositoryProvider

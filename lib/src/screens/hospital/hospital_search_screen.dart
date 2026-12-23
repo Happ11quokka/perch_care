@@ -2,23 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../repositories/location_repository.dart';
 import '../../router/app_tab.dart';
 import '../../router/navigation_extensions.dart';
 import '../../router/visit_summary_navigation.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../view_models/hospital/hospital_map_view_model.dart';
 import '../../view_models/hospital/hospital_search_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/perch/perch.dart';
 import 'hospital_card.dart';
+import 'hospital_map_view.dart';
 import 'hospital_parts.dart';
 import 'hospital_text.dart';
 
-/// 조류 진료 병원 찾기 (Figma M2). `openHospitalSearch`로 연다.
+/// 조류 진료 병원 찾기 (Figma M1, M2). `openHospitalSearch`로 연다.
 ///
-/// 처음에는 전국 목록이고, 위치는 사용자가 눌렀을 때만 묻는다.
+/// 처음에는 전국 목록이고, 위치는 사용자가 눌렀을 때만 묻는다. 지도도 눌러야 열린다.
+/// 열면 네이버와 통신하기 때문이다.
 class HospitalSearchScreen extends ConsumerStatefulWidget {
   const HospitalSearchScreen({super.key, this.emergency = false});
 
@@ -43,6 +45,7 @@ class _HospitalSearchScreenState extends ConsumerState<HospitalSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final search = ref.watch(hospitalSearchViewModelProvider);
+    final map = ref.watch(hospitalMapViewModelProvider);
 
     return Scaffold(
       backgroundColor: AppColors.surfacePage,
@@ -56,9 +59,9 @@ class _HospitalSearchScreenState extends ConsumerState<HospitalSearchScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const _TitleRow(),
+                  _TitleRow(map: search.hasValue ? map : null),
                   if (search.valueOrNull case final state?) ...[
-                    _FilterRow(state),
+                    _FilterRow(state, onMap: map.onMap),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(
                         AppSpacing.lg,
@@ -78,7 +81,12 @@ class _HospitalSearchScreenState extends ConsumerState<HospitalSearchScreen> {
               skipLoadingOnReload: true,
               loading: AppLoading.fullPage,
               error: (_, _) => const HospitalLoadFailed(),
-              data: _Results.new,
+              data: (state) => map.onMap
+                  ? HospitalMapView(state, map)
+                  : _Results(
+                      state,
+                      mapUnavailable: map == HospitalMapStatus.unavailable,
+                    ),
             ),
           ),
         ],
@@ -87,38 +95,48 @@ class _HospitalSearchScreenState extends ConsumerState<HospitalSearchScreen> {
   }
 }
 
-class _TitleRow extends StatelessWidget {
-  const _TitleRow();
+class _TitleRow extends ConsumerWidget {
+  const _TitleRow({required this.map});
+
+  /// 보여 줄 병원이 아직 없으면 null이고, 지도로 바꿀 수 없다.
+  final HospitalMapStatus? map;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
-      child: Row(
-        children: [
-          const SizedBox(width: AppSpacing.xs),
-          IconButton(
-            tooltip: l10n.a11y_goBack,
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-            onPressed: () => context.popOrGo(AppTab.angbaksa.path),
-            icon: const PerchIcon(PerchIconData.back, size: 20),
-          ),
-          Expanded(
-            child: PerchBarTitle(l10n.hospital_title),
-          ),
-          // 자리: 지도·목록 전환 (#40)
-          const SizedBox(width: AppSpacing.lg),
-        ],
+    return PerchTopBar(
+      padding: const EdgeInsets.only(left: AppSpacing.xs, right: AppSpacing.lg),
+      leading: IconButton(
+        tooltip: l10n.a11y_goBack,
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        onPressed: () => context.popOrGo(AppTab.angbaksa.path),
+        icon: const PerchIcon(PerchIconData.back, size: 20),
       ),
+      title: l10n.hospital_title,
+      actions: [
+        if (map case final map?)
+          PerchSegment(
+            style: PerchSegmentStyle.view,
+            items: [
+              PerchSegmentItem(value: true, label: l10n.hospital_viewMap),
+              PerchSegmentItem(value: false, label: l10n.hospital_viewList),
+            ],
+            selected: map.onMap,
+            onChanged: (toMap) {
+              final viewModel = ref.read(hospitalMapViewModelProvider.notifier);
+              toMap ? viewModel.open() : viewModel.close();
+            },
+          ),
+      ],
     );
   }
 }
 
 class _FilterRow extends ConsumerWidget {
-  const _FilterRow(this.state);
+  const _FilterRow(this.state, {required this.onMap});
 
   final HospitalSearchState state;
+  final bool onMap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -187,6 +205,8 @@ class _FilterRow extends ConsumerWidget {
             child: Text(
               state.emergencyOnly
                   ? l10n.hospital_emergencyCount(count)
+                  : onMap
+                  ? l10n.hospital_mapCount(count)
                   : state.position == null
                   ? l10n.hospital_sortName(count)
                   : l10n.hospital_sortDistance(count),
@@ -224,46 +244,48 @@ class _FilterRow extends ConsumerWidget {
 }
 
 class _Results extends ConsumerWidget {
-  const _Results(this.state);
+  const _Results(this.state, {required this.mapUnavailable});
 
   final HospitalSearchState state;
+
+  /// 지도를 열려다 못 열었다.
+  final bool mapUnavailable;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final viewModel = ref.read(hospitalSearchViewModelProvider.notifier);
     final emergency = state.emergencyOnly;
-    final confirmed = state.results;
-    final callFirst =
-        emergency && confirmed.isEmpty ? state.callFirst : null;
-    final results = callFirst?.results ?? confirmed;
-    final elsewhere = callFirst?.elsewhere ?? false;
+    final (:results, :callFirst, :elsewhere) = state.shown;
     final noneNearby = !emergency && state.nearby && results.every((r) => r.meters == null);
     final hidden = emergency ? 0 : state.hiddenUnlocatedCount;
     final caption = PerchText.caption.copyWith(color: AppColors.textSecondary);
 
-    final locationCard = _locationCard(l10n, viewModel);
     final visitSummary = HospitalLinkRow(
       label: l10n.hospital_visitSummary,
       onTap: () => openVisitSummary(context),
     );
     final before = [
-      if (callFirst != null)
-        _NoneConfirmed(state, callable: results.isNotEmpty)
+      if (mapUnavailable) HospitalNotice(title: l10n.hospital_mapUnavailable),
+      if (callFirst)
+        HospitalNoneConfirmed(state, callable: results.isNotEmpty)
       else if (emergency)
-        _Notice(body: l10n.emergency_callBefore),
-      ?locationCard,
+        HospitalNotice(body: l10n.emergency_callBefore),
+      if (state.locationPending)
+        HospitalLocationNotice(state)
+      else if (state.position == null && state.region == null)
+        _askForLocation(l10n, viewModel),
       if (emergency) visitSummary,
-      if (callFirst != null && results.isNotEmpty)
-        _CallFirstHeader(count: results.length, elsewhere: elsewhere),
+      if (callFirst && results.isNotEmpty)
+        HospitalCallFirstHeader(count: results.length, elsewhere: elsewhere),
       if (!emergency && results.isEmpty && !state.nearby)
-        _Notice(
+        HospitalNotice(
           title: state.directory.hospitals.isEmpty
               ? l10n.hospital_listEmpty
               : l10n.hospital_regionEmpty,
         ),
       if (noneNearby)
-        _Notice(
+        HospitalNotice(
           title: l10n.hospital_nearbyEmptyTitle,
           body: l10n.hospital_nearbyEmptyBody,
         ),
@@ -275,7 +297,7 @@ class _Results extends ConsumerWidget {
           onPressed: () => viewModel.showEmergencyOnly(false),
         ),
       if (state.nearby)
-        _Notice(
+        HospitalNotice(
           title: emergency ? l10n.hospital_regionTitle : null,
           body: hidden > 0 ? l10n.hospital_unlocated(hidden) : null,
           child: HospitalRegionChips(
@@ -341,59 +363,17 @@ class _Results extends ConsumerWidget {
     );
   }
 
-  /// 위치를 묻거나, 찾는 중이거나, 못 찾은 까닭. 위치를 알면 없다.
-  Widget? _locationCard(
+  /// 가까운 병원부터 보자고 권한다.
+  Widget _askForLocation(
     AppLocalizations l10n,
     HospitalSearchViewModel viewModel,
   ) {
-    if (state.locating) {
-      return state.position != null
-          ? null
-          : _Notice(
-              title: l10n.hospital_locating,
-              child: const LinearProgressIndicator(
-                color: AppColors.brandPrimary,
-                backgroundColor: AppColors.surfaceSunken,
-              ),
-            );
-    }
-    if (state.locationProblem case final problem?) {
-      final inSettings =
-          problem == LocationProblem.blocked || problem == LocationProblem.off;
-      return _Notice(
-        title: switch (problem) {
-          LocationProblem.denied => l10n.hospital_locationDenied,
-          LocationProblem.blocked => l10n.hospital_locationBlocked,
-          LocationProblem.off => l10n.hospital_locationOff,
-          LocationProblem.notFound => l10n.hospital_locationNotFound,
-        },
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.md,
-          children: [
-            HospitalRegionChips(
-              state: state,
-              onSelected: viewModel.selectRegion,
-            ),
-            if (problem != LocationProblem.denied)
-              PerchButton.secondary(
-                label: inSettings ? l10n.hospital_openSettings : l10n.hc_retry,
-                size: PerchButtonSize.small,
-                onPressed: inSettings
-                    ? viewModel.openLocationSettings
-                    : viewModel.showNearby,
-              ),
-          ],
-        ),
-      );
-    }
-    if (state.position != null || state.region != null) return null;
     final useLocation = PerchButton(
       label: l10n.hospital_locationUse,
       size: PerchButtonSize.medium,
       onPressed: viewModel.showNearby,
     );
-    return _Notice(
+    return HospitalNotice(
       title: l10n.hospital_locationTitle,
       body: l10n.hospital_locationReason,
       // 급하면 위치를 허용하지 않고도 한 번에 지역을 고를 수 있게 한다.
@@ -414,106 +394,3 @@ class _Results extends ConsumerWidget {
   }
 }
 
-/// 응급 필터에 맞는 병원이 없다. 확인된 곳이 거의 없는 동안에는 이것이 보통의 화면이다.
-class _NoneConfirmed extends ConsumerWidget {
-  const _NoneConfirmed(this.state, {required this.callable});
-
-  final HospitalSearchState state;
-
-  /// 아래에 전화해 볼 병원이 있다.
-  final bool callable;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    if (state.directory.hospitals.isEmpty) {
-      return _Notice(title: l10n.hospital_listEmpty);
-    }
-    final total = state.confirmedTotal;
-    return _Notice(
-      title: total == 0
-          ? l10n.hospital_emergencyNoneTitle
-          : l10n.hospital_emergencyNoneHereTitle,
-      body: callable
-          ? l10n.hospital_emergencyNoneBody
-          : total == 0
-          ? l10n.hospital_emergencyNoPhones
-          : null,
-      child: total == 0
-          ? null
-          : PerchButton.secondary(
-              label: l10n.hospital_emergencySeeConfirmed(total),
-              size: PerchButtonSize.small,
-              onPressed: () => ref
-                  .read(hospitalSearchViewModelProvider.notifier)
-                  .selectRegion(null),
-            ),
-    );
-  }
-}
-
-/// 확인된 목록이 아니라는 것을 카드 앞에서 밝힌다.
-class _CallFirstHeader extends StatelessWidget {
-  const _CallFirstHeader({required this.count, required this.elsewhere});
-
-  final int count;
-  final bool elsewhere;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.xs,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            l10n.hospital_callFirstTitle(count),
-            style: PerchText.titleS.copyWith(color: AppColors.textPrimary),
-          ),
-        ),
-        if (elsewhere)
-          Text(
-            l10n.hospital_callFirstElsewhere,
-            style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
-          ),
-      ],
-    );
-  }
-}
-
-/// 목록 사이의 안내 카드.
-class _Notice extends StatelessWidget {
-  const _Notice({this.title, this.body, this.child});
-
-  final String? title;
-  final String? body;
-  final Widget? child;
-
-  @override
-  Widget build(BuildContext context) {
-    return PerchCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.md,
-        children: [
-          if (title case final title?)
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                title,
-                style: PerchText.label.copyWith(color: AppColors.textPrimary),
-              ),
-            ),
-          if (body case final body?)
-            Text(
-              body,
-              style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
-            ),
-          ?child,
-        ],
-      ),
-    );
-  }
-}

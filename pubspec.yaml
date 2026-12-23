@@ -47,6 +47,8 @@ dependencies:
   geolocator_platform_interface: ">=4.4.0 <4.5.0"
   geolocator_android: ">=5.2.1 <5.3.0" # 5.3.1부터 Android Gradle Plugin 8.9.1이 필요하다
   geolocator_apple: ">=2.4.4 <2.5.0"
+  # 병원 지도. 이 패키지의 위치 기능은 쓰지 않는다(위치는 위의 패키지로만 읽는다).
+  flutter_naver_map: ^1.4.4
 
 dev_dependencies:
   flutter_test:
@@ -72,6 +74,7 @@ flutter:
     - assets/images/btn_apple/
     - assets/images/home_vector/
     - assets/images/icons/
+    - assets/images/map/
     - assets/images/mood/
     - assets/images/bird/
     - assets/images/shelter/

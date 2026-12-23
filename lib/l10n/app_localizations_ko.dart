@@ -2903,7 +2903,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get hospital_locationReason =>
-      '내 위치에서 병원까지의 거리를 계산할 때만 써요. 위치는 저장하거나 서버로 보내지 않아요.';
+      '내 위치에서 병원까지의 거리를 계산하고 지도에 내 위치를 보여 줄 때만 써요. 위치는 저장하거나 Perch Care 서버로 보내지 않아요. 지도를 열면 화면에 보이는 지역이 네이버로 전달돼서, 내가 있는 동네를 네이버가 짐작할 수 있어요.';
 
   @override
   String get hospital_locationUse => '내 위치로 찾기';
@@ -3828,6 +3828,47 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get hospital_phoneOutdated => '전에 확인한 번호라 바뀌었을 수 있어요';
+
+  @override
+  String get hospital_viewMap => '지도';
+
+  @override
+  String get hospital_viewList => '목록';
+
+  @override
+  String hospital_mapCount(int count) {
+    return '조류 진료 $count곳';
+  }
+
+  @override
+  String get hospital_mapFromNaver =>
+      '네이버가 제공하는 지도예요. 지도를 쓰면 화면에 보이는 지역이 네이버로 전달돼요.';
+
+  @override
+  String get hospital_mapUnavailable => '지금은 지도를 볼 수 없어서 목록으로 보여 드려요';
+
+  @override
+  String get hospital_mapSlow => '지도가 아직 다 나오지 않았어요. 같은 병원을 목록에서 볼 수 있어요.';
+
+  @override
+  String hospital_mapUnlocated(int count) {
+    return '정확한 위치를 몰라 지도에 없는 병원이 $count곳 있어요. 목록에서 볼 수 있어요.';
+  }
+
+  @override
+  String get hospital_mapShowList => '목록으로 보기';
+
+  @override
+  String get hospital_mapReader => '병원 지도예요. 화면 읽기를 쓰면 같은 병원을 목록에서 볼 수 있어요.';
+
+  @override
+  String get hospital_mapPinConfirmed => '확인된 병원';
+
+  @override
+  String get hospital_mapPinCheck => '확인이 필요한 병원';
+
+  @override
+  String get hospital_mapPinCall => '먼저 전화해 볼 병원';
 
   @override
   String get graph_periodLabel => '그래프 기간';

@@ -33,7 +33,8 @@ class DevicePosition {
   final bool approximate;
 }
 
-/// 기기의 위치. 거리를 계산할 때만 쓴다. 저장, 전송, 로그, 분석에 쓰지 않는다.
+/// 기기의 위치. 거리를 계산하고 병원 지도에 점을 그릴 때만 쓴다. 저장, 전송, 로그, 분석에
+/// 쓰지 않는다. 다만 지도를 열면 지도 회사는 화면에 보이는 지역의 요청을 받는다.
 abstract class LocationRepository {
   /// 이미 허용해서 묻지 않고 위치를 쓸 수 있다.
   Future<bool> isAllowed();
