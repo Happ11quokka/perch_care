@@ -32,6 +32,13 @@ UNDER_REVIEW: dict[tuple[str, str | None], str] = {
     ("African Grey", None): "표 380/400/550/600은 콩고 아종 값이다. 같은 줄을 고르는 팀네는 자료 250~375g이라 모두 1단계가 된다",
     ("Budgerigar", "standard"): "표 30/35/45/50, 자료는 모두 정상 30~40g. 정상인 30~34g이 2단계가 된다",
     ("Bourke's Parakeet", None): "표 40/45/55/60, 자료 40~50g. 정상인 40~44g이 2단계가 된다",
+    # 아래는 2026-12-23에 자료를 더 읽고 숨겼다.
+    ("Budgerigar", "exhibition"): "표 40/45/65/70, VCA 34~45g. 정상인 34~44g이 1~2단계가 된다",
+    ("Monk Parakeet", None): "표 85/90/120/130, VCA 80~150g. 정상인 140g이 5단계가 된다",
+    ("Indian Ringneck", None): "표 105/115/140/155, 퀸즐랜드 정부 95~143g. 정상인 95~114g이 1~2단계가 된다",
+    ("Alexandrine Parakeet", None): "표 190/200/260/280, 자료 200~300g. 정상인 290g이 5단계가 된다",
+    ("Caique", None): "표 140/150/170/185, World Parrot Trust 130~170g. 정상인 130~149g이 1~2단계가 된다",
+    ("Lineolated Parakeet", None): "표 38/42/55/60. 뒷받침하는 임상 자료를 찾지 못했다",
 }
 
 

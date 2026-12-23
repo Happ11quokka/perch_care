@@ -21,26 +21,42 @@ class StageAges(NamedTuple):
 # - weaning_days: 아래 두 자료 중 늦은 쪽
 #   https://www.unusualpetvets.com.au/hand-rearing-companion-birds (2026-12-23 확인), knowledge/species/*
 #   카이크는 이유 시기 자료가 없어 몸집이 비슷한 세네갈앵무 값을 쓴다.
-# - adult_months: knowledge/species/*의 성성숙 시작 나이. 체중은 이유 직전에 성체보다 무거워졌다가
-#   이유하며 빠지므로(https://www.dvm360.com/view/avian-pediatrics-proceedings) 체중 판단에는 늦춰 잡은 값이다.
+#   보호자가 "이유 중"을 표시하면 그것이 이 표보다 우선한다(health_state_service).
+# - adult_months: 체중이 성체 수준이 된 나이다. 성성숙 나이로 잡으면 그때까지 살이 찌는 것을 자라는 것으로 본다.
+#   왕관앵무까지의 소형은 6개월, 그보다 큰 새는 12개월을 넘기지 않는다. 이 두 값은 읽은 자료에 없는 제품의 결정이다.
 STAGE_AGES: dict[str, StageAges] = {  # 키는 breed_standards.breed_name_en
     "Budgerigar": StageAges(42, 6),
+    "Bourke's Parakeet": StageAges(56, 6),
+    "Lineolated Parakeet": StageAges(56, 6),
+    "Lovebird": StageAges(56, 6),
+    "Cockatiel": StageAges(70, 6),
+    "Monk Parakeet": StageAges(60, 12),
+    "Green-cheeked Conure": StageAges(75, 12),
+    "Sun Conure": StageAges(75, 12),
+    "Indian Ringneck": StageAges(90, 12),
+    "Senegal Parrot": StageAges(98, 12),
+    "Caique": StageAges(98, 12),
+    "Alexandrine Parakeet": StageAges(100, 12),
+    "Eclectus": StageAges(90, 12),
+    "African Grey": StageAges(120, 12),
+}
+# 이 나이부터는 종을 몰라도 자라는 새로 보지 않는다.
+OLDEST_ADULT_MONTHS = max(ages.adult_months for ages in STAGE_AGES.values())
+
+# 기존 건강 점수와 출시된 앱의 AI가 쓰는 성체 나이. 이미 있는 새의 점수가 바뀌지 않게 그대로 둔다. 고치지 않는다.
+_RELEASED_AGES: dict[str, StageAges] = STAGE_AGES | {
     "Bourke's Parakeet": StageAges(56, 8),
     "Lineolated Parakeet": StageAges(56, 12),
     "Lovebird": StageAges(56, 10),
     "Cockatiel": StageAges(70, 9),
-    "Monk Parakeet": StageAges(60, 12),
-    "Green-cheeked Conure": StageAges(75, 12),
     "Sun Conure": StageAges(75, 24),
-    "Indian Ringneck": StageAges(90, 12),
     "Senegal Parrot": StageAges(98, 24),
     "Caique": StageAges(98, 24),
     "Alexandrine Parakeet": StageAges(100, 24),
     "Eclectus": StageAges(90, 24),
     "African Grey": StageAges(120, 36),
 }
-# 종을 모르거나 표에 없을 때. 급성장기는 가장 늦은 종에 맞추고, 성체는 흔한 종에 맞춘다.
-UNKNOWN_SPECIES_AGES = StageAges(120, 12)
+_RELEASED_UNKNOWN_SPECIES = StageAges(120, 12)
 
 
 def birth_window(pet) -> tuple[date | None, date] | None:
@@ -55,16 +71,19 @@ def birth_window(pet) -> tuple[date | None, date] | None:
     return pet.birth_date, pet.birth_date
 
 
-def stage_by_age(pet, on: date) -> str | None:
-    """생일로 계산한 단계. 나이를 모르면 None. `pet.breed_standard`를 미리 불러와야 한다.
+def _ages_of(pet, table: dict[str, StageAges]) -> StageAges | None:
+    """`pet.breed_standard`를 미리 불러와야 한다. 종을 모르거나 표에 없으면 None."""
+    return table.get(pet.breed_standard.breed_name_en) if pet.breed_standard else None
+
+
+def _stage_by_age(pet, ages: StageAges | None, on: date) -> str | None:
+    """생일로 계산한 단계. 나이나 종을 모르면 None.
 
     나이가 대략적이라 두 단계에 걸치면 단정하지 않고 가운데 단계로 둔다.
     """
     window = birth_window(pet)
-    if window is None:
+    if window is None or ages is None:
         return None
-    breed = pet.breed_standard
-    ages = STAGE_AGES.get(breed.breed_name_en, UNKNOWN_SPECIES_AGES) if breed else UNKNOWN_SPECIES_AGES
     earliest, latest = window
     if _stage_if_born(latest, ages, on) == ADULT:
         return ADULT
@@ -74,8 +93,19 @@ def stage_by_age(pet, on: date) -> str | None:
 
 
 def current_stage(pet, on: date) -> str | None:
-    """새 화면과 건강 모델이 쓰는 단계. 나이를 알면 나이로, 모르면 보호자가 고른 값."""
-    return stage_by_age(pet, on) or pet.growth_stage
+    """새 화면과 건강 모델이 쓰는 단계. 나이를 알면 나이로, 모르면 보호자가 고른 값.
+
+    나이를 알아도 종을 모르면 단계를 말하지 않는다. 이유하는 나이와 다 자라는 나이가 종마다 다르다.
+    """
+    if birth_window(pet) is None:
+        return pet.growth_stage
+    return _stage_by_age(pet, _ages_of(pet, STAGE_AGES), on)
+
+
+def may_be_growing(pet, on: date) -> bool:
+    """단계는 모르지만 아직 자라는 중일 수 있는 나이인지."""
+    window = birth_window(pet)
+    return window is not None and window[1] > _months_before(on, OLDEST_ADULT_MONTHS)
 
 
 def released_app_stage(pet, on: date) -> str | None:
@@ -83,7 +113,7 @@ def released_app_stage(pet, on: date) -> str | None:
     새 앱에서 생일을 넣은 새만 나이로 계산한다."""
     if pet.growth_stage or pet.birth_precision is None:
         return pet.growth_stage
-    return stage_by_age(pet, on)
+    return _stage_by_age(pet, _ages_of(pet, _RELEASED_AGES) or _RELEASED_UNKNOWN_SPECIES, on)
 
 
 def _stage_if_born(birth: date, ages: StageAges, on: date) -> str:

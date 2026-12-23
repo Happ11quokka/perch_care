@@ -56,18 +56,22 @@ def test_no_step_without_a_known_adult_breed_and_weight(bird):
 
 
 def test_age_decides_not_an_old_answer(bird):
-    """생일을 알면 나이로 본다. 왕관앵무는 9개월부터 성체다."""
+    """생일을 알면 나이로 본다. 왕관앵무는 6개월부터 성체다."""
     def born(day):
         return shape(bird(stage=None, birth_date=day, birth_precision="day").weigh(95))
-    assert born("2026-06-09")["unavailable"] == "growing"
-    assert born("2026-01-09")["step"] == 3
+    assert born("2026-06-10")["unavailable"] == "growing"
+    assert born("2026-06-09")["step"] == 3
 
 
 def test_breeds_under_review_get_a_trend_not_a_step(user, bird, monkeypatch):
     """표가 의심스러운 품종의 정상인 새에게 말랐거나 통통하다고 하지 않는다. 목록에서 지우면 단계가 나온다."""
     breeds = [b for b in user.get("/breed-standards/").json() if under_review(b)]
     assert len(breeds) == len(body_shape.UNDER_REVIEW)  # 표에 없는 이름이 섞이지 않았다
-    assert {"Eclectus", "African Grey"} <= {b["search_names"][1] for b in breeds}
+    hidden = {b["search_names"][1] for b in breeds}
+    assert {"Eclectus", "African Grey", "Monk Parakeet", "Indian Ringneck", "Alexandrine Parakeet", "Caique",
+            "Lineolated Parakeet"} <= hidden
+    assert not hidden & {"Cockatiel", "Lovebird", "Green-cheeked Conure", "Sun Conure", "Senegal Parrot"}
+    assert {b["breed_variant"] for b in breeds if b["search_names"][1] == "Budgerigar"} == {"standard", "exhibition"}
     for breed in breeds:
         for stage in ("adult", None):
             s = bird(breed=breed["id"], stage=stage).weigh(*[breed["weight_max_g"] + 20] * 5).state()
