@@ -24,29 +24,14 @@
   th { background: #F5F5F5; padding: 8px 10px; text-align: left; font-weight: 600; color: #6B6B6B; border-bottom: 1px solid #ddd; }
   td { padding: 6px 10px; border-bottom: 1px solid #eee; }
 
-  .bhi-card { text-align: center; padding: 16px; background: #FFF5ED; border-radius: 8px; margin-bottom: 16px; }
-  .bhi-score { font-size: 32pt; font-weight: 700; color: #FF9A42; }
-  .bhi-label { font-size: 9pt; color: #97928A; }
-  .bhi-breakdown { margin-top: 8px; font-size: 9pt; color: #6B6B6B; }
-
-  .status { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 8pt; font-weight: 600; }
-  .status-normal { background: #E8F5E9; color: #4CAF50; }
-  .status-caution { background: #FFF3E0; color: #FF9800; }
-  .status-warning { background: #FFF5ED; color: #FF9A42; }
-  .status-critical { background: #FFEBEE; color: #FF572D; }
-  .status-safe { background: #E8F5E9; color: #4CAF50; }
-  .status-toxic { background: #FFEBEE; color: #FF572D; }
-  .status-danger { background: #FFEBEE; color: #FF572D; }
-  .status-dangerous { background: #FFEBEE; color: #FF572D; }
-
   .footer { margin-top: 30px; padding-top: 12px; border-top: 1px solid #ddd; font-size: 8pt; color: #97928A; text-align: center; }
 </style>
 </head>
 <body>
   {% set t = {
-    "ko": {"title": "건강 리포트", "subtitle": "AI 반려조 건강 관리", "name": "이름", "species": "종", "birth_date": "생년월일", "gender": "성별", "bhi": "건강지수 (BHI)", "weight_label": "체중", "food_label": "식이", "water_label": "음수", "weight_trend": "체중 추이", "date": "날짜", "weight_g": "체중 (g)", "memo": "메모", "food_intake": "식이 기록", "intake_g": "섭취량 (g)", "target_g": "목표 (g)", "rate": "달성률", "water_intake": "음수 기록", "intake_ml": "섭취량 (ml)", "target_ml": "목표 (ml)", "health_checks": "AI 건강 체크 결과", "datetime": "일시", "type": "유형", "status": "상태", "confidence": "신뢰도", "daily_records": "일일 기록", "mood": "기분", "activity": "활동량", "notes": "메모", "disclaimer": "이 리포트는 AI가 생성한 참고 자료이며, 수의사의 진단을 대체하지 않습니다."},
-    "en": {"title": "Health Report", "subtitle": "AI Bird Health Care", "name": "Name", "species": "Species", "birth_date": "Birth Date", "gender": "Gender", "bhi": "Bird Health Index (BHI)", "weight_label": "Weight", "food_label": "Food", "water_label": "Water", "weight_trend": "Weight Trend", "date": "Date", "weight_g": "Weight (g)", "memo": "Memo", "food_intake": "Food Intake", "intake_g": "Intake (g)", "target_g": "Target (g)", "rate": "Rate", "water_intake": "Water Intake", "intake_ml": "Intake (ml)", "target_ml": "Target (ml)", "health_checks": "AI Health Check Results", "datetime": "Date/Time", "type": "Type", "status": "Status", "confidence": "Confidence", "daily_records": "Daily Records", "mood": "Mood", "activity": "Activity", "notes": "Notes", "disclaimer": "This report is AI-generated reference material and does not replace veterinary diagnosis."},
-    "zh": {"title": "健康报告", "subtitle": "AI 宠物鸟健康管理", "name": "名字", "species": "种类", "birth_date": "出生日期", "gender": "性别", "bhi": "鸟类健康指数 (BHI)", "weight_label": "体重", "food_label": "食物", "water_label": "饮水", "weight_trend": "体重趋势", "date": "日期", "weight_g": "体重 (g)", "memo": "备注", "food_intake": "食物摄入", "intake_g": "摄入量 (g)", "target_g": "目标 (g)", "rate": "达成率", "water_intake": "饮水记录", "intake_ml": "摄入量 (ml)", "target_ml": "目标 (ml)", "health_checks": "AI健康检查结果", "datetime": "日期时间", "type": "类型", "status": "状态", "confidence": "置信度", "daily_records": "每日记录", "mood": "心情", "activity": "活动量", "notes": "备注", "disclaimer": "本报告为AI生成的参考资料，不能替代兽医诊断。"}
+    "ko": {"title": "건강 리포트", "subtitle": "AI 반려조 건강 관리", "name": "이름", "species": "종", "birth_date": "생년월일", "gender": "성별", "weight_trend": "체중 추이", "date": "날짜", "weight_g": "체중 (g)", "memo": "메모", "food_intake": "식이 기록", "intake_g": "섭취량 (g)", "target_g": "목표 (g)", "rate": "달성률", "water_intake": "음수 기록", "intake_ml": "섭취량 (ml)", "target_ml": "목표 (ml)", "health_checks": "사진 확인 기록", "types": {"full_body": "전체 외형", "part_specific": "부위별 검사", "droppings": "배변 분석", "food": "먹이 안전성"}, "datetime": "일시", "type": "유형", "daily_records": "일일 기록", "mood": "기분", "activity": "활동량", "notes": "메모", "disclaimer": "보호자가 Perch Care 앱에 남긴 기록을 모은 것이에요. 진단이 아니에요.", "empty": "이 기간에 남긴 기록이 없어요."},
+    "en": {"title": "Health Report", "subtitle": "AI Bird Health Care", "name": "Name", "species": "Species", "birth_date": "Birth Date", "gender": "Gender", "weight_trend": "Weight Trend", "date": "Date", "weight_g": "Weight (g)", "memo": "Memo", "food_intake": "Food Intake", "intake_g": "Intake (g)", "target_g": "Target (g)", "rate": "Rate", "water_intake": "Water Intake", "intake_ml": "Intake (ml)", "target_ml": "Target (ml)", "health_checks": "Photo Checks", "types": {"full_body": "Full Body", "part_specific": "Part-Specific", "droppings": "Droppings Analysis", "food": "Food Safety"}, "datetime": "Date/Time", "type": "Type", "daily_records": "Daily Records", "mood": "Mood", "activity": "Activity", "notes": "Notes", "disclaimer": "These are records the owner kept in the Perch Care app. They are not a diagnosis.", "empty": "No records were kept in this period."},
+    "zh": {"title": "健康报告", "subtitle": "AI 宠物鸟健康管理", "name": "名字", "species": "种类", "birth_date": "出生日期", "gender": "性别", "weight_trend": "体重趋势", "date": "日期", "weight_g": "体重 (g)", "memo": "备注", "food_intake": "食物摄入", "intake_g": "摄入量 (g)", "target_g": "目标 (g)", "rate": "达成率", "water_intake": "饮水记录", "intake_ml": "摄入量 (ml)", "target_ml": "目标 (ml)", "health_checks": "照片确认记录", "types": {"full_body": "全身外观", "part_specific": "部位检查", "droppings": "粪便分析", "food": "食物安全"}, "datetime": "日期时间", "type": "类型", "daily_records": "每日记录", "mood": "心情", "activity": "活动量", "notes": "备注", "disclaimer": "以上为主人在 Perch Care 应用中留下的记录，不是诊断。", "empty": "这段时间没有记录。"}
   } %}
   {% set L = t.get(lang, t["en"]) %}
 
@@ -78,21 +63,6 @@
     </div>
     {% endif %}
   </div>
-
-  {% if bhi %}
-  <div class="section">
-    <h2>{{ L.bhi }}</h2>
-    <div class="bhi-card">
-      <div class="bhi-score">{{ "%.0f"|format(bhi.bhi_score) }}</div>
-      <div class="bhi-label">/ 100</div>
-      <div class="bhi-breakdown">
-        {{ L.weight_label }}: {{ "%.0f"|format(bhi.weight_score) }}/60 |
-        {{ L.food_label }}: {{ "%.0f"|format(bhi.food_score) }}/25 |
-        {{ L.water_label }}: {{ "%.0f"|format(bhi.water_score) }}/15
-      </div>
-    </div>
-  </div>
-  {% endif %}
 
   {% if weights %}
   <div class="section">
@@ -146,13 +116,11 @@
     <h2>{{ L.health_checks }}</h2>
     <div class="table-wrap">
     <table>
-      <tr><th>{{ L.datetime }}</th><th>{{ L.type }}</th><th>{{ L.status }}</th><th>{{ L.confidence }}</th></tr>
+      <tr><th>{{ L.datetime }}</th><th>{{ L.type }}</th></tr>
       {% for hc in health_checks %}
       <tr>
         <td>{{ hc.checked_at.strftime('%Y-%m-%d %H:%M') }}</td>
-        <td>{{ hc.check_type }}</td>
-        <td><span class="status status-{{ hc.status }}">{{ hc.status }}</span></td>
-        <td>{% if hc.confidence_score %}{{ "%.0f"|format(hc.confidence_score) }}%{% else %}-{% endif %}</td>
+        <td>{{ L.types.get(hc.check_type, hc.check_type) }}</td>
       </tr>
       {% endfor %}
     </table>
@@ -172,6 +140,10 @@
     </table>
     </div>
   </div>
+  {% endif %}
+
+  {% if not (weights or foods or waters or health_checks or dailies) %}
+  <p>{{ L.empty }}</p>
   {% endif %}
 
   <div class="footer">

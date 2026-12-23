@@ -99,7 +99,7 @@ async def _aggregate_weekly_data(
     hc_result = await db.execute(
         select(
             func.count().label("total"),
-            func.count().filter(AiHealthCheck.status != "normal").label("abnormal"),
+            func.count().filter(AiHealthCheck.status.not_in(("normal", "not_visible"))).label("abnormal"),
         ).where(
             AiHealthCheck.pet_id == pet_id,
             AiHealthCheck.checked_at >= period_start,
