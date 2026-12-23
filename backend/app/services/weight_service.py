@@ -6,7 +6,7 @@
 from collections.abc import Collection
 from uuid import UUID
 from datetime import date, datetime, time, timezone
-from sqlalchemy import select, delete, func, extract, text, update
+from sqlalchemy import and_, case, select, delete, func, extract, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.dialects.postgresql import insert
 from fastapi import HTTPException, status
@@ -68,7 +68,9 @@ def _representative(day: list[WeightMeasurement]) -> WeightMeasurement | None:
     """직접 잰 값 중 가장 늦은 값, 없으면 쉼터의 첫 값.
 
     시각 모름은 다른 측정과 앞뒤를 비교할 수 없어서, 마지막으로 저장한 것일 때만 고른다.
+    출시된 앱이 보낸 0 이하의 값은 잰 체중이 아니다. 그것뿐인 날에만 고르고, 읽는 곳에서 뺀다.
     """
+    day = [m for m in day if m.weight > 0] or day
     manual = [m for m in day if m.source == MANUAL]
     if manual:
         last_saved = max(manual, key=lambda m: m.created_at)
@@ -272,9 +274,11 @@ async def upsert_record(db: AsyncSession, pet_id: UUID, data: WeightRecordCreate
 
     출시된 앱은 고유 ID를 보내지 않고, 오프라인 기록을 날짜와 시:분으로 구분해 다시 보낸다.
     그래서 같은 날 같은 시각의 것은 같은 측정으로 보고 덮어쓴다. 새 앱의 측정은 건드리지 않는다.
+    값이 그대로면 저장한 때도 그대로 둔다. 다시 온 요청이 그 뒤의 수정이나 삭제를 옛것으로 만들지 않는다.
     """
     await lock_weights(db, pet_id)
     now = datetime.now(timezone.utc)
+    same = and_(WeightMeasurement.weight == data.weight, WeightMeasurement.memo.is_not_distinct_from(data.memo))
     replaced = await db.execute(
         update(WeightMeasurement)
         .where(
@@ -284,7 +288,10 @@ async def upsert_record(db: AsyncSession, pet_id: UUID, data: WeightRecordCreate
             WeightMeasurement.source == MANUAL,
             WeightMeasurement.entered_at.is_(None),
         )
-        .values(weight=data.weight, memo=data.memo, created_at=now, edited_at=None)
+        .values(
+            weight=data.weight, memo=data.memo,
+            created_at=case((same, WeightMeasurement.created_at), else_=now),
+            edited_at=case((same, WeightMeasurement.edited_at), else_=None))
     )
     if replaced.rowcount == 0:
         db.add(WeightMeasurement(
@@ -296,13 +303,15 @@ async def upsert_record(db: AsyncSession, pet_id: UUID, data: WeightRecordCreate
 
 
 async def delete_record_by_date(db: AsyncSession, pet_id: UUID, recorded_date: date) -> None:
-    """출시된 앱의 삭제. 그날을 통째로 비운다.
-
-    쉼터 측정은 지우지 않고 뺀다. 지우면 기기가 같은 측정을 다시 보낼 때 되살아난다.
-    """
+    """출시된 앱의 삭제. 그날을 통째로 비운다."""
     if await get_record_by_date(db, pet_id, recorded_date) is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Weight record not found")
     await lock_weights(db, pet_id)
+    await _empty_day(db, pet_id, recorded_date)
+
+
+async def _empty_day(db: AsyncSession, pet_id: UUID, recorded_date: date) -> None:
+    """쉼터 측정은 지우지 않고 뺀다. 지우면 기기가 같은 측정을 다시 보낼 때 되살아난다."""
     of_day = (WeightMeasurement.pet_id == pet_id, WeightMeasurement.recorded_date == recorded_date)
     deleted = await db.scalars(
         delete(WeightMeasurement).where(*of_day, WeightMeasurement.source == MANUAL).returning(WeightMeasurement.id))
@@ -313,6 +322,48 @@ async def delete_record_by_date(db: AsyncSession, pet_id: UUID, recorded_date: d
         .values(excluded_at=datetime.now(timezone.utc))
     )
     await refresh_daily(db, pet_id, recorded_date)
+
+
+# ── 이전 서버가 바꾼 대표값 ───────────────────────────────────────────────
+
+async def days_changed_by_old_server(
+    db: AsyncSession, pet_id: UUID
+) -> list[tuple[date, WeightRecord | None, WeightMeasurement | None]]:
+    """측정에서 고른 값과 대표값이 다른 날. (날짜, 대표값, 측정에서 고른 값)
+
+    이 서버는 둘을 한 트랜잭션에서 바꾸므로, 다르면 그 뒤에 이전 서버가 대표값만 바꾸거나 지운 것이다.
+    이전 서버는 그날을 고칠 때 updated_at을 바꾸지 않아 시각으로는 알 수 없다.
+    """
+    measured: dict[date, list[WeightMeasurement]] = {}
+    for m in await db.scalars(select(WeightMeasurement).where(WeightMeasurement.pet_id == pet_id)):
+        measured.setdefault(m.recorded_date, []).append(m)
+    daily = {r.recorded_date: r for r in await get_all_records(db, pet_id)}
+    changed = []
+    for day, rows in sorted(measured.items()):
+        record, chosen = daily.get(day), _representative([m for m in rows if m.excluded_at is None])
+        if (record and (record.weight, record.memo)) != (chosen and (chosen.weight, chosen.memo)):
+            changed.append((day, record, chosen))
+    return changed
+
+
+async def follow_old_server(db: AsyncSession, pet_id: UUID) -> int:
+    """이전 서버가 바꾼 날의 측정을 대표값에 맞춘다. 맞춘 날의 수를 돌려준다."""
+    await lock_weights(db, pet_id)
+    now = datetime.now(timezone.utc)
+    changed = await days_changed_by_old_server(db, pet_id)
+    for day, record, chosen in changed:
+        if record is None:
+            await _empty_day(db, pet_id, day)
+            continue
+        if record.weight > 0 or chosen is None or chosen.weight <= 0:  # 0 이하는 잰 체중을 바꾸지 않는다
+            if chosen is not None and chosen.source == MANUAL:
+                chosen.weight, chosen.memo, chosen.edited_at = record.weight, record.memo, now
+            else:
+                db.add(WeightMeasurement(
+                    pet_id=pet_id, recorded_date=day, weight=record.weight, memo=record.memo, created_at=now))
+            await db.flush()
+        await refresh_daily(db, pet_id, day)
+    return len(changed)
 
 
 async def get_monthly_averages(db: AsyncSession, pet_id: UUID, year: int) -> list[dict]:

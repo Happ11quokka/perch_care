@@ -1,12 +1,14 @@
 """병원 방문 요약: 앱 화면(JSON)과 공유 링크(HTML)에 무엇이 보이고 무엇이 보이지 않는지."""
 import re
 from datetime import date, datetime, timedelta, timezone
+from types import SimpleNamespace
 from uuid import uuid4
 
 import jwt
 import pytest
 
 from app.config import get_settings
+from app.services import visit_summary_service
 
 TODAY = datetime.now(timezone.utc).date()
 
@@ -84,6 +86,27 @@ def test_every_measurement_is_shown_with_the_daily_value(user, pet, client, weig
     assert "08:10 39.2g" in html and "19:30 38.6g" in html and "시각 모름" in html
     assert "보호자가 직접 잰 값 중 마지막 값" in html
     assert "99.9" not in html
+
+
+def test_a_weight_of_zero_is_not_a_measured_weight(user, pet, client, weigh):
+    """출시된 앱은 새를 등록할 때 0g도 보낸다. 받아 두되 잰 체중으로 보지 않는다."""
+    def old_app(day, weight):
+        r = user.post(f"/pets/{pet['id']}/weights/", json={"recorded_date": str(day), "weight": weight})
+        assert r.status_code == 201, r.text
+
+    for days in (8, 7, 6):
+        old_app(ago(days), 0)
+    assert summary(user, pet)["weights"] == []
+    assert "이 기간에 잰 체중이 없어요" in page(client, share(user, pet))
+
+    weigh(ago(6), 41, "09:00:00")
+    old_app(ago(6), 0)
+    weigh(TODAY, 40.8)
+    assert [(d["date"], d["weight"], len(d["measurements"])) for d in summary(user, pet)["weights"]] == [
+        (str(ago(6)), 41, 1), (str(TODAY), 40.8, 1)]
+    html = page(client, share(user, pet))
+    assert "−0.2g" in html and "+40.8g" not in html
+    assert user.get(f"/pets/{pet['id']}/weights/").json()  # 보낸 앱에는 그대로 보인다
 
 
 def test_the_link_shows_facts_and_never_ai_text_or_the_owner(new_user, new_pet, client, sql):
@@ -204,14 +227,39 @@ def test_uses_the_date_of_the_phone(user, pet, client, weigh, photo_check):
 @pytest.mark.parametrize("birth, expected", [
     ({"birth_date": str(ago(52)), "birth_precision": "day"}, f"{ago(52)}생 (생후 52일)"),
     ({"birth_date": str(ago(800))}, f"{ago(800)}생 (2살)"),
-    ({"birth_date": f"{TODAY.year - 1}-01-01", "birth_precision": "month"},
-     f"{TODAY.year - 1}-01생 (약 {TODAY.month + 11}개월)"),
     ({"birth_precision": "approximate", "birth_date_earliest": str(ago(3 * 366)),
       "birth_date_latest": str(ago(366))}, "약 1~3살"),
     ({"birth_precision": "approximate", "birth_date_latest": str(ago(3 * 366))}, "3살 이상"),
 ])
 def test_age_says_only_what_is_known(user, new_pet, birth, expected):
     assert summary(user, new_pet(user, **birth))["bird_facts"][1] == expected
+
+
+@pytest.mark.parametrize("precision, earliest, latest, expected", [
+    # 앱의 test/screens/bird/bird_age_text_test.dart와 같은 표다.
+    ("day", "2026-12-23", "2026-12-23", "생후 0일"),
+    ("day", "2026-09-19", "2026-09-19", "생후 95일"),
+    ("day", "2026-09-14", "2026-09-14", "3개월"),
+    ("day", "2025-12-24", "2025-12-24", "11개월"),
+    ("day", "2025-06-23", "2025-06-23", "1살"),
+    ("month", "2026-12-01", "2026-12-31", "1개월 미만"),
+    ("month", "2026-04-01", "2026-04-30", "7개월"),
+    ("approximate", "2025-12-23", "2026-12-23", "1살 이하"),
+    ("approximate", "2023-12-23", "2025-12-23", "1~3살"),
+    ("approximate", "2023-12-23", "2024-01-02", "2~3살"),
+    ("approximate", "2023-12-23", "2023-12-23", "3살"),
+    ("approximate", None, "2023-12-23", "3살 이상"),
+])
+def test_age_is_the_same_as_in_the_app(precision, earliest, latest, expected):
+    first, last = (value and date.fromisoformat(value) for value in (earliest, latest))
+    bird = SimpleNamespace(birth_precision=precision, birth_date=None, birth_date_earliest=None, birth_date_latest=None)
+    if precision == "approximate":
+        bird.birth_date_earliest, bird.birth_date_latest = first, last
+    else:
+        bird.birth_date = first
+    text = visit_summary_service._age(bird, date(2026, 12, 23), visit_summary_service._TEXT["ko"])
+    # 요약은 태어난 날을 앞에 붙이고, 대략적인 나이에는 "약"을 붙인다.
+    assert text.removeprefix("약 ") == expected or text.endswith(f"생 ({expected})")
 
 
 def test_only_the_owner_can_read_or_share(new_user, pet):

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:perch_care/src/models/account.dart';
 import 'package:perch_care/src/models/first_use.dart';
 import 'package:perch_care/src/repositories/auth_repository.dart';
+import 'package:perch_care/src/services/api/api_client.dart';
 import 'package:perch_care/src/services/auth/auth_service.dart';
 import 'package:perch_care/src/services/api/token_service.dart';
 
@@ -30,6 +31,51 @@ void main() {
       when(() => service.isLoggedIn).thenReturn(true);
       expect(repo.isLoggedIn, true);
       verify(() => service.isLoggedIn).called(1);
+    });
+  });
+
+  group('서버의 거절', () {
+    ApiException refused(int code) => ApiException(statusCode: code, message: '');
+    const google = LinkedAccount(id: '1', provider: SocialProvider.google);
+
+    test('맞지 않는 비밀번호와 코드는 도메인 예외가 된다', () async {
+      when(() => service.signInWithEmailPassword(
+            email: any(named: 'email'),
+            password: any(named: 'password'),
+          )).thenThrow(refused(401));
+      await expectLater(
+        repo.signInWithEmail(email: 'a@b.com', password: 'pw'),
+        throwsA(isA<WrongCredentials>()),
+      );
+
+      when(() => service.signUpWithEmail(
+            email: any(named: 'email'),
+            password: any(named: 'password'),
+            code: any(named: 'code'),
+            consent: any(named: 'consent'),
+          )).thenThrow(refused(400));
+      await expectLater(
+        repo.signUpWithEmail(
+          email: 'a@b.com',
+          password: 'pw',
+          code: '000000',
+          consent: const TermsConsent(marketing: false),
+        ),
+        throwsA(isA<WrongCode>()),
+      );
+    });
+
+    test('마지막 로그인 방법은 끊지 못하고, 이미 끊긴 것은 끊긴 것으로 본다', () async {
+      when(() => service.unlinkSocialAccount(google)).thenThrow(refused(409));
+      await expectLater(repo.unlink(google), throwsA(isA<LastLoginMethod>()));
+
+      when(() => service.unlinkSocialAccount(google)).thenThrow(refused(404));
+      await repo.unlink(google);
+    });
+
+    test('다른 상태 코드는 그대로 던진다', () async {
+      when(() => service.unlinkSocialAccount(google)).thenThrow(refused(500));
+      await expectLater(repo.unlink(google), throwsA(isA<ApiException>()));
     });
   });
 

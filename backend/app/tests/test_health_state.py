@@ -2,6 +2,7 @@
 
 체형 단계는 test_body_shape.py.
 """
+import json
 from datetime import date, datetime, timedelta, timezone
 from uuid import uuid4
 
@@ -47,6 +48,15 @@ class Bird:
     def eat(self, *grams, last_ago=0, target=0, count=1):
         for i, total in enumerate(reversed(grams)):
             self._save("food-records", last_ago + i, total_grams=total, target_grams=target, count=count)
+        return self
+
+    def eat_nothing(self, ago, served=0):
+        """출시된 앱에서 먹은 양을 0g으로 적은 날. served는 함께 적은 준 양이다."""
+        entries = [{"foodName": "펠릿", "type": "eating", "grams": 0}]
+        if served:
+            entries.append({"foodName": "펠릿", "type": "serving", "grams": served})
+        self._save("food-records", ago, total_grams=0, target_grams=served, count=len(entries),
+                   entries_json=json.dumps(entries))
         return self
 
     def feel(self, mood, ago=0):
@@ -181,8 +191,12 @@ def test_days_without_eaten_amount_are_not_zero_grams(bird):
         assert s["food_change"] is None and s["probabilities"] == alone["probabilities"]
 
 
-def test_bird_that_ate_nothing_is_reported(bird):
-    s = bird().weigh(*FLAT).eat(*[12] * 14, last_ago=3).eat(0, 0, 0).state()
+@pytest.mark.parametrize("served", [0, 12])
+def test_bird_that_ate_nothing_is_reported(bird, served):
+    b = bird().weigh(*FLAT).eat(*[12] * 14, last_ago=3)
+    for ago in range(3):
+        b.eat_nothing(ago, served)
+    s = b.state()
     assert s["food_change"] < -0.9 and s["status"] == "changed"
 
 
@@ -247,3 +261,32 @@ def test_other_users_bird_is_not_found(bird, new_user):
 def test_nonsense_values_from_the_released_app_do_not_break_it(bird):
     b = bird().weigh(0, -5, 1e300, *FLAT[:7]).eat(*[0.005] * 14, last_ago=3).eat(90000)
     assert b.state()["last_weight"] == 94
+
+
+# ── 연결이 없을 때 앱이 바로 알릴 기준 ──────────────────────────────────
+
+@pytest.mark.parametrize("stage", ["adult", "post_growth", "rapid_growth"])
+@pytest.mark.parametrize("before, low, high", [
+    ([100] * 7, 90, 90.1),
+    ([40.0, 40.3, 39.8, 40.1], 36, 36.3),
+    ([95] * 14 + [75] * 3, 95, None),  # 줄어든 채면 한 번 돌아와도 아직 끝나지 않았다
+])
+def test_alert_weight_is_where_the_drop_begins(bird, stage, before, low, high):
+    b = bird(stage=stage).weigh(*before, last_ago=1)
+    alert = b.state()["immediate_alert"]
+    assert alert["moods"] == ["sick"]
+    if high:
+        assert low <= alert["weight"] < high
+    else:
+        assert alert["weight"] == low
+    assert b.weigh(alert["weight"]).state()["big_weight_drop"]
+    if high:
+        assert not b.weigh(alert["weight"] + 0.1).state()["big_weight_drop"]
+    # 오늘 잰 값은 기준을 바꾸지 않는다.
+    assert b.state()["immediate_alert"] == alert
+
+
+def test_no_alert_weight_without_earlier_records(bird):
+    assert bird().state()["immediate_alert"]["weight"] is None
+    assert bird().weigh(95).state()["immediate_alert"]["weight"] is None
+

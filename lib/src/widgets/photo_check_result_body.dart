@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../models/app_feature.dart';
+import '../models/health_check_record.dart';
 import '../models/photo_check.dart';
-import '../services/storage/health_check_storage_service.dart';
 import '../theme/colors.dart';
 import '../theme/spacing.dart';
 import '../theme/typography.dart';

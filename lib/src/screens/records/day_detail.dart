@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../config/environment.dart';
+import '../../models/health_check_record.dart';
 import '../../models/health_state.dart';
 import '../../models/meal.dart';
 import '../../models/photo_check.dart';
@@ -13,7 +14,6 @@ import '../../models/weight_record.dart';
 import '../../router/bird_navigation.dart';
 import '../../router/chat_navigation.dart';
 import '../../router/photo_check_navigation.dart';
-import '../../services/storage/health_check_storage_service.dart';
 import '../../theme/colors.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';

@@ -398,6 +398,14 @@ async def _birds_of(db: AsyncSession, sessions: list[AiChatSession]) -> dict[UUI
         .where(AiChatSessionBird.session_id.in_(birds)).order_by(AiChatSessionBird.position))
     for bird, name in linked:
         birds[bird.session_id].append(ConversationBird(id=bird.pet_id, name=name or bird.name))
+    # 옛 서버가 만든 대화에는 연결 줄이 없고 pet_id만 있다.
+    if unlinked := [s.id for s in sessions if s.pet_id and not birds[s.id]]:
+        for session_id, pet_id, name in await db.execute(
+            select(AiChatSession.id, Pet.id, Pet.name)
+            .join(Pet, (Pet.id == AiChatSession.pet_id) & (Pet.user_id == AiChatSession.user_id))
+            .where(AiChatSession.id.in_(unlinked))
+        ):
+            birds[session_id] = [ConversationBird(id=pet_id, name=name)]
     return birds
 
 

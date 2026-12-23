@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 import '../../models/consultation.dart';
 import '../../providers/repository_providers.dart';
 import '../../repositories/consultation_repository.dart';
+import '../auth/session_view_model.dart';
 import 'ai_quota_view_model.dart';
 
 /// 여는 대화. [id]가 있으면 그 대화, [startNew]면 새 대화, 아니면 그 새들과 마지막으로 나눈
@@ -302,7 +303,10 @@ class ConversationViewModel extends AutoDisposeFamilyAsyncNotifier<
       } on ConversationNotFound {
         change = _notSent;
       } catch (_) {
-        change = (now) => now._with(wait: AnswerWait.offline);
+        // 로그인이 풀렸으면 이어서 확인할 수 없다. 연결을 탓하며 기다리지 않는다.
+        change = ref.read(sessionViewModelProvider)
+            ? _notSent
+            : (now) => now._with(wait: AnswerWait.offline);
       }
       if (turn != _turn) return;
       final after = change(state.requireValue);

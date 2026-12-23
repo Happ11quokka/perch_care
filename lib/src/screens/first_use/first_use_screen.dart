@@ -15,6 +15,7 @@ import '../../router/routes/first_use_routes.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
 import '../../theme/typography.dart';
+import '../../utils/credential_rules.dart';
 import '../../utils/error_handler.dart';
 import '../../view_models/auth/auth_view_model.dart';
 import '../../view_models/feature_switch/feature_switch_view_model.dart';
@@ -245,7 +246,7 @@ class _NicknameStepState extends ConsumerState<_NicknameStep> {
         PerchTextField(
           controller: _name,
           hint: l10n.input_name_hint,
-          maxLength: 50,
+          maxLength: maxNameLength,
           textInputAction: TextInputAction.done,
           autofillHints: const [AutofillHints.nickname],
           onChanged: (_) => setState(() {}),

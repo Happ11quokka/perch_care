@@ -155,3 +155,12 @@ def test_adoption_date_can_be_cleared_and_other_values_stay(user, new_pet):
     assert {k: r.json()[k] for k in ("name", "adoption_date", "birth_date", "birth_precision", "gender")} == {
         "name": "콩이", "adoption_date": None, "birth_date": "2025-03-01", "birth_precision": "month",
         "gender": "male"}
+
+
+def test_notifications_about_the_bird_go_with_it(user, pet, new_pet, sql):
+    other = new_pet(user, name="두부")
+    for bird in (pet, other):
+        sql(f"""INSERT INTO notifications (id, user_id, pet_id, type, title, message, is_read, created_at)
+                VALUES (gen_random_uuid(), '{pet["user_id"]}', '{bird["id"]}', 'insight', '{bird["name"]} 요약', '', false, now())""")
+    delete(user, pet)
+    assert [n["title"] for n in user.get("/notifications/").json()] == ["두부 요약"]

@@ -13,6 +13,7 @@ import '../../theme/colors.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../view_models/pet/breed_name.dart';
 import '../../view_models/shelter/shelter_setup_view_model.dart';
 import '../../widgets/perch/perch.dart';
 import 'shelter_step_layout.dart';
@@ -439,7 +440,7 @@ class _Step extends ConsumerWidget {
   }
 }
 
-class _BirdRow extends StatelessWidget {
+class _BirdRow extends ConsumerWidget {
   const _BirdRow({
     required this.bird,
     required this.selected,
@@ -451,10 +452,10 @@ class _BirdRow extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final weight = bird.lastWeight;
-    final breed = bird.pet.breed;
+    final breed = ref.watchBreedName(bird.pet);
     return MergeSemantics(
       child: Semantics(
         checked: selected,

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../providers/today_provider.dart';
 import '../../theme/colors.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
@@ -17,6 +19,7 @@ typedef WeightInput = ({double weight, DateTime date, TimeOfDay? time});
 ///
 /// [startLabel]은 다이얼 가운데 값의 설명이다. [date]가 오늘이면 시각은 저장하는
 /// 순간이고, 지난 날이면 [time]이나 사용자가 고른 시각이다. 고르지 않으면 모름이다.
+/// 열어 둔 채 자정이 지나면 연 날과 연 시각이다.
 /// 이미 있는 기록을 고칠 때([editing])는 오늘이어도 [time]을 그대로 둔다.
 Future<WeightInput?> showWeightSheet(
   BuildContext context, {
@@ -28,7 +31,7 @@ Future<WeightInput?> showWeightSheet(
   bool editing = false,
 }) {
   return showPerchBottomSheet<WeightInput>(
-    context,
+    context, keep: true,
     builder: (_) => _WeightSheet(
       title: title,
       start: start,
@@ -69,9 +72,13 @@ class _WeightSheetState extends State<_WeightSheet> {
   late int _tenths = _center;
   late TimeOfDay? _time = widget.time;
 
+  late final DateTime Function() _clock =
+      ProviderScope.containerOf(context, listen: false).read(clockProvider);
+  late final DateTime _opened = _clock();
+
   /// 오늘 기록을 열었고 시각을 바꾸지 않았으면 저장하는 순간의 시각을 쓴다.
   late final bool _startedToday =
-      !widget.editing && DateUtils.isSameDay(widget.date, DateTime.now());
+      !widget.editing && DateUtils.isSameDay(widget.date, _opened);
 
   final _typed = TextEditingController();
   final _typedFocus = FocusNode();
@@ -108,15 +115,15 @@ class _WeightSheetState extends State<_WeightSheet> {
     _typedFocus.requestFocus();
   }
 
-  void _finishTyping() {
+  /// 읽을 수 없거나 0이면 입력하기 전 값으로 돌아가고 false다.
+  bool _finishTyping() {
     final value = double.tryParse(_typed.text.replaceAll(',', '.'));
+    final readable = value != null && value > 0;
     setState(() {
       _typing = false;
-      // 읽을 수 없거나 0이면 입력하기 전 값으로 돌아간다.
-      if (value != null && value > 0) {
-        _tenths = (value * 10).round().clamp(_min, _max);
-      }
+      if (readable) _tenths = (value * 10).round().clamp(_min, _max);
     });
+    return readable;
   }
 
   Future<void> _pickTime() async {
@@ -144,16 +151,18 @@ class _WeightSheetState extends State<_WeightSheet> {
   }
 
   void _save() {
-    if (_typing) _finishTyping();
-    final now = DateTime.now();
+    // 지운 칸으로는 저장하지 않는다. 되돌아간 숫자를 보고 다시 누르게 한다.
+    if (_typing && !_finishTyping()) return;
+    final now = _clock();
     final useNow = _time == null && _startedToday;
+    final measured = DateUtils.isSameDay(now, widget.date) ? now : _opened;
     Navigator.of(context).pop<WeightInput>((
       // 시각만 고쳤으면 0.1g보다 작은 자리도 그대로 둔다.
       weight: _tenths == _center && widget.editing
           ? widget.start
           : _tenths / 10,
-      date: useNow ? now : widget.date,
-      time: useNow ? TimeOfDay.fromDateTime(now) : _time,
+      date: widget.date,
+      time: useNow ? TimeOfDay.fromDateTime(measured) : _time,
     ));
   }
 

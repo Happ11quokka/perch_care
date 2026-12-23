@@ -139,6 +139,13 @@ def test_unknown_amounts_are_blank_and_not_zero(user, pet, record):
     assert table[1][2:] == [38.6] and table[2][2:] == [None, 0]
 
 
+def test_a_weight_of_zero_is_left_blank(user, pet, record):
+    for day, weight in ((ago(2), 0), (ago(1), 38.6)):
+        r = user.post(f"/pets/{pet['id']}/weights/", json={"recorded_date": str(day), "weight": weight})
+        assert r.status_code == 201, r.text
+    assert rows(export(user, pet, items=["weight"]))[1:] == [[str(ago(1)), "코코", "38.6"]]
+
+
 def test_excluded_measurements_stay_out(user, pet, record, sql):
     record.weight(ago(1), 38.6)
     shelter = record.weight(TODAY, 99.9)

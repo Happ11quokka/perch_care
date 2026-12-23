@@ -4,14 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../models/photo_check.dart';
 import '../theme/colors.dart';
 import '../theme/durations.dart';
 import '../theme/large_text.dart';
 import '../theme/radius.dart';
 import '../theme/spacing.dart';
 import '../theme/typography.dart';
-import '../view_models/health_check/photo_check_view_model.dart'
-    show PhotoCheckError;
 import 'perch/perch.dart';
 import 'pressable_scale.dart';
 

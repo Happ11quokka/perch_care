@@ -99,6 +99,7 @@ void main() {
         .thenAnswer((_) async => [?bird]);
     when(() => pets.upsertLocalCache(any())).thenAnswer((_) async {});
     when(() => pets.createPet(
+          id: any(named: 'id'),
           name: any(named: 'name'),
           species: any(named: 'species'),
           breed: any(named: 'breed'),

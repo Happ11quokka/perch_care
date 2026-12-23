@@ -99,7 +99,7 @@ class AuthService {
       body: body,
       auth: false,
     );
-    await _tokenService.saveTokens(
+    await _startSession(
       accessToken: response['access_token'],
       refreshToken: response['refresh_token'],
     );
@@ -129,7 +129,7 @@ class AuthService {
       auth: false,
     );
 
-    await _tokenService.saveTokens(
+    await _startSession(
       accessToken: response['access_token'],
       refreshToken: response['refresh_token'],
     );
@@ -197,7 +197,7 @@ class AuthService {
     }
 
     // 인증 성공 - 토큰 저장
-    await _tokenService.saveTokens(
+    await _startSession(
       accessToken: map['access_token'] as String,
       refreshToken: map['refresh_token'] as String,
     );
@@ -211,11 +211,29 @@ class AuthService {
     unawaited(PushNotificationService.instance.initialize());
   }
 
+  /// 새 로그인을 시작한다. 로그아웃하지 않은 앞 사람이 있으면 그 사람의 것을 먼저 치운다.
+  Future<void> _startSession({
+    required String accessToken,
+    required String refreshToken,
+  }) async {
+    final before = _tokenService.ownerId;
+    if (before != null && before != TokenService.userIdIn(accessToken)) {
+      await AccountLocalData.putAway(before);
+    }
+    await _tokenService.saveTokens(
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+    );
+  }
+
   /// 로그아웃. 보내지 않은 기록과 이 휴대폰에만 있는 사진은 남는다.
   Future<void> signOut() async {
+    // 알림을 끊는 요청에서 로그인이 풀릴 수 있어 먼저 읽어 둔다.
+    final user = _tokenService.ownerId;
     await PushNotificationService.instance.unregister();
-    await AccountLocalData.putAway(_tokenService.userId);
+    // 치운 뒤에 늦은 답이 다시 채우지 않게 토큰부터 지운다.
     await _tokenService.clearTokens();
+    await AccountLocalData.putAway(user);
   }
 
   /// 비밀번호 재설정 코드 전송 (이메일)

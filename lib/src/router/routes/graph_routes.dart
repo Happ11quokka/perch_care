@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -16,10 +18,10 @@ final List<RouteBase> graphRoutes = [
   GoRoute(
     path: 'graph',
     redirect: (context, state) {
-      requestBirdGraph(
+      unawaited(requestBirdGraph(
         ProviderScope.containerOf(context, listen: false),
         state.uri.queryParameters['bird'],
-      );
+      ));
       return AppTab.records.path;
     },
   ),

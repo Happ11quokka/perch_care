@@ -87,7 +87,7 @@ class LocalImageStorageService {
         'owner_id': ownerId,
         'image_bytes': imageBytes,
         'created_at': DateTime.now().toIso8601String(),
-        'user_id': TokenService.instance.userId,
+        'user_id': TokenService.instance.ownerId,
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
@@ -138,16 +138,6 @@ class LocalImageStorageService {
       whereArgs: [ownerType, ownerId],
     );
     _memoryCache.remove(_cacheKey(ownerType, ownerId));
-  }
-
-  /// 특정 타입의 모든 이미지 삭제
-  Future<void> deleteAllByType(String ownerType) async {
-    await _db!.delete(
-      _tableName,
-      where: 'owner_type = ?',
-      whereArgs: [ownerType],
-    );
-    _memoryCache.removeWhere((key, _) => key.startsWith('${ownerType}_'));
   }
 
   // 주인이 적히지 않은 이미지는 이 칸이 생기기 전의 것이다. 그때는 로그아웃하면 모두 지웠으므로

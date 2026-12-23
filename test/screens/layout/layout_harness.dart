@@ -21,7 +21,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:perch_care/l10n/app_localizations.dart';
-import 'package:perch_care/src/services/storage/health_check_storage_service.dart';
+import 'package:perch_care/src/models/health_check_record.dart';
 import 'package:perch_care/src/services/maps/map_links.dart';
 import 'package:perch_care/src/models/account.dart';
 import 'package:perch_care/src/models/app_feature.dart';
@@ -111,7 +111,10 @@ class _PhotoChecks extends Fake implements HealthCheckRepository {
   final LayoutWorld world;
 
   @override
-  Future<Uint8List?> pickPhoto({required bool fromCamera}) async =>
+  Future<Uint8List?> recoverPhoto(String petId) async => null;
+
+  @override
+  Future<Uint8List?> pickPhoto(String petId, {required bool fromCamera}) async =>
       base64Decode(_onePixel);
 
   @override
@@ -194,6 +197,8 @@ class _Notifications extends Fake implements NotificationRepository {
 }
 
 class _Shelters extends Fake implements ShelterRepository {
+  @override
+  bool get usesWifi => true;
   @override
   Future<List<Shelter>> getMine() async => [
         Shelter(
@@ -558,6 +563,7 @@ List<Override> _overrides(LayoutWorld world) {
   when(() => auth.fetchAccount()).thenAnswer((_) async => account);
   when(() => auth.localAccount()).thenAnswer((_) async => account);
   when(() => pets.createPet(
+        id: any(named: 'id'),
         name: any(named: 'name'),
         species: any(named: 'species'),
         breed: any(named: 'breed'),

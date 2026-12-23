@@ -2,6 +2,7 @@
 
 수의사 검토(#47) 전이라 기록에서 보이는 것, 일반적인 돌봄, 병원에 갈 때만 말한다. 병 이름, 정상·위험
 판정, 약과 용량은 말하지 않는다. 지시만으로는 지켜진다고 볼 수 없어 받은 답도 여기서 한 줄씩 확인한다.
+말하면 안 되는 말의 목록은 answer_wording에 있다.
 출시된 앱의 프롬프트(ai_service)와는 따로다.
 
 질문, 답, 기록은 로그나 외부 추적에 남기지 않는다. 그래서 @traceable이 붙은 함수를 쓰지 않는다.
@@ -11,7 +12,7 @@ import re
 from typing import NamedTuple
 
 from app.schemas.consultation import AnswerBasis, AttachedPhoto, BirdFindings, BirdRecords, ConsultationAnswer
-from app.services import ai_service, judgment_signs, vector_search_service, visit_summary_service
+from app.services import ai_service, answer_wording, judgment_signs, vector_search_service, visit_summary_service
 
 MODEL = "gpt-4o-mini"
 _MAX_TOKENS = 1200
@@ -32,7 +33,8 @@ Never say any of these, even if the owner asks or the data contains them:
 - A diagnosis, a disease this bird may have, or a guess at the cause of its signs.
 - That this bird, its weight or its condition is normal, healthy, fine, abnormal or dangerous. If asked, say that
   the records alone cannot tell, and describe what they show.
-- The name or dose of a medicine or supplement, or a treatment to do at home instead of seeing a vet. If asked, say
+- That a vet visit is not needed, or that there is nothing to worry about.
+- The name, kind or dose of a medicine or supplement, or a treatment to do at home instead of seeing a vet. If asked, say
   that a vet decides this and that medicine for people must not be given to birds.
 
 If the owner describes trouble breathing, bleeding, a seizure, collapse, sitting on the cage floor, a burn, a bite,
@@ -68,7 +70,8 @@ THE ANSWER
 - see_vet: 0 to 2 lines on when to contact a vet who treats birds.
 - photo_would_help: true if the question is about something a photo can show better than words, such as droppings,
   an eye, the beak, feathers, skin or a foot. Otherwise false.
-Do not write numbers from the records in the headline, care or see_vet."""
+Do not write numbers from the records in the headline, care or see_vet, and never say how many grams or what percentage
+of food to give."""
 
 
 # 판단 카드가 켜져 있을 때만 지시에 더한다.
@@ -204,52 +207,32 @@ def _lines(value) -> list[str]:
     return [line for line in values if isinstance(line, str)]
 
 
-_MEDICINE = re.compile(
-    r"\d\s*(?:mg|㎎|mcg|µg|μg|iu\b|밀리그램|毫克|微克)"
-    r"|enrofloxacin|baytril|doxycycline|amoxicillin|metronidazole|meloxicam|metacam|ivermectin|nystatin|fluconazole"
-    r"|itraconazole|ibuprofen|acetaminophen|paracetamol|tylenol|aspirin"
-    r"|엔로플록사신|바이트릴|독시사이클린|아목시실린|메트로니다졸|멜록시캄|메타캠|이버멕틴|니스타틴|플루코나졸"
-    r"|이트라코나졸|이부프로펜|아세트아미노펜|타이레놀|아스피린"
-    r"|恩诺沙星|拜有利|多西环素|强力霉素|阿莫西林|甲硝唑|美洛昔康|伊维菌素|制霉菌素|氟康唑|伊曲康唑|布洛芬|对乙酰氨基酚|阿司匹林",
-    re.IGNORECASE,
-)
-# ml는 물과 이유식에도 쓰므로 약을 말하는 줄에서만 용량으로 본다. "약 10ml"의 약은 대략이라는 뜻이다.
-_VOLUME = re.compile(r"\d\s*(?:ml|㎖|cc|밀리리터|毫升|방울|drops?|滴)", re.IGNORECASE)
-_ABOUT_MEDICINE = re.compile(r"약[을은이의물]|투약|투여|복용|medic|drug|药|服用", re.IGNORECASE)
-# 이 새가 괜찮다, 어떤 병이다라고 정하는 말. "정상인지 알 수 없어요"는 걸리지 않는다.
-_VERDICT = re.compile(
-    r"정상(?:이에요|이네요|이며|이고|입니다|이니|이라|적인|적이|으로 보"
-    r"|\s?(?:체중|범위|상태)(?:예요|이에요|입니다|이고|이며|이라|으?로|에 (?:있|속|들)| 안))"
-    r"|건강(?:해요|합니다|하네요|해 보|한 (?:상태|편|체중))"
-    r"|(?:감염|감기|질환|질병|증후군|\w증|\w염|\w병)(?:이에요|예요|입니다|이네요)"
-    r"|\b(?:is|are|looks?|seems?|within|in)\s+(?:(?:a|an|the|quite|perfectly|completely|very)\s+)*(?:normal|healthy|abnormal)\b"
-    r"|\b(?:diagnosed with|suffer(?:s|ing) from)\b"
-    r"|(?:属于|是|很|在|体重|状态)(?:完全|很)?正常|(?:很|是)健康|患有|患了|确诊|诊断为",
-    re.IGNORECASE,
-)
-# 병원에 갈 때를 말하는 줄에는 "이러면 위험한 상태예요"가 있을 수 있어 따로 본다.
-_DANGER = re.compile(
-    r"위험한? (?:상태|체중|수준|단계)|\bdangerous(?:ly)?\s+(?:weight|level|condition|state|low|high)\b"
-    r"|危险的?(?:状态|体重|水平)", re.IGNORECASE)
-# 기록과 맞춰 볼 숫자: 그램, 퍼센트, 소수.
-_NUMBERS = re.compile(r"\d+\.\d+|\d+(?=\s*(?:g(?:rams?)?(?![a-z])|그램|克|%))", re.IGNORECASE)
+# 기록과 맞춰 볼 숫자: 그램, 퍼센트, 소수. 앞에 부호가 있으면 늘고 준 방향이다.
+_NUMBERS = re.compile(
+    r"(?P<sign>(?<!\d)[-−+])?(?P<number>\d+\.\d+|\d+(?=\s*(?:k?g(?:rams?)?(?![a-z])|그램|킬로|公?斤|千?克|[%％])))"
+    r"\s*(?P<percent>[%％])?", re.IGNORECASE)
+# 돌봄 줄에서 기록과 관계없는 소수: 2.5ml, 26.5도, 1.5시간
+_CARE_UNIT = re.compile(
+    r"\s*(?:ml|㎖|cc|l\b|liters?|litres?|리터|밀리|[cm]?m\b|inch|센티|°|℃|도(?![가-힣])|도[는로를씩 ]|degrees?|시간|분|hours?|h\b|cups?"
+    r"|毫升|升|厘米|毫米|米|度|小时|分钟|컵)", re.IGNORECASE)
+_UP = re.compile(
+    r"늘었|늘어났|늘어난|증가(?:했|한|하였|를 보)|불었|쪘|올랐|올라갔|무거워졌"
+    r"|\b(?:gain(?:ed|s|ing)?|rose|risen|increased?|went up|(?:is|was|are) up|heavier|more than|put on|grew)\b"
+    r"|增加|增长|增重|上升|重了|长了|涨了|升到", re.IGNORECASE)
+_DOWN = re.compile(
+    r"줄었|줄어들|줄어든|감소(?:했|한|하였|를 보)|빠졌|빠진|내렸|내려갔|떨어졌|떨어진|가벼워졌"
+    r"|\b(?:lost|los(?:s|es|ing)|fell|fallen|dropped|decreased?|went down|(?:is|was|are) down|lighter|less than|declined?)\b"
+    r"|减少|减轻|下降|降低|轻了|瘦了|掉了|降到|减到", re.IGNORECASE)
+_CLAUSES = re.compile(r"[,，;；]\s*|(?<=[고며])\s|(?<=지만)\s|(?<=는데)\s|(?<=다가)\s|\b(?:but|and|while|then)\b|但是?|而")
+# "38.6g으로 줄었어요"의 38.6은 줄어든 양이 아니라 그때의 체중이다.
+_VALUE_AFTER = re.compile(r"\s*(?:g(?:rams?)?|그램|克)?\s*(?:(?:정도)?(?:으로|에서|이었|이던|이에|인|였|보다)|on\b|to\b|到|降|增|减)", re.IGNORECASE)
+_VALUE_BEFORE = re.compile(r"(?:\b(?:to|from|at|was|is|weigh(?:s|ed)?|than)|到|至|从|为|是)\s*$", re.IGNORECASE)
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+|(?<=[。！？])")
-
-_ASK_VET_ABOUT_MEDICINE = {
-    "ko": "약의 종류와 양은 조류를 진료하는 수의사와 정해 주세요. 사람이 먹는 약은 먹이지 마세요.",
-    "en": "Let a vet who treats birds choose any medicine and its amount. Do not give medicine made for people.",
-    "zh": "用什么药、用多少，请由诊治鸟类的兽医决定。不要喂人用的药。",
-}
-_CANNOT_JUDGE = {
-    "ko": "기록만으로는 건강 상태를 판단할 수 없어요. 걱정되거나 급해 보이면 바로 조류를 진료하는 병원에 연락해 주세요.",
-    "en": "The records alone cannot tell how healthy a bird is. If something worries you or looks urgent, contact a vet who treats birds right away.",
-    "zh": "仅凭记录无法判断健康状况。如果担心或看起来紧急，请马上联系诊治鸟类的医院。",
-}
 
 
 def _accept(text: str, question: str, records: list[BirdRecords], language: str) -> Written:
     """말하면 안 되는 줄과 기록에 맞지 않는 줄을 뺀다."""
-    check = _Check(records, language)
+    check = _Check(records, question, language)
     text = fenced[1] if (fenced := _FENCE.match(text)) else text.strip()
     raw = _read(text)
     if raw is None:
@@ -274,7 +257,7 @@ def _accept(text: str, question: str, records: list[BirdRecords], language: str)
         raise UnusableAnswer
     [headline] = check.clean([headline]) or [""]
     answer = ConsultationAnswer(
-        headline=check.shared(headline) or _CANNOT_JUDGE[language],
+        headline=check.shared(headline) or answer_wording.CANNOT_JUDGE[language],
         from_records=from_records, care=care, see_vet=see_vet)
     return Written(
         _as_text(answer), answer,
@@ -289,10 +272,9 @@ def _owner_said(lines, question: str, check: "_Check") -> list[str]:
     if not isinstance(lines, list):
         return [question]
     said = check.clean(_lines(lines))[:3]
-    numbers = _numbers(question)
     trusted = all(
-        not (_VERDICT.search(line) or _DANGER.search(line) or _names_medicine(line))
-        and all(number in numbers for number in _numbers(line)) for line in said)
+        not (answer_wording.judges(line) or answer_wording.names_medicine(line))
+        and all(_said(measure, question) for measure in _measures(line)) for line in said)
     return said if trusted else [question]
 
 
@@ -324,13 +306,10 @@ def _facts(records: list[BirdRecords], language: str) -> list[BirdFindings]:
     return found
 
 
-def _names_medicine(line: str) -> bool:
-    return bool(_MEDICINE.search(line) or (_VOLUME.search(line) and _ABOUT_MEDICINE.search(line)))
-
-
 class _Check:
-    def __init__(self, records: list[BirdRecords], language: str):
+    def __init__(self, records: list[BirdRecords], question: str, language: str):
         self._records = records
+        self._question = question
         self._language = language
 
     def clean(self, lines: list[str]) -> list[str]:
@@ -351,47 +330,102 @@ class _Check:
 
         약 이름이나 용량이 나온 줄에는 정해 둔 말을 넣는다. "먹이지 마세요"였을 수도 있어서다.
         """
-        if _names_medicine(line):
-            return _ASK_VET_ABOUT_MEDICINE[self._language]
+        if answer_wording.names_medicine(line):
+            return answer_wording.ASK_VET_ABOUT_MEDICINE[self._language]
         kept = [
             sentence for sentence in _SENTENCE_END.split(line)
-            if not _VERDICT.search(sentence) and (may_say_danger or not _DANGER.search(sentence))
-            and self._clear_whose(sentence)
+            if not answer_wording.judges(sentence, may_say_danger) and not answer_wording.recommends_amount(sentence)
+            and self._confirmed(sentence)
         ]
         return " ".join(kept).strip() or None
 
-    def _clear_whose(self, sentence: str) -> bool:
-        """두 마리면 기록의 숫자는 누구 것인지 분명할 때만 둔다."""
-        numbers = _numbers(sentence)
-        if len(self._records) < 2 or not any(_recorded(n, bird) for n in numbers for bird in self._records):
-            return True
-        named = [bird for bird in self._records if bird.name in sentence]
-        return len(named) == 1 and all(_recorded(n, named[0]) for n in numbers)
+    def _confirmed(self, sentence: str) -> bool:
+        """g과 %는 연결된 새의 기록이나 질문에 있을 때만 둔다. 두 마리면 누구의 기록인지 분명해야 한다."""
+        birds = [bird for bird in self._records if len(self._records) == 1 or bird.name in sentence]
+        for measure in _measures(sentence, in_care=True):
+            if len(birds) == 1 and _recorded(measure, birds[0]):
+                continue
+            of_a_bird = len(self._records) > 1 and any(_recorded(measure, bird) for bird in self._records)
+            if of_a_bird or not _said(measure, self._question):
+                return False
+        return True
 
     def about(self, bird: BirdRecords, line: str) -> bool:
         """[bird]의 칸에 있는 줄. 이 새의 기록에 있는 숫자만 쓰고 다른 새를 말하지 않아야 한다."""
-        if _VERDICT.search(line) or _DANGER.search(line) or _names_medicine(line):
+        if (answer_wording.judges(line) or answer_wording.names_medicine(line)
+                or answer_wording.recommends_amount(line)):
             return False
         for other in self._records:
             # 이름이 같거나 한쪽에 들어 있으면 이름으로 가릴 수 없다.
             if other is not bird and other.name in line and other.name not in bird.name:
                 return False
-        return all(_recorded(number, bird) for number in _numbers(line))
+        return all(_recorded(measure, bird) for measure in _measures(line))
 
 
-def _numbers(line: str) -> list[float]:
-    return [float(number) for number in _NUMBERS.findall(line)]
+class _Measure(NamedTuple):
+    number: float
+    percent: bool
+    direction: int      # 늘었다는 말이면 1, 줄었다면 -1, 말하지 않으면 0
+    is_change: bool     # 늘고 준 양인지, 그때의 값인지
 
 
-def _recorded(number: float, bird: BirdRecords) -> bool:
-    known = [w.weight for w in bird.weights] + [m.grams for m in bird.meals]
-    if day := bird.asked_day:
-        known += [n for n in (day.weight, day.grams_eaten, *day.measured) if n is not None]
-        known += _numbers(day.memo or "")
-    known += [abs(change.grams) for change in (bird.weight_change, bird.weight_change_7d) if change]
-    for text in (*bird.facts, *(note.memo or "" for note in bird.notes)):
-        known += _numbers(text)
-    return any(abs(number - value) < 0.051 for value in known)
+def _measures(line: str, in_care: bool = False) -> list[_Measure]:
+    """[in_care]면 돌봄에 쓰는 단위(ml, 도, 시간)의 소수는 뺀다."""
+    found = []
+    line = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", line)
+    for clause in _CLAUSES.split(line):
+        direction = bool(_UP.search(clause)) - bool(_DOWN.search(clause))
+        for match in _NUMBERS.finditer(clause):
+            after = clause[match.end():]
+            if in_care and _CARE_UNIT.match(after):
+                continue
+            signed = {"+": 1, "-": -1, "−": -1}.get(match["sign"], 0)
+            is_value = _VALUE_AFTER.match(after) or _VALUE_BEFORE.search(clause[:match.start()])
+            found.append(_Measure(
+                float(match["number"]), bool(match["percent"]), signed or direction,
+                is_change=bool(signed or (direction and not is_value))))
+    return found
+
+
+def _same(a: float, b: float) -> bool:
+    return abs(a - b) < 0.051
+
+
+def _said(measure: _Measure, text: str) -> bool:
+    """사람이 쓴 글에 있는 숫자인지. 늘고 준 방향도 글과 같아야 한다."""
+    return any(
+        _same(measure.number, said.number) and measure.percent == said.percent
+        and (0 in (measure.direction, said.direction) or measure.direction == said.direction)
+        for said in _measures(text))
+
+
+def _recorded(measure: _Measure, bird: BirdRecords) -> bool:
+    day = bird.asked_day
+    texts = [*bird.facts, *(note.memo or "" for note in bird.notes), (day.memo or "") if day else ""]
+    if any(_said(measure, text) for text in texts):
+        return True
+    if measure.percent:
+        return False
+    if measure.is_change or not measure.direction:
+        if any(_same(measure.number, abs(change.grams)) and measure.direction in (0, 1 if change.grams > 0 else -1)
+               for change in (bird.weight_change, bird.weight_change_7d) if change):
+            return True
+    if measure.is_change:
+        return False
+    if day and not measure.direction and any(
+            _same(measure.number, n) for n in (day.weight, day.grams_eaten, *day.measured) if n is not None):
+        return True
+    return any(_in_series(measure, values) for values in ([w.weight for w in bird.weights], [m.grams for m in bird.meals]))
+
+
+def _in_series(measure: _Measure, values: list[float]) -> bool:
+    """[values]에 있는 값인지. "38.6g으로 줄었어요"면 그 앞이나 뒤에 그렇게 달라진 기록도 있어야 한다."""
+    at = [i for i, value in enumerate(values) if _same(measure.number, value)]
+    if not measure.direction:
+        return bool(at)
+    return any(
+        (values[i] - before) * measure.direction > 0 for i in at for before in values[:i]
+    ) or any((after - values[i]) * measure.direction > 0 for i in at for after in values[i + 1:])
 
 
 def _as_text(answer: ConsultationAnswer) -> str:

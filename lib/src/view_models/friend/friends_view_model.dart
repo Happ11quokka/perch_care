@@ -6,30 +6,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/friend.dart';
 import '../../providers/repository_providers.dart';
 import '../../repositories/friend_repository.dart';
+import '../base/user_scoped.dart';
 import '../notification/notification_view_model.dart';
 
 /// 친구, 받은 요청, 차단한 사람. 로그인하지 않았으면 비어 있다.
 ///
 /// 요청에는 프로필과 알림함 두 곳에서 답한다. 어디서 답하든 이 ViewModel을 거쳐
 /// 두 곳을 함께 맞춘다.
-class FriendsViewModel extends AsyncNotifier<Friends> {
+class FriendsViewModel extends AsyncNotifier<Friends> with UserScoped<Friends> {
   FriendRepository get _repo => ref.read(friendRepositoryProvider);
   int _requestId = 0;
 
   @override
   Future<Friends> build() async {
-    final user = _repo.currentUserId..addListener(_userChanged);
+    final user = _repo.currentUserId..addListener(forget);
     ref.onDispose(() {
-      user.removeListener(_userChanged);
+      user.removeListener(forget);
       _requestId++;
     });
     return user.value == null ? const Friends() : _repo.fetch();
-  }
-
-  /// 앞 사용자의 친구가 다음 사용자에게 잠깐이라도 보이지 않게 비우고 다시 읽는다.
-  void _userChanged() {
-    state = const AsyncLoading();
-    ref.invalidateSelf();
   }
 
   /// 새로 받는다. 못 받으면 보던 값을 그대로 둔다.
@@ -176,19 +171,15 @@ final friendsViewModelProvider =
     AsyncNotifierProvider<FriendsViewModel, Friends>(FriendsViewModel.new);
 
 /// 내 친구 코드 (`PERCH-7K2Q`). 로그인하지 않았으면 null.
-class FriendCodeViewModel extends AsyncNotifier<String?> {
+class FriendCodeViewModel extends AsyncNotifier<String?>
+    with UserScoped<String?> {
   FriendRepository get _repo => ref.read(friendRepositoryProvider);
 
   @override
   Future<String?> build() async {
-    final user = _repo.currentUserId..addListener(_userChanged);
-    ref.onDispose(() => user.removeListener(_userChanged));
+    final user = _repo.currentUserId..addListener(forget);
+    ref.onDispose(() => user.removeListener(forget));
     return user.value == null ? null : _repo.myCode();
-  }
-
-  void _userChanged() {
-    state = const AsyncLoading();
-    ref.invalidateSelf();
   }
 
   /// 못 받았을 때만 다시 받는다. 코드는 여기서만 바뀐다.

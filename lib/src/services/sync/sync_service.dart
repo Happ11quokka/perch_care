@@ -27,6 +27,10 @@ class SyncService with WidgetsBindingObserver {
   static const _deadLetterKey = 'sync_dead_letter';
   static const _maxRetries = 5;
   static const _maxTotalRetries = 20; // 전체 세션 합산 최대 재시도
+
+  /// 한 항목이 이어서 이만큼 막히면 그 뒤의 것부터 보낸다.
+  static const _stallsToPassOver = 3;
+  static const _maxStuck = 3;
   static const defaultEntityId = 'default';
 
   /// 체중 측정의 저장, 수정, 삭제. entityId는 측정 ID이고 한 측정은 큐에 한 항목만 있다.
@@ -71,8 +75,10 @@ class SyncService with WidgetsBindingObserver {
 
   /// 지금 로그인한 사용자의 항목인지. 표시가 없는 것은 이 기능이 생기기 전에 쌓인
   /// 항목이라, 이 사용자의 새가 아니라고 확인되기 전까지는 이 사용자의 것으로 본다.
+  ///
+  /// 로그인이 풀렸으면 마지막으로 로그인했던 사용자다. 다시 로그인할 때까지 보내지는 않는다.
   bool _isMine(SyncItem item) {
-    final user = TokenService.instance.userId;
+    final user = TokenService.instance.ownerId;
     return item.userId == null
         ? !item.notOwnedBy.contains(user)
         : item.userId == user;
@@ -134,23 +140,33 @@ class SyncService with WidgetsBindingObserver {
 
   /// 출시된 앱은 연결이 안 된 것까지 세어 스무 번이면 보관함으로 옮기고 다시 보내지
   /// 않았다. 그런 기록을 큐로 되돌린다. 이 앱이 옮긴 것에는 사용자가 적혀 있다.
+  /// 큐에 같은 기록이 있으면 그 뒤에 다시 적은 것이라 보관함의 옛 값은 버린다.
   Future<void> _restoreFromReleasedApp(SharedPreferences prefs) async {
-    final unsent = _deadLetter
+    final old = _deadLetter
         .where(
           (item) =>
               item.userId == null &&
-              const {'food', 'water', 'weight'}.contains(item.type) &&
-              !_queue.any(item._isSameRecordAs) &&
-              _isLatestOnPhone(prefs, item),
+              const {'food', 'water', 'weight'}.contains(item.type),
         )
         .toList();
-    if (unsent.isEmpty) return;
+    final replaced = old
+        .where((item) => _queue.any(item._isSameRecordAs))
+        .toList();
+    final unsent = old
+        .where(
+          (item) => !replaced.contains(item) && _isLatestOnPhone(prefs, item),
+        )
+        .toList();
+    if (replaced.isEmpty && unsent.isEmpty) return;
     for (final item in unsent) {
       item
         ..retryCount = 0
-        ..totalRetryCount = 0;
+        ..totalRetryCount = 0
+        ..restored = true;
     }
-    _deadLetter.removeWhere(unsent.contains);
+    _deadLetter.removeWhere(
+      (item) => replaced.contains(item) || unsent.contains(item),
+    );
     _queue.insertAll(0, unsent);
     await _persist();
     await _persistDeadLetter();
@@ -184,8 +200,10 @@ class SyncService with WidgetsBindingObserver {
     }
   }
 
-  /// 지금 로그인한 사용자의 기록 중 아직 서버에 없는 것의 수.
-  int get pendingCount => _queue.where(_isMine).length;
+  /// 지금 로그인한 사용자의 기록 중 아직 서버에 없는 것의 수. 누가 기록했는지 확인하지 못한
+  /// 옛 항목은 다른 사람의 것일 수 있어 세지 않는다.
+  int get pendingCount =>
+      _queue.where((item) => item.userId != null && _isMine(item)).length;
 
   /// 특정 type+petId의 모든 pending 항목 반환. petId를 빼면 모든 새의 것이다.
   List<SyncItem> getPendingItems(String type, [String? petId]) {
@@ -207,7 +225,7 @@ class SyncService with WidgetsBindingObserver {
 
   /// 큐에 아이템 추가
   Future<void> enqueue(SyncItem item) async {
-    item.userId ??= TokenService.instance.userId;
+    item.userId ??= TokenService.instance.ownerId;
     // 같은 type+petId+date+entityId 조합이 있으면 그 자리에서 최신 것으로 교체
     // 체중은 같은 날 여러 건이 있으므로 entityId(측정 ID)로 구분
     final at = _queue.indexWhere(item._isSameRecordAs);
@@ -241,6 +259,13 @@ class SyncService with WidgetsBindingObserver {
     await _persistDeadLetter();
   }
 
+  /// 이미 서버에 있는 것으로 확인된 항목을 큐에서 뺀다.
+  Future<void> removeArrived(Iterable<SyncItem> items) async {
+    final before = _queue.length;
+    _queue.removeWhere(items.toSet().contains);
+    if (_queue.length != before) await _persist();
+  }
+
   /// 큐를 차례로 서버에 보낸다. 보내는 중에 부르면 끝난 뒤 한 번 더 훑는다.
   Future<void> processQueue() {
     _processAgain = true;
@@ -264,11 +289,20 @@ class SyncService with WidgetsBindingObserver {
     if (user == null) return;
 
     var sent = false;
+    final stuck = <SyncItem>[];
+    // 이 항목만 계속 막히면 다음에 보내고 나머지를 이어서 보낸다. 여럿이 막히면 연결 탓이다.
+    bool passOver(SyncItem item) {
+      if (++item.stalls < _stallsToPassOver) return false;
+      stuck.add(item);
+      return stuck.length < _maxStuck;
+    }
+
     for (final item in List.of(_queue)) {
       // 보내는 동안 로그아웃하거나 다른 계정으로 바뀌면 멈춘다.
       if (TokenService.instance.userId != user) break;
       if (!_queue.contains(item) || !_isMine(item)) continue;
       if (item.retryCount >= _maxRetries) continue;
+      if (stuck.any((earlier) => earlier._goesBefore(item))) continue;
 
       try {
         final outcome = await _send(item, user);
@@ -276,7 +310,13 @@ class SyncService with WidgetsBindingObserver {
         sent = sent || outcome == _Sent.ok;
         _queue.remove(item);
       } on ApiException catch (e) {
-        if (_isTemporary(e.statusCode)) break;
+        if (_isTemporary(e.statusCode)) {
+          // 401과 429는 다른 항목도 똑같이 막힌다.
+          if (!const {401, 429}.contains(e.statusCode) && passOver(item)) {
+            continue;
+          }
+          break;
+        }
         if (const {400, 409, 422}.contains(e.statusCode)) {
           await _moveToDeadLetter(item); // 다시 보내도 같은 답이 온다
         } else {
@@ -294,6 +334,7 @@ class SyncService with WidgetsBindingObserver {
       } catch (e) {
         // 연결 문제. 나머지도 못 보내니 기다린다.
         _log('waiting for connection: $e', item);
+        if (e is TimeoutException && passOver(item)) continue;
         break;
       }
       await _persist();
@@ -482,6 +523,8 @@ class SyncService with WidgetsBindingObserver {
 
   Future<_Sent> _send(SyncItem item, String user) async {
     if (item.type == registeredFoodType) {
+      // 새에 딸리지 않아 누구 것인지 확인할 길이 없다.
+      if (item.userId == null) return _Sent.later;
       final foods = RegisteredFoodService.instance;
       if (item.isDelete) {
         await foods.delete(item.entityId);
@@ -540,7 +583,22 @@ class SyncService with WidgetsBindingObserver {
         break;
       case 'weight':
         // 이전 버전 앱이 쌓은 항목. 이미 도착했을 수 있어, 같은 날 같은 시각을
-        // 한 측정으로 보는 기존 API로 보낸다.
+        // 한 측정으로 보는 기존 API로 보낸다. 보관함에서 되돌린 것은 그 뒤에 같은
+        // 시각으로 다시 적어 보낸 값이 서버에 있을 수 있어 먼저 확인한다.
+        if (item.restored) {
+          final bool saved;
+          try {
+            saved = await WeightService.instance.hasMeasurementAt(
+              item.petId,
+              item.date,
+              item.payload['recordedHour'] as int?,
+              item.payload['recordedMinute'] as int?,
+            );
+          } on ApiException {
+            return _Sent.later; // 확인하지 못하면 덮을 수도 있어 다음에 보낸다
+          }
+          if (saved) return _Sent.dropped;
+        }
         await WeightService.instance.postQueuedByOldApp(
           item.petId,
           item.date,
@@ -583,7 +641,7 @@ enum _Sent {
   /// 보낼 곳이 없어 버린다.
   dropped,
 
-  /// 이 사용자의 것이 아니어서 큐에 둔다.
+  /// 이 사용자의 것이 아니거나 아직 보내면 안 되어 큐에 둔다.
   later,
 }
 
@@ -598,11 +656,17 @@ class SyncItem {
   int retryCount;
   int totalRetryCount; // 전체 세션 누적 재시도 (init에서 리셋 안 함)
 
+  /// 앱을 켠 뒤로 시간 초과나 서버 오류로 못 보낸 횟수. 저장하지 않는다.
+  int stalls = 0;
+
   /// 기록한 사용자. 옛 앱이 쌓은 항목은 null이다.
   String? userId;
 
   /// [userId]를 모르는 항목이 자기 것이 아니라고 확인된 사용자들.
   final Set<String> notOwnedBy;
+
+  /// 출시된 앱이 포기해 보관함에 있던 것을 되돌렸다. 그 뒤에 적은 것보다 옛 값일 수 있다.
+  bool restored;
 
   SyncItem({
     required this.type,
@@ -615,6 +679,7 @@ class SyncItem {
     this.totalRetryCount = 0,
     this.userId,
     Set<String>? notOwnedBy,
+    this.restored = false,
   }) : entityId = entityId ?? SyncService.defaultEntityId,
        createdAt = createdAt ?? DateTime.now(),
        notOwnedBy = notOwnedBy ?? {};
@@ -624,6 +689,13 @@ class SyncItem {
       petId == other.petId &&
       date == other.date &&
       entityId == other.entityId;
+
+  /// 이것이 도착하기 전에 [later]를 보내면 안 되는지. 같은 새의 같은 날은 적은 순서대로
+  /// 보내고, 등록한 사료는 그것을 쓴 끼니보다 먼저 보낸다.
+  bool _goesBefore(SyncItem later) =>
+      (petId == later.petId && date == later.date) ||
+      (type == SyncService.registeredFoodType &&
+          later.type == SyncService.mealType);
 
   bool get isDelete => payload[SyncService.deletedKey] == true;
   bool get isEdit => payload[SyncService.editedKey] == true;
@@ -640,6 +712,7 @@ class SyncItem {
       totalRetryCount: (json['totalRetryCount'] as num?)?.toInt() ?? 0,
       userId: json['userId'] as String?,
       notOwnedBy: {...?(json['notOwnedBy'] as List?)?.cast<String>()},
+      restored: json['restored'] == true,
     );
   }
 
@@ -654,5 +727,6 @@ class SyncItem {
     'totalRetryCount': totalRetryCount,
     if (userId != null) 'userId': userId,
     if (notOwnedBy.isNotEmpty) 'notOwnedBy': notOwnedBy.toList(),
+    if (restored) 'restored': true,
   };
 }

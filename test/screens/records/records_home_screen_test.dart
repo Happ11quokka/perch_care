@@ -1,4 +1,5 @@
 // 스펙의 "체중 → 사료 → 메모 → 다음 새 → 완료" 흐름 (H1 → S1 → S2a → S3 → H8 → H11).
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -20,6 +21,7 @@ import 'package:perch_care/src/models/registered_food.dart';
 import 'package:perch_care/src/models/streak.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
+import 'package:perch_care/src/providers/today_provider.dart';
 import 'package:perch_care/src/repositories/daily_record_repository.dart';
 import 'package:perch_care/src/repositories/food_label_repository.dart';
 import 'package:perch_care/src/repositories/health_state_repository.dart';
@@ -48,6 +50,11 @@ import '../support/record_screen_harness.dart';
 class _MockWeightRepository extends Mock implements WeightRepository {}
 
 class _HealthRepository implements HealthStateRepository {
+  AlertLimits? limits;
+
+  @override
+  Future<AlertLimits?> alertLimits(String petId) async => limits;
+
   @override
   final ValueNotifier<int> recordsArrived = ValueNotifier(0);
 
@@ -170,6 +177,15 @@ class _PetList extends PetListViewModel {
 }
 
 /// 서버 없이 바로 바뀌는 보고 있는 새.
+class _SlowPetList extends PetListViewModel {
+  _SlowPetList(this._pets);
+
+  final Future<List<Pet>> _pets;
+
+  @override
+  Future<List<Pet>> build() => _pets;
+}
+
 class _ActivePet extends ControllableActivePet {
   _ActivePet() : super(initial: testPet('p1'));
 
@@ -240,6 +256,8 @@ void main() {
     registerFallbackValue(DateTime(2026));
   });
 
+  late DateTime Function() now;
+
   setUp(() {
     friends = FakeFriends();
     SharedPreferences.setMockInitialValues({});
@@ -250,6 +268,7 @@ void main() {
     foods = _Foods();
     notes = _Notes();
     birds = ['p1'];
+    now = DateTime.now;
     Future<List<WeightRecord>> recordsOf(Invocation i) async => [
           ...records.where((r) => r.petId == i.namedArguments[#petId]),
         ];
@@ -295,6 +314,7 @@ void main() {
         dailyRecordRepositoryProvider.overrideWithValue(notes),
         activePetViewModelProvider.overrideWith(_ActivePet.new),
         petListViewModelProvider.overrideWith(() => _PetList(birds)),
+        clockProvider.overrideWithValue(() => now()),
       ];
 
   Future<void> open(WidgetTester tester, {int streak = 3}) async {
@@ -345,6 +365,61 @@ void main() {
     expect(saved.weight, 38.6);
     expect(saved.hasTime, isTrue);
     expect(find.text('오늘 38.6g · 어제보다 0.3g 줄었어요'), findsOneWidget);
+  });
+
+  testWidgets('숫자를 지운 채 저장하면 닫지 않고 전 값을 다시 보여 준다', (tester) async {
+    records = [record(1, 38.9)];
+    await open(tester);
+    await openSheet(tester);
+    await tester.tap(find.text('38.9'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), '');
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+    verifyNever(() => repo.saveRecord(any()));
+    expect(find.text('38.9'), findsOneWidget);
+    expect((await save(tester)).weight, 38.9);
+  });
+
+  testWidgets('시트를 열어 둔 채 자정이 지나면 연 날의 기록으로 저장한다', (tester) async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    now = () => today.add(const Duration(hours: 23, minutes: 59));
+    records = [record(1, 38.9)];
+    await open(tester);
+    await openSheet(tester);
+    now = () => today.add(const Duration(days: 1, minutes: 1));
+    final weight = await save(tester);
+    expect((weight.date, weight.recordedHour, weight.recordedMinute),
+        (today, 23, 59));
+  });
+
+  testWidgets('연결이 없어도 크게 줄어든 체중은 바로 알리고, 서버의 답이 오면 그것을 따른다', (tester) async {
+    health.limits = AlertLimits(
+        asOf: DateTime.now(), weight: 35, moods: const ['sick']);
+    records = [record(1, 38.9)];
+    await open(tester);
+    Future<void> weigh(String grams) async {
+      await openSheet(tester);
+      final shown = records.last.weight.toStringAsFixed(1);
+      await tester.tap(find.text(shown));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), grams);
+      await save(tester);
+    }
+
+    await weigh('35.0');
+    expect(find.text('한 번 더 재볼까요? · 오늘 35.0g'), findsOneWidget);
+    expect(find.text('기록을 비교한 결과이며 진단이 아니에요'), findsOneWidget);
+
+    health.state = HealthState(
+      petId: 'p1',
+      message: HealthMessage.stable,
+      lastWeight: 35,
+      lastWeightDate: DateTime.now(),
+    );
+    health.recordsArrived.value++;
+    await tester.pumpAndSettle();
+    expect(find.textContaining('평소와 비슷해요 · 오늘 35.0g'), findsOneWidget);
   });
 
   testWidgets('저장한 체중이 서버에 도착하면 건강 상태로 바뀐다', (tester) async {
@@ -916,6 +991,22 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(WeightGraph), findsNothing);
       }
+    });
+
+    testWidgets('로그인한 직후라 새를 아직 읽지 못했으면 읽은 뒤에 펼친다', (tester) async {
+      records = [record(0, 38.7).copyWith(petId: 'p2')];
+      final list = Completer<List<Pet>>();
+      final (container, router) = await openTabs(tester, [
+        petListViewModelProvider.overrideWith(() => _SlowPetList(list.future)),
+      ]);
+      router.go(birdGraphPath('p2'));
+      await pumpFrames(tester);
+      expect(container.read(recordsRequestProvider), isNull);
+
+      list.complete([testPet('p1'), testPet('p2')]);
+      await tester.pumpAndSettle();
+      expect(container.read(activePetViewModelProvider).value!.id, 'p2');
+      expect(find.byType(WeightGraph), findsOneWidget);
     });
 
     testWidgets('오늘 체중이 없으면 재자고 하고, 재면 이어서 펼친다', (tester) async {

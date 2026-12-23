@@ -15,7 +15,7 @@ import 'package:perch_care/src/services/api/api_client.dart';
 import 'package:perch_care/src/services/photo/photo_picker.dart';
 import 'package:perch_care/src/view_models/food/food_label_view_model.dart';
 import 'package:perch_care/src/view_models/health_check/photo_check_view_model.dart'
-    show PhotoCheckError, maxPhotoBytes;
+    show maxPhotoBytes;
 
 FoodLabelUsage _usage(int remaining, [FoodLabelBlock? blocked]) =>
     FoodLabelUsage(dailyLimit: 3, remaining: remaining, blocked: blocked);

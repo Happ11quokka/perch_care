@@ -1,10 +1,12 @@
-from uuid import UUID
-from sqlalchemy import select, update
+from uuid import UUID, uuid4
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 from fastapi import HTTPException, status
 from app.models.ai_health_check import AiHealthCheck
+from app.models.notification import Notification
 from app.models.pet import Pet
+from app.models.user import User
 from app.models.breed_standard import BreedStandard
 from app.schemas.pet import PetCreate, PetUpdate
 from app.services import image_cleanup_service
@@ -42,8 +44,23 @@ async def get_my_pets(db: AsyncSession, user_id: UUID) -> list[Pet]:
 async def get_active_pet(db: AsyncSession, user_id: UUID) -> Pet | None:
     result = await db.execute(
         select(Pet).options(_with_breed).where(Pet.user_id == user_id, Pet.is_active == True)
+        # 잠그지 않던 때에 둘이 활성으로 남은 사용자가 있을 수 있다.
+        .order_by(Pet.updated_at.desc()).limit(1)
     )
     return result.scalar_one_or_none()
+
+
+async def _lock_birds_of(db: AsyncSession, user_id: UUID) -> None:
+    """휴대폰 두 대에서 동시에 바꿔도 활성 새가 하나로 남게 사용자마다 차례로 바꾼다."""
+    await db.execute(select(User.id).where(User.id == user_id).with_for_update(key_share=True))
+
+
+async def _no_active_bird(db: AsyncSession, user_id: UUID) -> None:
+    """활성 새를 비운다. 부르는 쪽이 새 하나를 활성으로 만든다."""
+    await _lock_birds_of(db, user_id)
+    await db.execute(
+        update(Pet).where(Pet.user_id == user_id, Pet.is_active == True).values(is_active=False)
+    )
 
 
 async def get_pet_by_id(db: AsyncSession, pet_id: UUID, user_id: UUID) -> Pet:
@@ -78,13 +95,19 @@ def _normalize_birth(fields: dict, pet: Pet | None = None) -> dict:
 
 
 async def create_pet(db: AsyncSession, user_id: UUID, data: PetCreate) -> Pet:
+    """새를 등록하고 활성 새로 만든다. 답을 못 받은 앱이 같은 id로 다시 보내면 그 새에 마지막 값을 적는다."""
     await _validate_breed_id(db, data.breed_id)
-    # Deactivate existing active pets
-    await db.execute(
-        update(Pet).where(Pet.user_id == user_id, Pet.is_active == True).values(is_active=False)
-    )
-    pet = Pet(user_id=user_id, **_normalize_birth(data.model_dump()))
-    db.add(pet)
+    await _no_active_bird(db, user_id)
+    fields = _normalize_birth(data.model_dump(exclude={"id"}))
+    pet = await db.get(Pet, data.id) if data.id else None
+    if pet is None:
+        pet = Pet(id=data.id or uuid4(), user_id=user_id)
+        db.add(pet)
+    elif pet.user_id != user_id:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Pet id already in use")
+    for key, value in fields.items():
+        setattr(pet, key, value)
+    pet.is_active = True
     await db.flush()
     await db.refresh(pet, ["breed_standard"])
     return pet
@@ -107,6 +130,7 @@ async def delete_pet(db: AsyncSession, pet_id: UUID, user_id: UUID) -> None:
 
     활성 새를 지우면 남은 새 중 목록의 첫 새가 활성 새가 된다.
     """
+    await _lock_birds_of(db, user_id)
     # 잠그면 지우는 동안 저장되던 사진 결과가 아래 목록에서 빠지지 않는다.
     pet = await db.scalar(select(Pet).where(Pet.id == pet_id, Pet.user_id == user_id).with_for_update())
     if pet is None:
@@ -114,6 +138,8 @@ async def delete_pet(db: AsyncSession, pet_id: UUID, user_id: UUID) -> None:
     photos = (await db.scalars(select(AiHealthCheck.image_url).where(
         AiHealthCheck.pet_id == pet_id, AiHealthCheck.image_url.is_not(None)))).all()
     was_active = pet.is_active
+    # 새 이름이 든 알림이다. 남기면 누르는 사람을 없는 새로 보낸다.
+    await db.execute(delete(Notification).where(Notification.pet_id == pet_id, Notification.user_id == user_id))
     await db.delete(pet)
     await db.flush()
     if was_active and (remaining := await get_my_pets(db, user_id)):
@@ -123,10 +149,7 @@ async def delete_pet(db: AsyncSession, pet_id: UUID, user_id: UUID) -> None:
 
 
 async def set_active_pet(db: AsyncSession, pet_id: UUID, user_id: UUID) -> Pet:
-    # Deactivate all
-    await db.execute(
-        update(Pet).where(Pet.user_id == user_id, Pet.is_active == True).values(is_active=False)
-    )
+    await _no_active_bird(db, user_id)
     pet = await get_pet_by_id(db, pet_id, user_id)
     pet.is_active = True
     await db.flush()

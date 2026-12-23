@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../theme/colors.dart';
@@ -55,6 +56,7 @@ class AskBar extends StatelessWidget {
                   maxLines: 4,
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => onSend(),
+                  inputFormatters: const [_QuestionLength()],
                   style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
                   decoration: InputDecoration(
                     isDense: true,
@@ -95,6 +97,28 @@ class AskBar extends StatelessWidget {
     borderRadius: AppRadius.radiusXxl,
     borderSide: BorderSide.none,
   );
+}
+
+/// 질문은 서버(`schemas/consultation.py`)가 받는 2000자까지만 쓸 수 있다. 서버처럼 이모지도
+/// 코드 포인트로 센다.
+class _QuestionLength extends TextInputFormatter {
+  const _QuestionLength();
+
+  static const _max = 2000;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    if (newValue.text.runes.length <= _max) return newValue;
+    if (oldValue.text.runes.length >= _max) return oldValue;
+    final text = String.fromCharCodes(newValue.text.runes.take(_max));
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
 }
 
 /// 누르는 영역은 늘 44다.

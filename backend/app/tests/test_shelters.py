@@ -322,6 +322,16 @@ def test_released_device_is_cut_off_and_can_move_to_a_new_owner(user, new_user, 
     assert device.send().status_code == 401
 
 
+def test_a_new_owner_does_not_see_the_battery_of_before(user, new_user, new_pet, pet, device):
+    device.send(battery_percent=5, firmware="1.0.0")
+    assert user.delete(f"/shelters/{device.id}").status_code == 204
+    buyer = new_user()
+    weigh(buyer, new_pet(buyer), 68.0)
+    assert claim(buyer, device).status_code == 200
+    [shelter] = buyer.get("/shelters/").json()
+    assert (shelter["battery_percent"], shelter["firmware"]) == (None, None)
+
+
 def test_owner_reconnecting_replaces_a_leaked_token(user, pet, device):
     leaked, unsent = device.token, device.reading(38.6)
     assert claim(user, device).status_code == 200

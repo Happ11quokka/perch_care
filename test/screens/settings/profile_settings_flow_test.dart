@@ -24,7 +24,9 @@ import 'package:perch_care/src/repositories/streak_repository.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/route_paths.dart';
 import 'package:perch_care/src/router/routes/friend_routes.dart';
+import 'package:perch_care/src/router/routes/hospital_routes.dart';
 import 'package:perch_care/src/router/routes/settings_routes.dart';
+import 'package:perch_care/src/screens/friends/friend_detail_screen.dart';
 import 'package:perch_care/src/screens/profile/profile_screen.dart';
 import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
 
@@ -146,6 +148,11 @@ void main() {
         GoRoute(
           path: RoutePaths.login,
           builder: (_, _) => const Scaffold(body: Text('로그인 화면')),
+        ),
+        GoRoute(
+          path: hospitalSearchPath,
+          name: hospitalSearchRouteName,
+          builder: (_, state) => Text('${state.uri}'),
         ),
         GoRoute(
           path: RoutePaths.profile,
@@ -295,6 +302,18 @@ void main() {
 
       await open(tester, '/friends/gone');
       expect(find.text('친구 목록에 없는 사람이에요'), findsOneWidget);
+    });
+
+    testWidgets('친구 상세에서 새 친구의 알림을 열면 목록을 새로 받는다', (tester) async {
+      friends.now = const Friends(friends: [mina]);
+      await open(tester, '/friends/mina');
+      friends.now = const Friends(
+          friends: [mina, Friend(id: 'juno', name: '준호', streak: 1)]);
+      GoRouter.of(tester.element(find.byType(FriendDetailScreen)))
+          .go('${RoutePaths.profile}/friends/juno');
+      await tester.pumpAndSettle();
+      expect(find.text('준호'), findsWidgets);
+      expect(find.text('친구 목록에 없는 사람이에요'), findsNothing);
     });
 
     testWidgets('받은 요청을 수락하면 친구 목록에 보인다', (tester) async {
@@ -492,14 +511,20 @@ void main() {
       expect(find.textContaining('제1조'), findsWidgets);
     });
 
+    testWidgets('급하지 않을 때도 병원 찾기를 연다', (tester) async {
+      await open(tester, '/settings');
+      await tap(tester, '조류 병원 찾기');
+      expect(find.text(hospitalSearchPath), findsOneWidget);
+    });
+
     testWidgets('질문을 누르면 답이 펼쳐지고 다시 누르면 접힌다', (tester) async {
       await open(tester, '/faq');
-      const question = '사진 확인은 한 달에 몇 번 쓸 수 있어요?';
-      expect(find.textContaining('월 10번까지'), findsNothing);
+      const question = '사진 확인에 횟수 제한이 있어요?';
+      expect(find.textContaining('다 쓰면 화면에서'), findsNothing);
       await tap(tester, question);
-      expect(find.textContaining('월 10번까지'), findsOneWidget);
+      expect(find.textContaining('다 쓰면 화면에서'), findsOneWidget);
       await tap(tester, question);
-      expect(find.textContaining('월 10번까지'), findsNothing);
+      expect(find.textContaining('다 쓰면 화면에서'), findsNothing);
     });
   });
 

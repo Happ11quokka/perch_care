@@ -11,6 +11,10 @@ class TodayNotifier extends Notifier<DateTime> {
 
   void refresh() => state = _read();
 
+  /// 앱으로 돌아올 때마다 읽으므로 날짜가 바뀐 때만 알린다.
+  @override
+  bool updateShouldNotify(DateTime previous, DateTime next) => previous != next;
+
   DateTime _read() => DateUtils.dateOnly(ref.read(clockProvider)());
 }
 

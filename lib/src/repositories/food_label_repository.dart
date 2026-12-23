@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import '../models/food_label.dart';
 import '../services/food/food_label_service.dart';
 import '../services/photo/photo_picker.dart';
+import 'photo_refusal.dart';
 
 /// 사료 성분표 읽기. 사진은 기기에도 서버에도 남기지 않는다.
 abstract class FoodLabelRepository {
@@ -14,6 +15,7 @@ abstract class FoodLabelRepository {
   Future<FoodLabelUsage> fetchUsage();
 
   /// 같은 바이트를 다시 보내면 서버가 읽어 둔 값을 주고 횟수를 더 쓰지 않는다.
+  /// 서버가 사진을 받지 않으면 [PhotoRefused].
   Future<FoodLabelReading> read(Uint8List photo);
 }
 
@@ -35,5 +37,5 @@ class FoodLabelRepositoryImpl implements FoodLabelRepository {
 
   @override
   Future<FoodLabelReading> read(Uint8List photo) async =>
-      FoodLabelReading.fromJson(await _service.read(photo));
+      FoodLabelReading.fromJson(await sendPhoto(() => _service.read(photo)));
 }

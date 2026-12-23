@@ -12,6 +12,8 @@ import '../../providers/today_provider.dart';
 import '../../repositories/daily_record_repository.dart';
 import '../../repositories/meal_repository.dart';
 import '../../repositories/weight_repository.dart';
+import '../angbaksa/bird_today_view_model.dart';
+import '../base/user_scoped.dart';
 import '../pet/active_pet_view_model.dart';
 
 /// 기록 탭 첫 화면의 상태. 새가 없으면 [pet]이 null이다.
@@ -72,13 +74,18 @@ class RecordsHomeState {
 ///
 /// 저장하면 `WeightAddViewModel`, `MealAddViewModel`, `DailyNoteViewModel`이 이 provider를
 /// 무효화해 다시 읽는다.
-class RecordsHomeViewModel extends AsyncNotifier<RecordsHomeState> {
+class RecordsHomeViewModel extends AsyncNotifier<RecordsHomeState>
+    with UserScoped<RecordsHomeState> {
   WeightRepository get _repo => ref.read(weightRepositoryProvider);
   MealRepository get _meals => ref.read(mealRepositoryProvider);
   DailyRecordRepository get _daily => ref.read(dailyRecordRepositoryProvider);
 
   @override
   Future<RecordsHomeState> build() async {
+    // 쌓아 둔 기록이 서버에 도착하면 서버 ID를 받아야 고치거나 지울 수 있다.
+    final arrived = ref.watch(healthStateRepositoryProvider).recordsArrived;
+    arrived.addListener(refresh);
+    ref.onDispose(() => arrived.removeListener(refresh));
     ref.watch(activePetViewModelProvider.select(activePetContentKey));
     final today = ref.watch(todayProvider.select((day) => day));
     final pet = ref.read(activePetViewModelProvider).valueOrNull;
@@ -122,6 +129,7 @@ class RecordsHomeViewModel extends AsyncNotifier<RecordsHomeState> {
   Future<void> skip(String petId, DateTime day, RecordStep step) async {
     await _daily.skipStep(petId, day, step);
     ref.invalidateSelf();
+    ref.invalidate(birdTodayViewModelProvider);
   }
 
   Future<DayProgress> _fetchProgress(String petId, DateTime day) async {

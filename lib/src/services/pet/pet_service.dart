@@ -35,6 +35,9 @@ class PetService {
     _lastPetsFetch = null;
   }
 
+  /// 서버에서 마지막으로 받은 목록. 다시 묻지 않는다.
+  List<Pet> get knownPets => _cachedPets ?? const [];
+
   /// 내 반려동물 목록 조회 (캐시-우선)
   Future<List<Pet>> getMyPets({bool forceRefresh = false}) async {
     // 1순위: 인메모리 캐시
@@ -157,6 +160,7 @@ class PetService {
 
   /// 반려동물 생성
   Future<Pet> createPet({
+    required String id,
     required String name,
     required String species,
     String? breed,
@@ -170,6 +174,7 @@ class PetService {
     String? profileImageUrl,
   }) async {
     final body = <String, dynamic>{
+      'id': id,
       'name': name,
       'species': species,
       if (breed != null) 'breed': breed,

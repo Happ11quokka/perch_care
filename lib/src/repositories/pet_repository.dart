@@ -1,8 +1,16 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:http/http.dart' show ClientException;
+
 import '../models/pet.dart';
 import '../models/pet_birth.dart';
 import '../services/pet/bird_local_data.dart';
 import '../services/pet/pet_service.dart';
 import '../services/pet/pet_local_cache_service.dart';
+
+/// 연결이 끊겨 활성 새를 서버에 알리지 못했다.
+class ActivePetNotSent implements Exception {}
 
 /// Pet 도메인 Repository — ViewModel이 의존하는 단일 데이터 접근 지점.
 ///
@@ -13,8 +21,9 @@ abstract class PetRepository {
   Future<List<Pet>> getMyPets({bool forceRefresh = false});
   Future<Pet?> getActivePet({bool forceRefresh = false});
 
-  /// 생일은 [birth]로 준다.
+  /// 생일은 [birth]로 준다. 같은 [id]로 다시 부르면 서버에는 한 마리만 있고 마지막 값이 남는다.
   Future<Pet> createPet({
+    required String id,
     required String name,
     required String species,
     String? breed,
@@ -49,6 +58,8 @@ abstract class PetRepository {
   /// 서버에서 지우고, 지웠다는 답을 받으면 이 휴대폰에 남은 그 새의 것도 치운다.
   /// 서버가 지우지 못했으면 아무것도 치우지 않고 예외를 던진다.
   Future<void> deletePet(String petId);
+
+  /// 연결이 끊겨 보내지 못하면 [ActivePetNotSent].
   Future<void> setActivePet(String petId);
 
   /// 로컬 캐시(영속)에 upsert — 활성 펫 지정 포함.
@@ -82,6 +93,7 @@ class PetRepositoryImpl implements PetRepository {
 
   @override
   Future<Pet> createPet({
+    required String id,
     required String name,
     required String species,
     String? breed,
@@ -95,6 +107,7 @@ class PetRepositoryImpl implements PetRepository {
     String? profileImageUrl,
   }) {
     return _service.createPet(
+      id: id,
       name: name,
       species: species,
       breed: breed,
@@ -151,7 +164,17 @@ class PetRepositoryImpl implements PetRepository {
   }
 
   @override
-  Future<void> setActivePet(String petId) => _service.setActivePet(petId);
+  Future<void> setActivePet(String petId) async {
+    try {
+      await _service.setActivePet(petId);
+    } on SocketException {
+      throw ActivePetNotSent();
+    } on ClientException {
+      throw ActivePetNotSent();
+    } on TimeoutException {
+      throw ActivePetNotSent();
+    }
+  }
 
   @override
   Future<void> upsertLocalCache(Pet pet, {bool setActive = true}) {

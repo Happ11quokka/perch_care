@@ -19,9 +19,10 @@ from app.models.pet import Pet
 from app.models.user import User
 from app.models.weight_record import WeightRecord
 from app.schemas.health_state import (
-    BodyShapeResponse, ChangeProbabilities, HealthStateResponse, WeightReference,
+    BodyShapeResponse, ChangeProbabilities, HealthStateResponse, ImmediateAlert, WeightReference,
 )
 from app.services import body_shape, health_model
+from app.services.food_record_service import eaten_by_day
 from app.services.growth_stage import ADULT, POST_GROWTH, RAPID_GROWTH, current_stage
 
 NO_ENERGY = "sick"  # 새 앱의 "없어요", 출시된 앱의 "아픔"
@@ -54,9 +55,9 @@ async def get_health_state(db: AsyncSession, pet_id: UUID) -> HealthStateRespons
     # 체형 단계는 첫 기록부터 따라온다. 변화 모델에는 아래에서 최근 것만 준다.
     all_weights = await read(WeightRecord, None, WeightRecord.weight,
                              where=(WeightRecord.weight >= 1, WeightRecord.weight <= _MAX_GRAMS))
-    food = await read(FoodRecord, params.food_recent_days + params.food_base_days,
-                      FoodRecord.total_grams, FoodRecord.target_grams, FoodRecord.count,
+    food = await read(FoodRecord, params.food_recent_days + params.food_base_days, FoodRecord.count,
                       where=(FoodRecord.total_grams >= 0, FoodRecord.total_grams <= _MAX_GRAMS))
+    eaten = await eaten_by_day(db, pet_id, food[0].recorded_date, latest) if food else {}
     moods = await read(DailyRecord, params.mood_days, DailyRecord.mood,
                        where=(DailyRecord.mood.in_(health_model.MOODS),))
 
@@ -68,12 +69,13 @@ async def get_health_state(db: AsyncSession, pet_id: UUID) -> HealthStateRespons
     if stage not in (RAPID_GROWTH, POST_GROWTH, ADULT):
         stage = None
     weights = [r for r in all_weights if (today - r.recorded_date).days <= params.history_days]
-    food_input = _food_input(food, today)
+    food_input = _food_input(food, eaten, today)
     recent_moods = [r.mood for r in moods if (today - r.recorded_date).days < params.mood_days]
     mood = recent_moods[-1] if recent_moods else None
 
+    weight_input = [(r.recorded_date.toordinal(), r.weight) for r in weights]
     result = health_model.evaluate(
-        [(r.recorded_date.toordinal(), r.weight) for r in weights],
+        weight_input,
         today.toordinal(),
         food=food_input,
         mood=mood,
@@ -114,6 +116,11 @@ async def get_health_state(db: AsyncSession, pet_id: UUID) -> HealthStateRespons
         last_weight_date=weights[-1].recorded_date if weights else None,
         food_change=None if food_x is None else math.expm1(food_x),
         recent_mood=mood,
+        immediate_alert=ImmediateAlert(
+            weight=health_model.alert_weight(
+                weight_input, today.toordinal(), stage=stage or ADULT, params=params),
+            moods=[NO_ENERGY],
+        ),
     )
 
 
@@ -149,18 +156,16 @@ def _body_shape(breed, stage: str | None, weights, today: date) -> BodyShapeResp
     )
 
 
-def _food_input(rows, today: date) -> list[tuple[int, float]]:
-    """하루 먹은 양. 먹은 양을 알 수 없는 날은 0g이 아니라 기록 없음이다.
+def _food_input(rows, eaten: dict[date, float], today: date) -> list[tuple[int, float]]:
+    """하루 먹은 양. 먹은 양을 모르는 날(eaten에 없는 날)은 0g이 아니라 기록 없음이다.
 
-    - 출시된 앱은 준 양(target)만 적고 먹은 양을 안 적은 날도 total 0으로 보낸다. 다 지운 날은
-      total, target, count가 모두 0이다. 목표 없이 항목이 있는 0만 정말 0g 먹은 것이다.
-    - 하루에 여러 번 나눠 적는 사람의 오늘은 아직 다 적지 않은 날이다. 적은 횟수가 평소보다
-      적으면 오늘은 뺀다. 넣으면 아침마다 먹이가 줄어든 것으로 보인다.
+    하루에 여러 번 나눠 적는 사람의 오늘은 아직 다 적지 않은 날이다. 적은 횟수가 평소보다
+    적으면 오늘은 뺀다. 넣으면 아침마다 먹이가 줄어든 것으로 보인다.
     """
-    known = [r for r in rows if r.total_grams > 0 or (r.target_grams == 0 and r.count > 0)]
+    known = [r for r in rows if r.recorded_date in eaten]
     before = [r.count for r in known if r.recorded_date < today]
     return [
-        (r.recorded_date.toordinal(), r.total_grams)
+        (r.recorded_date.toordinal(), eaten[r.recorded_date])
         for r in known
         if r.recorded_date < today or not before or r.count >= median(before)
     ]

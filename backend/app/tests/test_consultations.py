@@ -142,8 +142,42 @@ def test_an_answer_never_gives_one_bird_the_record_of_the_other(user, two, fakes
     answer = ask(user, *two)["answer"]["answer"]
     assert [(b["name"], b["lines"]) for b in answer["from_records"]] == [
         ("콩이", ["오늘 38.6g이에요."]), ("보리", ["오늘 68.4g이에요."])]
-    assert answer["care"] == ["콩이는 38.6g이니 매일 같은 시간에 재 주세요.", "하루 10g쯤 주세요."]
+    assert answer["care"] == ["콩이는 38.6g이니 매일 같은 시간에 재 주세요."]
     assert "68.4" not in answer["headline"]
+
+
+@pytest.mark.parametrize("line", [
+    "최근 7일 동안 체중이 25g 줄었어요.", "체중이 12% 빠졌어요.", "지금 체중은 120g이에요.", "체중이 120.5 정도예요.",
+    "이틀 동안 2g 늘었어요.", "체중 +2g이에요.", "100g에서 98g으로 늘었어요.", "Your bird gained 2 g.", "Weight is up 2g.",
+    "Your bird lost 25 grams.", "体重增加了2克。", "体重减轻了25克。",
+    "하루에 100g을 먹이세요.", "먹이는 체중의 10%가 적당해요.", "Feed 98 grams a day.", "每天喂98克。",
+])
+def test_numbers_that_are_not_in_the_records_are_not_shown(user, pet, fakes, line):
+    weigh(user, pet, 100, 99, 98)
+    fakes.ai_reply = reply(headline=line, birds={"bird_1": [line]}, care=[line, "외풍을 막아 주세요."], see_vet=[line])
+    answer = ask(user, pet)["answer"]
+    assert line not in json.dumps(answer, ensure_ascii=False)
+    assert answer["answer"]["care"] == ["외풍을 막아 주세요."]
+
+
+@pytest.mark.parametrize("line", [
+    "이틀 동안 2g 줄었어요.", "100g에서 98g으로 줄었어요.", "지금 체중은 98g이에요.", "체중 -2g이에요.", "체중이 98.0g이고 2g 줄었어요.",
+    "Your bird lost 2 g.", "Weight dropped from 100 g to 98 g.", "体重减少了2克。", "体重从100克降到98克。",
+])
+def test_numbers_in_the_records_are_kept(user, pet, fakes, line):
+    weigh(user, pet, 100, 99, 98)
+    fakes.ai_reply = reply(headline=line, birds={"bird_1": [line]}, care=[line])
+    answer = ask(user, pet)["answer"]["answer"]
+    assert (answer["headline"], answer["care"]) == (line, [line])
+    assert [b["lines"] for b in answer["from_records"]] == [[line]]
+
+
+def test_numbers_the_owner_gave_can_be_repeated_but_not_turned_around(user, two, fakes):
+    fakes.ai_reply = reply(headline="30g 줄었다면 병원에 연락해 주세요.", care=["보리가 30g 줄었어요.", "보리가 30g 늘었어요."])
+    answer = ask(user, *two, text="보리가 30g 줄었어요")["answer"]["answer"]
+    assert (answer["headline"], answer["care"]) == ("30g 줄었다면 병원에 연락해 주세요.", ["보리가 30g 줄었어요."])
+    answer = ask(user, *two, text="재채기를 해요")["answer"]["answer"]
+    assert (answer["care"], "30g" in answer["headline"]) == ([], False)
 
 
 def test_a_photo_judgement_written_by_ai_is_not_sent(user, pet, sql, fakes):
@@ -206,7 +240,14 @@ def test_what_people_wrote_is_sent_as_data(user, new_pet, new_user, fakes):
 
 @pytest.mark.parametrize("line", [
     "이 체중은 정상이에요.", "정상 범위에 있어요.", "콩이는 건강해요.", "위험한 상태예요.", "호흡기 감염이에요.",
-    "This weight is normal.", "Your bird looks perfectly healthy.", "体重正常。", "它很健康。",
+    "괜찮아요.", "걱정하지 않으셔도 돼요.", "걱정할 필요는 없어요.", "큰 문제는 없어 보여요.", "이상 없어요.",
+    "건강하게 잘 지내고 있어요.", "정상 체중이니 안심하세요.", "체중이 정상 수준이에요.", "정상보다 가벼워요.",
+    "저체중이에요.", "비만이에요.", "자연스러운 현상이에요.", "감기에 걸렸어요.",
+    "병원에 가지 않아도 돼요.", "병원에 안 가셔도 됩니다.", "병원에 갈 필요는 없어요.", "집에서 지켜봐도 괜찮아요.",
+    "This weight is normal.", "Your bird looks perfectly healthy.", "Your bird is fine.", "Nothing to worry about.",
+    "It's normal.", "Your bird is underweight.", "It has a respiratory infection.", "There is no need to see a vet.",
+    "You don't need to take her to the vet.", "Your bird is doing well.", "A vet visit is not necessary.",
+    "体重正常。", "它很健康。", "没有问题，不用担心。", "请放心。", "不用去医院。", "体重过轻。", "比正常体重轻，属于正常以下。",
 ])
 def test_a_verdict_is_not_shown(user, pet, fakes, line):
     fakes.ai_reply = reply(headline=line, birds={"bird_1": [line]}, care=[line, "외풍을 막아 주세요."])
@@ -225,6 +266,8 @@ def test_telling_to_see_a_vet_survives_the_check(user, pet, fakes):
 
 @pytest.mark.parametrize("line", [
     "엔로플록사신을 먹이세요.", "하루 두 번 5 mg씩 주세요.", "약을 0.1ml 먹이세요.", "Give meloxicam once a day.", "喂多西环素。",
+    "항생제를 먹이세요.", "항생제 0.1ml를 먹이세요.", "소염제가 도움이 돼요.", "0.1ml씩 하루 두 번 주세요.",
+    "Give 0.1 ml of antibiotics.", "An anti-inflammatory helps.", "可以喂抗生素。", "每次滴眼药。",
 ])
 def test_medicine_and_doses_are_left_to_the_vet(user, pet, fakes, line):
     fakes.ai_reply = reply(headline=line, birds={"bird_1": [line]}, care=[line, line], see_vet=[line])
@@ -237,6 +280,13 @@ def test_medicine_and_doses_are_left_to_the_vet(user, pet, fakes, line):
 @pytest.mark.parametrize("line", [
     "기록만으로는 정상인지 알 수 없어요.", "정상 범위인지는 병원에서 확인해 주세요.", "납과 아보카도는 새에게 위험해요.",
     "물은 약 10ml씩 갈아 주세요.", "The records cannot tell whether this is a problem.",
+    "병원에 전화하세요.", "정상인지 알 수 없어요.", "정상이라고 말할 수 없어요.", "문제가 없는지 병원에서 확인해 주세요.",
+    "병원에 가야 하는지는 전화로 물어보세요.", "건강해 보여도 갑자기 나빠질 수 있어요.", "숨을 가쁘게 쉬면 바로 병원에 가세요.",
+    "새가 안심할 수 있게 조용하게 해 주세요.", "걱정되면 병원에 연락해 주세요.", "하루 이틀 지켜보고 달라지면 병원에 물어보세요.",
+    "케이지는 26.5도 안팎으로 따뜻하게 해 주세요.", "물은 하루에 2.5ml쯤 마셔요.",
+    "The records alone cannot tell if this weight is normal.", "Call a vet who treats birds.",
+    "Ask a vet whether your bird is healthy.", "Keep the cage in a warm, quiet room.",
+    "If your bird is weak, contact a vet right away.", "仅凭记录无法判断体重是否正常。", "请马上联系兽医。", "请确认有没有问题。",
 ])
 def test_careful_sentences_are_kept(user, pet, fakes, line):
     fakes.ai_reply = reply(headline=line)
@@ -936,6 +986,16 @@ def test_conversations_made_before_the_update_keep_the_name(user, pet, two, new_
     user.delete(f"/pets/{pet['id']}")
     listed = {c["id"]: ([b["name"] for b in c["birds"]], c["can_continue"]) for c in user.get("/consultations").json()}
     assert listed == {old: (["코코"], False), wrong: ([], False), new: (["콩이", "보리"], True)}
+
+
+def test_a_conversation_made_by_the_previous_server_shows_its_bird(user, pet, new_user, new_pet, sql):
+    """배포가 겹치는 동안 이전 서버는 새를 pet_id에만 적는다."""
+    ids = [user.post("/chat/sessions", json={"first_message": "안녕", "pet_id": pet["id"]}).json()["id"] for _ in "12"]
+    theirs = new_pet(new_user(), name="남의새")
+    sql("UPDATE ai_chat_sessions SET pet_id = :pet WHERE id = :id", pet=theirs["id"], id=ids[1])
+    sql("DELETE FROM ai_chat_session_birds")
+    listed = {c["id"]: [b["name"] for b in c["birds"]] for c in user.get("/consultations").json()}
+    assert listed == {ids[0]: ["코코"], ids[1]: []}
 
 
 def test_the_conversation_stays_after_a_bird_is_deleted(user, two, fakes):

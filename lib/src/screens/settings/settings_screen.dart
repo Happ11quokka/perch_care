@@ -11,6 +11,7 @@ import '../../data/terms_content.dart';
 import '../../models/account.dart';
 import '../../providers/locale_provider.dart';
 import '../../providers/service_providers.dart';
+import '../../router/hospital_navigation.dart';
 import '../../router/route_names.dart';
 import '../../router/route_paths.dart';
 import '../../router/routes/settings_routes.dart';
@@ -103,6 +104,10 @@ class SettingsScreen extends ConsumerWidget {
       SettingsGroup(
         title: l10n.settings_groupHelp,
         rows: [
+          SettingsRow(
+            label: l10n.hospital_find,
+            onTap: () => openHospitalSearch(context),
+          ),
           SettingsRow(
             label: l10n.faq_title,
             onTap: () => open(RouteNames.faq),

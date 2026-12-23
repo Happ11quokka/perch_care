@@ -5,11 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:perch_care/src/models/health_check_record.dart';
 import 'package:perch_care/src/models/photo_check.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/repositories/health_check_repository.dart';
 import 'package:perch_care/src/services/api/api_client.dart';
-import 'package:perch_care/src/services/storage/health_check_storage_service.dart';
 import 'package:perch_care/src/view_models/health_check/photo_check_view_model.dart';
 
 typedef _Sent = ({Uint8List photo, PhotoTarget? target, String language});
@@ -17,12 +17,16 @@ typedef _Sent = ({Uint8List photo, PhotoTarget? target, String language});
 /// 사진과 서버의 답을 정해 두고, 보낸 요청을 모은다.
 class _FakeRepository extends Fake implements HealthCheckRepository {
   Object? photo = Uint8List.fromList([1, 2, 3]);
+  Uint8List? lost;
   final replies = <Object>[];
   final sent = <_Sent>[];
   final picked = <bool>[];
 
   @override
-  Future<Uint8List?> pickPhoto({required bool fromCamera}) async {
+  Future<Uint8List?> recoverPhoto(String petId) async => lost;
+
+  @override
+  Future<Uint8List?> pickPhoto(String petId, {required bool fromCamera}) async {
     picked.add(fromCamera);
     if (photo is Exception) throw photo! as Exception;
     return photo as Uint8List?;
@@ -68,6 +72,19 @@ void main() {
     addTearDown(container.dispose);
     container.listen(photoCheckViewModelProvider('p1'), (_, __) {});
     vm = container.read(photoCheckViewModelProvider('p1').notifier);
+  });
+
+  test('카메라를 쓰는 동안 앱이 꺼졌으면 찍은 사진으로 이어 간다', () async {
+    await vm.resume(language: 'ko');
+    expect(container.read(photoCheckViewModelProvider('p1')),
+        isA<PhotoCheckReady>());
+
+    repo.lost = Uint8List.fromList([9]);
+    repo.replies.add(_checked(PhotoTarget.droppings));
+    await vm.resume(language: 'ko');
+    expect(repo.sent.single.photo, [9]);
+    expect(container.read(photoCheckViewModelProvider('p1')),
+        isA<PhotoCheckDone>());
   });
 
   PhotoCheckState state() => container.read(photoCheckViewModelProvider('p1'));
@@ -184,14 +201,9 @@ void main() {
     expect(state(), isA<PhotoCheckDone>());
   });
 
-  for (final (code, error) in [
-    (413, PhotoCheckError.tooLarge),
-    (400, PhotoCheckError.unreadable),
-    (429, PhotoCheckError.tooManyRequests),
-    (500, PhotoCheckError.failed),
-  ]) {
-    test('서버가 $code을 주면 ${error.name}으로 안내한다', () async {
-      repo.replies.add(ApiException(statusCode: code, message: ''));
+  for (final error in PhotoCheckError.values) {
+    test('서버가 ${error.name}으로 거절하면 그대로 안내한다', () async {
+      repo.replies.add(PhotoRefused(error));
       await take();
       expect((state() as PhotoCheckFailed).error, error);
     });

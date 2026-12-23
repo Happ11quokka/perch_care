@@ -13,6 +13,7 @@ import '../../theme/typography.dart';
 import '../../utils/error_handler.dart';
 import '../../utils/platform_support.dart';
 import '../../view_models/auth/auth_view_model.dart';
+import '../../view_models/auth/session_view_model.dart';
 import '../../widgets/perch/perch.dart';
 import 'account_exists_sheet.dart';
 import 'auth_page.dart';
@@ -29,6 +30,19 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   /// 진행 중인 방법. 하나가 끝날 때까지 다른 버튼도 막는다.
   LoginMethod? _busy;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!ref.read(sessionViewModelProvider)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAuthError(
+        context,
+        AppLocalizations.of(context).login_sessionExpired,
+      );
+    });
+  }
 
   Future<void> _signIn(LoginMethod method) async {
     if (_busy != null) return;

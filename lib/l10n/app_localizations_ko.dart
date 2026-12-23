@@ -350,6 +350,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get error_saveWeightFailed => '체중 기록을 저장하지 못했어요. 다시 시도해 주세요.';
 
   @override
+  String get login_sessionExpired => '다시 로그인해 주세요.';
+
+  @override
   String get error_loginInvalidCredentials =>
       '이메일 또는 비밀번호가 맞지 않아요. Apple이나 Google로 가입했다면 그 방법으로 로그인해 주세요.';
 
@@ -2357,10 +2360,11 @@ class AppLocalizationsKo extends AppLocalizations {
       '기록 탭의 ‘체중 기록하기’ 버튼을 누르면 바로 입력할 수 있어요. 상단에서 기록할 새를 바꿀 수 있어요.';
 
   @override
-  String get faq_photoLimitQ => '사진 확인은 한 달에 몇 번 쓸 수 있어요?';
+  String get faq_photoLimitQ => '사진 확인에 횟수 제한이 있어요?';
 
   @override
-  String get faq_photoLimitA => '사진 확인은 월 10번까지 쓸 수 있어요. 매달 1일에 횟수가 다시 채워져요.';
+  String get faq_photoLimitA =>
+      '한 달에 쓸 수 있는 횟수가 정해져 있어요. 다 쓰면 화면에서 알려 드리고, 매달 1일에 횟수가 다시 채워져요.';
 
   @override
   String get faq_answerQ => '앵박사의 답은 얼마나 정확해요?';
@@ -2803,6 +2807,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get shelter_virtualNotSent => '상태를 보내지 못했어요';
+
+  @override
+  String get hospital_find => '조류 병원 찾기';
 
   @override
   String get hospital_title => '조류 진료 병원';

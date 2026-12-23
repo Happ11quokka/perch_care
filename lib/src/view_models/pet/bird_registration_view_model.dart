@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../models/breed_standard.dart';
 import '../../models/pet.dart';
 import '../../models/pet_birth.dart';
+import '../../providers/locale_provider.dart';
 import '../../providers/repository_providers.dart';
 import '../../services/analytics/analytics_service.dart';
 import 'active_pet_view_model.dart';
@@ -158,8 +160,14 @@ class BirdRegistrationState {
 /// 나가는지는 화면을 여는 쪽이 정한다.
 class BirdRegistrationViewModel
     extends AutoDisposeNotifier<BirdRegistrationState> {
+  /// 등록할 새의 ID. 답을 못 받아 다시 보내도 서버에 한 마리만 생긴다.
+  late String _id;
+
   @override
-  BirdRegistrationState build() => const BirdRegistrationState();
+  BirdRegistrationState build() {
+    _id = const Uuid().v4();
+    return const BirdRegistrationState();
+  }
 
   void setName(String name) => state = state.copyWith(name: name);
 
@@ -227,6 +235,7 @@ class BirdRegistrationViewModel
     state = state.copyWith(saving: true);
     try {
       final pet = await repo.createPet(
+        id: _id,
         name: state.trimmedName,
         species: species,
         breed: breed,
@@ -266,10 +275,12 @@ final birdRegistrationViewModelProvider = NotifierProvider.autoDispose<
     BirdRegistrationViewModel,
     BirdRegistrationState>(BirdRegistrationViewModel.new);
 
-/// 종을 고를 때 쓰는 품종 목록.
-final breedListProvider = FutureProvider.autoDispose<List<BreedStandard>>(
-  (ref) => ref.read(breedRepositoryProvider).getBreeds(),
-);
+/// 지금 앱 언어의 품종 목록.
+final breedListProvider =
+    FutureProvider.autoDispose<List<BreedStandard>>((ref) {
+  ref.watch(localeNotifierProvider);
+  return ref.read(breedRepositoryProvider).getBreeds();
+});
 
 /// 검색어에 맞는 품종. 검색어가 없으면 자주 찾는 종만 정해진 순서로 준다.
 /// 띄어쓰기와 대소문자는 보지 않는다.

@@ -1,11 +1,13 @@
 import 'dart:typed_data';
 
+import '../models/health_check_record.dart';
 import '../models/photo_check.dart';
 import '../services/api/api_client.dart';
 import '../services/health_check/health_check_service.dart';
 import '../services/photo/photo_picker.dart';
 import '../services/storage/health_check_storage_service.dart';
 import '../services/storage/local_image_storage_service.dart';
+import 'photo_refusal.dart';
 
 /// 건강체크(AI 비전 분석) Repository.
 ///
@@ -14,10 +16,14 @@ import '../services/storage/local_image_storage_service.dart';
 abstract class HealthCheckRepository {
   /// 카메라나 앨범에서 사진 한 장을 받는다. 취소하면 null, 권한이 없으면
   /// [PhotoAccessDeniedException].
-  Future<Uint8List?> pickPhoto({required bool fromCamera});
+  Future<Uint8List?> pickPhoto(String petId, {required bool fromCamera});
+
+  /// 카메라를 쓰는 동안 앱이 꺼져 돌려받지 못한 이 새의 사진. 없으면 null.
+  Future<Uint8List?> recoverPhoto(String petId);
 
   /// 사진 확인. [target]을 빼면 서버가 부위를 정한다. 부위를 바꿀 때는 **같은 바이트**를
   /// 다시 보낸다. 그래야 서버가 같은 사진으로 알아보고 횟수를 더 쓰지 않는다.
+  /// 서버가 사진을 받지 않으면 [PhotoRefused].
   Future<PhotoCheckOutcome> checkPhoto({
     required String petId,
     required Uint8List imageBytes,
@@ -50,8 +56,14 @@ class HealthCheckRepositoryImpl implements HealthCheckRepository {
   final LocalImageStorageService _imageStorage;
 
   @override
-  Future<Uint8List?> pickPhoto({required bool fromCamera}) =>
-      _picker.pick(fromCamera: fromCamera);
+  Future<Uint8List?> pickPhoto(String petId, {required bool fromCamera}) =>
+      _picker.pick(fromCamera: fromCamera, purpose: _purpose(petId));
+
+  @override
+  Future<Uint8List?> recoverPhoto(String petId) =>
+      _picker.recover(purpose: _purpose(petId));
+
+  static String _purpose(String petId) => 'check $petId';
 
   @override
   Future<PhotoCheckOutcome> checkPhoto({
@@ -60,11 +72,13 @@ class HealthCheckRepositoryImpl implements HealthCheckRepository {
     required String language,
     PhotoTarget? target,
   }) async {
-    final outcome = PhotoCheckOutcome.fromJson(await _service.checkPhoto(
-      petId: petId,
-      imageBytes: imageBytes,
-      language: language,
-      target: target?.key,
+    final outcome = PhotoCheckOutcome.fromJson(await sendPhoto(
+      () => _service.checkPhoto(
+        petId: petId,
+        imageBytes: imageBytes,
+        language: language,
+        target: target?.key,
+      ),
     ));
     // 서버에 이미 저장됐다. 오프라인에서 지난 결과를 볼 수 있게 한 줄만 남긴다.
     if (outcome is PhotoChecked) await _storage.saveRecord(outcome.record);

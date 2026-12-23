@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../models/hospital.dart';
+import '../../router/route_names.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../view_models/auth/session_view_model.dart';
 import '../../view_models/hospital/hospital_search_view_model.dart';
 import '../../widgets/perch/perch.dart';
 import 'hospital_actions.dart';
@@ -135,9 +138,12 @@ class HospitalSources extends ConsumerWidget {
 
 /// 불러오지 못했거나 보여 줄 병원이 없을 때.
 class HospitalMessage extends StatelessWidget {
-  const HospitalMessage(this.text, {super.key, this.onRetry});
+  const HospitalMessage(this.text, {super.key, this.action, this.onRetry});
 
   final String text;
+
+  /// [onRetry] 버튼의 이름. 없으면 '다시 시도'다.
+  final String? action;
   final VoidCallback? onRetry;
 
   @override
@@ -157,7 +163,7 @@ class HospitalMessage extends StatelessWidget {
             if (onRetry != null)
               IntrinsicWidth(
                 child: PerchButton.secondary(
-                  label: AppLocalizations.of(context).hc_retry,
+                  label: action ?? AppLocalizations.of(context).hc_retry,
                   size: PerchButtonSize.medium,
                   onPressed: onRetry,
                 ),
@@ -166,6 +172,26 @@ class HospitalMessage extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// 목록을 받지 못했고 휴대폰에도 없을 때. 로그인이 풀려서면 로그인을 안내한다.
+class HospitalLoadFailed extends ConsumerWidget {
+  const HospitalLoadFailed({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return ref.watch(sessionViewModelProvider)
+        ? HospitalMessage(
+            l10n.login_sessionExpired,
+            action: l10n.login_button,
+            onRetry: () => context.goNamed(RouteNames.login),
+          )
+        : HospitalMessage(
+            l10n.hospital_loadFailed,
+            onRetry: () => ref.invalidate(hospitalSearchViewModelProvider),
+          );
   }
 }
 

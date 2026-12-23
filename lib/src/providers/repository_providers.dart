@@ -22,9 +22,11 @@ import '../repositories/pet_repository.dart';
 import '../repositories/record_export_repository.dart';
 import '../repositories/registered_food_repository.dart';
 import '../repositories/report_share_repository.dart';
+import '../repositories/session_repository.dart';
 import '../repositories/shelter_repository.dart';
 import '../repositories/streak_repository.dart';
 import '../repositories/weight_repository.dart';
+import 'service_providers.dart';
 
 /// Repository 레이어 DI — ViewModel은 이 provider만 `ref.read()` 하여 데이터 접근.
 ///
@@ -41,6 +43,10 @@ final breedRepositoryProvider = Provider<BreedRepository>(
 
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepositoryImpl(),
+);
+
+final sessionRepositoryProvider = Provider<SessionRepository>(
+  (ref) => SessionRepositoryImpl(),
 );
 
 final weightRepositoryProvider = Provider<WeightRepository>(
@@ -113,7 +119,7 @@ final notificationSettingsRepositoryProvider =
 );
 
 final shelterRepositoryProvider = Provider<ShelterRepository>(
-  (ref) => ShelterRepositoryImpl(),
+  (ref) => ShelterRepositoryImpl(ref.watch(shelterLinkProvider)),
 );
 
 final friendRepositoryProvider = Provider<FriendRepository>(

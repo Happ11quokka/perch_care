@@ -9,8 +9,11 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:perch_care/src/repositories/breed_repository.dart';
+import 'package:perch_care/src/models/breed_standard.dart';
 import 'package:perch_care/src/models/body_shape.dart';
 import 'package:perch_care/src/models/day_progress.dart';
+import 'package:perch_care/src/models/health_check_record.dart';
 import 'package:perch_care/src/models/health_state.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/models/pet_birth.dart';
@@ -32,7 +35,6 @@ import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/route_names.dart';
 import 'package:perch_care/src/router/routes/bird_routes.dart';
 import 'package:perch_care/src/router/routes/chat_routes.dart';
-import 'package:perch_care/src/services/storage/health_check_storage_service.dart';
 import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
 import 'package:perch_care/src/view_models/records/records_calendar_view_model.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
@@ -53,7 +55,19 @@ class _Images extends Mock implements LocalImageStorageService {}
 
 class _Calendar extends Mock implements CalendarRepository {}
 
+/// 지금 앱 언어의 품종 목록. 비어 있으면 받지 못한다.
+class _Breeds implements BreedRepository {
+  List<BreedStandard> all = [];
+
+  @override
+  Future<List<BreedStandard>> getBreeds() async =>
+      all.isEmpty ? throw Exception('offline') : all;
+}
+
 class _Health extends Fake implements HealthStateRepository {
+  @override
+  Future<AlertLimits?> alertLimits(String petId) async => null;
+
   HealthState? state;
 
   @override
@@ -108,6 +122,7 @@ HealthCheckRecord _check(
 
 void main() {
   late _Pets pets;
+  late _Breeds breeds;
   late _Weights weights;
   late _Checks checks;
   late _Foods foods;
@@ -133,6 +148,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     pets = _Pets();
+    breeds = _Breeds();
     weights = _Weights();
     checks = _Checks();
     foods = _Foods();
@@ -209,6 +225,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         petRepositoryProvider.overrideWithValue(pets),
+        breedRepositoryProvider.overrideWithValue(breeds),
         weightRepositoryProvider.overrideWithValue(weights),
         healthCheckRepositoryProvider.overrideWithValue(checks),
         registeredFoodRepositoryProvider.overrideWithValue(foods),
@@ -286,6 +303,37 @@ void main() {
     await tap(tester, '콩이에 대해 앵박사에게 물어보기');
     expect(find.text('대화 [b]'), findsOneWidget);
     expect(active(), '토리');
+  });
+
+  testWidgets('표에서 고른 종은 지금 앱 언어의 이름으로, 직접 적은 종은 적은 대로 보인다', (tester) async {
+    final typed = birds;
+    breeds.all = const [
+      BreedStandard(
+        id: 'conure',
+        displayName: 'Conure',
+        speciesCategory: 'parrot',
+        weightMinG: 1,
+        weightIdealMinG: 2,
+        weightIdealMaxG: 3,
+        weightMaxG: 4,
+      ),
+    ];
+    birds = [for (final bird in typed) bird.copyWith(breedId: 'conure')];
+    await open(tester);
+    expect(find.textContaining('Conure'), findsOneWidget);
+    expect(find.textContaining('코뉴어'), findsNothing);
+
+    // 목록을 받지 못하면 저장된 이름이다.
+    breeds.all = [];
+    await tester.pumpWidget(const SizedBox());
+    await open(tester);
+    expect(find.textContaining('코뉴어'), findsOneWidget);
+
+    birds = typed;
+    breeds.all = const [];
+    await tester.pumpWidget(const SizedBox());
+    await open(tester);
+    expect(find.textContaining('코뉴어'), findsOneWidget);
   });
 
   testWidgets('기록에서 자세히 보기는 이 새의 기록으로 간다', (tester) async {

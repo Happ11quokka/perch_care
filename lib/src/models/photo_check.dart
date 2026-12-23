@@ -1,4 +1,4 @@
-import '../services/storage/health_check_storage_service.dart';
+import 'health_check_record.dart';
 
 /// 사진 확인에서 고를 수 있는 부위. [key]는 서버 `photo_signs.TARGETS`와 같다.
 enum PhotoTarget {
@@ -25,6 +25,27 @@ enum PhotoTarget {
       fromKey(record.result['target']) ??
       fromKey(record.result['part']) ??
       fromKey(record.mode);
+}
+
+/// 서버가 사진을 받지 않은 까닭.
+enum PhotoCheckError {
+  tooLarge,
+  unreadable,
+  tooManyRequests,
+  failed;
+
+  factory PhotoCheckError.of(Object error) =>
+      error is PhotoRefused ? error.reason : failed;
+
+  /// 같은 사진을 다시 보내 볼 만한지. 사진이 문제면 다시 보내도 같다.
+  bool get canResend => this == failed || this == tooManyRequests;
+}
+
+/// 사진을 보내는 Repository가 던진다.
+class PhotoRefused implements Exception {
+  const PhotoRefused(this.reason);
+
+  final PhotoCheckError reason;
 }
 
 enum PhotoRetakeReason {

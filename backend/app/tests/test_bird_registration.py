@@ -1,5 +1,7 @@
 """새 등록: 가족이 된 날, 생일을 아는 정도, 나이로 계산하는 성장 단계."""
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
+from uuid import uuid4
 
 import pytest
 
@@ -208,3 +210,41 @@ def test_species_list_for_registration(user):
         ["모란앵무", "왕관앵무", "퀘이커앵무", "사랑앵무 (standard)", "녹색볼코뉴어", "태양코뉴어"]
     conure = next(r for r in rows if r["display_name"] == "녹색볼코뉴어")
     assert {"그린칙 코뉴어", "Green-cheeked Conure", "绿颊锥尾鹦鹉"} <= set(conure["search_names"])
+
+
+def test_sending_the_same_bird_again_leaves_one_bird(user, new_user):
+    """앱이 만든 id로 다시 보내면 한 마리이고, 그사이 고친 답이 남는다."""
+    bird = {"id": str(uuid4()), "name": "콩이", "species": "bird"}
+    assert user.post("/pets/", json=bird).status_code == 201
+    again = user.post("/pets/", json={**bird, "gender": "female"})
+    assert (again.status_code, again.json()["id"], again.json()["gender"]) == (201, bird["id"], "female")
+    assert [p["id"] for p in user.get("/pets/").json()] == [bird["id"]]
+    other = new_user()
+    assert other.post("/pets/", json={**bird, "name": "다른 새"}).status_code == 409
+    assert user.get(f"/pets/{bird['id']}").json()["name"] == "콩이"
+
+
+def test_one_bird_is_active_after_switching_on_two_phones_at_once(user, new_pet):
+    birds = [new_pet(user)["id"] for _ in range(4)]
+    with ThreadPoolExecutor(4) as pool:
+        for _ in range(5):
+            done = pool.map(lambda bird: user.put(f"/pets/{bird}/activate").status_code, birds)
+            assert set(done) == {200}
+    assert sum(p["is_active"] for p in user.get("/pets/").json()) == 1
+    assert user.get("/pets/active").status_code == 200
+
+
+def test_the_latest_of_two_active_birds_is_shown(user, new_pet, sql):
+    """전에 둘이 활성으로 남은 사용자."""
+    first, second = new_pet(user), new_pet(user)
+    sql("UPDATE pets SET is_active = true")
+    sql(f"UPDATE pets SET updated_at = now() + interval '1 hour' WHERE id = '{first['id']}'")
+    assert user.get("/pets/active").json()["id"] == first["id"]
+
+
+def test_a_name_longer_than_its_column_is_refused(user, pet):
+    """앱은 50자까지 쓰게 하고, 서버는 출시된 앱이 보내는 100자까지 받는다."""
+    assert user.post("/pets/", json={"name": "콩" * 100, "species": "bird"}).status_code == 201
+    assert user.post("/pets/", json={"name": "콩" * 101, "species": "bird"}).status_code == 422
+    assert user.put(f"/pets/{pet['id']}", json={"name": "콩" * 101}).status_code == 422
+    assert user.put("/users/me/profile", json={"nickname": "나" * 101}).status_code == 422

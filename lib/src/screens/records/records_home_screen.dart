@@ -14,6 +14,7 @@ import '../../models/meal.dart';
 import '../../models/pet.dart';
 import '../../models/weight_history.dart';
 import '../../models/weight_record.dart';
+import '../../providers/today_provider.dart';
 import '../../providers/pet_providers.dart';
 import '../../router/bird_navigation.dart';
 import '../../router/chat_navigation.dart';
@@ -148,8 +149,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   Future<bool> _recordWeight(RecordsHomeState state) async {
     final l10n = AppLocalizations.of(context);
     final pet = state.pet!;
-    final today = DateTime.now();
-    final start = state.startFor(today);
+    final start = state.startFor(state.today);
     final startWeight = start.weight.toStringAsFixed(1);
 
     final input = await showWeightSheet(
@@ -163,7 +163,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
         WeightStartBasis.earlier => l10n.weightSheet_centerLast(startWeight),
         WeightStartBasis.none => l10n.weightSheet_first,
       },
-      date: today,
+      date: state.today,
     );
     if (input == null || !mounted) return false;
 
@@ -190,11 +190,12 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   Future<bool> _recordFood(RecordsHomeState state) async {
     final l10n = AppLocalizations.of(context);
     final pet = state.pet!;
+    final opened = ref.read(clockProvider)();
     final result = await showFoodSheet(
       context,
       title: l10n.foodSheet_title(pet.name),
       history: state.meals,
-      date: DateTime.now(),
+      date: state.today,
     );
     if (result == null || !mounted) return false;
 
@@ -204,13 +205,15 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
           await _skip(state, RecordStep.food);
           return false;
         case FoodPicked(:final foodId, :final foodName, :final grams):
-          final now = DateTime.now();
+          // 열어 둔 채 자정이 지났으면 연 때의 기록이다.
+          final now = ref.read(clockProvider)();
+          final at = DateUtils.isSameDay(now, state.today) ? now : opened;
           await ref.read(mealAddViewModelProvider.notifier).save(
                 Meal(
                   petId: pet.id,
-                  date: DateUtils.dateOnly(now),
-                  hour: now.hour,
-                  minute: now.minute,
+                  date: state.today,
+                  hour: at.hour,
+                  minute: at.minute,
                   foodId: foodId,
                   foodName: foodName,
                   grams: grams,
@@ -524,13 +527,15 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                       ),
                       _HealthLine(
                         weights: state.weights,
-                        health: health != null &&
-                                health.includes(
-                                  state.weights,
-                                  todayMood: state.progress.note?.mood,
-                                )
-                            ? health
-                            : null,
+                        health: healthNow(
+                          state.pet!.id,
+                          state.weights,
+                          received: health,
+                          limits: ref
+                              .watch(alertLimitsProvider(state.pet!.id))
+                              .valueOrNull,
+                          todayMood: state.progress.note?.mood,
+                        ),
                         onTap: () => openBirdProfile(context, state.pet!.id),
                         // 오늘 체중이 있으면 기록 버튼은 이미 다음 단계다.
                         onReweigh: () => _record(RecordStep.weight, state),

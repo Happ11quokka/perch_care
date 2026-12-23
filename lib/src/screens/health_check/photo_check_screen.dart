@@ -16,13 +16,30 @@ import '../../widgets/pressable_scale.dart';
 import '../hospital/emergency_sheet.dart';
 
 /// 사진 확인 (Figma H7a~H7d). `openPhotoCheck`로 열고 [PhotoCheckReturn]을 돌려준다.
-class PhotoCheckScreen extends ConsumerWidget {
+class PhotoCheckScreen extends ConsumerStatefulWidget {
   const PhotoCheckScreen({super.key, required this.petId});
 
   final String petId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PhotoCheckScreen> createState() => _PhotoCheckScreenState();
+}
+
+class _PhotoCheckScreenState extends ConsumerState<PhotoCheckScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(photoCheckViewModelProvider(widget.petId).notifier).resume(
+            language: Localizations.localeOf(context).languageCode,
+          );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final petId = widget.petId;
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(photoCheckViewModelProvider(petId));
     final vm = ref.read(photoCheckViewModelProvider(petId).notifier);

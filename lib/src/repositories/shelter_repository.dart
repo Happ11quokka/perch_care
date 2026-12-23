@@ -1,3 +1,4 @@
+import '../models/nearby_shelter.dart';
 import '../models/shelter.dart';
 import '../models/shelter_reading.dart';
 import '../services/api/api_client.dart';
@@ -14,6 +15,12 @@ class ShelterTakenException implements Exception {
 /// 와이파이 비밀번호는 여기로 오지 않는다. 휴대폰에서 기기로 바로 간다([NearbyShelter]).
 abstract class ShelterRepository {
   Future<List<Shelter>> getMine();
+
+  /// 쉼터를 집 와이파이에 연결해야 하는지. 아니면 와이파이 단계를 건너뛴다.
+  bool get usesWifi;
+
+  /// 연결을 기다리는 가까운 쉼터. 없으면 빈 목록이다.
+  Future<List<NearbyShelter>> findNearby();
 
   /// [device]를 내 쉼터로 등록하고 기기에 토큰을 넘긴다. 이미 내 것이면 토큰만 바뀐다.
   /// 다른 사람의 것이면 [ShelterTakenException].
@@ -49,6 +56,16 @@ abstract class ShelterRepository {
 }
 
 class ShelterRepositoryImpl implements ShelterRepository {
+  ShelterRepositoryImpl(this._link);
+
+  final ShelterLink _link;
+
+  @override
+  bool get usesWifi => _link.usesWifi;
+
+  @override
+  Future<List<NearbyShelter>> findNearby() => _link.scan();
+
   // 스플래시가 ApiClient를 다시 만들기 때문에 호출할 때 가져온다.
   ApiClient get _api => ApiClient.instance;
 

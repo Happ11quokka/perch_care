@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/colors.dart';
@@ -8,13 +9,29 @@ import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 
+/// 열려 있는 시트 중 앱이 저절로 닫으면 안 되는 것의 수. 적던 내용이 있거나 급할 때
+/// 쓰는 시트다.
+ValueListenable<int> get openKeptSheets => _openKeptSheets;
+final _openKeptSheets = ValueNotifier<int>(0);
+
 /// 개편 바텀 시트를 연다. [builder]는 보통 [PerchBottomSheet]를 돌려준다.
 ///
-/// 하단 탭바까지 덮도록 최상위 Navigator에 띄운다.
+/// 하단 탭바까지 덮도록 최상위 Navigator에 띄운다. 입력하는 시트면 [keep]을 켠다.
+/// 알림을 누르거나 로그인이 풀려도 사용자가 닫을 때까지 남는다.
 Future<T?> showPerchBottomSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
-}) {
+  bool keep = false,
+}) async {
+  if (keep) _openKeptSheets.value++;
+  try {
+    return await _show<T>(context, builder);
+  } finally {
+    if (keep) _openKeptSheets.value--;
+  }
+}
+
+Future<T?> _show<T>(BuildContext context, WidgetBuilder builder) {
   return showModalBottomSheet<T>(
     context: context,
     useRootNavigator: true,

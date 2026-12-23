@@ -13,7 +13,7 @@ from app.models.user import User
 
 logger = logging.getLogger(__name__)
 
-HEALTH_CHECK_IMAGE_RETENTION_DAYS = 30
+HEALTH_CHECK_IMAGE_RETENTION_DAYS = 30  # 앱의 photoRetention, birdPhotos_retention과 같다
 
 
 async def cleanup_expired_health_check_images(db: AsyncSession) -> int:

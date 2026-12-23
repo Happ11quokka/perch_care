@@ -5,8 +5,6 @@ class AppRadius {
   AppRadius._();
 
   // Radius values
-  static const double none = 0;
-  static const double xs = 4;
   static const double sm = 8;
   static const double md = 12;
   static const double lg = 16;
@@ -15,8 +13,6 @@ class AppRadius {
   static const double full = 9999; // 완전히 둥근 모서리
 
   // BorderRadius objects
-  static const BorderRadius radiusNone = BorderRadius.zero;
-  static const BorderRadius radiusXs = BorderRadius.all(Radius.circular(xs));
   static const BorderRadius radiusSm = BorderRadius.all(Radius.circular(sm));
   static const BorderRadius radiusMd = BorderRadius.all(Radius.circular(md));
   static const BorderRadius radiusLg = BorderRadius.all(Radius.circular(lg));

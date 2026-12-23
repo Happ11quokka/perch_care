@@ -139,6 +139,18 @@ void main() {
   });
 
   group('달과 날짜', () {
+    test('같은 날 앱으로 돌아오면 보던 날짜와 상세가 그대로다', () async {
+      stub('p1', [_record(_today)]);
+      final container = await open();
+      container.read(recordsCalendarViewModelProvider.notifier)
+        ..select(_yesterday)
+        ..open(_yesterday);
+      container.read(todayProvider.notifier).refresh();
+      await pumpEventQueue();
+      expect(view(container).selected, _yesterday);
+      expect(view(container).isOpen, isTrue);
+    });
+
     test('이번 달 뒤로 가거나 미래 날짜를 고를 수 없다', () async {
       stub('p1', [_record(_today)]);
       final container = await open();

@@ -13,7 +13,7 @@ ViewModel ↔ Repository 계층 격리로 View가 Service 싱글턴을 직접 �
 2. **레이어 격리** — ViewModel이 Repository에만 의존하므로 백엔드 API 변경이 View에 직접 전파되지 않는다.
 3. **연관 데이터 자동 갱신** — 저장/삭제 성공 시 `ref.invalidate(relatedViewModelProvider)` 한 줄로 모든 watcher 동기화.
 4. **오프라인 큐 통합** — Repository 내부에서 `SyncService` 자동 처리. Screen 코드에서 `SyncService.instance.enqueue()` 직접 호출 패턴 제거(Phase 3 일괄 정리).
-5. **공통 비동기 처리** — `AsyncViewModel.runLoad()` / `runAction()` 헬퍼로 로딩·에러·`AsyncValue.copyWithPrevious` 자동화.
+5. **공통 비동기 처리** — `AsyncViewModel.runLoad()` 헬퍼로 로딩·에러·`AsyncValue.copyWithPrevious` 자동화.
 
 **사용 기술 스택**
 flutter_riverpod 2.6.1 (`AsyncNotifier`), Repository 추상화 + Impl, `xxxRepositoryProvider` DI, `AsyncValue.guard`, `AsyncValue.copyWithPrevious`, `SaveOutcome { online, offline }` enum.
@@ -46,7 +46,7 @@ if (activePet != null && activePet.id != _activePetId) {
 ```mermaid
 flowchart LR
     View["View<br/>ConsumerWidget"]
-    VM["ViewModel<br/>AsyncNotifier&lt;T&gt;<br/>runLoad / runAction"]
+    VM["ViewModel<br/>AsyncNotifier&lt;T&gt;<br/>runLoad"]
     Repo["Repository<br/>abstract + Impl"]
     Svc["Service<br/>(API client)"]
     Local["LocalDataSource<br/>(prefs / SQLite)"]
@@ -125,9 +125,25 @@ sequenceDiagram
 
 2026-05에는 pet, home, weight, food, water를 옮겼고 체중 상세 화면이 남아 있었다. 2026-12 개편으로 남은 화면을 모두 새 구조로 만들면서 전환이 끝났다. 분야별 Repository와 ViewModel은 [app-structure.md](app-structure.md)에 있다.
 
+## 레이어 계약의 세부 규칙과 예외
+
+- 서버의 상태 코드와 연결 오류는 Repository가 도메인 예외로 바꾼다(`WrongCode`, `PhotoRefused`, `ReportLimitReached`). 화면과 ViewModel은 문구를 고르는 `ErrorHandler`에 넘길 때 말고는 `ApiException`을 보지 않는다.
+- 모델은 `lib/src/models/`에 두고 서비스를 import하지 않는다.
+
+서비스나 플러그인을 바로 불러도 되는 것:
+
+| 무엇 | 어디서 | 까닭 |
+|---|---|---|
+| `AnalyticsService` | ViewModel, 화면 | 결과를 기다리지 않고 화면의 상태도 바꾸지 않는다 |
+| 공유 시트, 링크 열기, 사진 고르기 | 화면 | 시스템 창을 띄우는 일이라 화면의 일이다 |
+| 휴대폰에 둔 사진(`LocalImageStorageService`) | ViewModel | `localImageStorageServiceProvider`로 바꿔 끼울 수 있다 |
+| 시작 절차 | `splash_screen.dart`, `onboarding_screen.dart` | 서비스 자체를 준비한다 |
+| 가상 쉼터(`VirtualShelter`) | `shelter_device_screen.dart`, `virtual_shelter_panel.dart` | 시험용 기기를 손으로 움직이는 칸이다 |
+| 상태가 없는 한 번의 요청 | 화면 → Repository (`hospital_actions.dart`, `angbaksa_home_screen.dart`) | 화면에 남길 상태가 없다 |
+
 ## 핵심 파일
 
-- `lib/src/view_models/base/async_view_model.dart` — `runLoad` / `runAction` 헬퍼
+- `lib/src/view_models/base/async_view_model.dart` — `runLoad` 헬퍼
 - `lib/src/repositories/` — 도메인별 Repository 추상 + Impl
 - `lib/src/providers/repository_providers.dart` — DI
 - `lib/src/view_models/` — 도메인별 ViewModel (pet/, records/, angbaksa/ 등)

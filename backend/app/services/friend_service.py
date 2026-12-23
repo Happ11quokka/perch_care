@@ -5,6 +5,7 @@
 보낸 사람은 거절당했는지 알 수 없다. 요청은 답과 관계없이 30일 동안 "보냄"이고 그 뒤에는 다시
 보낼 수 있다. 거절이나 차단에 따라 응답이 달라지게 바꾸지 않는다. 함께 연속 기록의 요청도 같다(7일).
 """
+import logging
 import re
 import secrets
 import unicodedata
@@ -28,8 +29,10 @@ from app.services import health_state_service, notify_service, streak_service
 from app.services.notify_service import NotificationKind
 from app.utils.display_name import display_name
 
+logger = logging.getLogger(__name__)
+
 CODE_PREFIX = "PERCH-"
-CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"  # 0과 O, 1과 I와 L을 뺐다
+CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"  # 0과 O, 1과 I와 L을 뺐다. 쉼터 일련번호와 같다
 CODE_LENGTH = 4
 
 # 코드는 92만 개뿐이라 마구 넣어 보면 남의 코드가 나온다. 찾기와 요청을 함께 센다.
@@ -112,10 +115,10 @@ async def _find_by_code(db: AsyncSession, me: User, text: str, address: str) -> 
     return found
 
 
-def _name_for_strangers(user: User) -> str | None:
+def _name_for_strangers(user: User, limit: int = 50) -> str | None:
     """출시된 앱에서 소셜로 가입하면 닉네임이 이메일 앞부분이다. 친구가 아닌 사람에게는 숨긴다."""
     local_part = user.email.split("@")[0].strip().lower()
-    return None if (user.nickname or "").strip().lower() == local_part else display_name(user.nickname)
+    return None if (user.nickname or "").strip().lower() == local_part else display_name(user.nickname, limit)
 
 
 async def search(db: AsyncSession, me: User, text: str, address: str) -> FriendSearchResponse:
@@ -127,8 +130,7 @@ async def search(db: AsyncSession, me: User, text: str, address: str) -> FriendS
         return FriendSearchResponse(name=display_name(found.nickname), relation="friend")
     received = await _request(db, sender=found.id, receiver=me.id)
     if received and received.declined_at is None:
-        return FriendSearchResponse(
-            name=display_name(found.nickname), relation="received", request_id=received.id)
+        return FriendSearchResponse(name=name, relation="received", request_id=received.id)
     sent = await _request(db, sender=me.id, receiver=found.id)
     return FriendSearchResponse(name=name, relation="requested" if sent and _is_recent(sent) else "none")
 
@@ -387,7 +389,7 @@ async def _friendships(db: AsyncSession, user_id: UUID) -> list[tuple[User, Frie
 
 async def overview(db: AsyncSession, me: User) -> FriendsResponse:
     requests = await db.execute(
-        select(FriendRequest.id, User.nickname)
+        select(FriendRequest.id, User)
         .join(User, User.id == FriendRequest.sender_id)
         .where(FriendRequest.receiver_id == me.id, FriendRequest.declined_at.is_(None))
         .order_by(FriendRequest.sent_at.desc())
@@ -400,7 +402,7 @@ async def overview(db: AsyncSession, me: User) -> FriendsResponse:
         .order_by(FriendBlock.created_at.desc())
     )
     return FriendsResponse(
-        requests=[FriendRequestResponse(id=id, name=display_name(name)) for id, name in requests],
+        requests=[FriendRequestResponse(id=id, name=_name_for_strangers(sender)) for id, sender in requests],
         blocked=[BlockedUserResponse(id=id, name=display_name(name)) for id, name in blocked],
         friends=[await _describe(db, me, *friend) for friend in await _friendships(db, me.id)],
     )
@@ -426,7 +428,17 @@ async def _describe(db: AsyncSession, me: User, friend: User, friendship: Friend
     )
 
 
-async def _state(db: AsyncSession, user_id: UUID) -> str | None:
+async def _state(db: AsyncSession, friend_id: UUID) -> str | None:
+    """상태를 계산하지 못한 친구가 있어도 목록은 보인다."""
+    try:
+        async with db.begin_nested():
+            return await _state_of_birds(db, friend_id)
+    except Exception:
+        logger.exception("Could not read the state of a friend's birds")
+        return None
+
+
+async def _state_of_birds(db: AsyncSession, user_id: UUID) -> str | None:
     """한 마리라도 달라졌으면 changed. 어느 새인지, 왜인지는 알려 주지 않는다.
 
     주인에게 "한 번 더 재볼까요?"라고 묻는 중이면 아직 정해지지 않았으므로 말하지 않는다.
@@ -445,7 +457,7 @@ async def _state(db: AsyncSession, user_id: UUID) -> str | None:
 # ── 알림 문구 ─────────────────────────────────────────────────────────
 
 def _request_texts(sender: User) -> dict[str, dict[str, str]]:
-    name = display_name(sender.nickname, _NAME_IN_NOTIFICATION)
+    name = _name_for_strangers(sender, _NAME_IN_NOTIFICATION)
     return {
         "ko": {"title": f"{name}님이 친구 요청을 보냈어요" if name else "친구 요청이 왔어요",
                "body": "수락하면 서로의 연속 기록, 오늘 기록했는지, 대략적인 상태가 보여요"},

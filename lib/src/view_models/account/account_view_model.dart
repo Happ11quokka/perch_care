@@ -7,19 +7,17 @@ import '../../models/account.dart';
 import '../../providers/repository_providers.dart';
 import '../../providers/service_providers.dart';
 import '../../repositories/auth_repository.dart';
-import '../../services/api/api_client.dart';
 import '../../services/storage/local_image_storage_service.dart';
+import '../base/user_scoped.dart';
 
 /// 연결하려는 소셜 계정이 이미 다른 사용자에게 연결되어 있다.
 class LinkedToAnotherUser implements Exception {}
 
-/// 마지막 로그인 방법이라 끊을 수 없다.
-class LastLoginMethod implements Exception {}
-
 /// 로그인한 사용자의 이름과 로그인 방법. 로그인하지 않았으면 null이다.
 ///
 /// 휴대폰에 남은 값을 바로 보여 주고 서버의 값으로 맞춘다. 둘 다 없으면 오류다.
-class AccountViewModel extends AsyncNotifier<Account?> {
+class AccountViewModel extends AsyncNotifier<Account?>
+    with UserScoped<Account?> {
   AuthRepository get _repo => ref.read(authRepositoryProvider);
   int _requestId = 0;
 
@@ -62,8 +60,7 @@ class AccountViewModel extends AsyncNotifier<Account?> {
       if (linked == null) return false;
       _change((a) => a.copyWith(linked: [...a.linked, linked]));
       return true;
-    } on ApiException catch (e) {
-      if (e.statusCode != 409) rethrow;
+    } on AlreadyLinked {
       // 앞서 연결됐는데 답만 못 받았을 수 있다.
       await refresh();
       final linked = state.valueOrNull?.linked ?? const [];
@@ -77,12 +74,9 @@ class AccountViewModel extends AsyncNotifier<Account?> {
     if (state.valueOrNull?.canUnlink == false) throw LastLoginMethod();
     try {
       await _repo.unlink(account);
-    } on ApiException catch (e) {
-      if (e.statusCode == 409) {
-        await refresh();
-        throw LastLoginMethod();
-      }
-      if (e.statusCode != 404) rethrow; // 404면 이미 끊겼다
+    } on LastLoginMethod {
+      await refresh();
+      rethrow;
     }
     _change((a) => a.copyWith(
           linked: [

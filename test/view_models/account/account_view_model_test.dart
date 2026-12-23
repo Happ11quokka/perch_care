@@ -5,7 +5,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:perch_care/src/models/account.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/repositories/auth_repository.dart';
-import 'package:perch_care/src/services/api/api_client.dart';
 import 'package:perch_care/src/view_models/account/account_view_model.dart';
 
 class _MockAuth extends Mock implements AuthRepository {}
@@ -94,16 +93,14 @@ void main() {
     server = _account(hasPassword: false, linked: [_google, _apple]);
     final (container, vm) = await open();
     server = _account(hasPassword: false, linked: [_google]);
-    when(() => repo.unlink(_google)).thenThrow(
-      ApiException(statusCode: 409, message: 'last'),
-    );
+    when(() => repo.unlink(_google)).thenThrow(LastLoginMethod());
 
     await expectLater(vm.unlink(_google), throwsA(isA<LastLoginMethod>()));
 
     expect(shown(container).linked, [_google]);
   });
 
-  test('연결을 끊으면 목록에서 빠지고, 이미 끊긴 것도 끊긴 것으로 본다', () async {
+  test('연결을 끊으면 목록에서 빠진다', () async {
     server = _account(linked: [_google, _apple]);
     final (container, vm) = await open();
     when(() => repo.unlink(_google)).thenAnswer((_) async {});
@@ -111,8 +108,7 @@ void main() {
     expect(shown(container).linked, [_apple]);
 
     server = _account();
-    when(() => repo.unlink(_apple))
-        .thenThrow(ApiException(statusCode: 404, message: 'none'));
+    when(() => repo.unlink(_apple)).thenAnswer((_) async {});
     await vm.unlink(_apple);
     await pumpEventQueue();
     expect(shown(container).linked, isEmpty);
@@ -131,7 +127,7 @@ void main() {
     test('다른 사용자의 계정이면 알려 준다', () async {
       server = _account();
       when(() => repo.link(any()))
-          .thenThrow(ApiException(statusCode: 409, message: 'linked'));
+          .thenThrow(AlreadyLinked());
       final (_, vm) = await open();
 
       await expectLater(
@@ -145,7 +141,7 @@ void main() {
       final (container, vm) = await open();
       server = _account(linked: [_google]);
       when(() => repo.link(any()))
-          .thenThrow(ApiException(statusCode: 409, message: 'linked'));
+          .thenThrow(AlreadyLinked());
 
       expect(await vm.link(SocialProvider.google), isTrue);
       expect(shown(container).linked, [_google]);

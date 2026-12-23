@@ -10,15 +10,18 @@ import 'package:perch_care/src/models/daily_record.dart';
 import 'package:perch_care/src/models/day_progress.dart';
 import 'package:perch_care/src/models/meal.dart';
 import 'package:perch_care/src/models/pet.dart';
+import 'package:perch_care/src/models/health_state.dart';
 import 'package:perch_care/src/models/streak.dart';
 import 'package:perch_care/src/models/weight_history.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/providers/today_provider.dart';
 import 'package:perch_care/src/repositories/daily_record_repository.dart';
+import 'package:perch_care/src/repositories/health_state_repository.dart';
 import 'package:perch_care/src/repositories/meal_repository.dart';
 import 'package:perch_care/src/repositories/streak_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
+import 'package:perch_care/src/view_models/angbaksa/bird_today_view_model.dart';
 import 'package:perch_care/src/view_models/daily_record/daily_note_view_model.dart';
 import 'package:perch_care/src/view_models/food/meal_add_view_model.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
@@ -53,6 +56,17 @@ class _Streaks extends Fake implements StreakRepository {
 
   @override
   Future<Streak?> fetch() async => streak;
+}
+
+class _Arrivals extends Fake implements HealthStateRepository {
+  @override
+  Future<AlertLimits?> alertLimits(String petId) async => null;
+
+  @override
+  final ValueNotifier<int> recordsArrived = ValueNotifier(0);
+
+  @override
+  Future<HealthState> fetch(String petId) => throw Exception('offline');
 }
 
 const _birds = ['p0', 'p1', 'p2', 'p3'];
@@ -96,6 +110,7 @@ void main() {
   late _MockMealRepository meals;
   late _MockDailyRecordRepository daily;
   late _Streaks streaks;
+  late _Arrivals arrivals;
   late DateTime now;
   late ControllableActivePet activePet;
 
@@ -114,6 +129,7 @@ void main() {
     meals = _MockMealRepository();
     daily = _MockDailyRecordRepository();
     streaks = _Streaks();
+    arrivals = _Arrivals();
     now = DateTime(2026, 3, 21, 20);
     when(() => daily.fetchLocal(any(), any()))
         .thenAnswer((_) async => const DayProgress());
@@ -141,6 +157,7 @@ void main() {
       mealRepositoryProvider.overrideWithValue(meals),
       dailyRecordRepositoryProvider.overrideWithValue(daily),
       streakRepositoryProvider.overrideWithValue(streaks),
+      healthStateRepositoryProvider.overrideWithValue(arrivals),
       petListViewModelProvider.overrideWith(_PetList.new),
       clockProvider.overrideWithValue(() => now),
       activePetViewModelProvider.overrideWith(() => activePet),
@@ -238,6 +255,18 @@ void main() {
     });
   });
 
+  /// 앵박사가 말하는 오늘 상태를 그 뒤로 몇 번 새로 만들었는지.
+  Future<int> Function() todayReads(ProviderContainer c) {
+    var builds = 0;
+    c.listen(birdTodayViewModelProvider('p1'), (_, next) {
+      if (next.isLoading) builds++;
+    });
+    return () async {
+      await pumpEventQueue();
+      return builds;
+    };
+  }
+
   test('기기 기록을 바로 보여 주고 서버 기록으로 바꾼다', () async {
     final server = Completer<List<WeightRecord>>();
     stub('p1', local: [_record(38.6, hour: 9)], server: () => server.future);
@@ -260,6 +289,19 @@ void main() {
     await pumpEventQueue();
 
     expect(shown(container).weights.on(_day)!.weight, 38.6);
+  });
+
+  test('쌓아 둔 기록이 서버에 도착하면 다시 받는다', () async {
+    var server = [_record(38.6, hour: 9)];
+    stub('p1', local: server, server: () async => server);
+    final container = open();
+    await load(container);
+    await pumpEventQueue();
+
+    server = [_record(39.1, hour: 9)];
+    arrivals.recordsArrived.value++;
+    await pumpEventQueue();
+    expect(shown(container).weights.on(_day)!.weight, 39.1);
   });
 
   test('새를 바꾼 뒤 늦게 온 앞 새의 기록은 버린다', () async {
@@ -348,9 +390,11 @@ void main() {
       });
       final container = open();
       await load(container);
+      final reads = todayReads(container);
       await container
           .read(mealAddViewModelProvider.notifier)
           .save(_meal('펠릿', 7));
+      expect(await reads(), 1);
 
       expect((await load(container)).meals.last(_day)!.grams, 7);
     });
@@ -406,6 +450,7 @@ void main() {
       when(() => daily.saveNote(any())).thenAnswer((_) async {});
       final c = open();
       expect((await load(c)).nextStep, RecordStep.food);
+      final reads = todayReads(c);
 
       when(() => daily.fetchLocal('p1', _day)).thenAnswer(
           (_) async => const DayProgress(skipped: {RecordStep.food}));
@@ -414,6 +459,7 @@ void main() {
           .skip('p1', _day, RecordStep.food);
       expect((await load(c)).nextStep, RecordStep.memo);
       verify(() => daily.skipStep('p1', _day, RecordStep.food)).called(1);
+      expect(await reads(), 1);
 
       when(() => daily.fetchLocal('p1', _day)).thenAnswer((_) async =>
           DayProgress(note: note(mood: 'good'), skipped: {RecordStep.food}));

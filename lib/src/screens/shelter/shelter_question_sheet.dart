@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../models/pet.dart';
@@ -6,6 +7,7 @@ import '../../models/shelter_reading.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../view_models/pet/breed_name.dart';
 import '../../widgets/perch/perch.dart';
 import 'shelter_reading_flow.dart';
 import 'shelter_step_layout.dart';
@@ -16,7 +18,7 @@ typedef ShelterAnswer = ({List<String> readingIds, String? petId});
 /// 쉼터에 오른 새가 누구였는지 고른다 (Figma H22).
 ///
 /// 비슷한 무게가 여러 번이면 한 번에 답하고, 섞였으면 골라서 나누어 답한다.
-class ShelterQuestionSheet extends StatefulWidget {
+class ShelterQuestionSheet extends ConsumerStatefulWidget {
   const ShelterQuestionSheet({
     super.key,
     required this.question,
@@ -27,10 +29,10 @@ class ShelterQuestionSheet extends StatefulWidget {
   final List<Pet> pets;
 
   @override
-  State<ShelterQuestionSheet> createState() => _ShelterQuestionSheetState();
+  ConsumerState<ShelterQuestionSheet> createState() => _ShelterQuestionSheetState();
 }
 
-class _ShelterQuestionSheetState extends State<ShelterQuestionSheet> {
+class _ShelterQuestionSheetState extends ConsumerState<ShelterQuestionSheet> {
   late final Set<String> _selected = {
     for (final reading in widget.question.readings) reading.id,
   };
@@ -76,7 +78,7 @@ class _ShelterQuestionSheetState extends State<ShelterQuestionSheet> {
               ShelterRow(
                 title: pet.name,
                 subtitle: [
-                  ?pet.breed,
+                  ?ref.watchBreedName(pet),
                   switch (bird.recentWeight) {
                     final weight? => l10n.shelter_usualWeight(
                       weight.toStringAsFixed(1),

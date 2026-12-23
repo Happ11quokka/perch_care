@@ -17,15 +17,12 @@ from app.database import async_session_factory
 from app.models.shelter import Shelter, ShelterReading
 from app.models.user import User
 from app.services.feature_switch_service import Feature, enabled_features
+from app.services.night import is_night
 from app.services.notify_service import notify
 from app.services.shelter_reading_service import undecided
 from app.services.shelter_service import DISCONNECTED_AFTER, LOW_BATTERY
 
 logger = logging.getLogger(__name__)
-
-# 주인의 현지 시각으로 이 사이에는 알리지 않는다.
-QUIET_FROM = time(21, 0)
-QUIET_UNTIL = time(8, 0)
 
 
 async def queue_due_alerts(now: datetime | None = None) -> int:
@@ -75,7 +72,7 @@ async def _alert(db: AsyncSession, shelter_id: UUID, now: datetime) -> int:
         return 0
     zone = ZoneInfo(owner_timezone or shelter.timezone)
     local = now.astimezone(zone)
-    if not QUIET_UNTIL <= local.time() < QUIET_FROM:
+    if is_night(now, zone.key):
         return 0
 
     async def tell(kind: str, texts: dict) -> bool:

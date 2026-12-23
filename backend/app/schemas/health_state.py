@@ -31,6 +31,12 @@ class BodyShapeResponse(BaseModel):
     reference: WeightReference | None  # 성체이고 믿을 만한 품종 체중이 있을 때만 있다
 
 
+class ImmediateAlert(BaseModel):
+    """서버의 답을 기다리지 않고 앱이 바로 알릴 기준. 서버의 답이 오면 그것을 따른다."""
+    weight: float | None  # as_of 날이나 그 뒤에 잰 체중(g)이 이보다 무겁지 않으면 크게 줄어든 것이다
+    moods: list[str]  # 오늘 고르면 바로 알릴 기운
+
+
 class HealthStateResponse(BaseModel):
     """최근 기록이 평소와 다른지. 진단이 아니고, stable은 건강하다는 뜻이 아니다."""
     as_of: date
@@ -53,3 +59,4 @@ class HealthStateResponse(BaseModel):
     last_weight_date: date | None
     food_change: float | None
     recent_mood: str | None
+    immediate_alert: ImmediateAlert | None = None

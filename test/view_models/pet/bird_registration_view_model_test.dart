@@ -64,6 +64,7 @@ void main() {
     respond = () async => _saved;
     when(
       () => repo.createPet(
+        id: any(named: 'id'),
         name: any(named: 'name'),
         species: any(named: 'species'),
         breed: any(named: 'breed'),
@@ -107,6 +108,17 @@ void main() {
   }
 
   Object? sent(String field) => requests.single[Symbol(field)];
+
+  test('답을 못 받아 다시 보내면 같은 새로 보낸다', () async {
+    await toGender();
+    respond = () async => throw Exception('timeout');
+    await expectLater(viewModel().skipGender(), throwsException);
+    respond = () async => _saved;
+    await viewModel().skipGender();
+    final ids = {for (final r in requests) r[#id]};
+    expect(requests, hasLength(2));
+    expect(ids.single, hasLength(36));
+  });
 
   test('답해야 다음 단계로 간다', () async {
     expect(state().canContinue, isFalse);

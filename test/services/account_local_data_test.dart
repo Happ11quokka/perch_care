@@ -16,6 +16,8 @@ import 'package:perch_care/src/repositories/auth_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/services/api/api_client.dart';
 import 'package:perch_care/src/services/api/token_service.dart';
+import 'package:perch_care/src/services/pet/pet_local_cache_service.dart';
+import 'package:perch_care/src/services/pet/pet_service.dart';
 import 'package:perch_care/src/services/storage/local_image_storage_service.dart';
 import 'package:perch_care/src/services/sync/sync_service.dart';
 
@@ -155,6 +157,89 @@ void main() {
     expect(sync.pendingCount, 1);
     expect(await photoOf('user-a'), photo);
     expect(await photoOf('pet-a', ImageOwnerType.petProfile), photo);
+  });
+
+  test('누구의 것인지 모르는 옛 기록은 세지 않고, 탈퇴하면 고른 적 없는 새의 것까지 지운다', () async {
+    SyncItem old(String pet) => SyncItem(
+          type: 'weight',
+          petId: pet,
+          date: '2026-11-01',
+          payload: const {'weight': 40},
+        );
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('sync_queue', [
+      for (final pet in ['pet-f', 'pet-other']) jsonEncode(old(pet).toJson()),
+    ]);
+    await sync.init();
+    await _login('user-f');
+    expect(sync.pendingCount, 0);
+
+    server = (request) async => request.method == 'GET'
+        ? http.Response(
+            jsonEncode([
+              {
+                'id': 'pet-f',
+                'user_id': 'user-f',
+                'name': 'f',
+                'species': 'bird',
+                'created_at': '2026-01-01T00:00:00Z',
+                'updated_at': '2026-01-01T00:00:00Z',
+              },
+            ]),
+            200,
+          )
+        : http.Response('', 204);
+    await PetService.instance.getMyPets(forceRefresh: true);
+    await auth.deleteAccount();
+
+    final left = prefs.getStringList('sync_queue')!;
+    expect(left, hasLength(1));
+    expect(left.single, contains('pet-other'));
+    await prefs.remove('sync_queue');
+    await sync.init();
+  });
+
+  test('로그인이 풀린 뒤 다른 사람이 로그인하면 앞 사람의 것을 치우고, 남은 기록과 사진은 지킨다', () async {
+    server = (_) async => throw const SocketException('offline');
+    final prefs = await SharedPreferences.getInstance();
+    await _login('user-d');
+    await prefs.setString('account_user-d', '{}');
+    await PetLocalCacheService.instance.upsertPet(
+      const PetProfileCache(id: 'pet-d', name: '콩이'),
+      setActive: true,
+    );
+
+    await TokenService.instance.expire();
+    await recordOffline('pet-d');
+    await images.saveImage(
+      ownerType: ImageOwnerType.petProfile,
+      ownerId: 'pet-d',
+      imageBytes: photo,
+    );
+    expect(sync.pendingCount, 1);
+
+    String token(String user) =>
+        'h.${base64Url.encode(utf8.encode(jsonEncode({'sub': user})))}.s';
+    Future<void> signIn(String user) async {
+      server = (request) async => request.url.path.endsWith('/auth/login')
+          ? http.Response(
+              jsonEncode({'access_token': token(user), 'refresh_token': 'r'}),
+              200,
+            )
+          : throw const SocketException('offline');
+      await auth.signInWithEmail(email: '$user@x.y', password: 'pw');
+    }
+
+    await signIn('user-e');
+    expect(prefs.getString('account_user-d'), isNull);
+    expect(await PetLocalCacheService.instance.getPets(), isEmpty);
+    expect(sync.pendingCount, 0);
+    server = (_) async => http.Response('', 204);
+    await auth.deleteAccount();
+
+    await signIn('user-d');
+    expect(sync.pendingCount, 1);
+    expect(await photoOf('pet-d', ImageOwnerType.petProfile), photo);
   });
 
   test('탈퇴했다는 답만 놓쳤으면 다시 눌렀을 때 끝까지 지운다', () async {

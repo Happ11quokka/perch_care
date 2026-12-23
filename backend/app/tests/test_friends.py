@@ -5,6 +5,7 @@ from itertools import cycle
 from uuid import uuid4
 
 import pytest
+from sqlalchemy import text
 
 from app.services import friend_service, health_state_service, streak_service
 from app.utils.display_name import display_name
@@ -169,6 +170,11 @@ def test_name_taken_from_the_email_is_hidden_from_strangers(mina, juno):
     email = juno.api.get("/users/me/profile").json()["email"]
     juno.rename(email.split("@")[0])
     assert mina.search(juno.code)["name"] is None
+    # 요청을 받은 사람도 수락하기 전에는 모르는 사람이다.
+    juno.ask(mina)
+    assert mina.search(juno.code)["name"] is None
+    assert mina.all()["requests"][0]["name"] is None
+    assert mina.inbox() == [("friend_request", "친구 요청이 왔어요")]
 
 
 # ── 요청과 답 ─────────────────────────────────────────────────────────
@@ -465,3 +471,22 @@ def test_deleted_account_disappears_from_friends(mina, juno, new_person):
     ok(third.api.delete("/users/me"), 204)
     assert mina.all() == {"friends": [], "requests": [], "blocked": []}
     assert mina.inbox() == []
+
+
+def test_a_friend_whose_state_cannot_be_read_is_still_listed(mina, juno, new_person, new_pet, monkeypatch):
+    sora = new_person("소라")
+    for friend in (juno, sora):
+        mina.ask(friend)
+        friend.answer("accept")
+    broken = new_pet(juno.api)["id"]
+    fine = new_pet(sora.api)["id"]
+    ok(sora.api.post(f"/pets/{fine}/daily-records/", json={"recorded_date": date.today().isoformat(), "mood": "sick"}), 201)
+    read = health_state_service.get_health_state
+
+    async def fail_for_one(db, pet_id):
+        if str(pet_id) == broken:
+            await db.execute(text("SELECT 1 / 0"))
+        return await read(db, pet_id)
+
+    monkeypatch.setattr(health_state_service, "get_health_state", fail_for_one)
+    assert {f["name"]: f["state"] for f in mina.all()["friends"]} == {"준호": None, "소라": "changed"}

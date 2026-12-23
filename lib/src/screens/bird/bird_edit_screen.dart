@@ -15,10 +15,12 @@ import '../../theme/durations.dart';
 import '../../theme/large_text.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../utils/credential_rules.dart';
 import '../../utils/error_handler.dart';
 import '../../utils/image_crop_helper.dart';
 import '../../view_models/pet/bird_profile_view_model.dart';
 import '../../view_models/pet/bird_registration_view_model.dart';
+import '../../view_models/pet/breed_name.dart';
 import '../../view_models/pet/pet_list_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/perch/perch.dart';
@@ -97,7 +99,8 @@ class _FormState extends ConsumerState<_Form> {
   void _showAnswers() {
     final l10n = AppLocalizations.of(context);
     _species.text = switch (_info.species) {
-      KnownBreed(:final label) => label,
+      KnownBreed(:final breedId, :final label) =>
+        ref.read(breedNameProvider((id: breedId, saved: label))) ?? '',
       TypedSpecies(:final name) => name,
       UnknownSpecies() => '',
     };
@@ -207,6 +210,12 @@ class _FormState extends ConsumerState<_Form> {
 
   @override
   Widget build(BuildContext context) {
+    if (_info.species case KnownBreed(:final breedId, :final label)) {
+      ref.listen(
+        breedNameProvider((id: breedId, saved: label)),
+        (_, _) => _showAnswers(),
+      );
+    }
     final l10n = AppLocalizations.of(context);
     final quiet = PerchText.caption.copyWith(color: AppColors.textSecondary);
     final genders = [
@@ -258,7 +267,7 @@ class _FormState extends ConsumerState<_Form> {
         PerchTextField(
           controller: _name,
           label: l10n.birdEdit_name,
-          maxLength: 50,
+          maxLength: maxNameLength,
           textInputAction: TextInputAction.done,
           onChanged: (name) =>
               setState(() => _info = _info.copyWith(name: name)),

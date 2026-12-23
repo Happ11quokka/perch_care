@@ -760,6 +760,12 @@ abstract class AppLocalizations {
   /// **'체중 기록을 저장하지 못했어요. 다시 시도해 주세요.'**
   String get error_saveWeightFailed;
 
+  /// No description provided for @login_sessionExpired.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 로그인해 주세요.'**
+  String get login_sessionExpired;
+
   /// No description provided for @error_loginInvalidCredentials.
   ///
   /// In ko, this message translates to:
@@ -4165,13 +4171,13 @@ abstract class AppLocalizations {
   /// No description provided for @faq_photoLimitQ.
   ///
   /// In ko, this message translates to:
-  /// **'사진 확인은 한 달에 몇 번 쓸 수 있어요?'**
+  /// **'사진 확인에 횟수 제한이 있어요?'**
   String get faq_photoLimitQ;
 
   /// No description provided for @faq_photoLimitA.
   ///
   /// In ko, this message translates to:
-  /// **'사진 확인은 월 10번까지 쓸 수 있어요. 매달 1일에 횟수가 다시 채워져요.'**
+  /// **'한 달에 쓸 수 있는 횟수가 정해져 있어요. 다 쓰면 화면에서 알려 드리고, 매달 1일에 횟수가 다시 채워져요.'**
   String get faq_photoLimitA;
 
   /// No description provided for @faq_answerQ.
@@ -4911,6 +4917,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'상태를 보내지 못했어요'**
   String get shelter_virtualNotSent;
+
+  /// No description provided for @hospital_find.
+  ///
+  /// In ko, this message translates to:
+  /// **'조류 병원 찾기'**
+  String get hospital_find;
 
   /// No description provided for @hospital_title.
   ///

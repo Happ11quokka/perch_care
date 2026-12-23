@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/day_record.dart';
 import '../../models/meal.dart';
+import '../../models/pet.dart';
 import '../../models/weight_history.dart';
 import '../../models/weight_record.dart';
 import '../../providers/repository_providers.dart';
@@ -118,10 +119,14 @@ class DayEditViewModel extends AsyncNotifier<void> {
           unawaited(streak.refresh());
           return;
         }
+        // 이 휴대폰에 체중이 없는 새는 연 적이 없어서일 수 있다. 하루를 빼지 않고 서버가
+        // 다시 센 값을 기다린다.
         var someoneWeighed = false;
         for (final pet
-            in ref.read(petListViewModelProvider).valueOrNull ?? const []) {
-          someoneWeighed = someoneWeighed || await isWeighed(pet.id);
+            in ref.read(petListViewModelProvider).valueOrNull ?? const <Pet>[]) {
+          if (pet.id == record.petId || someoneWeighed) continue;
+          someoneWeighed = (await repo.fetchLocal(petId: pet.id)).isEmpty ||
+              await isWeighed(pet.id);
         }
         await streak.dayForgotten(
           record.petId,

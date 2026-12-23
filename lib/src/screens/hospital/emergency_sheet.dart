@@ -17,7 +17,7 @@ import '../../widgets/pressable_scale.dart';
 /// 않는다.
 Future<void> showEmergencySheet(BuildContext context) async {
   final find = await showPerchBottomSheet<bool>(
-    context,
+    context, keep: true,
     builder: (sheet) {
       final l10n = AppLocalizations.of(sheet);
       return PerchBottomSheet(

@@ -28,7 +28,7 @@ class AppRouter {
     observers: AnalyticsService.instance.navigatorObservers,
     redirect: (context, state) {
       final currentPath = state.uri.path;
-      final isPublicRoute = publicPaths.contains(currentPath);
+      final isPublicRoute = isPublicPath(currentPath);
 
       // 스플래시는 항상 접근 가능 (초기 진입점)
       if (currentPath == RoutePaths.splash) return null;

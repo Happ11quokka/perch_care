@@ -8,7 +8,6 @@ import '../../providers/repository_providers.dart';
 import '../../providers/today_provider.dart';
 import '../../repositories/hospital_repository.dart';
 import '../../repositories/location_repository.dart';
-import '../../services/api/api_client.dart';
 
 /// 목록 한 줄. 병원이나 기기의 위치를 모르면 [meters]는 null이다.
 typedef HospitalResult = ({Hospital hospital, double? meters});
@@ -216,6 +215,9 @@ class HospitalSearchViewModel
   /// 바꾸지 않는다.
   int _turn = 0;
 
+  /// 가까운 곳을 마지막으로 부탁한 차례.
+  int _nearbyTurn = 0;
+
   /// 목록을 받기 전에 정할 수 있어 상태와 따로 둔다.
   bool _emergencyOnly = false;
 
@@ -261,8 +263,9 @@ class HospitalSearchViewModel
   /// 가까운 병원을 찾는다. 필요하면 위치 권한을 묻는다.
   Future<void> showNearby() async {
     final before = _disposed ? null : state.valueOrNull;
-    if (before == null || before.locating) return;
-    final turn = ++_turn;
+    if (before == null) return;
+    _nearbyTurn = ++_turn;
+    if (before.locating) return; // 찾던 위치가 오면 그것으로 보여 준다.
     state = AsyncData(before._copyWith(
       locating: true,
       locationProblem: () => null,
@@ -279,7 +282,7 @@ class HospitalSearchViewModel
     final current = _disposed ? null : state.valueOrNull;
     if (current == null) return;
     // 기다리는 동안 지역을 골랐으면 거리만 더하고 그 지역을 계속 보여 준다.
-    final stillWanted = turn == _turn;
+    final stillWanted = _nearbyTurn == _turn;
     state = AsyncData(current._copyWith(
       locating: false,
       position: position,
@@ -339,10 +342,8 @@ class HospitalSearchViewModel
     try {
       await _repo.report(hospitalId: hospitalId, kind: kind, detail: detail);
       return HospitalReportOutcome.sent;
-    } on ApiException catch (e) {
-      return e.statusCode == 429
-          ? HospitalReportOutcome.dailyLimit
-          : HospitalReportOutcome.failed;
+    } on ReportLimitReached {
+      return HospitalReportOutcome.dailyLimit;
     } catch (_) {
       return HospitalReportOutcome.failed;
     }

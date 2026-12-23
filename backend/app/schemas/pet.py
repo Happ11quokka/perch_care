@@ -1,8 +1,8 @@
 from datetime import date, datetime, timedelta, timezone
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, StringConstraints, model_validator
 
 
 class _BirthInput(BaseModel):
@@ -40,8 +40,13 @@ class _BirthInput(BaseModel):
         return self
 
 
+# DB 칸의 크기. 앱은 50자까지 쓰게 한다(maxNameLength).
+PetName = Annotated[str, StringConstraints(max_length=100)]
+
+
 class PetCreate(_BirthInput):
-    name: str
+    id: UUID | None = None  # 새 앱이 만든다. 다시 보내도 한 마리로 남는다
+    name: PetName
     species: str
     breed: str | None = None
     breed_id: UUID | None = None
@@ -52,7 +57,7 @@ class PetCreate(_BirthInput):
 
 
 class PetUpdate(_BirthInput):
-    name: str | None = None
+    name: PetName | None = None
     species: str | None = None
     breed: str | None = None
     breed_id: UUID | None = None

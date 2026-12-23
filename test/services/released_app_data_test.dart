@@ -25,11 +25,32 @@ typedef _Post = ({String path, Map<String, dynamic> body});
 class _Server {
   bool online = true;
   int? status;
+
+  /// 체중 목록 조회에 대신 돌려줄 응답 코드.
+  int? listStatus;
+  final measurements = <Map<String, dynamic>>[];
   final posts = <_Post>[];
+
+  void measured(String? time, double weight) => measurements.add({
+        'id': 'm${measurements.length}',
+        'pet_id': 'pet-a',
+        'recorded_date': '2026-11-05',
+        'measured_time': time,
+        'weight': weight,
+      });
 
   Future<http.Response> handle(http.Request request) async {
     if (!online) throw const SocketException('offline');
     final path = request.url.path.split('/pets/').last;
+    if (request.method == 'GET' && path.contains('weight-measurements')) {
+      if (listStatus != null) return http.Response('{}', listStatus!);
+      final day = request.url.queryParameters['start'];
+      return _json(
+        measurements
+            .where((m) => day == null || m['recorded_date'] == day)
+            .toList(),
+      );
+    }
     if (request.method == 'GET') {
       return _json({
         'id': 'pet-a',
@@ -174,7 +195,8 @@ void main() {
       await launch();
     }
     expect(server.posts, isEmpty);
-    expect(sync.pendingCount, 2);
+    expect(sync.getPendingItems('food'), hasLength(1));
+    expect(sync.getPendingItems('water'), hasLength(1));
 
     server.online = true;
     await launch();
@@ -203,6 +225,53 @@ void main() {
       'water_pet-a_2026-11-5': '{"totalMl":14.0,"count":4}',
     });
     expect(server.posts.map((p) => p.body['weight']), [39.0]);
+
+    server.measured('07:42:00', 39.0);
+    await launch();
+    expect(
+      server.posts,
+      hasLength(1),
+      reason: '큐가 빈 다음 실행에서도 옛 값을 보내지 않는다',
+    );
+    expect(sync.deadLetterItems.map((i) => i.type), isNot(contains('weight')));
+  });
+
+  group('보관함의 체중은 서버의 그날 측정을 확인하고 보낸다', () {
+    Map<String, Object> stored() => {
+      'sync_dead_letter': [_weight],
+      'sync_initial_done_pet-a': true,
+    };
+
+    test('같은 시각의 측정이 있으면 버린다', () async {
+      SharedPreferences.setMockInitialValues(stored());
+      server = _Server()..measured('07:42:00', 39.0);
+      await launch();
+      expect(server.posts, isEmpty);
+      expect(sync.pendingCount, 0);
+      expect(sync.deadLetterItems, isEmpty);
+    });
+
+    test('다른 시각의 측정만 있으면 보낸다', () async {
+      SharedPreferences.setMockInitialValues(stored());
+      server = _Server()..measured('20:05:00', 39.0);
+      await launch();
+      expect(server.posts.single.body['weight'], 38.6);
+    });
+
+    test('확인할 수 없으면 다음에 켤 때 다시 확인한다', () async {
+      SharedPreferences.setMockInitialValues(stored());
+      server = _Server()..listStatus = 500;
+      await launch();
+      expect(server.posts, isEmpty);
+      expect(sync.pendingCount, 1);
+
+      server
+        ..listStatus = null
+        ..measured('07:42:00', 39.0);
+      await launch();
+      expect(server.posts, isEmpty);
+      expect(sync.pendingCount, 0);
+    });
   });
 
   test('서버가 거절한 기록은 켤 때마다 다시 보내지 않는다', () async {

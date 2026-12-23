@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/meal.dart';
 import '../../providers/repository_providers.dart';
 import '../../services/analytics/analytics_service.dart';
+import '../angbaksa/bird_today_view_model.dart';
 import '../records/records_calendar_view_model.dart';
 import '../records/records_home_view_model.dart';
 
@@ -24,6 +25,7 @@ class MealAddViewModel extends AsyncNotifier<void> {
       ref.invalidate(recordsHomeViewModelProvider);
       ref.invalidate(monthRecordsProvider);
       ref.invalidate(foodTotalsProvider);
+      ref.invalidate(birdTodayViewModelProvider);
       state = const AsyncData(null);
       return saved;
     } catch (e, st) {

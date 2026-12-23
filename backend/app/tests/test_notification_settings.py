@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta, timezone
 from uuid import UUID
 
 import pytest
+from sqlalchemy import text
 
 from app.database import async_session_factory
 from app.jobs import weekly_insights
@@ -121,6 +122,29 @@ def test_any_record_on_the_local_day_stops_the_reminder(user, pet, remind_at, pa
 def _zone(name):
     from zoneinfo import ZoneInfo
     return ZoneInfo(name)
+
+
+def test_a_day_whose_notes_were_all_cleared_is_not_a_recorded_day(user, pet, remind_at):
+    add_device(user, "phone")
+    configure(user, timezone="Asia/Seoul")
+    day = f"/pets/{pet['id']}/daily-records/by-date/{DAY.isoformat()}"
+    now = datetime.now(timezone.utc).isoformat()
+    assert user.patch(day, json={"mood": "good", "notes": "잘 놀았어요", "edited_at": now}).status_code == 200
+    assert remind_at(utc(11)) == []
+    now = datetime.now(timezone.utc).isoformat()
+    assert user.patch(day, json={"mood": None, "notes": None, "edited_at": now}).status_code == 200
+    assert remind_at(utc(11)) == ["phone"]
+
+
+@pytest.mark.parametrize("zone, hour", [("Asia/Seoul", 11), (None, 8)])
+def test_reminders_start_the_day_after_a_first_bird_registered_later_than_that_time(
+        user, pet, remind_at, sql, zone, hour):
+    add_device(user, "phone")
+    if zone:
+        configure(user, timezone=zone)
+    sql("UPDATE pets SET created_at = :at", at=utc(hour, 5))
+    assert remind_at(utc(hour, 10)) == []
+    assert remind_at(utc(hour, 0, DAY + timedelta(days=1))) == ["phone"]
 
 
 def test_reminder_missed_during_a_restart_comes_late_even_past_midnight(user, pet, remind_at):
@@ -356,3 +380,22 @@ def test_weekly_summary_respects_its_setting_and_comes_once(user, new_user, new_
     assert push["body"] == "콩이의 한 주 기록을 확인해 보세요"
     assert push["data"]["pet_id"] == birds["on"]
     assert [n["type"] for n in inbox(user)] == ["insight"] and inbox(off) == []
+
+
+def test_one_failure_does_not_stop_the_weekly_summary_of_others(new_user, new_pet, sql, fakes, monkeypatch):
+    first, second = new_user(), new_user()
+    birds = [new_pet(first, name="콩이")["id"], new_pet(first, name="보리")["id"], new_pet(second, name="두부")["id"]]
+    add_device(first, "first")
+    add_device(second, "second")
+    fakes.ai_reply = '{"summary": "요약", "recommendations": []}'
+    generate = weekly_insights.generate_weekly_insight
+
+    async def save(db, pet_id, *args):
+        if str(pet_id) == birds[0]:
+            await db.execute(text("SELECT 1 / 0"))  # 저장하는 중에 DB가 거절한다
+        return await generate(db, pet_id, *args)
+
+    monkeypatch.setattr(weekly_insights, "generate_weekly_insight", save)
+    asyncio.run(weekly_insights.run())
+    assert {str(row["pet_id"]) for row in sql("SELECT pet_id FROM pet_insights")} == set(birds[1:])
+    assert {p["token"]: p["data"]["pet_id"] for p in fakes.pushes} == {"first": birds[1], "second": birds[2]}

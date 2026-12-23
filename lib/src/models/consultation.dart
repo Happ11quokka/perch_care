@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import '../services/storage/health_check_storage_service.dart';
+import 'health_check_record.dart';
 import 'photo_check.dart';
 
 /// 앵박사 대화 (`/consultations`). 화면에 보이는 "붙인 기록"은 서버가 답할 때 실제로 쓴 것이다.

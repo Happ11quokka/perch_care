@@ -356,6 +356,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Failed to save weight record. Please try again.';
 
   @override
+  String get login_sessionExpired => 'Please sign in again.';
+
+  @override
   String get error_loginInvalidCredentials =>
       'Incorrect email or password. If you signed up with Apple or Google, sign in that way.';
 
@@ -2517,11 +2520,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap the weight button in the Records tab to enter it right away. You can switch birds at the top.';
 
   @override
-  String get faq_photoLimitQ => 'How many photo checks can I use a month?';
+  String get faq_photoLimitQ => 'Is there a limit on photo checks?';
 
   @override
   String get faq_photoLimitA =>
-      'You can use up to 10 photo checks a month. The count resets on the 1st of each month.';
+      'There\'s a monthly limit. We\'ll let you know when you\'ve used them all, and the count resets on the 1st of each month.';
 
   @override
   String get faq_answerQ => 'How accurate are Dr. Parrot\'s answers?';
@@ -3031,6 +3034,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shelter_virtualNotSent => 'Couldn\'t send the status';
+
+  @override
+  String get hospital_find => 'Find a bird clinic';
 
   @override
   String get hospital_title => 'Bird clinics';

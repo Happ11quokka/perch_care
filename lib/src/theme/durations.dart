@@ -7,7 +7,6 @@ class AppDurations {
   // UI Transitions
   static const Duration quick = Duration(milliseconds: 200);
   static const Duration normal = Duration(milliseconds: 300);
-  static const Duration slow = Duration(milliseconds: 400);
 
   // Micro-interaction (탭 다운/업 피드백)
   static const Duration press = Duration(milliseconds: 100);
@@ -20,9 +19,6 @@ class AppDurations {
   static const Duration toastDisplay = Duration(milliseconds: 1500);
   static const Duration rewardDelay = Duration(milliseconds: 350);
   static const Duration celebrationDelay = Duration(seconds: 2);
-
-  // Chart & Data
-  static const Duration chartAnimation = Duration(milliseconds: 240);
 
   // Page transition
   static const Duration pageFade = Duration(milliseconds: 450);

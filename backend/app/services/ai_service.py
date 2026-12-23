@@ -369,7 +369,7 @@ async def _build_rag_context(
 
     weight_result = await db.execute(
         select(WeightRecord.recorded_date, WeightRecord.weight)
-        .where(WeightRecord.pet_id == pid, WeightRecord.recorded_date >= since)
+        .where(WeightRecord.pet_id == pid, WeightRecord.recorded_date >= since, WeightRecord.weight > 0)
         .order_by(WeightRecord.recorded_date.desc())
     )
     weights = weight_result.all()
@@ -562,11 +562,11 @@ async def prepare_system_message(
     if knowledge_results:
         scores = [r.get("similarity", 0) for r in knowledge_results if isinstance(r, dict)]
         avg_score = sum(scores) / len(scores) if scores else 0
-        logger.info("KB search: query=%r top_k=%d avg_similarity=%.3f", query[:80], len(scores), avg_score)
+        logger.info("KB search: query_len=%d top_k=%d avg_similarity=%.3f", len(query), len(scores), avg_score)
         if avg_score < 0.3:
-            logger.warning("KB LOW COVERAGE: query=%r avg_similarity=%.3f — knowledge base may lack this topic", query[:80], avg_score)
+            logger.warning("KB LOW COVERAGE: query_len=%d avg_similarity=%.3f — knowledge base may lack this topic", len(query), avg_score)
     else:
-        logger.warning("KB NO RESULTS: query=%r — no knowledge base hits", query[:80])
+        logger.warning("KB NO RESULTS: query_len=%d — no knowledge base hits", len(query))
 
     return _build_system_message(
         rag_context, pet_profile_context, knowledge_context,

@@ -75,8 +75,8 @@ async def next_reset_at(db: AsyncSession, user_id: UUID) -> datetime:
 
 async def _count(db: AsyncSession, log, user_id: UUID, month: date) -> int:
     used = select(func.count()).select_from(log).where(log.user_id == user_id, log.quota_month == month)
-    if log is AiEncyclopediaLog:
-        used = used.where(~_abandoned_question())
+    # 답을 못 준 채 남은 예약은 청소하기 전에도 세지 않는다.
+    used = used.where(~(_abandoned_question() if log is AiEncyclopediaLog else _abandoned_photo()))
     return await db.scalar(used) or 0
 
 
@@ -162,6 +162,12 @@ async def check_and_reserve_encyclopedia(
 # 서버가 답하다 꺼지면 다른 서버가 이어서 답한다(pending_answer_service). 이어받을 서버도 없이
 # 이 시간이 지난 자리는 세지 않는다.
 QUESTION_ABANDONED_AFTER = timedelta(minutes=5)
+
+
+def _abandoned_photo():
+    log = AiVisionLog
+    return (log.image_sha256.is_not(None) & log.overall_status.is_(None)
+            & (log.created_at < _now() - _ABANDONED_AFTER))
 
 
 def _abandoned_question():
@@ -307,12 +313,7 @@ async def reserve_photo(
     await _lock_vision(db, user_id)
     now = _now()
     await db.execute(
-        delete(AiVisionLog).where(
-            AiVisionLog.user_id == user_id,
-            AiVisionLog.image_sha256.is_not(None),
-            AiVisionLog.overall_status.is_(None),
-            AiVisionLog.created_at < now - _ABANDONED_AFTER,
-        )
+        delete(AiVisionLog).where(AiVisionLog.user_id == user_id, _abandoned_photo())
     )
     log = await db.scalar(
         select(AiVisionLog).where(AiVisionLog.user_id == user_id, AiVisionLog.image_sha256 == image_sha256)

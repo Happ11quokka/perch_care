@@ -40,6 +40,9 @@ class BirdTodayViewModel
     extends AutoDisposeFamilyAsyncNotifier<BirdToday, String> {
   int _latest = 0;
 
+  /// 마지막으로 받은 상태.
+  HealthState? _received;
+
   @override
   Future<BirdToday> build(String petId) async {
     final arrived = ref.watch(healthStateRepositoryProvider).recordsArrived;
@@ -72,19 +75,24 @@ class BirdTodayViewModel
     final weights = records == null
         ? before?.weights ?? const WeightHistory()
         : WeightHistory(records);
+    final limits =
+        await ref.read(healthStateRepositoryProvider).alertLimits(arg);
     // 쉼터가 잰 날에만 묻는다. 다른 날의 말에는 사료가 쓰이지 않는다.
     final foodLeft = weights.on(day)?.source == 'shelter' &&
         !today.skipped.contains(RecordStep.food) &&
         !(await _meals()).hasAny(day);
     if (request != _latest) return;
-    final latest = health ?? before?.health;
+    _received = health ?? _received;
     state = AsyncData(
       BirdToday(
         weights: weights,
-        health: latest != null &&
-                latest.includes(weights, todayMood: today.note?.mood)
-            ? latest
-            : null,
+        health: healthNow(
+          arg,
+          weights,
+          received: _received,
+          limits: limits,
+          todayMood: today.note?.mood,
+        ),
         checkedServer: true,
         shelterWeighedFoodLeft: foodLeft,
       ),

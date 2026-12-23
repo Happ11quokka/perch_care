@@ -118,3 +118,14 @@ def test_released_app_save_does_not_reopen_a_cleared_field(day):
     day.old_save(mood="bad", activity_level=3)
     day.edit(mood="great", edited_at=ago(hours=3))
     assert day.values()[0] == "bad"
+
+
+def test_editing_one_field_does_not_make_the_other_look_newer(day, sql):
+    """고친 순간이 없는 줄에서 메모만 고친 뒤, 그보다 먼저 적은 기운이 늦게 도착한다."""
+    day.old_save(mood="good", notes="낮잠")
+    sql("UPDATE daily_records SET updated_at = now() - interval '5 hours', mood_edited_at = NULL, notes_edited_at = NULL")
+    day.edit(notes="저녁 메모", edited_at=ago(hours=1))
+    day.edit(mood="bad", edited_at=ago(hours=2))
+    assert day.values()[:2] == ("bad", "저녁 메모")
+    day.edit(mood="great", edited_at=ago(hours=6))
+    assert day.values()[0] == "bad"

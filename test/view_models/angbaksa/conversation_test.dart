@@ -1,5 +1,6 @@
 // 앵박사 대화: 어느 대화를 여는지, 질문이 어떻게 끝나는지.
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,7 @@ import 'package:perch_care/src/models/consultation.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/repositories/ai_quota_repository.dart';
 import 'package:perch_care/src/repositories/consultation_repository.dart';
+import 'package:perch_care/src/repositories/session_repository.dart';
 import 'package:perch_care/src/view_models/angbaksa/ai_quota_view_model.dart';
 import 'package:perch_care/src/view_models/angbaksa/conversation_view_model.dart';
 
@@ -28,18 +30,28 @@ class _Quota implements AiQuotaRepository {
   }
 }
 
+class _Session implements SessionRepository {
+  @override
+  final ValueNotifier<bool> expired = ValueNotifier(false);
+  @override
+  Future<void> stopNotifications() async {}
+}
+
 void main() {
   late FakeConsultations server;
+  late _Session session;
   late _Quota quota;
   late ProviderContainer container;
 
   setUp(() {
     server = FakeConsultations();
     quota = _Quota();
+    session = _Session();
     container = ProviderContainer(
       overrides: [
         consultationRepositoryProvider.overrideWithValue(server),
         aiQuotaRepositoryProvider.overrideWithValue(quota),
+        sessionRepositoryProvider.overrideWithValue(session),
       ],
     );
     addTearDown(container.dispose);
@@ -310,6 +322,15 @@ void main() {
     expect(now().waiting, isFalse);
     expect(now().messages.last.text, '글로 된 답');
     expect(server.asked, hasLength(1));
+  });
+
+  testWidgets('로그인이 풀렸으면 연결을 기다린다고 하지 않고 다시 보낼 수 있게 한다', (time) async {
+    await cutOff(time);
+    server.offline = true;
+    session.expired.value = true;
+    await time.pump(answerCheckEvery);
+    expect(now().wait, AnswerWait.none);
+    expect(now().messages.single.question, QuestionState.unanswered);
   });
 
   testWidgets('질문이 서버에 닿지 않았거나 서버가 답하지 못했으면 다시 보낼 수 있다', (time) async {

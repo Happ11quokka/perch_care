@@ -4,7 +4,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import exists, func, select
+from sqlalchemy import exists, func, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import async_session_factory
@@ -42,7 +42,12 @@ OLD_APP_REMINDER_TIME = time(8, 0)
 # 배포나 재시작으로 제시각을 놓쳤을 때 늦게라도 보내는 한도.
 GRACE = timedelta(minutes=30)
 
-_RECORDS = (WeightRecord, FoodRecord, DailyRecord, WaterRecord)
+# 그날 기록했는지. 적었다가 모두 지운 하루 기록은 줄만 남으므로 세지 않는다.
+_RECORDS = (
+    (WeightRecord, true()), (FoodRecord, true()), (WaterRecord, true()),
+    (DailyRecord, or_(DailyRecord.mood.is_not(None), func.coalesce(DailyRecord.notes, "") != "",
+                      DailyRecord.activity_level.is_not(None))),
+)
 
 
 async def queue_due_reminders(now: datetime | None = None) -> int:
@@ -78,15 +83,15 @@ def _local_window(now: datetime, zone: ZoneInfo) -> list[tuple[date, time, time]
 
 
 async def _users_due(db: AsyncSession, zone_name: str | None, day: date, start: time, end: time) -> list[UUID]:
-    """그 시간대에서 알림 시각이 구간 (start, end] 안이고, 그날 기록도 알림도 없는 사용자."""
+    """그 시간대에서 알림 시각이 구간 (start, end] 안이고, 그날 기록도 알림도 없는, 새가 있는 사용자."""
+    first_bird = select(func.min(Pet.created_at)).where(Pet.user_id == User.id).scalar_subquery()
     query = (
-        select(User.id, NotificationSettings.reminder_time, NotificationSettings.reminder_changed_at)
+        select(User.id, NotificationSettings.reminder_time, NotificationSettings.reminder_changed_at, first_bird)
         .outerjoin(NotificationSettings, NotificationSettings.user_id == User.id)
         .where(
             func.coalesce(NotificationSettings.record_reminder, True),
-            exists().where(Pet.user_id == User.id),
-            *(~exists().where(Pet.user_id == User.id, record.pet_id == Pet.id, record.recorded_date == day)
-              for record in _RECORDS),
+            *(~exists().where(Pet.user_id == User.id, record.pet_id == Pet.id, record.recorded_date == day, written)
+              for record, written in _RECORDS),
             ~exists().where(
                 PushOutbox.user_id == User.id,
                 PushOutbox.once_key == f"{NotificationKind.RECORD_REMINDER.value}:{day.isoformat()}",
@@ -96,7 +101,8 @@ async def _users_due(db: AsyncSession, zone_name: str | None, day: date, start: 
     if zone_name is None:
         if not start < OLD_APP_REMINDER_TIME <= end:
             return []
-        return list((await db.scalars(query.where(User.timezone.is_(None)))).all())
+        at = datetime.combine(day, OLD_APP_REMINDER_TIME, tzinfo=ZoneInfo(OLD_APP_TIMEZONE))
+        return list((await db.scalars(query.where(User.timezone.is_(None), first_bird <= at))).all())
 
     reminder_time = func.coalesce(NotificationSettings.reminder_time, DEFAULT_REMINDER_TIME)
     at_or_after_start = reminder_time >= start if start == time.min else reminder_time > start
@@ -104,8 +110,9 @@ async def _users_due(db: AsyncSession, zone_name: str | None, day: date, start: 
         query.where(User.timezone == zone_name, at_or_after_start, reminder_time <= end)
     )).all()
     zone = ZoneInfo(zone_name)
+    # 알림 시각이 지난 뒤에 고른 시각이나 처음 등록한 새는 내일부터 알린다.
     return [
-        user_id for user_id, chosen, changed_at in rows
-        if changed_at is None
-        or changed_at <= datetime.combine(day, chosen or DEFAULT_REMINDER_TIME, tzinfo=zone)
+        user_id for user_id, chosen, changed_at, registered_at in rows
+        if registered_at and max(registered_at, changed_at or registered_at)
+        <= datetime.combine(day, chosen or DEFAULT_REMINDER_TIME, tzinfo=zone)
     ]

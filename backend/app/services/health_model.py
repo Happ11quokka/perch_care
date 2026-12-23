@@ -31,7 +31,8 @@ class Params:
     food_base_days: int = 14        # 그 앞의 평소 먹이
     food_base_min: int = 4          # 평소 먹이 기록이 이보다 적으면 먹이는 빼고 본다
     mood_days: int = 3              # 이 안에 남긴 마지막 기운만 본다
-    records_wanted: int = 4         # 체중이 이만큼 쌓이기 전에는 "평소와 비슷하다"고 말하지 않는다
+    # 체중이 이만큼 쌓이기 전에는 "평소와 비슷하다"고 말하지 않는다. 앱의 recordsForTrend와 같다.
+    records_wanted: int = 4
     # ── 모델 ──
     windows: tuple[int, ...] = (3, 7, 14, 30)  # 변화가 시작됐을 수 있는 시점(일 전)
     # 먹이·배변·측정 시각에 따른 체중 변동(로그). 새마다 달라서 값 하나로 고정하지
@@ -242,11 +243,35 @@ def _open_drop(raw, p: Params, stage):
     return None if usual is None else "returning" if highs else "low"
 
 
+def _recent(weights, today, p: Params):
+    return sorted((t, w) for t, w in weights if today - p.history_days <= t <= today and w > 0)
+
+
+def alert_weight(weights, today, *, stage="adult", params=Params()) -> float | None:
+    """오늘 잰 체중이 이 값(g, 0.1 단위)과 같거나 작으면 크게 줄어든 것으로 본다. 견줄 기록이 없으면 None.
+
+    앱이 연결되지 않았을 때도 바로 알리게 하는 값이다. evaluate의 big_drop과 같은 규칙으로 찾는다.
+    """
+    before = [x for x in _recent(weights, today, params) if x[0] < today]
+
+    def drops(tenths):
+        raw = [*before, (today, tenths / 10)]
+        return _open_drop(raw, params, stage) is not None or _sudden_drop(raw, params, stage)
+
+    if not before or not drops(1):
+        return None
+    low, high = 1, round(max(w for _, w in before) * 10)
+    while low < high:               # 가벼울수록 크게 줄어든 것이므로 반씩 좁혀 가장 무거운 값을 찾는다
+        middle = (low + high + 1) // 2
+        low, high = (middle, high) if drops(middle) else (low, middle - 1)
+    return low / 10
+
+
 def evaluate(weights, today, *, food=(), mood=None, stage="adult",
              resolution=1.0, params=Params()) -> Result:
     """weights: [(일, g)], food: [(일, g)]. 체형 단계는 body_shape가 따로 본다."""
     p = params
-    raw = sorted((t, w) for t, w in weights if today - p.history_days <= t <= today and w > 0)
+    raw = _recent(weights, today, p)
     if not raw:
         return Result("tracking", None)
     obs = [(t, math.log(w)) for t, w in raw]

@@ -8,6 +8,7 @@ import '../../../theme/durations.dart';
 import '../../../theme/radius.dart';
 import '../../../theme/spacing.dart';
 import '../../../theme/typography.dart';
+import '../../../utils/credential_rules.dart';
 import '../../../utils/error_handler.dart';
 import '../../../utils/korean_particle.dart';
 import '../../../view_models/pet/bird_registration_view_model.dart';
@@ -178,7 +179,7 @@ class _BirdRegistrationScreenState
           label: l10n.birdRegister_nameLabel,
           hint: l10n.pet_name_hint,
           autofocus: true,
-          maxLength: 50,
+          maxLength: maxNameLength,
           textInputAction: TextInputAction.next,
           onChanged: _viewModel.setName,
           onSubmitted: (_) => _run(_viewModel.next),

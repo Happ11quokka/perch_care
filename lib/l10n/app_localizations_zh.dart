@@ -349,6 +349,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get error_saveWeightFailed => '保存体重记录失败，请重试。';
 
   @override
+  String get login_sessionExpired => '请重新登录。';
+
+  @override
   String get error_loginInvalidCredentials =>
       '邮箱或密码不正确。如果您是通过 Apple 或 Google 注册的，请使用该方式登录。';
 
@@ -2338,10 +2341,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get faq_weightA => '在“记录”标签页点击记录体重的按钮即可输入。可以在顶部切换鸟。';
 
   @override
-  String get faq_photoLimitQ => '每个月可以使用几次照片查看？';
+  String get faq_photoLimitQ => '照片查看有次数限制吗？';
 
   @override
-  String get faq_photoLimitA => '每月最多可使用 10 次照片查看，次数在每月 1 日重置。';
+  String get faq_photoLimitA => '每月可使用的次数有限。用完后会在页面上提示，次数在每月 1 日重置。';
 
   @override
   String get faq_answerQ => '鹦鹉博士的回答有多准确？';
@@ -2778,6 +2781,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shelter_virtualNotSent => '未能发送状态';
+
+  @override
+  String get hospital_find => '查找鸟类医院';
 
   @override
   String get hospital_title => '鸟类诊疗医院';

@@ -3,13 +3,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../models/nearby_shelter.dart';
 import '../../models/pet.dart';
 import '../../models/shelter.dart';
 import '../../models/weight_history.dart';
 import '../../providers/repository_providers.dart';
-import '../../providers/service_providers.dart';
 import '../../repositories/shelter_repository.dart';
-import '../../services/shelter/shelter_link.dart';
 import '../pet/pet_list_view_model.dart';
 import 'shelter_readings_view_model.dart';
 import 'shelters_view_model.dart';
@@ -132,7 +131,6 @@ class ShelterSetupState {
 ///
 /// 상태를 바꿀 때마다 [ShelterSetupState.busy]와 [ShelterSetupState.error]는 지워진다.
 class ShelterSetupViewModel extends AutoDisposeNotifier<ShelterSetupState> {
-  ShelterLink get _link => ref.read(shelterLinkProvider);
   ShelterRepository get _repo => ref.read(shelterRepositoryProvider);
 
   NearbyShelter? _device;
@@ -148,7 +146,7 @@ class ShelterSetupViewModel extends AutoDisposeNotifier<ShelterSetupState> {
       final device = _device;
       if (device != null) unawaited(device.close().catchError((_) {}));
     });
-    return ShelterSetupState(usesWifi: _link.usesWifi);
+    return ShelterSetupState(usesWifi: _repo.usesWifi);
   }
 
   /// [work]를 기다린다. 그사이 화면이 바뀌었으면 null이고 상태를 건드리면 안 된다.
@@ -182,7 +180,7 @@ class ShelterSetupViewModel extends AutoDisposeNotifier<ShelterSetupState> {
   }
 
   /// 영점을 맞출 기기. 한 단계만 열었으면 가까이에서 그 쉼터를 찾는다.
-  Future<NearbyShelter> _nearby() async => _device ??= (await _link.scan())
+  Future<NearbyShelter> _nearby() async => _device ??= (await _repo.findNearby())
       .firstWhere((device) => device.serial == _shelter!.serial);
 
   // ── 찾기 (D1~D3) ───────────────────────────────────────────────────
@@ -192,7 +190,7 @@ class ShelterSetupViewModel extends AutoDisposeNotifier<ShelterSetupState> {
     final turn = ++_turn;
     var found = const <NearbyShelter>[];
     try {
-      found = await _link.scan();
+      found = await _repo.findNearby();
     } catch (_) {
       // 못 찾은 것과 할 일이 같다.
     }

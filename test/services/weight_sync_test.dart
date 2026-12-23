@@ -245,6 +245,27 @@ void main() {
     expect(sync.pendingCount, 0);
   });
 
+  test('응답만 못 받은 옛 항목은 서버 목록에서 확인하면 다시 보내지 않는다', () async {
+    await start(queue: [_oldItem('pet-a', 37.2), _oldItem('pet-a', 40.0)
+        .replaceFirst('8:30', '9:30')
+        .replaceFirst('"recordedHour":8', '"recordedHour":9')]);
+    await _login('user-a');
+    server.weightStatus = 503;
+    server.measurements['m1'] = {
+      'id': 'm1',
+      'pet_id': 'pet-a',
+      'recorded_date': '2026-03-20',
+      'measured_time': '08:30:00',
+      'weight': 37.2,
+    };
+    await repo.fetchAll(petId: 'pet-a');
+    expect(sync.getPendingItems('weight'), hasLength(1));
+
+    server.weightStatus = null;
+    await sync.processQueue();
+    expect(server.oldApiPosts.single['weight'], 40.0);
+  });
+
   test('서버가 받지 않는 항목이 있어도 다음 항목은 간다', () async {
     await start(queue: ['{"type":"weight","petId":"pet-a","date":"2026-03-20",'
         '"payload":{"weight":"깨짐"},"createdAt":"2026-03-20T08:30:00.000"}']);

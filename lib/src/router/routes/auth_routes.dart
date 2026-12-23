@@ -13,6 +13,7 @@ import '../../screens/terms/terms_detail_screen.dart';
 import '../route_helpers.dart';
 import '../route_names.dart';
 import '../route_paths.dart';
+import 'hospital_routes.dart';
 
 /// 가입할 이메일로 받은 코드 확인. `extra`로 [SignupDraft]를 받는다.
 const signupCodePath = '/signup/code';
@@ -29,6 +30,13 @@ const publicPaths = {
   RoutePaths.forgotPasswordReset,
   RoutePaths.termsDetailPublic,
 };
+
+/// 로그인하지 않았어도 열 수 있는 위치인지. 병원 찾기는 로그인이 풀려도 휴대폰에 있는
+/// 목록으로 볼 수 있어야 한다.
+bool isPublicPath(String path) =>
+    publicPaths.contains(path) ||
+    path == hospitalSearchPath ||
+    path.startsWith('$hospitalSearchPath/');
 
 /// 이메일을 `extra`로 받는 화면. 앱이 다시 시작돼 값이 없으면 이메일부터 받는다.
 Widget _withEmail(GoRouterState state, Widget Function(String email) build) {

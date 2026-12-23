@@ -123,7 +123,7 @@ async def _rows(
 
     if "weight" in request.items:
         for record in await weight_service.get_records_by_range(db, pet.id, start, end):
-            if (weight := _number(record.weight)) is not None:
+            if record.weight > 0 and (weight := _number(record.weight)) is not None:
                 on(record.recorded_date).weight = weight
     if "food" in request.items:
         for day, grams in (await food_record_service.eaten_by_day(db, pet.id, start, end)).items():

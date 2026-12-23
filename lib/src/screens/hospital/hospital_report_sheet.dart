@@ -12,7 +12,7 @@ import '../../widgets/perch/perch.dart';
 /// 틀린 정보 알리기. 디자인에 없어 공통 부품으로 만들었다.
 Future<void> showHospitalReportSheet(BuildContext context, Hospital hospital) =>
     showPerchBottomSheet<void>(
-      context,
+      context, keep: true,
       builder: (_) => _ReportSheet(hospital),
     );
 

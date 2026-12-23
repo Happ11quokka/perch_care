@@ -2,7 +2,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../screens/hospital/hospital_detail_screen.dart';
 import '../../screens/hospital/hospital_search_screen.dart';
+import '../app_tab.dart';
 import '../route_helpers.dart';
+
+/// 병원 찾기의 전체 경로. 상세는 이 아래에 있다.
+final String hospitalSearchPath = '${AppTab.angbaksa.path}/hospitals';
 
 const String hospitalSearchRouteName = 'hospital-search';
 const String hospitalDetailRouteName = 'hospital-detail';
