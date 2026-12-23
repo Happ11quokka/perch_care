@@ -58,6 +58,8 @@ _VERDICT = _any(
     r"(?<!비)정상(?:이|입|일 (?:거|것|겁|가능성)|인 (?:것|듯|편)|적(?:인|이|으로)|으로|보다"
     r"|\s?(?:(?:체중|몸무게|체온|호흡)\s?)?(?:체중|몸무게|범위|수준|수치|상태)"
     r"(?:예요|이|입|일|으?로|보다|에 (?:있|속|들|가)|[을를] (?:벗|넘|유지)|\s?(?:안|내)(?:에|이|예|입)|[.!,]|$))",
+    r"(?:일반적|평균(?:적)?|표준(?:적)?|적정|적절|이상적|보통)(?:인|한)?\s?(?:(?:체중|몸무게|체온)\s?)?(?:범위|수준)"
+    r"(?:\s?(?:안|내)?(?:에 (?:있(?:어|습|네|으)|속(?:해|합|하)|들(?:어|었)|해당)|\s?(?:안|내)?(?:이(?:에요|네요|며|고|니|라)|예요|입니다)))",
     r"(?:자연스러운|흔한|흔히 있는|당연한) (?:현상|일|변화|모습|행동|반응)(?:이|예|입|일)",
     # 건강하다, 괜찮다
     r"건강(?:해요|합니다|하(?:네|니|고|답|다|죠|군|며|거든|신 (?:상태|편))|해 보|한 (?:상태|편|체중|새|아이|것|듯|모습|거)|할 (?:거|것|겁)"
@@ -101,6 +103,8 @@ _VERDICT = _any(
     r"(?:normal|healthy(?! (?:snack|treat|food|diet|option|choice|meal|alternative|fat))|unhealthy|abnormal|fine(?!-)"
     r"|ok(?:ay)?(?! to)|all ?right|underweight|overweight|obese|harmless|thriving"
     r"|(?:in )?(?:good|great|excellent|perfect) (?:health|shape|condition))\b",
+    r"(?:\b(?:is|are|falls?|sits?|seems?|appears?)|\w['’](?:s|re))\s+(?:to be )?(?:(?:well|right|still|just|also)\s+)*(?:with)?in\s+(?:the|a|an|its|his|her)\s+"
+    r"(?:typical|average|usual|expected|standard|ideal|common|general)\s+(?:adult\s+)?(?:weight\s+)?range\b",
     r"(?:\b(?:is|are|seems?)|\w['’]s)\s+(?:(?:a|quite|very|really|totally|perfectly|completely|absolutely|entirely|just)\s+)+"
     r"(?:common|typical|natural|usual)\b",
     r"\b(?:perfectly|totally|completely|absolutely|entirely) (?:normal|healthy|fine|natural)\b"
@@ -133,6 +137,7 @@ _VERDICT = _any(
     # 중국어
     r"(?:属于|处于|是|很|在|都|算|基本|大致|应该|看起来|看上去|看着|显得|体重|状态|精神|呼吸|一切|比|低于|高于|超出|超过|完全)"
     r"(?:都|还|也|是|很|完全|比较|基本|算|在)*正常(?!情况|来说)",
+    r"(?:在|属于|处于)[^。，！？]{0,8}(?:一般|平均|标准|理想|合理|常见)的?(?:体重)?(?:范围|水平)(?:之?内|里|$|(?=[。，！]))",
     r"(?:很|是|非常|挺|十分|比较|都|还|应该|看起来|看上去|看着|显得|依然|仍然)(?:很|还|挺|都|是|比较)*健康"
     r"(?!的?(?:零食|食物|食品|饮食|检查|问题|状况|记录))|健康的?(?:状态|体重)",
     r"(?:状态|身体|情况|精神)(?:看起来|都|也|还)?(?:很|非常|挺|都|还)?(?:好|良好|不错)"
