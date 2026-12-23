@@ -44,6 +44,7 @@ import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
 import 'package:perch_care/src/view_models/records/records_home_view_model.dart';
 import 'package:perch_care/src/widgets/bird_art.dart';
 
+import '../../support/analytics_events.dart';
 import '../../support/fake_friends.dart';
 import '../support/record_screen_harness.dart';
 
@@ -401,6 +402,34 @@ void main() {
     expect(saved.weight, 38.6);
     expect(saved.hasTime, isTrue);
     expect(find.text('오늘 38.6g · 어제보다 0.3g 줄었어요'), findsOneWidget);
+  });
+
+  testWidgets('체중 입력을 시작하고 저장한 것을 이용 통계에 남긴다', (tester) async {
+    final events = recordAnalyticsEvents();
+    records = [record(1, 38.9)];
+    await open(tester);
+    await openSheet(tester);
+    expect(events, [
+      'button_tap button_id=weight_record_open screen=/',
+      'record_input_start record_type=weight entry_point=record_tab',
+    ]);
+
+    events.clear();
+    await save(tester);
+    expect(
+      events.where((e) => e.startsWith('record_input_saved')),
+      ['record_input_saved record_type=weight entry_point=record_tab'],
+    );
+  });
+
+  testWidgets('저장하지 않고 닫으면 시작만 남는다', (tester) async {
+    final events = recordAnalyticsEvents();
+    records = [record(1, 38.9)];
+    await open(tester);
+    await openSheet(tester);
+    await tester.tapAt(const Offset(195, 20));
+    await tester.pumpAndSettle();
+    expect(events.last, startsWith('record_input_start'));
   });
 
   testWidgets('숫자를 지운 채 저장하면 닫지 않고 전 값을 다시 보여 준다', (tester) async {
@@ -1322,7 +1351,7 @@ void main() {
     router.go(AppTab.angbaksa.path);
     await tester.pumpAndSettle();
     container.read(recordsRequestProvider.notifier).state =
-        (petId: 'p1', task: RecordsTask.nextStep);
+        (petId: 'p1', task: RecordsTask.nextStep, entryPoint: 'angbaksa_card');
     router.go(AppTab.records.path);
     await tester.pumpAndSettle();
     expect(find.text('Bird p1 사료'), findsOneWidget);

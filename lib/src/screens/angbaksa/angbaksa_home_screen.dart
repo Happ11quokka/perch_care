@@ -11,6 +11,7 @@ import '../../router/chat_navigation.dart';
 import '../../router/photo_check_navigation.dart';
 import '../../router/route_names.dart';
 import '../../router/routes/bird_routes.dart';
+import '../../services/analytics/button_tap.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
 import '../../theme/spacing.dart';
@@ -74,7 +75,7 @@ class _AngbaksaHomeScreenState extends ConsumerState<AngbaksaHomeScreen> {
     }
   }
 
-  void _ask(String question) {
+  void _ask(String question, {bool suggested = false}) {
     final text = question.trim();
     if (text.isEmpty) return;
     FocusScope.of(context).unfocus();
@@ -83,11 +84,16 @@ class _AngbaksaHomeScreenState extends ConsumerState<AngbaksaHomeScreen> {
         context,
         birdIds: ref.read(consultBirdsViewModelProvider).selectedIds,
         question: text,
+        suggested: suggested,
       ),
     );
   }
 
   void _toggleBird(Pet bird) {
+    // 빼는 것은 다른 새로 바꾸는 것이 아니다.
+    if (!ref.read(consultBirdsViewModelProvider).selectedIds.contains(bird.id)) {
+      logButtonTap(context, 'pet_switch');
+    }
     final added =
         ref.read(consultBirdsViewModelProvider.notifier).toggle(bird.id);
     if (!added) {
@@ -99,6 +105,7 @@ class _AngbaksaHomeScreenState extends ConsumerState<AngbaksaHomeScreen> {
   }
 
   Future<void> _checkPhoto(List<Pet> birds) async {
+    logButtonTap(context, 'photo_check_open');
     final birdId = await pickBird(
       context,
       [for (final bird in birds) (id: bird.id, name: bird.name)],
@@ -117,8 +124,10 @@ class _AngbaksaHomeScreenState extends ConsumerState<AngbaksaHomeScreen> {
       case GreetingAction.register:
         context.pushNamed(BirdRouteNames.register);
       case GreetingAction.recordWeight:
+        logButtonTap(context, 'record_go');
         unawaited(_openRecords(greeting.birds.first, RecordsTask.weigh));
       case GreetingAction.continueRecord:
+        logButtonTap(context, 'record_go');
         unawaited(_openRecords(greeting.birds.first, RecordsTask.nextStep));
       case GreetingAction.viewRecords:
         unawaited(_openRecords(greeting.birds.first));
@@ -129,6 +138,7 @@ class _AngbaksaHomeScreenState extends ConsumerState<AngbaksaHomeScreen> {
             context,
             birdIds: [greeting.birds.first.id],
             question: AppLocalizations.of(context).angbaksa_lookQuestion,
+            suggested: true,
           ),
         );
     }
@@ -145,7 +155,8 @@ class _AngbaksaHomeScreenState extends ConsumerState<AngbaksaHomeScreen> {
             .read(activePetViewModelProvider.notifier)
             .switchPet(bird.id);
     if (bird != null && task != null) {
-      request.state = (petId: bird.id, task: task);
+      request.state =
+          (petId: bird.id, task: task, entryPoint: 'angbaksa_card');
     }
     context.goNamed(RouteNames.records);
     if (bird == null) return;
@@ -230,7 +241,10 @@ class _AngbaksaHomeScreenState extends ConsumerState<AngbaksaHomeScreen> {
                     else ...[
                       _QuickQuestions(
                         questions: quickQuestionsFor(greeting),
-                        onAsk: _ask,
+                        onAsk: (question) {
+                          logButtonTap(context, 'chat_suggestion');
+                          _ask(question, suggested: true);
+                        },
                       ),
                       if (quota != null)
                         Text(

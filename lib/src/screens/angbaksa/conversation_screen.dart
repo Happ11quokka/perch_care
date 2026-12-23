@@ -14,6 +14,7 @@ import '../../router/chat_navigation.dart';
 import '../../router/photo_check_navigation.dart';
 import '../../router/visit_summary_navigation.dart';
 import '../../services/analytics/analytics_service.dart';
+import '../../services/analytics/button_tap.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
 import '../../theme/large_text.dart';
@@ -49,6 +50,7 @@ class ConversationScreen extends ConsumerStatefulWidget {
     this.conversationId,
     this.birdIds = const [],
     this.question,
+    this.suggested = false,
     this.startNew = false,
     this.photo,
     this.day,
@@ -61,6 +63,9 @@ class ConversationScreen extends ConsumerStatefulWidget {
 
   /// 있으면 새 대화를 열자마자 묻는다.
   final String? question;
+
+  /// [question]이 직접 쓴 것이 아니라 누른 질문이다.
+  final bool suggested;
 
   /// 있으면 새 대화의 첫 질문에 붙여 둔다. 보내는 것은 보호자가 한다.
   final AttachedPhoto? photo;
@@ -106,7 +111,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     if (widget.question case final question?) {
       unawaited(
         ref.read(_provider.future).then((_) {
-          if (mounted) _ask(question);
+          if (mounted) _ask(question, suggested: widget.suggested);
         }),
       );
     }
@@ -129,12 +134,14 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     super.dispose();
   }
 
-  bool _ask(String question) {
+  bool _ask(String question, {bool suggested = false}) {
     final asked = ref
         .read(_provider.notifier)
         .ask(question, photo: _photo, aboutDate: _day);
     if (asked) {
-      unawaited(AnalyticsService.instance.logAiChatSent());
+      unawaited(AnalyticsService.instance.logAiChatSent(
+        source: suggested ? 'suggestion' : 'typed',
+      ));
       setState(() => _photo = _day = null);
     }
     return asked;
@@ -208,6 +215,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   }
 
   Future<void> _checkPhoto(List<({String id, String name})> birds) async {
+    logButtonTap(context, 'photo_check_open');
     final id = await pickBird(
       context,
       birds,

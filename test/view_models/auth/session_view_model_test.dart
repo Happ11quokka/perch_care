@@ -195,7 +195,7 @@ void main() {
       await pumpEventQueue();
       expect(shownUsers(), {'a'});
       container.read(recordsRequestProvider.notifier).state =
-          (petId: 'pet-a', task: RecordsTask.graph);
+          (petId: 'pet-a', task: RecordsTask.graph, entryPoint: 'record_tab');
 
       await container.read(authViewModelProvider.notifier).logout();
       await pumpEventQueue();

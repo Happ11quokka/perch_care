@@ -14,6 +14,7 @@ import '../../models/weight_record.dart';
 import '../../router/bird_navigation.dart';
 import '../../router/chat_navigation.dart';
 import '../../router/photo_check_navigation.dart';
+import '../../services/analytics/button_tap.dart';
 import '../../theme/colors.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
@@ -394,6 +395,7 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
       ];
 
   Future<void> _addPhoto() async {
+    logButtonTap(context, 'photo_check_open');
     final done = await openPhotoCheck(context, petId: _actions.pet.id);
     if (done == null || !done.askAngbaksa || !mounted) return;
     await openChatWithPhoto(

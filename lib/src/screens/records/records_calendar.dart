@@ -30,12 +30,16 @@ class RecordsCalendar extends ConsumerWidget {
     required this.pet,
     required this.weights,
     required this.onRecordWeight,
+    required this.onUnlock,
     required this.onRefresh,
   });
 
   final Pet pet;
   final WeightHistory weights;
   final VoidCallback onRecordWeight;
+
+  /// 잠긴 캘린더를 여는 체중을 잰다.
+  final VoidCallback onUnlock;
   final Future<void> Function() onRefresh;
 
   @override
@@ -63,7 +67,7 @@ class RecordsCalendar extends ConsumerWidget {
                 ),
               ),
             ),
-            Center(child: _LockCard(name: pet.name, onWeigh: onRecordWeight)),
+            Center(child: _LockCard(name: pet.name, onWeigh: onUnlock)),
           ],
         ),
       );

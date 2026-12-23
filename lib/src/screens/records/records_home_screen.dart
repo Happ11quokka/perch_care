@@ -20,6 +20,8 @@ import '../../router/bird_navigation.dart';
 import '../../router/chat_navigation.dart';
 import '../../router/routes/bird_routes.dart';
 import '../../router/routes/shelter_routes.dart';
+import '../../services/analytics/button_tap.dart';
+import '../../services/analytics/record_input_log.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
 import '../../theme/spacing.dart';
@@ -114,10 +116,16 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
 
   /// 한 단계의 시트를 열고 저장한다. 다음 단계는 저절로 열지 않는다. 결과를 보여 준 뒤
   /// 기록 버튼이 다음 할 일로 바뀐다.
-  Future<void> _record(RecordStep step, RecordsHomeState state) async {
+  ///
+  /// [entryPoint]는 어디서 왔는지다. 이용 통계에만 쓴다.
+  Future<void> _record(
+    RecordStep step,
+    RecordsHomeState state, {
+    String entryPoint = 'record_tab',
+  }) async {
     final saved = await switch (step) {
-      RecordStep.weight => _recordWeight(state),
-      RecordStep.food => _recordFood(state),
+      RecordStep.weight => _recordWeight(state, entryPoint),
+      RecordStep.food => _recordFood(state, entryPoint),
       RecordStep.memo => _recordMemo(state),
     };
     // 체중 뒤에 바로 다음 시트를 열었으면 축하를 미뤘으니 단계마다 다시 본다.
@@ -148,12 +156,14 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   }
 
   /// 체중 시트를 연다. 저장했으면 true다.
-  Future<bool> _recordWeight(RecordsHomeState state) async {
+  Future<bool> _recordWeight(RecordsHomeState state, String entryPoint) async {
     final l10n = AppLocalizations.of(context);
     final pet = state.pet!;
     final start = state.startFor(state.today);
     final startWeight = start.weight.toStringAsFixed(1);
 
+    final log =
+        RecordInputLog.start(recordType: 'weight', entryPoint: entryPoint);
     final input = await showWeightSheet(
       context,
       title: l10n.weightSheet_title(pet.name),
@@ -179,6 +189,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
               recordedMinute: input.time?.minute,
             ),
           );
+      log.saved();
     } catch (_) {
       _showSaveError(l10n.error_saveWeightFailed);
       return false;
@@ -189,10 +200,12 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   }
 
   /// 사료 시트를 열고 고른 것을 저장한다. 사료를 저장했으면 true다.
-  Future<bool> _recordFood(RecordsHomeState state) async {
+  Future<bool> _recordFood(RecordsHomeState state, String entryPoint) async {
     final l10n = AppLocalizations.of(context);
     final pet = state.pet!;
     final opened = ref.read(clockProvider)();
+    final log =
+        RecordInputLog.start(recordType: 'food', entryPoint: entryPoint);
     final result = await showFoodSheet(
       context,
       title: l10n.foodSheet_title(pet.name),
@@ -221,6 +234,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                   grams: grams,
                 ),
               );
+          log.saved();
           return true;
       }
     } catch (_) {
@@ -294,7 +308,9 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
     final step = request.task == RecordsTask.weigh
         ? RecordStep.weight
         : state!.nextStep;
-    if (step != null) unawaited(_record(step, state!));
+    if (step != null) {
+      unawaited(_record(step, state!, entryPoint: request.entryPoint));
+    }
   }
 
   void _forgetRequest() =>
@@ -367,6 +383,14 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
             pet: pet,
             weights: state!.weights,
             onRecordWeight: () => _record(RecordStep.weight, state),
+            onUnlock: () {
+              logButtonTap(context, 'weight_record_open');
+              _record(
+                RecordStep.weight,
+                state,
+                entryPoint: 'calendar_locked',
+              );
+            },
             onRefresh: _reload,
           ),
       };
@@ -411,6 +435,13 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                     child: PerchSegment(
                       selected: _section,
                       onChanged: (section) {
+                        if (section == _Section.calendar) {
+                          logButtonTap(
+                            context,
+                            'calendar_open',
+                            locked: ref.read(calendarUnlockedProvider) != true,
+                          );
+                        }
                         _forgetRequest();
                         ref
                             .read(recordsCalendarViewModelProvider.notifier)
@@ -458,7 +489,12 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                         name: bird.name,
                         selected: bird.id == pet.id,
                         recordedToday: weighed.contains(bird.id),
-                        onTap: () => _selectBird(bird),
+                        onTap: () {
+                          if (bird.id != pet.id) {
+                            logButtonTap(context, 'pet_switch');
+                          }
+                          _selectBird(bird);
+                        },
                       ),
                     AddBirdChip(
                       onTap: () => context.pushNamed(BirdRouteNames.register),
@@ -551,7 +587,16 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                         RecordButton(
                           pet: state.pet!,
                           flow: flow,
-                          onStep: (step) => _record(step, state),
+                          onStep: (step) {
+                            switch (step) {
+                              case RecordStep.weight:
+                                logButtonTap(context, 'weight_record_open');
+                              case RecordStep.food:
+                                logButtonTap(context, 'food_record_open');
+                              case RecordStep.memo:
+                            }
+                            _record(step, state);
+                          },
                           onNextBird: _selectBird,
                         ),
                       // 단계를 마치면 기록 버튼은 다음 일로 넘어간다. 두 번째 체중과

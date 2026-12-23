@@ -12,6 +12,7 @@ import 'routes/chat_routes.dart';
 ///
 /// [birdIds]는 이야기할 새 한두 마리다. 등록한 새가 없을 때만 비운다.
 /// [question]을 주면 새 대화를 열자마자 보낸다. 질문 횟수를 쓰므로 주소에 넣지 않는다.
+/// 직접 쓴 것이 아니라 누른 질문이면 [suggested]다. 이용 통계에만 쓴다.
 /// [photo]나 [day]를 주면 새 대화의 입력 칸에 붙여 두고, 보호자가 보낼 때까지 보내지 않는다.
 /// 모두 없으면 그 새들과 마지막으로 나눈 대화를, [startNew]면 새 대화를 연다. 기록은 서버가
 /// 읽으므로 넘기지 않는다.
@@ -19,6 +20,7 @@ Future<void> openChat(
   BuildContext context, {
   required List<String> birdIds,
   String? question,
+  bool suggested = false,
   AttachedPhoto? photo,
   DateTime? day,
   bool startNew = false,
@@ -29,7 +31,12 @@ Future<void> openChat(
       'bird': birdIds,
       if (startNew) 'new': '1',
     },
-    extra: (question: question, photo: photo, day: day),
+    extra: (
+      question: question,
+      suggested: suggested,
+      photo: photo,
+      day: day,
+    ),
   );
 }
 

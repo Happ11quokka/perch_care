@@ -33,6 +33,7 @@ import 'package:perch_care/src/view_models/angbaksa/conversation_view_model.dart
 import 'package:perch_care/src/view_models/feature_switch/feature_switch_view_model.dart';
 import 'package:perch_care/src/widgets/perch/perch.dart';
 
+import '../support/analytics_events.dart';
 import '../support/fake_consultations.dart';
 import '../support/server_photos.dart';
 
@@ -104,6 +105,7 @@ void main() {
     WidgetTester tester, {
     List<String> birds = const ['a', 'b'],
     String? question = '둘 다 재채기를 해요',
+    bool suggested = false,
     AttachedPhoto? photo,
     DateTime? day,
     bool judging = false,
@@ -143,6 +145,7 @@ void main() {
                       context,
                       birdIds: birds,
                       question: question,
+                      suggested: suggested,
                       photo: photo,
                       day: day,
                     ),
@@ -159,6 +162,7 @@ void main() {
                     conversationId: state.uri.queryParameters['conversation'],
                     birdIds: state.uri.queryParametersAll['bird'] ?? const [],
                     question: start.question,
+                    suggested: start.suggested,
                     photo: start.photo,
                     day: start.day,
                   );
@@ -234,6 +238,19 @@ void main() {
           ],
         ),
       );
+
+  testWidgets('직접 쓴 질문과 누른 질문을 나눠 남긴다', (tester) async {
+    final events = recordAnalyticsEvents();
+    server.answer = answerTwo;
+    await open(tester, suggested: true);
+    await tester.enterText(find.byType(TextField), '물도 안 마셔요');
+    await tester.tap(find.bySemanticsLabel('메시지 보내기'));
+    await tester.pumpAndSettle();
+    expect(events.where((e) => e.startsWith('ai_chat_sent')), [
+      'ai_chat_sent source=suggestion',
+      'ai_chat_sent source=typed',
+    ]);
+  });
 
   testWidgets('질문은 서버가 받는 2000자까지만 쓸 수 있다', (tester) async {
     server.answer = answerTwo;

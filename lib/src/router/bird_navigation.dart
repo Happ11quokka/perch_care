@@ -63,5 +63,5 @@ Future<void> requestBirdGraph(ProviderContainer container, String? petId) async 
   final shown = container.read(activePetViewModelProvider).valueOrNull?.id;
   if (shown == null) return;
   container.read(recordsRequestProvider.notifier).state =
-      (petId: shown, task: RecordsTask.graph);
+      (petId: shown, task: RecordsTask.graph, entryPoint: 'record_tab');
 }

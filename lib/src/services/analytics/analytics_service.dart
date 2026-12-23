@@ -71,6 +71,72 @@ class AnalyticsService {
     ];
   }
 
+  /// 테스트에서 보낸 이벤트를 본다.
+  @visibleForTesting
+  void Function(String name, Map<String, Object> parameters)? debugOnEvent;
+
+  Future<void> _log(String name, [Map<String, Object> parameters = const {}]) {
+    debugOnEvent?.call(name, parameters);
+    return _analytics?.logEvent(
+          name: name,
+          parameters: parameters.isEmpty ? null : parameters,
+        ) ??
+        Future<void>.value();
+  }
+
+  Future<void> logScreenView(String screen) {
+    debugOnEvent?.call('screen_view', {'screen': screen});
+    return _analytics?.logScreenView(screenName: screen) ??
+        Future<void>.value();
+  }
+
+  // --- 개편 전후 비교 ---
+  // 이름과 값은 개편 전 앱(2.1.2)과 같아야 한다. 바꾸면 비교가 끊긴다.
+
+  /// [screen]은 버튼이 있는 화면의 라우트 이름이다.
+  /// [locked]는 캘린더를 누를 때 잠겨 있었는지다.
+  Future<void> logButtonTap(
+    String buttonId, {
+    required String screen,
+    bool? locked,
+  }) =>
+      _log('button_tap', {
+        'button_id': buttonId,
+        'screen': screen,
+        'locked': ?locked?.toString(),
+      });
+
+  Future<void> logRecordInputStart({
+    required String recordType,
+    required String entryPoint,
+  }) =>
+      _log('record_input_start', {
+        'record_type': recordType,
+        'entry_point': entryPoint,
+      });
+
+  Future<void> logRecordInputSaved({
+    required String recordType,
+    required String entryPoint,
+    required Duration duration,
+  }) =>
+      _log('record_input_saved', {
+        'record_type': recordType,
+        'entry_point': entryPoint,
+        'duration_ms': duration.inMilliseconds,
+        'duration_bucket': durationBucket(duration),
+      });
+
+  @visibleForTesting
+  static String durationBucket(Duration duration) =>
+      switch (duration.inMilliseconds) {
+        < 5000 => '0_5s',
+        < 10000 => '5_10s',
+        < 20000 => '10_20s',
+        < 40000 => '20_40s',
+        _ => '40s_plus',
+      };
+
   // --- Core Events ---
   // 새 번호, 회원 번호, 회원이 적은 글은 넣지 않는다.
 
@@ -85,17 +151,16 @@ class AnalyticsService {
           ?? Future<void>.value();
 
   Future<void> logWeightRecorded() async {
-    await _analytics?.logEvent(name: 'weight_recorded');
+    await _log('weight_recorded');
     await _checkReviewPrompt();
   }
 
   Future<void> logFoodRecorded(int entryCount) =>
-      _analytics?.logEvent(name: 'food_recorded', parameters: {
-        'entry_count': entryCount,
-      }) ?? Future<void>.value();
+      _log('food_recorded', {'entry_count': entryCount});
 
-  Future<void> logAiChatSent() =>
-      _analytics?.logEvent(name: 'ai_chat_sent') ?? Future<void>.value();
+  /// [source]는 직접 쓴 질문이면 `typed`, 누른 질문이면 `suggestion`.
+  Future<void> logAiChatSent({required String source}) =>
+      _log('ai_chat_sent', {'source': source});
 
   Future<void> logPetDeleted() =>
       _analytics?.logEvent(name: 'pet_deleted') ?? Future<void>.value();

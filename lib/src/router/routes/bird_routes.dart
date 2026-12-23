@@ -66,6 +66,11 @@ final List<RouteBase> birdRoutes = [
 void openFirstWeight(BuildContext context, Pet bird) {
   ProviderScope.containerOf(context, listen: false)
       .read(recordsRequestProvider.notifier)
-      .state = (petId: bird.id, task: RecordsTask.weigh);
+      .state = (
+    petId: bird.id,
+    task: RecordsTask.weigh,
+    // 등록에서 저절로 이어진 것이라 기록 탭에서 연 것과 나눈다.
+    entryPoint: 'registration',
+  );
   context.goNamed(RouteNames.records);
 }

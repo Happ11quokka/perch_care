@@ -61,7 +61,7 @@ final _routes = <String, _Route>{
   'angbaksa-chat': (path: '${RoutePaths.angbaksa}/chat?bird=layout-pet', extra: null),
   'angbaksa-chat-limit': (
     path: '${RoutePaths.angbaksa}/chat?bird=layout-pet',
-    extra: (question: 'www', photo: null, day: null),
+    extra: (question: 'www', suggested: false, photo: null, day: null),
   ),
   'angbaksa-chat-old': (path: '${RoutePaths.angbaksa}/chat?conversation=layout-old', extra: null),
   'angbaksa-past-chats': (path: '${RoutePaths.angbaksa}/chats', extra: null),

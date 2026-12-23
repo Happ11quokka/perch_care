@@ -12,7 +12,12 @@ const String chatRouteName = 'angbaksa-chat';
 const String pastChatsRouteName = 'angbaksa-past-chats';
 
 /// 대화를 열 때 주소에 넣지 않는 것.
-typedef ChatStart = ({String? question, AttachedPhoto? photo, DateTime? day});
+typedef ChatStart = ({
+  String? question,
+  bool suggested,
+  AttachedPhoto? photo,
+  DateTime? day,
+});
 
 /// 대화 하나의 주소. 알림의 `conversation_id`로 연다.
 String conversationPath(String id) =>
@@ -33,6 +38,7 @@ final List<RouteBase> chatRoutes = [
         conversationId: id,
         birdIds: birdIds,
         question: start?.question,
+        suggested: start?.suggested ?? false,
         photo: start?.photo,
         day: start?.day,
         startNew: state.uri.queryParameters.containsKey('new'),

@@ -8,6 +8,7 @@ import '../services/analytics/analytics_service.dart';
 import '../services/api/token_service.dart';
 import 'app_shell.dart';
 import 'app_tab.dart';
+import 'branch_screen_views.dart';
 import 'route_helpers.dart';
 import 'route_names.dart';
 import 'route_paths.dart';
@@ -21,6 +22,11 @@ import 'session_watcher.dart';
 /// 앱의 라우터 설정
 class AppRouter {
   AppRouter._();
+
+  /// 브랜치 순서는 [AppTab]과 같다.
+  static final _branchObservers = [
+    for (final _ in AppTab.values) BranchScreenObserver(),
+  ];
 
   static final GoRouter router = GoRouter(
     navigatorKey: rootNavigatorKey,
@@ -76,14 +82,27 @@ class AppRouter {
         builder: (context, state, navigationShell) =>
             AppShell(navigationShell: navigationShell),
         navigatorContainerBuilder: (context, navigationShell, children) =>
-            AnimatedBranchContainer(
+            BranchScreenViews(
           currentIndex: navigationShell.currentIndex,
-          children: children,
+          observers: _branchObservers,
+          child: AnimatedBranchContainer(
+            currentIndex: navigationShell.currentIndex,
+            children: children,
+          ),
         ),
         branches: [
-          StatefulShellBranch(routes: [angbaksaTabRoute]),
-          StatefulShellBranch(routes: [recordsTabRoute]),
-          StatefulShellBranch(routes: [profileTabRoute]),
+          StatefulShellBranch(
+            observers: [_branchObservers[0]],
+            routes: [angbaksaTabRoute],
+          ),
+          StatefulShellBranch(
+            observers: [_branchObservers[1]],
+            routes: [recordsTabRoute],
+          ),
+          StatefulShellBranch(
+            observers: [_branchObservers[2]],
+            routes: [profileTabRoute],
+          ),
         ],
       ),
       if (kDebugMode)

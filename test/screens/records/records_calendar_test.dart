@@ -27,6 +27,7 @@ import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
 import 'package:perch_care/src/widgets/today_watcher.dart';
 
+import '../../support/analytics_events.dart';
 import '../support/record_screen_harness.dart';
 
 class _MockWeightRepository extends Mock implements WeightRepository {}
@@ -200,6 +201,34 @@ void main() {
     await tester.tap(find.textContaining('· 기록 없음'));
     await tester.pumpAndSettle();
     expect(find.byType(DayDetailView), findsOneWidget);
+  });
+
+  testWidgets('잠긴 캘린더를 연 것과 거기서 시작한 체중을 나눠 남긴다', (tester) async {
+    final events = recordAnalyticsEvents();
+    await openCalendar(tester);
+    expect(
+      events,
+      contains('button_tap button_id=calendar_open screen=/ locked=true'),
+    );
+
+    await weighToday(tester);
+    expect(
+      events.where((e) => e.startsWith('record_input')),
+      [
+        'record_input_start record_type=weight entry_point=calendar_locked',
+        'record_input_saved record_type=weight entry_point=calendar_locked',
+      ],
+    );
+
+    events.clear();
+    await tester.tap(find.text('기록').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('캘린더').last);
+    await tester.pumpAndSettle();
+    expect(
+      events,
+      contains('button_tap button_id=calendar_open screen=/ locked=false'),
+    );
   });
 
   testWidgets('잠겨 있어도 병원 방문 요약을 연다', (tester) async {

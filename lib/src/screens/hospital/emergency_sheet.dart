@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../router/hospital_navigation.dart';
+import '../../services/analytics/button_tap.dart';
 import '../../theme/colors.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
@@ -117,7 +118,10 @@ class EmergencyButton extends StatelessWidget {
       container: true,
       button: true,
       child: PressableScale(
-        onTap: () => unawaited(showEmergencySheet(context)),
+        onTap: () {
+          logButtonTap(context, 'emergency_open');
+          unawaited(showEmergencySheet(context));
+        },
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44),
           child: Center(

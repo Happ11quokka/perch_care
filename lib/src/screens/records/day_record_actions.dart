@@ -9,6 +9,7 @@ import '../../models/pet.dart';
 import '../../models/weight_history.dart';
 import '../../models/weight_record.dart';
 import '../../providers/today_provider.dart';
+import '../../services/analytics/record_input_log.dart';
 import '../../theme/durations.dart';
 import '../../view_models/daily_record/daily_note_view_model.dart';
 import '../../view_models/food/meal_add_view_model.dart';
@@ -48,6 +49,8 @@ class DayRecordActions {
         ? detail.weights.after(detail.day)
         : null;
     final weight = later?.weight ?? start.weight;
+    final log =
+        RecordInputLog.start(recordType: 'weight', entryPoint: 'record_tab');
     final input = await showWeightSheet(
       context,
       title: _l10n.dayDetail_weightTitle(_date),
@@ -78,6 +81,7 @@ class DayRecordActions {
           ),
       done: _l10n.dayDetail_added(_date),
       failed: _l10n.error_saveWeightFailed,
+      log: log,
     );
   }
 
@@ -122,6 +126,8 @@ class DayRecordActions {
 
   Future<void> addMeal(MealHistory history) async {
     final opened = ref.read(clockProvider)();
+    final log =
+        RecordInputLog.start(recordType: 'food', entryPoint: 'record_tab');
     final result = await showFoodSheet(
       context,
       title: _l10n.dayDetail_foodTitle(_date),
@@ -151,6 +157,7 @@ class DayRecordActions {
           ),
       done: _l10n.dayDetail_added(_date),
       failed: _l10n.error_saveFoodFailed,
+      log: log,
     );
   }
 
@@ -273,10 +280,12 @@ class DayRecordActions {
     Future<void> Function() save, {
     required String done,
     required String failed,
+    RecordInputLog? log,
   }) async {
     if (!context.mounted) return false;
     try {
       await save();
+      log?.saved();
       if (context.mounted) PerchToast.show(context, done);
       return true;
     } catch (_) {

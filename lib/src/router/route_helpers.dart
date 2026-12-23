@@ -18,7 +18,7 @@ GoRoute tabRootRoute(
   return GoRoute(
     path: tab.path,
     name: tab.routeName,
-    pageBuilder: (context, state) => NoTransitionPage(child: screen),
+    pageBuilder: (context, state) => NoTransitionPage(name: state.name, child: screen),
     routes: routes,
   );
 }
@@ -35,6 +35,7 @@ CustomTransitionPage<void> fadePage(
   final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   return CustomTransitionPage<void>(
     key: state.pageKey,
+    name: state.name,
     transitionDuration: reduce ? Duration.zero : AppDurations.pageFade,
     reverseTransitionDuration: reduce
         ? Duration.zero

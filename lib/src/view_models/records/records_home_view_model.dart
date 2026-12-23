@@ -191,7 +191,13 @@ enum RecordsTask {
 }
 
 /// 기록 탭이 [petId]를 보여 주면 바로 할 일. 하고 나면 비운다.
-typedef RecordsRequest = ({String petId, RecordsTask task});
+///
+/// [entryPoint]는 이용 통계에 남기는 입력의 시작점이다.
+typedef RecordsRequest = ({
+  String petId,
+  RecordsTask task,
+  String entryPoint,
+});
 
 final recordsRequestProvider = StateProvider<RecordsRequest?>((ref) => null);
 
