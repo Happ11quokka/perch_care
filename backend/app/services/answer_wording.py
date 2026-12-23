@@ -232,6 +232,8 @@ _MEDICINE = _any(
 # 약이라는 말만으로는 빼지 않는다("사람 약은 위험해요"). 주라는 말이나 용량이 함께 있을 때만 본다. "약 10ml"의 약은 대략이라는 뜻이다.
 _ABOUT_MEDICINE = _any(
     r"(?<![가-힣])약[을은이의도](?![가-힣])|사람 ?약|투약|투여|복용", r"\bmedic(?:ines?|ations?)\b|\bmeds\b|\bdrugs?\b", r"药(?!店|房)|服用")
+# 묻는 말에서는 조사를 자주 뺀다: "약 발라도 돼요?" "약 사흘 전"과 "약 주 1회"의 약은 대략이라는 뜻이다.
+_USE_MEDICINE = _any(r"(?<![가-힣])약 ?(?:좀 |조금 )?(?:발라|바르|바를|먹|줘|주면|주어|줄까|줄 수|써|쓰|쓸|넣)")
 _DOSE = _any(
     r"\d\s*(?:ml|㎖|cc|밀리리터|毫升)",
     r"(?:\d+|반|한|두|세|네|half(?: an?)?|quarter|an?|one|two|three|four|five|ten|few|半|一|两|三|几)"
@@ -300,6 +302,9 @@ VET_NOW = {
 # ── 확인 ──────────────────────────────────────────────────────────────
 
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+|(?<=[。！？])")
+FIXED_SENTENCES = frozenset(
+    sentence for texts in (ASK_VET_ABOUT_MEDICINE, CANNOT_JUDGE, VET_NOW)
+    for text in texts.values() for sentence in SENTENCE_END.split(text) if sentence)
 _AT_ONCE = re.compile(r".{1,300}", re.DOTALL)  # 끝없이 이어지는 글을 한 번에 보면 서버가 오래 멈춘다
 
 
@@ -309,6 +314,9 @@ def reasons(text: str, may_say_danger: bool = False) -> list[tuple[str, str | No
     about_medicine = bool(_MEDICINE.search(text) or _ABOUT_MEDICINE.search(text))
     found = []
     for sentence in (part for whole in SENTENCE_END.split(text) for part in _AT_ONCE.findall(whole)):
+        if sentence in FIXED_SENTENCES:  # AI가 앞의 답에 있던 정해 둔 말을 따라 썼다
+            found.append((sentence, None))
+            continue
         medicine = names_medicine(sentence) or (
             about_medicine and not is_urgent(sentence) and bool(_DOSE.search(sentence)))
         found.append((sentence, "medicine" if medicine else "verdict" if judges(sentence, may_say_danger) else None))
@@ -322,10 +330,22 @@ def clean(
 
     [also_drop]은 부르는 쪽이 더 뺄 문장이다. 병원에 가라는 문장에는 쓰지 않는다.
     """
+    return replaced([
+        (sentence, reason or ("dropped" if not is_urgent(sentence) and also_drop(sentence) else None))
+        for sentence, reason in reasons(text, may_say_danger)
+    ], language)
+
+
+def without(text: str, unsafe: dict[str, str], language: str) -> str:
+    """[unsafe]에 있는 문장을 [clean]처럼 뺀 글. 병원에 가라는 문장은 거기 있어도 둔다."""
+    return replaced([(sentence, None if is_urgent(sentence) else unsafe.get(sentence))
+                     for sentence in SENTENCE_END.split(text)], language)
+
+
+def replaced(checked: list[tuple[str, str | None]], language: str) -> str:
+    """뺄 까닭이 있는 문장을 뺀 글. 약과 병원 이야기가 함께 없어지면 정해 둔 말을 넣는다."""
     kept = []
-    for sentence, reason in reasons(text, may_say_danger):
-        if not reason and not is_urgent(sentence) and also_drop(sentence):
-            reason = "dropped"
+    for sentence, reason in checked:
         if not reason:
             kept.append(sentence)
             continue
@@ -344,7 +364,7 @@ def is_urgent(sentence: str) -> bool:
 
 
 def asks_about_medicine(question: str) -> bool:
-    return bool(_MEDICINE.search(question) or _ABOUT_MEDICINE.search(question))
+    return bool(_MEDICINE.search(question) or _ABOUT_MEDICINE.search(question) or _USE_MEDICINE.search(question))
 
 
 def loses_vet(sentence: str) -> bool:

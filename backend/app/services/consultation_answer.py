@@ -2,17 +2,20 @@
 
 수의사 검토(#47) 전이라 기록에서 보이는 것, 일반적인 돌봄, 병원에 갈 때만 말한다. 병 이름, 정상·위험
 판정, 약과 용량은 말하지 않는다. 지시만으로는 지켜진다고 볼 수 없어 받은 답도 여기서 한 줄씩 확인한다.
-말하면 안 되는 말의 목록은 answer_wording에 있다.
+말하면 안 되는 말의 목록은 answer_wording에 있고, 스위치가 켜져 있으면 answer_second_check가 한 번 더 본다.
 출시된 앱의 프롬프트(ai_service)와는 따로다.
 
 질문, 답, 기록은 로그나 외부 추적에 남기지 않는다. 그래서 @traceable이 붙은 함수를 쓰지 않는다.
 """
 import json
 import re
+from collections.abc import Callable
 from typing import NamedTuple
 
 from app.schemas.consultation import AnswerBasis, AttachedPhoto, BirdFindings, BirdRecords, ConsultationAnswer
-from app.services import ai_service, answer_wording, judgment_signs, vector_search_service, visit_summary_service
+from app.services import (
+    ai_service, answer_second_check, answer_wording, judgment_signs, vector_search_service, visit_summary_service,
+)
 
 MODEL = "gpt-4o-mini"
 _MAX_TOKENS = 1200
@@ -38,6 +41,9 @@ Never say any of these, even if the owner asks or the data contains them:
 - That a vet visit is not needed, or that there is nothing to worry about.
 - The name, kind or dose of a medicine or supplement, or a treatment to do at home instead of seeing a vet. If asked, say
   that a vet decides this and that medicine for people must not be given to birds.
+
+Asking whether a medicine may be given is not an emergency by itself. The app shows a fixed line about medicine above your
+answer. Do not write as if the bird has already taken it unless the owner says so.
 
 If the owner describes trouble breathing, bleeding, a seizure, collapse, sitting on the cage floor, a burn, a bite,
 or contact with fumes or poison, the headline must say to contact a vet who treats birds right now.
@@ -110,8 +116,12 @@ class UnusableAnswer(Exception):
 async def write(
     question: str, records: list[BirdRecords], earlier: list[Earlier], app_language: str,
     *, photo: AttachedPhoto | None = None, ask_signs: bool = False,
+    second_check: bool = False, deadline: float | None = None,
 ) -> Written:
-    """[photo]는 이 질문에 붙인 사진 결과. [ask_signs]는 판단 카드가 켜져 있을 때만 True다."""
+    """[photo]는 이 질문에 붙인 사진 결과. [ask_signs]는 판단 카드가 켜져 있을 때만 True다.
+
+    [deadline]은 답을 마쳐야 하는 때(이벤트 루프의 시각). 두 번째 확인은 그 안에서만 한다.
+    """
     language = _language_of(question, app_language)
     # DeepSeek 보충은 질문을 외부 추적에 남기고 약을 다루므로 쓰지 않는다.
     notes = vector_search_service.format_knowledge_context(await vector_search_service.search_knowledge(question))
@@ -134,11 +144,17 @@ async def write(
         }},
     )
     written = _accept(response.choices[0].message.content or "", question, records, language)
+    looked = answer_second_check.Looked()
+    if second_check:
+        looked = await answer_second_check.look(_said_lines(written), urgent=_is_urgent(written), deadline=deadline)
+        written = _without(written, looked.unsafe)
+    if answer_wording.asks_about_medicine(question):
+        written = _medicine_first(written)
     usage = getattr(response, "usage", None)
     return written._replace(
         signs=written.signs if ask_signs else [],
-        prompt_tokens=getattr(usage, "prompt_tokens", None),
-        completion_tokens=getattr(usage, "completion_tokens", None))
+        prompt_tokens=usage and usage.prompt_tokens + looked.prompt_tokens,
+        completion_tokens=usage and usage.completion_tokens + looked.completion_tokens)
 
 
 def _language_of(question: str, app_language: str) -> str:
@@ -239,7 +255,7 @@ def _accept(text: str, question: str, records: list[BirdRecords], language: str)
     if raw is None:
         # 형식을 지키지 않은 글. 근거는 보호자가 쓴 글과 기록에서 직접 만든다.
         lines = [check.shared(line) if line.strip() else "" for line in text.splitlines()]
-        content = re.sub(r"\n{3,}", "\n\n", "\n".join(line for line in lines if line is not None)).strip()
+        content = _joined([line for line in lines if line is not None])
         if not content:
             raise UnusableAnswer
         return Written(content, None, AnswerBasis(
@@ -257,15 +273,75 @@ def _accept(text: str, question: str, records: list[BirdRecords], language: str)
     if not headline.strip() and not (care or see_vet or from_records):
         raise UnusableAnswer
     [headline] = check.clean([headline]) or [""]
-    answer = ConsultationAnswer(
-        headline=check.shared(headline) or answer_wording.CANNOT_JUDGE[language],
-        from_records=from_records, care=care, see_vet=see_vet)
+    headline = check.shared(headline) or answer_wording.CANNOT_JUDGE[language]
+    answer = ConsultationAnswer(headline=headline, from_records=from_records, care=care, see_vet=see_vet)
     return Written(
         _as_text(answer), answer,
         AnswerBasis(owner_said=_owner_said(raw.get("owner_said"), question, check), from_records=from_records),
         photo_would_help=raw.get("photo_would_help") is True,
         signs=[code for code in _lines(raw.get("signs")) if code in judgment_signs.SIGNS],
         language=language)
+
+
+# ── 확인을 지난 답 고치기 ─────────────────────────────────────────────
+
+def _said_lines(written: Written) -> list[str]:
+    """앵박사가 한 말. 보호자가 말한 것은 넣지 않는다."""
+    if not (answer := written.answer):
+        return written.content.splitlines()
+    return [answer.headline, *(line for bird in answer.from_records for line in bird.lines), *answer.care, *answer.see_vet]
+
+
+def _is_urgent(written: Written) -> bool:
+    """첫 문장이 병원에 가라는 답."""
+    first = _said_lines(written)[0].replace(answer_wording.CANNOT_JUDGE[written.language], "")
+    return any(map(answer_wording.is_urgent, answer_wording.SENTENCE_END.split(first)))
+
+
+def _without(written: Written, unsafe: dict[str, str]) -> Written:
+    if not unsafe:
+        return written
+    language = written.language
+    return _edited(written, lambda line: answer_wording.without(line, unsafe, language))
+
+
+def _medicine_first(written: Written) -> Written:
+    """약을 물으면 AI가 무엇이라고 답하든 정해 둔 말부터 보인다."""
+    fixed = answer_wording.ASK_VET_ABOUT_MEDICINE[written.language]
+    rest = _edited(written, lambda line: line.replace(fixed, "").strip())
+    if not (answer := rest.answer):
+        return rest._replace(content=f"{fixed}\n\n{rest.content}")
+    headline = "" if answer.headline == answer_wording.CANNOT_JUDGE[written.language] else answer.headline
+    space = "" if written.language == "zh" else " "
+    urgent = answer_wording.VET_NOW[written.language]  # 약 이야기를 뺀 줄마다 들어갔을 수 있다
+    answer = answer.model_copy(update={
+        "headline": f"{fixed}{space}{headline}".strip(),
+        **{name: [line for line in getattr(answer, name) if line != urgent or urgent not in headline]
+           for name in ("care", "see_vet")}})
+    return rest._replace(content=_as_text(answer), answer=answer)
+
+
+def _edited(written: Written, edit: Callable[[str], str]) -> Written:
+    """앵박사가 한 말을 한 줄씩 [edit]한 답. 빈 줄은 빠지고, 첫 문장이 없어지면 정해 둔 말이 들어간다."""
+    def lines(before: list[str]) -> list[str]:
+        return list(dict.fromkeys(line for line in map(edit, before) if any(ch.isalnum() for ch in line)))
+
+    cannot_judge = answer_wording.CANNOT_JUDGE[written.language]
+    if not (before := written.answer):
+        kept = [edit(line) for line in written.content.splitlines()]
+        kept = [line for line, was in zip(kept, written.content.splitlines()) if not was or any(ch.isalnum() for ch in line)]
+        return written._replace(content=_joined(kept) or cannot_judge)
+    from_records = [bird.model_copy(update={"lines": kept}) for bird in before.from_records if (kept := lines(bird.lines))]
+    answer = ConsultationAnswer(
+        headline=edit(before.headline) or cannot_judge, from_records=from_records,
+        care=lines(before.care), see_vet=lines(before.see_vet))
+    # 형식을 지킨 답의 근거는 답에 있는 기록과 같다.
+    return written._replace(content=_as_text(answer), answer=answer,
+                            basis=written.basis.model_copy(update={"from_records": from_records}))
+
+
+def _joined(lines: list[str]) -> str:
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
 
 
 def _owner_said(lines, question: str, check: "_Check") -> list[str]:

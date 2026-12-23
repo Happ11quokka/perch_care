@@ -14,11 +14,12 @@ from app.models.user import User
 
 
 class Feature(StrEnum):
-    """앱의 lib/src/models/app_feature.dart와 값이 같아야 한다."""
+    """앱의 lib/src/models/app_feature.dart와 값이 같아야 한다. 서버만 쓰는 것은 앱에 없다."""
     SHELTER = "shelter"
     JUDGMENT_CARD = "judgment_card"
     ASSERTIVE_MEDICAL_TEXT = "assertive_medical_text"
     BODY_SHAPE_NAMES = "body_shape_names"  # TODO(#47): 검토가 끝나면 이 스위치 하나로 켠다
+    ANSWER_SECOND_CHECK = "answer_second_check"  # 서버만 쓴다. 켜기 전에 scripts/measure_second_check.py로 효과를 잰다
 
 
 LABELS = {
@@ -26,6 +27,7 @@ LABELS = {
     Feature.JUDGMENT_CARD: "앵박사 판단 카드",
     Feature.ASSERTIVE_MEDICAL_TEXT: "단정적인 의료 문구",
     Feature.BODY_SHAPE_NAMES: "체형 단계 이름 (마름~과체중)",
+    Feature.ANSWER_SECOND_CHECK: "앵박사 답의 두 번째 확인",
 }
 
 

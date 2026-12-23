@@ -6,6 +6,7 @@
 - DB fixture를 쓰지 않는 테스트에서는 Postgres를 띄우지 않는다.
 """
 import asyncio
+import inspect
 import atexit
 import os
 import shutil
@@ -143,7 +144,7 @@ def sql(database):
 def fakes(monkeypatch):
     """AI, 푸시, 메일, 소셜 토큰 검증만 바꾼다. 나머지는 실제 코드가 돈다."""
     f = SimpleNamespace(
-        ai_reply="테스트 답변",      # OpenAI가 돌려줄 글. 예외를 넣으면 그 예외가 나고, 함수를 넣으면 요청마다 부른다
+        ai_reply="테스트 답변",      # OpenAI가 돌려줄 글. 예외를 넣으면 그 예외가 나고, 함수를 넣으면 요청마다 부른다(늦는 답은 async 함수)
         ai_requests=[],             # OpenAI에 보낸 요청
         pushes=[],                  # 보낸 푸시: token, title, body, data
         push_result=(True, False),  # (성공 여부, 만료된 토큰인지)
@@ -154,6 +155,8 @@ def fakes(monkeypatch):
     async def ai(self, **request):
         f.ai_requests.append(request)
         reply = f.ai_reply(request) if callable(f.ai_reply) else f.ai_reply
+        if inspect.isawaitable(reply):
+            reply = await reply
         if isinstance(reply, Exception):
             raise reply
         if request.get("stream"):

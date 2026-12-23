@@ -142,7 +142,7 @@ def _run(user_id: UUID, question_id: UUID, attempt: int, language: str) -> async
 async def _answer(user_id: UUID, question_id: UUID, attempt: int, language: str) -> AskResponse:
     started = time.monotonic()
     try:
-        async with asyncio.timeout(_ANSWER_TIMEOUT_SECONDS):
+        async with asyncio.timeout(_ANSWER_TIMEOUT_SECONDS) as time_limit:
             async with async_session_factory() as db:
                 question = await db.get(AiChatMessage, question_id)
                 if question is None:
@@ -151,13 +151,15 @@ async def _answer(user_id: UUID, question_id: UUID, attempt: int, language: str)
                 bird_ids = [bird.id for bird in (await _birds_of(db, [session]))[session.id] if bird.id]
                 earlier = await _earlier(db, session.id)
                 photo = (await _photos(db, [question])).get(question.id)
-                judging = Feature.JUDGMENT_CARD in await enabled_features(db, user_id)
+                features = await enabled_features(db, user_id)
+                judging = Feature.JUDGMENT_CARD in features
                 read = [await recent_records(db, user_id, bird_id, language, question.about_date)
                         for bird_id in bird_ids]
             records = [bird for bird in read if bird is not None]
             seen = photo if photo and not photo.deleted else None
             written = await consultation_answer.write(
-                question.content, records, earlier, language, photo=seen, ask_signs=judging)
+                question.content, records, earlier, language, photo=seen, ask_signs=judging,
+                second_check=Feature.ANSWER_SECOND_CHECK in features, deadline=time_limit.when())
         elapsed_ms = int((time.monotonic() - started) * 1000)
         details = {
             "answer": written.answer.model_dump(mode="json") if written.answer else None,
