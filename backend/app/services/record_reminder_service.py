@@ -43,7 +43,7 @@ OLD_APP_REMINDER_TIME = time(8, 0)
 GRACE = timedelta(minutes=30)
 
 # 그날 기록했는지. 적었다가 모두 지운 하루 기록은 줄만 남으므로 세지 않는다.
-_RECORDS = (
+RECORDS = (
     (WeightRecord, true()), (FoodRecord, true()), (WaterRecord, true()),
     (DailyRecord, or_(DailyRecord.mood.is_not(None), func.coalesce(DailyRecord.notes, "") != "",
                       DailyRecord.activity_level.is_not(None))),
@@ -91,7 +91,7 @@ async def _users_due(db: AsyncSession, zone_name: str | None, day: date, start: 
         .where(
             func.coalesce(NotificationSettings.record_reminder, True),
             *(~exists().where(Pet.user_id == User.id, record.pet_id == Pet.id, record.recorded_date == day, written)
-              for record, written in _RECORDS),
+              for record, written in RECORDS),
             ~exists().where(
                 PushOutbox.user_id == User.id,
                 PushOutbox.once_key == f"{NotificationKind.RECORD_REMINDER.value}:{day.isoformat()}",

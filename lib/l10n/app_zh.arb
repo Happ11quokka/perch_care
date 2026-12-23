@@ -192,7 +192,7 @@
   "notificationSettings_togetherStreak": "一起连续记录",
   "notificationSettings_answerArrived": "鹦鹉博士回复",
   "notificationSettings_weeklySummary": "每周总结",
-  "notificationSettings_weeklySummaryHint": "为您整理一周的记录",
+  "notificationSettings_weeklySummaryHint": "有记录的一周结束后，提醒您回顾",
   "notificationSettings_marketing": "资讯与优惠通知",
   "notificationSettings_loadFailed": "无法加载通知设置",
   "notificationSettings_saveFailed": "更改失败，请重试",

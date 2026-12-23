@@ -466,7 +466,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationSettings_weeklySummaryHint =>
-      'A recap of the week\'s records';
+      'A reminder to look back after a week with records';
 
   @override
   String get notificationSettings_marketing => 'News and offers';

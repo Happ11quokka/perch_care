@@ -961,7 +961,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationSettings_weeklySummaryHint.
   ///
   /// In ko, this message translates to:
-  /// **'한 주의 기록을 정리해 알려 드려요'**
+  /// **'기록한 주가 끝나면 돌아보라고 알려 드려요'**
   String get notificationSettings_weeklySummaryHint;
 
   /// No description provided for @notificationSettings_marketing.

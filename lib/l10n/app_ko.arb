@@ -193,7 +193,7 @@
   "notificationSettings_togetherStreak": "함께 연속 기록",
   "notificationSettings_answerArrived": "앵박사 답 도착",
   "notificationSettings_weeklySummary": "주간 요약",
-  "notificationSettings_weeklySummaryHint": "한 주의 기록을 정리해 알려 드려요",
+  "notificationSettings_weeklySummaryHint": "기록한 주가 끝나면 돌아보라고 알려 드려요",
   "notificationSettings_marketing": "소식 · 혜택 알림",
   "notificationSettings_loadFailed": "알림 설정을 불러오지 못했어요",
   "notificationSettings_saveFailed": "바꾸지 못했어요. 다시 시도해 주세요",

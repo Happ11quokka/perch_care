@@ -31,8 +31,8 @@
 - [12.2 알림 화면 액션](#122-알림-화면-액션)
 - [13. 리포트 공유 링크 → Public Viewer](#13-리포트-공유-링크--public-viewer)
 - [14. 어드민 프리미엄 코드 발급](#14-어드민-프리미엄-코드-발급)
-- [15.1 Scheduler cron — 주간 인사이트 생성](#151-scheduler-cron--주간-인사이트-생성)
-- [15.2 사용자 조회 + Lazy fallback](#152-사용자-조회--lazy-fallback)
+- [15.1 cron — 한 주 기록 알림](#151-cron--한-주-기록-알림)
+- [15.2 사용자 조회](#152-사용자-조회)
 - [부록. 시나리오 ↔ 백엔드 endpoint 매트릭스](#부록-시나리오--백엔드-endpoint-매트릭스)
 
 ---
@@ -420,19 +420,9 @@ sequenceDiagram
     and 건강 요약
         Repo->>API: GET /api/v1/pets/{id}/health-summary?target_date=today
         API-->>Repo: HealthSummaryResponse
-    and 주간 인사이트 (Premium만)
+    and 주간 인사이트
         Repo->>API: GET /api/v1/pets/{id}/insights?type=weekly
-        alt Premium
-            API->>API: get_latest_insight(petId, weekly)
-            alt 인사이트 존재
-                API-->>Repo: PetInsightResponse
-            else 없음 — 백그라운드 생성 트리거
-                API->>API: asyncio.create_task(generate_weekly_insight)
-                API-->>Repo: null (다음 호출 시 결과 반환)
-            end
-        else Free
-            API-->>Repo: 403 Premium only
-        end
+        API-->>Repo: 지난주의 PetInsightResponse 또는 null
     end
 
     Repo-->>VM: HomeState { pet, bhi, summary, insight? }
@@ -1222,78 +1212,16 @@ sequenceDiagram
 
 ---
 
-## 15.1 Scheduler cron — 주간 인사이트 생성
+## 15.1 cron — 한 주 기록 알림
 
-매주 월요일 06:00 KST에 cron이 모든 활성 펫에 대해 인사이트를 미리 생성. 사용자 호출 전에 캐시 채우기.
+매주 월요일 00:00 UTC(09:00 KST)에 `python -m app.jobs.weekly_insights`가 지난주 월~일요일에 기록이 있는 사용자에게 돌아보라는 알림을 보낸다. 글을 만들지 않고, 기록을 외부로 보내지 않는다.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Cron as APScheduler
-    participant Job as weekly_insights_job
-    participant DB as Postgres
-    participant LLM as Encyclopedia LLM
+- 알림 설정에서 주간 요약을 끈 사용자, 등록한 기기가 없는 사용자는 뺀다.
+- 같은 주에 다시 돌아도 한 번만 보낸다(`push_outbox`의 `once_key`).
 
-    Note over Cron: 매주 월요일 06:00 KST
+## 15.2 사용자 조회
 
-    Cron->>Job: generate_weekly_insights()
-    Job->>DB: SELECT Pet WHERE active_user<br/>(지난 7일 활동)
-    DB-->>Job: pets[]
-
-    loop 각 펫
-        Job->>DB: SELECT 주간 데이터<br/>(weight/food/water/health-check, last 7d)
-        DB-->>Job: 데이터
-        Job->>LLM: generate_insight(data, language: user.lang)
-        LLM-->>Job: insight_markdown<br/>{ highlights[], recommendations[] }
-        Job->>DB: UPSERT PetInsight (type: weekly)
-    end
-```
-
-**핵심:**
-- 비활성 펫(지난 7일 활동 없음)은 제외 → LLM 비용 절감.
-- 사용자 언어 기준 LLM 호출 → 다국어 인사이트.
-- UPSERT로 같은 주 중복 생성 방지 (cron 재실행 안전).
-
----
-
-## 15.2 사용자 조회 + Lazy fallback
-
-사용자 홈 진입 시 미리 생성된 인사이트 반환. 캐시 miss(cron 누락/신규 펫) 시 lazy 생성 + 즉시 null.
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor U as Premium User
-    participant App as HomeScreen
-    participant API as FastAPI
-    participant DB as Postgres
-    participant LLM as Encyclopedia LLM
-
-    U->>App: 홈 진입
-    App->>API: GET /pets/{petId}/insights?type=weekly
-
-    alt tier != premium
-        API-->>App: 403 Premium only
-        App-->>U: 카드 미표시 + Premium 배너
-    else
-        API->>DB: SELECT PetInsight (최신)
-        alt 캐시 hit
-            DB-->>API: PetInsight
-            API-->>App: 200 (인사이트)
-            App-->>U: 인사이트 카드
-        else 캐시 miss
-            API->>API: pending_keys.add + asyncio.create_task(generate)
-            API-->>App: 200 null
-            App-->>U: 카드 미표시
-            Note over API,LLM: 백그라운드 (새 DB 세션)<br/>LLM 호출 → PetInsight INSERT
-        end
-    end
-```
-
-**핵심:**
-- **Premium 전용** — Free는 403, 클라가 카드 자체 숨김.
-- **Lazy generation**: 캐시 miss 시 사용자는 기다리지 않음. 다음 진입 시 캐시 hit.
-- `_pending_insight_keys` in-memory set으로 동일 펫 중복 생성 방지 (단일 인스턴스 한정).
+`GET /pets/{petId}/insights?type=weekly`는 예전에 만들어 둔 지난주 인사이트가 있으면 돌려주고, 없으면 null이다. 출시된 앱의 홈 화면은 null이면 카드를 그리지 않는다. 새 앱은 부르지 않는다.
 
 ---
 
@@ -1317,7 +1245,7 @@ sequenceDiagram
 | 12 | FCM 푸시 수신 | `/notifications/`, `/unread-count`, `/{id}/read` | UC-NT-03..06, UC-NT-11 |
 | 13 | 리포트 공유 | `/reports/share/vet-summary/{petId}`, `/reports/view/{token}` | UC-RP-02, UC-RP-03 |
 | 14 | 어드민 코드 발급 | `/admin`, `/premium/admin/generate`, `/codes` | UC-ADM-01..04 |
-| 15 | 주간 인사이트 cron | `/pets/{id}/insights` (조회), 내부 cron job | UC-PET-09 |
+| 15 | 한 주 기록 알림 cron | 내부 cron job, `/pets/{id}/insights` (조회) | UC-PET-09 |
 
 ## 변경 이력
 

@@ -452,7 +452,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notificationSettings_weeklySummary => '주간 요약';
 
   @override
-  String get notificationSettings_weeklySummaryHint => '한 주의 기록을 정리해 알려 드려요';
+  String get notificationSettings_weeklySummaryHint =>
+      '기록한 주가 끝나면 돌아보라고 알려 드려요';
 
   @override
   String get notificationSettings_marketing => '소식 · 혜택 알림';

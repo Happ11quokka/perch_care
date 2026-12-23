@@ -334,7 +334,7 @@ flowchart LR
 | UC-PET-06 | 활성 펫 전환 | `PUT /api/v1/pets/{pet_id}/activate` | `/home/profile` |
 | UC-PET-07 | 펫 프로필 이미지 저장 | (로컬 SQLite, `LocalImageStorageService`) | 펫 등록/수정 |
 | UC-PET-08 | 펫 건강 요약 조회 | `GET /api/v1/pets/{pet_id}/health-summary?target_date=...` | `/home` |
-| UC-PET-09 | 펫 인사이트 (주간) | `GET /api/v1/pets/{pet_id}/insights?type=weekly` | `/home` (Premium 전용, 403 시 카드 미표시) |
+| UC-PET-09 | 펫 인사이트 (주간) | `GET /api/v1/pets/{pet_id}/insights?type=weekly` | `/home` (출시된 앱만. 새로 만들지 않으며 null이면 카드 미표시) |
 | UC-PET-10 | 품종 검색/조회 | `GET /api/v1/breed-standards/`, `/{breed_id}` | 펫 등록 시 |
 
 ### 다이어그램

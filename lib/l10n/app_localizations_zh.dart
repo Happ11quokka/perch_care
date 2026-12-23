@@ -451,7 +451,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notificationSettings_weeklySummary => '每周总结';
 
   @override
-  String get notificationSettings_weeklySummaryHint => '为您整理一周的记录';
+  String get notificationSettings_weeklySummaryHint => '有记录的一周结束后，提醒您回顾';
 
   @override
   String get notificationSettings_marketing => '资讯与优惠通知';

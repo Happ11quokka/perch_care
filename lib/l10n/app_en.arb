@@ -182,7 +182,7 @@
   "notificationSettings_togetherStreak": "Shared streaks",
   "notificationSettings_answerArrived": "Answers from Dr. Parrot",
   "notificationSettings_weeklySummary": "Weekly summary",
-  "notificationSettings_weeklySummaryHint": "A recap of the week's records",
+  "notificationSettings_weeklySummaryHint": "A reminder to look back after a week with records",
   "notificationSettings_marketing": "News and offers",
   "notificationSettings_loadFailed": "Couldn't load your notification settings",
   "notificationSettings_saveFailed": "Couldn't save the change. Please try again",

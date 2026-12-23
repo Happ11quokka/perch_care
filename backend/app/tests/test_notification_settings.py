@@ -364,38 +364,83 @@ def test_device_belongs_to_whoever_logged_in_last(user, new_user, fakes, send_pu
 
 # ── 주간 요약 ─────────────────────────────────────────────────────────
 
-def test_weekly_summary_respects_its_setting_and_comes_once(user, new_user, new_pet, fakes):
-    off = new_user()
+LAST_MONDAY = date.today() - timedelta(days=date.today().weekday() + 7)
+
+
+def weigh(api, bird, day=LAST_MONDAY):
+    r = api.post(f"/pets/{bird['id']}/weights/", json={"recorded_date": day.isoformat(), "weight": 92.5})
+    assert r.status_code == 201, r.text
+
+
+def test_weekly_summary_goes_once_to_those_who_recorded_and_want_it(user, new_user, new_pet, fakes):
+    off, idle, before = new_user(), new_user(), new_user()
     birds = {}
-    for api, token in ((user, "on"), (off, "off")):
-        birds[token] = new_pet(api, name="콩이")["id"]
+    for api, token in ((user, "on"), (off, "off"), (idle, "idle"), (before, "before")):
+        birds[token] = new_pet(api, name="콩이")
         add_device(api, token)
     configure(off, weekly_summary=False)
-    fakes.ai_reply = '{"summary": "요약", "recommendations": []}'
+    weigh(user, birds["on"])
+    weigh(off, birds["off"])
+    weigh(before, birds["before"], LAST_MONDAY - timedelta(days=1))
 
     for _ in range(2):
         asyncio.run(weekly_insights.run())
     [push] = fakes.pushes
     assert (push["token"], push["data"]["type"]) == ("on", "weekly_insight")
     assert push["body"] == "콩이의 한 주 기록을 확인해 보세요"
-    assert push["data"]["pet_id"] == birds["on"]
-    assert [n["type"] for n in inbox(user)] == ["insight"] and inbox(off) == []
+    assert push["data"]["pet_id"] == birds["on"]["id"]
+    assert [n["type"] for n in inbox(user)] == ["insight"]
+    assert inbox(off) == inbox(idle) == inbox(before) == []
 
 
-def test_one_failure_does_not_stop_the_weekly_summary_of_others(new_user, new_pet, sql, fakes, monkeypatch):
-    first, second = new_user(), new_user()
-    birds = [new_pet(first, name="콩이")["id"], new_pet(first, name="보리")["id"], new_pet(second, name="두부")["id"]]
-    add_device(first, "first")
-    add_device(second, "second")
-    fakes.ai_reply = '{"summary": "요약", "recommendations": []}'
-    generate = weekly_insights.generate_weekly_insight
-
-    async def save(db, pet_id, *args):
-        if str(pet_id) == birds[0]:
-            await db.execute(text("SELECT 1 / 0"))  # 저장하는 중에 DB가 거절한다
-        return await generate(db, pet_id, *args)
-
-    monkeypatch.setattr(weekly_insights, "generate_weekly_insight", save)
+def test_weekly_summary_is_about_the_bird_with_records(user, new_pet, fakes):
+    new_pet(user, name="콩이")
+    recorded = new_pet(user, name="보리")
+    r = user.post(f"/pets/{recorded['id']}/daily-records/",
+                  json={"recorded_date": (LAST_MONDAY + timedelta(days=6)).isoformat(), "notes": "잘 놀았어요"})
+    assert r.status_code == 201, r.text
+    add_device(user, "phone")
     asyncio.run(weekly_insights.run())
-    assert {str(row["pet_id"]) for row in sql("SELECT pet_id FROM pet_insights")} == set(birds[1:])
-    assert {p["token"]: p["data"]["pet_id"] for p in fakes.pushes} == {"first": birds[1], "second": birds[2]}
+    assert [p["data"]["pet_id"] for p in fakes.pushes] == [recorded["id"]]
+
+
+def test_weekly_summary_sends_no_records_to_ai(user, pet, fakes, sql):
+    add_device(user, "phone")
+    weigh(user, pet)
+    asyncio.run(weekly_insights.run())
+    # 출시된 앱의 홈 화면은 null이면 주간 인사이트 칸을 그리지 않는다.
+    r = user.get(f"/pets/{pet['id']}/insights", params={"type": "weekly"})
+    assert (r.status_code, r.json()) == (200, None)
+    assert len(fakes.pushes) == 1
+    assert fakes.ai_requests == []
+    assert sql("SELECT id FROM pet_insights") == []
+
+
+@pytest.mark.parametrize("weeks_ago, shown", [(0, True), (1, False)])
+def test_released_app_sees_only_last_weeks_insight(user, pet, sql, weeks_ago, shown):
+    """출시된 앱은 받은 것을 "이번 주 인사이트"라고 보여 준다. 지난 것을 그렇게 부르지 않는다."""
+    start = LAST_MONDAY - timedelta(weeks=weeks_ago)
+    sql(f"""INSERT INTO pet_insights (id, pet_id, user_id, insight_type, period_start, period_end, summary,
+                                      key_metrics, recommendations, language, generated_at, created_at)
+            VALUES (gen_random_uuid(), '{pet["id"]}', '{pet["user_id"]}', 'weekly', '{start}',
+                    '{start + timedelta(days=6)}', '지난주 글', '{{}}', '[]', 'ko', now(), now())""")
+    insight = user.get(f"/pets/{pet['id']}/insights").json()
+    assert (insight and insight["summary"]) == ("지난주 글" if shown else None)
+
+
+def test_one_failure_does_not_stop_the_weekly_summary_of_others(new_user, new_pet, fakes, monkeypatch):
+    first, second = new_user(), new_user()
+    for api, token in ((first, "first"), (second, "second")):
+        weigh(api, new_pet(api))
+        add_device(api, token)
+    save, calls = weekly_insights.notify, []
+
+    async def notify_once_broken(db, *args, **kwargs):
+        calls.append(args)
+        if len(calls) == 1:
+            await db.execute(text("SELECT 1 / 0"))  # 저장하는 중에 DB가 거절한다
+        return await save(db, *args, **kwargs)
+
+    monkeypatch.setattr(weekly_insights, "notify", notify_once_broken)
+    asyncio.run(weekly_insights.run())
+    assert len(calls) == 2 and len(fakes.pushes) == 1
