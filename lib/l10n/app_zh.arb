@@ -308,7 +308,7 @@
   "healthNotice_lighterFact": "比{before}轻 {percent}%。",
   "@healthNotice_lighterFact": {"placeholders": {"before": {"type": "String"}, "percent": {"type": "int"}}},
   "healthNotice_bigDropHeld": "体重仍比平时低很多",
-  "healthNotice_bigDropHeldAdvice": "{month}下降后一直没有变化，比之前轻 {percent}%。如果已经就诊，或现在就是平时体重，请标记。",
+  "healthNotice_bigDropHeldAdvice": "{month}下降后还没有恢复，比之前轻 {percent}%。如果已经就诊，或现在就是平时体重，请标记。",
   "@healthNotice_bigDropHeldAdvice": {"placeholders": {"month": {"type": "String"}, "percent": {"type": "int"}}},
   "healthNotice_checkWeight": "请确认体重",
   "healthNotice_checkWeightAdvice": "{date}记录的 {weight} 克和其他记录相差很大。如果写错了，请改正。",

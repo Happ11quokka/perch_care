@@ -298,7 +298,7 @@
   "healthNotice_lighterFact": "{percent}% lighter than {before}.",
   "@healthNotice_lighterFact": {"placeholders": {"before": {"type": "String"}, "percent": {"type": "int"}}},
   "healthNotice_bigDropHeld": "Still well below the usual weight",
-  "healthNotice_bigDropHeldAdvice": "It dropped in {month} and has stayed there, {percent}% lighter than before. If a vet has seen your bird or this is its usual weight now, please mark it.",
+  "healthNotice_bigDropHeldAdvice": "It dropped in {month} and has not come back yet. It is {percent}% lighter than before. If a vet has seen your bird or this is its usual weight now, please mark it.",
   "@healthNotice_bigDropHeldAdvice": {"placeholders": {"month": {"type": "String"}, "percent": {"type": "int"}}},
   "healthNotice_checkWeight": "Please check a weight",
   "healthNotice_checkWeightAdvice": "The {weight} g entered on {date} is very different from the other records. Please correct it if it was a typo.",

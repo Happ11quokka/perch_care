@@ -317,7 +317,7 @@
   "healthNotice_lighterFact": "{before}보다 {percent}% 가벼워요.",
   "@healthNotice_lighterFact": {"placeholders": {"before": {"type": "String"}, "percent": {"type": "int"}}},
   "healthNotice_bigDropHeld": "평소보다 크게 줄어든 채예요",
-  "healthNotice_bigDropHeldAdvice": "{month}에 줄어든 뒤 그대로예요. 그 전보다 {percent}% 가벼워요. 진료받았거나 지금이 평소 체중이면 표시해 주세요.",
+  "healthNotice_bigDropHeldAdvice": "{month}에 줄어든 뒤 아직 돌아오지 않았어요. 그 전보다 {percent}% 가벼워요. 진료받았거나 지금이 평소 체중이면 표시해 주세요.",
   "@healthNotice_bigDropHeldAdvice": {"placeholders": {"month": {"type": "String"}, "percent": {"type": "int"}}},
   "healthNotice_checkWeight": "체중을 확인해 주세요",
   "healthNotice_checkWeightAdvice": "{date}에 적은 {weight}g이 다른 기록과 크게 달라요. 잘못 적었으면 고쳐 주세요.",

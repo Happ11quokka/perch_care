@@ -834,7 +834,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String healthNotice_bigDropHeldAdvice(String month, int percent) {
-    return 'It dropped in $month and has stayed there, $percent% lighter than before. If a vet has seen your bird or this is its usual weight now, please mark it.';
+    return 'It dropped in $month and has not come back yet. It is $percent% lighter than before. If a vet has seen your bird or this is its usual weight now, please mark it.';
   }
 
   @override

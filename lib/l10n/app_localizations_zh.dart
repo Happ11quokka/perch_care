@@ -794,7 +794,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String healthNotice_bigDropHeldAdvice(String month, int percent) {
-    return '$month下降后一直没有变化，比之前轻 $percent%。如果已经就诊，或现在就是平时体重，请标记。';
+    return '$month下降后还没有恢复，比之前轻 $percent%。如果已经就诊，或现在就是平时体重，请标记。';
   }
 
   @override

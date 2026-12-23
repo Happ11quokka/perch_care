@@ -1549,7 +1549,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthNotice_bigDropHeldAdvice.
   ///
   /// In ko, this message translates to:
-  /// **'{month}에 줄어든 뒤 그대로예요. 그 전보다 {percent}% 가벼워요. 진료받았거나 지금이 평소 체중이면 표시해 주세요.'**
+  /// **'{month}에 줄어든 뒤 아직 돌아오지 않았어요. 그 전보다 {percent}% 가벼워요. 진료받았거나 지금이 평소 체중이면 표시해 주세요.'**
   String healthNotice_bigDropHeldAdvice(String month, int percent);
 
   /// No description provided for @healthNotice_checkWeight.

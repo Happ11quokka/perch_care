@@ -500,7 +500,7 @@ void main() {
         (HealthNotice.losingWeaning, '이유 중에는 조금 줄 수 있어요'),
         (HealthNotice.slowlyLosing, '두세 달 전보다 8% 가벼워요'),
         (HealthNotice.lighterThanBefore, '약 6개월 전보다 8% 가벼워요. 다음 진료 때'),
-        (HealthNotice.bigDropHeld, '2026년 3월에 줄어든 뒤 그대로예요. 그 전보다 12% 가벼워요. 진료받았거나 지금이 평소 체중이면'),
+        (HealthNotice.bigDropHeld, '2026년 3월에 줄어든 뒤 아직 돌아오지 않았어요. 그 전보다 12% 가벼워요. 진료받았거나 지금이 평소 체중이면'),
         (HealthNotice.checkWeight, '12월 3일에 적은 950g이 다른 기록과 크게 달라요'),
         (HealthNotice.notGaining, '조류 병원에 물어보세요'),
         (HealthNotice.fastGainMaybeEgg, '알 때문일 수도'),

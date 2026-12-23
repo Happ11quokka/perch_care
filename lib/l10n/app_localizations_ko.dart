@@ -800,7 +800,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String healthNotice_bigDropHeldAdvice(String month, int percent) {
-    return '$month에 줄어든 뒤 그대로예요. 그 전보다 $percent% 가벼워요. 진료받았거나 지금이 평소 체중이면 표시해 주세요.';
+    return '$month에 줄어든 뒤 아직 돌아오지 않았어요. 그 전보다 $percent% 가벼워요. 진료받았거나 지금이 평소 체중이면 표시해 주세요.';
   }
 
   @override
