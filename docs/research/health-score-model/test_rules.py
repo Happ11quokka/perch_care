@@ -136,6 +136,16 @@ def test_a_bird_almost_ten_percent_lighter_is_not_called_similar():
     assert r.from_usual is None and -0.10 < r.from_before <= -0.07
 
 
+def test_one_or_two_higher_weights_do_not_make_it_similar_again():
+    weekly = [(7 * i, 100) for i in range(30)] + [(210 + 7 * i, 92) for i in range(20)]
+    last = weekly[-1][0]
+    higher = weekly + [(last + 7, 94.5), (last + 14, 94.5)]
+    r = result(higher)
+    assert r.notice is None and r.unsure and r.from_before == pytest.approx(-0.055)
+    back = higher + [(last + 14 + 7 * i, 97) for i in range(1, 8)]
+    assert not result(back).unsure
+
+
 def test_a_mark_also_ends_the_comparison_with_months_ago():
     weights = loses(0.13, 180)
     last = weights[-1][0]
