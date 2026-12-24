@@ -109,6 +109,10 @@ class OpenStatus(BaseModel):
     next_open_at: datetime | None              # 휴게·종료일 때만. 그 전에 모르는 날이 있으면 null
 
 
+VisitPolicy = Literal["unknown", "walk_in", "same_day_call", "reservation"]
+PhoneConsult = Literal["unknown", "yes", "no"]
+
+
 # ── 앱 ───────────────────────────────────────────────────────────────
 
 class HospitalResponse(BaseModel):
@@ -132,6 +136,8 @@ class HospitalResponse(BaseModel):
     night_bird_care: Literal["unknown", "yes", "no"]
     night_bird_care_verified_on: date | None
     night_bird_care_valid_until: date | None  # 확인한 야간 조류 진료를 믿는 마지막 날. 확인하지 않았으면 null
+    visit_policy: VisitPolicy    # 믿는 기간은 verified_until과 같다
+    phone_consult: PhoneConsult  # 믿는 기간은 verified_until과 같다
     verification_status: Literal["pending", "confirmed"]
     verified_on: date | None
     verified_until: date | None  # 확인을 믿는 마지막 날. 확인하지 않았으면 null
@@ -208,6 +214,8 @@ class HospitalUpdate(BaseModel):
     night_bird_care: Literal["unknown", "yes", "no"] = None
     night_bird_care_verified_on: date | None = None
     night_bird_care_note: _text(1000) | None = None
+    visit_policy: VisitPolicy = None
+    phone_consult: PhoneConsult = None
     verification_status: Literal["pending", "confirmed"] = None
     verified_on: date | None = None
     evidence: _text(1000) | None = None

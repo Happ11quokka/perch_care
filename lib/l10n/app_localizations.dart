@@ -7012,6 +7012,102 @@ abstract class AppLocalizations {
   /// **'전체 병원 목록 보기'**
   String get hospital_showAll;
 
+  /// No description provided for @hospital_todayVisit.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 방문'**
+  String get hospital_todayVisit;
+
+  /// No description provided for @hospital_phoneConsult.
+  ///
+  /// In ko, this message translates to:
+  /// **'전화 상담'**
+  String get hospital_phoneConsult;
+
+  /// No description provided for @hospital_todayVisitCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 방문이 확인된 곳 · {count}곳'**
+  String hospital_todayVisitCount(int count);
+
+  /// No description provided for @hospital_phoneConsultCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'전화 상담이 확인된 곳 · {count}곳'**
+  String hospital_phoneConsultCount(int count);
+
+  /// No description provided for @hospital_todayVisitNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 갈 수 있다고 확인된 병원이 아직 없어요'**
+  String get hospital_todayVisitNone;
+
+  /// No description provided for @hospital_todayVisitNoneHere.
+  ///
+  /// In ko, this message translates to:
+  /// **'여기에는 오늘 갈 수 있다고 확인된 병원이 없어요'**
+  String get hospital_todayVisitNoneHere;
+
+  /// No description provided for @hospital_todayVisitAsk.
+  ///
+  /// In ko, this message translates to:
+  /// **'가기 전에 전화해서 새를 진료하는지, 오늘 가도 되는지 물어보세요.'**
+  String get hospital_todayVisitAsk;
+
+  /// No description provided for @hospital_phoneConsultNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'전화 상담을 한다고 확인된 병원이 아직 없어요'**
+  String get hospital_phoneConsultNone;
+
+  /// No description provided for @hospital_phoneConsultNoneHere.
+  ///
+  /// In ko, this message translates to:
+  /// **'여기에는 전화 상담을 한다고 확인된 병원이 없어요'**
+  String get hospital_phoneConsultNoneHere;
+
+  /// No description provided for @hospital_phoneConsultAsk.
+  ///
+  /// In ko, this message translates to:
+  /// **'전화 상담은 진료를 대신하지 않아요. 새가 위급해 보이면 응급 진료에서 병원을 찾아 주세요.'**
+  String get hospital_phoneConsultAsk;
+
+  /// No description provided for @hospital_askByPhoneTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'전화로 먼저 물어보세요 · {count}곳'**
+  String hospital_askByPhoneTitle(int count);
+
+  /// No description provided for @hospital_visitWalkIn.
+  ///
+  /// In ko, this message translates to:
+  /// **'예약 없이 갈 수 있어요'**
+  String get hospital_visitWalkIn;
+
+  /// No description provided for @hospital_visitSameDayCall.
+  ///
+  /// In ko, this message translates to:
+  /// **'그날 전화하고 갈 수 있어요'**
+  String get hospital_visitSameDayCall;
+
+  /// No description provided for @hospital_visitReservation.
+  ///
+  /// In ko, this message translates to:
+  /// **'예약이 필요해요'**
+  String get hospital_visitReservation;
+
+  /// No description provided for @hospital_consultYes.
+  ///
+  /// In ko, this message translates to:
+  /// **'전화로 상담할 수 있어요'**
+  String get hospital_consultYes;
+
+  /// No description provided for @hospital_consultNo.
+  ///
+  /// In ko, this message translates to:
+  /// **'전화 상담은 하지 않아요'**
+  String get hospital_consultNo;
+
   /// No description provided for @hospital_hospitalOpenOnly.
   ///
   /// In ko, this message translates to:

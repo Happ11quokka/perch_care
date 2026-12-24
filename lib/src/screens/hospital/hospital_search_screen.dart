@@ -39,7 +39,7 @@ class _HospitalSearchScreenState extends ConsumerState<HospitalSearchScreen> {
     if (!widget.emergency) return;
     final viewModel = ref.read(hospitalSearchViewModelProvider.notifier);
     // 화면을 그리는 중에는 상태를 바꿀 수 없다. 목록은 이보다 늦게 온다.
-    Future.microtask(() => viewModel.showEmergencyOnly(true));
+    Future.microtask(() => viewModel.showNeed(HospitalNeed.emergency));
   }
 
   @override
@@ -159,12 +159,14 @@ class _FilterRow extends ConsumerWidget {
           Wrap(
             spacing: AppSpacing.sm,
             children: [
-              PerchChip(
-                label: l10n.hospital_emergency,
-                selected: state.emergencyOnly,
-                onSheet: true,
-                onTap: () => viewModel.showEmergencyOnly(!state.emergencyOnly),
-              ),
+              for (final need in HospitalNeed.values)
+                PerchChip(
+                  label: l10n.hospitalNeed(need),
+                  selected: state.need == need,
+                  onSheet: true,
+                  onTap: () =>
+                      viewModel.showNeed(state.need == need ? null : need),
+                ),
               PerchChip(
                 label: l10n.hospital_nearMe,
                 selected: state.nearby,
@@ -203,8 +205,8 @@ class _FilterRow extends ConsumerWidget {
           Semantics(
             liveRegion: true,
             child: Text(
-              state.emergencyOnly
-                  ? l10n.hospital_emergencyCount(count)
+              state.need != null
+                  ? l10n.hospitalNeedCount(state.need!, count)
                   : onMap
                   ? l10n.hospital_mapCount(count)
                   : state.position == null
@@ -256,9 +258,11 @@ class _Results extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final viewModel = ref.read(hospitalSearchViewModelProvider.notifier);
     final emergency = state.emergencyOnly;
-    final (:results, :callFirst, :elsewhere) = state.shown;
-    final noneNearby = !emergency && state.nearby && results.every((r) => r.meters == null);
-    final hidden = emergency ? 0 : state.hiddenUnlocatedCount;
+    final everyHospital = state.need == null;
+    final (:results, :confirmed, :elsewhere) = state.shown;
+    final callFirst = results.length - confirmed;
+    final noneNearby = everyHospital && state.nearby && results.every((r) => r.meters == null);
+    final hidden = everyHospital ? state.hiddenUnlocatedCount : 0;
     final caption = PerchText.caption.copyWith(color: AppColors.textSecondary);
 
     final visitSummary = HospitalLinkRow(
@@ -267,18 +271,13 @@ class _Results extends ConsumerWidget {
     );
     final before = [
       if (mapUnavailable) HospitalNotice(title: l10n.hospital_mapUnavailable),
-      if (callFirst)
-        HospitalNoneConfirmed(state, callable: results.isNotEmpty)
-      else if (emergency)
-        HospitalNotice(body: l10n.emergency_callBefore),
+      if (!everyHospital) HospitalNeedNotice(state),
       if (state.locationPending)
         HospitalLocationNotice(state)
       else if (state.position == null && state.region == null)
         _askForLocation(l10n, viewModel),
       if (emergency) visitSummary,
-      if (callFirst && results.isNotEmpty)
-        HospitalCallFirstHeader(count: results.length, elsewhere: elsewhere),
-      if (!emergency && results.isEmpty && !state.nearby)
+      if (everyHospital && results.isEmpty && !state.nearby)
         HospitalNotice(
           title: state.directory.hospitals.isEmpty
               ? l10n.hospital_listEmpty
@@ -291,14 +290,14 @@ class _Results extends ConsumerWidget {
         ),
     ];
     final after = [
-      if (emergency)
+      if (!everyHospital)
         PerchButton.secondary(
           label: l10n.hospital_showAll,
-          onPressed: () => viewModel.showEmergencyOnly(false),
+          onPressed: () => viewModel.showNeed(null),
         ),
       if (state.nearby)
         HospitalNotice(
-          title: emergency ? l10n.hospital_regionTitle : null,
+          title: everyHospital ? null : l10n.hospital_regionTitle,
           body: hidden > 0 ? l10n.hospital_unlocated(hidden) : null,
           child: HospitalRegionChips(
             state: state,
@@ -320,7 +319,7 @@ class _Results extends ConsumerWidget {
       },
       child: ListView.separated(
         // 조건을 바꾸면 맨 위부터 보여 준다.
-        key: ValueKey((state.nearby, state.region, emergency)),
+        key: ValueKey((state.nearby, state.region, state.need)),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
           AppSpacing.lg,
@@ -344,17 +343,25 @@ class _Results extends ConsumerWidget {
           final startsUnlocated = state.nearby &&
               !elsewhere &&
               results[i].meters == null &&
-              (i == 0 || results[i - 1].meters != null);
-          if (!startsUnlocated) return card;
+              (i == 0 || i == confirmed || results[i - 1].meters != null);
+          final startsCallFirst = i == confirmed;
+          if (!startsUnlocated && !startsCallFirst) return card;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpacing.md,
             children: [
-              Text(
-                l10n.hospital_nearRegions,
-                style:
-                    PerchText.label.copyWith(color: AppColors.textSecondary),
-              ),
+              if (startsCallFirst)
+                HospitalCallFirstHeader(
+                  state.need!,
+                  count: callFirst,
+                  elsewhere: elsewhere,
+                ),
+              if (startsUnlocated)
+                Text(
+                  l10n.hospital_nearRegions,
+                  style:
+                      PerchText.label.copyWith(color: AppColors.textSecondary),
+                ),
               card,
             ],
           );

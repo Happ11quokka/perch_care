@@ -287,7 +287,7 @@ void main() {
     Future<void> openWith(List<Map<String, dynamic>> list) async {
       when(() => hospitals.fetchAll()).thenAnswer((_) async => directory(list));
       await open();
-      viewModel().showEmergencyOnly(true);
+      viewModel().showNeed(HospitalNeed.emergency);
     }
 
     test('확인된 곳이 없으면 비어 있고, 24시 병원도 전화해 볼 곳으로만 나온다', () async {
@@ -301,7 +301,7 @@ void main() {
       expect(callFirst(), ['24시 병원', '부산']);
       expect(state().callFirst.elsewhere, isFalse);
 
-      viewModel().showEmergencyOnly(false);
+      viewModel().showNeed(null);
       expect(names(), hasLength(3));
     });
 
@@ -325,7 +325,7 @@ void main() {
             _json('확인', phone: '02-1', night: confirmed('2027-01-04')),
           ]));
       container.listen(hospitalSearchViewModelProvider, (_, _) {});
-      viewModel().showEmergencyOnly(true); // 목록이 오기 전에도 켤 수 있다
+      viewModel().showNeed(HospitalNeed.emergency); // 목록이 오기 전에도 켤 수 있다
       await tester.pump();
       expect(names(), ['확인']);
 
@@ -362,6 +362,16 @@ void main() {
       expect(callFirst(), ['서울', '부산']);
       viewModel().selectRegion(HospitalRegion.busan);
       expect(callFirst(), ['부산']);
+    });
+
+    test('밤에 안 본다고 들은 병원도 급할 때 전화해 볼 곳에는 남는다', () async {
+      await openWith([
+        _json('밤에 안 봄', phone: '02-1', night: {
+          ...confirmed('2027-06-30'),
+          'night_bird_care': 'no',
+        }),
+      ]);
+      expect(callFirst(), ['밤에 안 봄']);
     });
 
     test('병원 확인이 오래되면 한국 자정부터 확인된 시간으로 보여 주지 않는다', () {
@@ -444,6 +454,91 @@ void main() {
       container.listen(hospitalSearchViewModelProvider, (_, _) {});
       await pumpEventQueue();
       expect(container.read(hospitalSearchViewModelProvider).hasError, isTrue);
+    });
+  });
+
+  group('오늘 방문과 전화 상담', () {
+    Map<String, dynamic> called(String policy, String consult,
+            {String until = '2027-06-30'}) =>
+        {
+          'night_bird_care': 'unknown',
+          'verification_status': 'confirmed',
+          'verified_on': '2027-01-02',
+          'verified_until': until,
+          'visit_policy': policy,
+          'phone_consult': consult,
+        };
+    // 한국 월요일 오전 10시
+    const open9to18 = {
+      'state': 'open',
+      'today': {'open': '09:00', 'close': '18:00', 'breaks': <Object>[]},
+    };
+    const opensAt14 = {
+      'state': 'closed',
+      'today': {'open': '14:00', 'close': '18:00', 'breaks': <Object>[]},
+      'next_open_at': '2027-01-04T14:00:00+09:00',
+    };
+    const overForToday = {
+      'state': 'closed',
+      'today': {'open': '06:00', 'close': '09:00', 'breaks': <Object>[]},
+      'next_open_at': '2027-01-05T06:00:00+09:00',
+    };
+    const closedToday = {'state': 'closed', 'today': {'closed': true}};
+    List<String> shown() =>
+        [for (final r in state().shown.results) r.hospital.name];
+
+    Future<void> openWith(
+      List<Map<String, dynamic>> list,
+      HospitalNeed need,
+    ) async {
+      when(() => hospitals.fetchAll()).thenAnswer((_) async => directory(list));
+      await open();
+      viewModel().showNeed(need);
+    }
+
+    test('오늘 가도 된다고 확인된 곳이 먼저이고, 모르는 곳은 전화해 볼 곳으로 뒤에 온다', () async {
+      await openWith([
+        _json('확인 예정', phone: '02-1', status: open9to18),
+        _json('예약 없이', phone: '02-2', status: open9to18, night: called('walk_in', 'no')),
+        _json('오후에 엶', phone: '02-3', status: opensAt14, night: called('same_day_call', 'no')),
+        _json('시간 모름', phone: '02-4', night: called('walk_in', 'no')),
+        _json('오래전 확인', phone: '02-5', status: open9to18,
+            night: called('walk_in', 'yes', until: '2027-01-03')),
+        _json('예약해야', phone: '02-6', status: open9to18, night: called('reservation', 'no')),
+        _json('오늘 끝남', phone: '02-7', status: overForToday, night: called('walk_in', 'no')),
+        _json('오늘 휴진', phone: '02-8', status: closedToday),
+        _json('번호 모름'),
+      ], HospitalNeed.todayVisit);
+      expect(state().shown.confirmed, 2);
+      expect(shown(), ['예약 없이', '오후에 엶', '확인 예정', '시간 모름', '오래전 확인']);
+      expect(state().countIn(null), 5);
+
+      viewModel().showNeed(null);
+      expect(shown(), hasLength(9));
+    });
+
+    test('전화 상담을 안 한다고 확인된 곳은 전화해 볼 곳에도 없다', () async {
+      await openWith([
+        _json('모름', phone: '02-1'),
+        _json('상담함', phone: '02-2', night: called('unknown', 'yes')),
+        _json('상담 안 함', phone: '02-3', night: called('unknown', 'no')),
+      ], HospitalNeed.phoneConsult);
+      expect(shown(), ['상담함', '모름']);
+      expect(state().shown.confirmed, 1);
+    });
+
+    test('확인된 곳이 있으면 다른 지역의 확인되지 않은 병원으로 채우지 않는다', () async {
+      await openWith([
+        _json('상담함', phone: '02-2', night: called('unknown', 'yes')),
+        _json('부산', region: 'busan', phone: '051-1'),
+        _json('울산', region: 'ulsan'),
+      ], HospitalNeed.phoneConsult);
+      viewModel().selectRegion(HospitalRegion.seoul);
+      expect(shown(), ['상담함']);
+
+      viewModel().selectRegion(HospitalRegion.ulsan);
+      expect(shown(), ['부산']);
+      expect(state().shown.elsewhere, isTrue);
     });
   });
 

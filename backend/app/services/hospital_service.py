@@ -202,7 +202,7 @@ async def import_draft(db: AsyncSession) -> ImportResult:
 def _normalize(hospital: Hospital, sent: dict) -> dict:
     """보낸 값에 함께 바뀌어야 하는 값을 더하고, 앞뒤가 맞는지 확인한다."""
     values = dict(sent)
-    for field in ("name", "night_bird_care", "verification_status", "is_active"):
+    for field in ("name", "night_bird_care", "visit_policy", "phone_consult", "verification_status", "is_active"):
         if field in values and values[field] is None:
             raise _invalid(f"{field}은(는) 비울 수 없습니다.")
     for field in ("hours", "bird_hours"):
@@ -233,7 +233,8 @@ def _normalize(hospital: Hospital, sent: dict) -> dict:
         values.setdefault("night_bird_care_verified_on", None)
 
     after = {f: values.get(f, getattr(hospital, f)) for f in
-             ("verification_status", "verified_on", "night_bird_care", "night_bird_care_verified_on")}
+             ("verification_status", "verified_on", "night_bird_care", "night_bird_care_verified_on",
+              "visit_policy", "phone_consult")}
     today = now().date()
     if any(after[f] and after[f] > today for f in ("verified_on", "night_bird_care_verified_on")):
         raise _invalid("확인일은 오늘보다 뒤일 수 없습니다.")
@@ -244,11 +245,14 @@ def _normalize(hospital: Hospital, sent: dict) -> dict:
             raise _invalid("야간 조류 진료는 전화로 확인한 날짜가 있어야 '가능'으로 바꿀 수 있습니다.")
         if after["verification_status"] != "confirmed":
             raise _invalid("야간 조류 진료가 '가능'인 병원은 확인 상태가 '확인 완료'여야 합니다.")
+    if after["verification_status"] != "confirmed" and (after["visit_policy"], after["phone_consult"]) != ("unknown", "unknown"):
+        raise _invalid("당일 방문과 전화 상담은 병원에 전화해 확인한 뒤 확인 상태를 '확인 완료'로 하고 적어 주세요.")
     return values
 
 
 async def create_hospital(db: AsyncSession, data: HospitalCreate) -> AdminHospitalResponse:
-    hospital = Hospital(source="operator", night_bird_care="unknown", verification_status="pending")
+    hospital = Hospital(source="operator", night_bird_care="unknown", visit_policy="unknown", phone_consult="unknown",
+                        verification_status="pending")
     values = _normalize(hospital, data.model_dump(exclude_unset=True))
     for field, value in values.items():
         setattr(hospital, field, value)

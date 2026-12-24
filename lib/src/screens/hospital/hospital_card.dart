@@ -44,6 +44,7 @@ class HospitalCard extends ConsumerWidget {
     final closed = status.state == HospitalOpenState.closed;
     final quiet = PerchText.bodyS.copyWith(color: AppColors.textSecondary);
     final night = l10n.hospitalNightCare(hospital, now);
+    final visit = l10n.hospitalVisit(hospital, now);
 
     return Semantics(
       container: true,
@@ -96,6 +97,9 @@ class HospitalCard extends ConsumerWidget {
               if (l10n.hospitalOutdated(hospital, now) case final outdated?)
                 Text(outdated, style: quiet),
               if (night != null) Text(night, style: quiet),
+              if (visit != null) Text(visit, style: quiet),
+              if (hospital.phoneConsultAt(now) == true)
+                Text(l10n.hospital_consultYes, style: quiet),
               if (hospital.phone == null)
                 Text(l10n.hospital_noPhone, style: quiet)
               else if (!hospital.phoneConfirmed)

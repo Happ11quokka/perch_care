@@ -176,6 +176,18 @@ class HospitalStatus {
   }
 }
 
+/// 전화로 확인한 새 진료의 당일 방문 방법.
+enum HospitalVisitPolicy {
+  /// 예약 없이 받는다.
+  walkIn,
+
+  /// 그날 전화하면 받아 준다.
+  sameDayCall,
+
+  /// 미리 예약해야 한다.
+  reservation,
+}
+
 class Hospital {
   const Hospital({
     required this.id,
@@ -192,6 +204,8 @@ class Hospital {
     this.nightBirdCare,
     this.nightBirdCareVerifiedOn,
     this.nightBirdCareValidUntil,
+    this.visitPolicy,
+    this.phoneConsult,
     this.confirmed = false,
     this.verifiedOn,
     this.verifiedUntil,
@@ -229,6 +243,18 @@ class Hospital {
       },
       nightBirdCareVerifiedOn: day('night_bird_care_verified_on'),
       nightBirdCareValidUntil: day('night_bird_care_valid_until'),
+      // 휴대폰에 저장된 옛 목록에는 이 두 항목이 없다.
+      visitPolicy: switch (json['visit_policy']) {
+        'walk_in' => HospitalVisitPolicy.walkIn,
+        'same_day_call' => HospitalVisitPolicy.sameDayCall,
+        'reservation' => HospitalVisitPolicy.reservation,
+        _ => null,
+      },
+      phoneConsult: switch (json['phone_consult']) {
+        'yes' => true,
+        'no' => false,
+        _ => null,
+      },
       confirmed: json['verification_status'] == 'confirmed',
       verifiedOn: day('verified_on'),
       verifiedUntil: day('verified_until'),
@@ -267,6 +293,12 @@ class Hospital {
   /// 확인을 믿는 마지막 날(한국 날짜). 전화로 확인하지 않았으면 null.
   final DateTime? nightBirdCareValidUntil;
 
+  /// 모르면 null. 오래됐는지는 [visitPolicyAt]으로 본다.
+  final HospitalVisitPolicy? visitPolicy;
+
+  /// 진료 전에 전화로 새의 상태를 물어볼 수 있는지. 모르면 null.
+  final bool? phoneConsult;
+
   /// 운영자가 병원에 확인한 적이 있다. 아니면 "확인 예정"이다. 지금도 믿을 수 있는지는
   /// [confirmationOutdatedAt]으로 본다.
   final bool confirmed;
@@ -291,6 +323,41 @@ class Hospital {
       nightBirdCare == true &&
       confirmed &&
       _isThrough(nightBirdCareValidUntil, now);
+
+  bool _confirmedAt(DateTime now) =>
+      confirmed && !confirmationOutdatedAt(now);
+
+  /// 믿을 수 있는 당일 방문 방법. 확인한 지 오래됐으면 모름(null)이다.
+  HospitalVisitPolicy? visitPolicyAt(DateTime now) =>
+      _confirmedAt(now) ? visitPolicy : null;
+
+  /// 믿을 수 있는 전화 상담 여부. 확인한 지 오래됐으면 모름(null)이다.
+  bool? phoneConsultAt(DateTime now) => _confirmedAt(now) ? phoneConsult : null;
+
+  /// 오늘 새를 볼 시간이 남았는지. 시간을 모르면 null.
+  bool? seesBirdsLaterTodayAt(DateTime now) {
+    final status = birdStatusAt(now);
+    return switch (status.state) {
+      HospitalOpenState.open || HospitalOpenState.onBreak => true,
+      HospitalOpenState.unknown => null,
+      HospitalOpenState.closed => switch (status.nextOpenAt) {
+          final next? => next.isBefore(HospitalStatus._hospitalMidnightAfter(now)),
+          null => status.today == null ? null : false,
+        },
+    };
+  }
+
+  /// 오늘 가도 되는지. 예약 없이 또는 당일 전화로 받는다고 확인했고 오늘 진료 시간이
+  /// 남았으면 true, 예약해야 하거나 오늘 진료가 끝났으면 false, 모르면 null.
+  bool? sameDayVisitAt(DateTime now) {
+    final today = seesBirdsLaterTodayAt(now);
+    return switch (visitPolicyAt(now)) {
+      _ when today == false => false,
+      HospitalVisitPolicy.reservation => false,
+      null => null,
+      _ => today,
+    };
+  }
 
   /// 지금 새를 보는지. 밤에도 새를 본다고 확인한 병원은 새를 보는 시간으로만 판단한다.
   /// 그 시간을 모르면 병원 전체 시간으로 짐작하지 않고 모름으로 둔다. 확인한 지 오래된

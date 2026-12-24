@@ -58,7 +58,7 @@ HospitalSearchState _state(
     HospitalSearchState(
       directory: HospitalDirectory(hospitals: hospitals),
       asOf: _now,
-      emergencyOnly: emergencyOnly,
+      need: emergencyOnly ? HospitalNeed.emergency : null,
       position: position,
       nearby: nearby,
       region: region,
@@ -171,7 +171,7 @@ void main() {
     test('응급에 확인된 곳이 없으면 먼저 전화해 볼 병원을 따로 표시한다', () {
       final state =
           _state([confirmed, pending, noPlace], emergencyOnly: true);
-      expect(state.shown.callFirst, isTrue);
+      expect(state.shown.confirmed, 0);
       expect(
         {for (final p in state.pins) p.id: p.kind},
         {'확인 예정': HospitalPinKind.callFirst},

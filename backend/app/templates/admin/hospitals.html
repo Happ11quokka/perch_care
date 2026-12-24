@@ -72,13 +72,16 @@ const REGIONS = { '': '모름', seoul: '서울', gyeonggi: '경기', incheon: '�
 const MISSING = { address: '주소', coordinates: '좌표', phone: '전화', hours: '시간' };
 const DAYS = { mon: '월', tue: '화', wed: '수', thu: '목', fri: '금', sat: '토', sun: '일', holiday: '공휴일', major_holiday: '설날·추석 연휴' };
 const NIGHT = { unknown: '확인 안 됨', yes: '가능', no: '안 함' };
-// 항목: [이름, 종류, 설명 또는 선택지]
+const VISIT = { unknown: '확인 안 됨', walk_in: '예약 없이 가능', same_day_call: '당일 전화 후 가능', reservation: '예약해야 함' };
+// 항목: [이름, 종류, 설명 또는 선택지, 선택지가 있을 때의 설명]
 const FIELDS = {
   name: ['이름'], region: ['지역', 'select', REGIONS], address: ['주소', 'text', '주소를 바꾸면 좌표가 비워집니다. 새 좌표를 함께 적어 주세요.'],
   latitude: ['위도', 'number', '예: 37.5665'], longitude: ['경도', 'number', '예: 126.9780. 카카오·네이버·구글 지도에서 찾은 좌표는 저장하면 안 됩니다.'],
   phone: ['전화', 'text', '새 번호를 적으면 확인한 번호로 저장됩니다.'], hours_text: ['진료 시간 안내 글', 'textarea', '앱에 보입니다.'],
   open_24h: ['병원 24시간 운영', 'select', { '': '모름', true: '예', false: '아니요' }],
   verification_status: ['확인 상태', 'select', { pending: '확인 예정', confirmed: '확인 완료' }], verified_on: ['확인일', 'date', '병원에 전화해 새 진료, 전화번호, 시간을 확인한 날. 오래되면 앱에 "확인한 지 오래됐어요"로 보이니 다시 전화하고 날짜를 고칩니다.'],
+  visit_policy: ['새 진료 당일 방문', 'select', VISIT, '확인 상태가 \'확인 완료\'여야 저장됩니다. 앱의 \'오늘 방문\'에는 앞의 두 가지이고 오늘 진료 시간이 남은 병원만 나오니, 진료 시간도 함께 적어 주세요.'],
+  phone_consult: ['새 전화 상담', 'select', NIGHT, '진료 전에 전화로 새의 상태를 물어볼 수 있는지. 확인 상태가 \'확인 완료\'여야 저장됩니다.'],
   night_bird_care: ['야간 조류 진료', 'select', NIGHT],
   night_bird_care_verified_on: ['야간 진료 전화 확인일', 'date', '병원에 전화해 밤에도 새를 본다고 들은 날. 24시간 병원이라는 것만으로는 적지 않습니다. 이 날짜나 위의 확인일이 오래되면 앱의 응급 목록에서 빠지니, 다시 전화하고 두 날짜를 모두 고칩니다.'],
   night_bird_care_note: ['야간·응급 메모', 'textarea', '앱에 보이지 않습니다.'], evidence: ['조류 진료 근거', 'textarea', '앱에 보이지 않습니다.'],
@@ -94,6 +97,9 @@ const FILTERS = {
   ...Object.fromEntries(Object.entries(MISSING).map(([k, t]) => [k, [`${t} 없음`, (h) => h.missing.includes(k)]])),
   phoneUnconfirmed: ['전화 확인 안 됨', (h) => h.phone_confirmed === false],
   after: ['원본 목록에 야간 표시, 확인 안 됨', (h) => h.listed_after_hours && h.night_bird_care === 'unknown'],
+  visit: ['당일 방문 가능', (h) => ['walk_in', 'same_day_call'].includes(h.visit_policy) && !expired(h)],
+  consult: ['전화 상담 가능', (h) => h.phone_consult === 'yes' && !expired(h)],
+  visitUnknown: ['확인 완료인데 당일 방문·전화 상담을 모름', (h) => h.verification_status === 'confirmed' && (h.visit_policy === 'unknown' || h.phone_consult === 'unknown')],
   night: ['야간 조류 진료 가능', (h) => h.night_bird_care === 'yes' && !nightExpired(h)],
   recall: ['다시 전화할 곳 (확인한 지 오래됨)', (h) => h.is_active && (expired(h) || nightExpired(h))], hidden: ['숨김', (h) => !h.is_active],
 };
@@ -130,7 +136,7 @@ async function load() {
 }
 function draw() {
   const count = (test) => hospitals.filter(test).length;
-  $('summary').textContent = `모두 ${hospitals.length}곳 · 확인 예정 ${count(FILTERS.pending[1])} · 좌표 없음 ${count(FILTERS.coordinates[1])} · 전화 없음 ${count(FILTERS.phone[1])} · 전화 확인 안 됨 ${count(FILTERS.phoneUnconfirmed[1])} · 야간 조류 진료 확인 ${count(FILTERS.night[1])} · 다시 전화할 곳 ${count(FILTERS.recall[1])}`;
+  $('summary').textContent = `모두 ${hospitals.length}곳 · 확인 예정 ${count(FILTERS.pending[1])} · 좌표 없음 ${count(FILTERS.coordinates[1])} · 전화 없음 ${count(FILTERS.phone[1])} · 전화 확인 안 됨 ${count(FILTERS.phoneUnconfirmed[1])} · 야간 조류 진료 확인 ${count(FILTERS.night[1])} · 당일 방문 ${count(FILTERS.visit[1])} · 전화 상담 ${count(FILTERS.consult[1])} · 다시 전화할 곳 ${count(FILTERS.recall[1])}`;
   const word = $('search').value.trim();
   const test = FILTERS[$('filter').value][1];
   $('rows').replaceChildren(...hospitals
@@ -222,11 +228,12 @@ async function open(h) {
   $('fields').replaceChildren(...Object.entries(FIELDS).flatMap(([name, field]) => {
     const label = document.createElement('label'); label.textContent = field[0]; label.htmlFor = 'f_' + name;
     const el = input(field); el.id = 'f_' + name;
-    el.value = h ? String(h[name] ?? '') : ({ region: 'seoul', is_active: 'true', verification_status: 'pending', night_bird_care: 'unknown' })[name] || '';
+    el.value = h ? String(h[name] ?? '') : ({ region: 'seoul', is_active: 'true', verification_status: 'pending', night_bird_care: 'unknown', visit_policy: 'unknown', phone_consult: 'unknown' })[name] || '';
     if (name === 'name') el.required = true;
     const box = document.createElement('div'); box.append(el);
-    if (typeof field[2] === 'string') {
-      const hint = document.createElement('div'); hint.className = 'hint'; hint.textContent = field[2]; box.append(hint);
+    const about = typeof field[2] === 'string' ? field[2] : field[3];
+    if (about) {
+      const hint = document.createElement('div'); hint.className = 'hint'; hint.textContent = about; box.append(hint);
     }
     return [label, box];
   }));

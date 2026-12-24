@@ -277,14 +277,12 @@ class HospitalLocationNotice extends ConsumerWidget {
   }
 }
 
-/// 응급 필터에 맞는 병원이 없다. 확인된 곳이 거의 없는 동안에는 이것이 보통의 화면이다.
-class HospitalNoneConfirmed extends ConsumerWidget {
-  const HospitalNoneConfirmed(this.state, {super.key, required this.callable});
+/// 고른 진료에 맞는 병원을 보기 전에 알아야 할 것. 확인된 곳이 거의 없는 동안에는 없다고
+/// 밝히는 것이 보통의 화면이다.
+class HospitalNeedNotice extends ConsumerWidget {
+  const HospitalNeedNotice(this.state, {super.key});
 
   final HospitalSearchState state;
-
-  /// 아래에 전화해 볼 병원이 있다.
-  final bool callable;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -292,13 +290,15 @@ class HospitalNoneConfirmed extends ConsumerWidget {
     if (state.directory.hospitals.isEmpty) {
       return HospitalNotice(title: l10n.hospital_listEmpty);
     }
+    final (:results, :confirmed, elsewhere: _) = state.shown;
+    final (:noneTitle, :noneHereTitle, :ask, :askNoneConfirmed) =
+        l10n.hospitalNeedNotice(state.need!);
+    if (confirmed > 0) return HospitalNotice(body: ask);
     final total = state.confirmedTotal;
     return HospitalNotice(
-      title: total == 0
-          ? l10n.hospital_emergencyNoneTitle
-          : l10n.hospital_emergencyNoneHereTitle,
-      body: callable
-          ? l10n.hospital_emergencyNoneBody
+      title: total == 0 ? noneTitle : noneHereTitle,
+      body: results.isNotEmpty
+          ? askNoneConfirmed
           : total == 0
           ? l10n.hospital_emergencyNoPhones
           : null,
@@ -317,12 +317,14 @@ class HospitalNoneConfirmed extends ConsumerWidget {
 
 /// 확인된 목록이 아니라는 것을 카드 앞에서 밝힌다.
 class HospitalCallFirstHeader extends StatelessWidget {
-  const HospitalCallFirstHeader({
+  const HospitalCallFirstHeader(
+    this.need, {
     super.key,
     required this.count,
     required this.elsewhere,
   });
 
+  final HospitalNeed need;
   final int count;
   final bool elsewhere;
 
@@ -336,7 +338,9 @@ class HospitalCallFirstHeader extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            l10n.hospital_callFirstTitle(count),
+            need == HospitalNeed.emergency
+                ? l10n.hospital_callFirstTitle(count)
+                : l10n.hospital_askByPhoneTitle(count),
             style: PerchText.titleS.copyWith(color: AppColors.textPrimary),
           ),
         ),

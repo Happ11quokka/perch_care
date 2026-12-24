@@ -25,7 +25,10 @@ from pyproj import Transformer
 
 DATA = Path(__file__).resolve().parents[1] / "app" / "data" / "hospitals"
 MAX_SPREAD_M = 100
-SIDO = {"강원도": "강원특별자치도", "전라북도": "전북특별자치도"}
+# 행정구역 이름이 바뀌어 자료마다 다르게 적힌 것. 동과 번지는 그대로다.
+SIDO = {"강원도": "강원특별자치도", "전라북도": "전북특별자치도",
+        "광주광역시": "전남광주통합특별시", "전라남도": "전남광주통합특별시"}
+SIGUNGU = {("인천광역시", "서구"): "서해구"}
 
 # 인허가 자료의 좌표계. 두 자료에 함께 있는 서초구 39곳에서 WGS84 값과 중앙값 3m 차이로 맞았다.
 to_wgs84 = Transformer.from_crs("EPSG:5174", "EPSG:4326", always_xy=True).transform
@@ -60,7 +63,7 @@ def permits(path: str) -> list[dict]:
         out.append({"name": r["사업장명"], "open": r["영업상태명"].startswith("영업"), "addresses": addresses,
                     "point": to_wgs84(float(x), float(y))[::-1] if x and y else None,
                     "phone": phone_number(r.get("전화번호") or r.get("소재지전화번호") or "", area),
-                    "as_of": r["최종수정일자"][:10]})
+                    "as_of": (r.get("최종수정일자") or r["최종수정시점"])[:10]})
     return out
 
 
@@ -78,7 +81,9 @@ def address_key(address: str | None):
     if not m:
         return None
     sido, sigungu, place, number = m.groups()
-    return SIDO.get(sido, sido), frozenset(sigungu.split()), place, re.sub(r"-0+$", "", number)
+    place = re.sub(r"\d+동$", "동", place)  # 행정동(용현5동)을 법정동(용현동)으로. 번지는 법정동 기준이다
+    return (SIDO.get(sido, sido), frozenset(SIGUNGU.get((sido, g), g) for g in sigungu.split()), place,
+            re.sub(r"-0+$", "", number))
 
 
 def same_place(a, b) -> bool:
@@ -91,12 +96,12 @@ def meters(a, b) -> float:
 
 
 def plain(name: str) -> str:
-    return re.sub(r"[\s().·]|동물|병원|의료|센터|메디컬", "", name)
+    return re.sub(r"[\s().·]|24시|동물|병원|의료|센터|메디컬", "", name)
 
 
 def same_business(a: str, b: str) -> bool:
     a, b = plain(a), plain(b)
-    return min(len(a), len(b)) >= 2 and (a in b or b in a)
+    return a == b != "" or min(len(a), len(b)) >= 2 and (a in b or b in a)
 
 
 def match_phone(hospital: dict, at_address: list[dict]) -> tuple[dict | None, str]:

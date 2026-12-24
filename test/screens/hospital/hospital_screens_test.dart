@@ -273,6 +273,49 @@ void main() {
     expect(find.text(l10n.hospital_emergencyNoneTitle), findsOneWidget);
   });
 
+  testWidgets('오늘 방문은 확인된 곳과 전화해 볼 곳을 나눠 보이고, 확인된 곳이 없으면 밝힌다',
+      (tester) async {
+    final l10n = await open(tester, '/hospitals');
+    await tester.tap(find.text(l10n.hospital_todayVisit));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.hospital_todayVisitNone), findsOneWidget);
+    expect(find.text(l10n.hospital_askByPhoneTitle(1)), findsOneWidget);
+    expect(find.text(_withPhone.name), findsOneWidget);
+    expect(find.text(_nameOnly.name), findsNothing);
+
+    when(() => hospitals.fetchAll()).thenAnswer(
+      (_) async => HospitalDirectory(hospitals: [
+        _withPhone,
+        Hospital(
+          id: 'consult',
+          name: '상담 병원',
+          phone: '02-000-0002',
+          confirmed: true,
+          verifiedUntil: DateTime(2100),
+          visitPolicy: HospitalVisitPolicy.reservation,
+          phoneConsult: true,
+        ),
+      ]),
+    );
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, '/hospitals');
+    await tester.tap(find.text(l10n.hospital_phoneConsult));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.hospital_phoneConsultNone), findsNothing);
+    expect(find.text(l10n.hospital_phoneConsultCount(1)), findsOneWidget);
+    expect(find.text(l10n.hospital_consultYes), findsOneWidget);
+    expect(find.text(l10n.hospital_visitReservation), findsOneWidget);
+    expect(find.text(l10n.hospital_askByPhoneTitle(1)), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('상담 병원')).dy,
+      lessThan(tester.getTopLeft(find.text(_withPhone.name)).dy),
+    );
+
+    await tester.tap(find.text(l10n.hospital_phoneConsult)); // 다시 누르면 꺼진다
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.hospital_askByPhoneTitle(1)), findsNothing);
+  });
+
   testWidgets('급할 때는 병원이 문을 연 것만으로 진료 중이라고 하지 않는다', (tester) async {
     when(() => hospitals.fetchAll()).thenAnswer(
       (_) async => const HospitalDirectory(hospitals: [

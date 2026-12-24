@@ -4378,6 +4378,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hospital_showAll => 'See all clinics';
 
   @override
+  String get hospital_todayVisit => 'Visit today';
+
+  @override
+  String get hospital_phoneConsult => 'Phone advice';
+
+  @override
+  String hospital_todayVisitCount(int count) {
+    return 'Confirmed for a visit today · $count';
+  }
+
+  @override
+  String hospital_phoneConsultCount(int count) {
+    return 'Confirmed phone advice · $count';
+  }
+
+  @override
+  String get hospital_todayVisitNone =>
+      'No clinic is confirmed for a visit today yet';
+
+  @override
+  String get hospital_todayVisitNoneHere =>
+      'No clinic here is confirmed for a visit today';
+
+  @override
+  String get hospital_todayVisitAsk =>
+      'Before you go, call to ask if they treat birds and can see yours today.';
+
+  @override
+  String get hospital_phoneConsultNone =>
+      'No clinic is confirmed to give advice by phone yet';
+
+  @override
+  String get hospital_phoneConsultNoneHere =>
+      'No clinic here is confirmed to give advice by phone';
+
+  @override
+  String get hospital_phoneConsultAsk =>
+      'Phone advice does not replace an exam. If your bird\'s condition looks urgent, use Emergency to find a clinic.';
+
+  @override
+  String hospital_askByPhoneTitle(int count) {
+    return 'Call and ask first · $count';
+  }
+
+  @override
+  String get hospital_visitWalkIn => 'No appointment needed';
+
+  @override
+  String get hospital_visitSameDayCall => 'Call the same day, then visit';
+
+  @override
+  String get hospital_visitReservation => 'Appointment needed';
+
+  @override
+  String get hospital_consultYes => 'Gives advice by phone';
+
+  @override
+  String get hospital_consultNo => 'Does not give advice by phone';
+
+  @override
   String get hospital_hospitalOpenOnly =>
       'Clinic is open · call to ask if they see birds';
 

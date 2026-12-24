@@ -3991,6 +3991,60 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hospital_showAll => '查看全部医院';
 
   @override
+  String get hospital_todayVisit => '今天就诊';
+
+  @override
+  String get hospital_phoneConsult => '电话咨询';
+
+  @override
+  String hospital_todayVisitCount(int count) {
+    return '已确认今天可就诊 · $count家';
+  }
+
+  @override
+  String hospital_phoneConsultCount(int count) {
+    return '已确认可电话咨询 · $count家';
+  }
+
+  @override
+  String get hospital_todayVisitNone => '目前还没有已确认今天可就诊的医院';
+
+  @override
+  String get hospital_todayVisitNoneHere => '这里没有已确认今天可就诊的医院';
+
+  @override
+  String get hospital_todayVisitAsk => '出发前请先致电，确认是否诊疗鸟类、今天能否就诊。';
+
+  @override
+  String get hospital_phoneConsultNone => '目前还没有已确认可电话咨询的医院';
+
+  @override
+  String get hospital_phoneConsultNoneHere => '这里没有已确认可电话咨询的医院';
+
+  @override
+  String get hospital_phoneConsultAsk => '电话咨询不能代替诊疗。如果鸟儿情况紧急，请在“急诊”中查找医院。';
+
+  @override
+  String hospital_askByPhoneTitle(int count) {
+    return '请先致电询问 · $count家';
+  }
+
+  @override
+  String get hospital_visitWalkIn => '无需预约即可就诊';
+
+  @override
+  String get hospital_visitSameDayCall => '当天致电后可就诊';
+
+  @override
+  String get hospital_visitReservation => '需要预约';
+
+  @override
+  String get hospital_consultYes => '可以电话咨询';
+
+  @override
+  String get hospital_consultNo => '不提供电话咨询';
+
+  @override
   String get hospital_hospitalOpenOnly => '医院营业中 · 是否接诊鸟类请致电确认';
 
   @override

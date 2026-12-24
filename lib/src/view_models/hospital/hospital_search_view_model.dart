@@ -12,13 +12,25 @@ import '../../repositories/location_repository.dart';
 /// 목록 한 줄. 병원이나 기기의 위치를 모르면 [meters]는 null이다.
 typedef HospitalResult = ({Hospital hospital, double? meters});
 
+/// 지금 필요한 진료. 고르지 않으면 모든 병원을 본다.
+enum HospitalNeed {
+  /// 야간 조류 진료를 전화로 확인한 병원만 본다. 확인되지 않은 곳과 섞지 않는다.
+  emergency,
+
+  /// 오늘 가도 된다고 확인한 병원을 먼저, 그 뒤에 전화해 볼 병원을 본다.
+  todayVisit,
+
+  /// 전화 상담을 한다고 확인한 병원을 먼저, 그 뒤에 전화해 볼 병원을 본다.
+  phoneConsult,
+}
+
 enum HospitalPinKind {
   confirmed,
 
   /// 확인 예정이거나 확인한 지 오래됐다.
   needsCheck,
 
-  /// 응급: 밤에 새를 본다고 확인된 곳이 없어서 먼저 전화해 볼 병원.
+  /// [HospitalNeed]에 맞는지 확인되지 않아 먼저 전화해 볼 병원.
   callFirst,
 }
 
@@ -51,7 +63,7 @@ class HospitalSearchState {
     required this.directory,
     required this.asOf,
     this.freshness = HospitalListFreshness.current,
-    this.emergencyOnly = false,
+    this.need,
     this.position,
     this.nearby = false,
     this.region,
@@ -72,8 +84,9 @@ class HospitalSearchState {
   /// 적어도 한국 자정마다 바뀐다.
   final DateTime asOf;
 
-  /// 야간 조류 진료를 전화로 확인한 병원만 본다.
-  final bool emergencyOnly;
+  final HospitalNeed? need;
+
+  bool get emergencyOnly => need == HospitalNeed.emergency;
 
   /// 화면을 닫으면 사라진다.
   final DevicePosition? position;
@@ -96,15 +109,23 @@ class HospitalSearchState {
 
   /// 지금 조건에 맞는 병원. 목록과 지도가 함께 쓴다. 거리를 알면 가까운 순이고, 거리를
   /// 모르는 병원은 뒤에 온다. 내 주변에서는 가까운 지역의 병원만 뒤에 붙인다.
-  List<HospitalResult> get results => _find(
-        (h) => !emergencyOnly || h.nightCareConfirmedAt(asOf),
-      );
+  /// [need]를 골랐으면 전화로 확인된 병원뿐이다.
+  List<HospitalResult> get results => _find((h) => _meets(h) == true);
 
-  /// 야간 조류 진료가 확인된 전국의 병원 수.
+  /// [need]에 맞는지. 확인하지 못했으면 null.
+  bool? _meets(Hospital h) => switch (need) {
+        null => true,
+        // 밤 진료는 바뀌기 쉽고 틀리면 위험해서, 안 한다고 들은 곳도 전화해 볼 곳에 둔다.
+        HospitalNeed.emergency => h.nightCareConfirmedAt(asOf) ? true : null,
+        HospitalNeed.todayVisit => h.sameDayVisitAt(asOf),
+        HospitalNeed.phoneConsult => h.phoneConsultAt(asOf),
+      };
+
+  /// [need]에 맞는다고 확인된 전국의 병원 수.
   int get confirmedTotal =>
-      directory.hospitals.where((h) => h.nightCareConfirmedAt(asOf)).length;
+      directory.hospitals.where((h) => _meets(h) == true).length;
 
-  /// 확인된 곳이 없을 때 먼저 전화해 볼 병원. 확인되지 않은 곳이므로 [results]와 섞지
+  /// [need]에 맞는지 몰라서 먼저 전화해 볼 병원. 확인되지 않은 곳이므로 [results]와 섞지
   /// 않는다. 지금 조건에 전화번호를 아는 병원이 없으면 다른 지역까지 가까운 순으로 찾고
   /// [elsewhere]가 true다.
   ({List<HospitalResult> results, bool elsewhere}) get callFirst {
@@ -126,29 +147,36 @@ class HospitalSearchState {
     return (results: all, elsewhere: all.isNotEmpty);
   }
 
-  /// 화면에 보일 병원. 목록과 지도가 함께 쓴다. 응급에 확인된 곳이 없으면 [callFirst]이고,
-  /// 이때는 확인된 곳이 아니라고 밝혀야 한다.
-  ({List<HospitalResult> results, bool callFirst, bool elsewhere}) get shown {
-    final confirmed = results;
-    if (!emergencyOnly || confirmed.isNotEmpty) {
-      return (results: confirmed, callFirst: false, elsewhere: false);
+  /// 화면에 보일 병원. 목록과 지도가 함께 쓴다. 앞의 [confirmed]곳만 조건에 맞는 병원이고,
+  /// 그 뒤는 [callFirst]라서 확인된 곳이 아니라고 밝혀야 한다. 응급은 확인된 곳이 하나라도
+  /// 있으면 [callFirst]를 붙이지 않는다.
+  ({List<HospitalResult> results, int confirmed, bool elsewhere}) get shown {
+    final fits = results;
+    if (need == null || emergencyOnly && fits.isNotEmpty) {
+      return (results: fits, confirmed: fits.length, elsewhere: false);
     }
     final (results: others, :elsewhere) = callFirst;
-    return (results: others, callFirst: true, elsewhere: elsewhere);
+    // 확인된 곳이 여기 있으면 다른 지역의 확인되지 않은 병원까지 붙이지 않는다.
+    final more = elsewhere && fits.isNotEmpty ? const <HospitalResult>[] : others;
+    return (
+      results: [...fits, ...more],
+      confirmed: fits.length,
+      elsewhere: elsewhere && more.isNotEmpty,
+    );
   }
 
   /// [shown] 가운데 좌표를 아는 병원.
   List<HospitalPin> get pins {
-    final (:results, :callFirst, elsewhere: _) = shown;
+    final (:results, :confirmed, elsewhere: _) = shown;
     return [
-      for (final (:hospital, meters: _) in results)
+      for (final (i, (:hospital, meters: _)) in results.indexed)
         if (hospital.location case final at?)
           (
             id: hospital.id,
             name: hospital.name,
             latitude: at.latitude,
             longitude: at.longitude,
-            kind: callFirst
+            kind: i >= confirmed
                 ? HospitalPinKind.callFirst
                 : hospital.confirmed && !hospital.confirmationOutdatedAt(asOf)
                     ? HospitalPinKind.confirmed
@@ -170,7 +198,7 @@ class HospitalSearchState {
   /// 조건을 바꿨을 때 지도가 보여 줄 범위. 내 주변이면 나와 가까운 병원, 아니면 고른 지역의
   /// 병원이 모두 들어간다.
   GeoBounds get mapArea {
-    final (:results, callFirst: _, :elsewhere) = shown;
+    final (:results, confirmed: _, :elsewhere) = shown;
     final places = [for (final r in results) ?r.hospital.location];
     final origin = nearby ? here : null;
     final points = [
@@ -185,8 +213,7 @@ class HospitalSearchState {
         : GeoBounds.around([region!.center], minSpan: 0.8);
   }
 
-  bool _canCallFirst(Hospital h) =>
-      h.phone != null && !h.nightCareConfirmedAt(asOf);
+  bool _canCallFirst(Hospital h) => h.phone != null && _meets(h) == null;
 
   List<HospitalResult> _find(bool Function(Hospital) test) {
     final nearRegions = nearby ? _nearRegions : const <HospitalRegion>[];
@@ -236,13 +263,11 @@ class HospitalSearchState {
   /// 고르면 보게 될 병원 수. 응급이면 확인된 곳, 확인된 곳이 전국에 없으면 먼저 전화해 볼
   /// 곳을 센다.
   int countIn(HospitalRegion? region) {
-    final anyConfirmed = emergencyOnly && confirmedTotal > 0;
+    final confirmedOnly = emergencyOnly && confirmedTotal > 0;
     return directory.hospitals
         .where((h) => region == null || h.region == region)
         .where(
-          (h) =>
-              !emergencyOnly ||
-              (anyConfirmed ? h.nightCareConfirmedAt(asOf) : h.phone != null),
+          (h) => _meets(h) == true || !confirmedOnly && _canCallFirst(h),
         )
         .length;
   }
@@ -265,7 +290,7 @@ class HospitalSearchState {
     HospitalDirectory? directory,
     HospitalListFreshness? freshness,
     DateTime? asOf,
-    bool? emergencyOnly,
+    HospitalNeed? Function()? need,
     DevicePosition? position,
     bool? nearby,
     HospitalRegion? Function()? region,
@@ -276,7 +301,7 @@ class HospitalSearchState {
         directory: directory ?? this.directory,
         freshness: freshness ?? this.freshness,
         asOf: asOf ?? this.asOf,
-        emergencyOnly: emergencyOnly ?? this.emergencyOnly,
+        need: need == null ? this.need : need(),
         position: position ?? this.position,
         nearby: nearby ?? this.nearby,
         region: region == null ? this.region : region(),
@@ -304,7 +329,7 @@ class HospitalSearchViewModel
   int _nearbyTurn = 0;
 
   /// 목록을 받기 전에 정할 수 있어 상태와 따로 둔다.
-  bool _emergencyOnly = false;
+  HospitalNeed? _need;
 
   @override
   Future<HospitalSearchState> build() async {
@@ -333,16 +358,17 @@ class HospitalSearchViewModel
       freshness: saved == null
           ? HospitalListFreshness.current
           : HospitalListFreshness.refreshing,
-      emergencyOnly: _emergencyOnly,
+      need: _need,
     );
   }
 
-  /// 야간 조류 진료가 확인된 병원만 보거나 모두 본다. 고른 지역과 위치는 그대로다.
-  void showEmergencyOnly(bool value) {
-    _emergencyOnly = value;
+  /// 지금 필요한 진료에 맞는 병원을 보거나, null이면 모두 본다. 고른 지역과 위치는 그대로다.
+  void showNeed(HospitalNeed? need) {
+    _need = need;
     final current = state.valueOrNull;
     if (current == null) return;
-    state = AsyncData(current._copyWith(emergencyOnly: value));
+    // 오늘 갈 수 있는지는 시각에 따라 달라진다.
+    state = AsyncData(current._copyWith(need: () => need, asOf: _now));
   }
 
   /// 가까운 병원을 찾는다. 필요하면 위치 권한을 묻는다.

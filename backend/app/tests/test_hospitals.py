@@ -98,7 +98,7 @@ def test_hospitals_without_official_coordinates_are_flagged(operator, imported):
     assert len(without) == imported["missing_coordinates"] > 0
     assert all("coordinates" in h["missing"] and h["longitude"] is None for h in without)
     located = [h for h in hospitals if h["latitude"] is not None]
-    assert {h["coordinate_source"] for h in located} == {"seoul_open_data", "national_agents"}
+    assert {h["coordinate_source"] for h in located} == {"seoul_open_data", "national_permits"}
     assert all(33 < h["latitude"] < 39 and 124 < h["longitude"] < 132 for h in located)
 
 
@@ -145,10 +145,10 @@ def test_app_can_tell_confirmed_numbers_from_register_numbers(operator, user, im
 
     listed = user.get("/hospitals/").json()
     states = [h["phone_confirmed"] for h in listed["hospitals"]]
-    assert {s: states.count(s) for s in (True, False, None)} == {True: 6, False: 25, None: 79}
+    assert {s: states.count(s) for s in (True, False, None)} == {True: 6, False: 70, None: 34}
     used_for = {a["source"]: a["used_for"] for a in listed["attributions"]}
     assert used_for == {"aengga": ["list"], "seoul_open_data": ["coordinates", "phone"],
-                        "national_agents": ["coordinates", "phone"]}
+                        "national_permits": ["coordinates", "phone"], "national_agents": ["phone"]}
 
 
 def test_operator_confirms_a_register_number(operator, imported):
@@ -318,6 +318,26 @@ def test_old_night_care_confirmation_leaves_the_emergency_filter(operator, user,
         "verified_on": str(day_after), "night_bird_care_verified_on": str(day_after)})
     assert renewed.status_code == 200
     assert emergency() == (1, 1, 1)
+
+
+def test_visit_policy_and_phone_consult_need_a_confirmed_call(operator, user, imported):
+    known = {"visit_policy": "same_day_call", "phone_consult": "yes"}
+    h = by_source(operator, "seoul-12")
+    assert (h["visit_policy"], h["phone_consult"]) == ("unknown", "unknown")
+    for fields in ({"visit_policy": "walk_in"}, {"phone_consult": "no"}):
+        assert operator.patch(f"/admin/hospitals/{h['id']}", json=fields).status_code == 422
+
+    edit(operator, "seoul-12", **CONFIRMED, **known)
+    shown = user.get(f"/hospitals/{h['id']}").json()
+    assert {k: shown[k] for k in known} == known
+    # 확인을 되돌리려면 확인해서 적은 값도 함께 비워야 한다
+    back = {"verification_status": "pending"}
+    assert operator.patch(f"/admin/hospitals/{h['id']}", json=back).status_code == 422
+    edit(operator, "seoul-12", **back, visit_policy="unknown", phone_consult="unknown")
+
+    edit(operator, "seoul-12", **CONFIRMED, **known)
+    operator.post("/admin/hospitals/import")
+    assert by_source(operator, "seoul-12")["visit_policy"] == "same_day_call"
 
 
 def test_unconfirmed_hospitals_have_no_valid_until(user, imported):

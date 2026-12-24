@@ -177,6 +177,13 @@ class _Detail extends ConsumerWidget {
             ].join(' · '),
             style: _quietStyle,
           ),
+          if (l10n.hospitalVisit(hospital, now) case final visit?)
+            Text(visit, style: _quietStyle),
+          if (hospital.phoneConsultAt(now) case final consult?)
+            Text(
+              consult ? l10n.hospital_consultYes : l10n.hospital_consultNo,
+              style: _quietStyle,
+            ),
           if (outdated != null) ...[
             Text(
               outdated,

@@ -9,6 +9,50 @@ extension HospitalText on AppLocalizations {
   String hospitalRegionName(HospitalRegion? region) =>
       region == null ? hospital_regionAll : hospital_region(region.name);
 
+  String hospitalNeed(HospitalNeed need) => switch (need) {
+        HospitalNeed.emergency => hospital_emergency,
+        HospitalNeed.todayVisit => hospital_todayVisit,
+        HospitalNeed.phoneConsult => hospital_phoneConsult,
+      };
+
+  /// 확인된 곳만 센다.
+  String hospitalNeedCount(HospitalNeed need, int count) => switch (need) {
+        HospitalNeed.emergency => hospital_emergencyCount(count),
+        HospitalNeed.todayVisit => hospital_todayVisitCount(count),
+        HospitalNeed.phoneConsult => hospital_phoneConsultCount(count),
+      };
+
+  ({String noneTitle, String noneHereTitle, String ask, String askNoneConfirmed})
+      hospitalNeedNotice(HospitalNeed need) => switch (need) {
+            HospitalNeed.emergency => (
+                noneTitle: hospital_emergencyNoneTitle,
+                noneHereTitle: hospital_emergencyNoneHereTitle,
+                ask: emergency_callBefore,
+                askNoneConfirmed: hospital_emergencyNoneBody,
+              ),
+            HospitalNeed.todayVisit => (
+                noneTitle: hospital_todayVisitNone,
+                noneHereTitle: hospital_todayVisitNoneHere,
+                ask: hospital_todayVisitAsk,
+                askNoneConfirmed: hospital_todayVisitAsk,
+              ),
+            HospitalNeed.phoneConsult => (
+                noneTitle: hospital_phoneConsultNone,
+                noneHereTitle: hospital_phoneConsultNoneHere,
+                ask: hospital_phoneConsultAsk,
+                askNoneConfirmed: hospital_phoneConsultAsk,
+              ),
+          };
+
+  /// 전화로 확인한 당일 방문 방법. 모르거나 확인한 지 오래됐으면 null.
+  String? hospitalVisit(Hospital hospital, DateTime now) =>
+      switch (hospital.visitPolicyAt(now)) {
+        HospitalVisitPolicy.walkIn => hospital_visitWalkIn,
+        HospitalVisitPolicy.sameDayCall => hospital_visitSameDayCall,
+        HospitalVisitPolicy.reservation => hospital_visitReservation,
+        null => null,
+      };
+
   /// 내 위치를 모르면 null, 병원의 위치를 모르면 "거리 모름".
   String? hospitalDistance(HospitalSearchState state, Hospital hospital) {
     final position = state.position;

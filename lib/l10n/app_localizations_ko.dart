@@ -4045,6 +4045,61 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hospital_showAll => '전체 병원 목록 보기';
 
   @override
+  String get hospital_todayVisit => '오늘 방문';
+
+  @override
+  String get hospital_phoneConsult => '전화 상담';
+
+  @override
+  String hospital_todayVisitCount(int count) {
+    return '오늘 방문이 확인된 곳 · $count곳';
+  }
+
+  @override
+  String hospital_phoneConsultCount(int count) {
+    return '전화 상담이 확인된 곳 · $count곳';
+  }
+
+  @override
+  String get hospital_todayVisitNone => '오늘 갈 수 있다고 확인된 병원이 아직 없어요';
+
+  @override
+  String get hospital_todayVisitNoneHere => '여기에는 오늘 갈 수 있다고 확인된 병원이 없어요';
+
+  @override
+  String get hospital_todayVisitAsk => '가기 전에 전화해서 새를 진료하는지, 오늘 가도 되는지 물어보세요.';
+
+  @override
+  String get hospital_phoneConsultNone => '전화 상담을 한다고 확인된 병원이 아직 없어요';
+
+  @override
+  String get hospital_phoneConsultNoneHere => '여기에는 전화 상담을 한다고 확인된 병원이 없어요';
+
+  @override
+  String get hospital_phoneConsultAsk =>
+      '전화 상담은 진료를 대신하지 않아요. 새가 위급해 보이면 응급 진료에서 병원을 찾아 주세요.';
+
+  @override
+  String hospital_askByPhoneTitle(int count) {
+    return '전화로 먼저 물어보세요 · $count곳';
+  }
+
+  @override
+  String get hospital_visitWalkIn => '예약 없이 갈 수 있어요';
+
+  @override
+  String get hospital_visitSameDayCall => '그날 전화하고 갈 수 있어요';
+
+  @override
+  String get hospital_visitReservation => '예약이 필요해요';
+
+  @override
+  String get hospital_consultYes => '전화로 상담할 수 있어요';
+
+  @override
+  String get hospital_consultNo => '전화 상담은 하지 않아요';
+
+  @override
   String get hospital_hospitalOpenOnly => '병원은 진료 시간이에요 · 새를 보는지는 전화로 확인';
 
   @override

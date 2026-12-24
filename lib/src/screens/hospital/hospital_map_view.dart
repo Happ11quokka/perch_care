@@ -62,7 +62,7 @@ class _HospitalMapViewState extends ConsumerState<HospitalMapView> {
                         here: state.here,
                         area: state.mapArea,
                         areaKey: (
-                          state.emergencyOnly,
+                          state.need,
                           state.region,
                           state.nearby ? state.position : null,
                         ),
@@ -106,7 +106,7 @@ class _HospitalMapViewState extends ConsumerState<HospitalMapView> {
                     _Legend({for (final pin in pins) pin.kind}),
                     // 핀을 골라 전화하려는 때에도 보여야 한다. 확인된 곳이 없다는 안내가 보일 때는 거기에 있다.
                     if (state.emergencyOnly &&
-                        (selected != null || !state.shown.callFirst))
+                        (selected != null || state.shown.confirmed > 0))
                       HospitalNotice(body: l10n.emergency_callBefore),
                     if (selected == null) ..._notices(l10n, pins.length),
                     Padding(
@@ -127,19 +127,20 @@ class _HospitalMapViewState extends ConsumerState<HospitalMapView> {
 
   List<Widget> _notices(AppLocalizations l10n, int onMap) {
     final state = widget.state;
-    final (:results, :callFirst, :elsewhere) = state.shown;
+    final (:results, :confirmed, :elsewhere) = state.shown;
     final unplaced = state.shownWithoutPlace;
     return [
       if (widget.status == HospitalMapStatus.slow)
         HospitalNotice(title: l10n.hospital_mapSlow),
       if (state.locationPending) HospitalLocationNotice(state),
-      if (callFirst) ...[
-        HospitalNoneConfirmed(state, callable: results.isNotEmpty),
-        if (results.isNotEmpty)
+      if (state.need case final need? when !state.emergencyOnly || confirmed == 0) ...[
+        HospitalNeedNotice(state),
+        if (results.length > confirmed)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: HospitalCallFirstHeader(
-              count: results.length,
+              need,
+              count: results.length - confirmed,
               elsewhere: elsewhere,
             ),
           ),

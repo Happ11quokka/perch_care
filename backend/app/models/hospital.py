@@ -25,6 +25,11 @@ class Hospital(Base):
             "night_bird_care <> 'yes' OR (night_bird_care_verified_on IS NOT NULL AND verification_status = 'confirmed')",
             name="ck_hospitals_night_bird_care",
         ),
+        # 당일 방문과 전화 상담도 전화로 확인해야 적을 수 있다.
+        CheckConstraint(
+            "(visit_policy = 'unknown' AND phone_consult = 'unknown') OR verification_status = 'confirmed'",
+            name="ck_hospitals_visit",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -50,6 +55,9 @@ class Hospital(Base):
     night_bird_care: Mapped[str] = mapped_column(String(10), nullable=False, default="unknown")  # unknown | yes | no
     night_bird_care_verified_on: Mapped[date | None] = mapped_column(Date)
     night_bird_care_note: Mapped[str | None] = mapped_column(Text)
+    # unknown | walk_in(예약 없이) | same_day_call(당일 전화 후) | reservation(예약해야). 확인일은 verified_on을 함께 쓴다
+    visit_policy: Mapped[str] = mapped_column(String(20), nullable=False, default="unknown", server_default="unknown")
+    phone_consult: Mapped[str] = mapped_column(String(10), nullable=False, default="unknown", server_default="unknown")  # unknown | yes | no
 
     verification_status: Mapped[str] = mapped_column(String(10), nullable=False, default="pending")  # pending | confirmed
     verified_on: Mapped[date | None] = mapped_column(Date)
