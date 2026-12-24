@@ -24,6 +24,35 @@ class Region(StrEnum):
     ULSAN = "ulsan"
     BUSAN = "busan"
     JEJU = "jeju"
+    # 중국어권은 도시로 나눈다.
+    BEIJING = "beijing"
+    TIANJIN = "tianjin"
+    SHENYANG = "shenyang"
+    ZHENGZHOU = "zhengzhou"
+    NANJING = "nanjing"
+    SUZHOU = "suzhou"
+    SHANGHAI = "shanghai"
+    HANGZHOU = "hangzhou"
+    WUHAN = "wuhan"
+    CHENGDU = "chengdu"
+    GUANGZHOU = "guangzhou"
+    DONGGUAN = "dongguan"
+    HONGKONG = "hongkong"
+    TAIPEI = "taipei"
+
+
+Country = Literal["KR", "CN", "HK", "TW"]
+_OVERSEAS: dict[str, Country] = {
+    **dict.fromkeys(("beijing", "tianjin", "shenyang", "zhengzhou", "nanjing", "suzhou", "shanghai", "hangzhou",
+                     "wuhan", "chengdu", "guangzhou", "dongguan"), "CN"),
+    "hongkong": "HK",
+    "taipei": "TW",
+}
+
+
+def country_of(region: str | None) -> Country:
+    """전화번호, 시간대, 공휴일의 기준. 지역을 모르는 병원은 한국 초안에만 있다."""
+    return _OVERSEAS.get(region, "KR")
 
 
 # ── 진료 시간 ─────────────────────────────────────────────────────────

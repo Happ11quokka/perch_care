@@ -27,9 +27,14 @@ admin_router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(
 
 
 @router.get("/", response_model=HospitalListResponse)
-async def list_hospitals(region: Region | None = None, emergency: bool = False, db: AsyncSession = Depends(get_db)):
-    """조류 진료 병원 목록. 거리는 앱이 계산한다. 사용자 위치는 받지 않는다(접속 기록에 남기 때문이다)."""
-    return await service.list_hospitals(db, region, emergency)
+async def list_hospitals(
+    region: Region | None = None, emergency: bool = False, overseas: bool = False, db: AsyncSession = Depends(get_db)
+):
+    """조류 진료 병원 목록. 거리는 앱이 계산한다. 사용자 위치는 받지 않는다(접속 기록에 남기 때문이다).
+
+    확인을 마친 해외 병원은 overseas=true일 때만 넣는다. 이 값을 모르는 앱은 모두 한국 병원으로 보여 주기 때문이다.
+    """
+    return await service.list_hospitals(db, region, emergency, overseas)
 
 
 @router.get("/{hospital_id}", response_model=HospitalResponse)

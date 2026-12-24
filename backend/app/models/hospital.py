@@ -63,7 +63,7 @@ class Hospital(Base):
     verified_on: Mapped[date | None] = mapped_column(Date)
     evidence_level: Mapped[str | None] = mapped_column(String(20))  # official_page | source_visit | listed
     evidence: Mapped[str | None] = mapped_column(Text)
-    source: Mapped[str] = mapped_column(String(30), nullable=False)  # aengga | operator
+    source: Mapped[str] = mapped_column(String(30), nullable=False)  # aengga | own_research | operator
     source_url: Mapped[str | None] = mapped_column(String(500))
     source_checked_on: Mapped[date | None] = mapped_column(Date)
     note: Mapped[str | None] = mapped_column(Text)  # 운영자 메모. 앱에 보내지 않는다

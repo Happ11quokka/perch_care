@@ -6,27 +6,44 @@ from datetime import date, datetime, time, timedelta, timezone
 
 import holidays
 
-from app.schemas.hospital import DayHours, OpenState, OpenStatus, WeekHours
+from app.schemas.hospital import Country, DayHours, OpenState, OpenStatus, WeekHours
 
-# 병원 시간대. 첫 범위가 한국뿐이고 한국은 서머타임이 없다.
+# 병원 시간대. 한국은 +9, 중국 본토·홍콩·대만은 +8이고 모두 서머타임이 없다.
 KST = timezone(timedelta(hours=9))
+_CHINESE_TIME = timezone(timedelta(hours=8))
 WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 LOOKAHEAD_DAYS = 14
 
 # 음력 명절과 대체공휴일을 연도마다 계산한다. 해마다 자료를 넣을 필요가 없다.
 # 임시공휴일은 미리 알 수 없어 holiday_overrides로 더한다.
-_KOREA = holidays.country_holidays("KR", language="ko")
+_HOLIDAYS = {
+    country: holidays.country_holidays(country, language=language)
+    for country, language in (("KR", "ko"), ("CN", "zh_CN"), ("HK", "zh_HK"), ("TW", "zh_TW"))
+}
+# 설날(除夕, 春节, 農曆年初一)과 추석(中秋节)
+_MAJOR = ("설날", "추석", "除夕", "春节", "春節", "農曆年初", "中秋")
+_SPRING_FESTIVAL_DAYS = 8
 
 
 class HolidayCalendar:
-    def __init__(self, overrides: dict[date, tuple[str, bool]] | None = None):
+    """한 나라의 공휴일과 시간대. overrides는 운영자가 적은 한국의 임시공휴일이다."""
+
+    def __init__(self, country: Country = "KR", overrides: dict[date, tuple[str, bool]] | None = None):
+        self.country = country
+        self.zone = KST if country == "KR" else _CHINESE_TIME
         self.overrides = overrides or {}
 
     def name(self, day: date) -> str | None:
         if day in self.overrides:
             name, is_holiday = self.overrides[day]
             return name if is_holiday else None
-        return _KOREA.get(day)
+        name = _HOLIDAYS[self.country].get(day)
+        # 본토의 춘절 연휴에는 이름 없는 주말과 '休息日'(대체 휴일)이 섞여 있다. 그날의 평소 시간을 믿지 않게 모두 춘절로 본다.
+        if self.country == "CN" and (name is None or name.startswith("休息日")) and any(
+            "除夕" in _HOLIDAYS["CN"].get(day - timedelta(days=i), "") for i in range(1, _SPRING_FESTIVAL_DAYS)
+        ):
+            return "春节"
+        return name
 
     def calculated(self, year: int) -> dict[date, str]:
         return dict(holidays.country_holidays("KR", years=year, language="ko"))
@@ -36,7 +53,7 @@ def day_hours(week: WeekHours, day: date, calendar: HolidayCalendar) -> DayHours
     holiday = calendar.name(day)
     if holiday is None:
         return getattr(week, WEEKDAYS[day.weekday()])
-    if "설날" in holiday or "추석" in holiday:
+    if any(name in holiday for name in _MAJOR):
         if week.major_holiday:
             return week.major_holiday
         # 공휴일에 쉬는 곳은 명절에도 쉰다. 공휴일에 여는 곳이 명절에도 여는지는 모른다.
@@ -44,15 +61,14 @@ def day_hours(week: WeekHours, day: date, calendar: HolidayCalendar) -> DayHours
     return week.holiday
 
 
-def _at(day: date, minute: int) -> datetime:
-    return datetime.combine(day, time(), KST) + timedelta(minutes=minute)
-
-
 def open_status(
     hours: WeekHours | None, bird_hours: WeekHours | None, now: datetime, calendar: HolidayCalendar
 ) -> OpenStatus:
     """조류 진료 시간이 있으면 그것으로, 없으면 병원 시간으로 계산한다."""
-    now = now.astimezone(KST)
+    def _at(day: date, minute: int) -> datetime:
+        return datetime.combine(day, time(), calendar.zone) + timedelta(minutes=minute)
+
+    now = now.astimezone(calendar.zone)
     today = now.date()
     week = bird_hours or hours
     result = dict(basis=None, today=None, today_holiday=calendar.name(today), next_change_at=None, next_open_at=None)

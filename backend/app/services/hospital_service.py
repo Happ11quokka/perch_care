@@ -25,6 +25,7 @@ from app.schemas.hospital import (
     RegionCount,
     ReportCreate,
     WeekHours,
+    country_of,
 )
 from app.services.opening_hours import KST, HolidayCalendar, open_status
 
@@ -38,6 +39,9 @@ REGIONS = {
     "경남": Region.GYEONGNAM, "대구": Region.DAEGU, "울산": Region.ULSAN, "부산": Region.BUSAN, "제주": Region.JEJU,
     "미상": None,
 }
+OVERSEAS_CHECKED_ON = date(2026, 12, 24)
+# 국가번호 없이 적으면 안 된다. 베이징의 010은 한국에서 누르면 한국 휴대폰으로 걸린다.
+DIAL_CODES = {"CN": "+86", "HK": "+852", "TW": "+886"}
 EVIDENCE_LEVELS = {"공식 페이지": "official_page", "앵가 대면 확인": "source_visit", "목록만": "listed"}
 
 # 앱에 보여 줄 출처. 앵가는 CC BY 4.0이라 이름, 링크, 라이선스, 수정 사실을 적어야 한다.
@@ -149,6 +153,42 @@ def _read_draft() -> dict[str, dict]:
     return draft
 
 
+def _international(phone: str, country: str) -> str:
+    if not phone.startswith("+"):
+        phone = f"{DIAL_CODES[country]}-{phone.removeprefix('0')}"
+    return phone.replace(" ", "-")
+
+
+def _read_overseas_draft() -> dict[str, dict]:
+    """중국어권 초안. 병원에 확인할 때까지 운영자에게만 보인다."""
+    draft = {}
+    with (DATA / "hospitals-cn-draft.csv").open(encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            r = {k: v.strip() or None for k, v in row.items()}
+            if r["name"].startswith("（"):
+                continue  # 아직 이름을 모르는 병원
+            country, city = r["id"].split("-")[:2]
+            region = {"hk": Region.HONGKONG, "tw": Region.TAIPEI}.get(country) or Region(city)
+            official = r["evidence_level"] == "공식 페이지"
+            phone = _international(r["phone"], country_of(region)) if r["phone"] else None
+            draft[r["id"]] = dict(
+                name=r["name"],
+                region=region,
+                address=r["address"],
+                phone=phone,
+                phone_source=("official_channel" if official else "unofficial_page") if phone else None,
+                phone_as_of=OVERSEAS_CHECKED_ON if phone else None,
+                night_bird_care_note=r["bird_emergency"],
+                evidence_level="official_page" if official else "listed",
+                evidence=r["bird_evidence"],
+                source="own_research",
+                source_url=r["source_url"],
+                source_checked_on=OVERSEAS_CHECKED_ON,
+                note=" · ".join(filter(None, (f"전화 순서: {r['call_priority']}", r["note"]))),
+            )
+    return draft
+
+
 def _dump_week(week: dict | WeekHours | None) -> dict | None:
     if week is None:
         return None
@@ -175,7 +215,7 @@ def _importable(hospital: Hospital, values: dict) -> dict:
 async def import_draft(db: AsyncSession) -> ImportResult:
     """초안을 등록한다. 몇 번을 실행해도 결과가 같고, 운영자가 고치거나 확인한 값은 그대로 둔다."""
     await db.execute(text("SELECT pg_advisory_xact_lock(hashtext('hospital_import'))"))
-    draft = _read_draft()
+    draft = _read_draft() | _read_overseas_draft()
     existing = {
         h.source_id: h
         for h in await db.scalars(select(Hospital).where(Hospital.source_id.in_(draft)).with_for_update())
@@ -192,7 +232,7 @@ async def import_draft(db: AsyncSession) -> ImportResult:
         elif changes := _apply(hospital, _importable(hospital, values)):
             db.add(HospitalChange(hospital_id=hospital.id, action="updated", actor="import", changes=changes))
             updated += 1
-        missing += hospital.latitude is None
+        missing += hospital.latitude is None and country_of(hospital.region) == "KR"
     return ImportResult(total=len(draft), created=created, updated=updated,
                         unchanged=len(draft) - created - updated, missing_coordinates=missing)
 
@@ -218,6 +258,16 @@ def _normalize(hospital: Hospital, sent: dict) -> dict:
     elif "address" in values and values["address"] != hospital.address:
         # 좌표 없이 주소만 바뀌면 옛 좌표는 틀린 값이 된다.
         values |= {"latitude": None, "longitude": None, "coordinate_source": None}
+
+    region = values.get("region", hospital.region)
+    if region is None and country_of(hospital.region) != "KR":
+        raise _invalid("해외 병원은 도시를 비울 수 없습니다.")
+    if code := DIAL_CODES.get(country_of(region)):
+        phone = values.get("phone", hospital.phone)
+        if phone and not phone.startswith(f"{code}-"):
+            raise _invalid(f"해외 병원의 전화는 국가번호부터 적어 주세요. 예: {code}-")
+        if values.get("latitude", hospital.latitude) is not None:
+            raise _invalid("해외 병원은 좌표를 적지 않습니다. 앱이 이름과 도시로 지도 앱을 엽니다.")
 
     phone_confirmed = values.pop("phone_confirmed", False)
     if phone_confirmed and not values.get("phone", hospital.phone):
@@ -293,12 +343,12 @@ async def list_admin_hospitals(db: AsyncSession) -> list[AdminHospitalResponse]:
 
 
 async def _admin_responses(db: AsyncSession, hospitals) -> list[AdminHospitalResponse]:
-    calendar, at = await _calendar(db), now()
+    calendars, at = await _calendars(db), now()
     out = []
     for h in hospitals:
-        fields = _response_fields(h, calendar, at)
+        fields = _response_fields(h, calendars, at)
         missing = [name for name, absent in (
-            ("address", not fields["address_complete"]), ("coordinates", h.latitude is None),
+            ("address", not fields["address_complete"]), ("coordinates", h.latitude is None and country_of(h.region) == "KR"),
             ("phone", h.phone is None), ("hours", h.hours is None and h.bird_hours is None),
         ) if absent]
         extra = {f: getattr(h, f) for f in AdminHospitalResponse.model_fields if f not in fields and f != "missing"}
@@ -310,21 +360,27 @@ async def _admin_responses(db: AsyncSession, hospitals) -> list[AdminHospitalRes
 
 def _address_complete(address: str | None) -> bool:
     """번지나 건물 번호까지 있는지. '인천광역시'처럼 시만 있으면 길찾기에 쓸 수 없다."""
-    return bool(address and re.search(r"(동|가|리|로|길)\s*\d", address))
+    return bool(address and re.search(r"(동|가|리|로|길)\s*\d|\d[号號]", address))
 
 
-def _response_fields(h: Hospital, calendar: HolidayCalendar, at: datetime) -> dict:
+def _response_fields(h: Hospital, calendars: dict[str, HolidayCalendar], at: datetime) -> dict:
     hours = WeekHours.model_validate(h.hours) if h.hours else None
     bird_hours = WeekHours.model_validate(h.bird_hours) if h.bird_hours else None
     computed = dict(address_complete=_address_complete(h.address),
                     phone_confirmed=h.phone_source in CONFIRMED_PHONE_SOURCES if h.phone else None, hours=hours, bird_hours=bird_hours,
                     verified_until=verified_until(h), night_bird_care_valid_until=night_care_valid_until(h),
-                    status=open_status(hours, bird_hours, at, calendar))
+                    status=open_status(hours, bird_hours, at, calendars[country_of(h.region)]))
     return computed | {f: getattr(h, f) for f in HospitalResponse.model_fields if f not in computed}
 
 
-async def _calendar(db: AsyncSession) -> HolidayCalendar:
-    return HolidayCalendar({o.day: (o.name, o.is_holiday) for o in await db.scalars(select(HolidayOverride))})
+async def _calendars(db: AsyncSession) -> dict[str, HolidayCalendar]:
+    overrides = {o.day: (o.name, o.is_holiday) for o in await db.scalars(select(HolidayOverride))}
+    return {"KR": HolidayCalendar("KR", overrides), **{c: HolidayCalendar(c) for c in DIAL_CODES}}
+
+
+def _shown(h: Hospital | None) -> bool:
+    """앱에 보일 병원. 해외 병원은 병원에 확인하고 동의를 받은 뒤에만 보인다."""
+    return h is not None and h.is_active and (country_of(h.region) == "KR" or h.verification_status == "confirmed")
 
 
 def verified_until(h: Hospital) -> date | None:
@@ -347,15 +403,20 @@ def is_emergency(h: Hospital, today: date) -> bool:
     return until is not None and today <= until
 
 
-async def list_hospitals(db: AsyncSession, region: Region | None, emergency: bool) -> HospitalListResponse:
-    hospitals = list(await db.scalars(select(Hospital).where(Hospital.is_active).order_by(Hospital.name, Hospital.id)))
-    calendar, at = await _calendar(db), now()
+async def list_hospitals(
+    db: AsyncSession, region: Region | None, emergency: bool, overseas: bool
+) -> HospitalListResponse:
+    hospitals = [
+        h for h in await db.scalars(select(Hospital).where(Hospital.is_active).order_by(Hospital.name, Hospital.id))
+        if _shown(h) and (overseas or country_of(h.region) == "KR")
+    ]
+    calendars, at = await _calendars(db), now()
     emergency_ids = {h.id for h in hospitals if is_emergency(h, at.date())}
     sources = {"list": {h.source for h in hospitals}, "coordinates": {h.coordinate_source for h in hospitals},
                "phone": {h.phone_source for h in hospitals}}
     return HospitalListResponse(
         hospitals=[
-            HospitalResponse(**_response_fields(h, calendar, at)) for h in hospitals
+            HospitalResponse(**_response_fields(h, calendars, at)) for h in hospitals
             if (region is None or h.region == region) and (not emergency or h.id in emergency_ids)
         ],
         total=len(hospitals),
@@ -372,16 +433,16 @@ async def list_hospitals(db: AsyncSession, region: Region | None, emergency: boo
 
 
 async def get_hospital(db: AsyncSession, hospital_id: UUID) -> HospitalResponse:
-    hospital = await db.scalar(select(Hospital).where(Hospital.id == hospital_id, Hospital.is_active))
-    if hospital is None:
+    hospital = await db.get(Hospital, hospital_id)
+    if not _shown(hospital):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Hospital not found")
-    return HospitalResponse(**_response_fields(hospital, await _calendar(db), now()))
+    return HospitalResponse(**_response_fields(hospital, await _calendars(db), now()))
 
 
 # ── 틀린 정보 신고 ──────────────────────────────────────────────────────
 
 async def report(db: AsyncSession, hospital_id: UUID, user_id: UUID, data: ReportCreate) -> None:
-    if not await db.scalar(select(Hospital.id).where(Hospital.id == hospital_id, Hospital.is_active)):
+    if not _shown(await db.get(Hospital, hospital_id)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Hospital not found")
     at = now()
     values = dict(detail=data.detail, reported_at=at)
@@ -427,7 +488,7 @@ async def resolve_report(db: AsyncSession, report_id: UUID) -> None:
 # ── 공휴일 ────────────────────────────────────────────────────────────
 
 async def list_holidays(db: AsyncSession, year: int) -> list[HolidayResponse]:
-    calendar = await _calendar(db)
+    calendar = (await _calendars(db))["KR"]
     days = {
         day: HolidayResponse(day=day, name=name, is_holiday=True, overridden=False)
         for day, name in calendar.calculated(year).items()

@@ -74,17 +74,25 @@ def status(user, hospital: dict) -> dict:
 
 # ── 등록 ─────────────────────────────────────────────────────────────
 
-def test_draft_in_the_server_is_the_researched_draft():
-    research = Path(__file__).resolve().parents[3] / "docs/research/avian-hospitals/hospitals-draft.csv"
+@pytest.mark.parametrize("folder,name", [
+    ("avian-hospitals", "hospitals-draft.csv"), ("avian-hospitals-cn", "hospitals-cn-draft.csv"),
+])
+def test_draft_in_the_server_is_the_researched_draft(folder, name):
+    research = Path(__file__).resolve().parents[3] / "docs/research" / folder / "hospitals-draft.csv"
     if not research.exists():
         pytest.skip("저장소 전체가 있을 때만 비교한다")
-    assert (hospital_service.DATA / research.name).read_bytes() == research.read_bytes()
+    assert (hospital_service.DATA / name).read_bytes() == research.read_bytes()
+
+
+def korean(operator) -> list[dict]:
+    return [h for h in operator.get("/admin/hospitals").json() if h["source"] == "aengga"]
 
 
 def test_importing_twice_keeps_110_unverified_hospitals(operator, user, imported):
-    assert (imported["total"], imported["created"]) == (110, 110)
+    assert (imported["total"], imported["created"]) == (139, 139)  # 한국 110, 중국어권 29
     again = operator.post("/admin/hospitals/import").json()
-    assert (again["created"], again["updated"], again["unchanged"]) == (0, 0, 110)
+    assert (again["created"], again["updated"], again["unchanged"]) == (0, 0, 139)
+    assert len(korean(operator)) == 110
 
     listed = user.get("/hospitals/").json()
     assert listed["total"] == len(listed["hospitals"]) == 110
@@ -93,7 +101,7 @@ def test_importing_twice_keeps_110_unverified_hospitals(operator, user, imported
 
 
 def test_hospitals_without_official_coordinates_are_flagged(operator, imported):
-    hospitals = operator.get("/admin/hospitals").json()
+    hospitals = korean(operator)
     without = [h for h in hospitals if h["latitude"] is None]
     assert len(without) == imported["missing_coordinates"] > 0
     assert all("coordinates" in h["missing"] and h["longitude"] is None for h in without)
@@ -107,7 +115,7 @@ def test_incomplete_addresses_and_unknown_region(operator, imported):
     assert (nowhere["address"], nowhere["region"], nowhere["address_complete"]) == (None, None, False)
     assert (city_only["address"], city_only["region"], city_only["address_complete"]) == ("인천광역시", "incheon", False)
     assert "address" in nowhere["missing"] and "address" in city_only["missing"]
-    complete = [h for h in operator.get("/admin/hospitals").json() if h["address_complete"]]
+    complete = [h for h in korean(operator) if h["address_complete"]]
     assert len(complete) == 108
 
 
@@ -509,3 +517,81 @@ def test_operator_adds_and_removes_holidays(operator, user, at):
 def test_holidays_are_calculated_for_years_ahead(operator):
     names = {h["day"]: h["name"] for h in operator.get("/admin/holidays", params={"year": 2035}).json()}
     assert (names["2035-02-08"], names["2035-09-16"], names["2035-10-03"]) == ("설날", "추석", "개천절")
+
+
+# ── 중국어권 ───────────────────────────────────────────────────────────
+
+ABROAD = {"overseas": True}
+
+
+def test_overseas_draft_is_only_for_the_operator_until_confirmed(operator, user, imported):
+    panda = by_source(operator, "cn-chengdu-01")
+    assert (panda["region"], panda["verification_status"], panda["address_complete"]) == ("chengdu", "pending", True)
+    assert "coordinates" not in panda["missing"]
+    assert user.get("/hospitals/", params=ABROAD).json()["total"] == 110
+    assert user.get(f"/hospitals/{panda['id']}").status_code == 404
+    assert user.post(f"/hospitals/{panda['id']}/reports", json={"kind": "phone"}).status_code == 404
+
+    edit(operator, "cn-chengdu-01", **CONFIRMED)
+    listed = user.get("/hospitals/", params=ABROAD).json()
+    assert [h["name"] for h in listed["hospitals"] if h["region"] == "chengdu"] == [panda["name"]]
+    assert user.get(f"/hospitals/{panda['id']}").status_code == 200
+    # overseas를 모르는 앱은 한국 병원으로 보여 주므로 보내지 않는다
+    assert user.get("/hospitals/").json()["total"] == 110
+
+    edit(operator, "cn-chengdu-01", is_active=False)  # 병원이 싣지 말아 달라고 했다
+    assert user.get("/hospitals/", params=ABROAD).json()["total"] == 110
+
+
+def test_overseas_numbers_start_with_the_country_code(operator, imported):
+    abroad = [h for h in operator.get("/admin/hospitals").json() if h["source"] == "own_research"]
+    assert len(abroad) == 29
+    # 베이징의 010을 그대로 두면 한국에서 한국 휴대폰으로 걸린다
+    assert by_source(operator, "cn-beijing-01")["phone"] == "+86-10-62731234"
+    assert by_source(operator, "cn-chengdu-01")["phone"] == "+86-18584818326"
+    assert by_source(operator, "hk-01")["phone"] == "+852-2687-1030"
+    assert by_source(operator, "tw-02")["phone"] == "+886-2-2653-3636"
+    codes = {"hongkong": "+852-", "taipei": "+886-"}
+    assert all(h["phone"].startswith(codes.get(h["region"], "+86-")) for h in abroad if h["phone"])
+    assert (by_source(operator, "cn-shanghai-02")["phone_confirmed"], by_source(operator, "cn-beijing-01")["phone_confirmed"]) == (False, True)
+
+
+@pytest.mark.parametrize("fields", [
+    {"phone": "010-62731234"}, {"phone": "+852-2687-1030"}, {"latitude": 37.5, "longitude": 127.0}, {"region": None},
+])
+def test_bad_overseas_edits_are_rejected(operator, imported, fields):
+    before = by_source(operator, "cn-beijing-01")
+    assert operator.patch(f"/admin/hospitals/{before['id']}", json=fields).status_code == 422
+    assert by_source(operator, "cn-beijing-01") == before
+
+
+@pytest.mark.parametrize("region,time,state,next_change", [
+    ("chengdu", "2027-01-04 09:59", "closed", "2027-01-04T09:00:00+08:00"),    # 한국 9시 59분은 중국 8시 59분
+    ("chengdu", "2027-01-04 10:00", "open", "2027-01-04T13:00:00+08:00"),
+    ("hongkong", "2027-01-05 00:30", "closed", "2027-01-05T09:00:00+08:00"),   # 그곳은 아직 월요일 밤
+    ("chengdu", "2027-05-05 11:00", "closed", None),     # 노동절 대체 휴일. 한국의 어린이날과 관계없다
+    ("hongkong", "2027-05-05 11:00", "open", None),
+    ("hongkong", "2027-07-01 11:00", "closed", None),
+    ("taipei", "2027-07-01 11:00", "open", None),
+    ("taipei", "2027-02-08 11:00", "closed", None),
+])
+def test_overseas_hours_use_local_time_and_holidays(operator, user, at, region, time, state, next_change):
+    hospital = add(operator, region=region, hours=WEEK, **CONFIRMED)
+    at(time)
+    now = status(user, hospital)
+    assert now["state"] == state
+    assert next_change in (None, now["next_change_at"])
+
+
+def test_mainland_spring_festival_is_unknown_until_known(operator, user, at):
+    hospital = add(operator, region="chengdu", hours={**WEEK, "holiday": WEEKDAY}, **CONFIRMED)
+    for day, state in {"2027-02-04": "open", "2027-02-05": "unknown", "2027-02-11": "unknown", "2027-02-12": "unknown",
+                       "2027-02-15": "open", "2027-10-06": "open"}.items():
+        at(f"{day} 11:00")
+        assert (day, status(user, hospital)["state"]) == (day, state)
+
+
+def test_korean_holiday_override_does_not_change_overseas_hours(operator, user, at):
+    hospital = add(operator, region="chengdu", hours=WEEK, **CONFIRMED)
+    operator.put("/admin/holidays/2027-01-04", json={"name": "임시공휴일"})
+    assert status(user, hospital)["state"] == "open"
