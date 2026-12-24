@@ -1,3 +1,4 @@
+NSLocationAlwaysAndWhenInUseUsageDescription = "仅用于计算您与附近鸟类诊疗医院的距离，并在医院地图上显示您所在的位置。不使用本应用时不会获取您的位置。不会保存您的位置，也不会发送到我们的服务器。";
 NSLocationWhenInUseUsageDescription = "仅用于计算您与附近鸟类诊疗医院的距离，并在医院地图上显示您所在的位置。不会保存您的位置，也不会发送到我们的服务器。";
 NSCameraUsageDescription = "用于拍摄鸟儿的照片进行查看，以及读取食物成分表。";
 NSPhotoLibraryUsageDescription = "用于选择鸟儿的照片和食物成分表照片。";
