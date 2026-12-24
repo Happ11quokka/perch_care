@@ -530,6 +530,16 @@ final _hospitals = HospitalDirectory(
       ),
     ),
     const Hospital(id: 'h2', name: '이름만 아는 동물병원'),
+    Hospital(
+      id: 'h3',
+      name: '전화로 확인한 조류특수동물의료센터 해운대센텀점',
+      region: HospitalRegion.busan,
+      phone: '051-0000-0000',
+      confirmed: true,
+      verifiedUntil: DateTime(2100),
+      visitPolicy: HospitalVisitPolicy.sameDayCall,
+      phoneConsult: true,
+    ),
   ],
   attributions: const [
     HospitalAttribution(
