@@ -69,7 +69,7 @@ class HospitalCard extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       hospital.name,
-                      locale: const Locale('ko'),
+                      locale: hospital.textLocale,
                       style: PerchText.titleS.copyWith(
                         color: closed
                             ? AppColors.textSecondary
@@ -117,10 +117,17 @@ class HospitalCard extends ConsumerWidget {
                     ),
                   _CardAction(
                     icon: PerchIconData.directions,
-                    label: l10n.hospital_directions,
+                    label: l10n.hospitalMapAction(hospital),
                     onSunken: closed,
                     onTap: () => showHospitalDirections(context, ref, hospital),
                   ),
+                  if (hospital.area == HospitalArea.chinese)
+                    _CardAction(
+                      icon: PerchIconData.copy,
+                      label: l10n.hospital_copyAddress,
+                      onSunken: closed,
+                      onTap: () => copyHospitalAddress(context, hospital),
+                    ),
                 ],
               ),
             ],

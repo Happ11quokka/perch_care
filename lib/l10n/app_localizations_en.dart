@@ -3351,6 +3351,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'ulsan': 'Ulsan',
       'busan': 'Busan',
       'jeju': 'Jeju',
+      'beijing': 'Beijing',
+      'tianjin': 'Tianjin',
+      'shenyang': 'Shenyang',
+      'zhengzhou': 'Zhengzhou',
+      'nanjing': 'Nanjing',
+      'suzhou': 'Suzhou',
+      'shanghai': 'Shanghai',
+      'hangzhou': 'Hangzhou',
+      'wuhan': 'Wuhan',
+      'chengdu': 'Chengdu',
+      'guangzhou': 'Guangzhou',
+      'dongguan': 'Dongguan',
+      'hongkong': 'Hong Kong',
+      'taipei': 'Taipei',
       'other': '',
     });
     return '$_temp0';
@@ -4732,4 +4746,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get graph_weekly => 'Line: weekly averages';
+
+  @override
+  String get hospital_areaKorea => 'Korea';
+
+  @override
+  String get hospital_areaChinese => 'Chinese-speaking';
+
+  @override
+  String get hospital_cityAll => 'All cities';
+
+  @override
+  String get hospital_cityNote =>
+      'Tap a city to see its clinics. Numbers show how many clinics there are. This is a simple diagram, so positions and distances aren\'t exact.';
+
+  @override
+  String get hospital_openMap => 'Open map';
+
+  @override
+  String get hospital_copyAddress => 'Copy address';
+
+  @override
+  String get hospital_copiedLocal => 'Clinic name and address copied';
+
+  @override
+  String get hospital_mapOpenTitle => 'Which map should we open?';
+
+  @override
+  String get hospital_mapSearchCity =>
+      'The map will search by clinic name and city. Please check the address to make sure it\'s the right place.';
+
+  @override
+  String get hospital_mapAmap => 'Open in Amap';
+
+  @override
+  String get hospital_mapAmapWeb => 'Open Amap on the web';
+
+  @override
+  String get hospital_mapBaidu => 'Open in Baidu Maps';
+
+  @override
+  String get hospital_mapBaiduWeb => 'Open Baidu Maps on the web';
+
+  @override
+  String get hospital_mapApple => 'Open in Apple Maps';
+
+  @override
+  String get hospital_todayHoursLocal => 'Today\'s hours (local time)';
+
+  @override
+  String get hospital_holidayLocal => 'Today is a public holiday there';
 }

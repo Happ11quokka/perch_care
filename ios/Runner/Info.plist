@@ -55,6 +55,8 @@
 	<array>
 		<string>kakaomap</string>
 		<string>nmap</string>
+		<string>iosamap</string>
+		<string>baidumap</string>
 		<string>tel</string>
 	</array>
 	<key>LSRequiresIPhoneOS</key>

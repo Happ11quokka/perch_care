@@ -289,6 +289,18 @@ void _flows(String language) {
     await tester.finish();
   });
 
+  testWidgets('중국어권에서 도시를 고르고 주소를 복사한다', (tester) async {
+    await start(tester, LayoutWorld(), '${RoutePaths.angbaksa}/hospitals');
+    await tester.tapText(l10n.hospital_areaChinese);
+    await tester.tapText(l10n.hospital_regionCount(
+      l10n.hospital_region('chengdu'),
+      '1',
+    ));
+    await tester.tapText(l10n.hospital_openMap);
+    await tester.tapText(l10n.hospital_copyAddress);
+    await tester.finish();
+  });
+
   testWidgets('지도에서 병원을 고르고, 응급으로 바꾸고, 목록으로 돌아온다', (tester) async {
     await start(tester, LayoutWorld(), '${RoutePaths.angbaksa}/hospitals');
     await tester.tapText(l10n.hospital_viewMap);

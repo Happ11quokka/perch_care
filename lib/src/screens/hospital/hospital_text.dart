@@ -1,13 +1,37 @@
+import 'dart:ui' show Locale;
+
 import 'package:intl/intl.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../models/hospital.dart';
 import '../../view_models/hospital/hospital_search_view_model.dart';
 
+/// 병원 이름과 주소를 그릴 때의 글꼴 규칙. 한자는 지역마다 모양이 다르다.
+extension HospitalLocale on Hospital {
+  Locale get textLocale => switch (region) {
+        HospitalRegion.hongkong ||
+        HospitalRegion.taipei =>
+          const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+        _ when area == HospitalArea.chinese => const Locale('zh'),
+        _ => const Locale('ko'),
+      };
+}
+
 /// 병원 화면의 글. 모르는 것은 모른다고 적는다.
 extension HospitalText on AppLocalizations {
   String hospitalRegionName(HospitalRegion? region) =>
       region == null ? hospital_regionAll : hospital_region(region.name);
+
+  String hospitalArea(HospitalArea area) => switch (area) {
+        HospitalArea.korea => hospital_areaKorea,
+        HospitalArea.chinese => hospital_areaChinese,
+      };
+
+  /// 좌표를 모르는 해외 병원은 길찾기가 아니라 검색을 연다.
+  String hospitalMapAction(Hospital hospital) => switch (hospital.area) {
+        HospitalArea.korea => hospital_directions,
+        HospitalArea.chinese => hospital_openMap,
+      };
 
   String hospitalNeed(HospitalNeed need) => switch (need) {
         HospitalNeed.emergency => hospital_emergency,
@@ -53,10 +77,10 @@ extension HospitalText on AppLocalizations {
         null => null,
       };
 
-  /// 내 위치를 모르면 null, 병원의 위치를 모르면 "거리 모름".
+  /// 내 위치를 모르거나 해외 병원이면 null, 병원의 위치를 모르면 "거리 모름".
   String? hospitalDistance(HospitalSearchState state, Hospital hospital) {
     final position = state.position;
-    if (position == null) return null;
+    if (position == null || hospital.area != HospitalArea.korea) return null;
     final meters = state.metersTo(hospital);
     if (meters == null) return hospital_distanceUnknown;
     if (position.approximate) {
@@ -104,13 +128,13 @@ extension HospitalText on AppLocalizations {
     final opens = status.nextOpenAt;
     return [
       hospitalState(status.state),
-      if (opens != null) hospital_opensAt(_when(opens, now)),
+      if (opens != null) hospital_opensAt(_when(opens, now, status.area)),
     ].join(' · ');
   }
 
-  String _when(DateTime instant, DateTime now) {
-    final at = HospitalStatus.hospitalClock(instant);
-    final today = HospitalStatus.hospitalClock(now);
+  String _when(DateTime instant, DateTime now, HospitalArea area) {
+    final at = area.clock(instant);
+    final today = area.clock(now);
     final days = DateTime.utc(at.year, at.month, at.day)
         .difference(DateTime.utc(today.year, today.month, today.day))
         .inDays;

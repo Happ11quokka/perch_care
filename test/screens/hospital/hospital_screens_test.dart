@@ -1,6 +1,5 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -117,6 +116,17 @@ Hospital _night(GeoPoint? location) => Hospital(
       nightBirdCareValidUntil: DateTime(2100),
     );
 
+Hospital _abroad(String name, HospitalRegion region) => Hospital(
+      id: name,
+      name: name,
+      region: region,
+      address: '前锋街1号',
+      addressComplete: true,
+      phone: '+86-18500000000',
+      confirmed: true,
+      verifiedUntil: DateTime(2100),
+    );
+
 void main() {
   late _MockHospitals hospitals;
   late _MockLocation location;
@@ -200,6 +210,103 @@ void main() {
     await tester.pumpAndSettle();
     return lookupAppLocalizations(Locale(language));
   }
+
+  group('중국어권', () {
+    void withAbroad(List<Hospital> abroad) =>
+        when(() => hospitals.fetchAll()).thenAnswer(
+          (_) async => HospitalDirectory(
+            hospitals: [_withPhone, _nameOnly, ...abroad],
+          ),
+        );
+
+    testWidgets('확인된 병원이 없으면 한국 목록만 보인다', (tester) async {
+      final l10n = await open(tester, '/hospitals');
+      expect(find.text(l10n.hospital_areaChinese), findsNothing);
+    });
+
+    testWidgets('약도에서 도시를 골라 전화하고, 지도 앱을 고르고, 주소를 복사한다', (tester) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String;
+          }
+          return null;
+        },
+      );
+      withAbroad([
+        _abroad('成都医院', HospitalRegion.chengdu),
+        _abroad('北京医院', HospitalRegion.beijing),
+        _abroad('香港醫院', HospitalRegion.hongkong),
+      ]);
+      final l10n = await open(tester, '/hospitals', language: 'zh');
+      expect(find.text('成都医院'), findsNothing);
+
+      await tester.tap(find.text(l10n.hospital_areaChinese).last);
+      await tester.pumpAndSettle();
+      expect(find.text(_withPhone.name), findsNothing);
+      expect(find.text('香港醫院'), findsOneWidget);
+      // 한국에서만 되는 것은 보이지 않는다.
+      expect(find.text(l10n.hospital_nearMe), findsNothing);
+      expect(find.text(l10n.hospital_viewMap), findsNothing);
+      expect(find.text(l10n.hospital_locationTitle), findsNothing);
+
+      await tester.tap(find.bySemanticsLabel('成都 1'));
+      await tester.pumpAndSettle();
+      expect(find.text('成都医院'), findsOneWidget);
+      expect(find.text('香港醫院'), findsNothing);
+
+      await tester.tap(find.text(l10n.hospital_call));
+      await tester.pumpAndSettle();
+      verify(() => apps.dial('+86-18500000000')).called(1);
+
+      await tester.tap(find.text(l10n.hospital_openMap));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.hospital_mapSearchCity), findsOneWidget);
+      expect(find.text(l10n.hospital_mapKakao), findsNothing);
+      await tester.tap(find.text(l10n.hospital_mapAmapWeb));
+      await tester.pumpAndSettle();
+      verify(() => apps.openDirections(MapApp.amap, any())).called(1);
+
+      await tester.tap(find.text(l10n.hospital_openMap));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.hospital_copyAddress).last);
+      await tester.pumpAndSettle();
+      expect(copied, '成都医院\n前锋街1号');
+      expect(find.text(l10n.hospital_copiedLocal), findsOneWidget);
+
+      await tester.tap(find.text(l10n.hospital_cityAll));
+      await tester.pumpAndSettle();
+      expect(find.text('北京医院'), findsOneWidget);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    });
+
+    testWidgets('상세에는 한국 시간, 한국어 주소 안내, 한국 자료의 출처가 없다', (tester) async {
+      withAbroad([_abroad('成都医院', HospitalRegion.chengdu)]);
+      final l10n = await open(tester, '/hospitals/成都医院', language: 'zh');
+      expect(find.text('成都医院'), findsOneWidget);
+      expect(find.text(l10n.hospital_todayHoursLocal), findsOneWidget);
+      expect(find.text(l10n.hospital_todayHours), findsNothing);
+      expect(find.text(l10n.hospital_showDriver), findsNothing);
+      expect(find.text(l10n.hospital_sources), findsNothing);
+    });
+
+    testWidgets('도시가 적으면 약도 대신 칩으로 고른다', (tester) async {
+      withAbroad([
+        _abroad('成都医院', HospitalRegion.chengdu),
+        _abroad('北京医院', HospitalRegion.beijing),
+      ]);
+      final l10n = await open(tester, '/hospitals');
+      await tester.tap(find.text(l10n.hospital_areaChinese).last);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.hospital_cityNote), findsNothing);
+      await tester.tap(find.text('청두 1'));
+      await tester.pumpAndSettle();
+      expect(find.text('北京医院'), findsNothing);
+      expect(find.text('成都医院'), findsOneWidget);
+    });
+  });
 
   testWidgets('질문을 다 쓰면 앵박사 첫 화면에서 병원을 찾고, 닫으면 돌아온다', (tester) async {
     final l10n = await open(tester, '/');

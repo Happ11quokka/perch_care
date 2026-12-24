@@ -31,7 +31,9 @@ class HospitalRegionChips extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     Widget chip(HospitalRegion? region, int count) => PerchChip(
           label: l10n.hospital_regionCount(
-            l10n.hospitalRegionName(region),
+            region == null && state.area == HospitalArea.chinese
+                ? l10n.hospital_cityAll
+                : l10n.hospitalRegionName(region),
             '$count',
           ),
           selected: !state.nearby && state.region == region,

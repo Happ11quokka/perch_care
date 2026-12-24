@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -96,14 +95,13 @@ final _bodyStyle = PerchText.body.copyWith(color: AppColors.textPrimary);
 final _smallStyle = PerchText.bodyS.copyWith(color: AppColors.textPrimary);
 final _quietStyle = PerchText.bodyS.copyWith(color: AppColors.textSecondary);
 
-/// 병원 이름과 주소는 한국어 글꼴 규칙으로 그린다.
-const _korean = Locale('ko');
-
 class _Detail extends ConsumerWidget {
   const _Detail(this.hospital, this.state);
 
   final Hospital hospital;
   final HospitalSearchState state;
+
+  bool get _korean => hospital.area == HospitalArea.korea;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -122,7 +120,7 @@ class _Detail extends ConsumerWidget {
         _facts(context, ref, l10n),
         gap,
         // 한국어를 못 읽는 사용자가 택시 기사에게 보여 준다.
-        if (l10n.localeName != 'ko') ...[
+        if (l10n.localeName != 'ko' && _korean) ...[
           HospitalLinkRow(
             label: l10n.hospital_showDriver,
             onTap: () => _showToDriver(context, l10n),
@@ -143,8 +141,10 @@ class _Detail extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.xxl),
         HospitalListAge(state),
-        const SizedBox(height: AppSpacing.lg),
-        HospitalSources(state.directory.attributions),
+        if (_korean) ...[
+          const SizedBox(height: AppSpacing.lg),
+          HospitalSources(state.directory.attributions),
+        ],
       ],
     );
   }
@@ -166,7 +166,7 @@ class _Detail extends ConsumerWidget {
         children: [
           Text(
             hospital.name,
-            locale: _korean,
+            locale: hospital.textLocale,
             style: PerchText.titleM.copyWith(color: AppColors.textPrimary),
           ),
           Text(
@@ -215,7 +215,7 @@ class _Detail extends ConsumerWidget {
                   onPressed: () => callHospital(context, ref, hospital),
                 ),
               PerchButton.secondary(
-                label: l10n.hospital_directions,
+                label: l10n.hospitalMapAction(hospital),
                 size: PerchButtonSize.medium,
                 onPressed: () => showHospitalDirections(context, ref, hospital),
               ),
@@ -244,7 +244,10 @@ class _Detail extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          Text(l10n.hospital_todayHours, style: _labelStyle),
+          Text(
+            _korean ? l10n.hospital_todayHours : l10n.hospital_todayHoursLocal,
+            style: _labelStyle,
+          ),
           Text(
             l10n.hospitalStatus(hospital.birdStatusAt(now), now),
             style: _bodyStyle,
@@ -254,7 +257,11 @@ class _Detail extends ConsumerWidget {
               [l10n.hospitalHours(today), ?breaks].join('\n'),
               style: _smallStyle,
             ),
-          if (status.isHoliday) Text(l10n.hospital_holiday, style: _quietStyle),
+          if (status.isHoliday)
+            Text(
+              _korean ? l10n.hospital_holiday : l10n.hospital_holidayLocal,
+              style: _quietStyle,
+            ),
           if (today != null)
             Text(
               outdated
@@ -267,7 +274,7 @@ class _Detail extends ConsumerWidget {
           else
             Text(l10n.hospital_hoursUnknownBody, style: _quietStyle),
           if (hospital.hoursText case final text?)
-            Text(text, locale: _korean, style: _quietStyle),
+            Text(text, locale: hospital.textLocale, style: _quietStyle),
           const Divider(
             height: 1,
             thickness: 1,
@@ -277,7 +284,7 @@ class _Detail extends ConsumerWidget {
             children: [
               Expanded(child: Text(l10n.hospital_address, style: _labelStyle)),
               TextButton(
-                onPressed: () => _copy(context, l10n),
+                onPressed: () => copyHospitalAddress(context, hospital),
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.textPrimary,
                   minimumSize: const Size(44, 44),
@@ -288,7 +295,7 @@ class _Detail extends ConsumerWidget {
             ],
           ),
           if (address != null)
-            Text(address, locale: _korean, style: _smallStyle),
+            Text(address, locale: hospital.textLocale, style: _smallStyle),
           if (!hospital.addressComplete)
             Text(
               address == null
@@ -320,13 +327,6 @@ class _Detail extends ConsumerWidget {
     );
   }
 
-  Future<void> _copy(BuildContext context, AppLocalizations l10n) async {
-    await Clipboard.setData(
-      ClipboardData(text: [hospital.name, ?hospital.address].join('\n')),
-    );
-    if (context.mounted) PerchToast.show(context, l10n.hospital_copied);
-  }
-
   void _showToDriver(BuildContext context, AppLocalizations l10n) {
     showPerchBottomSheet<void>(
       context,
@@ -344,13 +344,13 @@ class _Detail extends ConsumerWidget {
             Text(l10n.hospital_showDriverBody, style: _quietStyle),
             Text(
               hospital.name,
-              locale: _korean,
+              locale: hospital.textLocale,
               style: PerchText.titleL.copyWith(color: AppColors.textPrimary),
             ),
             if (hospital.address case final address?)
               Text(
                 address,
-                locale: _korean,
+                locale: hospital.textLocale,
                 style: PerchText.titleM.copyWith(color: AppColors.textPrimary),
               ),
             if (!hospital.addressComplete)

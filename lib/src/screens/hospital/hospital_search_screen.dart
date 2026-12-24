@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../models/hospital.dart';
 import '../../router/app_tab.dart';
 import '../../router/navigation_extensions.dart';
 import '../../router/visit_summary_navigation.dart';
@@ -13,6 +14,7 @@ import '../../view_models/hospital/hospital_search_view_model.dart';
 import '../../widgets/app_loading.dart';
 import '../../widgets/perch/perch.dart';
 import 'hospital_card.dart';
+import 'hospital_city_picker.dart';
 import 'hospital_map_view.dart';
 import 'hospital_parts.dart';
 import 'hospital_text.dart';
@@ -20,7 +22,8 @@ import 'hospital_text.dart';
 /// 조류 진료 병원 찾기 (Figma M1, M2). `openHospitalSearch`로 연다.
 ///
 /// 처음에는 전국 목록이고, 위치는 사용자가 눌렀을 때만 묻는다. 지도도 눌러야 열린다.
-/// 열면 네이버와 통신하기 때문이다.
+/// 열면 네이버와 통신하기 때문이다. 확인된 중국어권 병원이 있으면 한국과 나눠 보여 주고,
+/// 그곳은 지도 대신 도시 약도로 찾는다.
 class HospitalSearchScreen extends ConsumerStatefulWidget {
   const HospitalSearchScreen({super.key, this.emergency = false});
 
@@ -46,6 +49,8 @@ class _HospitalSearchScreenState extends ConsumerState<HospitalSearchScreen> {
   Widget build(BuildContext context) {
     final search = ref.watch(hospitalSearchViewModelProvider);
     final map = ref.watch(hospitalMapViewModelProvider);
+    final korean = search.valueOrNull?.area == HospitalArea.korea;
+    final onMap = korean && map.onMap;
 
     return Scaffold(
       backgroundColor: AppColors.surfacePage,
@@ -59,9 +64,11 @@ class _HospitalSearchScreenState extends ConsumerState<HospitalSearchScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _TitleRow(map: search.hasValue ? map : null),
+                  _TitleRow(map: korean ? map : null),
                   if (search.valueOrNull case final state?) ...[
-                    _FilterRow(state, onMap: map.onMap),
+                    // 지도는 한국뿐이고, 글자가 크면 이 줄이 지도 자리를 다 차지한다.
+                    if (state.hasChinese && !onMap) _AreaRow(state.area),
+                    _FilterRow(state, onMap: onMap),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(
                         AppSpacing.lg,
@@ -81,7 +88,7 @@ class _HospitalSearchScreenState extends ConsumerState<HospitalSearchScreen> {
               skipLoadingOnReload: true,
               loading: AppLoading.fullPage,
               error: (_, _) => const HospitalLoadFailed(),
-              data: (state) => map.onMap
+              data: (state) => onMap
                   ? HospitalMapView(state, map)
                   : _Results(
                       state,
@@ -132,6 +139,36 @@ class _TitleRow extends ConsumerWidget {
   }
 }
 
+class _AreaRow extends ConsumerWidget {
+  const _AreaRow(this.selected);
+
+  final HospitalArea selected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        0,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      child: PerchSegment(
+        items: [
+          for (final area in HospitalArea.values)
+            PerchSegmentItem(value: area, label: l10n.hospitalArea(area)),
+        ],
+        selected: selected,
+        onChanged: (area) {
+          ref.read(hospitalMapViewModelProvider.notifier).close();
+          ref.read(hospitalSearchViewModelProvider.notifier).selectArea(area);
+        },
+      ),
+    );
+  }
+}
+
 class _FilterRow extends ConsumerWidget {
   const _FilterRow(this.state, {required this.onMap});
 
@@ -143,6 +180,7 @@ class _FilterRow extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final viewModel = ref.read(hospitalSearchViewModelProvider.notifier);
     final count = state.results.length;
+    final korean = state.area == HospitalArea.korea;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -167,39 +205,41 @@ class _FilterRow extends ConsumerWidget {
                   onTap: () =>
                       viewModel.showNeed(state.need == need ? null : need),
                 ),
-              PerchChip(
-                label: l10n.hospital_nearMe,
-                selected: state.nearby,
-                onSheet: true,
-                onTap: () async {
-                  // 시스템 창이 뜨기 전에 위치를 어디에 쓰는지 먼저 알린다.
-                  if (state.position == null) {
-                    final agreed = await _askForLocation(context);
-                    if (agreed != true) return;
-                  }
-                  await viewModel.showNearby();
-                },
-              ),
-              PerchChip(
-                label: l10n.hospital_regionChip(
-                  l10n.hospitalRegionName(state.region),
+              if (korean) ...[
+                PerchChip(
+                  label: l10n.hospital_nearMe,
+                  selected: state.nearby,
+                  onSheet: true,
+                  onTap: () async {
+                    // 시스템 창이 뜨기 전에 위치를 어디에 쓰는지 먼저 알린다.
+                    if (state.position == null) {
+                      final agreed = await _askForLocation(context);
+                      if (agreed != true) return;
+                    }
+                    await viewModel.showNearby();
+                  },
                 ),
-                selected: !state.nearby,
-                onSheet: true,
-                onTap: () => showPerchBottomSheet<void>(
-                  context,
-                  builder: (sheet) => PerchBottomSheet(
-                    title: l10n.hospital_regionTitle,
-                    child: HospitalRegionChips(
-                      state: state,
-                      onSelected: (region) {
-                        viewModel.selectRegion(region);
-                        Navigator.pop(sheet);
-                      },
+                PerchChip(
+                  label: l10n.hospital_regionChip(
+                    l10n.hospitalRegionName(state.region),
+                  ),
+                  selected: !state.nearby,
+                  onSheet: true,
+                  onTap: () => showPerchBottomSheet<void>(
+                    context,
+                    builder: (sheet) => PerchBottomSheet(
+                      title: l10n.hospital_regionTitle,
+                      child: HospitalRegionChips(
+                        state: state,
+                        onSelected: (region) {
+                          viewModel.selectRegion(region);
+                          Navigator.pop(sheet);
+                        },
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
           Semantics(
@@ -209,7 +249,7 @@ class _FilterRow extends ConsumerWidget {
                   ? l10n.hospitalNeedCount(state.need!, count)
                   : onMap
                   ? l10n.hospital_mapCount(count)
-                  : state.position == null
+                  : state.position == null || !korean
                   ? l10n.hospital_sortName(count)
                   : l10n.hospital_sortDistance(count),
               style: PerchText.caption.copyWith(color: AppColors.textSecondary),
@@ -259,6 +299,7 @@ class _Results extends ConsumerWidget {
     final viewModel = ref.read(hospitalSearchViewModelProvider.notifier);
     final emergency = state.emergencyOnly;
     final everyHospital = state.need == null;
+    final korean = state.area == HospitalArea.korea;
     final (:results, :confirmed, :elsewhere) = state.shown;
     final callFirst = results.length - confirmed;
     final noneNearby = everyHospital && state.nearby && results.every((r) => r.meters == null);
@@ -270,11 +311,13 @@ class _Results extends ConsumerWidget {
       onTap: () => openVisitSummary(context),
     );
     final before = [
+      if (!korean)
+        HospitalCityPicker(state: state, onSelected: viewModel.selectRegion),
       if (mapUnavailable) HospitalNotice(title: l10n.hospital_mapUnavailable),
       if (!everyHospital) HospitalNeedNotice(state),
-      if (state.locationPending)
+      if (korean && state.locationPending)
         HospitalLocationNotice(state)
-      else if (state.position == null && state.region == null)
+      else if (korean && state.position == null && state.region == null)
         _askForLocation(l10n, viewModel),
       if (emergency) visitSummary,
       if (everyHospital && results.isEmpty && !state.nearby)
@@ -304,8 +347,11 @@ class _Results extends ConsumerWidget {
             onSelected: viewModel.selectRegion,
           ),
         ),
-      if (state.position != null) Text(l10n.hospital_distanceNote, style: caption),
-      HospitalSources(state.directory.attributions),
+      if (korean) ...[
+        if (state.position != null)
+          Text(l10n.hospital_distanceNote, style: caption),
+        HospitalSources(state.directory.attributions),
+      ],
     ];
 
     return RefreshIndicator(
@@ -319,7 +365,7 @@ class _Results extends ConsumerWidget {
       },
       child: ListView.separated(
         // 조건을 바꾸면 맨 위부터 보여 준다.
-        key: ValueKey((state.nearby, state.region, state.need)),
+        key: ValueKey((state.area, state.nearby, state.region, state.need)),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
           AppSpacing.lg,

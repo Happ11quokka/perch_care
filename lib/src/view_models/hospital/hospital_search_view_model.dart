@@ -63,13 +63,14 @@ class HospitalSearchState {
     required this.directory,
     required this.asOf,
     this.freshness = HospitalListFreshness.current,
+    HospitalArea area = HospitalArea.korea,
     this.need,
     this.position,
     this.nearby = false,
     this.region,
     this.locating = false,
     this.locationProblem,
-  });
+  }) : _area = area;
 
   /// "내 주변"으로 보는 직선거리.
   static const nearbyMeters = 50000.0;
@@ -79,6 +80,20 @@ class HospitalSearchState {
 
   final HospitalDirectory directory;
   final HospitalListFreshness freshness;
+  final HospitalArea _area;
+
+  /// 중국어권은 보여 줄 병원이 있을 때만 고를 수 있다.
+  bool get hasChinese => _in(HospitalArea.chinese).isNotEmpty;
+
+  /// 지금 보는 목록. 아래의 병원과 수는 모두 이 안에서만 찾고 센다.
+  HospitalArea get area => hasChinese ? _area : HospitalArea.korea;
+
+  List<Hospital> get _hospitals => _in(area).toList();
+
+  // 서버도 확인한 곳만 보낸다. 확인하지 않은 해외 병원은 어떤 경우에도 보여 주지 않는다.
+  Iterable<Hospital> _in(HospitalArea area) => directory.hospitals.where(
+        (h) => h.area == area && (area == HospitalArea.korea || h.confirmed),
+      );
 
   /// 야간 진료 확인이 아직 유효한지 따지는 시각. 목록을 새로 받거나 받으려 할 때마다,
   /// 적어도 한국 자정마다 바뀐다.
@@ -121,9 +136,9 @@ class HospitalSearchState {
         HospitalNeed.phoneConsult => h.phoneConsultAt(asOf),
       };
 
-  /// [need]에 맞는다고 확인된 전국의 병원 수.
+  /// [need]에 맞는다고 확인된, [area] 전체의 병원 수.
   int get confirmedTotal =>
-      directory.hospitals.where((h) => _meets(h) == true).length;
+      _hospitals.where((h) => _meets(h) == true).length;
 
   /// [need]에 맞는지 몰라서 먼저 전화해 볼 병원. 확인되지 않은 곳이므로 [results]와 섞지
   /// 않는다. 지금 조건에 전화번호를 아는 병원이 없으면 다른 지역까지 가까운 순으로 찾고
@@ -138,7 +153,7 @@ class HospitalSearchState {
           _ => double.infinity,
         };
     final all = [
-      for (final h in directory.hospitals)
+      for (final h in _hospitals)
         if (_canCallFirst(h)) (hospital: h, meters: metersTo(h)),
     ]..sort((a, b) {
         final order = away(a.hospital).compareTo(away(b.hospital));
@@ -219,7 +234,7 @@ class HospitalSearchState {
     final nearRegions = nearby ? _nearRegions : const <HospitalRegion>[];
     final located = <HospitalResult>[];
     final others = <HospitalResult>[];
-    for (final hospital in directory.hospitals) {
+    for (final hospital in _hospitals) {
       if (!test(hospital)) continue;
       if (!nearby && region != null && hospital.region != region) continue;
       final result = (hospital: hospital, meters: metersTo(hospital));
@@ -257,14 +272,14 @@ class HospitalSearchState {
 
   /// 좌표를 모르고 [results]에도 없는 병원 수.
   int get hiddenUnlocatedCount =>
-      directory.hospitals.where((h) => h.location == null).length -
+      _hospitals.where((h) => h.location == null).length -
       results.where((r) => r.hospital.location == null).length;
 
   /// 고르면 보게 될 병원 수. 응급이면 확인된 곳, 확인된 곳이 전국에 없으면 먼저 전화해 볼
   /// 곳을 센다.
   int countIn(HospitalRegion? region) {
     final confirmedOnly = emergencyOnly && confirmedTotal > 0;
-    return directory.hospitals
+    return _hospitals
         .where((h) => region == null || h.region == region)
         .where(
           (h) => _meets(h) == true || !confirmedOnly && _canCallFirst(h),
@@ -274,9 +289,10 @@ class HospitalSearchState {
 
   /// 병원이 있는 지역과 [countIn]. 위치를 알면 가까운 지역부터다.
   List<({HospitalRegion region, int count})> get regions {
+    final hospitals = _hospitals;
     final regions = [
       for (final region in HospitalRegion.values)
-        if (directory.hospitals.any((h) => h.region == region))
+        if (hospitals.any((h) => h.region == region))
           (region: region, count: countIn(region)),
     ];
     if (position case final position?) {
@@ -290,6 +306,7 @@ class HospitalSearchState {
     HospitalDirectory? directory,
     HospitalListFreshness? freshness,
     DateTime? asOf,
+    HospitalArea? area,
     HospitalNeed? Function()? need,
     DevicePosition? position,
     bool? nearby,
@@ -301,6 +318,7 @@ class HospitalSearchState {
         directory: directory ?? this.directory,
         freshness: freshness ?? this.freshness,
         asOf: asOf ?? this.asOf,
+        area: area ?? _area,
         need: need == null ? this.need : need(),
         position: position ?? this.position,
         nearby: nearby ?? this.nearby,
@@ -405,6 +423,19 @@ class HospitalSearchViewModel
   Future<void> _showNearbyIfAllowed() async {
     final turn = _turn;
     if (await _location.isAllowed() && turn == _turn) await showNearby();
+  }
+
+  /// 한국과 중국어권을 오간다. 고른 진료는 그대로 두고 지역은 처음부터 고른다.
+  void selectArea(HospitalArea area) {
+    final current = state.valueOrNull;
+    if (current == null || current.area == area) return;
+    _turn++;
+    state = AsyncData(current._copyWith(
+      area: area,
+      nearby: false,
+      region: () => null,
+      locationProblem: () => null,
+    ));
   }
 
   void selectRegion(HospitalRegion? region) {

@@ -422,16 +422,16 @@ void main() {
     });
 
     test('미리 받아 둔 목록을 기다리지 않고 보여 주고, 전에 받은 것이라고 밝힌다', () async {
-      when(() => api.get('/hospitals/')).thenAnswer(
+      when(() => api.get('/hospitals/', queryParams: {'overseas': 'true'})).thenAnswer(
         (_) async => {'hospitals': _list, 'attributions': const []},
       );
       final repository = container.read(hospitalRepositoryProvider);
       await repository.prepareForOffline();
       await repository.prepareForOffline(); // 하루 안에는 다시 받지 않는다
-      verify(() => api.get('/hospitals/')).called(1);
+      verify(() => api.get('/hospitals/', queryParams: {'overseas': 'true'})).called(1);
 
       final slow = Completer<Object>();
-      when(() => api.get('/hospitals/')).thenAnswer((_) => slow.future);
+      when(() => api.get('/hospitals/', queryParams: {'overseas': 'true'})).thenAnswer((_) => slow.future);
       await open();
       expect(names(), hasLength(_list.length));
       expect(state().freshness, HospitalListFreshness.refreshing);
@@ -441,7 +441,7 @@ void main() {
       expect(names(), hasLength(_list.length));
       expect(state().freshness, HospitalListFreshness.outdated);
 
-      when(() => api.get('/hospitals/')).thenAnswer(
+      when(() => api.get('/hospitals/', queryParams: {'overseas': 'true'})).thenAnswer(
         (_) async => {'hospitals': [_list.first], 'attributions': const []},
       );
       expect(await viewModel().refresh(), isTrue);
@@ -450,10 +450,87 @@ void main() {
     });
 
     test('받아 둔 목록이 없으면 불러오지 못했다고 알린다', () async {
-      when(() => api.get('/hospitals/')).thenThrow(Exception('offline'));
+      when(() => api.get('/hospitals/', queryParams: {'overseas': 'true'})).thenThrow(Exception('offline'));
       container.listen(hospitalSearchViewModelProvider, (_, _) {});
       await pumpEventQueue();
       expect(container.read(hospitalSearchViewModelProvider).hasError, isTrue);
+    });
+  });
+
+  group('중국어권', () {
+    const yes = {
+      'night_bird_care': 'unknown',
+      'verification_status': 'confirmed',
+      'verified_on': '2026-12-20',
+      'verified_until': '2027-06-18',
+    };
+
+    test('확인된 병원이 없으면 고를 수 없고, 확인되지 않은 병원은 오더라도 숨긴다', () async {
+      when(() => hospitals.fetchAll()).thenAnswer((_) async => directory([
+            ..._list,
+            _json('청두 확인 예정', region: 'chengdu', phone: '+86-28-1'),
+          ]));
+      await open();
+      expect(state().hasChinese, isFalse);
+      viewModel().selectArea(HospitalArea.chinese);
+      expect(state().area, HospitalArea.korea);
+      expect(names(), hasLength(_list.length));
+    });
+
+    test('한국과 섞지 않고, 확인된 병원이 있는 도시만 센다', () async {
+      when(() => hospitals.fetchAll()).thenAnswer((_) async => directory([
+            ..._list,
+            _json('청두', region: 'chengdu', phone: '+86-28-1', night: yes),
+            _json('홍콩', region: 'hongkong', phone: '+852-1', night: yes),
+            _json('베이징 확인 예정', region: 'beijing', phone: '+86-10-1'),
+          ]));
+      await open();
+      await viewModel().showNearby();
+      expect(names(), isNot(contains('청두')));
+      expect(state().countIn(null), _list.length);
+
+      viewModel().selectArea(HospitalArea.chinese);
+      expect(state().nearby, isFalse);
+      expect(names(), ['청두', '홍콩']);
+      expect(
+        {for (final r in state().regions) r.region: r.count},
+        {HospitalRegion.chengdu: 1, HospitalRegion.hongkong: 1},
+      );
+
+      // 전화해 볼 병원도 한국에서 찾지 않는다.
+      viewModel().selectRegion(HospitalRegion.chengdu);
+      viewModel().showNeed(HospitalNeed.emergency);
+      expect([for (final r in state().shown.results) r.hospital.name], ['청두']);
+      expect(state().shown.confirmed, 0);
+
+      viewModel().selectArea(HospitalArea.korea);
+      expect((state().region, state().need), (null, HospitalNeed.emergency));
+    });
+
+    test('보던 병원이 모두 빠지면 한국 목록으로 돌아온다', () async {
+      when(() => hospitals.fetchAll()).thenAnswer((_) async =>
+          directory([..._list, _json('청두', region: 'chengdu', night: yes)]));
+      await open();
+      viewModel().selectArea(HospitalArea.chinese);
+      when(() => hospitals.fetchAll())
+          .thenAnswer((_) async => directory(_list));
+      await viewModel().refresh();
+      expect(state().area, HospitalArea.korea);
+      expect(names(), hasLength(_list.length));
+    });
+
+    test('날짜는 그곳 시각으로 바뀐다', () {
+      final chengdu = directory([
+        _json('청두', region: 'chengdu', night: yes),
+      ]).hospitals.single;
+      // 중국의 자정은 한국보다 한 시간 늦다.
+      expect(chengdu.status.validUntil, DateTime.utc(2027, 1, 4, 16));
+      final lastHour = DateTime.utc(2027, 6, 18, 15, 30);
+      expect(chengdu.confirmationOutdatedAt(lastHour), isFalse);
+      expect(
+        chengdu.confirmationOutdatedAt(DateTime.utc(2027, 6, 18, 16)),
+        isTrue,
+      );
     });
   });
 

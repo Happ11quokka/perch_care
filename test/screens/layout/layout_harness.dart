@@ -540,6 +540,18 @@ final _hospitals = HospitalDirectory(
       visitPolicy: HospitalVisitPolicy.sameDayCall,
       phoneConsult: true,
     ),
+    for (final city in HospitalRegion.values)
+      if (city.area == HospitalArea.chinese)
+        Hospital(
+          id: city.name,
+          name: '${city.localName}珍禽異獸及寵物動物醫院',
+          region: city,
+          address: '香港 荃灣沙咀道186號維多利亞中心1樓102號舖',
+          addressComplete: true,
+          phone: '+86-18500000000',
+          confirmed: true,
+          verifiedUntil: DateTime(2100),
+        ),
   ],
   attributions: const [
     HospitalAttribution(

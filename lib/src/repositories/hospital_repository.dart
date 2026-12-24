@@ -10,7 +10,7 @@ import '../services/api/api_client.dart';
 class ReportLimitReached implements Exception {}
 
 abstract class HospitalRepository {
-  /// 전국 목록. 고른 지역이나 위치는 보내지 않는다. 주소에 넣으면 서버의 접속 기록에
+  /// 전체 목록. 고른 지역이나 위치는 보내지 않는다. 주소에 넣으면 서버의 접속 기록에
   /// 남기 때문이다. 받은 목록은 휴대폰에 두어 인터넷이 없을 때 [lastKnown]으로 본다.
   Future<HospitalDirectory> fetchAll();
 
@@ -34,13 +34,19 @@ class HospitalRepositoryImpl implements HospitalRepository {
 
   final ApiClient _api;
 
+  /// 이 앱은 해외 병원을 한국 병원과 나눠 보여 줄 수 있다. 누구나 같은 값을 보낸다.
+  static const _withOverseas = {'overseas': 'true'};
+
   /// 누구에게나 같은 공개 자료라 로그아웃해도 남긴다.
   static const _savedKey = 'hospital_directory';
   static const _savedMaxAge = Duration(days: 1);
 
   @override
   Future<HospitalDirectory> fetchAll() async {
-    final json = await _api.get('/hospitals/') as Map<String, dynamic>;
+    final json = await _api.get(
+      '/hospitals/',
+      queryParams: _withOverseas,
+    ) as Map<String, dynamic>;
     final receivedAt = DateTime.now();
     final directory = HospitalDirectory.fromJson(json, receivedAt: receivedAt);
     try {

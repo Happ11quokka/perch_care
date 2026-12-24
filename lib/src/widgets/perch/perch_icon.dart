@@ -45,6 +45,7 @@ enum PerchIconData {
   greeting('greeting', 15),
   phone('phone', 16),
   directions('directions', 16),
+  copy('copy', 16),
 
   /// "위급해요" 버튼의 느낌표.
   emergency('emergency', 14),

@@ -20,7 +20,8 @@ class ExternalAppRepositoryImpl implements ExternalAppRepository {
   @override
   Future<Set<MapApp>> installedMapApps() async => {
         for (final app in MapApp.values)
-          if (await _canOpen(Uri.parse('${app.scheme}://'))) app,
+          if (app.scheme case final scheme?)
+            if (await _canOpen(Uri.parse('$scheme://'))) app,
       };
 
   @override

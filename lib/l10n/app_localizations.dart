@@ -5419,7 +5419,7 @@ abstract class AppLocalizations {
   /// No description provided for @hospital_region.
   ///
   /// In ko, this message translates to:
-  /// **'{region, select, seoul{서울} gyeonggi{경기} incheon{인천} gangwon{강원} chungbuk{충북} chungnam{충남} daejeon{대전} sejong{세종} jeonbuk{전북} jeonnam{전남} gwangju{광주} gyeongbuk{경북} gyeongnam{경남} daegu{대구} ulsan{울산} busan{부산} jeju{제주} other{}}'**
+  /// **'{region, select, seoul{서울} gyeonggi{경기} incheon{인천} gangwon{강원} chungbuk{충북} chungnam{충남} daejeon{대전} sejong{세종} jeonbuk{전북} jeonnam{전남} gwangju{광주} gyeongbuk{경북} gyeongnam{경남} daegu{대구} ulsan{울산} busan{부산} jeju{제주} beijing{베이징} tianjin{톈진} shenyang{선양} zhengzhou{정저우} nanjing{난징} suzhou{쑤저우} shanghai{상하이} hangzhou{항저우} wuhan{우한} chengdu{청두} guangzhou{광저우} dongguan{둥관} hongkong{홍콩} taipei{타이베이} other{}}'**
   String hospital_region(String region);
 
   /// No description provided for @hospital_regionChip.
@@ -6991,7 +6991,7 @@ abstract class AppLocalizations {
   /// No description provided for @hospital_emergencySeeConfirmed.
   ///
   /// In ko, this message translates to:
-  /// **'확인된 {count}곳 전국에서 보기'**
+  /// **'확인된 {count}곳 모두 보기'**
   String hospital_emergencySeeConfirmed(int count);
 
   /// No description provided for @hospital_callFirstTitle.
@@ -7491,6 +7491,102 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'선은 주 평균'**
   String get graph_weekly;
+
+  /// No description provided for @hospital_areaKorea.
+  ///
+  /// In ko, this message translates to:
+  /// **'한국'**
+  String get hospital_areaKorea;
+
+  /// No description provided for @hospital_areaChinese.
+  ///
+  /// In ko, this message translates to:
+  /// **'중국어권'**
+  String get hospital_areaChinese;
+
+  /// No description provided for @hospital_cityAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'모든 도시'**
+  String get hospital_cityAll;
+
+  /// No description provided for @hospital_cityNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'도시를 누르면 그곳의 병원을 보여 드려요. 숫자는 병원 수예요. 간단히 그린 그림이라 위치와 거리는 실제와 달라요.'**
+  String get hospital_cityNote;
+
+  /// No description provided for @hospital_openMap.
+  ///
+  /// In ko, this message translates to:
+  /// **'지도 열기'**
+  String get hospital_openMap;
+
+  /// No description provided for @hospital_copyAddress.
+  ///
+  /// In ko, this message translates to:
+  /// **'주소 복사'**
+  String get hospital_copyAddress;
+
+  /// No description provided for @hospital_copiedLocal.
+  ///
+  /// In ko, this message translates to:
+  /// **'병원 이름과 주소를 복사했어요'**
+  String get hospital_copiedLocal;
+
+  /// No description provided for @hospital_mapOpenTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'어떤 지도로 열까요?'**
+  String get hospital_mapOpenTitle;
+
+  /// No description provided for @hospital_mapSearchCity.
+  ///
+  /// In ko, this message translates to:
+  /// **'병원 이름과 도시로 검색해요. 찾은 곳이 맞는지 주소를 확인해 주세요.'**
+  String get hospital_mapSearchCity;
+
+  /// No description provided for @hospital_mapAmap.
+  ///
+  /// In ko, this message translates to:
+  /// **'고덕지도로 열기'**
+  String get hospital_mapAmap;
+
+  /// No description provided for @hospital_mapAmapWeb.
+  ///
+  /// In ko, this message translates to:
+  /// **'고덕지도 웹으로 열기'**
+  String get hospital_mapAmapWeb;
+
+  /// No description provided for @hospital_mapBaidu.
+  ///
+  /// In ko, this message translates to:
+  /// **'바이두지도로 열기'**
+  String get hospital_mapBaidu;
+
+  /// No description provided for @hospital_mapBaiduWeb.
+  ///
+  /// In ko, this message translates to:
+  /// **'바이두지도 웹으로 열기'**
+  String get hospital_mapBaiduWeb;
+
+  /// No description provided for @hospital_mapApple.
+  ///
+  /// In ko, this message translates to:
+  /// **'Apple 지도로 열기'**
+  String get hospital_mapApple;
+
+  /// No description provided for @hospital_todayHoursLocal.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘 진료 시간 (현지 시간)'**
+  String get hospital_todayHoursLocal;
+
+  /// No description provided for @hospital_holidayLocal.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘은 현지 공휴일이에요'**
+  String get hospital_holidayLocal;
 }
 
 class _AppLocalizationsDelegate

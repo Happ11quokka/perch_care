@@ -3073,6 +3073,20 @@ class AppLocalizationsZh extends AppLocalizations {
       'ulsan': '蔚山',
       'busan': '釜山',
       'jeju': '济州',
+      'beijing': '北京',
+      'tianjin': '天津',
+      'shenyang': '沈阳',
+      'zhengzhou': '郑州',
+      'nanjing': '南京',
+      'suzhou': '苏州',
+      'shanghai': '上海',
+      'hangzhou': '杭州',
+      'wuhan': '武汉',
+      'chengdu': '成都',
+      'guangzhou': '广州',
+      'dongguan': '东莞',
+      'hongkong': '香港',
+      'taipei': '台北',
       'other': '',
     });
     return '$_temp0';
@@ -3975,7 +3989,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String hospital_emergencySeeConfirmed(int count) {
-    return '查看全国已确认的$count家';
+    return '查看全部已确认的$count家';
   }
 
   @override
@@ -4285,4 +4299,52 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get graph_weekly => '曲线为周平均';
+
+  @override
+  String get hospital_areaKorea => '韩国';
+
+  @override
+  String get hospital_areaChinese => '中文地区';
+
+  @override
+  String get hospital_cityAll => '全部城市';
+
+  @override
+  String get hospital_cityNote => '点城市查看医院，圆圈里的数字是医院数量。这是城市示意图，位置和距离不代表实际。';
+
+  @override
+  String get hospital_openMap => '打开地图';
+
+  @override
+  String get hospital_copyAddress => '复制地址';
+
+  @override
+  String get hospital_copiedLocal => '已复制医院名称和地址';
+
+  @override
+  String get hospital_mapOpenTitle => '用哪个地图打开？';
+
+  @override
+  String get hospital_mapSearchCity => '将按医院名称和城市搜索。请核对地址，确认是否正确。';
+
+  @override
+  String get hospital_mapAmap => '用高德地图打开';
+
+  @override
+  String get hospital_mapAmapWeb => '打开高德地图网页版';
+
+  @override
+  String get hospital_mapBaidu => '用百度地图打开';
+
+  @override
+  String get hospital_mapBaiduWeb => '打开百度地图网页版';
+
+  @override
+  String get hospital_mapApple => '用 Apple 地图打开';
+
+  @override
+  String get hospital_todayHoursLocal => '今日营业时间（当地时间）';
+
+  @override
+  String get hospital_holidayLocal => '今天是当地公休日';
 }

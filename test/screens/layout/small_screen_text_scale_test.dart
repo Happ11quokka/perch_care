@@ -75,6 +75,10 @@ final _routes = <String, _Route>{
     path: '${RoutePaths.angbaksa}/hospitals/h1',
     extra: null,
   ),
+  'hospital-detail-abroad': (
+    path: '${RoutePaths.angbaksa}/hospitals/hongkong',
+    extra: null,
+  ),
   'vet-summary': (path: RoutePaths.vetSummary, extra: null),
   'profile': (path: RoutePaths.profile, extra: null),
   'settings': (path: '${RoutePaths.profile}/settings', extra: null),

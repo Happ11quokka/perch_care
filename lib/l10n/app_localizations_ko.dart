@@ -3111,6 +3111,20 @@ class AppLocalizationsKo extends AppLocalizations {
       'ulsan': '울산',
       'busan': '부산',
       'jeju': '제주',
+      'beijing': '베이징',
+      'tianjin': '톈진',
+      'shenyang': '선양',
+      'zhengzhou': '정저우',
+      'nanjing': '난징',
+      'suzhou': '쑤저우',
+      'shanghai': '상하이',
+      'hangzhou': '항저우',
+      'wuhan': '우한',
+      'chengdu': '청두',
+      'guangzhou': '광저우',
+      'dongguan': '둥관',
+      'hongkong': '홍콩',
+      'taipei': '타이베이',
       'other': '',
     });
     return '$_temp0';
@@ -4029,7 +4043,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String hospital_emergencySeeConfirmed(int count) {
-    return '확인된 $count곳 전국에서 보기';
+    return '확인된 $count곳 모두 보기';
   }
 
   @override
@@ -4342,4 +4356,54 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get graph_weekly => '선은 주 평균';
+
+  @override
+  String get hospital_areaKorea => '한국';
+
+  @override
+  String get hospital_areaChinese => '중국어권';
+
+  @override
+  String get hospital_cityAll => '모든 도시';
+
+  @override
+  String get hospital_cityNote =>
+      '도시를 누르면 그곳의 병원을 보여 드려요. 숫자는 병원 수예요. 간단히 그린 그림이라 위치와 거리는 실제와 달라요.';
+
+  @override
+  String get hospital_openMap => '지도 열기';
+
+  @override
+  String get hospital_copyAddress => '주소 복사';
+
+  @override
+  String get hospital_copiedLocal => '병원 이름과 주소를 복사했어요';
+
+  @override
+  String get hospital_mapOpenTitle => '어떤 지도로 열까요?';
+
+  @override
+  String get hospital_mapSearchCity =>
+      '병원 이름과 도시로 검색해요. 찾은 곳이 맞는지 주소를 확인해 주세요.';
+
+  @override
+  String get hospital_mapAmap => '고덕지도로 열기';
+
+  @override
+  String get hospital_mapAmapWeb => '고덕지도 웹으로 열기';
+
+  @override
+  String get hospital_mapBaidu => '바이두지도로 열기';
+
+  @override
+  String get hospital_mapBaiduWeb => '바이두지도 웹으로 열기';
+
+  @override
+  String get hospital_mapApple => 'Apple 지도로 열기';
+
+  @override
+  String get hospital_todayHoursLocal => '오늘 진료 시간 (현지 시간)';
+
+  @override
+  String get hospital_holidayLocal => '오늘은 현지 공휴일이에요';
 }

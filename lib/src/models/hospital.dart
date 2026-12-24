@@ -54,7 +54,28 @@ class GeoBounds {
       p.longitude <= northEast.longitude;
 }
 
-/// 서버가 쓰는 지역 코드(이름이 곧 코드다).
+/// 병원 목록을 나누는 큰 지역. 한꺼번에 하나만 본다.
+enum HospitalArea {
+  korea(Duration(hours: 9)),
+
+  /// 중국 본토, 홍콩, 대만. 병원에 확인을 마친 곳만 보여 준다. 좌표는 모른다.
+  chinese(Duration(hours: 8));
+
+  const HospitalArea(this.zone);
+
+  /// UTC와의 차이. 모두 서머타임이 없다.
+  final Duration zone;
+
+  /// 그곳의 벽시계로 옮긴 시각. 화면에 적거나 날짜를 비교할 때만 쓴다.
+  DateTime clock(DateTime instant) => instant.toUtc().add(zone);
+
+  DateTime midnightAfter(DateTime instant) {
+    final local = clock(instant);
+    return DateTime.utc(local.year, local.month, local.day + 1).subtract(zone);
+  }
+}
+
+/// 서버가 쓰는 지역 코드(이름이 곧 코드다). 중국어권은 도시로 나눈다.
 enum HospitalRegion {
   seoul(GeoPoint(37.55, 126.99)),
   gyeonggi(GeoPoint(37.40, 127.20)),
@@ -72,12 +93,32 @@ enum HospitalRegion {
   daegu(GeoPoint(35.87, 128.60)),
   ulsan(GeoPoint(35.55, 129.26)),
   busan(GeoPoint(35.18, 129.05)),
-  jeju(GeoPoint(33.39, 126.55));
+  jeju(GeoPoint(33.39, 126.55)),
+  beijing(GeoPoint(39.90, 116.40), '北京'),
+  tianjin(GeoPoint(39.12, 117.20), '天津'),
+  shenyang(GeoPoint(41.80, 123.43), '沈阳'),
+  zhengzhou(GeoPoint(34.75, 113.65), '郑州'),
+  nanjing(GeoPoint(32.06, 118.78), '南京'),
+  suzhou(GeoPoint(31.30, 120.60), '苏州'),
+  shanghai(GeoPoint(31.23, 121.47), '上海'),
+  hangzhou(GeoPoint(30.27, 120.16), '杭州'),
+  wuhan(GeoPoint(30.59, 114.30), '武汉'),
+  chengdu(GeoPoint(30.67, 104.07), '成都'),
+  guangzhou(GeoPoint(23.13, 113.26), '广州'),
+  dongguan(GeoPoint(23.02, 113.75), '东莞'),
+  hongkong(GeoPoint(22.32, 114.17), '香港'),
+  taipei(GeoPoint(25.04, 121.56), '台北');
 
-  const HospitalRegion(this.center);
+  const HospitalRegion(this.center, [this.localName]);
 
   /// 지역의 대략 가운데. 가까운 지역을 고르는 데만 쓴다. 병원 거리에는 쓰지 않는다.
   final GeoPoint center;
+
+  /// 지도 앱에서 찾을 도시 이름. 한국 지역은 null이다.
+  final String? localName;
+
+  HospitalArea get area =>
+      localName == null ? HospitalArea.korea : HospitalArea.chinese;
 }
 
 enum HospitalOpenState { open, onBreak, closed, unknown }
@@ -117,17 +158,19 @@ class HospitalStatus {
     this.isHoliday = false,
     this.nextOpenAt,
     this.validUntil,
+    this.area = HospitalArea.korea,
   });
 
   factory HospitalStatus.fromJson(
     Map<String, dynamic> json, {
     required DateTime receivedAt,
+    HospitalArea area = HospitalArea.korea,
   }) {
     DateTime? instant(String key) =>
         json[key] == null ? null : DateTime.parse(json[key] as String);
     final today = json['today'] as Map<String, dynamic>?;
     final change = instant('next_change_at');
-    final midnight = _hospitalMidnightAfter(receivedAt);
+    final midnight = area.midnightAfter(receivedAt);
     return HospitalStatus(
       state: switch (json['state']) {
         'open' => HospitalOpenState.open,
@@ -141,13 +184,11 @@ class HospitalStatus {
       nextOpenAt: instant('next_open_at'),
       validUntil:
           change != null && change.isBefore(midnight) ? change : midnight,
+      area: area,
     );
   }
 
   static const unknown = HospitalStatus(state: HospitalOpenState.unknown);
-
-  /// 병원 시간대. 목록이 한국 병원뿐이고 한국은 서머타임이 없다.
-  static const _zone = Duration(hours: 9);
 
   final HospitalOpenState state;
 
@@ -162,18 +203,12 @@ class HospitalStatus {
   /// 이 시각이 지나면 다시 받아야 한다.
   final DateTime? validUntil;
 
+  /// 진료 시간의 시간대.
+  final HospitalArea area;
+
   /// [now]에 믿을 수 있는 상태. 새로 받지 못한 채 시간이 지났으면 모름이다.
   HospitalStatus at(DateTime now) =>
       validUntil == null || now.isBefore(validUntil!) ? this : unknown;
-
-  /// 병원이 있는 곳의 벽시계로 옮긴 시각. 화면에 적을 때만 쓴다.
-  static DateTime hospitalClock(DateTime instant) =>
-      instant.toUtc().add(_zone);
-
-  static DateTime _hospitalMidnightAfter(DateTime instant) {
-    final local = hospitalClock(instant);
-    return DateTime.utc(local.year, local.month, local.day + 1).subtract(_zone);
-  }
 }
 
 /// 전화로 확인한 새 진료의 당일 방문 방법.
@@ -219,10 +254,11 @@ class Hospital {
         json[key] == null ? null : DateTime.parse(json[key] as String);
     final latitude = json['latitude'] as num?;
     final longitude = json['longitude'] as num?;
+    final region = HospitalRegion.values.asNameMap()[json['region']];
     return Hospital(
       id: json['id'] as String,
       name: json['name'] as String,
-      region: HospitalRegion.values.asNameMap()[json['region']],
+      region: region,
       address: json['address'] as String?,
       addressComplete: json['address_complete'] as bool,
       location: latitude == null || longitude == null
@@ -233,6 +269,7 @@ class Hospital {
       status: HospitalStatus.fromJson(
         json['status'] as Map<String, dynamic>,
         receivedAt: receivedAt,
+        area: region?.area ?? HospitalArea.korea,
       ),
       hoursText: json['hours_text'] as String?,
       open24h: json['open_24h'] == true,
@@ -263,10 +300,13 @@ class Hospital {
 
   final String id;
 
-  /// 한국어 이름과 주소. 번역하지 않는다.
+  /// 그곳 말로 적은 이름과 주소. 번역하지 않는다.
   final String name;
   final HospitalRegion? region;
   final String? address;
+
+  /// 지역을 모르는 병원은 한국 목록에만 있다.
+  HospitalArea get area => region?.area ?? HospitalArea.korea;
 
   /// 번지나 건물 번호까지 있다. 아니면 시 이름뿐이거나 주소가 없다.
   final bool addressComplete;
@@ -280,7 +320,7 @@ class Hospital {
   final bool phoneConfirmed;
   final HospitalStatus status;
 
-  /// 병원이 적어 둔 진료 시간(한국어).
+  /// 병원이 적어 둔 진료 시간(그곳 말).
   final String? hoursText;
 
   /// 병원 운영일 뿐이다. 밤에 새를 보는지는 [nightCareConfirmedAt]으로만 안다.
@@ -290,7 +330,7 @@ class Hospital {
   final bool? nightBirdCare;
   final DateTime? nightBirdCareVerifiedOn;
 
-  /// 확인을 믿는 마지막 날(한국 날짜). 전화로 확인하지 않았으면 null.
+  /// 확인을 믿는 마지막 날(병원 날짜). 전화로 확인하지 않았으면 null.
   final DateTime? nightBirdCareValidUntil;
 
   /// 모르면 null. 오래됐는지는 [visitPolicyAt]으로 본다.
@@ -304,7 +344,7 @@ class Hospital {
   final bool confirmed;
   final DateTime? verifiedOn;
 
-  /// 확인을 믿는 마지막 날(한국 날짜).
+  /// 확인을 믿는 마지막 날(병원 날짜).
   final DateTime? verifiedUntil;
 
   /// 확인한 지 오래됐다. 새 진료, 전화번호, 시간을 확인된 것으로 보여 주지 않는다.
@@ -312,9 +352,9 @@ class Hospital {
   bool confirmationOutdatedAt(DateTime now) =>
       confirmed && !_isThrough(verifiedUntil, now);
 
-  static bool _isThrough(DateTime? day, DateTime now) =>
+  bool _isThrough(DateTime? day, DateTime now) =>
       day != null &&
-      HospitalStatus.hospitalClock(now)
+      area.clock(now)
           .isBefore(DateTime.utc(day.year, day.month, day.day + 1));
 
   /// 전화로 확인했고 그 확인이 오래되지 않은 야간 조류 진료. 서버의 응급 필터와 같은
@@ -341,7 +381,7 @@ class Hospital {
       HospitalOpenState.open || HospitalOpenState.onBreak => true,
       HospitalOpenState.unknown => null,
       HospitalOpenState.closed => switch (status.nextOpenAt) {
-          final next? => next.isBefore(HospitalStatus._hospitalMidnightAfter(now)),
+          final next? => next.isBefore(area.midnightAfter(now)),
           null => status.today == null ? null : false,
         },
     };

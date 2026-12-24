@@ -82,5 +82,7 @@
         </intent>
         <package android:name="net.daum.android.map"/>
         <package android:name="com.nhn.android.nmap"/>
+        <package android:name="com.autonavi.minimap"/>
+        <package android:name="com.baidu.BaiduMap"/>
     </queries>
 </manifest>
