@@ -32,20 +32,22 @@ class AskBar extends StatelessWidget {
     return ColoredBox(
       color: AppColors.surfaceCard,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: 6,
+        // 전송 버튼은 그림이 36이고 누르는 영역이 44라, 옆 여백을 4씩 나눠 쓴다.
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          6,
+          AppSpacing.md,
+          6 + MediaQuery.paddingOf(context).bottom,
         ),
         child: Row(
-          spacing: AppSpacing.sm,
           children: [
             _RoundButton(
               label: l10n.angbaksa_photo,
-              icon: PerchIconData.camera,
-              iconSize: 18,
+              icon: PerchIconData.cameraSmall,
               diameter: 44,
               onPressed: onPhoto,
             ),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               // 글을 쓰면 안내 글이 사라져 무엇을 쓰는 칸인지 알 수 없다.
               child: Semantics(
@@ -80,12 +82,18 @@ class AskBar extends StatelessWidget {
                 ),
               ),
             ),
-            _RoundButton(
-              label: l10n.a11y_sendMessage,
-              icon: PerchIconData.send,
-              iconSize: 16,
-              diameter: 36,
-              onPressed: onSend,
+            const SizedBox(width: AppSpacing.xs),
+            ValueListenableBuilder(
+              valueListenable: controller,
+              builder: (_, value, _) => _RoundButton(
+                label: l10n.a11y_sendMessage,
+                icon: PerchIconData.send,
+                diameter: 36,
+                empty: value.text.trim().isEmpty,
+                onPressed: () {
+                  if (controller.text.trim().isNotEmpty) onSend();
+                },
+              ),
             ),
           ],
         ),
@@ -96,6 +104,8 @@ class AskBar extends StatelessWidget {
   static const _border = OutlineInputBorder(
     borderRadius: AppRadius.radiusXxl,
     borderSide: BorderSide.none,
+    // 기본값 4는 글 양옆의 여백에 더해진다.
+    gapPadding: 0,
   );
 }
 
@@ -126,23 +136,25 @@ class _RoundButton extends StatelessWidget {
   const _RoundButton({
     required this.label,
     required this.icon,
-    required this.iconSize,
     required this.diameter,
     required this.onPressed,
+    this.empty = false,
   });
 
   final String label;
   final PerchIconData icon;
-  final double iconSize;
   final double diameter;
   final VoidCallback? onPressed;
+
+  /// 보낼 글이 없어 연하게 보인다.
+  final bool empty;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
       button: true,
-      enabled: onPressed != null,
+      enabled: onPressed != null && !empty,
       label: label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -160,10 +172,11 @@ class _RoundButton extends StatelessWidget {
               ),
               child: PerchIcon(
                 icon,
-                size: iconSize,
                 color: onPressed == null
                     ? AppColors.textDisabled
-                    : AppColors.textSecondary,
+                    : empty
+                        ? AppColors.textTertiary
+                        : AppColors.textSecondary,
               ),
             ),
           ),

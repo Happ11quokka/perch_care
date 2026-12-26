@@ -126,7 +126,7 @@ class _Detail extends StatelessWidget {
           child: Column(
             spacing: AppSpacing.md,
             children: [
-              const FriendThumb(size: 64, iconSize: 28),
+              const FriendThumb.large(),
               const Divider(
                 height: 1,
                 thickness: 1,

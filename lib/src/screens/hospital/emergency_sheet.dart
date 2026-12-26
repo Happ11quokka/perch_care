@@ -24,12 +24,11 @@ Future<void> showEmergencySheet(BuildContext context) async {
       final l10n = AppLocalizations.of(sheet);
       return PerchBottomSheet(
         title: l10n.emergency_title,
-        actions: [
-          PerchButton.text(
-            label: l10n.common_close,
-            onPressed: () => Navigator.pop(sheet),
-          ),
-        ],
+        // 아래 목록이 길어도 어떻게 나가는지 늘 보이게 한다.
+        pinnedAction: PerchButton.text(
+          label: l10n.common_close,
+          onPressed: () => Navigator.pop(sheet),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.sm,

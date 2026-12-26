@@ -3384,6 +3384,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hospital_regionTitle => 'Which region?';
 
   @override
+  String get hospital_regionPick => 'Choose region';
+
+  @override
   String hospital_regionCount(String region, String count) {
     return '$region $count';
   }
@@ -3404,6 +3407,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hospital_locationReason =>
       'Your location is only used to work out the distance to each clinic and to show where you are on the map. It is not saved or sent to our server. If you open the map, the area shown on screen is sent to NAVER, so NAVER may be able to tell roughly where you are.';
+
+  @override
+  String get hospital_locationShort => 'See the closest clinics first';
 
   @override
   String get hospital_locationUse => 'Use my location';

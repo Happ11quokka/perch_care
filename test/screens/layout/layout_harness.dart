@@ -713,8 +713,12 @@ List<Override> _overrides(LayoutWorld world) {
   ];
 }
 
-ProviderContainer layoutContainer(LayoutWorld world) {
-  final container = ProviderContainer(overrides: _overrides(world));
+ProviderContainer layoutContainer(
+  LayoutWorld world, [
+  List<Override> extra = const [],
+]) {
+  final container =
+      ProviderContainer(overrides: [..._overrides(world), ...extra]);
   addTearDown(container.dispose);
   return container;
 }
