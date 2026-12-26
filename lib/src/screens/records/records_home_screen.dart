@@ -128,31 +128,39 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
       RecordStep.food => _recordFood(state, entryPoint),
       RecordStep.memo => _recordMemo(state),
     };
-    // 체중 뒤에 바로 다음 시트를 열었으면 축하를 미뤘으니 단계마다 다시 본다.
-    await _celebrateStreak();
+    try {
+      await _celebrateStreak();
+    } catch (e) {
+      // 축하하지 못해도 알림은 권한다.
+      debugPrint('[Records] celebration failed: $e');
+    }
     if (!saved || !mounted) return;
     // 축하까지 끝난 마지막에 둔다. 닫거나 건너뛴 것은 기록이 아니다.
     await ref.read(reminderPromptViewModelProvider.notifier).afterRecord();
   }
 
-  /// 연속 7·30·100일이 된 날, 시트가 모두 닫혀 있을 때 연속 기록 시트를 한 번 연다.
+  /// 연속 7·30·100일이 된 날, 연속 기록 시트를 한 번 연다. 그사이 다른 화면이나 시트를
+  /// 열었으면 닫을 때까지 기다린다.
   Future<void> _celebrateStreak() async {
     bool due() =>
-        ref.read(streakViewModelProvider).valueOrNull?.shouldCelebrate ?? false;
-    if (!mounted || !due()) return;
-    await Future<void>.delayed(AppDurations.celebrationDelay);
-    // 그사이 다른 화면이나 시트를 열었으면 방해하지 않고 다음 기록 뒤로 미룬다.
-    if (!mounted || !due() || !_isInFront(context)) return;
-    ref.read(streakViewModelProvider.notifier).celebrated();
-    await showStreakSheet(context);
+        mounted &&
+        (ref.read(streakViewModelProvider).valueOrNull?.shouldCelebrate ??
+            false);
+    while (due()) {
+      await Future<void>.delayed(AppDurations.celebrationDelay);
+      if (!mounted || !due() || !_isInFront(context)) continue;
+      ref.read(streakViewModelProvider.notifier).celebrated();
+      await showStreakSheet(context);
+    }
   }
 
   /// 이 화면 위에 덮인 화면이나 시트가 없는지. 시트는 바깥 Navigator에 열린다.
   static bool _isInFront(BuildContext context) {
     if (!TickerMode.valuesOf(context).enabled) return false;
-    final route = ModalRoute.of(context);
-    if (route == null) return true;
-    return route.isCurrent && _isInFront(Navigator.of(context).context);
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
+    // Navigator.of는 Navigator의 context를 받으면 바깥이 아니라 자신을 돌려준다.
+    final outer = context.findAncestorStateOfType<NavigatorState>();
+    return outer == null || _isInFront(outer.context);
   }
 
   /// 체중 시트를 연다. 저장했으면 true다.

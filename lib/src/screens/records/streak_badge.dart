@@ -34,7 +34,11 @@ class StreakBadge extends ConsumerWidget {
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.md,
       ),
-      onTap: () => showStreakSheet(context),
+      onTap: () {
+        // 같은 시트를 먼저 봤으니 저절로 다시 열지 않는다.
+        ref.read(streakViewModelProvider.notifier).celebrated();
+        showStreakSheet(context);
+      },
       child: Row(
         spacing: AppSpacing.sm,
         children: [
