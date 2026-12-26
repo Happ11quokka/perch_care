@@ -40,6 +40,10 @@ import 'package:perch_care/src/services/storage/local_image_storage_service.dart
 import 'package:perch_care/src/view_models/records/records_calendar_view_model.dart';
 import 'package:perch_care/src/view_models/feature_switch/feature_switch_view_model.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
+import 'package:perch_care/src/screens/bird/bird_page.dart';
+import 'package:perch_care/src/screens/bird/recent_weight_chart.dart';
+import 'package:perch_care/src/screens/pet/registration/option_tile.dart';
+import 'package:perch_care/src/widgets/perch/perch.dart';
 
 import '../support/record_screen_harness.dart';
 import '../../support/server_photos.dart';
@@ -613,8 +617,6 @@ void main() {
     expect(find.text('등록한 사료는 모든 새가 함께 써요'), findsOneWidget);
 
     await tap(tester, '소형 펠릿');
-    expect(find.text('조단백질 22% 이상 · 1g당 0.22g'), findsOneWidget);
-    expect(find.text('칼슘 0.8% · 1g당 8mg'), findsOneWidget);
     await tap(tester, '삭제');
     expect(find.text('소형 펠릿을 삭제할까요?'), findsOneWidget);
     expect(find.text('이 사료를 지워도 지난 기록은 남아 있어요.'), findsOneWidget);
@@ -624,6 +626,149 @@ void main() {
     expect(find.text('사료를 삭제했어요'), findsOneWidget);
     expect(find.text('먹는 사료'), findsNothing);
     await letToastGo(tester);
+  });
+
+  group('사료의 성분', () {
+    void feed(Map<Nutrient, NutrientAmount> nutrients) => pantry = [
+      RegisteredFood(
+        id: 'f',
+        name: '소형 펠릿',
+        kind: FoodKind.pellet,
+        nutrients: nutrients,
+      ),
+    ];
+
+    const two = {
+      Nutrient.protein: NutrientAmount(22, NutrientBound.min),
+      Nutrient.calcium: NutrientAmount(0.8),
+    };
+
+    testWidgets('두 개 이상이면 성분 · 표기 · 1g당 표이고, 성분마다 묶어 읽는다', (tester) async {
+      feed(two);
+      await open(tester);
+      await tap(tester, '소형 펠릿');
+
+      double x(String text) => tester.getTopRight(find.text(text)).dx;
+      double y(String text) => tester.getCenter(find.text(text)).dy;
+      for (final cells in [
+        ['성분', '표기', '1g당'],
+        ['조단백질', '22% 이상', '0.22g'],
+        ['칼슘', '0.8%', '8mg'],
+      ]) {
+        for (final cell in cells) {
+          expect(y(cell), closeTo(y(cells.first), 1), reason: cell);
+        }
+      }
+      // 숫자는 칸마다 오른쪽 끝을 맞춘다.
+      expect(x('22% 이상'), closeTo(x('0.8%'), 0.1));
+      expect(x('0.22g'), closeTo(x('8mg'), 0.1));
+      expect(x('22% 이상'), lessThan(x('0.22g')));
+
+      expect(find.bySemanticsLabel('조단백질 22% 이상 · 1g당 0.22g'), findsOneWidget);
+      expect(find.bySemanticsLabel('칼슘 0.8% · 1g당 8mg'), findsOneWidget);
+      expect(find.bySemanticsLabel('성분'), findsNothing);
+    });
+
+    testWidgets('하나면 한 줄이다', (tester) async {
+      feed(const {Nutrient.protein: NutrientAmount(22)});
+      await open(tester);
+      await tap(tester, '소형 펠릿');
+      expect(find.text('조단백질 22% · 1g당 0.22g'), findsOneWidget);
+      expect(find.text('표기'), findsNothing);
+    });
+
+    testWidgets('큰 글씨에서는 성분마다 쌓는다', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      feed(two);
+      await open(tester);
+      await tap(tester, '소형 펠릿');
+      expect(find.text('표기'), findsNothing);
+      expect(
+        tester.getTopLeft(find.text('22% 이상')).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.text('조단백질')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('0.22g')).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.text('22% 이상')).dy),
+      );
+      expect(find.bySemanticsLabel('조단백질 22% 이상 · 1g당 0.22g'), findsOneWidget);
+    });
+  });
+
+  group('최근 체중', () {
+    final change = find.text('최근 7일 −1.4g');
+
+    testWidgets('변화는 카드 오른쪽 끝에 있고, 자세히 보기에는 화살표가 있다', (tester) async {
+      weigh({7: 40, 3: 39.2, 0: 38.6});
+      await open(tester);
+      expect(
+        tester.getTopRight(change).dx,
+        closeTo(tester.getTopRight(find.byType(RecentWeightChart)).dx, 0.1),
+      );
+      expect(
+        find.descendant(
+          of: find.widgetWithText(InlineAction, '기록에서 자세히 보기'),
+          matching: find.byWidgetPredicate(
+            (w) => w is PerchIcon && w.icon == PerchIconData.chevronRight,
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('자리가 없으면 변화가 다음 줄로 내려간다', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      weigh({7: 40, 0: 38.6});
+      await open(tester);
+      expect(
+        tester.getTopLeft(change).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.text('38.6g')).dy),
+      );
+    });
+
+    /// 작은 그래프의 실선 묶음 수와 점선의 토막 수.
+    ({int solid, int dashes}) lines(WidgetTester tester) {
+      final chart = find.descendant(
+        of: find.byType(RecentWeightChart),
+        matching: find.byType(CustomPaint),
+      );
+      final canvas = TestRecordingCanvas();
+      tester
+          .widget<CustomPaint>(chart)
+          .painter!
+          .paint(canvas, tester.getSize(chart));
+      int drawn(Symbol method) => canvas.invocations
+          .where((i) => i.invocation.memberName == method)
+          .length;
+      return (solid: drawn(#drawPath), dashes: drawn(#drawLine));
+    }
+
+    testWidgets('작은 그래프는 이웃한 날을 실선으로, 빠진 날은 점선으로 잇는다', (tester) async {
+      weigh({3: 40, 2: 39.2, 1: 39, 0: 38.6});
+      await open(tester);
+      expect(lines(tester), (solid: 1, dashes: 0));
+
+      await tester.pumpWidget(const SizedBox());
+      weigh({7: 40, 0: 38.6});
+      await open(tester);
+      expect(lines(tester).solid, 0);
+      expect(lines(tester).dashes, greaterThan(1));
+
+      await tester.pumpWidget(const SizedBox());
+      weigh({7: 40, 6: 39.8, 1: 39, 0: 38.6});
+      await open(tester);
+      expect(lines(tester).solid, 2);
+      expect(lines(tester).dashes, greaterThan(1));
+    });
+
+    testWidgets('작은 그래프도 사이가 7일보다 길면 잇지 않는다', (tester) async {
+      await tester.pumpWidget(
+        const RecentWeightChart([(day: 0, weight: 40), (day: 8, weight: 39)]),
+      );
+      expect(lines(tester), (solid: 0, dashes: 0));
+    });
   });
 
   group('정보 수정', () {
@@ -682,6 +827,19 @@ void main() {
       expect(sent.keys, {#petId, #birth, #clearAdoptionDate});
       expect((sent[#birth] as PetBirth).precision, BirthPrecision.approximate);
       await letToastGo(tester);
+    });
+
+    testWidgets('성별은 칸 가운데에 적혀 있다', (tester) async {
+      await open(tester, '/edit');
+      for (final gender in ['수컷', '암컷', '모름']) {
+        final tile = find.widgetWithText(OptionTile, gender);
+        final text = find.descendant(of: tile, matching: find.text(gender));
+        expect(
+          tester.getCenter(text).dx,
+          closeTo(tester.getCenter(tile).dx, 0.1),
+          reason: gender,
+        );
+      }
     });
 
     testWidgets('이름을 비우면 저장할 수 없다', (tester) async {

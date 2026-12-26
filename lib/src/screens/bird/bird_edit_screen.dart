@@ -227,6 +227,7 @@ class _FormState extends ConsumerState<_Form> {
         OptionTile(
           label: label,
           selected: _info.gender == value,
+          centered: true,
           onTap: () => _change(_info.copyWith(gender: value)),
         ),
     ];

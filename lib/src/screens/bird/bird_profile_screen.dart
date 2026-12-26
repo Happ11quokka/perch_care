@@ -380,6 +380,7 @@ class _Weight extends ConsumerWidget {
             )
           else
             Wrap(
+              alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: AppSpacing.sm,
               children: [
@@ -403,6 +404,7 @@ class _Weight extends ConsumerWidget {
           Center(
             child: InlineAction(
               label: l10n.birdProfile_openRecords,
+              showChevron: true,
               onTap: () => openBirdRecords(context, petId),
             ),
           ),
@@ -440,6 +442,7 @@ class _MonthDays extends ConsumerWidget {
     };
     return _TextRow(
       AppLocalizations.of(context).birdProfile_monthDays(days.length),
+      quiet: true,
     );
   }
 }
@@ -520,21 +523,17 @@ class _FoodRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.xs,
         children: [
-          for (final MapEntry(key: nutrient, value: amount)
-              in food.nutrients.entries)
-            Text(
-              l10n.birdProfile_nutrientLine(
-                l10n.nutrient(nutrient),
-                l10n.nutrientLabel(nutrient, amount),
-                nutrientPerGram(nutrient, amount),
-              ),
-              style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
-            ),
-          if (food.nutrients.isEmpty)
-            Text(
+          switch (food.nutrients.entries.toList()) {
+            [] => Text(
               l10n.birdProfile_noNutrients,
               style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
             ),
+            [final only] => Text(
+              _nutrientLine(l10n, only),
+              style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
+            ),
+            final many => _NutrientTable(many),
+          },
           Align(
             alignment: Alignment.centerRight,
             child: InlineAction(
@@ -549,11 +548,118 @@ class _FoodRow extends StatelessWidget {
   }
 }
 
+typedef _Amount = MapEntry<Nutrient, NutrientAmount>;
+
+/// 성분 하나를 한 줄로: `조단백질 18% 이상 · 1g당 0.18g`.
+String _nutrientLine(AppLocalizations l10n, _Amount amount) =>
+    l10n.birdProfile_nutrientLine(
+      l10n.nutrient(amount.key),
+      l10n.nutrientLabel(amount.key, amount.value),
+      nutrientPerGram(amount.key, amount.value),
+    );
+
+/// 성분 · 표기 · 1g당 (Figma "B1 · 사료 행 · 소형 펠릿"). 세 칸에 들어가지 않는 큰
+/// 글씨에서는 성분마다 쌓는다. 화면 읽기는 성분마다 한 줄로 읽는다.
+class _NutrientTable extends StatelessWidget {
+  const _NutrientTable(this.amounts);
+
+  final List<_Amount> amounts;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final stacked = usesTightText(context);
+    final quiet = PerchText.caption.copyWith(color: AppColors.textSecondary);
+    final perGramHead = Text(l10n.foodForm_columnPerGram, style: quiet);
+
+    Widget row(_Amount amount) {
+      final name = Text(
+        l10n.nutrient(amount.key),
+        style: PerchText.caption.copyWith(color: AppColors.textPrimary),
+      );
+      final label = Text(
+        l10n.nutrientLabel(amount.key, amount.value),
+        style: quiet,
+      );
+      final perGram = Text(
+        nutrientPerGram(amount.key, amount.value),
+        style: PerchText.label.copyWith(color: AppColors.textPrimary),
+      );
+      return stacked
+          ? Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  name,
+                  label,
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [perGramHead, perGram],
+                  ),
+                ],
+              ),
+            )
+          : ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 32),
+              child: _columns(name, label, perGram),
+            );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!stacked) ...[
+          ExcludeSemantics(
+            child: _columns(
+              Text(l10n.foodForm_columnNutrient, style: quiet),
+              Text(l10n.foodForm_columnLabel, style: quiet),
+              perGramHead,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          const Divider(
+            height: 1,
+            thickness: 1,
+            color: AppColors.lineDefault,
+          ),
+        ],
+        for (final amount in amounts)
+          Semantics(
+            container: true,
+            label: _nutrientLine(l10n, amount),
+            excludeSemantics: true,
+            child: row(amount),
+          ),
+      ],
+    );
+  }
+
+  static Widget _columns(Widget name, Widget label, Widget perGram) => Row(
+    spacing: AppSpacing.sm,
+    children: [
+      Expanded(flex: 4, child: name),
+      Expanded(
+        flex: 4,
+        child: Align(alignment: Alignment.centerRight, child: label),
+      ),
+      Expanded(
+        flex: 3,
+        child: Align(alignment: Alignment.centerRight, child: perGram),
+      ),
+    ],
+  );
+}
+
 class _TextRow extends StatelessWidget {
-  const _TextRow(this.text, {this.note});
+  const _TextRow(this.text, {this.note, this.quiet = false});
 
   final String text;
   final String? note;
+
+  /// 작은 회색 글씨로 적는다.
+  final bool quiet;
 
   @override
   Widget build(BuildContext context) {
@@ -567,7 +673,9 @@ class _TextRow extends StatelessWidget {
         children: [
           Text(
             text,
-            style: PerchText.body.copyWith(color: AppColors.textPrimary),
+            style: quiet
+                ? PerchText.bodyS.copyWith(color: AppColors.textSecondary)
+                : PerchText.body.copyWith(color: AppColors.textPrimary),
           ),
           if (note case final note?)
             Text(
