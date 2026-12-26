@@ -91,7 +91,7 @@ Companion parrots and children can develop wonderful relationships when interact
 
 ## Teaching Children About Bird Care
 
-- **Body language**: Teach children to read basic bird body language (fluffed = relaxed, slicked = scared, eye pinning = excited/agitated).
+- **Body language**: Teach children to read basic bird body language (briefly fluffed = relaxed, staying fluffed = may be sick, so tell an adult who can call the vet that day, slicked = scared, eye pinning = excited/agitated).
 - **Consent**: Teach the concept that the bird gets to choose whether to interact. If it walks away, respect that.
 - **Voice**: Practice "indoor voice" around the bird. Screaming escalates the bird's screaming.
 - **Hygiene**: Always wash hands after handling (birds carry bacteria; children are more susceptible).
@@ -101,6 +101,5 @@ Companion parrots and children can develop wonderful relationships when interact
 
 - VCA Animal Hospitals – Birds as Pets for Children: https://vcahospitals.com/know-your-pet/birds-as-pets-for-children
 - Lafeber Company – Best Pet Birds for Kids: https://lafeber.com/pet-birds/best-pet-birds-for-kids/
-- PetMD – Best Birds for Kids: https://www.petmd.com/bird/top_tens/best-birds-for-kids
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
 - LafeberVet – Psittacine Behavior: https://lafeber.com/vet/psittacine-behavior-handling-restraint/

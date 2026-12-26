@@ -23,11 +23,11 @@ Molting is the natural process by which birds shed and replace their feathers. I
 
 ### Decreased Activity
 - The physiological demands of feather production (protein, energy, calcium) can make birds less active and more subdued during heavy molting.
-- Some birds may sleep more or be less interested in play.
+- Some birds may sleep more or be less interested in play. Do not put marked sleepiness, constant fluffing or weakness down to molting: contact an avian veterinarian the same day, or right away if two of these signs appear together or keep coming back.
 
 ### Appetite Changes
 - Increased appetite is common and appropriate -- the bird needs more nutrients to support feather growth.
-- Some birds may show decreased interest in food due to general discomfort, but this should not be prolonged.
+- Do not assume that a drop in appetite is just the molt. If the bird eats less than usual, contact an avian veterinarian the same day. If it is not eating at all, contact one right away.
 
 ### Vocal Changes
 - Some birds vocalize less during heavy molting.
@@ -60,13 +60,14 @@ Molting is the natural process by which birds shed and replace their feathers. I
 
 ## Blood Feather Emergencies
 
-- A broken **blood feather** (an actively growing pin feather with blood supply) can bleed profusely.
-- **First aid**: Apply direct pressure with a clean cloth or cornstarch/styptic powder to the broken shaft. If bleeding does not stop within 5-10 minutes, the feather may need to be pulled (by grasping firmly at the base and pulling straight out in the direction of growth).
-- **Seek veterinary attention** if bleeding is heavy or the feather cannot be managed at home.
+- A broken **blood feather** (an actively growing pin feather with blood supply) can bleed profusely. **Contact an avian veterinarian right away.** Bleeding that does not stop is an emergency.
+- **Never pull the feather at home.** Pulling is painful, leaves the follicle open and can cause more blood loss. If the feather has to come out, a veterinarian removes it.
+- **While contacting the vet**: Press gently on the broken feather with clean gauze. Cornstarch or flour can be dabbed on the broken end of the feather, but never into an open wound or an empty follicle. Keep the bird in a calm, dark carrier.
+- **If the bleeding has stopped**, leave the clot alone and have the bird seen the same day.
 
 ## References
 
-- VCA Animal Hospitals – Feather Care for Birds: https://vcahospitals.com/know-your-pet/feather-care-for-birds
+- VCA Animal Hospitals – Pin or Blood Feathers in Birds: https://vcahospitals.com/know-your-pet/pin-or-blood-feathers-in-birds
 - Lafeber Company – Molting in Birds: https://lafeber.com/pet-birds/molting/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
-- Beauty of Birds – Molting: https://beautyofbirds.com/molting/
+- Merck Veterinary Manual – Skin and Feather Disorders of Pet Birds: https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/skin-and-feather-disorders-of-pet-birds

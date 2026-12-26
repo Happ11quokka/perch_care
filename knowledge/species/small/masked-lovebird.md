@@ -44,7 +44,7 @@ Color mutations include:
 
 ### Diet
 - **Pellets**: Should form the base of the diet (approximately 50-60%). Small-sized formulated pellets are appropriate.
-- **Seeds**: A quality small seed mix can supplement the diet (approximately 20-25%). They enjoy millet, canary seed, and small amounts of safflower and oat groats. Avoid excessive sunflower seeds due to high fat content.
+- **Seeds**: A quality small seed mix can supplement the diet in small amounts (about 10% or less). They enjoy millet, canary seed, and small amounts of safflower and oat groats. Avoid excessive sunflower seeds due to high fat content.
 - **Fresh vegetables**: Offer daily -- dark leafy greens (kale, spinach, Swiss chard), carrots, broccoli, bell peppers, peas, corn, zucchini, and sweet potato.
 - **Fresh fruits**: Small amounts of apple, berries, grapes, melon, mango, and papaya as treats.
 - **Sprouted seeds**: Excellent nutritional supplement that mimics natural foraging.
@@ -59,13 +59,16 @@ Color mutations include:
 - Social interaction is critical. Single birds need daily handling and play with their owner. Pairs will entertain each other but still benefit from environmental enrichment.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 - **Psittacosis (Chlamydiosis)**: Bacterial infection causing respiratory and systemic illness. Zoonotic.
 - **Respiratory infections**: Bacterial and fungal infections, including aspergillosis.
 - **Nutritional deficiencies**: Vitamin A and calcium deficiency from seed-only diets.
 - **Obesity and fatty liver disease (hepatic lipidosis)**: Common with high-fat seed diets and insufficient exercise.
 - **Psittacine beak and feather disease (PBFD)**: Circovirus causing feather loss and immune suppression.
 - **Polyomavirus**: Particularly dangerous in young birds, causing acute illness and feather abnormalities.
-- **Chronic egg laying**: Single females may lay excessively, leading to calcium depletion and egg binding.
+- **Chronic egg laying**: Single females may lay excessively, leading to calcium depletion and egg binding. If a hen lays repeatedly, shorten the light to about 8 hours a day, remove nest-like places, and see an avian veterinarian.
 - **Feather plucking**: Can result from stress, boredom, hormonal imbalance, or medical issues.
 - **Eye infections (conjunctivitis)**: The prominent eye-ring can be susceptible to irritation and infection.
 - **Knemidokoptes mites (scaly face/leg mites)**: Causing crusty lesions on the beak, cere, and legs.
@@ -82,8 +85,7 @@ Color mutations include:
 - Breeding pairs should be housed separately from other pairs to prevent aggression.
 
 ## References
-- [Masked Lovebird - Beauty of Birds](https://www.beautyofbirds.com/maskedlovebirds.html)
 - [Masked Lovebird (Yellow-collared Lovebird) - The Spruce Pets](https://www.thesprucepets.com/masked-lovebirds-390500)
 - [Lovebird Care Guide - Lafeber Company](https://lafeber.com/pet-birds/species/lovebird/)
 - [Lovebirds - VCA Animal Hospitals](https://vcahospitals.com/know-your-pet/lovebirds-general)
-- [Agapornis personatus - World Parrot Trust](https://www.parrots.org/encyclopedia/yellow-collared-lovebird)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

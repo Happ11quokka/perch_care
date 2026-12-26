@@ -40,6 +40,8 @@ Self-mutilation can occur in any parrot species but is most commonly seen in coc
 - Lethargy and depression
 - Increased vocalization or distress calls
 
+An open wound or bleeding that has not stopped is an emergency: contact an avian veterinarian right now. For feather plucking without wounds, book a visit.
+
 ## Diagnosis
 
 - **Thorough physical examination**: Assessment of all wounds and their distribution.
@@ -55,6 +57,7 @@ Self-mutilation can occur in any parrot species but is most commonly seen in coc
 Treatment requires addressing both medical and behavioral components:
 
 ### Medical Treatment
+These are prescribed or done by an avian veterinarian. Do not put ointment on the wounds or fit a homemade collar.
 - **Wound care**: Cleaning and treating open wounds. Topical antibiotics or silver sulfadiazine for infected wounds.
 - **Elizabethan collar (e-collar)**: A protective collar to prevent the bird from reaching the wound and allow healing. Various designs exist including tube collars and flat collars.
 - **Systemic antibiotics**: For secondary wound infections.
@@ -68,7 +71,7 @@ Treatment requires addressing both medical and behavioral components:
 - **Social interaction**: Increase quality social time with the owner or consider a compatible companion bird.
 - **Sleep schedule**: Ensure 10-12 hours of uninterrupted darkness nightly.
 - **Diet improvement**: Transition to a varied, balanced diet.
-- **Bathing/misting**: Regular showers or misting to improve skin and feather condition.
+- **Bathing/misting**: Regular showers or misting to improve skin and feather condition; ask the veterinarian first if there is any open wound.
 - **Full-spectrum lighting**: UVB lighting for overall health.
 - **Reduce stressors**: Identify and minimize sources of stress or anxiety.
 - **Avian behavioral consultation**: Work with a certified avian behaviorist for chronic cases.
@@ -89,6 +92,6 @@ Self-mutilation is one of the most challenging conditions to treat in avian medi
 
 ## References
 
-- https://vcahospitals.com/know-your-pet/feather-plucking-in-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/skin-and-feather-disorders-of-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/miscellaneous-diseases-of-pet-birds
 - https://lafeber.com/vet/feather-damaging-behavior/
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/feather-disorders-of-pet-birds

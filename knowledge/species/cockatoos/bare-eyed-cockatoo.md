@@ -35,7 +35,7 @@ Color mutations are rare in captivity. Occasional cinnamon and lutino individual
 
 ### Diet
 - **Pellets**: Should form the base of the diet (approximately 50-60%). Medium-sized formulated pellets designed for cockatoos are appropriate.
-- **Seeds**: A small amount of seed mix (approximately 10-15%) as supplementation. Avoid excessive sunflower seeds and other high-fat seeds, as cockatoos are prone to obesity.
+- **Seeds**: A small amount of seed mix (about 5% of the diet or less) as supplementation. Avoid excessive sunflower seeds and other high-fat seeds, as cockatoos are prone to obesity.
 - **Fresh vegetables**: Offer daily -- dark leafy greens, carrots, broccoli, bell peppers, green beans, peas, corn, sweet potato, and squash.
 - **Fresh fruits**: Small amounts of apple, berries, grapes, banana, melon, mango, and pomegranate.
 - **Nuts**: Almonds, walnuts, and pecans in small quantities as training treats. Limit due to high fat content.
@@ -52,6 +52,9 @@ Color mutations are rare in captivity. Occasional cinnamon and lutino individual
 - Social interaction with their owner is non-negotiable. These are flock animals that suffer greatly from isolation.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 - **Psittacine beak and feather disease (PBFD)**: Circovirus infection causing progressive feather loss, beak deformities, and immune suppression. A significant concern in cockatoos.
 - **Feather destructive behavior (FDB)**: Self-mutilation and feather plucking, often triggered by stress, boredom, hormonal imbalance, or insufficient social interaction. One of the most common behavioral issues in cockatoos.
 - **Obesity and fatty liver disease (hepatic lipidosis)**: Very common in cockatoos fed high-fat seed diets with insufficient exercise.
@@ -59,7 +62,7 @@ Color mutations are rare in captivity. Occasional cinnamon and lutino individual
 - **Psittacosis (Chlamydiosis)**: Bacterial infection causing respiratory and systemic signs. Zoonotic.
 - **Aspergillosis**: Fungal respiratory infection, particularly in birds with compromised immune systems or poor ventilation.
 - **Proventricular dilatation disease (PDD)**: Avian bornavirus infection affecting the gastrointestinal tract and nervous system.
-- **Chronic egg laying and reproductive issues**: Single females may lay excessively, risking calcium depletion and egg binding.
+- **Chronic egg laying and reproductive issues**: Single females may lay excessively, risking calcium depletion and egg binding. Shorten the light to about 8 hours a day, remove nest-like places, and see an avian veterinarian.
 - **Sarcocystosis**: Parasitic infection that can cause acute death, particularly in cockatoos housed outdoors where they may be exposed to infected opossum feces.
 - **Bumblefoot (pododermatitis)**: Foot infections from improper perching surfaces or inactivity.
 
@@ -76,8 +79,8 @@ Color mutations are rare in captivity. Occasional cinnamon and lutino individual
 - Breeding pairs should be housed separately to prevent aggression.
 
 ## References
-- [Bare-eyed Cockatoo (Little Corella) - Beauty of Birds](https://www.beautyofbirds.com/littlecorellas.html)
 - [Bare-eyed Cockatoo - The Spruce Pets](https://www.thesprucepets.com/bare-eyed-cockatoos-390486)
 - [Cockatoo Care Guide - Lafeber Company](https://lafeber.com/pet-birds/species/cockatoo/)
 - [Cockatoos - VCA Animal Hospitals](https://vcahospitals.com/know-your-pet/cockatoos-general)
 - [Little Corella - World Parrot Trust](https://www.parrots.org/encyclopedia/little-corella)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

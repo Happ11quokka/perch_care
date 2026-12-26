@@ -36,7 +36,7 @@ Territorial behavior intensifies dramatically during hormonal (breeding) periods
 - Change food and water when the bird is outside the cage when possible.
 
 ### Reduce Hormonal Triggers
-- Maintain a light cycle of **10-12 hours of light and 12-14 hours of darkness**.
+- Maintain a light cycle of **10-12 hours of light and 12-14 hours of darkness**. For a female that lays repeatedly, shorten the light to about 8 hours a day and see an avian veterinarian.
 - Remove nesting material and enclosed spaces (huts, happy huts, boxes).
 - Pet only on the head and neck. Avoid petting the back, wings, tail, and under the wings (these areas stimulate breeding behavior).
 - Reduce high-fat, high-calorie foods during hormonal periods.

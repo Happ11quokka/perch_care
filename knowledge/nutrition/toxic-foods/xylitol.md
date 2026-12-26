@@ -42,7 +42,7 @@ Given the lack of avian-specific research, **all artificial sweeteners should be
 
 ## Clinical Signs (If Ingested)
 
-Potential signs based on cross-species toxicity data:
+If a bird has eaten xylitol, contact an avian veterinarian right away without waiting for signs. Potential signs based on cross-species toxicity data:
 - Weakness and lethargy
 - Incoordination (ataxia)
 - Tremors or seizures (from hypoglycemia)
@@ -61,7 +61,7 @@ Potential signs based on cross-species toxicity data:
 ## Treatment
 
 - If xylitol ingestion is suspected, seek emergency veterinary care immediately.
-- Treatment would be supportive, potentially including dextrose (glucose) supplementation for hypoglycemia and liver supportive care.
+- Treatment is given by a veterinarian and would be supportive, potentially including dextrose (glucose) supplementation for hypoglycemia and liver supportive care.
 - Blood glucose monitoring would be essential.
 
 ## References

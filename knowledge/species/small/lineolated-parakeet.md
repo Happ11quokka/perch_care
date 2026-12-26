@@ -42,7 +42,7 @@ Lineolated parakeets are known for their calm, gentle, and easy-going personalit
 
 ### Diet
 - **Pellets**: Should form the base of the diet (approximately 50-60%). Small-sized formulated pellets are appropriate.
-- **Seeds**: A quality small-seed mix can supplement the diet (approximately 20-30%). Linnies enjoy millet, canary seed, and small amounts of oat groats.
+- **Seeds**: A quality small-seed mix can supplement the diet in small amounts (about 10% or less). Linnies enjoy millet, canary seed, and small amounts of oat groats.
 - **Fresh vegetables**: Offer daily -- dark leafy greens (kale, romaine, dandelion greens), carrots, bell peppers, broccoli, peas, corn, and zucchini.
 - **Fresh fruits**: Berries, apple, grapes, banana, and kiwi in small amounts as treats.
 - **Sprouted seeds**: Excellent nutritional supplement that linnies particularly enjoy.
@@ -57,6 +57,9 @@ Lineolated parakeets are known for their calm, gentle, and easy-going personalit
 - Social interaction is important; they are flock-oriented and enjoy companionship.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 Lineolated parakeets are generally robust but can be affected by:
 
 - **Obesity**: Can occur with high-fat seed diets and sedentary habits, as linnies are not as naturally active as some other small parrots.
@@ -64,7 +67,7 @@ Lineolated parakeets are generally robust but can be affected by:
 - **Psittacosis (Chlamydiosis)**: Bacterial infection causing respiratory and systemic illness. Zoonotic.
 - **Respiratory infections**: Including aspergillosis, particularly in damp environments. Being from humid highland forests, linnies need adequate ventilation but not excessively dry conditions.
 - **Polyomavirus**: Primarily affects young birds, causing acute illness.
-- **Chronic egg laying**: Single females may lay excessively, leading to calcium depletion and potential egg binding.
+- **Chronic egg laying**: Single females may lay excessively, leading to calcium depletion and potential egg binding. If a hen lays repeatedly, shorten the light to about 8 hours a day, remove nest-like places, and see an avian veterinarian.
 - **Gastrointestinal infections**: Bacterial or yeast (candidiasis) infections of the crop or intestines.
 - **Feather plucking**: Can occur due to stress, boredom, or underlying medical conditions, though this is less common in linnies than in some other species.
 - **Heavy metal toxicosis**: From ingestion of zinc or lead in cage hardware or household items.
@@ -82,5 +85,5 @@ Lineolated parakeets are generally robust but can be affected by:
 
 ## References
 - [Lineolated Parakeet - Lafeber Company](https://lafeber.com/pet-birds/species/lineolated-parakeet/)
-- [Lineolated Parakeet - Beauty of Birds](https://www.beautyofbirds.com/lineolatedparakeets.html)
 - [Lineolated Parakeet Care Guide - The Spruce Pets](https://www.thesprucepets.com/lineolated-parakeet-390698)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

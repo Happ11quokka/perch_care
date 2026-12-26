@@ -41,6 +41,8 @@ All parrot species can develop arthritis. Degenerative arthritis is most common 
 - White, chalky deposits visible in or around joints (gout)
 - Fluffed feathers and general malaise in septic arthritis
 
+Sitting or sleeping on the cage floor, being unable to perch or use a leg, or not eating at all means contact an avian veterinarian right now. For a swollen foot or joint, contact one the same day.
+
 ## Diagnosis
 
 - **Physical examination**: Palpation of joints to assess swelling, warmth, range of motion, and pain response.
@@ -51,22 +53,24 @@ All parrot species can develop arthritis. Degenerative arthritis is most common 
 
 ## Treatment
 
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; never give human painkillers.
+
 ### Degenerative Arthritis
 - **Anti-inflammatory therapy**: Meloxicam is the primary NSAID used in avian patients for pain and inflammation.
 - **Weight management**: Diet adjustment and exercise to reduce joint stress.
 - **Environment modification**: Provide wide, padded perches at lower levels to reduce climbing. Add ramps and platforms. Place food and water at easily accessible heights.
 - **Physical therapy**: Gentle range-of-motion exercises prescribed by the veterinarian.
 - **Nutraceuticals**: Omega-3 fatty acids and glucosamine supplements may provide supportive benefit.
-- **Heat therapy**: Gentle warmth applied to affected joints.
+- **Heat therapy**: Gentle warmth, only as the veterinarian directs.
 
 ### Septic Arthritis
-- **Systemic antibiotics**: Based on joint fluid culture and sensitivity.
+- **Systemic antibiotics**: Prescribed by the veterinarian, based on joint fluid culture and sensitivity.
 - **Joint lavage**: Flushing the infected joint under anesthesia.
 - **Anti-inflammatories**: Meloxicam for pain and swelling.
 - **Supportive care**: Fluids, nutrition, and rest.
 
 ### Articular Gout
-- **Allopurinol**: Reduces uric acid production.
+- **Allopurinol**: Prescribed by the veterinarian to reduce uric acid production.
 - **Colchicine**: May be used to manage acute gout flares.
 - **Fluid therapy**: To support kidney function and promote uric acid excretion.
 - **Dietary modification**: Reduce dietary protein levels.
@@ -89,6 +93,6 @@ Degenerative arthritis can be managed but not cured; with appropriate pain manag
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/musculoskeletal-diseases-of-pet-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/bone-and-muscle-disorders-of-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/miscellaneous-diseases-of-pet-birds
 - https://lafeber.com/vet/avian-gout/
-- https://beautyofbirds.com/arthritis-in-pet-birds/

@@ -38,6 +38,9 @@ A pelleted base diet supplemented with a generous variety of fresh fruits and ve
 White-Bellied Caiques are among the most active of all parrot species and require extensive out-of-cage time and play opportunities. They enjoy wrestling, rolling, hopping, and playing with toys on flat surfaces. A play gym with ropes, swings, and climbing structures is essential. These birds benefit from a diverse selection of both destructible (wood, leather, paper) and indestructible (acrylic, stainless steel) toys. Foraging toys that require problem-solving are particularly valuable for mental stimulation.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 - **Polyomavirus**: Caiques can be susceptible to avian polyomavirus, especially as young birds. Vaccination may be available.
 - **Aspergillosis**: A fungal respiratory infection; maintaining clean housing and good ventilation helps reduce risk.
 - **Proventricular Dilatation Disease (PDD)**: A viral condition affecting the gastrointestinal and nervous systems.
@@ -52,4 +55,4 @@ White-Bellied Caiques typically reach sexual maturity at 2 to 3 years of age. A 
 ## References
 - [Lafeber Pet Birds - Caique](https://lafeber.com/pet-birds/species/caique/)
 - [VCA Animal Hospitals - Caiques](https://vcahospitals.com/know-your-pet/caiques)
-- [Merck Veterinary Manual - Pet Birds](https://www.merckvetmanual.com/all-other-pets/pet-birds)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

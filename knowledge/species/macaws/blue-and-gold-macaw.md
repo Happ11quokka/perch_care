@@ -44,6 +44,9 @@ Blue-and-Gold Macaws are active birds that require a minimum of 2–3 hours of s
 - Rotating toys regularly to prevent boredom
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 - **Proventricular Dilatation Disease (PDD)**: Also known as macaw wasting disease, this is a viral condition (caused by avian bornavirus) that affects the nerves of the gastrointestinal tract, leading to poor digestion, weight loss, and regurgitation.
 - **Psittacosis (Chlamydiosis)**: A bacterial infection caused by *Chlamydia psittaci* that can cause respiratory signs, lethargy, and eye discharge. It is zoonotic (transmissible to humans).
 - **Feather Destructive Behavior (Feather Plucking)**: Often related to stress, boredom, nutritional deficiencies, or underlying medical conditions. It is one of the most common behavioral/medical issues in captive macaws.
@@ -62,5 +65,4 @@ The typical clutch size is 2–3 eggs, which are incubated primarily by the fema
 - [VCA Hospitals - Macaws: General Information](https://vcahospitals.com/know-your-pet/macaws-general)
 - [Lafeber Company - Blue-and-Gold Macaw](https://lafeber.com/pet-birds/species/blue-and-gold-macaw/)
 - [The Spruce Pets - Blue-and-Gold Macaw: Bird Species Profile](https://www.thesprucepets.com/blue-and-gold-macaws-390516)
-- [PetMD - Blue and Gold Macaw](https://www.petmd.com/bird/breeds/blue-and-gold-macaw)
-- [Merck Veterinary Manual - Disorders and Diseases of Parrots](https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-parrots)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

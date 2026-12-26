@@ -23,13 +23,15 @@ Tapeworm infection requires ingestion of an infected intermediate host, typicall
 - Irritation around the cloaca
 - In heavy infections, intestinal obstruction or malabsorption
 
+No droppings, far fewer droppings than usual, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Diagnosis is typically made by identifying proglottids (tapeworm segments) in the droppings, which appear as small, white, motile, rice-grain-like structures. Fecal flotation may detect tapeworm egg packets, though eggs are often contained within intact proglottids and may not be released into the fecal sample. Proglottids can be examined microscopically to identify the genus based on morphological characteristics of the eggs and segment structure. Post-mortem examination reveals adult tapeworms attached to the intestinal wall.
 
 ## Treatment
 
-Praziquantel is the treatment of choice for cestode infections in birds, administered orally or by injection. A single treatment may be sufficient, but repeat dosing at two to three week intervals is recommended to ensure complete elimination. Praziquantel causes paralysis and disintegration of the tapeworm, and treated birds may pass worm fragments in their droppings after treatment. Environmental control of intermediate hosts (insect control) is essential to prevent reinfection. Insecticides or physical barriers to reduce insect access to aviaries should be implemented alongside treatment.
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. Praziquantel is the treatment of choice for cestode infections in birds, administered orally or by injection. A single treatment may be sufficient, but repeat dosing at two to three week intervals is recommended to ensure complete elimination. Praziquantel causes paralysis and disintegration of the tapeworm, and treated birds may pass worm fragments in their droppings after treatment. Environmental control of intermediate hosts (insect control) is essential to prevent reinfection. Insecticides or physical barriers to reduce insect access to aviaries should be implemented alongside treatment.
 
 ## Prevention
 
@@ -47,6 +49,6 @@ The prognosis for tapeworm infection is excellent with appropriate treatment. Pr
 
 ## References
 
+- Merck Veterinary Manual – Digestive Disorders of Pet Birds: https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/digestive-disorders-of-pet-birds
 - Merck Veterinary Manual – Parasitic Diseases of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/parasitic-diseases-of-pet-birds
 - Lafeber Veterinary – Parasitology in Birds: https://lafeber.com/vet/parasitology/
-- Beauty of Birds – Internal Parasites: https://www.beautyofbirds.com/internalparasites.html

@@ -28,8 +28,8 @@ Stress is a physiological and psychological response to perceived threats, envir
 - **Eye pinning**: Rapid, repeated dilation and constriction of the pupils, combined with tense body posture, indicates agitation.
 - **Crouching**: A bird that crouches low on the perch with slicked feathers may be frightened.
 - **Freezing**: Complete immobility -- a fear response that is often mistaken for calmness.
-- **Panting/open-mouth breathing**: Can indicate overheating but also extreme stress or fear.
-- **Trembling**: Visible body tremors from fear or anxiety.
+- **Panting/open-mouth breathing**: Do not put this down to stress. It can mean overheating or trouble breathing and is an emergency: move the bird out of any heat to a cooler, airy place and contact an avian veterinarian right now.
+- **Trembling**: Visible body tremors from fear or anxiety. Trembling with weakness, loss of balance, or no obvious scare needs an avian veterinarian right away.
 
 ### Behavioral Changes
 - **Increased aggression**: Biting, lunging, or attacking that is new or escalating.
@@ -44,6 +44,7 @@ Stress is a physiological and psychological response to perceived threats, envir
 - **Regression in training**: A well-trained bird that stops responding to cues may be stressed.
 - **Cage clinging**: Gripping the cage bars tightly and refusing to release.
 - **Avoidance**: Retreating to the back of the cage, hiding behind toys or perches.
+- **Do not assume these are only stress**: Contact an avian veterinarian right away for a bird that is not eating at all, sits on the cage floor, or has broken skin, and the same day for one that eats less, stays fluffed up, or is sleepier than usual.
 
 ### Stress-Related Vocalizations
 - **Alarm calls**: Loud, sharp, repetitive calls.
@@ -57,7 +58,7 @@ Stress is a physiological and psychological response to perceived threats, envir
 - **Feather quality deterioration**: Dull, dry, or brittle feathers.
 - **Weight loss**: Chronic stress can suppress appetite or increase metabolic demand.
 - **Weakened immune system**: Increased frequency of infections (respiratory, gastrointestinal).
-- **Droppings changes**: Stress can cause loose, watery droppings (polyuria) or other changes.
+- **Droppings changes**: Stress can cause loose, watery droppings (polyuria), but so can illness: contact an avian veterinarian the same day. Red or black droppings, no droppings, or far fewer than usual need one right away.
 - **Elevated corticosterone**: Blood testing can reveal chronically elevated stress hormones (requires veterinary testing).
 
 ## Common Stressors in Captivity
@@ -97,14 +98,14 @@ Stress is a physiological and psychological response to perceived threats, envir
 1. **Identify the stressor**: Observe what has changed in the bird's environment, routine, social situation, or health.
 2. **Remove or modify the stressor**: If possible, eliminate the stress source. If not possible, modify the bird's exposure.
 3. **Provide security**: Ensure the bird has a safe retreat, predictable routine, and stable social interaction.
-4. **Veterinary evaluation**: If stress signs persist or physical symptoms are present, consult an avian veterinarian to rule out medical causes.
+4. **Veterinary evaluation**: If physical symptoms are present, do not wait to see whether they pass: contact an avian veterinarian the same day, or right away for trouble breathing, not eating at all, bleeding, or sitting on the cage floor. Also consult one if stress signs persist without physical symptoms.
 5. **Enrichment**: Increase foraging opportunities, social interaction, and environmental variety.
 6. **Patience**: Recovery from chronic stress takes time. Behavioral improvement may take weeks to months.
 
 ## References
 
-- VCA Animal Hospitals – Behavior of Birds: https://vcahospitals.com/know-your-pet/behavior-of-birds
+- Merck Veterinary Manual – Behavior of Pet Birds: https://www.merckvetmanual.com/bird-owners/choosing-and-taking-care-of-a-pet-bird/behavior-of-pet-birds
 - Lafeber Company – Signs of Stress in Birds: https://lafeber.com/pet-birds/signs-of-stress-in-birds/
 - LafeberVet – Psittacine Behavior: https://lafeber.com/vet/psittacine-behavior-handling-restraint/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
-- PetMD – Signs Your Bird Is Stressed: https://www.petmd.com/bird/care/signs-your-bird-stressed
+- Merck Veterinary Manual – Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds

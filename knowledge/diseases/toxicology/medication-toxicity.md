@@ -46,11 +46,15 @@ Symptoms vary depending on the specific medication but may include:
 - Kidney failure signs: polyuria, gout
 - Sudden collapse and death
 
+If a bird may have swallowed any medicine meant for people or other animals, contact an avian veterinarian right now, even before any signs appear.
+
 ## Diagnosis
 
 Diagnosis relies primarily on known or suspected medication exposure combined with compatible clinical signs. A thorough history is essential, including all medications in the household, recent administration of any drugs to the bird, and potential accidental access. Blood chemistry panel evaluates liver and kidney function. Complete blood count assesses for anemia and infection. Specific drug levels can sometimes be measured in blood but are not routinely available for avian patients. Crop contents may be analyzed for drug residues. Post-mortem examination may reveal organ-specific damage patterns.
 
 ## Treatment
+
+Contact an avian veterinarian right now and bring the medicine or its packaging. Do not induce vomiting, flush the crop, or give charcoal, food, or water by hand at home. The treatments below are given by the veterinarian:
 
 - **Decontamination**: Crop lavage to remove unabsorbed medication if ingestion is recent
 - **Activated charcoal**: To reduce further gastrointestinal absorption
@@ -76,10 +80,9 @@ Diagnosis relies primarily on known or suspected medication exposure combined wi
 
 ## Prognosis
 
-Prognosis depends on the specific medication, amount ingested, time to treatment, and the bird's size. Acetaminophen toxicity carries a very poor prognosis once liver damage is established. NSAID toxicity may be survivable with early, aggressive treatment including GI protectants and fluid therapy. Accidental exposure to small amounts of less toxic medications may have a good prognosis with prompt supportive care. The key factor in all cases is the speed of recognition and initiation of veterinary treatment.
+Prognosis depends on the specific medication, amount ingested, time to treatment, and the bird's size. Acetaminophen toxicity carries a very poor prognosis once liver damage is established. NSAID toxicity may be survivable with early, aggressive treatment including GI protectants and fluid therapy. Accidental exposure to small amounts of less toxic medications may have a good prognosis with prompt veterinary care. The key factor in all cases is the speed of recognition and initiation of veterinary treatment.
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
+- https://www.aspcapro.org/sites/default/files/apcc_birdtoxic.pdf
 - https://vcahospitals.com/know-your-pet/poisoning-in-birds
-- https://petmd.com/bird/conditions/poisoning-birds

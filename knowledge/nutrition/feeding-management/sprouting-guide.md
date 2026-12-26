@@ -80,5 +80,4 @@ Sprouts are grown in warm, moist conditions that also favor bacterial growth. St
 ## References
 
 - Lafeber Company – Sprouted Seeds for Birds: https://lafeber.com/pet-birds/sprouted-seeds-for-birds/
-- Beauty of Birds – Sprouting for Birds: https://beautyofbirds.com/sproutingforbirds/
 - VCA Animal Hospitals – Feeding Parrots: https://vcahospitals.com/know-your-pet/parrots-feeding

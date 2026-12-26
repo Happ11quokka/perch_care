@@ -32,6 +32,8 @@ All egg-laying parrot species are susceptible. Cockatiels, budgerigars, lovebird
 - Sudden collapse
 - Signs of sepsis: fever, rapid breathing, severe depression
 
+This is an emergency: contact an avian veterinarian right now if a female bird has a swollen abdomen, even without other signs, or has any trouble breathing.
+
 ## Diagnosis
 
 - **Physical examination**: Palpation reveals a distended, often fluid-filled coelom.
@@ -43,7 +45,7 @@ All egg-laying parrot species are susceptible. Cockatiels, budgerigars, lovebird
 
 ## Treatment
 
-Treatment is aggressive and often multimodal:
+Contact an avian veterinarian right now. Do not press on, massage, or puncture the abdomen at home. Veterinary treatment is aggressive and often multimodal:
 
 - **Stabilization**: Oxygen therapy, fluid therapy (IV or subcutaneous), and heat support.
 - **Coelomocentesis**: Therapeutic drainage of fluid from the coelom to relieve respiratory compression. This provides immediate relief but is not curative.
@@ -55,7 +57,7 @@ Treatment is aggressive and often multimodal:
 
 ## Prevention
 
-- Discourage chronic egg laying through environmental management (reduced daylight, removal of nesting sites, dietary control).
+- Discourage chronic egg laying through environmental management (shortening light to about 8 hours a day, removal of nesting sites, dietary control).
 - Consider hormone therapy (Lupron or Deslorelin) for hens with a history of reproductive problems.
 - Discuss elective salpingohysterectomy with your avian veterinarian for high-risk hens.
 - Provide adequate dietary calcium and balanced nutrition.

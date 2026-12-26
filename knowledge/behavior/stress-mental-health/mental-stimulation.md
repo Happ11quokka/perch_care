@@ -136,5 +136,4 @@ For owners willing to invest significant time:
 - Pepperberg, I.M. – The Alex Studies: Cognitive and Communicative Abilities of Grey Parrots (Harvard University Press)
 - Lafeber Company – Bird Enrichment: https://lafeber.com/pet-birds/bird-enrichment/
 - LafeberVet – Environmental Enrichment: https://lafeber.com/vet/environmental-enrichment-for-companion-parrots/
-- VCA Animal Hospitals – Enrichment for Birds: https://vcahospitals.com/know-your-pet/enrichment-for-birds
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds

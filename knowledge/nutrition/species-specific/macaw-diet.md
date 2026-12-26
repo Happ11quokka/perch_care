@@ -53,7 +53,7 @@ Unlike most companion parrots, macaws benefit from a moderate nut component in t
 
 ### Macaw Wasting Disease (PDD)
 - Proventricular Dilatation Disease is a concern in macaws. While diet cannot prevent PDD, maintaining optimal nutrition supports overall health and immune function.
-- Birds with PDD may need dietary modification (smaller, more frequent meals; easily digestible foods) under veterinary guidance.
+- Birds with PDD may need dietary modification (smaller, more frequent meals; easily digestible foods) under veterinary guidance. Contact an avian veterinarian the same day for vomiting or whole food in the droppings, and right away if they appear together or keep coming back.
 
 ### Obesity in Smaller Macaws
 - Hahn's Macaws and other mini-macaws are more prone to obesity than their larger relatives.
@@ -82,4 +82,3 @@ Unlike most companion parrots, macaws benefit from a moderate nut component in t
 - VCA Animal Hospitals – Macaws Feeding: https://vcahospitals.com/know-your-pet/macaws-feeding
 - Lafeber Company – Macaw Care: https://lafeber.com/pet-birds/species/macaw/
 - Merck Veterinary Manual – Nutrition in Psittacines: https://www.merckvetmanual.com/management-and-nutrition/nutrition-exotic-and-zoo-animals/nutrition-in-psittacines
-- Beauty of Birds – Macaw Nutrition: https://beautyofbirds.com/macawsnutrition/

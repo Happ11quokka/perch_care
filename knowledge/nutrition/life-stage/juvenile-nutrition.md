@@ -38,7 +38,7 @@ The weaning diet should introduce the same food categories the bird will eat thr
 
 - Newly weaned juveniles may continue to beg for hand-feeding even when capable of eating independently. This is normal social behavior, not necessarily hunger.
 - Monitor weight daily (using a gram scale) to distinguish between genuine hunger and social begging.
-- Some regression (returning to hand-feeding after beginning to eat solid food) is normal. Do not panic or force the transition.
+- Some regression (returning to hand-feeding after beginning to eat solid food) is normal. Do not panic or force the transition. A youngster that is not eating at all needs an avian veterinarian right away, and one that eats less than usual needs a visit the same day.
 - Ensure solid food is always accessible, even while providing occasional supplemental formula feeds.
 
 ## Establishing Good Dietary Habits
@@ -55,7 +55,7 @@ The juvenile period is the **most important window** for dietary education:
 
 - Weigh the bird daily or every other day during weaning and weekly through the juvenile period.
 - Juvenile weight gain follows a species-specific growth curve. Consult breeding references for expected weight ranges.
-- A juvenile that fails to gain weight or loses weight excessively may have health issues (infection, malabsorption) requiring veterinary evaluation.
+- A juvenile that fails to gain weight or loses weight excessively may have health issues (infection, malabsorption). Contact an avian veterinarian the same day, or right away if it is not eating at all.
 
 ## First Molt
 

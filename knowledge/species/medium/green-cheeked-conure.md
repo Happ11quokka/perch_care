@@ -38,10 +38,13 @@ A nutritionally balanced manufactured diet (high-quality pellets) should form th
 Green-Cheeked Conures are active and playful birds that need daily out-of-cage time for exercise and social interaction. A play gym or play stand outside the cage provides a dedicated space for supervised activity. They enjoy a good rotation of chewable toys, climbing structures, and foraging opportunities. These birds thrive on interaction with their owners and can become unhappy if left alone for extended periods.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 - **Feather plucking**: Can occur due to boredom, stress, or lack of social interaction. Ensuring adequate enrichment and attention helps prevent this behavior.
 - **Proventricular Dilatation Disease (PDD)**: A viral condition affecting the nerves of the gastrointestinal tract, causing weight loss and undigested food in droppings.
 - **Psittacine Beak and Feather Disease (PBFD)**: A viral disease that affects feather and beak growth.
-- **Conure Bleeding Syndrome**: Linked to a deficiency in vitamin K, which can cause sudden bleeding episodes.
+- **Conure Bleeding Syndrome**: Linked to a deficiency in vitamin K, which can cause sudden bleeding episodes. Unexplained bleeding or bleeding that does not stop is an emergency: contact an avian veterinarian right away.
 - **Respiratory infections**: Including aspergillosis, a fungal infection that can develop in birds kept in unsanitary or poorly ventilated conditions.
 - **Pacheco's disease**: A herpesvirus infection that can be fatal in conures.
 
@@ -51,4 +54,4 @@ Green-Cheeked Conures breed fairly easily in captivity, which contributes to the
 ## References
 - [Lafeber Pet Birds - Green-Cheeked Conure](https://lafeber.com/pet-birds/species/green-cheeked-conure/)
 - [VCA Animal Hospitals - Conures General](https://vcahospitals.com/know-your-pet/conures-general)
-- [Merck Veterinary Manual - Pet Birds](https://www.merckvetmanual.com/all-other-pets/pet-birds)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

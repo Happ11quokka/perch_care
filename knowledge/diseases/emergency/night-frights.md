@@ -37,6 +37,8 @@ After an episode (injuries to assess):
 - Dazed appearance or head tilt (possible concussion)
 - Blood on cage bars, perches, or cage floor
 
+After a crash or fall, bleeding, limping, a head tilt, a dazed look, or sitting on the floor means contact an avian veterinarian right now.
+
 ## Diagnosis
 
 Night frights are diagnosed based on the characteristic presentation: finding the bird on the cage floor in the morning with evidence of thrashing (scattered feathers, blood, displaced perches and toys) or witnessing the episode directly. Assessment focuses on identifying any injuries sustained. Physical examination should check for blood feathers, fractures, lacerations, head injuries, and internal trauma. Radiographs may be needed if fractures are suspected. If night frights are recurring, an investigation into environmental triggers is warranted.
@@ -50,11 +52,11 @@ Night frights are diagnosed based on the characteristic presentation: finding th
 - Allow the bird to calm down before handling
 
 **Injury treatment:**
-- For bleeding blood feathers: apply direct pressure with gauze; if bleeding does not stop, the feather shaft may need to be pulled with hemostats
-- Apply styptic powder to minor bleeding wounds (not on open wounds or eyes)
-- Clean lacerations with dilute chlorhexidine or saline
-- Seek veterinary care for significant bleeding, suspected fractures, head injuries, or lacerations requiring sutures
-- Monitor for signs of concussion over the next 24-48 hours
+- For bleeding blood feathers: apply gentle pressure with clean gauze and contact an avian veterinarian right away; never pull the feather at home, and treat bleeding that does not stop as an emergency
+- Cornstarch or flour can be put on a bleeding nail or the broken end of a feather (not in open wounds or near the eyes)
+- Do not put ointment on wounds; leave cleaning of lacerations to the veterinarian
+- After a fall, a crash, or a blow to the head, contact an avian veterinarian right now even if the bird looks normal, and neither warm nor cool it
+- Suspected fractures, open wounds, or a bird that cannot perch also need a veterinarian right now
 
 ## Prevention
 
@@ -74,6 +76,6 @@ Prognosis for individual night fright episodes depends on the injuries sustained
 
 ## References
 
-- https://vcahospitals.com/know-your-pet/night-frights-in-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/injuries-and-accidents-of-pet-birds
+- https://vcahospitals.com/know-your-pet/pin-or-blood-feathers-in-birds
 - https://lafeber.com/vet/night-frights-in-pet-birds/
-- https://beautyofbirds.com/night-frights-in-birds/

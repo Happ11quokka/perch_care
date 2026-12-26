@@ -20,7 +20,7 @@ While any parrot species can develop FDB, the following are most commonly affect
 - **Feather chewing/barbering**: Chewing feather vanes, leaving ragged or shortened feathers still attached.
 - **Feather shredding**: Shredding the vanes of feathers while leaving the shaft intact.
 - **Over-preening**: Excessive but not destructive preening that causes mild feather damage.
-- **Self-mutilation**: The most severe form, where the bird damages skin and underlying tissue (see self-mutilation.md).
+- **Self-mutilation**: The most severe form, where the bird damages skin and underlying tissue. This is an emergency: contact an avian veterinarian right away (see self-mutilation.md).
 
 ## Important Diagnostic Note
 
@@ -76,7 +76,7 @@ A thorough veterinary examination is essential before assuming behavioral causes
 - **Foraging enrichment**: Provide foraging toys, puzzles, and opportunities to work for food.
 - **Bathing**: Regular misting or shallow baths improve skin and feather condition and provide enrichment.
 - **Sleep hygiene**: Ensure 10-12 hours of undisturbed sleep nightly.
-- **Reduce hormonal triggers**: Limit daylight hours, remove nesting sites, avoid stimulatory petting.
+- **Reduce hormonal triggers**: Limit daylight hours (to about 8 hours a day for a female that lays repeatedly), remove nesting sites, avoid stimulatory petting.
 - **Environmental enrichment**: Rotate toys frequently, provide variety in perches and textures.
 - **Positive reinforcement**: Reward the bird for appropriate preening and other desired behaviors. Do NOT punish or draw attention to plucking.
 - **Routine and predictability**: Establish consistent daily routines to reduce anxiety.
@@ -93,8 +93,7 @@ A thorough veterinary examination is essential before assuming behavioral causes
 
 ## References
 
-- VCA Animal Hospitals – Feather Destructive Behavior in Birds: https://vcahospitals.com/know-your-pet/feather-destructive-behavior-in-birds
 - Lafeber Company – Feather Destructive Behavior: https://lafeber.com/pet-birds/feather-destructive-behavior/
-- Merck Veterinary Manual – Feather Picking in Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/feather-picking-in-pet-birds
+- Merck Veterinary Manual – Skin and Feather Disorders of Pet Birds: https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/skin-and-feather-disorders-of-pet-birds
 - LafeberVet – Feather Damaging Behavior: https://lafeber.com/vet/feather-damaging-behavior/
 - Association of Avian Veterinarians (AAV) – Clinical resources on feather destructive behavior

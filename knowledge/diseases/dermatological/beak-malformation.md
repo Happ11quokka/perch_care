@@ -50,6 +50,8 @@ Beak malformations can affect any parrot species. Macaws (especially Scarlet and
 - Reduced ability to preen, leading to poor feather condition
 - Overgrowth of the beak due to lack of normal occlusion and wear
 
+Contact an avian veterinarian the same day for a crooked or overgrown beak, and right now if the bird or chick is not eating at all.
+
 ## Diagnosis
 
 - **Physical examination**: Visual and manual assessment of beak alignment, symmetry, and occlusion.
@@ -62,9 +64,9 @@ Beak malformations can affect any parrot species. Macaws (especially Scarlet and
 ## Treatment
 
 ### Young Birds (During Growth Phase)
-Early intervention offers the best chance of correction:
+Early intervention by an avian veterinarian offers the best chance of correction:
 
-- **Physical therapy (beak stretching)**: Gentle, repeated manual pressure to guide the beak into proper alignment. This is performed multiple times daily and is most effective in very young chicks.
+- **Physical therapy (beak stretching)**: Gentle, repeated manual pressure to guide the beak into proper alignment. This is performed multiple times daily, only after the veterinarian has shown how, and is most effective in very young chicks.
 - **Acrylic ramp or prosthetic**: An acrylic ramp or guide can be applied to the beak to redirect growth. This is a common and effective technique for scissor beak.
 - **Beak taping or wrapping**: Corrective wrapping techniques to guide beak alignment.
 - **Feeding technique modification**: Ensuring hand-feeding is performed centrally, not from one side.
@@ -85,7 +87,7 @@ Early intervention offers the best chance of correction:
 - Use correct hand-feeding technique, approaching centrally rather than from one side.
 - Ensure breeding birds receive a complete, balanced diet with adequate calcium and vitamins.
 - Monitor chick beak development closely during the first weeks of life.
-- Intervene early at the first sign of beak deviation in young chicks.
+- See an avian veterinarian at the first sign of beak deviation in young chicks.
 - Vaccinate and test for PBFD in breeding flocks.
 
 ## Prognosis
@@ -94,6 +96,5 @@ Prognosis for correction is good to excellent when malformations are detected an
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/beak-disorders-of-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/pediatric-diseases-of-pet-birds
 - https://lafeber.com/vet/beak-and-nail-care/
-- https://beautyofbirds.com/beak-problems-in-parrots/

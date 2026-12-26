@@ -34,13 +34,15 @@ General signs:
 - Wing droop
 - Sudden death
 
+Any of these signs, or possible swallowing of lead without any signs yet, is an emergency: contact an avian veterinarian right now.
+
 ## Diagnosis
 
 Diagnosis requires a combination of clinical suspicion, history, and laboratory testing. Blood lead levels are the most important diagnostic test, with levels above 0.2 ppm (20 mcg/dL) considered elevated and levels above 0.5 ppm (50 mcg/dL) considered diagnostic for lead toxicosis. Radiography is critical to identify metallic foreign bodies in the gastrointestinal tract (lead particles appear as bright white densities). Complete blood count may reveal anemia with basophilic stippling of red blood cells (a classic finding in lead toxicity). Blood chemistry may show elevated liver and kidney values. Neurological examination may reveal cranial nerve deficits.
 
 ## Treatment
 
-Lead poisoning is an emergency requiring immediate treatment. Chelation therapy with calcium disodium EDTA (CaEDTA) is the standard treatment, administered by intramuscular or subcutaneous injection for 5 days, followed by reassessment. DMSA (succimer) is an oral chelating agent that can be used as an alternative or follow-up to CaEDTA. If metallic foreign bodies are identified on radiographs, their removal is essential via gavage, endoscopy, or surgery, as continued lead absorption from retained fragments will make chelation ineffective. Seizure control with midazolam or diazepam may be necessary. Supportive care including fluid therapy (to support renal excretion), nutritional support, anti-nausea medication, and a warm, dark, quiet environment is critical. Multiple courses of chelation may be required.
+Contact an avian veterinarian right now and bring the suspected object or paint. Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. Lead poisoning is an emergency requiring immediate treatment. Chelation therapy with calcium disodium EDTA (CaEDTA) is the standard treatment, administered by intramuscular or subcutaneous injection for 5 days, followed by reassessment. DMSA (succimer) is an oral chelating agent that can be used as an alternative or follow-up to CaEDTA. If metallic foreign bodies are identified on radiographs, their removal is essential by the veterinarian via gavage, endoscopy, or surgery, as continued lead absorption from retained fragments will make chelation ineffective. Seizure control with midazolam or diazepam may be necessary. Supportive care including fluid therapy (to support renal excretion), nutritional support, anti-nausea medication, and a warm, dark, quiet environment is critical. Multiple courses of chelation may be required.
 
 ## Prevention
 
@@ -59,6 +61,5 @@ The prognosis depends on the amount of lead ingested, duration of exposure, seve
 
 ## References
 
-- Merck Veterinary Manual – Toxicities in Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/toxicities-of-pet-birds
+- Merck Veterinary Manual – Toxicoses of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/toxicoses-of-pet-birds
 - VCA Animal Hospitals – Lead Poisoning in Birds: https://vcahospitals.com/know-your-pet/lead-poisoning-in-birds
-- PetMD – Lead Poisoning in Birds: https://www.petmd.com/bird/conditions/digestive/lead-poisoning-birds

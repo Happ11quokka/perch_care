@@ -28,11 +28,15 @@ Neurological signs may develop acutely or gradually depending on the amount and 
 - Concurrent gastrointestinal signs: regurgitation, crop stasis, dark or bloody droppings
 - Polyuria and polydipsia (increased urination and thirst)
 
+Seizures, loss of balance, a tilted head, a leg the bird cannot use, or possible swallowing of metal means contact an avian veterinarian right now.
+
 ## Diagnosis
 
-Diagnosis involves a combination of history, clinical signs, and diagnostics. Whole-body radiographs are essential to identify metallic foreign bodies in the gastrointestinal tract, which appear as bright radio-dense objects. Blood lead and zinc levels confirm exposure and toxicity. A complete blood count may reveal changes in red blood cells. Blood chemistry panels help assess organ damage, particularly kidney and liver function. Lead levels above 20 mcg/dL are considered toxic, while zinc levels above 200 mcg/dL indicate toxicosis.
+Diagnosis involves a combination of history, clinical signs, and diagnostics. Whole-body radiographs are essential to identify metallic foreign bodies in the gastrointestinal tract, which appear as bright radio-dense objects. Blood lead and zinc levels confirm exposure and toxicity. A complete blood count may reveal changes in red blood cells. Blood chemistry panels help assess organ damage, particularly kidney and liver function. Lead levels above 20 mcg/dL are considered toxic, while zinc levels above 200 mcg/dL indicate toxicosis in most parrots; cockatoos and Eclectus parrots have higher normal zinc levels.
 
 ## Treatment
+
+This is an emergency: contact an avian veterinarian right now. The treatments below are given by the veterinarian:
 
 - **Chelation therapy**: Calcium disodium EDTA (CaEDTA) is the primary chelating agent, administered by injection. DMSA (succimer) is an oral chelating agent used as a follow-up or alternative
 - **Removal of metal**: Endoscopic or surgical removal of metallic foreign bodies from the GI tract may be necessary. Bulk-forming agents can assist passage of small fragments
@@ -42,7 +46,7 @@ Diagnosis involves a combination of history, clinical signs, and diagnostics. Wh
 
 ## Prevention
 
-- Use only stainless steel or powder-coated hardware in and around cages
+- Use only stainless steel hardware in and around cages
 - Remove all sources of lead and zinc from the bird's environment
 - Avoid galvanized wire for cage construction or play areas
 - Inspect toys and cage accessories for zinc-coated components
@@ -55,6 +59,5 @@ Prognosis depends on the severity of exposure and how quickly treatment is initi
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
-- https://vcahospitals.com/know-your-pet/heavy-metal-toxicity-in-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/toxicoses-of-pet-birds
 - https://lafeber.com/vet/lead-and-zinc-toxicosis/

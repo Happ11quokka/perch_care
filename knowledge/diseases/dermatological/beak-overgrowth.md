@@ -32,6 +32,8 @@ All parrot species can develop beak overgrowth. It is commonly seen in budgeriga
 - Inability to preen properly, leading to poor feather condition
 - Cracking or splitting of the beak
 
+Contact an avian veterinarian the same day for an overgrown, crooked, or cracked beak, and right now if the beak is bleeding or the bird is not eating at all.
+
 ## Diagnosis
 
 - **Physical examination**: Assessment of beak length, shape, symmetry, and condition.
@@ -45,7 +47,7 @@ All parrot species can develop beak overgrowth. It is commonly seen in budgeriga
 ## Treatment
 
 - **Beak trimming**: A veterinarian uses a Dremel rotary tool, nail file, or specialized instruments to carefully shape the beak to normal length and contour. This must be done carefully to avoid cutting into the vascular quick, which can cause pain and bleeding. Beak trimming should only be performed by an experienced avian veterinarian.
-- **Treat underlying cause**:
+- **Treat underlying cause** (all medicines and supplements are prescribed by the veterinarian):
   - **Liver disease**: Dietary correction (transition from seed-based to pellet-based diet), milk thistle supplementation, lactulose, and other liver-supportive therapy.
   - **Scaly face mites**: Ivermectin (topical or injectable) is highly effective. Treatment is typically repeated at two-week intervals.
   - **PBFD**: No cure exists; supportive care and management of secondary infections.
@@ -68,6 +70,5 @@ Prognosis depends on the underlying cause. Beak overgrowth from insufficient wea
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/beak-disorders-of-pet-birds
-- https://vcahospitals.com/know-your-pet/beak-problems-in-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
 - https://lafeber.com/vet/beak-and-nail-care/

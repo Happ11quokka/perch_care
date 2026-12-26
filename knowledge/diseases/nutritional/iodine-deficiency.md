@@ -25,13 +25,15 @@ The primary cause is a diet deficient in iodine, most commonly an all-seed diet.
 - In severe cases, visible swelling in the neck/throat area
 - Sudden death due to tracheal obstruction (in extreme cases)
 
+Trouble breathing (open beak, tail bobbing with each breath, noisy breathing), being unable to swallow, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Diagnosis is based on clinical signs, dietary history, and response to iodine supplementation. In budgerigars, the combination of regurgitation, respiratory difficulty, and a seed-only diet is highly suggestive. Physical examination may reveal a palpable mass in the thoracic inlet region, though the thyroid glands in budgerigars are located deep in the thoracic inlet and may not be easily palpated. Radiography may show a soft tissue mass displacing the trachea or crop. Thyroid hormone levels (T4) may be low but testing is not always available for avian species. Response to iodine supplementation is often used as a diagnostic and therapeutic trial.
 
 ## Treatment
 
-Iodine supplementation is the primary treatment. Lugol's iodine solution can be added to drinking water under veterinary guidance. Sodium iodide administered orally or by injection may be used in acute cases. Iodine-containing mineral blocks or cuttlebones should be provided. Dietary correction to include iodine-containing formulated pellets is essential for long-term management. In birds with severe tracheal compression, supportive care including oxygen supplementation and anti-inflammatory medications may be needed until the thyroid gland size decreases. Most birds show improvement within days to weeks of iodine supplementation.
+Trouble breathing or swallowing is an emergency: contact an avian veterinarian right now. Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. Iodine supplementation is the primary treatment. Lugol's iodine solution can be added to drinking water under veterinary guidance. Sodium iodide administered orally or by injection may be used in acute cases. Iodine-containing mineral blocks or cuttlebones should be provided. Dietary correction to include iodine-containing formulated pellets is essential for long-term management. In birds with severe tracheal compression, supportive care including oxygen supplementation and anti-inflammatory medications may be needed until the thyroid gland size decreases. Most birds show improvement within days to weeks of iodine supplementation.
 
 ## Prevention
 
@@ -49,5 +51,4 @@ The prognosis for iodine deficiency goiter is generally excellent when diagnosed
 ## References
 
 - Merck Veterinary Manual – Nutritional Diseases of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/nutritional-diseases-of-pet-birds
-- VCA Animal Hospitals – Goiter in Birds: https://vcahospitals.com/know-your-pet/goiter-thyroid-hyperplasia-in-birds
 - Lafeber Veterinary – Iodine Deficiency: https://lafeber.com/vet/iodine-deficiency/

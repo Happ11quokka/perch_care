@@ -6,6 +6,7 @@ As companion parrots age, their nutritional needs evolve to address declining or
 
 ## Age-Related Physiological Changes
 
+- **Do not put sudden changes down to age**: Contact an avian veterinarian the same day if the bird eats less than usual or is sleepier, and right away if it is not eating at all.
 - **Reduced metabolic rate**: Senior birds require fewer calories to maintain body weight. Continuing the same caloric intake as younger years can lead to obesity.
 - **Decreased muscle mass (sarcopenia)**: Muscle loss is common in aging birds, particularly if activity is reduced.
 - **Organ function decline**: Liver, kidney, and cardiovascular function gradually decline with age, affecting nutrient metabolism and waste elimination.

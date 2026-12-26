@@ -42,7 +42,7 @@ As a rough guideline, companion parrots consume approximately **10-15% of their 
   - Senior birds: Monthly
 - Weigh at the same time each day (first thing in the morning, before feeding, is most consistent).
 - Record weights to track trends over time.
-- A weight change of more than **10% from baseline** (in either direction) warrants veterinary consultation.
+- A weight change of more than **10% from baseline** (in either direction) warrants veterinary consultation without delay. A bird that is not eating at all needs an avian veterinarian right away, and one that eats less than usual needs one the same day.
 
 ## Adjusting Portions
 

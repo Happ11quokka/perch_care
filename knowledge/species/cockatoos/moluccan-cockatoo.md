@@ -78,6 +78,8 @@ Moderate. Moluccan Cockatoos can learn a limited vocabulary of words and phrases
 
 ## Common Health Issues
 
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 | Condition | Description |
 |-----------|-------------|
 | **Feather Plucking** | Very common in Moluccan Cockatoos, often triggered by stress, boredom, hormonal changes, or lack of socialization. Can become a chronic, deeply ingrained behavior. |
@@ -106,3 +108,4 @@ Annual checkups with a certified avian veterinarian are critical, including bloo
 - PetMD - Cockatoo Bird Species Types, Lifespan & Care: https://www.petmd.com/bird/general-health/cockatoo-bird-species-types-lifespan-care
 - Parrot234 - Moluccan Cockatoo Breed Profile: https://parrot234.com/parrot-breeds/moluccan-cockatoo/
 - Dallas Parrots - Moluccan Cockatoo: https://dallasparrots.com/moluccan-cockatoo/
+- Merck Veterinary Manual - Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds

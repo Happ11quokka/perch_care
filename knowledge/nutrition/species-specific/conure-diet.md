@@ -43,7 +43,8 @@ Conures encompass a diverse group of medium-sized parrots including Green-cheeke
 ### Conure Bleeding Syndrome
 - Some conures (particularly Green-cheeked and related *Pyrrhura* species) may be susceptible to bleeding episodes thought to be related to vitamin K deficiency or calcium imbalance.
 - Ensure adequate vitamin K from leafy green vegetables (kale, broccoli, Swiss chard).
-- A pellet-based diet with daily greens typically prevents this condition.
+- A pellet-based diet with daily greens is recommended for prevention.
+- Unexplained bleeding or bleeding that does not stop is an emergency: contact an avian veterinarian right away. Diet changes do not treat it.
 
 ### Vitamin A Deficiency
 - Common in seed-fed conures. Manifests as respiratory infections, sinus problems, and poor feather quality.
@@ -73,4 +74,3 @@ Conures encompass a diverse group of medium-sized parrots including Green-cheeke
 - VCA Animal Hospitals – Conures Feeding: https://vcahospitals.com/know-your-pet/conures-feeding
 - Lafeber Company – Conure Care: https://lafeber.com/pet-birds/species/conure/
 - Merck Veterinary Manual – Nutrition in Psittacines: https://www.merckvetmanual.com/management-and-nutrition/nutrition-exotic-and-zoo-animals/nutrition-in-psittacines
-- PetMD – What Do Conures Eat: https://www.petmd.com/bird/nutrition/what-do-conures-eat

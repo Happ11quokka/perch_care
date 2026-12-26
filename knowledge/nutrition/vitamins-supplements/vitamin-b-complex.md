@@ -8,7 +8,7 @@ The B-complex vitamins are a group of water-soluble vitamins that play essential
 
 ### Vitamin B1 (Thiamine)
 - **Function**: Essential for carbohydrate metabolism and nerve function.
-- **Deficiency signs**: Neurological signs including ataxia, head tremors, star-gazing (opisthotonos), seizures, and polyneuritis.
+- **Deficiency signs**: Neurological signs including ataxia, head tremors, star-gazing (opisthotonos), seizures, and polyneuritis. These are an emergency: contact an avian veterinarian right away.
 - **Risk factors**: Diets high in raw fish (contains thiaminase, which destroys thiamine) -- rare in parrots but relevant in some avian species.
 
 ### Vitamin B2 (Riboflavin)
@@ -54,7 +54,7 @@ The B-complex vitamins are a group of water-soluble vitamins that play essential
 
 ## When Supplementation May Be Needed
 
-- **During illness**: Sick birds have increased metabolic demands and may benefit from B-vitamin supplementation.
+- **During illness**: Sick birds have increased metabolic demands, and an avian veterinarian may add B vitamins to treatment. Supplements do not replace seeing the veterinarian.
 - **During antibiotic therapy**: Antibiotics can disrupt gut flora that contribute to B-vitamin synthesis.
 - **During stress**: Transport, rehoming, or environmental changes increase B-vitamin requirements.
 - **For birds on poor diets**: Birds still transitioning from seed-based diets.

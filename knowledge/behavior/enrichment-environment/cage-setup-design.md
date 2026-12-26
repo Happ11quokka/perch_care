@@ -62,11 +62,11 @@ Bar spacing that is too wide allows small birds to escape or get their heads tra
 - **Good lighting**: Near (but not directly in front of) a window for natural light exposure. Ensure part of the cage remains shaded so the bird can escape direct sunlight.
 
 ### Locations to Avoid
-- **Kitchen**: Fumes from nonstick cookware (PTFE/Teflon), aerosol sprays, smoke, and cooking vapors are toxic and potentially fatal to birds.
+- **Kitchen**: Fumes from overheated nonstick cookware (PTFE/Teflon), aerosol sprays, smoke, and cooking vapors are toxic and potentially fatal to birds. After any exposure, move the bird to fresh air and contact an avian veterinarian right now.
 - **Bathroom**: Humidity fluctuations, chemical fumes, open water hazards.
 - **Drafty areas**: Near doors, windows with poor insulation, air conditioning vents, or heating ducts.
 - **Isolated rooms**: Social deprivation from being in a room where no one goes.
-- **Direct sunlight**: Full sun exposure without shade option can cause heatstroke.
+- **Direct sunlight**: Full sun exposure without shade option can cause heatstroke. A panting bird with its wings held out must be moved out of the heat, and needs an avian veterinarian right now.
 - **Near loud electronics**: Chronic noise stress.
 
 ## Interior Setup
@@ -106,8 +106,8 @@ Bar spacing that is too wide allows small birds to escape or get their heads tra
 
 ## References
 
-- VCA Animal Hospitals – Housing for Birds: https://vcahospitals.com/know-your-pet/housing-for-birds
+- Merck Veterinary Manual – Household Hazards for Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/household-hazards-for-pet-birds
 - Lafeber Company – Bird Cages: https://lafeber.com/pet-birds/bird-cages/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
 - LafeberVet – Basic Information for the Companion Parrot: https://lafeber.com/vet/basic-information-sheet-for-the-companion-parrot/
-- PetMD – How to Set Up a Bird Cage: https://www.petmd.com/bird/care/how-set-bird-cage
+- Merck Veterinary Manual – Toxicoses of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/toxicoses-of-pet-birds

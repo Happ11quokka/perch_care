@@ -87,7 +87,4 @@ Research and owner observations suggest:
 ## References
 
 - Lafeber Company – Bird Enrichment: https://lafeber.com/pet-birds/bird-enrichment/
-- VCA Animal Hospitals – Enrichment for Birds: https://vcahospitals.com/know-your-pet/enrichment-for-birds
 - LafeberVet – Environmental Enrichment: https://lafeber.com/vet/environmental-enrichment-for-companion-parrots/
-- Beauty of Birds – Enrichment Ideas: https://beautyofbirds.com/enrichment-for-pet-birds/
-- PetMD – Bird Enrichment Activities: https://www.petmd.com/bird/care/enrichment-activities-birds

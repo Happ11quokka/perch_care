@@ -28,13 +28,15 @@ All parrot species can experience seizures, though African Grey Parrots are part
 - Vocalization during the seizure event
 - Post-ictal phase: lethargy and confusion lasting minutes to hours
 
+Any seizure is an emergency, even if it stops by itself: contact an avian veterinarian right now.
+
 ## Diagnosis
 
 Diagnosis requires a thorough veterinary workup including complete blood count (CBC), blood chemistry panel with calcium and uric acid levels, whole-body radiographs to check for metal foreign bodies, and heavy metal blood levels (lead, zinc). Advanced diagnostics may include CT or MRI imaging, cerebrospinal fluid analysis, and infectious disease testing (PCR for PDD, Chlamydia).
 
 ## Treatment
 
-Treatment depends on the underlying cause. Immediate stabilization includes administering diazepam or midazolam to stop active seizures. Hypocalcemia is treated with injectable calcium gluconate. Heavy metal poisoning requires chelation therapy with CaEDTA or DMSA. Infections are treated with appropriate antimicrobials. Supportive care includes fluid therapy, warmth, and a quiet, dark environment during recovery.
+Contact an avian veterinarian right now, even if the seizure has stopped. Move objects the bird could hit away from it, keep the room dark and quiet, do not hold it down, do not warm it, and do not give food, water, or medicine by hand, dropper, or syringe. Veterinary treatment depends on the underlying cause. Immediate stabilization includes administering diazepam or midazolam to stop active seizures. Hypocalcemia is treated with injectable calcium gluconate. Heavy metal poisoning requires chelation therapy with CaEDTA or DMSA. Infections are treated with appropriate antimicrobials. Veterinary supportive care includes fluid therapy and a quiet, dark environment during recovery.
 
 ## Prevention
 
@@ -50,6 +52,7 @@ Prognosis varies widely depending on the underlying cause. Seizures caused by hy
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/toxicoses-of-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/nutritional-diseases-of-pet-birds
 - https://vcahospitals.com/know-your-pet/seizures-in-birds
 - https://lafeber.com/vet/avian-neurology/

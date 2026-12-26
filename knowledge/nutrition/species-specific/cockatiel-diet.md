@@ -58,7 +58,7 @@ Cockatiels are one of the most popular companion birds and, like budgerigars, ar
 
 ## Calcium and Cuttlebone
 
-- Cuttlebone should always be available, especially for female cockatiels who may lay eggs (even without a mate).
+- Cuttlebone should always be available, especially for female cockatiels who may lay eggs (even without a mate). If a bird lays repeatedly, shorten the light to about 8 hours a day, remove nest-like places, and see an avian veterinarian. Straining, a swollen belly, or a female on the cage floor is an emergency: contact a veterinarian right away.
 - Calcium-rich vegetables (kale, broccoli, bok choy) support overall calcium balance.
 
 ## Water
@@ -71,4 +71,3 @@ Cockatiels are one of the most popular companion birds and, like budgerigars, ar
 - VCA Animal Hospitals – Cockatiels Feeding: https://vcahospitals.com/know-your-pet/cockatiels-feeding
 - Lafeber Company – Cockatiel Care: https://lafeber.com/pet-birds/species/cockatiel/
 - Merck Veterinary Manual – Nutrition in Psittacines: https://www.merckvetmanual.com/management-and-nutrition/nutrition-exotic-and-zoo-animals/nutrition-in-psittacines
-- PetMD – Cockatiel Diet and Nutrition: https://www.petmd.com/bird/nutrition/what-do-cockatiels-eat

@@ -61,7 +61,7 @@ Chop fruits into manageable pieces. Lorikeets prefer soft, juicy fruits.
 - **Standard parrot seed mixes**: Lorikeets' gizzard is relatively weak compared to seed-eating parrots. Seeds can cause crop impaction and are nutritionally inappropriate.
 - **Standard parrot pellets**: Most pellet formulations are designed for granivorous (seed-eating) parrots and are not appropriate for nectarivores.
 - **High-iron foods**: See health section below.
-- **Avocado, chocolate, caffeine, alcohol, onion, garlic** -- toxic to all birds.
+- **Avocado, chocolate, caffeine, alcohol, onion, garlic** -- toxic to all birds. If any is eaten, contact an avian veterinarian right away, even if the bird looks well.
 
 ## Special Nutritional Concerns
 
@@ -93,4 +93,3 @@ Chop fruits into manageable pieces. Lorikeets prefer soft, juicy fruits.
 - VCA Animal Hospitals – Lorikeets and Lories Feeding: https://vcahospitals.com/know-your-pet/lorikeets-and-lories
 - Lafeber Company – Lorikeet and Lory Care: https://lafeber.com/pet-birds/species/lorikeet-lory/
 - Merck Veterinary Manual – Nutrition in Psittacines: https://www.merckvetmanual.com/management-and-nutrition/nutrition-exotic-and-zoo-animals/nutrition-in-psittacines
-- Beauty of Birds – Lorikeet Diet and Nutrition: https://beautyofbirds.com/lorikeetnutrition/

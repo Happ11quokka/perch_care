@@ -24,6 +24,7 @@ African Greys have a species-specific predisposition to hypocalcemia that is not
 - **UVB lighting**: Critical. African Greys housed indoors without UVB light exposure cannot adequately synthesize vitamin D3, which is required for calcium absorption.
 
 ### Signs of Hypocalcemia
+Any of these is an emergency: contact an avian veterinarian right away.
 - Seizures (most common emergency presentation)
 - Muscle tremors and twitching
 - Weakness and falling from perch
@@ -64,7 +65,7 @@ African Greys have a species-specific predisposition to hypocalcemia that is not
 
 ### Obesity
 - Less common than in Amazons or cockatoos but can occur with excessive nut and seed intake.
-- Monitor weight regularly (healthy range approximately 400-550g depending on subspecies and individual).
+- Monitor weight regularly (typically 400-450 g for a Congo African Grey and 250-375 g for the smaller Timneh, so compare a bird with its own species and its own usual weight).
 
 ### Feather Destructive Behavior
 - While primarily behavioral, nutritional deficiencies (particularly vitamin A and calcium) can contribute to feather plucking.

@@ -33,6 +33,8 @@ All egg-laying parrot species can experience oviductal prolapse. It is most comm
 - Swelling around the vent
 - Tissue becoming dark or black if circulation is compromised (necrosis)
 
+Any tissue protruding from the vent is an emergency: contact an avian veterinarian right now.
+
 ## Diagnosis
 
 - **Physical examination**: Visual identification of the prolapsed tissue. Differentiating oviductal prolapse from cloacal prolapse is important and can be determined by tissue appearance and location.
@@ -42,10 +44,15 @@ All egg-laying parrot species can experience oviductal prolapse. It is most comm
 
 ## Treatment
 
-Reproductive prolapse is an emergency requiring immediate care:
+Reproductive prolapse is an emergency: contact an avian veterinarian right now.
 
-- **Keep tissue moist**: Immediately apply sterile saline, water-based lubricant, or a hypertonic sugar solution to reduce swelling and prevent desiccation.
-- **Prevent further trauma**: Place the bird in a clean, padded environment. Use an Elizabethan collar if the bird is pecking at the tissue.
+**While contacting the veterinarian:**
+- Do not push the tissue back in, pull on it or on an egg, puncture the egg, or apply oil, ointment, or sugar.
+- **Keep tissue moist**: Sterile saline can be used to keep the exposed tissue from drying out.
+- **Prevent further trauma**: Place the bird alone in a clean, padded, quiet carrier.
+
+**Veterinary treatment:**
+- **Reducing swelling and self-trauma**: The veterinarian may use lubricant or a hypertonic solution on the tissue, and an Elizabethan collar if the bird is pecking at it.
 - **Veterinary reduction**: The veterinarian will gently clean the tissue, reduce any swelling, and attempt to replace the prolapsed oviduct. If an egg is present, it may need to be removed (ovocentesis or manual extraction) before reduction.
 - **Purse-string suture**: A temporary suture around the vent to hold the tissue in place while allowing droppings to pass.
 - **Calcium supplementation**: Injectable calcium gluconate to restore calcium levels and improve muscle tone.
@@ -59,7 +66,7 @@ Reproductive prolapse is an emergency requiring immediate care:
 - Address chronic egg-laying behavior with environmental modification and hormone therapy.
 - Maintain adequate dietary calcium and overall nutrition.
 - Keep birds at a healthy weight through proper diet and exercise.
-- Provide 10-12 hours of light and 12-14 hours of uninterrupted darkness.
+- Avoid more than 12 hours of light a day; shorten it to about 8 hours for a hen that lays repeatedly.
 - Remove nesting stimuli from the environment.
 - Avoid petting the back, wings, or tail area.
 - Seek early veterinary attention for egg-binding episodes.
@@ -71,5 +78,4 @@ Prognosis depends on the severity and duration of the prolapse. Fresh prolapse w
 ## References
 
 - https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/reproductive-diseases-of-pet-birds
-- https://vcahospitals.com/know-your-pet/prolapse-of-the-cloaca-in-birds
 - https://lafeber.com/vet/egg-binding/

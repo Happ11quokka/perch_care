@@ -2,7 +2,7 @@
 
 ## Overview
 
-Egg binding is a common and potentially fatal reproductive emergency in which a female bird is unable to pass an egg within a normal time frame. In most parrot species, an egg should be laid within 24-48 hours of entering the oviduct. When the egg becomes stuck, it can compress nerves and blood vessels in the pelvis, leading to shock, organ damage, and death if not treated promptly. Egg binding is one of the most frequently seen avian emergencies and requires immediate veterinary intervention.
+Egg binding is a common and potentially fatal reproductive emergency in which a female bird is unable to pass an egg within a normal time frame. The whole process of forming an egg takes about 24 hours, so a hen that is straining or weak should never be given another day to see whether the egg comes. When the egg becomes stuck, it can compress nerves and blood vessels in the pelvis, leading to shock, organ damage, and death if not treated promptly. Egg binding is one of the most frequently seen avian emergencies and requires immediate veterinary intervention.
 
 ## Affected Species
 
@@ -34,6 +34,8 @@ All egg-laying parrot species are susceptible. Egg binding is particularly commo
 - Depression and weakness
 - Sudden death in acute cases
 
+Straining, a swollen belly, or a female sitting on the cage floor is an emergency: contact an avian veterinarian right now.
+
 ## Diagnosis
 
 - **Physical examination**: Palpation of the abdomen may reveal a firm, egg-shaped mass. The vent area may be distended.
@@ -43,11 +45,17 @@ All egg-laying parrot species are susceptible. Egg binding is particularly commo
 
 ## Treatment
 
-Egg binding is an emergency. Treatment escalates based on severity:
+Egg binding is an emergency. The first step is to contact an avian veterinarian right now.
 
-- **Warmth**: Place the bird in a warm (85-90F), humid environment. Heat relaxes smooth muscles and may help the bird pass the egg naturally.
+**While contacting the veterinarian:**
+- Do not use oil, vaseline, massage, or a warm bath, and do not press on, puncture, or pull the egg.
+- Keep the bird in a quiet, dark carrier. Warmth is only a stopgap while contacting the veterinarian, and never for a bird that is panting, breathing with its beak open, or collapsed.
+- Do not give calcium, food, or water by hand, dropper, or syringe.
+
+**Veterinary treatment escalates based on severity:**
+- **Warm, humid incubator (85-90F)**: Supports the bird while it is stabilized.
 - **Calcium supplementation**: Injectable calcium gluconate is administered to strengthen oviductal contractions. This is often the most critical intervention.
-- **Lubrication**: Water-based lubricant applied to the vent may help passage.
+- **Lubrication**: The veterinarian may use a sterile lubricant when extracting the egg.
 - **Oxytocin or prostaglandin**: Hormones that stimulate oviductal contractions may be given by the veterinarian after calcium levels are corrected.
 - **Ovocentesis**: If the egg is visible at the vent, the veterinarian may carefully puncture and collapse the egg for easier removal.
 - **Manual extraction**: Gentle manual removal of the egg under sedation by an experienced avian veterinarian.
@@ -56,17 +64,17 @@ Egg binding is an emergency. Treatment escalates based on severity:
 
 ## Prevention
 
-- **Adequate calcium**: Provide a calcium-rich diet including cuttlebone, mineral blocks, and calcium-fortified pellets. Supplement with calcium during laying periods.
+- **Adequate calcium**: Provide a calcium-rich diet including cuttlebone, mineral blocks, and calcium-fortified pellets. Give calcium supplements during laying periods on a veterinarian's advice.
 - **Proper nutrition**: Feed a balanced diet with adequate vitamin D3 for calcium absorption.
 - **UV lighting**: Full-spectrum UVB lighting helps birds synthesize vitamin D3 for calcium metabolism.
-- **Discourage egg laying**: Reduce daylight hours to 10-12 hours, remove perceived nesting sites, avoid stroking the back or tail, and rearrange the cage environment.
+- **Discourage egg laying**: Shorten light to about 8 hours a day for a hen that lays repeatedly, remove perceived nesting sites, avoid stroking the back or tail, and rearrange the cage environment.
 - **Maintain healthy weight**: Prevent obesity through proper diet and exercise.
 - **Hormone therapy**: For chronic layers, Lupron (leuprolide) or Deslorelin implants can suppress egg production.
 - **Regular veterinary care**: Annual check-ups with blood calcium monitoring for laying hens.
 
 ## Prognosis
 
-Prognosis is good when egg binding is recognized early and treated promptly. Birds that receive calcium and warmth often pass the egg within hours. Delayed treatment carries a poor prognosis, as prolonged egg retention can lead to shock, sepsis, oviductal rupture, and death. Recurrence is common in birds predisposed to egg binding, so addressing underlying causes is essential.
+Prognosis is good when egg binding is recognized early and treated promptly. With veterinary treatment many birds pass the egg or have it removed safely. Delayed treatment carries a poor prognosis, as prolonged egg retention can lead to shock, sepsis, oviductal rupture, and death. Recurrence is common in birds predisposed to egg binding, so addressing underlying causes is essential.
 
 ## References
 

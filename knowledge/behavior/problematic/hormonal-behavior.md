@@ -26,6 +26,7 @@ Hormonal behavior in companion parrots is driven by seasonal reproductive hormon
 - **Broody posture**: Sitting low with fluffed feathers, guarding a specific area.
 - **Regurgitation**: On objects, toys, or humans (courtship feeding behavior).
 - **Vent presentation**: Lifting the tail and lowering the body when stroked.
+- **Not hormonal behavior**: Straining, a swollen belly, or a female sitting on the cage floor may mean egg binding. This is an emergency: contact an avian veterinarian right away.
 
 ### Male-Specific Signs
 - **Regurgitation**: Head-bobbing and regurgitating food onto a bonded person, toy, or mirror.
@@ -70,6 +71,7 @@ Hormonal behavior in companion parrots is driven by seasonal reproductive hormon
 
 ### Light Management
 - Maintain a strict **10-12 hours of light and 12-14 hours of darkness** daily.
+- For a female that lays repeatedly, shorten the light to about 8 hours a day and see an avian veterinarian.
 - Use a timer for cage covers or sleep cage room lights.
 - Ensure true darkness (no ambient light from TVs, hallways, or windows).
 
@@ -77,7 +79,7 @@ Hormonal behavior in companion parrots is driven by seasonal reproductive hormon
 - **Remove all enclosed spaces**: Happy huts, tents, boxes, and any structure the bird can enter.
 - **Block access to dark areas**: Under furniture, in cabinets, behind cushions.
 - **Limit paper/shredding material** during hormonal periods.
-- Remove any eggs immediately (unless the bird is a chronic layer -- see veterinary guidance on egg management).
+- If eggs are laid, do not take each one away, because this can prompt more laying. Leave them or swap them for dummy eggs, and see an avian veterinarian about repeated laying.
 
 ### Appropriate Touch
 - **Pet only on the head and neck.** This mimics allopreening (flock behavior) and does not stimulate reproductive behavior.
@@ -95,12 +97,12 @@ Hormonal behavior in companion parrots is driven by seasonal reproductive hormon
 - **Multiple family member interaction**: Prevents intense single-person pair bonding.
 
 ### Veterinary Intervention
-- **Chronic egg-laying**: Females that lay eggs persistently may need hormonal treatment (leuprolide/Lupron injections) or dietary calcium supplementation. Chronic laying depletes calcium and can lead to egg binding, osteoporosis, and death.
+- **Chronic egg-laying**: See an avian veterinarian for any female that lays repeatedly, and meanwhile shorten the light to about 8 hours a day and remove nest-like places. The veterinarian may use hormonal treatment (leuprolide/Lupron injections) or calcium supplementation. Chronic laying depletes calcium and can lead to egg binding, osteoporosis, and death.
 - **Severe aggression**: An avian veterinarian may recommend hormonal management in extreme cases.
 
 ## Health Risks of Unmanaged Hormonal Behavior
 
-- **Chronic egg-laying**: Calcium depletion, egg binding, oviductal prolapse, peritonitis.
+- **Chronic egg-laying**: Calcium depletion, egg binding, oviductal prolapse, peritonitis. Straining, a swollen belly, or tissue sticking out of the vent is an emergency: contact an avian veterinarian right away.
 - **Aggression-related injury**: To the bird (thrashing) or to humans.
 - **Feather destructive behavior**: Hormonal stress contributes to plucking.
 - **Reproductive tract disease**: Chronic hormonal stimulation can lead to ovarian cysts, oviductal infection, and reproductive tumors.
@@ -108,8 +110,8 @@ Hormonal behavior in companion parrots is driven by seasonal reproductive hormon
 
 ## References
 
-- VCA Animal Hospitals – Hormonal Behavior in Birds: https://vcahospitals.com/know-your-pet/hormonal-behavior-in-birds
 - Lafeber Company – Hormones and Your Pet Bird: https://lafeber.com/pet-birds/hormones-and-your-pet-bird/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
 - LafeberVet – Reproductive Disorders: https://lafeber.com/vet/reproductive-disorders-in-pet-birds/
-- PetMD – How to Deal with Hormonal Behavior in Birds: https://www.petmd.com/bird/care/how-deal-hormonal-pet-birds
+- VCA Animal Hospitals – Chronic Egg Laying in Birds: https://vcahospitals.com/know-your-pet/egg-laying-in-birds
+- Merck Veterinary Manual – Reproductive Diseases of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/reproductive-diseases-of-pet-birds

@@ -1,7 +1,7 @@
 # Senegal Parrot (*Poicephalus senegalus*)
 
 ## Overview
-The Senegal Parrot is the best-known and most popular member of the Poicephalus family of African parrots. These compact, playful birds are prized for their relatively quiet nature, manageable size, and charming personalities. With their striking tri-color plumage and stocky build, Senegal Parrots have been popular companion birds for decades. They were heavily imported from Africa until importation became illegal in 1992, and today they are widely bred in captivity.
+The Senegal Parrot is the best-known and most popular member of the Poicephalus family of African parrots. These compact, playful birds are prized for their relatively quiet nature, manageable size, and charming personalities. With their striking tri-color plumage and stocky build, Senegal Parrots have been popular companion birds for decades. They were heavily imported from Africa until the United States restricted imports of wild birds in 1992, and today they are widely bred in captivity.
 
 ## Basic Information
 - **Family**: Psittacidae
@@ -41,6 +41,9 @@ A high-quality pelleted diet should form the base, supplemented with fresh fruit
 Senegal Parrots are active birds that love to climb and play. Daily out-of-cage time is essential for physical exercise and social interaction. They enjoy rope toys, ladders, swings, and foraging toys. Climbing is a particularly important form of exercise for Poicephalus species. Provide a variety of chewable and interactive toys and rotate them regularly to prevent boredom.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 - **Aspergillosis**: A common fungal disease in Poicephalus parrots. Good husbandry, clean housing, a balanced diet, and a low-stress environment help minimize the risk.
 - **Bornavirus / Proventricular Dilatation Disease (PDD)**: Signs include weight loss despite eating and poorly digested food in droppings.
 - **Psittacosis (Chlamydiosis)**: A bacterial infection with respiratory symptoms that is transmissible to humans.
@@ -54,5 +57,4 @@ Senegal Parrots typically reach sexual maturity at 2 to 3 years of age. A nestin
 
 ## References
 - [Lafeber Pet Birds - Poicephalus](https://lafeber.com/pet-birds/species/poicephalus/)
-- [Beauty of Birds - Senegal Parrots](https://www.beautyofbirds.com/senegalparrots.html)
-- [Merck Veterinary Manual - Pet Birds](https://www.merckvetmanual.com/all-other-pets/pet-birds)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

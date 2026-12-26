@@ -19,7 +19,7 @@ When dietary iodine is insufficient, the thyroid glands cannot produce adequate 
 
 ### Clinical Signs
 - **Regurgitation or vomiting**: Enlarged thyroid compresses the crop and esophagus.
-- **Respiratory difficulty**: Wheezing, clicking sounds, labored breathing, and tail bobbing due to tracheal compression.
+- **Respiratory difficulty**: Wheezing, clicking sounds, labored breathing, and tail bobbing due to tracheal compression. This is an emergency: contact an avian veterinarian right now.
 - **Voice change**: Altered vocalization or loss of voice.
 - **Crop stasis**: Slow crop emptying due to external compression.
 - **Weight loss**: From reduced food intake and metabolic disruption.
@@ -34,7 +34,7 @@ When dietary iodine is insufficient, the thyroid glands cannot produce adequate 
 ## Dietary Sources of Iodine
 
 - **Formulated pellets**: Quality pellets contain appropriate iodine supplementation, making deficiency essentially impossible in pellet-fed birds.
-- **Iodine-rich vegetables**: Broccoli, kale (in moderation -- brassicas also contain goitrogens that can interfere with thyroid function if consumed excessively), seaweed (kelp).
+- **Seaweed (kelp)**: Very rich in iodine, so give it only if an avian veterinarian advises it.
 - **Iodine bells/mineral blocks**: Commercially available iodine-supplemented mineral blocks designed for birds. These are a traditional preventive measure for seed-fed budgerigars.
 - **Cuttlebone**: May contain trace amounts of iodine.
 - **Egg yolk**: Contains moderate iodine levels.
@@ -51,12 +51,11 @@ Cooking reduces goitrogen content significantly. When iodine intake is adequate,
 
 - **Dietary correction**: Transition to a pellet-based diet with fresh foods.
 - **Iodine supplementation**: Lugol's iodine solution or sodium iodide may be added to the water under veterinary direction for acute treatment.
-- **Veterinary care**: Severely affected birds with respiratory distress require veterinary evaluation and may need supportive care.
+- **Veterinary care**: A bird with trouble breathing needs an avian veterinarian right now. Any other suspected goiter should also be checked by a veterinarian.
 - **Prognosis**: Excellent with dietary correction. Thyroid glands typically return to normal size within weeks of adequate iodine intake.
 
 ## References
 
 - Merck Veterinary Manual – Goiter in Pet Birds: https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/nutritional-disorders-of-pet-birds
-- VCA Animal Hospitals – Goiter in Birds: https://vcahospitals.com/know-your-pet/goiter-in-birds
 - LafeberVet – Avian Endocrine System: https://lafeber.com/vet/avian-endocrine-system/
-- Beauty of Birds – Iodine Deficiency in Birds: https://beautyofbirds.com/iodinedeficiency/
+- Merck Veterinary Manual – Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds

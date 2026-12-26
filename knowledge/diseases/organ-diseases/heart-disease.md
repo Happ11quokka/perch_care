@@ -30,11 +30,15 @@ Heart disease can occur in all parrot species. Amazon Parrots, African Grey Parr
 - Sudden death without prior clinical signs
 - Weight loss or poor body condition despite normal appetite
 
+Trouble breathing (open beak, tail bobbing with each breath, noisy breathing), fainting or collapse, bluish skin, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Diagnosing heart disease in parrots requires a combination of methods. Auscultation may reveal murmurs, arrhythmias, or muffled heart sounds. Radiographs can detect cardiomegaly, pulmonary edema, or hepatomegaly from venous congestion. Echocardiography (cardiac ultrasound) is the gold standard for evaluating chamber size, wall thickness, valve function, and contractility. Electrocardiography (ECG) identifies arrhythmias and conduction abnormalities. Blood chemistry including cholesterol, triglycerides, and cardiac biomarkers provides supportive information. Advanced imaging such as CT may be available at specialty practices.
 
 ## Treatment
+
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home.
 
 - **Diuretics**: Furosemide to reduce fluid accumulation in congestive heart failure
 - **ACE inhibitors**: Enalapril or benazepril for afterload reduction
@@ -59,6 +63,5 @@ Prognosis varies by the type and severity of heart disease. Early-stage disease 
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/heart-and-blood-vessel-disorders-of-pet-birds
 - https://lafeber.com/vet/cardiac-disease-in-pet-birds/
-- https://vcahospitals.com/know-your-pet/heart-disease-in-birds

@@ -22,13 +22,15 @@ The mite *Knemidocoptes pilae* is transmitted through direct contact between bir
 - In severe cases, loss of toes from constriction by crusty deposits
 - Secondary bacterial infections of damaged skin
 
+Book a visit for crusty lesions; contact an avian veterinarian the same day if an eye is swollen or closed, and right now if crust or a band is constricting a toe, or the bird is not eating at all.
+
 ## Diagnosis
 
 Diagnosis is usually based on the characteristic clinical appearance of the crusty lesions, particularly in budgerigars. Skin scrapings from affected areas examined under a microscope reveal the round, burrowing mites with short, stubby legs. The mites are very small (approximately 300-500 micrometers) and may require oil immersion microscopy for clear visualization. Biopsy of affected tissue shows mites within burrows in the hyperkeratotic epidermis.
 
 ## Treatment
 
-Ivermectin is the treatment of choice, administered either topically (applied to bare skin, typically on the back of the neck) or by injection. A single drop of diluted ivermectin applied to the skin is typically repeated every 10 to 14 days for three to four treatments to ensure all life stages of the mite are eliminated. Moxidectin spot-on formulations are also effective. Crusty lesions gradually resolve over several weeks following successful treatment as normal skin regenerates. Do not attempt to manually remove crusts, as this can cause bleeding and pain. The environment should be thoroughly cleaned during treatment.
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. Ivermectin is the treatment of choice, administered either topically (applied to bare skin, typically on the back of the neck) or by injection. A single drop of diluted ivermectin applied to the skin is typically repeated every 10 to 14 days for three to four treatments to ensure all life stages of the mite are eliminated. Moxidectin spot-on formulations are also effective. Crusty lesions gradually resolve over several weeks following successful treatment as normal skin regenerates. Do not attempt to manually remove crusts or soften them with oil or ointment, as this can cause bleeding and pain or soil the feathers. The environment should be thoroughly cleaned during treatment.
 
 ## Prevention
 
@@ -46,5 +48,3 @@ The prognosis for scaly face mites is excellent with appropriate treatment. Most
 ## References
 
 - Merck Veterinary Manual – Parasitic Diseases of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/parasitic-diseases-of-pet-birds
-- VCA Animal Hospitals – Mites in Birds: https://vcahospitals.com/know-your-pet/mites-in-birds
-- Beauty of Birds – Scaly Face Mites: https://www.beautyofbirds.com/scalyfacemites.html

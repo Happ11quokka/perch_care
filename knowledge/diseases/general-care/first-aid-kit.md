@@ -38,6 +38,8 @@ The first aid kit should be accessed when any of the following signs are observe
 - Swelling of the abdomen, face, or limbs
 - Burns or charring on beak, feet, or skin
 
+Each of these signs means contact an avian veterinarian right now. First aid is only for the time until the bird is seen.
+
 ## Diagnosis
 
 First aid does not replace veterinary diagnosis. The purpose of first aid is stabilization, not treatment. Owners should assess the situation by:
@@ -45,24 +47,25 @@ First aid does not replace veterinary diagnosis. The purpose of first aid is sta
 - Identifying the source of the problem (bleeding, trauma, toxin, etc.)
 - Evaluating the severity (is the bird conscious, breathing, alert?)
 - Determining if the emergency is immediately life-threatening
-- Deciding whether the situation requires home stabilization before transport or immediate transport
+- Contacting an avian veterinarian right away; first aid must never delay the call or transport
 
 ## Treatment
 
 ### Essential First Aid Kit Contents
 
 **Hemostasis (bleeding control):**
-- Styptic powder (Kwik Stop or similar) for nail and beak bleeding (do NOT use on open wounds or near eyes)
-- Cornstarch or flour as an alternative hemostatic agent
+- Styptic powder (Kwik Stop or similar) for a bleeding nail or the broken end of a feather (do NOT use on skin, on open wounds, or near the eyes, and do not let the bird breathe in the powder)
+- Cornstarch or flour as an alternative on a nail or feather, not in open wounds
 - Sterile gauze pads and rolls for wound pressure
 - Non-stick wound pads (Telfa pads)
 
 **Wound care:**
-- Antiseptic solution (dilute chlorhexidine or povidone-iodine solution)
-- Sterile saline for wound irrigation
-- Cotton-tipped applicators (Q-tips) for cleaning small wounds
+- Antiseptic solution (dilute chlorhexidine or povidone-iodine solution) for use as the veterinarian directs, never near the eyes or mouth
+- Sterile saline for flushing as the veterinarian directs
+- Cotton-tipped applicators (Q-tips) for removing dirt around small, superficial wounds
+- No greasy ointments or human creams: they do not belong in a bird first aid kit
 - Small scissors (curved tip preferred for safety)
-- Tweezers or hemostats for blood feather removal
+- Tweezers for picking up debris or a sample for the veterinarian (never for pulling a blood feather)
 
 **Restraint and transport:**
 - Small, clean towels for restraining and wrapping the bird
@@ -70,16 +73,15 @@ First aid does not replace veterinary diagnosis. The purpose of first aid is sta
 - Non-slip matting or towel for carrier floor
 
 **Warmth and support:**
-- Heat source: chemical hand warmers (wrapped in a towel to prevent direct contact burns), heating pad on low setting, or heat lamp
+- Heat source wrapped in a towel, only as a stopgap while contacting the veterinarian; never for a bird that is panting, breathing with its beak open, overheated, burned, collapsed, or has had a seizure, a fall, or a blow to the head
 - Small flashlight or penlight
 
 **Nutrition and hydration:**
-- Feeding syringe (without needle) for fluid administration
-- Pedialyte or unflavored electrolyte solution for dehydration
-- Hand-feeding formula (for birds that cannot eat normally)
+- Shallow dishes and a small supply of the bird's usual food, to place within reach
+- Do not give food, water, or electrolyte solution by hand, dropper, or syringe: it can enter the airway. A bird that is not eating at all needs an avian veterinarian right away
 
 **Bandaging:**
-- Self-adhering bandage wrap (Vetrap or similar) for bandaging wings and legs
+- Self-adhering bandage wrap (Vetrap or similar), only if a veterinarian has shown you how to use it; a tight wrap can stop a bird from breathing
 - Medical tape (paper or cloth)
 - Cotton balls
 
@@ -93,18 +95,19 @@ First aid does not replace veterinary diagnosis. The purpose of first aid is sta
 ### Basic First Aid Procedures
 
 **For active bleeding:**
-1. Apply direct pressure with gauze for 5-10 minutes
-2. For broken blood feathers: apply styptic powder, or pull the feather shaft with hemostats if bleeding does not stop
+1. Apply gentle, steady pressure with clean gauze and contact an avian veterinarian right away; bleeding that does not stop is an emergency
+2. For broken blood feathers: put cornstarch, flour, or styptic powder on the broken end of the feather. Never pull the feather at home; a veterinarian removes it if needed
 3. For nail bleeding: apply styptic powder or cornstarch directly to the nail tip
+4. Once the bleeding stops, leave the clot alone
 
 **For shock or general emergency stabilization:**
-1. Place the bird in a warm (29-32 degrees Celsius / 85-90 degrees Fahrenheit), quiet, dark environment
-2. Minimize handling and stimulation
-3. Do not offer food or water to an unconscious or severely debilitated bird
-4. Transport to a veterinarian as soon as possible
+1. Contact an avian veterinarian right now and transport the bird immediately
+2. Keep the bird in a quiet, dark carrier and handle it as little as possible
+3. Do not give food or water by hand, dropper, or syringe
+4. Use warmth only as a stopgap while contacting the veterinarian, and never for a bird that is panting, breathing with its beak open, overheated, burned, collapsed, or has had a seizure, a fall, or a blow to the head
 
 **For suspected toxin exposure:**
-1. Remove the bird from the source of exposure
+1. Remove the bird from the source of exposure and contact an avian veterinarian right now, even if the bird looks normal
 2. If airborne toxin: move to fresh air immediately
 3. Do not induce vomiting
 4. Bring a sample of the suspected toxin to the veterinarian
@@ -125,6 +128,5 @@ Owners who are prepared with a stocked first aid kit and basic knowledge of avia
 
 ## References
 
-- https://vcahospitals.com/know-your-pet/first-aid-for-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/injuries-and-accidents-of-pet-birds
 - https://lafeber.com/vet/emergency-care-for-birds/
-- https://petmd.com/bird/care/first-aid-kit-for-birds

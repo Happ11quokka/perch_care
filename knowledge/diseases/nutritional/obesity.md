@@ -25,13 +25,15 @@ The fundamental cause is chronic energy imbalance: calorie intake exceeds energy
 - Xanthomas (yellowish fatty deposits under the skin)
 - Secondary conditions: fatty liver disease, atherosclerosis, bumblefoot
 
+Trouble breathing (open beak, tail bobbing with each breath, noisy breathing), being unable to perch, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Diagnosis is based on physical examination, body condition scoring, and comparison to ideal weight ranges for the species. Palpation of the keel bone (sternum) reveals the degree of muscle mass versus fat coverage; in an ideal body condition, the keel bone should be palpable with moderate muscle on either side. Body weight should be compared to published species weight ranges. Radiography may show excessive coelomic fat deposits and hepatomegaly. Blood chemistry may reveal elevated cholesterol, triglycerides, and liver enzymes. Body condition scoring systems specific to avian species help standardize assessment.
 
 ## Treatment
 
-Weight management requires a comprehensive approach combining dietary modification, increased exercise, and behavioral enrichment. The diet should be gradually transitioned to a balanced, low-fat formulated pellet diet with abundant vegetables and limited fruit. Seeds and nuts should be restricted to small amounts used as training rewards. Caloric restriction must be gradual (no more than 10-15 percent reduction at a time) to prevent hepatic lipidosis from rapid fat mobilization. Increased flight opportunities, foraging activities, and environmental enrichment encourage physical activity. Supervised out-of-cage time for flying and exploration is beneficial. Regular weigh-ins (weekly) help track progress.
+Have an avian veterinarian check the bird and plan the weight loss before cutting its food. Weight management requires a comprehensive approach combining dietary modification, increased exercise, and behavioral enrichment. The diet should be gradually transitioned to a balanced, low-fat formulated pellet diet with abundant vegetables and limited fruit. Seeds and nuts should be restricted to small amounts used as training rewards. Caloric restriction must be gradual (no more than 10-15 percent reduction at a time) to prevent hepatic lipidosis from rapid fat mobilization. Increased flight opportunities, foraging activities, and environmental enrichment encourage physical activity. Supervised out-of-cage time for flying and exploration is beneficial. Regular weigh-ins (weekly) help track progress.
 
 ## Prevention
 

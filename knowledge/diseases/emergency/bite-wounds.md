@@ -25,6 +25,8 @@ All parrot species are vulnerable to bite wounds. Smaller species such as budger
 - Feather loss and damage at the bite site
 - Difficulty breathing if the chest wall or air sacs are punctured
 
+Contact an avian veterinarian right now after any bite or scratch from a cat, dog, or other animal, even when no wound can be seen.
+
 **Signs of developing infection (6-72 hours after cat bite):**
 - Progressive lethargy and fluffed feathers
 - Loss of appetite and cessation of drinking
@@ -33,6 +35,8 @@ All parrot species are vulnerable to bite wounds. Smaller species such as budger
 - Purulent or foul-smelling discharge from wounds
 - Fever (difficult to assess clinically in birds, but manifested by lethargy and panting)
 - Signs of septic shock: cold feet, unresponsiveness, rapid breathing, collapse
+
+Do not wait for these signs; the bird needs a veterinarian before they appear.
 
 **Late-stage septicemia (often fatal):**
 - Severe depression and recumbency
@@ -47,11 +51,10 @@ Diagnosis is based on the witnessed or suspected attack and physical examination
 ## Treatment
 
 **Immediate first aid:**
-1. Control any active bleeding with gentle direct pressure using clean gauze
-2. Do not attempt to flush or probe puncture wounds, as this may worsen tissue damage
-3. Keep the bird warm, calm, and quiet in a dark, enclosed transport container
-4. Transport to an avian veterinarian as an absolute emergency; for cat bites, time to antibiotic administration is the critical factor determining survival
-5. If veterinary care is more than one hour away, contact the veterinary clinic by phone for guidance on emergency measures
+1. Contact an avian veterinarian right now and transport the bird as an absolute emergency, even if no wound is visible; for cat bites, time to antibiotic administration is the critical factor determining survival
+2. Control any active bleeding with gentle direct pressure using clean gauze
+3. Do not attempt to flush or probe puncture wounds, and do not put ointment on them
+4. Keep the bird calm and quiet in a dark, ventilated carrier. Warmth is only a stopgap while contacting the veterinarian, and not for a bird that is panting, breathing with its beak open, or has fallen or hit its head
 
 **Veterinary treatment:**
 - **Aggressive antibiotic therapy (critical for cat bites)**: Broad-spectrum antibiotics effective against Pasteurella multocida must be initiated immediately; first-line choices include amoxicillin-clavulanate, fluoroquinolones (enrofloxacin or marbofloxacin), or doxycycline; combination therapy is often warranted for severe infections
@@ -76,12 +79,12 @@ Diagnosis is based on the witnessed or suspected attack and physical examination
 
 ## Prognosis
 
-Prognosis varies dramatically depending on the type of attacking animal and the speed of veterinary intervention. **Cat bite wounds** carry a guarded to poor prognosis; Pasteurella multocida septicemia can be fatal within 24-72 hours even from a single small puncture. Birds that receive appropriate antibiotics within 1-2 hours of a cat bite have a significantly better survival rate, but delayed treatment beyond 4-6 hours greatly worsens the prognosis. Even with treatment, mortality from cat bites in small parrots remains high. **Dog bite wounds** carry a variable prognosis depending on the severity of physical trauma; minor mouthing injuries may respond well to treatment, while crushing injuries with internal organ damage are often fatal. **Bird bite wounds** generally carry a fair to good prognosis for tissue injuries, though amputated digits and severe beak damage may be permanent. **Rodent bite wounds** carry a fair prognosis with prompt antibiotic treatment. In all cases, immediate veterinary care is the most important determinant of survival.
+Prognosis varies dramatically depending on the type of attacking animal and the speed of veterinary intervention. **Cat bite wounds** carry a guarded to poor prognosis; Pasteurella multocida septicemia can be fatal within 24-72 hours even from a single small puncture. Birds that receive appropriate antibiotics as soon as possible after a cat bite have the best chance of survival, and any delay worsens the prognosis. Even with treatment, mortality from cat bites in small parrots remains high. **Dog bite wounds** carry a variable prognosis depending on the severity of physical trauma; minor mouthing injuries may respond well to prompt veterinary treatment, while crushing injuries with internal organ damage are often fatal. **Bird bite wounds** generally carry a fair to good prognosis for tissue injuries, though amputated digits and severe beak damage may be permanent. **Rodent bite wounds** carry a fair prognosis with prompt antibiotic treatment. In all cases, immediate veterinary care is the most important determinant of survival.
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
-- https://vcahospitals.com/know-your-pet/first-aid-for-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/injuries-and-accidents-of-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/traumatic-injury-of-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/bacterial-diseases-of-pet-birds
 - https://lafeber.com/vet/emergency-care-for-birds/
-- https://merckvetmanual.com/generalized-conditions/pasteurellosis/pasteurellosis-in-poultry-and-other-birds
 - https://lafeber.com/pet-birds/keeping-your-bird-safe-from-other-pets/

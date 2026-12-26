@@ -30,6 +30,8 @@ All parrot species are susceptible. Larger parrots such as macaws, cockatoos, an
 - Signs of heavy metal poisoning (if metallic object): seizures, weakness, green or bloody droppings, increased thirst
 - Sudden behavioral changes or depression
 
+If a bird may have swallowed metal, string, or another object, or is not eating at all, contact an avian veterinarian right now, even before any signs appear.
+
 ## Diagnosis
 
 - **Physical examination**: Crop palpation may reveal a foreign body. Abdominal palpation may detect distension.
@@ -41,7 +43,7 @@ All parrot species are susceptible. Larger parrots such as macaws, cockatoos, an
 
 ## Treatment
 
-Treatment depends on the type, size, and location of the foreign body:
+Contact an avian veterinarian right now. Do not induce vomiting, massage the crop, give oil, or pull on string that hangs from the mouth or vent. Veterinary treatment depends on the type, size, and location of the foreign body:
 
 - **Crop foreign bodies**: May be removed via crop lavage, endoscopic retrieval, or surgical ingluviotomy (crop incision).
 - **Proventricular or ventricular foreign bodies**: Endoscopic retrieval if possible. Surgical removal (proventriculotomy or ventriculotomy) if endoscopy fails.
@@ -67,6 +69,5 @@ Prognosis is good when the foreign body is identified and removed promptly befor
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/gastrointestinal-diseases-of-pet-birds
-- https://petmd.com/bird/conditions/digestive/heavy-metal-toxicity-birds
-- https://vcahospitals.com/know-your-pet/heavy-metal-poisoning-in-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/pediatric-diseases-of-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/toxicoses-of-pet-birds

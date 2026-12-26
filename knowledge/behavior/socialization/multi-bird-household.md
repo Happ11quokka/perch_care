@@ -52,10 +52,10 @@ Keeping multiple companion parrots in the same household offers benefits for soc
 ## Introduction Protocol
 
 ### Step 1: Quarantine (Mandatory)
-- **New birds must be quarantined for minimum 30-45 days** in a completely separate room (ideally separate airspace) from existing birds.
+- **New birds must be quarantined for at least 6 weeks** in a completely separate room with separate air from existing birds.
 - During quarantine:
   - Schedule a new-bird veterinary exam including blood work, PBFD testing, and Chlamydia screening.
-  - Monitor for signs of illness (fluffed feathers, lethargy, abnormal droppings, respiratory symptoms).
+  - Monitor for signs of illness (fluffed feathers, lethargy, abnormal droppings, respiratory symptoms). Contact a veterinarian the same day if any appears, and right away for trouble breathing, not eating at all, or several signs together.
   - Wash hands and change clothes between handling quarantine and resident birds.
 - This step protects existing birds from potentially fatal infectious diseases.
 
@@ -91,14 +91,14 @@ Keeping multiple companion parrots in the same household offers benefits for soc
 ## Monitoring Multi-Bird Dynamics
 
 - **Daily observation**: Watch for changes in behavior, food intake, and droppings.
-- **Weight monitoring**: Weigh each bird regularly. Weight loss may indicate stress or bullying (being kept from food).
+- **Weight monitoring**: Weigh each bird regularly. Weight loss may indicate illness, stress, or bullying (being kept from food). Contact an avian veterinarian the same day if a bird eats less than usual, and right away if it is not eating at all.
 - **Feather condition**: Feather damage (particularly head feathers, which the bird cannot self-damage) may indicate another bird is plucking or attacking.
 - **Behavioral changes**: A bird that becomes withdrawn, stops vocalizing, or hides may be being bullied.
 - **Resource access**: Ensure all birds have equal access to food, water, and preferred perching spots.
 
 ## When to Separate
 
-- Any bird that sustains an injury from another bird.
+- Any bird that sustains an injury from another bird. Separate them and contact an avian veterinarian right away, even if the wound looks small.
 - Persistent aggression that does not resolve with management.
 - Signs of chronic stress in either bird (plucking, weight loss, behavioral changes).
 - Breeding behavior that leads to aggression toward other birds or humans.
@@ -106,8 +106,8 @@ Keeping multiple companion parrots in the same household offers benefits for soc
 
 ## References
 
-- VCA Animal Hospitals – Behavior of Birds: https://vcahospitals.com/know-your-pet/behavior-of-birds
+- Merck Veterinary Manual – Behavior of Pet Birds: https://www.merckvetmanual.com/bird-owners/choosing-and-taking-care-of-a-pet-bird/behavior-of-pet-birds
 - Lafeber Company – Adding a Second Bird: https://lafeber.com/pet-birds/adding-a-second-bird/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
 - LafeberVet – Psittacine Behavior: https://lafeber.com/vet/psittacine-behavior-handling-restraint/
-- Beauty of Birds – Keeping Multiple Parrots: https://beautyofbirds.com/keeping-multiple-parrots/
+- Association of Avian Veterinarians (AAV) – Chlamydiosis (quarantine advice): https://cdn.ymaws.com/www.aav.org/resource/collection/AE20E93E-0F61-4C20-AB88-E237BD795B43/chlamydiosis-final.pdf

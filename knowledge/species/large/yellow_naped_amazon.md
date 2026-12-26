@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Yellow-naped Amazon is widely considered one of the finest talking parrots in the Amazon family. Native to the Pacific slope of Central America, from southern Mexico to Costa Rica, this intelligent and vocal species is prized for its remarkable speech clarity, musical ability, and strong personality. Yellow-naped Amazons form deep bonds with their owners and are known for their animated, expressive behavior. However, they can also be challenging to manage due to loud vocalizations and hormonal aggression during breeding season. Their conservation status is Vulnerable, making responsible ownership and captive breeding programs increasingly important.
+The Yellow-naped Amazon is widely considered one of the finest talking parrots in the Amazon family. Native to the Pacific slope of Central America, from southern Mexico to Costa Rica, this intelligent and vocal species is prized for its remarkable speech clarity, musical ability, and strong personality. Yellow-naped Amazons form deep bonds with their owners and are known for their animated, expressive behavior. However, they can also be challenging to manage due to loud vocalizations and hormonal aggression during breeding season. Their conservation status is Critically Endangered, making responsible ownership and captive breeding programs increasingly important.
 
 ## Basic Information
 
@@ -14,7 +14,7 @@ The Yellow-naped Amazon is widely considered one of the finest talking parrots i
 | **Size** | 33-38 cm (13-15 inches) |
 | **Weight** | 480-680 g |
 | **Lifespan** | 50-90 years in captivity |
-| **Conservation Status** | Vulnerable |
+| **Conservation Status** | Critically Endangered |
 
 ## Appearance
 
@@ -63,10 +63,12 @@ Color mutations are rare in Yellow-naped Amazons. Occasional lutino (yellow) spe
 
 ## Common Health Issues
 
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 | Condition | Notes |
 |-----------|-------|
 | **Obesity** | A primary health concern for all Amazon species. Yellow-naped Amazons have hearty appetites and gain weight easily on high-fat diets with insufficient exercise. |
-| **Respiratory Infections** | Susceptible to bacterial and fungal respiratory infections. Signs include nasal discharge, sneezing, labored breathing, and tail bobbing. |
+| **Respiratory Infections** | Susceptible to bacterial and fungal respiratory infections. Signs include nasal discharge and sneezing (contact a veterinarian the same day), and labored breathing or tail bobbing (an emergency). |
 | **Vitamin A Deficiency** | Common on seed-based diets. Leads to respiratory problems, poor immune function, and skin/feather issues. |
 | **Polyomavirus** | Viral disease affecting primarily young birds. Can cause sudden death in chicks and fledglings. |
 | **Fatty Liver Disease** | Secondary to obesity. Causes lethargy, poor feather quality, and metabolic dysfunction. |
@@ -76,9 +78,11 @@ Color mutations are rare in Yellow-naped Amazons. Occasional lutino (yellow) spe
 
 Yellow-naped Amazons reach sexual maturity at approximately 4-6 years of age. In the wild, they nest in tree cavities, typically in large, old-growth trees. In captivity, breeding pairs require a spacious aviary and a large, sturdy nest box (approximately 12" x 12" x 24"). The typical clutch size is 2-4 eggs, with an incubation period of approximately 26-28 days. The female incubates while the male provisions her. Chicks fledge at around 8-12 weeks.
 
-Given the species' Vulnerable conservation status due to habitat loss and trapping for the pet trade, captive breeding should be conducted responsibly and ideally in coordination with conservation programs. Prospective owners should always seek captive-bred birds from reputable breeders rather than wild-caught individuals.
+Given the species' Critically Endangered conservation status due to habitat loss and trapping for the pet trade, captive breeding should be conducted responsibly and ideally in coordination with conservation programs. Prospective owners should always seek captive-bred birds from reputable breeders rather than wild-caught individuals.
 
 ## References
 
 - Lafeber Pet Birds - Yellow-naped Amazon Parrot: https://lafeber.com/pet-birds/species/yellow-naped-amazon-parrot/
 - Parrot234 - Yellow-naped Amazon Parrot Lifespan Guide: https://parrot234.com/yellow-naped-amazon-parrot-lifespan-a-comprehensive-guide-to-longevity-and-care/
+- Merck Veterinary Manual - Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds
+- World Parrot Trust - Yellow-naped Amazon (conservation status): https://www.parrots.org/encyclopedia/yellow-naped-amazon

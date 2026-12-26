@@ -24,13 +24,15 @@ Budgerigars, cockatiels, and other small parrots are susceptible. Pigeons and do
 - Swelling of the throat or neck region
 - In severe cases, erosion through the palate or esophageal wall
 
+Trouble breathing (open beak, tail bobbing with each breath, noisy breathing), being unable to swallow, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Diagnosis is made by wet mount microscopy of swabs taken from oral or crop lesions. Fresh samples examined immediately under the microscope reveal motile, pear-shaped trophozoites with characteristic undulating membranes and flagella. The organisms die quickly once removed from the host, so samples must be examined promptly. Culture in specialized media (such as InPouch or Diamond media) can increase diagnostic sensitivity. Histopathology of biopsied lesions reveals necrotic tissue with organisms. PCR testing is available for confirmation.
 
 ## Treatment
 
-Metronidazole is the traditional treatment of choice for trichomoniasis, administered orally for 5 to 10 days. Ronidazole is an alternative that may be more effective and has fewer side effects in some species. Carnidazole (single-dose treatment) is used in some countries. Physical removal of large caseous plaques under anesthesia may be necessary in severe cases to relieve airway obstruction. Supportive care including fluid therapy, nutritional support (tube feeding if the bird cannot eat), and treatment of secondary bacterial infections is important. All in-contact birds should be treated simultaneously.
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. Metronidazole is the traditional treatment of choice for trichomoniasis, administered orally for 5 to 10 days. Ronidazole is an alternative that may be more effective and has fewer side effects in some species. Carnidazole (single-dose treatment) is used in some countries. Physical removal of large caseous plaques under anesthesia may be necessary in severe cases to relieve airway obstruction. Supportive care including fluid therapy, nutritional support (tube feeding if the bird cannot eat), and treatment of secondary bacterial infections is important. All in-contact birds should be treated simultaneously.
 
 ## Prevention
 
@@ -47,6 +49,6 @@ The prognosis is good for mild to moderate cases treated early with appropriate 
 
 ## References
 
+- Merck Veterinary Manual – Digestive Disorders of Pet Birds: https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/digestive-disorders-of-pet-birds
 - Merck Veterinary Manual – Trichomoniasis in Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/parasitic-diseases-of-pet-birds
 - Lafeber Veterinary – Trichomoniasis: https://lafeber.com/vet/trichomoniasis/
-- Beauty of Birds – Trichomoniasis (Canker): https://www.beautyofbirds.com/trichomoniasis.html

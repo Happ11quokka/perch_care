@@ -17,9 +17,9 @@ Vitamin D3 (cholecalciferol) is essential for calcium and phosphorus metabolism 
 - **Metabolic bone disease**: Soft, weak, or deformed bones (rickets in young birds, osteomalacia in adults).
 - **Pathological fractures**: Bones that break under normal stress.
 - **Beak and nail softening**: The beak may become soft, rubbery, or overgrown.
-- **Egg binding**: Hens unable to produce properly calcified egg shells or to expel eggs normally.
+- **Egg binding**: Hens unable to produce properly calcified egg shells or to expel eggs normally. Straining, a swollen belly, or a female on the cage floor is an emergency: contact an avian veterinarian right away.
 - **Thin-shelled or soft-shelled eggs**: In breeding birds.
-- **Seizures**: Severe hypocalcemia from D3/calcium deficiency can cause muscle tremors and seizures.
+- **Seizures**: Severe hypocalcemia from D3/calcium deficiency can cause muscle tremors and seizures. This is an emergency: contact an avian veterinarian right away.
 - **Poor growth**: In chicks and juvenile birds.
 
 ## UVB Light and Vitamin D3 Synthesis
@@ -57,5 +57,5 @@ Vitamin D3, calcium, and phosphorus work as an interconnected system:
 
 - Merck Veterinary Manual – Nutritional Disorders of Pet Birds: https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/nutritional-disorders-of-pet-birds
 - LafeberVet – UVB Lighting for Companion Birds: https://lafeber.com/vet/lighting-for-companion-birds/
-- VCA Animal Hospitals – Metabolic Bone Disease in Birds: https://vcahospitals.com/know-your-pet/metabolic-bone-disease-in-birds
+- Merck Veterinary Manual – Nutrition in Psittacines: https://www.merckvetmanual.com/management-and-nutrition/nutrition-exotic-and-zoo-animals/nutrition-in-psittacines
 - Lafeber Company – Bird Food Guide: https://lafeber.com/pet-birds/bird-food-guide/

@@ -36,12 +36,12 @@ Budgerigars are highly social, playful, and curious birds. They form strong bond
 - **Minimum cage size**: 45 cm x 45 cm x 60 cm (18" x 18" x 24") for a single bird; larger is always better
 - **Bar spacing**: 1-1.3 cm (3/8" to 1/2")
 - **Setup**: Provide multiple perches of varying diameters and materials (natural wood branches preferred), food and water dishes, cuttlebone or mineral block, and several toys. Budgies are horizontal flyers, so a wider cage is preferable to a tall, narrow one.
-- **Placement**: Keep the cage in a well-lit area away from drafts, direct sunlight, and kitchen fumes (PTFE/Teflon fumes are lethal to birds). A quiet corner at chest height provides a sense of security.
+- **Placement**: Keep the cage in a well-lit area away from drafts, direct sunlight, and kitchen fumes (fumes from overheated PTFE/Teflon are lethal to birds). A quiet corner at chest height provides a sense of security.
 
 ### Diet
 A balanced diet is essential for budgerigar health:
 - **Pellets**: Should form the base of the diet (approximately 60-70%). Formulated pellets provide balanced nutrition.
-- **Seeds**: Can be offered in limited quantities as a supplement but should not constitute the entire diet, as an all-seed diet leads to nutritional deficiencies (particularly vitamin A and calcium).
+- **Seeds**: Can be offered in limited quantities as a supplement (about 10% of the diet or less) but should not form the base of the diet, as an all-seed diet leads to nutritional deficiencies (particularly vitamin A and calcium).
 - **Fresh vegetables**: Dark leafy greens (kale, spinach, romaine lettuce), carrots, broccoli, bell peppers, and squash should be offered daily.
 - **Fresh fruits**: Small portions of apple, berries, melon, and grapes (seedless) can be offered as treats.
 - **Avoid**: Avocado, chocolate, caffeine, alcohol, onion, garlic, and fruit seeds/pits are toxic.
@@ -56,16 +56,19 @@ Budgies are active birds that require daily exercise:
 - Bathing opportunities (a shallow dish of water or light misting) should be offered regularly.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 Budgerigars are susceptible to several health conditions:
 
 - **Budgerigar fledgling disease (Polyomavirus)**: A viral disease primarily affecting young birds, causing feather abnormalities, abdominal distension, and often sudden death. Vaccination is available.
 - **Psittacosis (Chlamydiosis)**: Caused by *Chlamydia psittaci*, presenting with respiratory signs, lethargy, and green/yellow droppings. Zoonotic (transmissible to humans).
 - **Megabacteriosis (Avian Gastric Yeast / *Macrorhabdus ornithogaster*)**: A fungal infection of the proventriculus causing chronic wasting, regurgitation, and passage of undigested food. Common in budgerigars.
-- **Scaly face and leg mites (*Knemidokoptes* spp.)**: Causes crusty, honeycomb-like lesions on the cere, beak, and legs. Treated with ivermectin.
+- **Scaly face and leg mites (*Knemidokoptes* spp.)**: Causes crusty, honeycomb-like lesions on the cere, beak, and legs. Diagnosed and treated by an avian veterinarian.
 - **Tumors and cancers**: Budgerigars are particularly prone to tumors, including lipomas (fatty tumors), renal tumors, gonadal tumors, and xanthomas. This is often linked to all-seed diets and obesity.
-- **Goiter (thyroid hyperplasia)**: Caused by iodine deficiency, particularly in seed-only diets. Leads to difficulty breathing and regurgitation.
+- **Goiter (thyroid hyperplasia)**: Caused by iodine deficiency, particularly in seed-only diets. Leads to difficulty breathing (an emergency) and regurgitation.
 - **Obesity and hepatic lipidosis (fatty liver disease)**: Common in birds fed high-fat, seed-based diets with insufficient exercise.
-- **Respiratory infections**: Bacterial, viral, or fungal respiratory infections presenting with tail bobbing, open-mouth breathing, and nasal discharge.
+- **Respiratory infections**: Bacterial, viral, or fungal respiratory infections presenting with nasal discharge, and in an emergency with tail bobbing or open-mouth breathing.
 
 ## Breeding Information
 - **Sexual maturity**: Around 6-8 months, though breeding is best postponed until 1 year of age.
@@ -73,11 +76,11 @@ Budgerigars are susceptible to several health conditions:
 - **Incubation period**: 18-21 days.
 - **Fledging**: Chicks leave the nest at approximately 4-5 weeks of age.
 - **Nest box**: A wooden nest box approximately 23 cm x 15 cm x 15 cm (9" x 6" x 6") with a concave bottom to prevent splayed legs in chicks.
-- Hens can become egg-bound, especially young or calcium-deficient birds, which is a medical emergency.
-- Chronic egg laying in single females can be addressed by reducing daylight hours, removing perceived nesting sites, and dietary management.
+- Hens can become egg-bound, especially young or calcium-deficient birds, which is a medical emergency: for straining, a swollen belly, or a hen on the cage floor, contact an avian veterinarian right away. Do not use oil, massage, or a warm bath.
+- Chronic egg laying in single females can be addressed by shortening the light to about 8 hours a day, removing perceived nesting sites, and seeing an avian veterinarian.
 
 ## References
 - [Budgerigars (Budgies/Parakeets) - Owning - VCA Animal Hospitals](https://vcahospitals.com/know-your-pet/budgerigars-budgies-parakeets)
 - [Budgerigar (Parakeet) - Lafeber Company](https://lafeber.com/pet-birds/species/budgerigar-parakeet/)
 - [Budgerigar Care Sheet - The Spruce Pets](https://www.thesprucepets.com/budgies-parakeets-1236703)
-- [Budgerigar Health - Beauty of Birds](https://www.beautyofbirds.com/budgiehealth.html)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

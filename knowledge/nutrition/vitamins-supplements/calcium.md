@@ -7,7 +7,7 @@ Calcium is the most abundant mineral in a bird's body and is essential for bone 
 ## Functions of Calcium
 
 - **Skeletal integrity**: Calcium constitutes the majority of bone mineral content. Adequate calcium is essential for strong, healthy bones and beak.
-- **Egg shell formation**: Breeding females require massive amounts of calcium to produce properly calcified egg shells. A single egg shell can require 1-2 grams of calcium.
+- **Egg shell formation**: Breeding females require massive amounts of calcium to produce properly calcified egg shells. The shell is made primarily of calcium carbonate.
 - **Neuromuscular function**: Calcium is critical for normal nerve impulse transmission and muscle contraction. Hypocalcemia causes muscle tremors, weakness, and seizures.
 - **Blood clotting**: Required for the coagulation cascade.
 - **Cardiac function**: Calcium is essential for normal heart rhythm and contractility.
@@ -22,16 +22,16 @@ The ratio of calcium to phosphorus in the diet is as important as the absolute a
 ## Signs of Calcium Deficiency
 
 ### In Adult Birds
-- **Hypocalcemic seizures**: Tremors, twitching, incoordination, and seizures. Common emergency presentation, especially in African Grey Parrots.
+- **Hypocalcemic seizures**: Tremors, twitching, incoordination, and seizures. Common emergency presentation, especially in African Grey Parrots. Contact an avian veterinarian right away.
 - **Weakness and lethargy**
 - **Poor feather quality**
 - **Soft or deformed beak**
 
 ### In Breeding Females
-- **Egg binding**: Inability to pass an egg due to insufficient calcium for muscle contraction and shell formation.
+- **Egg binding**: Inability to pass an egg due to insufficient calcium for muscle contraction and shell formation. Straining, a swollen belly, or a female on the cage floor is an emergency: contact an avian veterinarian right away.
 - **Thin-shelled or soft-shelled eggs**
 - **Chronic egg-laying complications**
-- **Reproductive prolapse**
+- **Reproductive prolapse**: Tissue sticking out of the vent is an emergency. Contact an avian veterinarian right away and do not push it back.
 
 ### In Young Birds
 - **Metabolic bone disease (rickets)**: Soft, bowed, or fractured bones.
@@ -40,7 +40,7 @@ The ratio of calcium to phosphorus in the diet is as important as the absolute a
 
 ## Species Most Affected
 
-- **African Grey Parrots**: Particularly susceptible to hypocalcemia. Can present with seizures even on seemingly adequate diets due to species-specific calcium metabolism.
+- **African Grey Parrots**: Particularly susceptible to hypocalcemia. Can present with seizures even on seemingly adequate diets due to species-specific calcium metabolism. A seizure is an emergency: contact an avian veterinarian right away.
 - **All seed-fed parrots**: Seeds are inherently low in calcium.
 - **Egg-laying females**: Regardless of species, any female actively producing eggs has dramatically increased calcium requirements.
 
@@ -67,7 +67,7 @@ The ratio of calcium to phosphorus in the diet is as important as the absolute a
 
 ## References
 
-- VCA Animal Hospitals – Metabolic Bone Disease in Birds: https://vcahospitals.com/know-your-pet/metabolic-bone-disease-in-birds
+- Merck Veterinary Manual – Reproductive Diseases of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/reproductive-diseases-of-pet-birds
 - Merck Veterinary Manual – Nutritional Disorders of Pet Birds: https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/nutritional-disorders-of-pet-birds
 - LafeberVet – Hypocalcemia in the Grey Parrot: https://lafeber.com/vet/hypocalcemia-grey-parrot/
 - Lafeber Company – Calcium Needs in Pet Birds: https://lafeber.com/pet-birds/bird-food-guide/

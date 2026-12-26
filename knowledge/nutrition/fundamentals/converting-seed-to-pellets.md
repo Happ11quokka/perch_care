@@ -20,11 +20,10 @@ Before starting the conversion:
 ## Conversion Methods
 
 ### Method 1: Gradual Mixing (Recommended for Most Birds)
-1. **Week 1**: Mix 25% pellets with 75% seeds in the food dish.
-2. **Week 2**: Increase to 50% pellets and 50% seeds.
-3. **Week 3**: Increase to 75% pellets and 25% seeds.
-4. **Week 4+**: Offer primarily pellets with seeds only as a small treat or for foraging.
-- Adjust the timeline based on individual bird response. Some birds convert in days; others may take weeks or months.
+1. **Weeks 1-2**: Mix 20% pellets with 80% seeds in the food dish.
+2. **Then raise the pellets in steps** to 30%, 50%, and 75%, keeping each step for about 2 weeks.
+3. **After that**: Offer primarily pellets with seeds only as a small treat or for foraging.
+- Adjust the timeline based on individual bird response. Some birds take months. Move to the next step only while the bird is eating well and holding its weight.
 
 ### Method 2: Separate Dish Method
 - Offer pellets in one dish and a reduced amount of seeds in another dish.
@@ -39,8 +38,9 @@ Before starting the conversion:
 
 - **Weigh your bird daily** on a gram scale at the same time each day (preferably first thing in the morning before feeding).
 - **If the bird loses more than 10% of its starting body weight**, consult your avian veterinarian immediately and temporarily reintroduce more seeds.
-- **Monitor droppings**: Changes in droppings are normal during conversion (pellet droppings differ from seed droppings in color and consistency), but very small, dark, or absent droppings may indicate the bird is not eating enough.
-- **Watch for lethargy or fluffed feathers**, which may indicate inadequate food intake.
+- **Monitor droppings**: Changes in droppings are normal during conversion (pellet droppings differ from seed droppings in color and consistency), but very small, few, or absent droppings may indicate the bird is not eating enough. Contact an avian veterinarian right away for no droppings, far fewer than usual, or red or black droppings.
+- **Watch for lethargy or fluffed feathers**, which may indicate inadequate food intake. Offer the usual food again and contact an avian veterinarian the same day, or right away if both appear.
+- **If the bird is not eating at all**, give its usual food back and contact an avian veterinarian right away. If it is eating less than usual, contact one the same day.
 
 ## Tips for Success
 
@@ -62,5 +62,6 @@ Before starting the conversion:
 
 - Lafeber Company – Switching from Seeds to Pellets: https://lafeber.com/pet-birds/switching-from-seeds-to-pellets-or-to-nutri-berries/
 - VCA Animal Hospitals – Feeding Parrots: https://vcahospitals.com/know-your-pet/parrots-feeding
+- Merck Veterinary Manual – Management of Pet Birds (converting to pellets): https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
 - Merck Veterinary Manual – Nutrition in Psittacines: https://www.merckvetmanual.com/management-and-nutrition/nutrition-exotic-and-zoo-animals/nutrition-in-psittacines
 - LafeberVet – Nutritional Strategies for the Companion Parrot: https://lafeber.com/vet/nutritional-strategies-for-the-companion-parrot/

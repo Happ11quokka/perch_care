@@ -49,8 +49,8 @@ Three subspecies are recognized, differing primarily in the extent and intensity
 
 ### Diet
 
-- **Pellets**: 20-40% of the diet should consist of high-quality formulated pellets.
-- **Seeds and Grains**: A balanced seed blend can form part of the diet, combined with cooked grains (brown rice, quinoa, barley).
+- **Pellets**: High-quality formulated pellets should form the base of the diet.
+- **Seeds and Grains**: A seed blend should be only a small part of the diet, alongside cooked grains (brown rice, quinoa, barley). Move a seed-eating bird over gradually while weighing it daily.
 - **Fresh Produce**: 30-40% fresh vegetables, leafy greens, and limited fruit (dark leafy greens, carrots, peppers, sweet potato, green beans, broccoli, berries).
 - **Calcium and Vitamin D3**: Critically important. Jardine's Parrots, like African Greys, are highly susceptible to hypocalcemia (calcium deficiency), particularly when maintained on seed-heavy diets. Calcium-rich foods (kale, broccoli, almonds), cuttlebone, and potentially veterinarian-recommended calcium supplements should be provided. Access to natural sunlight or full-spectrum UV lighting is essential for vitamin D3 synthesis, which enables calcium absorption.
 - **Avoid**: Avocado, chocolate, caffeine, alcohol, and exclusively seed-based diets.
@@ -66,9 +66,11 @@ Three subspecies are recognized, differing primarily in the extent and intensity
 
 ## Common Health Issues
 
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 | Condition | Notes |
 |-----------|-------|
-| **Hypocalcemia** | Critical concern for Jardine's Parrots, particularly those on seed-based diets. Calcium deficiency can cause seizures, weakness, tremors, and bone deformities. Proper diet, calcium supplementation, and UV lighting or outdoor sun exposure for vitamin D3 synthesis are essential preventive measures. |
+| **Hypocalcemia** | Critical concern for Jardine's Parrots, particularly those on seed-based diets. Calcium deficiency can cause seizures, weakness, tremors (all emergencies), and bone deformities. Proper diet, calcium supplementation, and UV lighting or outdoor sun exposure for vitamin D3 synthesis are essential preventive measures. |
 | **Vitamin D3 Deficiency** | Closely linked to hypocalcemia. Without adequate vitamin D3 (synthesized through UV exposure), the bird cannot properly absorb dietary calcium. Indoor birds without UV lighting are at particular risk. |
 | **Aspergillosis** | Fungal respiratory infection caused by Aspergillus species. Maintain clean, well-ventilated living areas and avoid moldy bedding, food, or substrate. |
 | **Psittacosis (Chlamydiosis)** | Bacterial infection caused by *Chlamydia psittaci*. Zoonotic (transmissible to humans). Symptoms include respiratory distress, lethargy, and green droppings. Treatable with appropriate antibiotics. |
@@ -83,5 +85,5 @@ Jardine's Parrots are not as commonly bred in captivity as some other Poicephalu
 ## References
 
 - Parrot Essentials - Jardine's Parrot Profile & Care Guide: https://parrotessentials.co.uk/blog/jardines-parrot-profile-care-guide
-- Beauty of Birds - Jardine's Parrots: https://beautyofbirds.com/jardinesparrots.html
 - Northern Parrots - Jardine's Fact Sheet: https://northernparrots.com/blog/jardines-fact-sheet/
+- Merck Veterinary Manual - Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds

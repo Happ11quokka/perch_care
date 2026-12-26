@@ -13,7 +13,7 @@ Preening is one of the most important and time-consuming daily activities for co
 
 ### Pin Feather Grooming
 - **Pin feathers** (blood feathers) are new feathers still growing within a keratin sheath. They require careful grooming to remove the sheath as the feather matures.
-- Birds often need help with pin feathers on the head and neck (areas they cannot reach themselves). Bonded birds preen each other's heads (allopreening), and many companion birds appreciate gentle assistance from their owner in removing head pin feather sheaths.
+- Birds often need help with pin feathers on the head and neck (areas they cannot reach themselves). Bonded birds preen each other's heads (allopreening), and many companion birds appreciate gentle assistance from their owner in removing head pin feather sheaths. Help only with dry, flaky sheaths, and never pull a feather. If one breaks and bleeds, press gently with clean gauze and contact an avian veterinarian right away.
 
 ### Powder Down
 - Certain species (cockatiels, cockatoos, African Greys) produce **powder down** -- specialized feathers that continuously disintegrate into a fine, white keratin powder.
@@ -53,7 +53,7 @@ Preening is one of the most important and time-consuming daily activities for co
 - Bare skin patches with healthy head feathers (birds cannot reach their own head, so head feathers remain intact in self-plucking)
 - Feather loss beyond normal molting
 - Obsessive, repetitive preening that dominates the bird's day
-- Skin wounds or scabs from aggressive feather destruction
+- Skin wounds or scabs from aggressive feather destruction (an open wound or bleeding needs an avian veterinarian right away)
 
 If abnormal preening is observed, consult an avian veterinarian to rule out medical causes (skin infections, internal disease, nutritional deficiency) before addressing behavioral factors.
 
@@ -69,5 +69,5 @@ If abnormal preening is observed, consult an avian veterinarian to rule out medi
 
 - LafeberVet – Psittacine Behavior: https://lafeber.com/vet/psittacine-behavior-handling-restraint/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
-- VCA Animal Hospitals – Feather Care in Birds: https://vcahospitals.com/know-your-pet/feather-care-for-birds
-- Beauty of Birds – Preening and Feather Care: https://beautyofbirds.com/preening/
+- VCA Animal Hospitals – Pin or Blood Feathers in Birds: https://vcahospitals.com/know-your-pet/pin-or-blood-feathers-in-birds
+- Merck Veterinary Manual – Skin and Feather Disorders of Pet Birds: https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/skin-and-feather-disorders-of-pet-birds

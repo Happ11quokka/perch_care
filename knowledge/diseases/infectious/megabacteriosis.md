@@ -23,13 +23,15 @@ The organism *Macrorhabdus ornithogaster* is transmitted through the fecal-oral 
 - Chronic wasting and emaciation
 - Sudden death can occur in acute cases
 
+Red or black droppings, sudden weakness or collapse, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Diagnosis is typically made by microscopic examination of fresh fecal samples or crop swabs, where the large, rod-shaped organisms (approximately 20-90 micrometers long) are visible under light microscopy with Gram stain, appearing as large Gram-positive rods. The organisms can also be identified in proventricular wash samples. Histopathology of proventricular biopsies shows organisms colonizing the mucosal surface. PCR testing can confirm the diagnosis. Radiography may reveal proventricular dilation in chronic cases.
 
 ## Treatment
 
-Amphotericin B administered orally is the primary treatment for megabacteriosis. It is given directly into the crop, as systemic absorption is minimal. Treatment courses typically last 10 to 30 days and may need to be repeated. Sodium benzoate added to drinking water has been used as an adjunctive therapy to acidify the gastrointestinal environment. Supportive care including fluid therapy, nutritional support, and treatment of secondary bacterial infections is important. Some practitioners use fluconazole or nystatin, though their efficacy against *Macrorhabdus* is debated.
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. Amphotericin B administered orally is the primary treatment for megabacteriosis. The veterinary team gives it directly into the crop, as systemic absorption is minimal. Treatment courses typically last 10 to 30 days and may need to be repeated. Sodium benzoate added to drinking water has been used as an adjunctive therapy to acidify the gastrointestinal environment. Supportive care including fluid therapy, nutritional support, and treatment of secondary bacterial infections is important. Some practitioners use fluconazole or nystatin, though their efficacy against *Macrorhabdus* is debated.
 
 ## Prevention
 
@@ -47,6 +49,6 @@ The prognosis varies depending on the severity and duration of infection. Birds 
 
 ## References
 
+- Merck Veterinary Manual – Digestive Disorders of Pet Birds: https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/digestive-disorders-of-pet-birds
 - Merck Veterinary Manual – Mycotic Diseases of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/mycotic-diseases-of-pet-birds
 - Lafeber Veterinary – Macrorhabdus (Avian Gastric Yeast): https://lafeber.com/vet/avian-gastric-yeast-macrorhabdus-ornithogaster/
-- Beauty of Birds – Megabacteriosis: https://www.beautyofbirds.com/megabacteria.html

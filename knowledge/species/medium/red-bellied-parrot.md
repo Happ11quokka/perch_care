@@ -19,7 +19,7 @@ The Red-Bellied Parrot is similar in shape to the Senegal Parrot but slightly la
 - *P. r. rufiventris* (nominate): Central Ethiopia to northeastern Tanzania
 - *P. r. pallidus* (Somalia Red-Bellied Parrot): Eastern Ethiopia and Somalia; similar to the nominate but with paler greyish-brown on the head and upper breast
 
-The species is listed as CITES Appendix II due to its endangered status in its natural habitat.
+The species is rated Least Concern (IUCN) and is listed in CITES Appendix II, which regulates international trade.
 
 ## Temperament & Personality
 Captive-bred and hand-raised Red-Bellied Parrots generally have inquisitive, sweet, and confiding personalities. They are easily tamed and tend to be calmer and quieter than many other parrot species. They are said to be somewhat quieter than most parrots, producing a variety of sounds both learned and instinctive. These birds can be affectionate and enjoy spending time with their owners.
@@ -42,6 +42,9 @@ A high-quality pelleted diet should be supplemented with fresh fruits, vegetable
 Red-Bellied Parrots are active birds that enjoy climbing and playing. Daily out-of-cage time is important for both physical exercise and social bonding. Provide a variety of toys including climbing structures, ropes, ladders, and chewable items. Foraging toys provide valuable mental stimulation. These birds should receive 10 to 12 hours of undisturbed sleep per night. Bathing opportunities should be offered regularly.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 - **Aspergillosis**: A common fungal disease in Poicephalus parrots. Maintaining clean housing, balanced nutrition, and a stress-free environment helps reduce risk.
 - **Bornavirus / Proventricular Dilatation Disease (PDD)**: A viral condition causing weight loss and poor digestion despite eating.
 - **Psittacosis (Chlamydiosis)**: A bacterial infection causing respiratory distress and lethargy; transmissible to humans.
@@ -55,5 +58,5 @@ Red-Bellied Parrots typically do not breed until 3 to 4 years of age. For best b
 
 ## References
 - [Lafeber Pet Birds - Poicephalus](https://lafeber.com/pet-birds/species/poicephalus/)
-- [Beauty of Birds - Red-Bellied Parrots](https://www.beautyofbirds.com/redbelliedparrot.html)
-- [Merck Veterinary Manual - Pet Birds](https://www.merckvetmanual.com/all-other-pets/pet-birds)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)
+- [World Parrot Trust - Red-bellied Parrot (conservation status)](https://www.parrots.org/encyclopedia/red-bellied-parrot)

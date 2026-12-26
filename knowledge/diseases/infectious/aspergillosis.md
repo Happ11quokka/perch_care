@@ -22,13 +22,15 @@ Aspergillosis results from inhalation of *Aspergillus fumigatus* spores found in
 - Exercise intolerance
 - In advanced cases, cyanosis of the skin
 
+Trouble breathing (open beak, tail bobbing with each breath, noisy breathing), bluish skin, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Diagnosis is based on a combination of clinical signs, radiography (showing air sac opacities or lung lesions), endoscopy (direct visualization of fungal plaques), complete blood count (elevated white blood cells), and serum protein electrophoresis. Fungal culture from tracheal wash or biopsy samples can confirm the organism. Aspergillus antigen and antibody tests are available but have variable sensitivity.
 
 ## Treatment
 
-Treatment is prolonged and challenging. Systemic antifungal medications include voriconazole (the current drug of choice), itraconazole, and amphotericin B. Nebulization with clotrimazole or terbinafine can deliver medication directly to the respiratory tract. Topical treatment via endoscopy may be used to debride visible plaques. Treatment duration typically ranges from weeks to months depending on severity. Supportive care including nutritional support and stress reduction is essential.
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. Treatment is prolonged and challenging. Systemic antifungal medications include voriconazole (the current drug of choice), itraconazole, and amphotericin B. Nebulization with clotrimazole or terbinafine can deliver medication directly to the respiratory tract. Topical treatment via endoscopy may be used to debride visible plaques. Treatment duration typically ranges from weeks to months depending on severity. Supportive care including nutritional support and stress reduction is essential.
 
 ## Prevention
 

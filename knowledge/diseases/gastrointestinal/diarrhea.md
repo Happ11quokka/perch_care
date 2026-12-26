@@ -42,6 +42,8 @@ All parrot species can develop diarrhea. It is commonly reported in budgerigars,
 - Dehydration
 - Straining to defecate
 
+Red or black droppings, no droppings or far fewer than usual, or a bird that is not eating at all means contact an avian veterinarian right now. For loose or oddly colored droppings, contact a veterinarian the same day; two or more signs together mean right now.
+
 ## Diagnosis
 
 - **Fecal examination**: Direct smear, flotation, and Gram stain to identify parasites, abnormal bacteria, and yeast.
@@ -54,14 +56,14 @@ All parrot species can develop diarrhea. It is commonly reported in budgerigars,
 
 ## Treatment
 
-Treatment depends on the underlying cause:
+Do not give human antidiarrheal medicine or fluids by syringe at home. Medicines and procedures below are prescribed or done by an avian veterinarian and depend on the underlying cause:
 
 - **Fluid therapy**: Subcutaneous or intravenous fluids to correct dehydration.
 - **Antibiotics**: Based on fecal culture and sensitivity results.
 - **Antiparasitic medications**: Fenbendazole for roundworms, metronidazole or ronidazole for *Giardia*.
 - **Antifungals**: Nystatin or fluconazole for yeast overgrowth.
 - **Probiotics**: To restore healthy gut flora, especially after antibiotic treatment.
-- **Dietary management**: Transition to a bland, easy-to-digest diet. Reduce fruit intake if excessive.
+- **Dietary management**: An easy-to-digest diet if the veterinarian recommends it. Reduce fruit intake if excessive.
 - **Chelation therapy**: For heavy metal poisoning.
 - **Supportive care**: Heat support, quiet environment, and stress reduction.
 
@@ -72,15 +74,14 @@ Treatment depends on the underlying cause:
 - Practice good hygiene with regular cage cleaning.
 - Quarantine new birds and perform fecal testing.
 - Avoid access to toxic metals, plants, and chemicals.
-- Make dietary changes gradually over 1-2 weeks.
+- Make dietary changes gradually, over several weeks when moving from seeds to pellets.
 - Schedule annual veterinary examinations with fecal testing.
 
 ## Prognosis
 
-Prognosis varies widely depending on the cause. Diarrhea from dietary changes or mild infections typically resolves quickly with appropriate management and carries a good prognosis. Parasitic infections respond well to treatment. Diarrhea caused by organ disease or viral infections carries a more variable prognosis depending on severity and response to treatment. Prompt veterinary evaluation is important for persistent or severe diarrhea.
+Prognosis varies widely depending on the cause. Diarrhea from dietary changes or mild infections typically resolves quickly with appropriate management and carries a good prognosis. Parasitic infections respond well to treatment. Diarrhea caused by organ disease or viral infections carries a more variable prognosis depending on severity and response to treatment. Contact a veterinarian the same day for loose droppings, and right now if they are red or black or the bird stops eating.
 
 ## References
 
-- https://vcahospitals.com/know-your-pet/diarrhea-in-birds
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/gastrointestinal-diseases-of-pet-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/digestive-disorders-of-pet-birds
 - https://lafeber.com/vet/avian-gastrointestinal-disease/

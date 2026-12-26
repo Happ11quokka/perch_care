@@ -10,7 +10,7 @@ All bird species are extremely susceptible to PTFE fumes, with no species known 
 
 ## Causes
 
-The cause is inhalation of toxic fumes released from overheated PTFE-coated (non-stick) products. Common sources include non-stick cookware (frying pans, saucepans, baking sheets), self-cleaning oven cycles (which heat residual coatings to extreme temperatures), non-stick waffle irons and griddles, PTFE-coated drip pans, non-stick bread machines, hair dryers with PTFE-coated heating elements, space heaters with PTFE-coated elements, heat lamps with PTFE coating, non-stick irons, and some stovetop burner liners. Fumes can travel throughout a home via ventilation systems, affecting birds in rooms distant from the kitchen. Even brief overheating of non-stick cookware left on a burner can release lethal concentrations of fumes.
+The cause is inhalation of toxic fumes released from overheated PTFE-coated (non-stick) products. Common sources include non-stick cookware (frying pans, saucepans, baking sheets), self-cleaning oven cycles (which heat residual coatings to extreme temperatures), non-stick waffle irons and griddles, PTFE-coated drip pans, non-stick bread machines, hair dryers with PTFE-coated heating elements, space heaters with PTFE-coated elements, heat lamps with PTFE coating, non-stick irons, and some stovetop burner liners. Fumes can travel throughout a home via ventilation systems, affecting birds in rooms distant from the kitchen. An empty or forgotten non-stick pan on a burner can reach about 280 degrees Celsius (536 degrees Fahrenheit) within minutes and release lethal concentrations of fumes.
 
 ## Symptoms
 
@@ -26,13 +26,15 @@ Onset is acute and rapidly progressive:
 - Death, often within minutes to hours of exposure
 - Some birds are found dead with no preceding clinical signs observed
 
+Any exposure is an emergency, even before signs appear: move the bird to fresh air and contact an avian veterinarian right now.
+
 ## Diagnosis
 
 Diagnosis is typically based on the history of exposure to overheated non-stick products and the acute onset of respiratory distress or death in the bird. There is no specific diagnostic test for PTFE toxicosis in live birds. Post-mortem examination (necropsy) reveals severe pulmonary congestion, hemorrhagic pulmonary edema, and hemorrhage in the lungs and air sacs. Histopathology shows necrosis and hemorrhage of the respiratory epithelium with edema fluid filling the air capillaries and parabronchi. The diagnosis is often presumptive, based on the combination of acute respiratory death and confirmed exposure to overheated PTFE products.
 
 ## Treatment
 
-There is no specific antidote for PTFE toxicosis, and treatment is largely futile once significant exposure has occurred. If a bird is found alive after suspected exposure, immediate removal from the contaminated environment into fresh air is the first step. Supportive care may include oxygen therapy, anti-inflammatory medications (dexamethasone), and diuretics to address pulmonary edema. Fluid therapy and warmth should be provided. However, the prognosis even with aggressive treatment is extremely poor once clinical signs have developed. Most birds that develop respiratory signs from PTFE exposure die despite treatment efforts.
+After any suspected exposure, move the bird out of the contaminated environment into fresh air immediately and contact an avian veterinarian right now, even if the bird looks normal. Handle it as little as possible and do not give food or water by hand, dropper, or syringe. There is no specific antidote for PTFE toxicosis. Veterinary supportive care may include oxygen therapy, anti-inflammatory medications (dexamethasone), and diuretics to address pulmonary edema. Fluid therapy and a warm oxygen incubator are provided at the clinic. However, the prognosis even with aggressive treatment is extremely poor once clinical signs have developed. Most birds that develop respiratory signs from PTFE exposure die despite treatment efforts.
 
 ## Prevention
 
@@ -43,7 +45,7 @@ Prevention is the ONLY reliable approach to PTFE toxicosis:
 - Remove or avoid PTFE-coated appliances (hair dryers, space heaters, irons, heat lamps)
 - Never allow cookware to overheat on the stove, even non-PTFE cookware
 - Ensure adequate kitchen ventilation
-- Never house birds in or directly adjacent to the kitchen
+- Keep birds out of the kitchen, and never house them in or directly adjacent to it
 - Educate all household members and visitors about the danger
 - Consider the risk from PTFE sources beyond the kitchen (space heaters, haircare appliances)
 
@@ -53,6 +55,4 @@ The prognosis for PTFE toxicosis is grave. Once a bird has inhaled significant q
 
 ## References
 
-- Merck Veterinary Manual – Toxicities in Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/toxicities-of-pet-birds
-- VCA Animal Hospitals – Teflon Toxicity in Birds: https://vcahospitals.com/know-your-pet/teflon-toxicity-in-birds
-- PetMD – Teflon Poisoning in Birds: https://www.petmd.com/bird/conditions/respiratory/teflon-poisoning-birds
+- Merck Veterinary Manual – Toxicoses of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/toxicoses-of-pet-birds

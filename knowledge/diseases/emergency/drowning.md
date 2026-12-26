@@ -31,6 +31,8 @@ All parrot species are at risk, as none are adapted for sustained swimming. Smal
 - Lethargy and unresponsiveness
 - Water dripping from nares (nostrils) or mouth
 
+Any bird that has been submerged needs an avian veterinarian right now, even if it seems to recover.
+
 **Delayed signs (aspiration pneumonia, hours to days later):**
 - Respiratory distress: open-mouth breathing, tail bobbing, labored respiration
 - Clicking or wheezing respiratory sounds
@@ -40,6 +42,8 @@ All parrot species are at risk, as none are adapted for sustained swimming. Smal
 - Fever or abnormal body temperature
 - Progressive decline
 
+Any breathing trouble is an emergency: contact an avian veterinarian right now.
+
 ## Diagnosis
 
 Initial diagnosis is based on the known submersion event and clinical presentation. Physical examination focuses on respiratory status, body temperature, and level of consciousness. Auscultation may reveal crackles, wheezes, or fluid sounds in the lungs and air sacs. Radiographs are essential to evaluate the lungs and air sacs for fluid accumulation and developing pneumonia. Complete blood count may show elevated white blood cells indicating infection. Blood chemistry assesses organ function. Culture and sensitivity of tracheal samples may be performed if pneumonia develops to guide antibiotic selection.
@@ -48,11 +52,11 @@ Initial diagnosis is based on the known submersion event and clinical presentati
 
 **Immediate first aid:**
 1. Remove the bird from the water immediately
-2. Hold the bird gently with its head lower than its body to allow water to drain from the airway (do not swing or shake the bird)
-3. Gently clear any visible water from the nares and mouth
-4. Wrap the bird in a warm, dry towel
-5. Provide supplemental warmth using a heat lamp, heating pad (on low, under a towel), or warm environment (29-32 degrees Celsius / 85-90 degrees Fahrenheit)
-6. Transport to an avian veterinarian immediately
+2. Contact an avian veterinarian right now and transport the bird immediately
+3. Do not swing or shake the bird, and do not press on its chest
+4. Blot the feathers and the outside of the nares gently with a dry towel
+5. Keep the bird in a quiet carrier out of drafts. Warmth is only a stopgap while contacting the veterinarian, and not for a bird that is panting, breathing with its beak open, or not responding
+6. Do not give food or water by hand, dropper, or syringe
 
 **Veterinary treatment:**
 - Oxygen therapy for respiratory support
@@ -79,10 +83,9 @@ Initial diagnosis is based on the known submersion event and clinical presentati
 
 ## Prognosis
 
-Prognosis for near-drowning depends on the duration of submersion, the amount of water aspirated, and the speed of rescue and treatment. Birds rescued quickly before significant water aspiration have a good prognosis with prompt warming and monitoring. Aspiration pneumonia, if it develops, carries a guarded prognosis but can often be managed successfully with aggressive antibiotic therapy and supportive care when caught early. Prolonged submersion leading to severe hypoxia and hypothermia carries a poor prognosis. Birds that survive the initial event must be monitored closely for 48-72 hours for delayed pneumonia development.
+Prognosis for near-drowning depends on the duration of submersion, the amount of water aspirated, and the speed of rescue and treatment. Birds rescued quickly before significant water aspiration have a good prognosis with prompt veterinary care. Aspiration pneumonia, if it develops, carries a guarded prognosis but can often be managed successfully with aggressive antibiotic therapy and supportive care when caught early. Prolonged submersion leading to severe hypoxia and hypothermia carries a poor prognosis. Birds that survive the initial event still need a veterinarian right away, because pneumonia can develop over the next 48-72 hours.
 
 ## References
 
+- https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/household-hazards-for-pet-birds
 - https://lafeber.com/vet/basic-information-sheet-for-pet-birds/
-- https://beautyofbirds.com/drowning-hazards-for-pet-birds/
-- https://petmd.com/bird/care/water-safety-for-pet-birds

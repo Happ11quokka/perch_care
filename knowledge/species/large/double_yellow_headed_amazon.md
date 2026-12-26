@@ -67,6 +67,8 @@ Color mutations in Double Yellow-headed Amazons are uncommon. The primary variat
 
 ## Common Health Issues
 
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 | Condition | Notes |
 |-----------|-------|
 | **Obesity** | The most significant health threat. Amazons are sedentary eaters that gain weight easily. Strict dietary management and regular exercise are essential. |
@@ -85,3 +87,4 @@ Given the Endangered conservation status of this species -- driven primarily by 
 
 - Lafeber Pet Birds - Double Yellow-headed Amazon: https://lafeber.com/pet-birds/species/double-yellow-headed-amazon/
 - The Spruce Pets - Double Yellow-headed Amazon: https://thesprucepets.com/double-yellow-headed-amazon-390499
+- Merck Veterinary Manual - Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds

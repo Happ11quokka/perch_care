@@ -88,13 +88,12 @@ Teaching "step down" (stepping from the hand onto a surface) is equally importan
 - **Cage territorial**: Try outside the cage in a neutral location.
 - **Fearful**: Go back to hand familiarization steps.
 - **Hormonal**: Use a handheld perch as an intermediate step.
-- **Pain/illness**: A bird that suddenly refuses step-up may be in pain -- consider veterinary evaluation.
+- **Pain/illness**: A bird that suddenly refuses step-up may be in pain -- have it checked by an avian veterinarian, right away if it cannot use a leg or cannot perch.
 - **Distracted**: Reduce environmental distractions.
 
 ## References
 
 - Lafeber Company – Teaching Your Bird to Step Up: https://lafeber.com/pet-birds/teaching-your-bird-to-step-up/
-- VCA Animal Hospitals – Training Birds: https://vcahospitals.com/know-your-pet/training-birds
 - PetMD – How to Train a Bird: https://www.petmd.com/bird/how-train-bird
 - LafeberVet – Psittacine Behavior: https://lafeber.com/vet/psittacine-behavior-handling-restraint/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds

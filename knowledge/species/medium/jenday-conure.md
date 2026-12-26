@@ -34,9 +34,12 @@ A nutritionally balanced pellet-based diet supplemented with fresh fruits, veget
 Jenday Conures are active, energetic birds that require daily out-of-cage time for exercise and interaction. They are notorious chewers and need plenty of wooden toys and safe branches to satisfy their chewing instincts. Indestructible toys made from acrylic, lava, and hard plastic can supplement the toy rotation but should make up a smaller percentage of toys offered. A solid swing made of tough material is also a great addition to the cage.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 - **Feather plucking**: Often caused by boredom, stress, or inadequate social interaction.
 - **Proventricular Dilatation Disease (PDD)**: A viral condition affecting the gastrointestinal tract, causing weight loss and poor digestion.
-- **Conure Bleeding Syndrome**: Linked to vitamin K deficiency, resulting in spontaneous bleeding.
+- **Conure Bleeding Syndrome**: Linked to vitamin K deficiency, resulting in spontaneous bleeding. Unexplained bleeding or bleeding that does not stop is an emergency: contact an avian veterinarian right away.
 - **Psittacine Beak and Feather Disease (PBFD)**: A circovirus that affects feather and beak development.
 - **Aspergillosis**: A fungal respiratory infection; proper cage hygiene and ventilation help reduce the risk.
 - **Chlamydiosis (Psittacosis)**: A bacterial infection transmissible to other birds and humans.
@@ -48,4 +51,4 @@ Jenday Conures are readily bred in captivity. They typically reach sexual maturi
 ## References
 - [Lafeber Pet Birds - Jenday Conure](https://lafeber.com/pet-birds/species/jenday-conure/)
 - [VCA Animal Hospitals - Conures General](https://vcahospitals.com/know-your-pet/conures-general)
-- [Merck Veterinary Manual - Pet Birds](https://www.merckvetmanual.com/all-other-pets/pet-birds)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

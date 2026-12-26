@@ -23,13 +23,15 @@ The life cycle of *Sarcocystis falcatula* involves the Virginia opossum as the d
 - Some birds found dead with no preceding clinical signs
 - Pulmonary hemorrhage visible at necropsy
 
+Trouble breathing or sudden weakness is an emergency: contact an avian veterinarian right now.
+
 ## Diagnosis
 
 Diagnosis is often made post-mortem due to the rapid and fatal course of the disease. Necropsy reveals pulmonary congestion and hemorrhage, hepatomegaly, and splenomegaly. Histopathology demonstrates schizonts (asexual reproductive stages) within vascular endothelial cells of the lungs, liver, and other organs. Ante-mortem diagnosis is challenging but may include blood smear evaluation for merozoites, PCR testing, and serology. Complete blood count may show anemia and heterophilia. Radiography may reveal diffuse pulmonary opacities.
 
 ## Treatment
 
-There is no consistently effective treatment for acute sarcocystosis in Old World parrots, and the disease is frequently fatal despite intervention. Supportive care including oxygen therapy, fluid therapy, and anti-inflammatory medications may be attempted. Pyrimethamine combined with trimethoprim-sulfonamide has been used with limited success. Ponazuril (toltrazuril sulfone) is an antiprotozoal that has shown some promise in early or mild infections. The key focus must be on prevention, as treatment is rarely successful once clinical signs appear.
+Trouble breathing is an emergency: contact an avian veterinarian right now. Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. There is no consistently effective treatment for acute sarcocystosis in Old World parrots, and the disease is frequently fatal despite intervention. Supportive care including oxygen therapy, fluid therapy, and anti-inflammatory medications may be attempted. Pyrimethamine combined with trimethoprim-sulfonamide has been used with limited success. Ponazuril (toltrazuril sulfone) is an antiprotozoal that has shown some promise in early or mild infections. The key focus must be on prevention, as treatment is rarely successful once clinical signs appear.
 
 ## Prevention
 
@@ -49,6 +51,6 @@ The prognosis for acute sarcocystosis in Old World parrots is very poor to grave
 
 ## References
 
+- Merck Veterinary Manual – Lung and Airway Disorders of Pet Birds: https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/lung-and-airway-disorders-of-pet-birds
 - Merck Veterinary Manual – Parasitic Diseases of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/parasitic-diseases-of-pet-birds
 - Lafeber Veterinary – Sarcocystosis: https://lafeber.com/vet/sarcocystis/
-- PetMD – Parasitic Infections in Birds: https://www.petmd.com/bird/conditions/infectious-parasitic/parasitic-infections-birds

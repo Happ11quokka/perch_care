@@ -2,7 +2,7 @@
 
 ## Overview
 
-Quarantine is the practice of isolating a newly acquired bird from existing birds for a defined period to prevent the introduction of infectious diseases into an established flock. Many avian diseases have incubation periods during which an infected bird appears healthy but is shedding pathogens. A proper quarantine period of 30-45 days minimum allows time for latent infections to manifest and provides an opportunity for diagnostic testing. Quarantine is one of the most important disease prevention measures available to bird owners and breeders and should be practiced for every new bird, regardless of the source.
+Quarantine is the practice of isolating a newly acquired bird from existing birds for a defined period to prevent the introduction of infectious diseases into an established flock. Many avian diseases have incubation periods during which an infected bird appears healthy but is shedding pathogens. A proper quarantine period of at least 6 weeks, in a separate room with separate air, allows time for latent infections to manifest and provides an opportunity for a veterinary check and diagnostic testing. Quarantine is one of the most important disease prevention measures available to bird owners and breeders and should be practiced for every new bird, regardless of the source.
 
 ## Affected Species
 
@@ -37,6 +37,8 @@ During quarantine, monitor carefully for any signs of illness:
 - Limping or balance problems
 - Any behavioral changes
 
+Tail bobbing with each breath, open-mouth or noisy breathing, not eating at all, loss of balance, or red, black, or absent droppings means contact an avian veterinarian right now. So do two or more signs together. For any other single sign, contact one the same day.
+
 ## Diagnosis
 
 Diagnostic testing during quarantine should include:
@@ -53,7 +55,7 @@ Diagnostic testing during quarantine should include:
 
 ## Treatment
 
-Quarantine is primarily a preventive protocol, but treatment may be initiated during the quarantine period if disease is detected:
+Quarantine is primarily a preventive protocol, but treatment may be started by an avian veterinarian during the quarantine period if disease is detected:
 
 - **Chlamydiosis**: Treatment with doxycycline for 45 days minimum
 - **Parasites**: Appropriate antiparasitic medications based on species identified
@@ -70,7 +72,8 @@ Quarantine is primarily a preventive protocol, but treatment may be initiated du
 - **Separate room**: The quarantined bird must be in a completely separate room from existing birds, ideally with a separate ventilation system or at least a closed door
 - **Separate equipment**: Dedicated food dishes, water containers, cleaning supplies, and toys that are never shared with resident birds
 - **Separate handling**: Care for quarantined birds last; wash hands and change clothes before handling resident birds
-- **Duration**: Minimum 30-45 days; 60-90 days is preferred for high-risk acquisitions
+- **Duration**: At least 6 weeks for every new bird; 60-90 days is preferred for high-risk acquisitions
+- **Veterinary check**: Have the bird examined and tested by an avian veterinarian during quarantine, before it meets other birds
 - **Hygiene**: Disinfect all surfaces, food and water dishes daily; use avian-safe disinfectants
 - **No direct or indirect contact**: Prevent any contact between quarantined and resident birds, including airborne transmission through shared ventilation
 - **Hand hygiene**: Thorough handwashing with soap and water or hand sanitizer between handling quarantined and resident birds
@@ -78,10 +81,9 @@ Quarantine is primarily a preventive protocol, but treatment may be initiated du
 
 ## Prognosis
 
-Quarantine protocols, when properly implemented, are highly effective at preventing disease introduction into established flocks. The vast majority of common avian infectious diseases will manifest or be detected through testing within a 30-45 day quarantine period. Birds that pass quarantine testing and observation with no signs of illness can be introduced to the resident flock with significantly reduced risk. Failure to quarantine new acquisitions remains one of the most common causes of disease outbreaks in multi-bird households and aviaries.
+Quarantine protocols, when properly implemented, are highly effective at preventing disease introduction into established flocks. The vast majority of common avian infectious diseases will manifest or be detected through testing within a quarantine period of at least 6 weeks combined with a veterinary check. Birds that pass quarantine testing and observation with no signs of illness can be introduced to the resident flock with significantly reduced risk. Failure to quarantine new acquisitions remains one of the most common causes of disease outbreaks in multi-bird households and aviaries.
 
 ## References
 
+- https://cdn.ymaws.com/www.aav.org/resource/collection/AE20E93E-0F61-4C20-AB88-E237BD795B43/chlamydiosis-final.pdf
 - https://lafeber.com/vet/quarantine-for-new-birds/
-- https://vcahospitals.com/know-your-pet/bringing-a-new-bird-home
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds

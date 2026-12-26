@@ -76,11 +76,13 @@ True captive color mutations are extremely rare in Eclectus parrots.
 
 ## Common Health Issues
 
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 | Condition | Notes |
 |-----------|-------|
 | **Hypervitaminosis** | Nutrient excess can occur when fortified pellets and synthetic supplements are layered on top of each other. Monitor diet and supplements with an avian veterinarian. |
 | **Toe-Tapping and Wing-Flipping** | Repetitive toe-tapping and/or involuntary wing-flipping are reported in Eclectus parrots. Dietary triggers are frequently suspected, but high-quality causal evidence is limited; a structured diet trial with veterinary oversight is recommended. |
-| **Feather Plucking** | Can occur due to dietary deficiency or imbalance, stress, hormonal changes, or medical conditions. Dietary evaluation should be the first step in diagnosis. |
+| **Feather Plucking** | Can occur due to dietary deficiency or imbalance, stress, hormonal changes, or medical conditions. Have an avian veterinarian check the bird and review its diet. |
 | **Vitamin A Deficiency** | Despite the need to avoid synthetic vitamins, natural vitamin A from whole foods remains essential. Inadequate fresh produce intake can lead to deficiency. |
 | **Fatty Liver Disease** | Can occur from high-fat diets, particularly seed-heavy feeding. Less common when birds are maintained on a proper fresh-food-based diet. |
 | **Candidiasis** | Fungal infection of the digestive tract, sometimes related to dietary imbalances or antibiotic use. |
@@ -97,3 +99,4 @@ In captivity, breeding pairs require a large nest box (approximately 12" x 12" x
 - LafeberVet – Basic Information Sheet: Eclectus Parrot: https://lafeber.com/vet/basic-information-sheet-eclectus-parrot/
 - VCA Animal Hospitals – Eclectus Parrots Feeding: https://vcahospitals.com/know-your-pet/eclectus-parrots-feeding
 - Merck Veterinary Manual – Nutrition in Psittacines: https://www.merckvetmanual.com/management-and-nutrition/nutrition-exotic-and-zoo-animals/nutrition-in-psittacines
+- Merck Veterinary Manual - Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds

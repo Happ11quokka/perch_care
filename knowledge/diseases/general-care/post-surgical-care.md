@@ -27,14 +27,14 @@ Post-operative signs that are **normal and expected:**
 - Mild swelling around the surgical site
 - Drowsiness and increased sleeping during the first day
 
-**Signs requiring immediate veterinary attention:**
+**Signs requiring immediate veterinary attention (contact the veterinarian right now):**
 - Excessive bleeding from the surgical site
 - Opening of the incision (dehiscence)
 - Severe swelling, redness, or discharge from the wound
 - Foul odor from the surgical site
-- Persistent refusal to eat beyond 24 hours
-- Extreme lethargy or unresponsiveness beyond the first day
-- Labored breathing or respiratory distress
+- Not eating at all
+- Extreme lethargy or unresponsiveness at any time
+- Labored, noisy, or open-mouth breathing, or tail bobbing with each breath
 - Chewing or removal of sutures or bandages
 - Vomiting or regurgitation
 - Significant changes in droppings (bloody, absent, or severely abnormal)
@@ -48,6 +48,7 @@ Post-surgical monitoring involves regular assessment of wound healing, pain leve
 **Pain management:**
 - Meloxicam (NSAID) is the most commonly used analgesic in avian medicine, administered orally once daily
 - Butorphanol or tramadol for additional pain control as prescribed
+- These medicines are given only when the veterinarian has prescribed them for this bird
 - Pain medication should be continued for the prescribed duration; do not discontinue early even if the bird appears comfortable
 - Never administer human pain medications (ibuprofen, acetaminophen, aspirin) to birds
 
@@ -61,11 +62,11 @@ Post-surgical monitoring involves regular assessment of wound healing, pain leve
 **Nutrition:**
 - Offer favorite foods to encourage eating as soon as the bird is alert after anesthesia
 - Provide easily accessible food and water at perch height
-- Assist feeding (gavage or syringe feeding) if the bird does not eat within 12-24 hours, as directed by the veterinarian
+- If the bird is not eating, contact the veterinarian right away; gavage (tube) or syringe feeding is done by the veterinary team, not at home
 - Warm, soft foods may be more appealing initially
 
 **Environment:**
-- Keep the bird in a warm, quiet, dimly lit recovery space (28-30 degrees Celsius / 82-86 degrees Fahrenheit)
+- Keep the bird in a warm, quiet, dimly lit recovery space (28-30 degrees Celsius / 82-86 degrees Fahrenheit) if the veterinarian advises it, and move it somewhere cooler if it pants or holds its wings out
 - Use a small recovery cage or hospital cage to restrict movement
 - Remove perches or provide only low perches to prevent falls
 - Line the cage floor with soft, clean towels (avoid loose substrates that can contaminate wounds)
@@ -91,10 +92,9 @@ While surgery itself cannot always be prevented, post-surgical complications can
 
 ## Prognosis
 
-Prognosis following surgery depends on the procedure performed, the bird's overall health, and the quality of post-operative care. Most routine surgeries (lipoma removal, simple fracture repair) carry a good prognosis with appropriate recovery management. Pain management significantly improves recovery outcomes and should not be neglected. Infection is the most common post-surgical complication but is largely preventable with proper wound care and antibiotics when indicated. Birds that eat and remain active within 24 hours of surgery generally have excellent recovery outcomes.
+Prognosis following surgery depends on the procedure performed, the bird's overall health, and the quality of post-operative care. Most routine surgeries (lipoma removal, simple fracture repair) carry a good prognosis with appropriate recovery management. Pain management significantly improves recovery outcomes and should not be neglected. Infection is the most common post-surgical complication but is largely preventable with proper wound care and antibiotics when indicated. Birds that start eating again on the day of surgery generally have excellent recovery outcomes; a bird that is not eating at all needs the veterinarian right away.
 
 ## References
 
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/injuries-and-accidents-of-pet-birds
 - https://lafeber.com/vet/avian-surgery-considerations/
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
-- https://vcahospitals.com/know-your-pet/caring-for-your-bird-after-surgery

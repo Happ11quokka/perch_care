@@ -45,6 +45,8 @@ All parrot species can exhibit both regurgitation and vomiting. Regurgitation as
 - Repeated episodes without behavioral trigger
 - Crop may be distended or foul-smelling
 
+Contact an avian veterinarian the same day for vomiting, and right now if it keeps happening, comes with any other sign, or follows possible contact with something toxic. Do not give food, water, or medicine by hand, dropper, or syringe.
+
 ## Diagnosis
 
 When vomiting (not behavioral regurgitation) is identified:
@@ -60,7 +62,7 @@ When vomiting (not behavioral regurgitation) is identified:
 ## Treatment
 
 - **Normal regurgitation**: No medical treatment needed. If excessive or directed at owners, reduce stimulating behaviors (petting the back, prolonged cuddling) and remove mirror/toy triggers.
-- **Pathological vomiting**: Treat the underlying cause:
+- **Pathological vomiting**: Contact an avian veterinarian the same day, or right now if it is repeated or comes with any other sign. The veterinarian treats the underlying cause:
   - **Anti-nausea medication**: Metoclopramide or ondansetron.
   - **Antibiotics/antifungals**: Based on culture results.
   - **Chelation therapy**: For heavy metal poisoning (calcium EDTA).
@@ -81,6 +83,5 @@ Normal regurgitation requires no treatment and has no health implications. Patho
 
 ## References
 
-- https://vcahospitals.com/know-your-pet/vomiting-in-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/digestive-disorders-of-pet-birds
 - https://lafeber.com/vet/avian-gastrointestinal-disease/
-- https://beautyofbirds.com/vomiting-in-pet-birds/

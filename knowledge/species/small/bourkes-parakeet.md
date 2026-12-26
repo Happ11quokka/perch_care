@@ -41,13 +41,13 @@ Bourke's parakeets are among the most gentle and calm parrot species available a
 
 ### Diet
 - **Pellets**: Should form the base of the diet (approximately 50-60%). Small-sized formulated pellets are appropriate.
-- **Seeds**: A quality grass seed and small seed mix can supplement the diet (approximately 25-30%). Bourke's parakeets naturally forage on grass seeds and enjoy millet, canary seed, and small amounts of niger and oat groats.
+- **Seeds**: A quality grass seed and small seed mix can supplement the diet in small amounts (about 10% or less). Bourke's parakeets naturally forage on grass seeds and enjoy millet, canary seed, and small amounts of niger and oat groats.
 - **Fresh vegetables**: Offer daily -- dark leafy greens, carrots, broccoli, bell peppers, peas, corn, and sweet potato.
 - **Fresh fruits**: Small amounts of apple, berries, melon, and grapes as treats.
 - **Grasses and greens**: Bourke's parakeets enjoy fresh grasses, seeding grasses, and edible herbs (such as basil, parsley, and dill), which mimic their natural foraging behavior.
 - **Avoid**: Avocado, chocolate, caffeine, alcohol, onion, garlic, and fruit seeds/pits.
 - **Water**: Fresh, clean water at all times.
-- **Grit**: Some aviculturists offer a small amount of mineralized grit, though this is debated. Cuttlebone and mineral blocks are universally recommended.
+- **Grit**: Not needed, because parrots remove the hulls from seeds before swallowing, and eating too much can block the digestive tract. Offer cuttlebone or a mineral block for calcium instead.
 
 ### Exercise & Enrichment
 - Bourke's parakeets benefit from flight-based exercise. Provide the largest enclosure possible or regular flight time in a bird-safe room.
@@ -57,6 +57,9 @@ Bourke's parakeets are among the most gentle and calm parrot species available a
 - Outdoor aviary time (in appropriate climates and with predator protection) is excellent for Bourke's parakeets.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 Bourke's parakeets are generally hardy birds, but can be susceptible to:
 
 - **Psittacosis (Chlamydiosis)**: Bacterial infection causing respiratory and systemic signs. Zoonotic.
@@ -65,7 +68,7 @@ Bourke's parakeets are generally hardy birds, but can be susceptible to:
 - **Nutritional deficiencies**: Vitamin A and calcium deficiency from seed-only diets. Vitamin D3 deficiency if kept indoors without full-spectrum lighting.
 - **Obesity and fatty liver disease**: From high-fat seed diets and insufficient flight exercise.
 - **Psittacine beak and feather disease (PBFD)**: Circovirus infection causing feather abnormalities and immune suppression.
-- **Chronic egg laying**: Can affect single females, leading to calcium depletion and potential egg binding.
+- **Chronic egg laying**: Can affect single females, leading to calcium depletion and potential egg binding. If a hen lays repeatedly, shorten the light to about 8 hours a day, remove nest-like places, and see an avian veterinarian.
 - **Eye problems**: Some mutations (particularly lutino and fallow) may be more prone to eye sensitivity.
 - **Bumblefoot (pododermatitis)**: Infection of the feet, often caused by inappropriate perch surfaces or poor hygiene.
 - **Night frights**: Like cockatiels, Bourke's parakeets can experience night frights, particularly since they are active during dim light conditions. A nightlight can help.
@@ -82,7 +85,6 @@ Bourke's parakeets are generally hardy birds, but can be susceptible to:
 - Breeding season in the wild coincides with the Australian spring (August-December), though captive birds may breed at different times depending on photoperiod and temperature.
 
 ## References
-- [Bourke's Parakeet - Beauty of Birds](https://www.beautyofbirds.com/bourkeparakeet.html)
 - [Bourke's Parakeet (Bourke's Parrot) - The Spruce Pets](https://www.thesprucepets.com/bourkes-parakeet-390488)
 - [Grass Parakeets - Lafeber Company](https://lafeber.com/pet-birds/species/grass-parakeet/)
-- [Bourke's Parrot - PetMD](https://www.petmd.com/bird/species/bourkes-parrot)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

@@ -59,12 +59,13 @@ Controlled outdoor exposure provides companion parrots with access to natural su
 - **Ground predators**: Cats, dogs, raccoons, snakes, and rats.
 - **Predator response**: Even the visual presence of a predator can cause extreme fear and stress. A hawk flying overhead can trigger panic in a caged bird.
 - **Protection**: Never leave a bird outdoors unsupervised, even in a cage. Cage bars may not stop a determined predator (raccoons can reach through bars; hawks can stress birds to death even without direct contact).
+- **After any bite or scratch**: Contact an avian veterinarian right away, even if no wound can be seen.
 
 ### Temperature
 - **Safe range**: Most companion parrots are comfortable in 15-30°C (60-86°F). Tropical species should not be exposed to temperatures below 15°C (60°F).
 - **Heatstroke**: Direct sun in warm weather can cause heatstroke rapidly. Always provide shade.
-- **Signs of overheating**: Panting (open-mouth breathing), wings held away from body, lethargy.
-- **Cold stress**: Prolonged cold exposure is dangerous, especially for tropical species. Bring the bird inside if it fluffs excessively or appears uncomfortable.
+- **Signs of overheating**: Panting (open-mouth breathing), wings held away from body, lethargy. This is an emergency: move the bird out of the heat to a cooler, airy place and contact an avian veterinarian right now. Do not use ice, a cold water bath, or cold wind blown directly at the bird.
+- **Cold stress**: Prolonged cold exposure is dangerous, especially for tropical species. Bring the bird inside if it fluffs up or appears uncomfortable. If it stays fluffed up indoors, contact an avian veterinarian the same day.
 
 ### Toxic Exposure
 - **Pesticides/herbicides**: Lawns and gardens treated with chemicals are dangerous. Ensure outdoor areas are chemical-free.
@@ -88,8 +89,8 @@ If outdoor exposure is not feasible (climate, housing situation, safety concerns
 
 ## References
 
-- VCA Animal Hospitals – Vitamin D and UV Light for Birds: https://vcahospitals.com/know-your-pet/vitamin-d-and-uv-light-for-birds
+- Merck Veterinary Manual – Nutrition in Psittacines (vitamin D and UVB): https://www.merckvetmanual.com/management-and-nutrition/nutrition-exotic-and-zoo-animals/nutrition-in-psittacines
 - Lafeber Company – Sunlight and Your Bird: https://lafeber.com/pet-birds/sunlight-and-your-bird/
 - LafeberVet – Lighting for Companion Parrots: https://lafeber.com/vet/lighting-for-companion-parrots/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
-- PetMD – Do Pet Birds Need Sunlight: https://www.petmd.com/bird/care/do-pet-birds-need-sunlight
+- Merck Veterinary Manual – Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds

@@ -30,15 +30,18 @@ Eastern Rosellas tend to be more independent than many other parrot species. Whi
 The largest cage possible is recommended, though bar spacing must be appropriate for their head size (typically 1/2 to 5/8 inch). An aviary setup is ideal for Eastern Rosellas, where they can fly freely and live peacefully with others of their kind in a sufficiently large space. For a single indoor bird, a minimum cage size of 36 inches long x 24 inches wide x 36 inches high is recommended. Include a variety of perches and a shallow dish of water for bathing, as rosellas love to bathe.
 
 ### Diet
-A good rosella diet should include a quality cockatiel seed mix with added canary seed, supplemented with plenty of fresh fruits and vegetables. Suitable fresh foods include apples, blackberries, oranges, cucumbers, sweet potatoes, mangoes, kale, and boiled egg. Sprouted or germinated seeds are an excellent nutritional addition and are often more easily accepted by seed-focused birds than fresh produce. Sprouted seeds are lower in fat and higher in vegetable proteins, vitamins, minerals, enzymes, and chlorophyll. A pelleted diet can also be incorporated. Fresh water should always be available.
+A good rosella diet should be based on formulated pellets with plenty of fresh vegetables and some fruit. A quality cockatiel seed mix should be only a small part of the diet. If the bird now eats mostly seed, change over gradually and weigh it daily while you do. Suitable fresh foods include apples, blackberries, oranges, cucumbers, sweet potatoes, mangoes, kale, and boiled egg. Sprouted or germinated seeds are an excellent nutritional addition and are often more easily accepted by seed-focused birds than fresh produce. Sprouted seeds are lower in fat and higher in vegetable proteins, vitamins, minerals, enzymes, and chlorophyll. Fresh water should always be available.
 
 ### Exercise & Enrichment
 Eastern Rosellas need space for flying and active movement. An aviary setting that allows flight is the ideal arrangement. If kept in a cage, the bird should be given ample out-of-cage time for flight exercise. Rosellas enjoy foraging on the ground (a natural behavior in the wild), so scattering food on a clean surface can provide enrichment. They appreciate bathing opportunities and should have access to a shallow water dish or gentle spray. Toys and natural branches provide additional stimulation.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 - **Fungal infections**: Rosellas may be more susceptible to fungal infections, particularly when housed in outdoor aviaries where they forage on the ground. Maintaining clean enclosures is essential.
-- **Intestinal worm infections**: A significant concern for aviary-housed birds, especially those in outdoor settings with ground-level foraging. Regular fecal testing and deworming protocols are important.
-- **Psittacosis (Chlamydiosis)**: Rosellas are prone to this bacterial infection, which causes respiratory symptoms and is transmissible to humans. Quarantine new birds and maintain good hygiene.
+- **Intestinal worm infections**: A significant concern for aviary-housed birds, especially those in outdoor settings with ground-level foraging. Regular fecal testing is important, and a veterinarian should decide on any deworming.
+- **Psittacosis (Chlamydiosis)**: Rosellas are prone to this bacterial infection, which causes respiratory symptoms and is transmissible to humans. Quarantine new birds for at least 6 weeks in a separate room, have them checked by a veterinarian, and maintain good hygiene.
 - **Psittacine Beak and Feather Disease (PBFD)**: A circovirus that can affect feather and beak health.
 - **Aspergillosis**: A fungal respiratory infection; proper ventilation and cleanliness help prevent it.
 - **Nutritional deficiencies**: Can occur in birds fed a seed-only diet without adequate fresh produce supplementation.
@@ -50,5 +53,4 @@ The courting male bows forward low on the perch while sounding mating calls; the
 
 ## References
 - [Lafeber Pet Birds - Rosella](https://lafeber.com/pet-birds/species/rosella/)
-- [Beauty of Birds - Eastern Rosellas](https://www.beautyofbirds.com/easternrosella.html)
-- [Merck Veterinary Manual - Pet Birds](https://www.merckvetmanual.com/all-other-pets/pet-birds)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)
