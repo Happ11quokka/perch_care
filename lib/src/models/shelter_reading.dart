@@ -82,4 +82,27 @@ class ShelterQuestion {
 
   /// 쉼터를 쓰는 새. 최근 체중을 모르면 `recentWeight`가 null이다.
   final List<({String petId, double? recentWeight})> birds;
+
+  /// 이만큼 안에서 비슷하면 그 새일 수 있다. 서버 `shelter_bird_guess.SAME_BIRD`와 같은
+  /// 값이다. 한쪽을 바꾸면 함께 바꾼다.
+  static const _sameBird = 0.10;
+
+  /// 평소와 달라서 묻는 것이면 비교해 보여 줄 새. 보고 있는 새([viewing])가 먼저다.
+  ///
+  /// 비교할 체중이 없으면 null이다. 비슷한 새가 있으면 달라서 묻는 것이 아니므로 역시
+  /// null이다.
+  ({String petId, double weight})? unlike(String? viewing) {
+    final known = [
+      for (final (:petId, :recentWeight) in birds)
+        if (recentWeight != null) (petId: petId, weight: recentWeight),
+    ];
+    final similar = known.any(
+      (bird) => readings.any(
+        (r) => (r.weight - bird.weight).abs() <= bird.weight * _sameBird,
+      ),
+    );
+    if (similar) return null;
+    return known.where((bird) => bird.petId == viewing).firstOrNull ??
+        known.firstOrNull;
+  }
 }

@@ -377,6 +377,7 @@ class _Step extends ConsumerWidget {
               const Center(child: SearchingDots())
             else if (birds != null && birds.isNotEmpty) ...[
               ShelterRows(
+                verticalPadding: AppSpacing.lg,
                 children: [
                   for (final bird in birds)
                     _BirdRow(

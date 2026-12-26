@@ -2876,6 +2876,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shelter_askTitle => '进休息屋的是哪只鸟？';
 
   @override
+  String shelter_askUnlike(String what, String name, String weight) {
+    return '$what（与$name平时的 $weight g 不同）';
+  }
+
+  @override
   String shelter_askCount(String date, int count) {
     return '$date · 共 $count 次测量';
   }
@@ -2977,6 +2982,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String shelter_battery(int percent) {
     return '电量 $percent%';
   }
+
+  @override
+  String shelter_batteryLow(int percent) {
+    return '电量 $percent% · 请充电';
+  }
+
+  @override
+  String get shelter_connectionLost => '连接已断开';
 
   @override
   String shelter_todayCount(int count) {

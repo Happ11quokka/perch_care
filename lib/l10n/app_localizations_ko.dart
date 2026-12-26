@@ -2912,6 +2912,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shelter_askTitle => '쉼터에 오른 새가 누구였나요?';
 
   @override
+  String shelter_askUnlike(String what, String name, String weight) {
+    return '$what (평소 $name ${weight}g과 달라요)';
+  }
+
+  @override
   String shelter_askCount(String date, int count) {
     return '$date · $count번 쟀어요';
   }
@@ -3013,6 +3018,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String shelter_battery(int percent) {
     return '배터리 $percent%';
   }
+
+  @override
+  String shelter_batteryLow(int percent) {
+    return '배터리 $percent% · 충전해 주세요';
+  }
+
+  @override
+  String get shelter_connectionLost => '연결이 끊겼어요';
 
   @override
   String shelter_todayCount(int count) {

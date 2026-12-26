@@ -285,12 +285,22 @@ class _BrokenCelebration extends StreakViewModel {
   void celebrated() => throw StateError('celebration');
 }
 
-class _NoShelters extends Fake implements ShelterRepository {
+class _Shelters extends Fake implements ShelterRepository {
+  final _seen = <String, DateTime>{};
+
   @override
   Future<List<Shelter>> getMine() async => const [];
 
   @override
   Future<List<ShelterQuestion>> getQuestions() async => const [];
+
+  @override
+  Future<bool> sawFirstWeight(String petId, DateTime day) async =>
+      _seen[petId] == day;
+
+  @override
+  Future<void> rememberFirstWeight(String petId, DateTime day) async =>
+      _seen[petId] = day;
 }
 
 class _NoNotifications extends Fake implements NotificationRepository {
@@ -333,6 +343,7 @@ void main() {
 
   /// 쉼터 기능을 켠다. 연결한 쉼터는 없다.
   late bool shelterOn;
+  late _Shelters shelters;
 
   setUpAll(() {
     registerFallbackValue(
@@ -353,6 +364,7 @@ void main() {
     notes = _Notes();
     birds = ['p1'];
     shelterOn = false;
+    shelters = _Shelters();
     now = DateTime.now;
     Future<List<WeightRecord>> recordsOf(Invocation i) async => [
           ...records.where((r) => r.petId == i.namedArguments[#petId]),
@@ -404,7 +416,7 @@ void main() {
           featureEnabledProvider.overrideWith(
             (_, feature) => feature == AppFeature.shelter,
           ),
-          shelterRepositoryProvider.overrideWithValue(_NoShelters()),
+          shelterRepositoryProvider.overrideWithValue(shelters),
         ],
       ];
 
@@ -1254,6 +1266,141 @@ void main() {
         await tap(tester, '메모 남기기');
         await tap(tester, '건너뛰기');
         expectCelebrating(tester, false);
+      });
+    });
+
+    group('쉼터가 잰 그날 첫 체중', () {
+      /// 쉼터가 오늘 [petId]를 쟀다. 서버가 오늘을 연속 기록에 센다.
+      WeightRecord measured([String petId = 'p1']) {
+        final now = DateTime.now();
+        return WeightRecord(
+          id: 'm-shelter-$petId',
+          petId: petId,
+          date: DateTime(now.year, now.month, now.day),
+          weight: 38.6,
+          recordedHour: 0,
+          recordedMinute: 5,
+          source: 'shelter',
+          createdAt: DateTime(2026),
+        );
+      }
+
+      void expectSparkle(WidgetTester tester, bool shown) => expect(
+            tester
+                .widget<AnimatedOpacity>(find
+                    .ancestor(
+                      of: find.byWidgetPredicate(
+                        (w) =>
+                            w is SvgPicture &&
+                            '${w.bytesLoader}'.contains('bird_sparkle'),
+                      ),
+                      matching: find.byType(AnimatedOpacity),
+                    )
+                    .first)
+                .opacity,
+            shown ? 1 : 0,
+          );
+
+      Future<void> comeBack(WidgetTester tester) async {
+        for (final state in [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+        }
+        await tester.pumpAndSettle();
+      }
+
+      setUp(() {
+        shelterOn = true;
+        birds = ['p1', 'p2'];
+        foods.foods = [powder];
+      });
+
+      testWidgets('앱으로 돌아와 처음 보이면 한 번 축하하고, 다음 단계에서 사라진다',
+          (tester) async {
+        records = [record(1, 38.9)];
+        await open(tester);
+        expect(find.textContaining('+1'), findsNothing);
+        expectSparkle(tester, false);
+
+        records = [...records, measured()];
+        await comeBack(tester);
+        expect(find.text('4일째 +1 · 오늘 2마리 중 1마리 기록'), findsOneWidget);
+        expectSparkle(tester, true);
+        // 손으로 저장한 것이 아니라 쉼터를 소개하지 않는다.
+        expect(find.textContaining('쉼터에 앉으면'), findsNothing);
+
+        await tap(tester, '사료 기록하기');
+        await tap(tester, '건너뛰기');
+        expect(find.textContaining('+1'), findsNothing);
+        expectSparkle(tester, false);
+      });
+
+      testWidgets('앱을 다시 켜면 또 축하하지 않는다', (tester) async {
+        records = [record(1, 38.9), measured()];
+        await open(tester);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('+1'), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox());
+        await open(tester);
+        await tester.pumpAndSettle();
+        expect(find.text('4일째 · 오늘 2마리 중 1마리 기록'), findsOneWidget);
+        expectSparkle(tester, false);
+      });
+
+      testWidgets('두 번째 새는 반짝이만 보인다. +1은 하루에 한 번이다', (tester) async {
+        records = [measured(), measured('p2')];
+        await open(tester);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('+1'), findsOneWidget);
+
+        await tap(tester, 'Bird p2');
+        expectSparkle(tester, true);
+        expect(find.textContaining('+1'), findsNothing);
+
+        await tap(tester, 'Bird p1');
+        expectSparkle(tester, false);
+      });
+
+      testWidgets('그날 손으로 기록한 새는 축하하지 않고, 그 값을 지워도 마찬가지다',
+          (tester) async {
+        records = [record(0, 38.4), measured()];
+        await open(tester);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('+1'), findsNothing);
+        expectSparkle(tester, false);
+
+        records = [measured()];
+        await comeBack(tester);
+        expect(find.textContaining('+1'), findsNothing);
+        expectSparkle(tester, false);
+      });
+
+      testWidgets('다른 새를 손으로 기록한 날에는 +1 없이 반짝인다', (tester) async {
+        records = [
+          record(0, 68).copyWith(petId: 'p2', id: 'm-hand'),
+          measured(),
+        ];
+        await open(tester);
+        await tester.pumpAndSettle();
+        expectSparkle(tester, true);
+        expect(find.textContaining('+1'), findsNothing);
+      });
+
+      testWidgets('쉼터 스위치가 꺼져 있으면 축하도 쉼터 안내도 없다', (tester) async {
+        shelterOn = false;
+        records = [measured()];
+        await open(tester);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('+1'), findsNothing);
+        expectSparkle(tester, false);
+        expect(find.textContaining('쉼터'), findsNothing);
       });
     });
 

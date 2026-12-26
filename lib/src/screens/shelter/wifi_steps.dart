@@ -34,6 +34,7 @@ class WifiListStep extends ConsumerWidget {
           ShelterStepError(l10n.shelter_wifiNone)
         else ...[
           ShelterRows(
+            verticalPadding: AppSpacing.lg,
             children: [
               for (final network in networks)
                 _WifiRow(
@@ -78,7 +79,10 @@ class _WifiRow extends StatelessWidget {
                 ),
               ),
               if (usable)
-                const PerchIcon(PerchIconData.chevronRight)
+                const PerchIcon(
+                  PerchIconData.chevronRight,
+                  color: AppColors.textSecondary,
+                )
               else
                 ShelterStepNote(
                   AppLocalizations.of(context).shelter_wifiUnsupported,

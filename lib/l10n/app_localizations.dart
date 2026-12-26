@@ -5092,6 +5092,12 @@ abstract class AppLocalizations {
   /// **'쉼터에 오른 새가 누구였나요?'**
   String get shelter_askTitle;
 
+  /// No description provided for @shelter_askUnlike.
+  ///
+  /// In ko, this message translates to:
+  /// **'{what} (평소 {name} {weight}g과 달라요)'**
+  String shelter_askUnlike(String what, String name, String weight);
+
   /// No description provided for @shelter_askCount.
   ///
   /// In ko, this message translates to:
@@ -5265,6 +5271,18 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'배터리 {percent}%'**
   String shelter_battery(int percent);
+
+  /// No description provided for @shelter_batteryLow.
+  ///
+  /// In ko, this message translates to:
+  /// **'배터리 {percent}% · 충전해 주세요'**
+  String shelter_batteryLow(int percent);
+
+  /// No description provided for @shelter_connectionLost.
+  ///
+  /// In ko, this message translates to:
+  /// **'연결이 끊겼어요'**
+  String get shelter_connectionLost;
 
   /// No description provided for @shelter_todayCount.
   ///

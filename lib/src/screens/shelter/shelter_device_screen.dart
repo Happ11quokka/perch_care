@@ -85,7 +85,7 @@ class _ShelterDeviceScreenState extends ConsumerState<ShelterDeviceScreen> {
                       _settings(shelter, _questions),
                       _Fold(
                         title: l10n.shelter_carryTitle,
-                        children: [ShelterStepNote(l10n.shelter_carryBody)],
+                        children: [_FoldText(l10n.shelter_carryBody)],
                       ),
                       _Fold(
                         title: l10n.shelter_info,
@@ -287,40 +287,67 @@ class _StatusCard extends StatelessWidget {
 }
 
 /// 누르면 펼쳐지는 카드.
-class _Fold extends StatelessWidget {
+class _Fold extends StatefulWidget {
   const _Fold({required this.title, required this.children});
 
   final String title;
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => PerchCard(
-    padding: EdgeInsets.zero,
-    child: Material(
-      type: MaterialType.transparency,
-      child: ExpansionTile(
-        expansionAnimationStyle: AnimationStyle(
-          duration: AppDurations.of(context, AppDurations.quick),
+  State<_Fold> createState() => _FoldState();
+}
+
+class _FoldState extends State<_Fold> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = AppDurations.of(context, AppDurations.quick);
+    return PerchCard(
+      padding: EdgeInsets.zero,
+      child: Material(
+        type: MaterialType.transparency,
+        child: ExpansionTile(
+          onExpansionChanged: (open) => setState(() => _open = open),
+          expansionAnimationStyle: AnimationStyle(duration: duration),
+          shape: const Border(),
+          collapsedShape: const Border(),
+          tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          childrenPadding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.lg,
+          ),
+          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+          title: Text(
+            widget.title,
+            style: PerchText.button.copyWith(color: AppColors.textPrimary),
+          ),
+          trailing: AnimatedRotation(
+            turns: _open ? 0.5 : 0,
+            duration: duration,
+            child: const PerchIcon(
+              PerchIconData.chevronDown,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          children: widget.children,
         ),
-        shape: const Border(),
-        collapsedShape: const Border(),
-        iconColor: AppColors.textPrimary,
-        collapsedIconColor: AppColors.textPrimary,
-        tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-        childrenPadding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          0,
-          AppSpacing.lg,
-          AppSpacing.lg,
-        ),
-        expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-        title: Text(
-          title,
-          style: PerchText.body.copyWith(color: AppColors.textPrimary),
-        ),
-        children: children,
       ),
-    ),
+    );
+  }
+}
+
+class _FoldText extends StatelessWidget {
+  const _FoldText(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
   );
 }
 
@@ -338,7 +365,7 @@ class _Info extends StatelessWidget {
         alignment: WrapAlignment.spaceBetween,
         spacing: AppSpacing.md,
         children: [
-          ShelterStepNote(label),
+          _FoldText(label),
           Text(
             value,
             style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),

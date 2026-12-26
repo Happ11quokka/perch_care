@@ -41,6 +41,9 @@ class _Server {
   List<ShelterReading> readings = [];
   bool online = true;
 
+  /// 쉼터를 쓰는 새들의 최근 체중.
+  Map<String, double?> usual = const {'p1': 38.6, 'p2': null};
+
   void change(Iterable<String> ids, {String? petId, bool excluded = false}) {
     if (!online) throw Exception('offline');
     readings = [
@@ -97,9 +100,9 @@ class _Shelters extends Fake implements ShelterRepository {
           shelterId: 's1',
           date: waiting.first.date,
           readings: waiting,
-          birds: const [
-            (petId: 'p1', recentWeight: 38.6),
-            (petId: 'p2', recentWeight: null),
+          birds: [
+            for (final MapEntry(:key, :value) in server.usual.entries)
+              (petId: key, recentWeight: value),
           ],
         ),
     ];
@@ -129,6 +132,12 @@ class _Shelters extends Fake implements ShelterRepository {
 
   @override
   Future<void> unlink(String shelterId) async => server.shelter = null;
+
+  @override
+  Future<bool> sawFirstWeight(String petId, DateTime day) async => true;
+
+  @override
+  Future<void> rememberFirstWeight(String petId, DateTime day) async {}
 }
 
 class _Weights extends Fake implements WeightRepository {
@@ -323,6 +332,28 @@ void main() {
     await drainSnackBars(tester);
   });
 
+  for (final (title, usual, reason) in [
+    (
+      '평소와 다르면 보고 있는 새와 다르다고',
+      {'p2': 68.0, 'p1': 38.6},
+      '평소 Bird p1 38.6g과 달라요',
+    ),
+    ('비교할 체중이 없으면 까닭 없이', {'p1': null, 'p2': null}, null),
+    ('비슷한 새가 있으면 다르다고 하지 않고', {'p1': 51.0, 'p2': 53.0}, null),
+  ]) {
+    testWidgets('어느 새인지 물을 때 $title 묻는다', (tester) async {
+      server.usual = usual;
+      server.readings = [reading('a', 52.4)];
+      await open(tester);
+      await tapText(tester, '쉼터에 오른 새가 누구였나요?');
+      expect(find.text('Bird p1'), findsWidgets);
+      expect(
+        find.textContaining(reason ?? '달라요'),
+        reason == null ? findsNothing : findsOneWidget,
+      );
+    });
+  }
+
   testWidgets('여러 번이면 한 번에 묻고, 섞였으면 나누어 답한다', (tester) async {
     server.readings = [
       reading('a', 40),
@@ -368,6 +399,24 @@ void main() {
     expect(find.textContaining('뺀 측정'), findsNothing);
     expect(find.text('38.6g'), findsNWidgets(2));
     await drainSnackBars(tester);
+  });
+
+  testWidgets('오늘 측정은 시각, 값, 오늘 체중이 한 줄이고 큰 글씨에서는 두 줄이다',
+      (tester) async {
+    server.readings = [reading('a', 38.6, petId: 'p1')];
+    double middle(Finder text) => tester.getCenter(text.last).dy;
+    Future<bool> inOneLine(double textScale) async {
+      await open(tester, textScale: textScale);
+      await tapText(tester, 'Lopi 쉼터가 38.6g');
+      final weight = middle(find.text('38.6g'));
+      return [find.textContaining('12:05'), find.textContaining('오늘 체중')]
+          .every((text) => (middle(text) - weight).abs() < 4);
+    }
+
+    expect(await inOneLine(1), isTrue);
+    await tester.pumpWidget(const SizedBox());
+    expect(await inOneLine(2), isFalse);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('날짜 상세에서 다른 새로 옮긴다', (tester) async {
@@ -451,6 +500,20 @@ void main() {
     await tapText(tester, 'Lopi 쉼터와 연결이 끊겼어요');
     expect(find.textContaining('마지막 연락'), findsOneWidget);
     expect(find.textContaining('배터리 72%'), findsNothing);
+  });
+
+  testWidgets('내 기기에서 충전하거나 다시 연결해야 할 때를 안다', (tester) async {
+    server.shelter = _shelter(battery: 15);
+    await open(tester);
+    await openPath(tester, AppTab.profile.path);
+    expect(find.text('배터리 15% · 충전해 주세요'), findsOneWidget);
+
+    server.shelter = _shelter(connected: false, battery: 15);
+    await openPath(tester, AppTab.records.path);
+    await openPath(tester, AppTab.profile.path);
+    expect(find.text('연결이 끊겼어요'), findsOneWidget);
+    // 끊긴 기기의 배터리는 지금 값이 아니다.
+    expect(find.textContaining('배터리'), findsNothing);
   });
 
   testWidgets('알림은 그 쉼터의 화면을 열고, 대상이 없으면 열지 않는다', (tester) async {

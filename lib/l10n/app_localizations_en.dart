@@ -3117,6 +3117,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shelter_askTitle => 'Who was in the shelter?';
 
   @override
+  String shelter_askUnlike(String what, String name, String weight) {
+    return '$what (unlike $name\'s usual $weight g)';
+  }
+
+  @override
   String shelter_askCount(String date, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3232,6 +3237,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String shelter_battery(int percent) {
     return 'Battery $percent%';
   }
+
+  @override
+  String shelter_batteryLow(int percent) {
+    return 'Battery $percent% · Please charge it';
+  }
+
+  @override
+  String get shelter_connectionLost => 'Connection lost';
 
   @override
   String shelter_todayCount(int count) {

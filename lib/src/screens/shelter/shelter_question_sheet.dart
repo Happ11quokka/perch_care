@@ -7,6 +7,7 @@ import '../../models/shelter_reading.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../view_models/pet/active_pet_view_model.dart';
 import '../../view_models/pet/breed_name.dart';
 import '../../widgets/perch/perch.dart';
 import 'shelter_reading_flow.dart';
@@ -45,6 +46,13 @@ class _ShelterQuestionSheetState extends ConsumerState<ShelterQuestionSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final question = widget.question;
+    final what = shelterQuestionText(context, question);
+    final unlike = question.unlike(
+      ref.watch(activePetViewModelProvider).valueOrNull?.id,
+    );
+    final unlikePet = widget.pets
+        .where((pet) => pet.id == unlike?.petId)
+        .firstOrNull;
     VoidCallback? answer(String? petId) => _selected.isEmpty
         ? null
         : () => Navigator.of(
@@ -57,7 +65,13 @@ class _ShelterQuestionSheetState extends ConsumerState<ShelterQuestionSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            shelterQuestionText(context, question),
+            unlike == null || unlikePet == null
+                ? what
+                : l10n.shelter_askUnlike(
+                    what,
+                    unlikePet.name,
+                    unlike.weight.toStringAsFixed(1),
+                  ),
             style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
           ),
           if (question.readings.length > 1) ...[

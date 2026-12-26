@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../models/app_feature.dart';
 import '../../models/body_shape.dart';
 import '../../models/daily_record.dart';
 import '../../models/day_progress.dart';
@@ -27,12 +28,14 @@ import '../../theme/durations.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/daily_record/daily_note_view_model.dart';
-import '../../view_models/food/meal_add_view_model.dart';
+import '../../view_models/feature_switch/feature_switch_view_model.dart';
 import '../../view_models/first_use/reminder_prompt_view_model.dart';
+import '../../view_models/food/meal_add_view_model.dart';
 import '../../view_models/health_state/health_state_view_model.dart';
 import '../../view_models/records/daily_flow.dart';
 import '../../view_models/records/records_calendar_view_model.dart';
 import '../../view_models/records/records_home_view_model.dart';
+import '../../view_models/shelter/shelter_celebration_view_model.dart';
 import '../../view_models/shelter/shelter_readings_view_model.dart';
 import '../../view_models/shelter/shelters_view_model.dart';
 import '../../view_models/streak/streak_view_model.dart';
@@ -72,9 +75,15 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   bool _wasVisible = true;
   _Section _section = _Section.record;
 
-  /// 방금 체중을 저장한 새. 다음 단계를 마치거나 다른 새를 고를 때까지 `+1`, 반짝이,
-  /// 쉼터 소개를 보여 준다.
+  /// 방금 체중을 저장했거나 쉼터가 잰 그날 첫 체중을 본 새. 다음 단계를 마치거나 다른
+  /// 새를 고를 때까지 `+1`과 반짝이를, 손으로 저장했으면 쉼터 소개도 보여 준다.
   String? _celebratedPetId;
+
+  /// 쉼터가 잰 체중을 축하할 때 `+1`도 보일지. 손으로 저장했으면 null이고 연속 기록을 따른다.
+  bool? _shelterGained;
+
+  /// 첫 체중을 본 새와 날. 화면을 다시 그릴 때마다 묻지 않는다.
+  (String, DateTime)? _seen;
 
   @override
   void initState() {
@@ -204,8 +213,26 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
       return false;
     }
     if (!mounted) return true;
-    setState(() => _celebratedPetId = pet.id);
+    setState(() {
+      _celebratedPetId = pet.id;
+      _shelterGained = null;
+    });
     return true;
+  }
+
+  /// 오늘 체중이 보인다. 쉼터가 잰 그날 첫 체중이면 손으로 저장한 것처럼 축하한다.
+  Future<void> _seeFirstWeight(RecordsHomeState state) async {
+    final petId = state.pet!.id;
+    if (!mounted || _seen == (petId, state.today)) return;
+    _seen = (petId, state.today);
+    final celebration = await ref
+        .read(shelterCelebrationViewModelProvider.notifier)
+        .firstSeen(petId, state.weights, state.today);
+    if (celebration == null || !mounted) return;
+    setState(() {
+      _celebratedPetId = petId;
+      _shelterGained = celebration.gained;
+    });
   }
 
   /// 사료 시트를 열고 고른 것을 저장한다. 사료를 저장했으면 true다.
@@ -536,9 +563,16 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   Widget _buildBody(AppLocalizations l10n, RecordsHomeState state) {
     final received = ref.watch(healthStateViewModelProvider).valueOrNull;
     final health = received?.petId == state.pet!.id ? received : null;
+    final weighedToday = state.weights.on(state.today) != null;
     // 방금 저장한 오늘 체중을 상세에서 지웠으면 축하를 거둔다.
-    final celebrating = _celebratedPetId == state.pet!.id &&
-        state.weights.on(state.today) != null;
+    final celebrating = _celebratedPetId == state.pet!.id && weighedToday;
+    if (weighedToday &&
+        ref.watch(featureEnabledProvider(AppFeature.shelter)) &&
+        TickerMode.valuesOf(context).enabled) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _seeFirstWeight(state),
+      );
+    }
     return Stack(
       children: [
         const Positioned.fill(child: _StageLight()),
@@ -565,7 +599,8 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                           case final streak?)
                         StreakBadge(
                           streak: streak,
-                          showGain: celebrating,
+                          showGain: celebrating &&
+                              (_shelterGained ?? streak.justCounted),
                         ),
                       Expanded(
                         child: _BirdStage(
@@ -595,7 +630,10 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                         onMark: () => showCareSheet(context, state.pet!.id),
                       ),
                       if (ref.watch(
-                        shelterHintProvider(_celebratedPetId == state.pet!.id),
+                        shelterHintProvider(
+                          _celebratedPetId == state.pet!.id &&
+                              _shelterGained == null,
+                        ),
                       )
                           case final hint?)
                         ShelterHintLine(
@@ -620,7 +658,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                         ),
                       // 단계를 마치면 기록 버튼은 다음 일로 넘어간다. 두 번째 체중과
                       // 끼니를 더하고 메모를 고치는 길은 오늘의 날짜 상세다.
-                      if (state.weights.on(state.today) != null)
+                      if (weighedToday)
                         PerchButton.text(
                           label: l10n.dayDetail_openToday,
                           onPressed: () => _openToday(state.today),

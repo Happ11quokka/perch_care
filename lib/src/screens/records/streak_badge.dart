@@ -17,7 +17,7 @@ class StreakBadge extends ConsumerWidget {
 
   final StreakState streak;
 
-  /// 방금 하루가 늘었으면 `+1`을 보여 줄지.
+  /// 오늘이 방금 늘었다고 `+1`을 보여 줄지.
   final bool showGain;
 
   @override
@@ -26,7 +26,7 @@ class StreakBadge extends ConsumerWidget {
     // 새 목록을 못 읽었으면 몇 마리 중 몇 마리인지 말하지 않는다.
     final birds = ref.watch(petListViewModelProvider).valueOrNull ?? const [];
     final done = birds.where((bird) => streak.weighedToday(bird.id)).length;
-    final gained = showGain && streak.justCounted;
+    final gained = showGain && streak.countedToday;
 
     return PerchCard(
       outlined: true,
