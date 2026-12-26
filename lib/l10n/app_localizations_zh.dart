@@ -3317,7 +3317,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hospital_hoursHospitalOnly => '这是医院整体的营业时间，鸟类诊疗时间可能不同。';
 
   @override
-  String get hospital_hoursBird => '这是鸟类诊疗时间';
+  String get hospital_hoursBird => '以上按鸟类诊疗时间显示';
 
   @override
   String get hospital_address => '地址';
@@ -4054,6 +4054,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hospital_hospitalOpenOnly => '医院营业中 · 鸟类诊疗请致电询问';
+
+  @override
+  String get hospital_nightConfirmed => '夜间诊疗鸟类';
 
   @override
   String hospital_nightConfirmedOn(String date) {

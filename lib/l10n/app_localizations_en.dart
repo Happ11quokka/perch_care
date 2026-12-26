@@ -3605,7 +3605,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'These are the clinic\'s general hours. Hours for birds may differ.';
 
   @override
-  String get hospital_hoursBird => 'These are the hours for birds';
+  String get hospital_hoursBird => 'Based on the clinic\'s hours for birds';
 
   @override
   String get hospital_address => 'Address';
@@ -4429,6 +4429,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hospital_hospitalOpenOnly =>
       'Clinic is open · call about bird care';
+
+  @override
+  String get hospital_nightConfirmed => 'Night bird care';
 
   @override
   String hospital_nightConfirmedOn(String date) {

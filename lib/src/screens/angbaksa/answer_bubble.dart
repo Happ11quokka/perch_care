@@ -4,10 +4,10 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../models/consultation.dart';
 import '../../theme/colors.dart';
-import '../../theme/durations.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../widgets/expanding_size.dart';
 import '../../widgets/perch/perch.dart';
 
 /// 앵박사의 답 (A2). 결론과 병원에 갈 때를 먼저 보여 주고 나머지는 접어 둔다.
@@ -35,9 +35,8 @@ class _AnswerBubbleState extends State<AnswerBubble> {
         : _sections(l10n, answer);
 
     return AngbaksaBubble(
-      child: AnimatedSize(
-        duration: AppDurations.of(context, AppDurations.quick),
-        alignment: Alignment.topCenter,
+      child: ExpandingSize(
+        curve: Curves.linear,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

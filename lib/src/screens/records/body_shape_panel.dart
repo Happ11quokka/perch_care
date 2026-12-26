@@ -14,6 +14,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/feature_switch/feature_switch_view_model.dart';
 import '../../widgets/bird_art.dart';
+import '../../widgets/expanding_size.dart';
 import '../../widgets/perch/perch.dart';
 import 'health_text.dart';
 
@@ -131,10 +132,7 @@ class _BodyShapePanelState extends ConsumerState<BodyShapePanel> {
             open: _open,
             onTap: () => setState(() => _open = !_open),
           ),
-          AnimatedSize(
-            duration: AppDurations.of(context, AppDurations.quick),
-            curve: AppCurves.enter,
-            alignment: Alignment.topCenter,
+          ExpandingSize(
             child: _open
                 ? _Details(step: step, shape: shape!, named: named)
                 : const SizedBox(width: double.infinity),

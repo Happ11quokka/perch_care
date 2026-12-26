@@ -5,6 +5,7 @@ import '../../theme/colors.dart';
 import '../../theme/durations.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../widgets/expanding_size.dart';
 import '../../widgets/perch/perch.dart';
 import '../settings/settings_page.dart';
 
@@ -67,10 +68,7 @@ class _QuestionState extends State<_Question>
     final duration = AppDurations.of(context, AppDurations.quick);
     return PerchCard(
       padding: EdgeInsets.zero,
-      child: AnimatedSize(
-        duration: duration,
-        alignment: Alignment.topCenter,
-        curve: AppCurves.enter,
+      child: ExpandingSize(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

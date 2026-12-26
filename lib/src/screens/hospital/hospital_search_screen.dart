@@ -7,6 +7,8 @@ import '../../router/app_tab.dart';
 import '../../router/navigation_extensions.dart';
 import '../../router/visit_summary_navigation.dart';
 import '../../theme/colors.dart';
+import '../../theme/durations.dart';
+import '../../theme/large_text.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/hospital/hospital_map_view_model.dart';
@@ -68,16 +70,19 @@ class _HospitalSearchScreenState extends ConsumerState<HospitalSearchScreen> {
                   if (search.valueOrNull case final state?) ...[
                     // 지도는 한국뿐이고, 글자가 크면 이 줄이 지도 자리를 다 차지한다.
                     if (state.hasChinese && !onMap) _AreaRow(state.area),
-                    _FilterRow(state, onMap: onMap),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.lg,
-                        0,
-                        AppSpacing.lg,
-                        AppSpacing.sm,
-                      ),
-                      child: HospitalListAge(state),
-                    ),
+                    _FilterRow(state),
+                    if (onMap || !usesTightText(context))
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.lg,
+                          AppSpacing.xs,
+                          AppSpacing.lg,
+                          AppSpacing.sm,
+                        ),
+                        child: _CountRow(state, onMap: onMap),
+                      )
+                    else
+                      const SizedBox(height: AppSpacing.sm),
                   ],
                 ],
               ),
@@ -169,77 +174,152 @@ class _AreaRow extends ConsumerWidget {
   }
 }
 
-class _FilterRow extends ConsumerWidget {
-  const _FilterRow(this.state, {required this.onMap});
+/// 옆으로 넘기는 필터 한 줄. 켠 필터는 앞으로 와서 화면 밖에 숨지 않는다. 글자가 크면 여러
+/// 줄로 모두 보여 준다.
+class _FilterRow extends ConsumerStatefulWidget {
+  const _FilterRow(this.state);
+
+  final HospitalSearchState state;
+
+  @override
+  ConsumerState<_FilterRow> createState() => _FilterRowState();
+}
+
+class _FilterRowState extends ConsumerState<_FilterRow> {
+  final _scroll = ScrollController();
+
+  @override
+  void didUpdateWidget(_FilterRow old) {
+    super.didUpdateWidget(old);
+    final HospitalSearchState(:need, :nearby, :region) = widget.state;
+    final before = old.state;
+    if ((need, nearby, region) == (before.need, before.nearby, before.region)) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final duration = AppDurations.of(context, AppDurations.quick);
+      duration == Duration.zero
+          ? _scroll.jumpTo(0)
+          : _scroll.animateTo(0, duration: duration, curve: AppCurves.enter);
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final state = widget.state;
+    final viewModel = ref.read(hospitalSearchViewModelProvider.notifier);
+    Widget chip(Object key, String label, bool selected, VoidCallback onTap) =>
+        PerchChip(
+          key: ValueKey(key),
+          label: label,
+          selected: selected,
+          onSheet: true,
+          onTap: onTap,
+        );
+    final filters = [
+      for (final need in HospitalNeed.values)
+        (
+          on: state.need == need,
+          chip: chip(
+            need,
+            l10n.hospitalNeed(need),
+            state.need == need,
+            () => viewModel.showNeed(state.need == need ? null : need),
+          ),
+        ),
+      if (state.area == HospitalArea.korea) ...[
+        (
+          on: state.nearby,
+          chip: chip(
+            'nearby',
+            l10n.hospital_nearMe,
+            state.nearby,
+            () => findNearbyHospitals(context, ref, state),
+          ),
+        ),
+        (
+          // 전국은 병원을 거르지 않아서 켠 필터가 아니다.
+          on: !state.nearby && state.region != null,
+          chip: chip(
+            'region',
+            l10n.hospital_regionChip(l10n.hospitalRegionName(state.region)),
+            !state.nearby && state.region != null,
+            () => pickHospitalRegion(context, ref, state),
+          ),
+        ),
+      ],
+    ];
+
+    const padding = EdgeInsets.symmetric(horizontal: AppSpacing.lg);
+    if (usesTightText(context)) {
+      return Padding(
+        padding: padding,
+        child: Wrap(
+          spacing: AppSpacing.sm,
+          children: [for (final filter in filters) filter.chip],
+        ),
+      );
+    }
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: SingleChildScrollView(
+        controller: _scroll,
+        scrollDirection: Axis.horizontal,
+        padding: padding,
+        child: Row(
+          spacing: AppSpacing.sm,
+          children: [
+            for (final filter in filters)
+              if (filter.on) filter.chip,
+            for (final filter in filters)
+              if (!filter.on) filter.chip,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 병원 수와, 목록을 언제 받았는지.
+class _CountRow extends StatelessWidget {
+  const _CountRow(this.state, {required this.onMap});
 
   final HospitalSearchState state;
   final bool onMap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final viewModel = ref.read(hospitalSearchViewModelProvider.notifier);
     final (:results, :confirmed, elsewhere: _) = state.shown;
     final count = results.length;
-    final korean = state.area == HospitalArea.korea;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        0,
-        AppSpacing.lg,
-        AppSpacing.xs,
-      ),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: AppSpacing.md,
-        children: [
-          Wrap(
-            spacing: AppSpacing.sm,
-            children: [
-              for (final need in HospitalNeed.values)
-                PerchChip(
-                  label: l10n.hospitalNeed(need),
-                  selected: state.need == need,
-                  onSheet: true,
-                  onTap: () =>
-                      viewModel.showNeed(state.need == need ? null : need),
-                ),
-              if (korean) ...[
-                PerchChip(
-                  label: l10n.hospital_nearMe,
-                  selected: state.nearby,
-                  onSheet: true,
-                  onTap: () => findNearbyHospitals(context, ref, state),
-                ),
-                PerchChip(
-                  label: l10n.hospital_regionChip(
-                    l10n.hospitalRegionName(state.region),
-                  ),
-                  selected: !state.nearby,
-                  onSheet: true,
-                  onTap: () => pickHospitalRegion(context, ref, state),
-                ),
-              ],
-            ],
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: AppSpacing.md,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            // 전화해 볼 병원까지 그 진료를 하는 곳으로 세지 않는다.
+            state.need != null && confirmed > 0
+                ? l10n.hospitalNeedCount(state.need!, confirmed)
+                : onMap || state.need != null
+                ? l10n.hospital_mapCount(count)
+                : state.position == null || state.area != HospitalArea.korea
+                ? l10n.hospital_sortName(count)
+                : l10n.hospital_sortDistance(count),
+            style: PerchText.caption.copyWith(color: AppColors.textSecondary),
           ),
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              // 전화해 볼 병원까지 그 진료를 하는 곳으로 세지 않는다.
-              state.need != null && confirmed > 0
-                  ? l10n.hospitalNeedCount(state.need!, confirmed)
-                  : onMap || state.need != null
-                  ? l10n.hospital_mapCount(count)
-                  : state.position == null || !korean
-                  ? l10n.hospital_sortName(count)
-                  : l10n.hospital_sortDistance(count),
-              style: PerchText.caption.copyWith(color: AppColors.textSecondary),
-            ),
-          ),
-        ],
-      ),
+        ),
+        HospitalListAge(state),
+      ],
     );
   }
 }
@@ -267,6 +347,8 @@ class _Results extends ConsumerWidget {
 
     // 급하면 첫 화면에서 바로 전화할 수 있게 병원 앞에는 짧은 안내만 둔다.
     final before = [
+      // 글자가 크면 필터가 여러 줄이라, 머리에 두면 목록이 보일 자리가 없다.
+      if (usesTightText(context)) _CountRow(state, onMap: false),
       if (!korean)
         HospitalCityPicker(state: state, onSelected: viewModel.selectRegion),
       if (mapUnavailable) HospitalNotice(title: l10n.hospital_mapUnavailable),
