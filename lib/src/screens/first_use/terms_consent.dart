@@ -148,6 +148,13 @@ class _TermsConsentSheetState extends State<TermsConsentSheet> {
                   ),
               ],
             ),
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: Text(
+              l10n.terms_aiNote,
+              style: PerchText.caption.copyWith(color: AppColors.textSecondary),
+            ),
+          ),
         ],
       ),
     );

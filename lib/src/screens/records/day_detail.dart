@@ -26,6 +26,7 @@ import '../../view_models/records/record_graph_view_model.dart';
 import '../../view_models/records/records_home_view_model.dart';
 import '../../view_models/shelter/shelter_readings_view_model.dart';
 import '../../widgets/app_loading.dart';
+import '../../widgets/bird_art.dart';
 import '../../widgets/perch/perch.dart';
 import '../../widgets/photo_check_result_body.dart';
 import '../../widgets/pressable_scale.dart';
@@ -133,7 +134,11 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
             ),
             child: Column(
               children: [
-                _Header(detail: _detail, onClose: widget.onClose),
+                _Header(
+                  detail: _detail,
+                  breedKey: _actions.pet.breedKey,
+                  onClose: widget.onClose,
+                ),
                 Expanded(
                   child: ListView(
                     controller: _scroll,
@@ -367,10 +372,10 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
             spacing: AppSpacing.md,
             children: [
               if (mood != null)
-                Image.asset(
-                  'assets/images/mood/${mood.value}.png',
-                  width: 36,
-                  height: 36,
+                MoodArt(
+                  breedKey: _actions.pet.breedKey,
+                  mood: mood,
+                  size: 36,
                   semanticLabel: l10n.mood_ofDay(l10n.moodLabel(mood)),
                 ),
               Expanded(
@@ -578,9 +583,14 @@ class WeekStrip extends StatelessWidget {
 
 /// 날짜와 그날의 기운. 누르거나 아래로 끌면 달력으로 접힌다.
 class _Header extends StatelessWidget {
-  const _Header({required this.detail, required this.onClose});
+  const _Header({
+    required this.detail,
+    required this.breedKey,
+    required this.onClose,
+  });
 
   final DayDetail detail;
+  final String? breedKey;
   final VoidCallback onClose;
 
   @override
@@ -622,12 +632,7 @@ class _Header extends StatelessWidget {
                     ),
                   ),
                   if (mood != null)
-                    Image.asset(
-                      'assets/images/mood/${mood.value}.png',
-                      width: 24,
-                      height: 24,
-                      excludeFromSemantics: true,
-                    ),
+                    MoodArt(breedKey: breedKey, mood: mood, size: 24),
                 ],
               ),
             ],

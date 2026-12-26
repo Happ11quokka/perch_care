@@ -11,7 +11,7 @@ class TermsContent {
 
   /// 지금 보여 주는 세 글의 시행일. 동의와 함께 서버에 남긴다. 글을 고치면 함께 바꾼다.
   /// 이 값 하나만 올리면 앞선 글에 동의한 사용자에게 앱을 켤 때 한 번 더 묻는다.
-  static const String version = '2026-03-07';
+  static const String version = '2026-12-27';
 
   static String getContent(TermsType type, {String locale = 'ko'}) {
     switch (type) {
@@ -139,7 +139,7 @@ class TermsContent {
  - 프로필 사진, 반려동물 정보(이름, 종, 생년월일, 체중, 사진)
 
 다. 소셜 로그인 시 수집 항목
- - Google: 이메일, 이름, 프로필 사진
+ - Google: 이메일, 이름
  - Apple: 이메일, 이름
 
 라. 서비스 이용 과정에서 자동 생성·수집되는 항목
@@ -181,7 +181,9 @@ class TermsContent {
 
 6. 외부 서비스 이용
 회사는 서비스 제공을 위해 다음 외부 서비스를 이용합니다.
- - Perch가 직접 설계·운영하는 AI 모델 서비스: AI 건강 체크 및 백과사전 기능 제공 (반려동물 정보가 분석 목적으로 Perch 운영 인프라에서 처리될 수 있음)
+ - OpenAI (미국): 앵박사 답변, 사진 확인, 사료 성분표 읽기. 이 기능을 쓸 때마다 질문과 최근 대화, 고른 새의 이름·종·나이·성별과 최근 30일 기록(체중, 먹은 양, 기운, 메모), 사진 확인 결과, 올린 사진이 암호화되어 전송됩니다. 이메일과 회원 번호는 보내지 않습니다. 이 기능을 쓰지 않으면 전송하지 않으며, 기록 기능은 그대로 쓸 수 있습니다.
+ - Railway (미국): 서버, 데이터베이스, 사진 파일 보관
+ - 네이버 지도: 병원 화면에서 지도를 열 때 화면에 보이는 지역과 IP 주소가 전송됨
  - Firebase Cloud Messaging (Google): 푸시 알림 발송 (기기 식별자가 전송됨)
  - Google Sign-In, Apple Sign In: 소셜 로그인 기능
  - Firebase Analytics (Google): 서비스 사용 통계 분석 (익명화된 이벤트 데이터)
@@ -314,7 +316,7 @@ b. Optional Items
  - Profile photo, pet information (name, species, date of birth, weight, photo)
 
 c. Items Collected During Social Login
- - Google: Email, name, profile photo
+ - Google: Email, name
  - Apple: Email, name
 
 d. Items Automatically Generated/Collected During Service Use
@@ -356,7 +358,9 @@ The Company does not, in principle, provide users' personal information to third
 
 6. Use of External Services
 The Company uses the following external services for service provision:
- - Perch-designed and operated AI model service: AI health check and encyclopedia features (pet information may be processed on Perch-operated infrastructure for analysis purposes)
+ - OpenAI (United States): Dr. Parrot answers, photo checks, and reading food labels. Each time you use one of these features, your question and recent messages, the selected bird's name, species, age, and sex, its records from the last 30 days (weight, food, energy, notes), photo check results, and any photo you upload are sent in encrypted form. Your email address and member ID are not sent. Nothing is sent if you do not use these features, and record keeping works without them.
+ - Railway (United States): Hosting of the server, database, and photo files
+ - NAVER Map: When you open the map on the clinic screen, the area shown and your IP address are sent
  - Firebase Cloud Messaging (Google): Push notification delivery (device identifiers are transmitted)
  - Google Sign-In, Apple Sign In: Social login features
  - Firebase Analytics (Google): Service usage statistics analysis (anonymized event data)
@@ -489,7 +493,7 @@ Perch（以下简称"公司"）重视用户的个人信息，并遵守《个人�
  - 头像照片、宠物信息（名称、品种、出生日期、体重、照片）
 
 三、社交登录时收集的项目
- - Google：电子邮箱、姓名、头像照片
+ - Google：电子邮箱、姓名
  - Apple：电子邮箱、姓名
 
 四、服务使用过程中自动生成/收集的项目
@@ -531,7 +535,9 @@ Perch（以下简称"公司"）重视用户的个人信息，并遵守《个人�
 
 6. 外部服务使用
 公司为提供服务使用以下外部服务：
- - 由 Perch 直接设计并运营的 AI 模型服务：提供AI健康检查及百科功能（宠物信息可能为分析目的在 Perch 运营的基础设施中处理）
+ - OpenAI（美国）：鹦鹉博士回答、照片查看、读取饲料成分表。每次使用这些功能时，您的问题和最近的对话、所选鸟的名字、品种、年龄、性别及最近30天的记录（体重、食量、精神状态、备注）、照片查看结果以及您上传的照片会加密传输。不会发送电子邮箱和会员编号。不使用这些功能就不会传输，记录功能仍可照常使用。
+ - Railway（美国）：保管服务器、数据库和照片文件
+ - NAVER 地图：在医院页面打开地图时，会传输屏幕显示的区域和IP地址
  - Firebase Cloud Messaging (Google)：发送推送通知（设备标识符将被传输）
  - Google Sign-In, Apple Sign In：社交登录功能
  - Firebase Analytics (Google)：服务使用统计分析（匿名化事件数据）

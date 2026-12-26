@@ -207,6 +207,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get terms_requiredPrivacy => '[필수] 개인정보 수집 · 이용';
 
   @override
+  String get terms_aiNote =>
+      '앵박사와 사진 확인을 쓰면 질문, 사진, 새 기록을 외부 AI 회사로 보내 답을 만들어요. 자세한 내용은 개인정보처리방침에 있어요';
+
+  @override
   String get terms_optionalMarketing => '[선택] 소식 · 혜택 알림';
 
   @override

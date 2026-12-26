@@ -17,6 +17,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/records/day_detail_view_model.dart';
 import '../../view_models/records/records_calendar_view_model.dart';
+import '../../widgets/bird_art.dart';
 import '../../widgets/perch/perch.dart';
 import 'day_detail.dart';
 import 'day_record_actions.dart';
@@ -168,6 +169,7 @@ class RecordsCalendar extends ConsumerWidget {
             constraints: BoxConstraints(maxHeight: constraints.maxHeight / 2),
             child: _DaySummary(
               detail: detail,
+              breedKey: pet.breedKey,
               onOpen: () => calendar.open(view.selected),
               // 상세를 먼저 펼쳐야 시트를 닫아도 사료와 메모를 더할 수 있다.
               onAdd: () {
@@ -391,12 +393,14 @@ class _VisitSummaryRow extends StatelessWidget {
 class _DaySummary extends StatelessWidget {
   const _DaySummary({
     required this.detail,
+    required this.breedKey,
     required this.onOpen,
     required this.onAdd,
     required this.onRetry,
   });
 
   final DayDetail detail;
+  final String? breedKey;
   final VoidCallback onOpen;
 
   /// 빈 날에 기록을 더한다.
@@ -456,10 +460,10 @@ class _DaySummary extends StatelessWidget {
                       ),
                     ),
                     if (mood != null)
-                      Image.asset(
-                        'assets/images/mood/${mood.value}.png',
-                        width: 24,
-                        height: 24,
+                      MoodArt(
+                        breedKey: breedKey,
+                        mood: mood,
+                        size: 24,
                         semanticLabel: l10n.mood_ofDay(l10n.moodLabel(mood)),
                       ),
                   ],

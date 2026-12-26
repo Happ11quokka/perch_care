@@ -82,6 +82,7 @@
   "terms_requiredAge": "[必选] 我已年满 14 周岁",
   "terms_requiredTerms": "[必选] 服务条款",
   "terms_requiredPrivacy": "[必选] 隐私政策",
+  "terms_aiNote": "使用鹦鹉博士或照片查看时，您的问题、照片和鸟的记录会发送给外部 AI 公司来生成回答。详情请见隐私政策",
   "terms_optionalMarketing": "[可选] 资讯与优惠通知",
   "terms_termsOfService": "服务条款",
   "terms_privacyPolicy": "隐私政策",

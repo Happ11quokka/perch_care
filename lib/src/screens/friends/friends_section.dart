@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -15,6 +14,8 @@ import '../../theme/large_text.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/friend/friends_view_model.dart';
+import '../../view_models/pet/active_pet_view_model.dart';
+import '../../widgets/bird_art.dart';
 import '../../widgets/perch/perch.dart';
 import '../settings/settings_page.dart';
 import 'friend_code.dart';
@@ -352,10 +353,11 @@ class _Invite extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        SvgPicture.asset(
-          'assets/images/bird/cockatiel_lv3.svg',
-          height: 169,
-          excludeFromSemantics: true,
+        Center(
+          child: BirdArt(
+            breedKey: ref.watch(activePetViewModelProvider).valueOrNull?.breedKey,
+            width: 130,
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
