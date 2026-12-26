@@ -328,10 +328,15 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                     resetsAt: quota.resetsAt,
                   )
                 : null);
+    // 화면 아래에 붙는 것. 둘 다 아니면 대화가 끝까지 이어진다.
+    final readOnly = state != null && !state.canContinue;
+    final asking = state != null && !readOnly && limit == null;
 
     return Scaffold(
       backgroundColor: AppColors.surfacePage,
       body: SafeArea(
+        // 입력창의 흰 바탕을 화면 아래 끝까지 잇는다.
+        bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -355,11 +360,14 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                 physics: _KeepPlace(() => _addingAbove),
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   AppSpacing.lg,
                   AppSpacing.sm,
                   AppSpacing.lg,
-                  AppSpacing.lg,
+                  AppSpacing.lg +
+                      (readOnly || asking
+                          ? 0
+                          : MediaQuery.paddingOf(context).bottom),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -425,7 +433,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                 onRemovePhoto: () => setState(() => _photo = null),
                 onRemoveDay: () => setState(() => _day = null),
               ),
-            if (state != null && !state.canContinue)
+            if (readOnly)
               _ReadOnly(
                 onAsk: limit != null
                     ? null
@@ -435,7 +443,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                           startNew: true,
                         ),
               )
-            else if (limit == null && state != null)
+            else if (asking)
               AskBar(
                 controller: _input,
                 hint: state.messages.isNotEmpty
@@ -540,7 +548,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           when newRecords &&
               bird.accuracy != null &&
               (message.answer?.fromRecords.isNotEmpty ?? false)) {
-        widgets.add(AccuracyGauge.of(bird.accuracy));
+        widgets.add(AccuracyGauge.of(bird.accuracy, outlined: false));
       }
       if (message.suggestPhoto &&
           i == messages.length - 1 &&
@@ -685,9 +693,8 @@ class _BirdCard extends ConsumerWidget {
                     color: AppColors.surfaceSunken,
                   ),
                   child: const PerchIcon(
-                    PerchIconData.birdThumb,
-                    size: 13,
-                    color: AppColors.textSecondary,
+                    PerchIconData.birdTiny,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 Expanded(
@@ -814,9 +821,11 @@ class _ReadOnly extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm,
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        AppSpacing.sm + MediaQuery.paddingOf(context).bottom,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

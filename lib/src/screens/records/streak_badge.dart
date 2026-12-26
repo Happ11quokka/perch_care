@@ -39,8 +39,7 @@ class StreakBadge extends ConsumerWidget {
         spacing: AppSpacing.sm,
         children: [
           PerchIcon(
-            PerchIconData.feather,
-            size: 18,
+            PerchIconData.featherSmall,
             color: gained ? AppColors.brandPrimary : AppColors.textSecondary,
           ),
           Expanded(
