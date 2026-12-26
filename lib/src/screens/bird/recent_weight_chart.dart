@@ -3,8 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../theme/colors.dart';
+import '../../widgets/record_line.dart';
 
 /// 며칠에 걸친 체중의 작은 선 그래프 (Figma B1). 마지막 값만 주황 점으로 찍는다.
+/// 잇는 규칙은 날짜 상세의 큰 체중 그래프와 같다.
 ///
 /// 값은 옆의 글이 말하므로 화면 읽기에서는 뺀다.
 class RecentWeightChart extends StatelessWidget {
@@ -53,15 +55,20 @@ class _Painter extends CustomPainter {
               (weight - middle) / range * (size.height - _inset * 2),
         ),
     ];
-    canvas.drawPath(
-      Path()..addPolygon(spots, false),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..strokeJoin = StrokeJoin.round
-        ..strokeCap = StrokeCap.round
-        ..color = AppColors.textPrimary,
-    );
+    const color = AppColors.textSecondary;
+    final line = RecordLine(
+      [
+        for (final (i, (:day, weight: _)) in points.indexed)
+          (day: day, at: spots[i]),
+      ],
+      joinWithin: DateTime.daysPerWeek,
+    )..paint(canvas, color);
+    // 실선에 들지 않는 하루는 점선에 묻히므로 작은 점을 찍는다.
+    for (final run in line.runs) {
+      if (run.length == 1) {
+        canvas.drawCircle(run.single, 3, Paint()..color = color);
+      }
+    }
     canvas.drawCircle(spots.last, 5, Paint()..color = AppColors.brandPrimary);
   }
 

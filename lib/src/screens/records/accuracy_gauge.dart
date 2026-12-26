@@ -33,12 +33,17 @@ class AccuracyGauge extends StatelessWidget {
   /// [health]는 화면의 기록까지 넣고 계산한 상태. 아직 없으면 null이다.
   AccuracyGauge({super.key, required HealthState? health})
       : accuracy = health?.accuracy,
+        outlined = true,
         _waiting = health == null;
 
   /// 이미 계산한 값. null이면 그리지 않는다.
-  const AccuracyGauge.of(this.accuracy, {super.key}) : _waiting = false;
+  const AccuracyGauge.of(this.accuracy, {super.key, this.outlined = true})
+      : _waiting = false;
 
   final double? accuracy;
+
+  /// 흰 면 위에 놓일 때의 테두리.
+  final bool outlined;
   final bool _waiting;
 
   @override
@@ -63,7 +68,7 @@ class AccuracyGauge extends StatelessWidget {
 
     return MergeSemantics(
       child: PerchCard(
-        outlined: true,
+        outlined: outlined,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.sm,

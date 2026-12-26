@@ -23,7 +23,7 @@ typedef ChatStart = ({
 String conversationPath(String id) =>
     '${AppTab.angbaksa.path}/chat?conversation=${Uri.encodeQueryComponent(id)}';
 
-/// 앵박사 대화와 지난 대화.
+/// 앵박사 대화와 지난 대화. 대화는 탭바를 덮고, 목록에서는 탭바가 보인다.
 final List<RouteBase> chatRoutes = [
   GoRoute(
     path: 'chat',
@@ -48,7 +48,6 @@ final List<RouteBase> chatRoutes = [
   GoRoute(
     path: 'chats',
     name: pastChatsRouteName,
-    parentNavigatorKey: rootNavigatorKey,
     builder: (_, _) => const PastConversationsScreen(),
   ),
 ];

@@ -42,11 +42,15 @@ class OptionTile extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.centered = false,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+
+  /// 옆으로 나란한 좁은 칸에서 글자를 가운데에 둔다.
+  final bool centered;
 
   static const _padding = AppSpacing.lg;
   static const _border = 1.5;
@@ -77,7 +81,7 @@ class OptionTile extends StatelessWidget {
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 52),
-          alignment: Alignment.centerLeft,
+          alignment: centered ? Alignment.center : Alignment.centerLeft,
           padding: const EdgeInsets.symmetric(
             horizontal: _padding,
             vertical: AppSpacing.sm,
@@ -92,6 +96,7 @@ class OptionTile extends StatelessWidget {
           ),
           child: Text(
             label,
+            textAlign: centered ? TextAlign.center : null,
             style: (selected ? _selectedStyle : PerchText.body)
                 .copyWith(color: AppColors.textPrimary),
           ),
