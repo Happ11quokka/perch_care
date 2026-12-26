@@ -1324,6 +1324,12 @@ abstract class AppLocalizations {
   /// **'오늘 {weight}g'**
   String records_weightToday(String weight);
 
+  /// No description provided for @records_weightYesterday.
+  ///
+  /// In ko, this message translates to:
+  /// **'어제 {weight}g'**
+  String records_weightYesterday(String weight);
+
   /// No description provided for @records_weightLast.
   ///
   /// In ko, this message translates to:
@@ -1411,7 +1417,7 @@ abstract class AppLocalizations {
   /// No description provided for @health_needRecords.
   ///
   /// In ko, this message translates to:
-  /// **'기록이 부족해요. {count}번 더 재면 평소와 비교할 수 있어요'**
+  /// **'{count}번 더 재면 평소와 비교할 수 있어요'**
   String health_needRecords(int count);
 
   /// No description provided for @health_stableNote.

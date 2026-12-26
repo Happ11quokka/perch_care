@@ -231,7 +231,7 @@ void main() {
     expect(settings.log, isEmpty);
 
     await tap(tester, '저장');
-    expect(find.text('오늘 50.0g'), findsOneWidget);
+    expect(find.text('첫 기록이에요 · 오늘 50.0g'), findsOneWidget);
     expect(find.text('내일도 잊지 않게 알려 드릴까요?'), findsNothing);
     await waitForPrompt(tester);
     expect(find.text('내일도 잊지 않게 알려 드릴까요?'), findsOneWidget);
