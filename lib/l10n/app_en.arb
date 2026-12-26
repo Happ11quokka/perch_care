@@ -201,6 +201,13 @@
   "reminderSheet_morning": "9 AM",
   "reminderSheet_evening": "8 PM",
   "reminderSheet_custom": "Pick a time",
+  "reminderSheet_hour": "{hour} {period}",
+  "@reminderSheet_hour": {
+    "placeholders": {
+      "period": { "type": "String" },
+      "hour": { "type": "int" }
+    }
+  },
   "reminderSheet_saved": "We'll remind you every day at {time}",
   "@reminderSheet_saved": {
     "placeholders": {

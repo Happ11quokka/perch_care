@@ -211,6 +211,13 @@
   "reminderSheet_morning": "上午9点",
   "reminderSheet_evening": "晚上8点",
   "reminderSheet_custom": "自选时间",
+  "reminderSheet_hour": "{period}{hour}点",
+  "@reminderSheet_hour": {
+    "placeholders": {
+      "period": { "type": "String" },
+      "hour": { "type": "int" }
+    }
+  },
   "reminderSheet_saved": "我们会在每天 {time} 提醒您",
   "@reminderSheet_saved": {
     "placeholders": {

@@ -532,6 +532,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderSheet_custom => 'Pick a time';
 
   @override
+  String reminderSheet_hour(String period, int hour) {
+    return '$hour $period';
+  }
+
+  @override
   String reminderSheet_saved(String time) {
     return 'We\'ll remind you every day at $time';
   }

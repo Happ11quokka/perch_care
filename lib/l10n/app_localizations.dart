@@ -1072,6 +1072,12 @@ abstract class AppLocalizations {
   /// **'직접 고르기'**
   String get reminderSheet_custom;
 
+  /// No description provided for @reminderSheet_hour.
+  ///
+  /// In ko, this message translates to:
+  /// **'{period} {hour}시'**
+  String reminderSheet_hour(String period, int hour);
+
   /// No description provided for @reminderSheet_saved.
   ///
   /// In ko, this message translates to:

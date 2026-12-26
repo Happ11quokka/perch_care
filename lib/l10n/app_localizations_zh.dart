@@ -509,6 +509,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reminderSheet_custom => '自选时间';
 
   @override
+  String reminderSheet_hour(String period, int hour) {
+    return '$period$hour点';
+  }
+
+  @override
   String reminderSheet_saved(String time) {
     return '我们会在每天 $time 提醒您';
   }

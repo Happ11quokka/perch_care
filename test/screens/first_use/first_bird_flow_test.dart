@@ -242,7 +242,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(settings.time, const TimeOfDay(hour: 9, minute: 0));
     expect(settings.log, ['save', 'permission']);
-    expect(find.textContaining('매일 오전 9:00'), findsOneWidget);
+    expect(find.textContaining('매일 오전 9시에'), findsOneWidget);
     await drainSnackBars(tester);
     expect(container.read(firstUseViewModelProvider), isNull);
   });

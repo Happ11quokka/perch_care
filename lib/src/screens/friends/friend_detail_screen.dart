@@ -72,6 +72,7 @@ class _FriendDetailScreenState extends ConsumerState<FriendDetailScreen> {
       );
     }
     return SettingsPage(
+      titleAtStart: true,
       action: friend == null
           ? null
           : IconButton(

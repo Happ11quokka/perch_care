@@ -212,6 +212,13 @@
   "reminderSheet_morning": "오전 9시",
   "reminderSheet_evening": "오후 8시",
   "reminderSheet_custom": "직접 고르기",
+  "reminderSheet_hour": "{period} {hour}시",
+  "@reminderSheet_hour": {
+    "placeholders": {
+      "period": { "type": "String" },
+      "hour": { "type": "int" }
+    }
+  },
   "reminderSheet_saved": "매일 {time}에 알려 드릴게요",
   "@reminderSheet_saved": {
     "placeholders": {

@@ -81,9 +81,10 @@ class _TogetherCardState extends ConsumerState<TogetherCard>
             color: AppColors.surfaceSunken,
             borderRadius: AppRadius.radiusLg,
           ),
-          child: Text(
+          child: _text(
+            l10n,
             l10n.friend_togetherWaiting,
-            style: PerchText.label.copyWith(color: AppColors.textSecondary),
+            color: AppColors.textSecondary,
           ),
         ),
       FriendTogether.received => PerchCard(
@@ -132,13 +133,18 @@ class _TogetherCardState extends ConsumerState<TogetherCard>
     };
   }
 
-  static Widget _text(AppLocalizations l10n, String title) => Column(
+  static Widget _text(
+    AppLocalizations l10n,
+    String title, {
+    Color color = AppColors.textPrimary,
+  }) =>
+      Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.xs,
         children: [
           Text(
             title,
-            style: PerchText.label.copyWith(color: AppColors.textPrimary),
+            style: PerchText.label.copyWith(color: color),
           ),
           Text(
             l10n.friend_togetherRule,

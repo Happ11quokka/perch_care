@@ -511,6 +511,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reminderSheet_custom => '직접 고르기';
 
   @override
+  String reminderSheet_hour(String period, int hour) {
+    return '$period $hour시';
+  }
+
+  @override
   String reminderSheet_saved(String time) {
     return '매일 $time에 알려 드릴게요';
   }
