@@ -126,22 +126,32 @@ class _RecordExportSheetState extends ConsumerState<_RecordExportSheet> {
     onPicked(DateTime(picked.year, picked.month, picked.day!));
   }
 
-  /// "전체" 칩. 고른 새들의 첫 기록일을 모두 알 때만 기간을 붙인다.
-  String _allPeriod(AppLocalizations l10n, Set<String> petIds) {
+  /// "전체" 칩. 고른 새들의 첫 기록일을 모두 알 때만, 고른 항목의 기간을 붙인다.
+  String _allPeriod(AppLocalizations l10n, RecordExportState state) {
     final firsts = [
-      for (final id in petIds) ref.watch(firstRecordDayProvider(id)),
+      for (final id in state.petIds) ref.watch(firstRecordDaysProvider(id)),
     ];
-    final days = [for (final first in firsts) ?first.valueOrNull];
+    final days = [
+      for (final first in firsts)
+        for (final item in state.items) ?first.valueOrNull?[item],
+    ];
     if (days.isEmpty || firsts.any((first) => !first.hasValue)) {
       return l10n.export_periodAll;
     }
     final start = days.reduce((a, b) => a.isBefore(b) ? a : b);
     final today = ref.watch(todayProvider);
-    final format = start.year == today.year
-        ? DateFormat('M/d')
-        : DateFormat.yMd(l10n.localeName);
+    final (from, to) = start.year == today.year
+        ? (DateFormat('M/d'), DateFormat('M/d'))
+        // 한국어의 yMd는 "2025. 11. 10."이라 "~"로 이으면 읽기 어렵다. 큰 글씨에서 한 줄에
+        // 들어가지 않으면 "~" 뒤에서 줄이 바뀐다.
+        : l10n.localeName == 'ko'
+            ? (DateFormat('y.M.d'), DateFormat('\u200By.M.d'))
+            : (
+                DateFormat.yMd(l10n.localeName),
+                DateFormat.yMd(l10n.localeName),
+              );
     return l10n.export_periodAllDates(
-      l10n.graph_dates(format.format(start), format.format(today)),
+      l10n.graph_dates(from.format(start), to.format(today)),
     );
   }
 
@@ -196,7 +206,7 @@ class _RecordExportSheetState extends ConsumerState<_RecordExportSheet> {
             title: l10n.export_period,
             chips: [
               for (final (period, label) in [
-                (ExportPeriod.all, _allPeriod(l10n, state.petIds)),
+                (ExportPeriod.all, _allPeriod(l10n, state)),
                 (ExportPeriod.last30Days, l10n.export_period30),
                 (ExportPeriod.custom, l10n.export_periodCustom),
               ])

@@ -103,6 +103,21 @@ class StreakViewModel extends AsyncNotifier<StreakState?>
     );
   }
 
+  /// 쉼터가 잰 체중으로 오늘이 늘어난 것을 기록 탭에서 봤다. 축하할 일수면 저장한 때처럼
+  /// 연속 기록 시트를 연다. 서버가 센 값이 늦게 와도 기다린다.
+  Future<void> shelterWeightSeen() async {
+    await future;
+    final shown = state.valueOrNull;
+    if (shown == null) return;
+    state = AsyncData(
+      _show(
+        shown._streak,
+        justCounted: shown.justCounted,
+        celebrationPending: true,
+      ),
+    );
+  }
+
   /// 이 새의 [day] 체중을 모두 지운 뒤 부른다.
   Future<void> dayForgotten(
     String petId,

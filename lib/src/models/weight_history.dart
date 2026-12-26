@@ -21,9 +21,12 @@ typedef WeightStart = ({double weight, WeightStartBasis basis});
 
 /// 한 새의 체중 기록을 날짜로 찾아본다.
 class WeightHistory {
-  const WeightHistory([this.records = const []]);
+  const WeightHistory([this.records = const [], this.complete = false]);
 
   final List<WeightRecord> records;
+
+  /// 서버의 기록까지 받은 이력인지. false면 앞선 기록이 이 휴대폰에만 없을 수 있다.
+  final bool complete;
 
   /// 옛 앱이 저장한 0 이하의 값은 잰 체중이 아니다. [on]으로는 보이고 지울 수 있지만,
   /// 다른 날과 견주거나 그래프로 그리지 않는다.

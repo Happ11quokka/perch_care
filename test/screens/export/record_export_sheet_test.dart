@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:perch_care/l10n/app_localizations.dart';
 import 'package:perch_care/src/models/pet.dart';
+import 'package:perch_care/src/models/record_export.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
 import 'package:perch_care/src/providers/today_provider.dart';
 import 'package:perch_care/src/repositories/record_export_repository.dart';
@@ -17,10 +18,11 @@ import '../support/record_screen_harness.dart';
 class _Exports extends Fake implements RecordExportRepository {
   _Exports(this.first);
 
-  final Map<String, Future<DateTime?> Function()> first;
+  final Map<String, Future<Map<ExportItem, DateTime>> Function()> first;
 
   @override
-  Future<DateTime?> firstRecordDay(String petId) => first[petId]!();
+  Future<Map<ExportItem, DateTime>> firstRecordDays(String petId) =>
+      first[petId]!();
 }
 
 class _PetList extends PetListViewModel {
@@ -29,9 +31,11 @@ class _PetList extends PetListViewModel {
 }
 
 void main() {
+  Map<ExportItem, DateTime> weighed(DateTime day) => {ExportItem.weight: day};
+
   Future<void> open(
     WidgetTester tester,
-    Map<String, Future<DateTime?> Function()> first,
+    Map<String, Future<Map<ExportItem, DateTime>> Function()> first,
   ) async {
     await tester.pumpWidget(ProviderScope(
       overrides: [
@@ -56,9 +60,9 @@ void main() {
   }
 
   testWidgets('전체에 고른 새들의 첫 기록일부터 오늘까지가 보인다', (tester) async {
-    final second = Completer<DateTime?>();
+    final second = Completer<Map<ExportItem, DateTime>>();
     await open(tester, {
-      'p1': () async => DateTime(2026, 11, 10),
+      'p1': () async => weighed(DateTime(2026, 11, 10)),
       'p2': () => second.future,
     });
     expect(find.text('전체 (11/10~12/9)'), findsOneWidget);
@@ -67,9 +71,9 @@ void main() {
     await tester.tap(find.text('Bird p2'));
     await tester.pumpAndSettle();
     expect(find.text('전체'), findsOneWidget);
-    second.complete(DateTime(2025, 3, 2));
+    second.complete(weighed(DateTime(2025, 3, 2)));
     await tester.pumpAndSettle();
-    expect(find.text('전체 (2025. 3. 2.~2026. 12. 9.)'), findsOneWidget);
+    expect(find.text('전체 (2025.3.2~\u200B2026.12.9)'), findsOneWidget);
 
     await tester.tap(find.text('Bird p2'));
     await tester.pumpAndSettle();
@@ -78,8 +82,8 @@ void main() {
 
   testWidgets('기록이 없는 새는 기간을 바꾸지 않고, 아무 기록도 없으면 전체만 보인다', (tester) async {
     await open(tester, {
-      'p1': () async => null,
-      'p2': () async => DateTime(2026, 12, 1),
+      'p1': () async => const {},
+      'p2': () async => weighed(DateTime(2026, 12, 1)),
     });
     expect(find.text('전체'), findsOneWidget);
     await tester.tap(find.text('Bird p2'));
@@ -90,5 +94,28 @@ void main() {
   testWidgets('첫 기록일을 받지 못하면 전체만 보인다', (tester) async {
     await open(tester, {'p1': () async => throw Exception('offline')});
     expect(find.text('전체'), findsOneWidget);
+  });
+
+  testWidgets('전체의 기간은 고른 항목을 따라 바뀌고, 그 항목의 기록이 없으면 전체만 보인다',
+      (tester) async {
+    await open(tester, {
+      'p1': () async => {
+            ExportItem.weight: DateTime(2026, 3, 2),
+            ExportItem.photo: DateTime(2026, 11, 1),
+          },
+    });
+    Future<void> toggle(String item) async {
+      await tester.ensureVisible(find.text(item));
+      await tester.tap(find.text(item));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('전체 (3/2~12/9)'), findsOneWidget);
+    await toggle('체중');
+    expect(find.text('전체 (11/1~12/9)'), findsOneWidget);
+    await toggle('사진 확인 결과');
+    expect(find.text('전체'), findsOneWidget);
+    await toggle('체중');
+    expect(find.text('전체 (3/2~12/9)'), findsOneWidget);
   });
 }

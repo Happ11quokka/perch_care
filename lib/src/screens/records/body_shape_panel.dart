@@ -85,6 +85,7 @@ class _BodyShapePanelState extends ConsumerState<BodyShapePanel> {
           breedKey: widget.pet.breedKey,
           step: step,
           faint: weights.isEmpty,
+          calm: (current ?? health)?.hasAlert ?? false,
           width: 92,
         ),
         // 품종의 범위보다 이 새의 평소가 먼저다.

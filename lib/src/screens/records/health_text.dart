@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../models/body_shape.dart';
 import '../../models/health_state.dart';
 import '../../models/weight_history.dart';
+import '../../theme/large_text.dart';
 
 /// 건강 상태를 말로 옮긴 것. [status]는 아직 말할 수 없으면 null이다.
 ///
@@ -167,22 +168,26 @@ String? fromUsualText(AppLocalizations l10n, HealthState? health) {
       : l10n.health_aboveUsual(percent);
 }
 
-/// 오늘 체중, 없으면 어제 체중이나 지난 체중과 그 날짜.
+/// 오늘 체중, 없으면 어제 체중이나 지난 체중과 그 날짜. "오늘 38.6g"은 갈라지지 않는다.
 String _weight(BuildContext context, WeightHistory weights) {
   final l10n = AppLocalizations.of(context);
   final now = DateTime.now();
   final today = weights.on(now);
   if (today != null) {
-    return l10n.records_weightToday(today.weight.toStringAsFixed(1));
+    return _unbroken(
+      context,
+      l10n.records_weightToday(today.weight.toStringAsFixed(1)),
+    );
   }
   final last = weights.before(now);
   if (last == null) return l10n.records_weightNone;
   final weight = last.weight.toStringAsFixed(1);
   return WeightHistory.isDayBefore(last.date, now)
-      ? l10n.records_weightYesterday(weight)
+      ? _unbroken(context, l10n.records_weightYesterday(weight))
       : l10n.records_weightLast(
           weight,
           _unbroken(
+            context,
             MaterialLocalizations.of(context).formatShortMonthDay(last.date),
           ),
         );
@@ -192,8 +197,16 @@ const _noBreakSpace = '\u00A0';
 const _wordJoiner = '\u2060';
 
 /// 줄이 바뀔 때 통째로 내려가는 말. 한국어와 중국어는 글자 사이 어디서나 줄이 바뀐다.
-String _unbroken(String text) =>
-    text.replaceAll(' ', _noBreakSpace).split('').join(_wordJoiner);
+///
+/// 큰 글씨에서 한 줄에 들어가지 않을 만큼 길면("Yesterday 38.9g") 빈칸에서는 바뀐다.
+/// 그러지 않으면 "g"만 떨어진다.
+String _unbroken(BuildContext context, String text) => [
+      for (final word in text.split(' ')) word.split('').join(_wordJoiner),
+    ].join(
+      usesLargeText(context) && text.length > 12
+          ? ' '
+          : '$_wordJoiner$_noBreakSpace$_wordJoiner',
+    );
 
 /// [healthText]와 [weightChangeText]의 말을 화면 읽기에 줄 때 쓴다. 줄바꿈을 막는
 /// 글자가 "12월"을 끊어 읽게 하지 않도록 뺀다.
@@ -208,7 +221,11 @@ String weightChangeText(BuildContext context, WeightHistory weights) {
   final today = weights.on(now);
   final last = weights.before(now);
   if (today == null) return text;
-  if (last == null) return '${l10n.weightSheet_first} · $text';
+  if (last == null) {
+    // 이력을 받지 못했으면 다른 휴대폰에서 적은 앞선 기록이 있을 수 있다.
+    final first = weights.complete && weights.allOn(now).length == 1;
+    return first ? '${l10n.weightSheet_first} · $text' : text;
+  }
 
   // 화면에 보이는 0.1g 단위로 비교해야 숫자와 말이 어긋나지 않는다.
   final tenths = (today.weight * 10).round() - (last.weight * 10).round();

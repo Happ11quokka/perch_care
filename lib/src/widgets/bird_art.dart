@@ -11,6 +11,9 @@ typedef _ArtSet = ({
 
   /// 마름부터 과체중까지
   List<String> steps,
+
+  /// 3단계에서 반짝이와 움직임 선만 뺀 그림. 새의 모양은 같다. 다른 단계에는 반짝이가 없다.
+  String calm,
 });
 
 const _ArtSet _cockatiel = (
@@ -22,6 +25,7 @@ const _ArtSet _cockatiel = (
     'assets/images/bird/cockatiel_lv4.png',
     'assets/images/bird/cockatiel_lv5.png',
   ],
+  calm: 'assets/images/bird/cockatiel_lv3_calm.svg',
 );
 
 /// 종별 그림. 키는 `Pet.breedKey`. 그림이 생기면 한 줄을 더하면 된다.
@@ -35,6 +39,7 @@ class BirdArt extends StatelessWidget {
     required this.breedKey,
     this.step,
     this.faint = false,
+    this.calm = false,
     this.width = 200,
   });
 
@@ -45,13 +50,20 @@ class BirdArt extends StatelessWidget {
 
   /// 첫 체중을 기록하기 전.
   final bool faint;
+
+  /// 살펴볼 것이 있어 반짝이지 않는다. 체형을 말하는 것이 아니라 새의 모양은 그대로다.
+  final bool calm;
   final double width;
 
   @override
   Widget build(BuildContext context) {
     final art = _artByBreed[breedKey] ?? _cockatiel;
-    final path =
-        faint ? art.faint : art.steps[(step ?? BodyStep.justRight).index];
+    final shown = step ?? BodyStep.justRight;
+    final path = faint
+        ? art.faint
+        : calm && shown == BodyStep.justRight
+            ? art.calm
+            : art.steps[shown.index];
     final height = width * 260 / 200;
     return ExcludeSemantics(
       child: AnimatedSwitcher(

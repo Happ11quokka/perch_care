@@ -8,9 +8,9 @@ import '../services/sync/sync_service.dart';
 
 /// 기록 내보내기. 파일은 서버가 만든다. 모든 기간의 기록과 사진 확인 문구가 서버에만 있다.
 abstract class RecordExportRepository {
-  /// 서버에 있는 이 새의 기록 가운데 파일에 들어갈 첫날. 기록이 없으면 null이다.
-  /// 하나라도 받지 못하면 예외가 난다.
-  Future<DateTime?> firstRecordDay(String petId);
+  /// 이 새의 기록 가운데 파일에 들어갈 첫날을 항목마다 돌려준다. 기록이 없는 항목은 없다.
+  /// 파일을 만들기 전에 보낼, 아직 서버에 없는 기록도 센다. 하나라도 받지 못하면 예외가 난다.
+  Future<Map<ExportItem, DateTime>> firstRecordDays(String petId);
 
   /// 아직 서버에 없어 파일에 빠질 기록을 먼저 보내 보고, 남은 수를 돌려준다.
   Future<int> sendUnsent(RecordExportRequest request);
@@ -47,7 +47,7 @@ class RecordExportRepositoryImpl implements RecordExportRepository {
 
   /// 서버의 `record_export_service._rows`가 파일에 넣는 것과 같은 기록만 센다.
   @override
-  Future<DateTime?> firstRecordDay(String petId) async {
+  Future<Map<ExportItem, DateTime>> firstRecordDays(String petId) async {
     Future<List<DateTime>> days(
       String path,
       DateTime? Function(Map<String, dynamic> json) dayOf,
@@ -59,7 +59,16 @@ class RecordExportRepositoryImpl implements RecordExportRepository {
     DateTime day(Map<String, dynamic> json) =>
         DateTime.parse(json['recorded_date'] as String);
 
-    final found = await Future.wait([
+    // 받아 오는 동안 전송이 끝나면 큐에서 빠지므로 먼저 본다.
+    final unsent = {
+      for (final MapEntry(key: item, value: types) in _queueTypes.entries)
+        item: [
+          for (final type in types)
+            for (final record in _sync.getPendingItems(type, petId))
+              if (_goesInFile(record)) DateTime.parse(record.date),
+        ],
+    };
+    final [weights, foods, memos, photos] = await Future.wait([
       days('weights/', (json) => (json['weight'] as num) > 0 ? day(json) : null),
       days(
         'food-records/daily-totals',
@@ -80,9 +89,34 @@ class RecordExportRepositoryImpl implements RecordExportRepository {
         return DateTime(at.year, at.month, at.day);
       }),
     ]);
-    return found
-        .expand((days) => days)
-        .fold<DateTime?>(null, (a, b) => a == null || b.isBefore(a) ? b : a);
+    final sent = {
+      ExportItem.weight: weights,
+      ExportItem.food: foods,
+      ExportItem.memo: memos,
+      ExportItem.photo: photos,
+    };
+    return {
+      for (final item in ExportItem.values)
+        if ([...sent[item]!, ...unsent[item]!] case final days
+            when days.isNotEmpty)
+          item: days.reduce((a, b) => a.isBefore(b) ? a : b),
+    };
+  }
+
+  /// 보내지 않은 [item]이 서버에 닿으면 파일의 한 칸을 채우는지.
+  static bool _goesInFile(SyncItem item) {
+    final SyncItem(:payload) = item;
+    return !item.isDelete &&
+        switch (item.type) {
+          'weight' ||
+          SyncService.weightMeasurementType =>
+            (payload['weight'] as num) > 0,
+          'food' => (payload['totalGrams'] as num? ?? 0) > 0,
+          SyncService.dailyNoteType =>
+            payload['mood'] != null ||
+                (payload['notes'] as String? ?? '').trim().isNotEmpty,
+          _ => true,
+        };
   }
 
   @override

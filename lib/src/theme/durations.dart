@@ -19,6 +19,7 @@ class AppDurations {
   static const Duration toastDisplay = Duration(milliseconds: 1500);
   static const Duration rewardDelay = Duration(milliseconds: 350);
   static const Duration celebrationDelay = Duration(seconds: 2);
+  static const Duration celebrationDisplay = Duration(seconds: 4);
 
   // Page transition
   static const Duration pageFade = Duration(milliseconds: 450);

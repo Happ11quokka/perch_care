@@ -17,15 +17,15 @@ typedef WeightInput = ({double weight, DateTime date, TimeOfDay? time});
 /// 체중 시트(S1)를 열고 `저장`을 누르면 고른 값을 돌려준다. 닫으면 null.
 /// 저장은 부른 쪽이 한다.
 ///
-/// [startLabel]은 다이얼 가운데 값의 설명이다. [date]가 오늘이면 시각은 저장하는
-/// 순간이고, 지난 날이면 [time]이나 사용자가 고른 시각이다. 고르지 않으면 모름이다.
-/// 열어 둔 채 자정이 지나면 연 날과 연 시각이다.
+/// [startLabel]은 다이얼 가운데 값의 설명이다. 무엇인지 모르면 null이다. [date]가 오늘이면
+/// 시각은 저장하는 순간이고, 지난 날이면 [time]이나 사용자가 고른 시각이다. 고르지 않으면
+/// 모름이다. 열어 둔 채 자정이 지나면 연 날과 연 시각이다.
 /// 이미 있는 기록을 고칠 때([editing])는 오늘이어도 [time]을 그대로 둔다.
 Future<WeightInput?> showWeightSheet(
   BuildContext context, {
   required String title,
   required double start,
-  required String startLabel,
+  required String? startLabel,
   required DateTime date,
   TimeOfDay? time,
   bool editing = false,
@@ -55,7 +55,7 @@ class _WeightSheet extends StatefulWidget {
 
   final String title;
   final double start;
-  final String startLabel;
+  final String? startLabel;
   final DateTime date;
   final TimeOfDay? time;
   final bool editing;
@@ -180,11 +180,12 @@ class _WeightSheetState extends State<_WeightSheet> {
           const SizedBox(height: AppSpacing.md),
           WeightDial(center: _center, value: _tenths, onStep: _step),
           const SizedBox(height: AppSpacing.md),
-          Text(
-            widget.startLabel,
-            textAlign: TextAlign.center,
-            style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
-          ),
+          if (widget.startLabel case final label?)
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
+            ),
           _TimePill(
             label: time == null
                 ? l10n.weightSheet_chooseTime

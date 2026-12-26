@@ -14,6 +14,7 @@ import '../../theme/durations.dart';
 import '../../view_models/daily_record/daily_note_view_model.dart';
 import '../../view_models/food/meal_add_view_model.dart';
 import '../../view_models/records/day_detail_view_model.dart';
+import '../../view_models/records/weight_celebration_view_model.dart';
 import '../../view_models/weight/weight_add_view_model.dart';
 import '../../widgets/perch/perch.dart';
 import 'food_sheet.dart';
@@ -64,7 +65,8 @@ class DayRecordActions {
                 _l10n.dayDetail_centerDayBefore(_grams(weight)),
               WeightStartBasis.earlier =>
                 _l10n.weightSheet_centerLast(_grams(weight)),
-              WeightStartBasis.none => _l10n.weightSheet_first,
+              WeightStartBasis.none =>
+                detail.weights.complete ? _l10n.weightSheet_first : null,
             },
       date: detail.day,
     );
@@ -143,7 +145,7 @@ class DayRecordActions {
         : DateUtils.isSameDay(now, detail.day)
             ? now
             : opened;
-    await _save(
+    final saved = await _save(
       () => ref.read(mealAddViewModelProvider.notifier).save(
             Meal(
               petId: pet.id,
@@ -159,6 +161,7 @@ class DayRecordActions {
       failed: _l10n.error_saveFoodFailed,
       log: log,
     );
+    if (saved) _finishCelebration();
   }
 
   Future<void> editMeal(Meal meal, MealHistory history) async {
@@ -224,8 +227,16 @@ class DayRecordActions {
         failed: _l10n.error_saveMemoFailed,
       );
       if (!saved) return false;
+      _finishCelebration();
     }
     return result.askAngbaksa;
+  }
+
+  /// 오늘의 사료나 메모를 여기서 적어도 기록 탭에서 다음 단계를 저장한 것과 같다.
+  void _finishCelebration() {
+    if (detail.isToday && context.mounted) {
+      ref.read(weightCelebrationViewModelProvider.notifier).finish();
+    }
   }
 
   /// 기운과 메모를 지운다. 출시된 앱이 적은 활동량은 남는다.

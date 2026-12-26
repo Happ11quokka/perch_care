@@ -63,12 +63,17 @@ void main() {
     );
   });
 
-  SyncItem item(String type, String date) => SyncItem(
+  SyncItem item(
+    String type,
+    String date, [
+    Map<String, dynamic> payload = const {},
+  ]) =>
+      SyncItem(
         type: type,
         petId: 'p1',
         date: date,
         entityId: date,
-        payload: const {},
+        payload: payload,
       );
 
   test('기기 날짜로 요청하고, 받은 파일을 두었다가 공유가 끝나면 지운다', () async {
@@ -148,6 +153,10 @@ void main() {
   group('첫 기록일', () {
     late Map<String, Object> answers;
 
+    Future<DateTime> firstDay() async => (await repo.firstRecordDays('p1'))
+        .values
+        .reduce((a, b) => a.isBefore(b) ? a : b);
+
     setUp(() {
       answers = {
         '/pets/p1/weights/': [
@@ -182,22 +191,56 @@ void main() {
     });
 
     test('파일에 들어갈 기록 가운데 가장 이른 날이다', () async {
-      expect(await repo.firstRecordDay('p1'), DateTime(2026, 11, 10));
+      expect(await firstDay(), DateTime(2026, 11, 10));
       (answers['/pets/p1/health-checks/']! as List).add({
         'checked_at': DateTime(2026, 11, 3, 9).toUtc().toIso8601String(),
         'check_type': 'droppings',
         'status': 'normal',
       });
-      expect(await repo.firstRecordDay('p1'), DateTime(2026, 11, 3));
+      expect(await firstDay(), DateTime(2026, 11, 3));
+    });
+
+    test('항목마다 따로 알려 준다. 기록이 없는 항목은 없다', () async {
+      expect(await repo.firstRecordDays('p1'), {
+        ExportItem.weight: DateTime(2026, 11, 10),
+        ExportItem.food: DateTime(2026, 11, 12),
+        ExportItem.memo: DateTime(2026, 11, 11),
+      });
+    });
+
+    test('아직 보내지 못한 기록도 센다. 지운 것과 빈 것은 세지 않는다', () async {
+      final weight = SyncService.weightMeasurementType;
+      final note = SyncService.dailyNoteType;
+      queue = {
+        weight: [
+          item(weight, '2026-10-01', {SyncService.deletedKey: true}),
+          item(weight, '2026-11-09', {'weight': 38.6}),
+        ],
+        note: [
+          item(note, '2026-10-02', {'mood': null, 'notes': ' '}),
+        ],
+        'food': [
+          item('food', '2026-10-03', {'totalGrams': 0, 'targetGrams': 8}),
+        ],
+      };
+      expect(await firstDay(), DateTime(2026, 11, 9));
+      queue[note]!.add(item(note, '2026-11-08', {'mood': 'good'}));
+      expect(await firstDay(), DateTime(2026, 11, 8));
+      queue[SyncService.mealType] = [
+        item(SyncService.mealType, '2026-11-07', {'grams': 6}),
+      ];
+      expect(await firstDay(), DateTime(2026, 11, 7));
+      queue['food']!.add(item('food', '2026-11-06', {'totalGrams': 6}));
+      expect(await firstDay(), DateTime(2026, 11, 6));
     });
 
     test('기록이 없으면 null이고, 하나라도 받지 못하면 모른다', () async {
       for (final path in answers.keys.toList()) {
         answers[path] = <Object>[];
       }
-      expect(await repo.firstRecordDay('p1'), isNull);
+      expect(await repo.firstRecordDays('p1'), isEmpty);
       answers['/pets/p1/daily-records/'] = Exception('offline');
-      await expectLater(repo.firstRecordDay('p1'), throwsException);
+      await expectLater(repo.firstRecordDays('p1'), throwsException);
     });
   });
 }

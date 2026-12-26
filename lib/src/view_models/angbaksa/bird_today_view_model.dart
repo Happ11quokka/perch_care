@@ -40,6 +40,9 @@ class BirdTodayViewModel
     extends AutoDisposeFamilyAsyncNotifier<BirdToday, String> {
   int _latest = 0;
 
+  /// 체중 이력을 서버에서 한 번이라도 받았는지.
+  bool _receivedWeights = false;
+
   /// 마지막으로 받은 상태.
   HealthState? _received;
 
@@ -60,7 +63,7 @@ class BirdTodayViewModel
         if (request == _latest) await refresh();
       }),
     );
-    return BirdToday(weights: WeightHistory(local));
+    return BirdToday(weights: WeightHistory(local, _receivedWeights));
   }
 
   /// 서버에서 다시 받는다. 실패한 쪽은 보던 것을 그대로 둔다.
@@ -74,7 +77,7 @@ class BirdTodayViewModel
     final before = state.valueOrNull;
     final weights = records == null
         ? before?.weights ?? const WeightHistory()
-        : WeightHistory(records);
+        : WeightHistory(records, true);
     final limits =
         await ref.read(healthStateRepositoryProvider).alertLimits(arg);
     // 쉼터가 잰 날에만 묻는다. 다른 날의 말에는 사료가 쓰이지 않는다.
@@ -101,7 +104,10 @@ class BirdTodayViewModel
 
   Future<List<WeightRecord>?> _records() async {
     try {
-      return await ref.read(weightRepositoryProvider).fetchAll(petId: arg);
+      final records =
+          await ref.read(weightRepositoryProvider).fetchAll(petId: arg);
+      _receivedWeights = true;
+      return records;
     } catch (e) {
       if (kDebugMode) debugPrint('[BirdToday] weights failed: $e');
       return null;

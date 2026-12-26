@@ -421,7 +421,7 @@ void main() {
       shape(const BodyShape(unavailable: BodyShapeUnavailable.growing));
       await open(tester);
       expect(find.text('체중 추이'), findsOneWidget);
-      expect(find.text('오늘 50.0g · 어제보다 2.0g 줄었어요'), findsOneWidget);
+      expect(findHealthText('오늘 50.0g · 어제보다 2.0g 줄었어요'), findsOneWidget);
       expect(find.text('자라는 시기라 체형 단계 대신 체중 추이를 보여 드려요'), findsOneWidget);
       expect(find.textContaining('단계 ·'), findsNothing);
       expect(find.text('단계와 계산 방법 보기'), findsNothing);
@@ -505,7 +505,7 @@ void main() {
       await open(tester);
       expect(find.text('체중이 천천히 줄고 있어요'), findsOneWidget);
       expect(find.textContaining('% 가벼워요'), findsOneWidget);
-      expect(find.textContaining('오늘 50.0g'), findsOneWidget);
+      expect(findHealthText('오늘 50.0g'), findsOneWidget);
     });
 
     testWidgets('이 새의 평소에서 얼마나 달라졌는지가 체형보다 앞에 있다', (tester) async {
