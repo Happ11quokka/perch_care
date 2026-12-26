@@ -20,21 +20,36 @@ import '../../widgets/perch/perch.dart';
 import 'conversation_bird_name.dart';
 
 /// 지난 대화 (A6). 출시된 앱에서 나눈 대화도 함께 보인다. 지우기는 대화 화면에 있다.
-class PastConversationsScreen extends ConsumerWidget {
+class PastConversationsScreen extends ConsumerStatefulWidget {
   const PastConversationsScreen({super.key});
 
-  Future<void> _open(BuildContext context, WidgetRef ref, String id) async {
-    await openConversation(context, id);
-    // 이어서 묻거나 지웠을 수 있다. 못 읽으면 보던 목록을 둔다.
-    if (context.mounted) {
-      await ref.read(pastConversationsViewModelProvider.notifier).refresh();
+  @override
+  ConsumerState<PastConversationsScreen> createState() =>
+      _PastConversationsScreenState();
+}
+
+class _PastConversationsScreenState
+    extends ConsumerState<PastConversationsScreen> {
+  bool _wasVisible = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 대화나 다른 탭에서 돌아오면 다시 읽는다. 그사이 묻거나 지웠을 수 있다.
+    // 못 읽으면 보던 목록을 둔다.
+    final isVisible = TickerMode.valuesOf(context).enabled;
+    if (isVisible && !_wasVisible) {
+      unawaited(
+        ref.read(pastConversationsViewModelProvider.notifier).refresh(),
+      );
     }
+    _wasVisible = isVisible;
   }
 
-  Future<void> _refresh(BuildContext context, WidgetRef ref) async {
+  Future<void> _refresh() async {
     final refreshed =
         await ref.read(pastConversationsViewModelProvider.notifier).refresh();
-    if (!refreshed && context.mounted) {
+    if (!refreshed && mounted) {
       PerchToast.show(
         context,
         AppLocalizations.of(context).angbaksa_pastLoadFailed,
@@ -43,7 +58,7 @@ class PastConversationsScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final past = ref.watch(pastConversationsViewModelProvider);
     final shown = past.valueOrNull;
@@ -53,7 +68,7 @@ class PastConversationsScreen extends ConsumerWidget {
       final conversations = shown.conversations;
       body = RefreshIndicator.adaptive(
         color: AppColors.brandPrimary,
-        onRefresh: () => _refresh(context, ref),
+        onRefresh: _refresh,
         child: ListView.separated(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
@@ -74,7 +89,9 @@ class PastConversationsScreen extends ConsumerWidget {
               : _ConversationRow(
                   key: ValueKey(conversations[i].id),
                   conversation: conversations[i],
-                  onTap: () => _open(context, ref, conversations[i].id),
+                  onTap: () => unawaited(
+                    openConversation(context, conversations[i].id),
+                  ),
                 ),
         ),
       );
