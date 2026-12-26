@@ -52,6 +52,7 @@ def test_stranger_cannot_read(user, pet, stranger, path):
 
 @pytest.mark.parametrize("method, path, body", [
     ("POST", "daily-records/", {**DAILY, "notes": "바뀜"}),
+    ("PATCH", f"daily-records/by-date/{DAY}", {"mood": "bad", "edited_at": "2100-01-01T00:00:00Z"}),
     ("DELETE", f"daily-records/by-date/{DAY}", None),
     ("POST", "schedules/", SCHEDULE),
     ("DELETE", "schedules/", None),

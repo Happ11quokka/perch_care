@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// - Riverpod `AsyncNotifier<T>`를 상속하여 View가 `ref.watch(xxxViewModelProvider)`로 구독.
 /// - ViewModel은 **Repository 인터페이스만 의존**하고 Service/LocalDataSource를 직접 다루지 않는다.
-/// - 공통 비동기 작업 패턴(`runLoad`, `runAction`)을 헬퍼로 제공해
+/// - 공통 비동기 작업 패턴(`runLoad`)을 헬퍼로 제공해
 ///   화면마다 `AsyncValue.guard + copyWithPrevious` 보일러플레이트를 반복하지 않게 한다.
 ///
 /// 사용 예:

@@ -116,6 +116,7 @@ JSON 파싱이 실패하면 temperature를 낮춰(0.2 → 0.1) 1회 재시도하
 
 **BHI와 AI 상담의 실제 관계 (코드로 검증)**: 이 부분은 처음 다이어그램 초안에서 "BHI 점수가 AI 응답에 직접 주입된다"고 잘못 그렸다가, `backend/app/services/ai_service.py`와 `lib/src/screens/ai_encyclopedia/ai_encyclopedia_screen.dart`를 다시 읽고 정정한 내용이다:
 
+- (2026-12 개편으로 새 앱에는 BHI 화면과 이 대화 화면이 없다. 아래는 출시된 앱 2.1.x와 그 API의 동작이고, 새 앱의 앵박사는 `POST /consultations/questions`를 쓴다.)
 - `bhi_service.calculate_bhi()`는 BHI 화면에 표시할 **0-100 합성 점수**를 계산한다.
 - `ai_service._build_rag_context(db, pet_id, ...)`는 **별도로** 같은 `WeightRecord`/`FoodRecord`/`WaterRecord` 테이블에서 최근 30일치 원시 기록을 조회해 텍스트로 만들고, 이를 RAG 지식(Axis 1)과 함께 시스템 프롬프트에 주입한다.
 - Flutter 쪽에서 만들어 보내는 `pet_profile_context`(`ai_encyclopedia_screen.dart`의 `_buildPetProfileContext()`)는 이름·품종·나이·성별 같은 **정적 프로필 정보만** 담고 있고, BHI 점수는 포함하지 않는다.
@@ -126,7 +127,7 @@ JSON 파싱이 실패하면 temperature를 낮춰(0.2 → 0.1) 1회 재시도하
 
 - **Backend**: FastAPI + SQLAlchemy(async) + Alembic 마이그레이션, `backend/Dockerfile`(python:3.12-slim, `alembic upgrade head && uvicorn`)로 컨테이너화, Railway에 배포. 로컬 개발은 `backend/docker-compose.yml`(pgvector/pgvector:pg16 이미지 + api 서비스)로 재현한다.
 - **DB**: PostgreSQL + pgvector 확장. 메인 앱 데이터(`pets`, `weight_records` 등)와 `knowledge_chunks`(RAG 벡터)가 같은 Railway PostgreSQL 인스턴스에 공존하며, `vector_session_factory`로 세션만 분리해 사용한다.
-- **크론**: APScheduler 기반 `daily_reminder`(매일 17:00 KST, 오늘 기록 없는 사용자에게 FCM 푸시)와 `weekly_insights`.
+- **크론**: APScheduler 기반 `daily_reminder`(매일 17:00 KST, 오늘 기록 없는 사용자에게 FCM 푸시)와 `weekly_insights`(지난 한 주에 기록이 있는 사용자에게 돌아보라는 알림. AI를 부르지 않는다).
 - **외부 AI**: OpenAI(GPT 응답 생성 + 임베딩 + Vision), DeepSeek(중국어 문화 보충), LangSmith(트레이싱).
 - **Client**: Flutter 앱(iOS/macOS/Android)이 JWT + HTTPS로 백엔드와 통신하고, AI 채팅·비전 분석은 SSE로 토큰 단위 스트리밍을 받는다.
 

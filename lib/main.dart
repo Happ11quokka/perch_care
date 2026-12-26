@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -6,6 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'l10n/app_localizations.dart';
 import 'src/router/app_router.dart';
+import 'src/router/notification_navigation.dart';
+import 'src/router/session_watcher.dart';
+import 'src/widgets/reduced_motion.dart';
 import 'src/theme/app_theme.dart';
 import 'src/providers/locale_provider.dart';
 import 'src/services/api/api_client.dart';
@@ -43,14 +48,19 @@ void main() async {
 
   // 서비스 레이어에 언어 코드 resolver 주입 (MVVM: 서비스→provider 역참조 제거)
   // static 필드이므로 ApiClient.initialize() 등 인스턴스 재생성과 무관하게 유지됨
-  ApiClient.languageCodeResolver = () => LocaleProvider.instance.currentLanguageCode;
-  PushNotificationService.languageCodeResolver = () => LocaleProvider.instance.currentLanguageCode;
+  // 서버가 만드는 글과 알림도 화면에 보이는 언어로 받는다.
+  String language() => LocaleProvider.instance.displayedLanguageCode;
+  ApiClient.languageCodeResolver = language;
+  PushNotificationService.languageCodeResolver = language;
 
   // FCM 백그라운드 메시지 핸들러 등록 (Firebase 의존)
   // 초기화가 실패한 환경에서는 등록 자체가 예외를 던지므로 건너뛴다.
   if (FirebaseInit.isAvailable) {
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   }
+  unawaited(PushNotificationService.instance.listenForOpenedNotifications(
+    (data) => NotificationNavigation.open(AppRouter.router, data),
+  ));
 
   // 나머지 I/O 작업은 SplashScreen에서 수행 (UI 블로킹 최소화)
   runApp(const ProviderScope(child: MyApp()));
@@ -70,6 +80,9 @@ class MyApp extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.light,
       routerConfig: AppRouter.router,
+      builder: (context, child) => ReducedMotion(
+        child: SessionWatcher(router: AppRouter.router, child: child!),
+      ),
       // Localization
       localizationsDelegates: const [
         AppLocalizations.delegate,

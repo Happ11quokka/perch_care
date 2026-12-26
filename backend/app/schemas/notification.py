@@ -18,6 +18,7 @@ class NotificationResponse(BaseModel):
     title: str
     message: str
     is_read: bool
+    data: dict[str, str] | None = None
     created_at: datetime
 
     model_config = {"from_attributes": True}

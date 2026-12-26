@@ -31,7 +31,9 @@ def test_owner_sees_weight(user, pet, new_user):
 | `client` | 로그인하지 않은 앱. 경로에 `/api/v1`은 쓰지 않는다 |
 | `user`, `new_user()` | 가입하고 로그인한 앱 |
 | `pet`, `new_pet(user, **항목)` | 등록한 새의 응답. `pet`의 주인은 `user`다 |
+| `operator` | 운영자 키를 가진 클라이언트. `/admin/...` API용 |
 | `fakes` | 아래의 가짜 |
+| `send_pushes()` | 요청이 저장해 둔 푸시를 보낸다(운영에서는 스케줄러가 한다). 결과는 `fakes.pushes` |
 | `sql("...", 이름=값)` | API로 만들거나 볼 수 없는 데이터만 직접 다룬다 |
 
 테스트마다 DB를 새로 복제하므로 지울 필요가 없다. 마이그레이션이 넣은 기본 데이터는 남아 있다.
@@ -41,9 +43,9 @@ def test_owner_sees_weight(user, pet, new_user):
 
 | 대상 | 쓰는 법 |
 |---|---|
-| OpenAI 답변 | `fakes.ai_reply = "답변"` 또는 예외. 보낸 요청은 `fakes.ai_requests` |
+| OpenAI 답변 | `fakes.ai_reply = "답변"` 또는 예외. 요청마다 다르면 `lambda request: ...`. 보낸 요청은 `fakes.ai_requests` |
 | 푸시 | 보낸 내용은 `fakes.pushes`. 만료된 토큰은 `fakes.push_result = (False, True)` |
-| 메일 | `fakes.emails[0]["code"]` |
+| 메일 | `fakes.emails[0]["code"]`. 재설정 코드와 가입 확인 코드가 함께 들어온다 |
 | 소셜 토큰 | `fakes.social["토큰"] = {"sub": "1", "email": "a@example.com", "email_verified": True}`. 없는 토큰은 검증 실패 |
 
 DeepSeek, 벡터 검색, LangSmith는 설정이 없어서 꺼진다. 나머지는 모두 실제 코드다.

@@ -4,56 +4,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../models/health_check_record.dart';
 import '../api/api_client.dart';
-
-/// 건강체크 결과 로컬 저장용 레코드 모델
-class HealthCheckRecord {
-  final String id;
-  final String? petId;
-  final String mode; // VisionMode.value (full_body, part_specific, droppings, food)
-  final String? imageUrl; // 서버 이미지 상대 경로 (30일 보관)
-  final Map<String, dynamic> result;
-  final double? confidenceScore;
-  final String status; // overall_status
-  final DateTime checkedAt;
-
-  const HealthCheckRecord({
-    required this.id,
-    this.petId,
-    required this.mode,
-    this.imageUrl,
-    required this.result,
-    this.confidenceScore,
-    required this.status,
-    required this.checkedAt,
-  });
-
-  factory HealthCheckRecord.fromJson(Map<String, dynamic> json) {
-    return HealthCheckRecord(
-      id: json['id'] as String,
-      petId: json['pet_id'] as String?,
-      mode: json['mode'] as String,
-      imageUrl: json['image_url'] as String?,
-      result: json['result'] as Map<String, dynamic>,
-      confidenceScore: (json['confidence_score'] as num?)?.toDouble(),
-      status: json['status'] as String? ?? 'normal',
-      checkedAt: DateTime.parse(json['checked_at'] as String),
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      if (petId != null) 'pet_id': petId,
-      'mode': mode,
-      if (imageUrl != null) 'image_url': imageUrl,
-      'result': result,
-      if (confidenceScore != null) 'confidence_score': confidenceScore,
-      'status': status,
-      'checked_at': checkedAt.toIso8601String(),
-    };
-  }
-}
 
 /// 건강체크 결과 로컬 저장 서비스 (SharedPreferences 기반)
 class HealthCheckStorageService {
@@ -134,31 +86,6 @@ class HealthCheckStorageService {
     }
   }
 
-  /// 모든 펫의 건강체크 기록 조회 (히스토리 화면용)
-  Future<List<HealthCheckRecord>> getAllRecords() async {
-    try {
-      final prefs = await _getPrefs();
-      final keys = prefs.getKeys().where((k) => k.startsWith(_keyPrefix));
-      final allRecords = <HealthCheckRecord>[];
-
-      for (final key in keys) {
-        final jsonString = prefs.getString(key);
-        if (jsonString != null && jsonString.isNotEmpty) {
-          final List<dynamic> jsonList = json.decode(jsonString);
-          allRecords.addAll(jsonList.map((item) =>
-              HealthCheckRecord.fromJson(item as Map<String, dynamic>)));
-        }
-      }
-
-      // 최신순 정렬
-      allRecords.sort((a, b) => b.checkedAt.compareTo(a.checkedAt));
-      return allRecords;
-    } catch (e) {
-      debugPrint('[HealthCheckStorage] 전체 조회 실패: $e');
-      return [];
-    }
-  }
-
   /// 특정 기록 삭제
   Future<void> deleteRecord(String? petId, String recordId) async {
     try {
@@ -196,19 +123,10 @@ class HealthCheckStorageService {
     try {
       final data = await ApiClient.instance.get('/pets/$petId/health-checks/');
       final list = data as List<dynamic>;
-      return list.map((item) {
-        final json = item as Map<String, dynamic>;
-        return HealthCheckRecord(
-          id: json['id'] as String,
-          petId: json['pet_id'] as String?,
-          mode: json['check_type'] as String,
-          imageUrl: json['image_url'] as String?,
-          result: json['result'] as Map<String, dynamic>,
-          confidenceScore: (json['confidence_score'] as num?)?.toDouble(),
-          status: json['status'] as String? ?? 'normal',
-          checkedAt: DateTime.parse(json['checked_at'] as String),
-        );
-      }).toList();
+      return list
+          .map((item) =>
+              HealthCheckRecord.fromServerJson(item as Map<String, dynamic>))
+          .toList();
     } catch (e) {
       debugPrint('[HealthCheckStorage] 서버 조회 실패: $e');
       rethrow;

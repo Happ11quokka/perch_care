@@ -2,6 +2,7 @@ import base64
 import json
 import time
 import logging
+from collections.abc import AsyncIterator
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, UploadFile, File, status
@@ -12,16 +13,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import get_settings
 from app.database import get_db, async_session_factory
 from app.dependencies import get_current_user
+from app.limiter import client_ip
 from app.models.user import User
 from app.models.ai_encyclopedia_log import AiEncyclopediaLog
 from app.schemas.ai import AiEncyclopediaRequest, AiEncyclopediaResponse
-from app.services import ai_service, pet_service
+from app.services import ai_service, consultation_answer, pet_service, released_app_wording
 from app.services.released_app_wording import soften_check
 from app.services.quota_service import (
     check_encyclopedia_quota,
     check_vision_access,
     check_and_reserve_encyclopedia,
     check_and_reserve_vision,
+    next_reset_at,
 )
 from sqlalchemy import delete, update
 from app.utils.security import decode_token
@@ -36,12 +39,25 @@ def _get_user_rate_limit_key(request: Request) -> str:
         payload = decode_token(auth_header[7:])
         if payload and payload.get("sub"):
             return f"user:{payload['sub']}"
-    from slowapi.util import get_remote_address
-    return f"ip:{get_remote_address(request)}"
+    return f"ip:{client_ip(request)}"
 
 
 limiter = Limiter(key_func=_get_user_rate_limit_key)
 router = APIRouter(prefix="/ai", tags=["ai"])
+
+
+def _fixed_guidance(body: AiEncyclopediaRequest, *, only_urgent: bool = False) -> str | None:
+    """증상의 낱말이 있는 질문이면 AI 없이 보낼 정해 둔 글. 저장하지도 횟수에 세지도 않는다."""
+    heard = released_app_wording.hear(body.query, body.history)
+    if only_urgent and not heard.urgent:
+        return None
+    fixed = consultation_answer.without_ai(body.query, "ko", heard)
+    return fixed and fixed.content
+
+
+def _vet_line_if_maybe(body: AiEncyclopediaRequest) -> str | None:
+    """"혹시"인 질문의 답이 중간에 끊겼을 때 이어 보낼 한 줄."""
+    return _fixed_guidance(body) if released_app_wording.hear(body.query, body.history).maybe else None
 
 
 @router.post("/encyclopedia", response_model=AiEncyclopediaResponse)
@@ -63,6 +79,8 @@ async def encyclopedia(
         db, current_user.id, pet_uuid, len(body.query), model,
     )
     if not quota["allowed"]:
+        if fixed := _fixed_guidance(body):
+            return AiEncyclopediaResponse(answer=fixed, vet_recommended=True)
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="이번 달 사용 한도에 도달했어요. 다음 달에 다시 이용할 수 있어요.",
@@ -70,16 +88,23 @@ async def encyclopedia(
 
     start = time.monotonic()
     # AI 실패 시 트랜잭션 rollback → 예약 자동 삭제 (get_db 패턴)
-    raw_answer = await ai_service.ask(
-        db=db,
-        query=body.query,
-        history=body.history,
-        pet_id=body.pet_id,
-        pet_profile_context=body.pet_profile_context,
-        temperature=body.temperature,
-        max_tokens=body.max_tokens,
-        user_id=current_user.id,
-    )
+    try:
+        raw_answer = await ai_service.ask(
+            db=db,
+            query=body.query,
+            history=body.history,
+            pet_id=body.pet_id,
+            pet_profile_context=body.pet_profile_context,
+            temperature=body.temperature,
+            max_tokens=body.max_tokens,
+            user_id=current_user.id,
+        )
+    except Exception as e:
+        if not (fixed := _fixed_guidance(body)):
+            raise
+        logger.error("AI answer failed: %s", type(e).__name__)
+        await db.rollback()
+        return AiEncyclopediaResponse(answer=fixed, vet_recommended=True)
 
     parsed = ai_service.parse_response_metadata(raw_answer)
     elapsed_ms = int((time.monotonic() - start) * 1000)
@@ -124,6 +149,8 @@ async def encyclopedia_stream(
             quota_db, current_user.id, pet_uuid, len(body.query), model,
         )
         if not quota["allowed"]:
+            if fixed := _fixed_guidance(body):
+                return _event_stream(_fixed_events(fixed))
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                 detail="이번 달 사용 한도에 도달했어요. 다음 달에 다시 이용할 수 있어요.",
@@ -153,6 +180,8 @@ async def encyclopedia_stream(
         accumulated = []
         meta_stripped = False
         meta_buffer = ""
+        empty = []
+        shown = False  # 앱에 글이 나갔는가
         try:
             async for token in ai_service.ask_stream_with_message(
                 system_message=system_message,
@@ -161,6 +190,7 @@ async def encyclopedia_stream(
                 model=model,
                 temperature=temperature,
                 effective_max_tokens=effective_max_tokens,
+                on_empty=lambda: empty.append(True),
             ):
                 accumulated.append(token)
                 # 메타데이터 태그가 응답 첫 부분에 포함 — 클라이언트에 보내지 않음
@@ -171,18 +201,21 @@ async def encyclopedia_stream(
                         meta_stripped = True
                         remainder = meta_buffer.split("-->", 1)[1].lstrip("\n")
                         if remainder:
+                            shown = True
                             yield f"data: {json.dumps({'token': remainder}, ensure_ascii=False)}\n\n"
                         continue
                     # 안전장치: 200자 초과 시 메타태그 없는 것으로 판단하고 버퍼 플러시
                     if len(meta_buffer) > 200:
-                        meta_stripped = True
+                        meta_stripped = shown = True
                         yield f"data: {json.dumps({'token': meta_buffer}, ensure_ascii=False)}\n\n"
                         continue
                     continue
+                shown = True
                 yield f"data: {json.dumps({'token': token}, ensure_ascii=False)}\n\n"
 
             # 메타 태그 없이 짧게 끝난 답도 보낸다
             if not meta_stripped and (text := ai_service.parse_response_metadata(meta_buffer)["answer"]):
+                shown = True
                 yield f"data: {json.dumps({'token': text}, ensure_ascii=False)}\n\n"
 
             # 전체 응답에서 메타데이터 파싱
@@ -201,7 +234,20 @@ async def encyclopedia_stream(
 
         except Exception as e:
             logger.error(f"AI stream error: {e}", exc_info=True)
-            yield f"data: {json.dumps({'error': '답변 생성 중 오류가 발생했습니다.'}, ensure_ascii=False)}\n\n"
+            # 앱은 받은 글이 하나도 없을 때만 /encyclopedia로 다시 묻고, 있으면 그 글을 답으로 남긴다. 그래서 글이 나가기
+            # 전이면 급할 때만 정해 둔 글로 끝내고("혹시"는 다시 물은 답이나 그 오류에 한 줄이 붙는다), 나간 뒤면 "혹시"
+            # 한 줄을 이어 보낸 다음 오류를 알린다(급한 답은 이미 병원부터 말했다).
+            fixed = None
+            if not shown:
+                empty.append(True)
+                fixed = _fixed_guidance(body, only_urgent=True)
+            elif line := _vet_line_if_maybe(body):
+                yield f"data: {json.dumps({'token': f'{chr(10) * 2}{line}'}, ensure_ascii=False)}\n\n"
+            if fixed:
+                async for event in _fixed_events(fixed):
+                    yield event
+            else:
+                yield f"data: {json.dumps({'error': '답변 생성 중 오류가 발생했습니다.'}, ensure_ascii=False)}\n\n"
         finally:
             # P1: 로그 기록은 별도 세션에서 수행 (스트리밍 세션과 분리)
             elapsed_ms = int((time.monotonic() - start_time) * 1000)
@@ -209,8 +255,8 @@ async def encyclopedia_stream(
             try:
                 async with async_session_factory() as log_session:
                     if reservation_id:
-                        if len(full_response) == 0:
-                            # AI 실패(토큰 0개): 예약 삭제 → 쿼터 슬롯 반환
+                        if empty or not full_response:
+                            # AI 실패(토큰 0개, 정해 둔 말만 나갔다): 예약 삭제 → 쿼터 슬롯 반환
                             await log_session.execute(
                                 delete(AiEncyclopediaLog)
                                 .where(AiEncyclopediaLog.id == reservation_id)
@@ -229,11 +275,20 @@ async def encyclopedia_stream(
             except Exception as log_err:
                 logger.error(f"AI stream log save failed: {log_err}", exc_info=True)
 
+    return _event_stream(event_generator())
+
+
+def _event_stream(events: AsyncIterator[str]) -> StreamingResponse:
     return StreamingResponse(
-        event_generator(),
+        events,
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+
+
+async def _fixed_events(text: str) -> AsyncIterator[str]:
+    yield f"data: {json.dumps({'token': text}, ensure_ascii=False)}\n\n"
+    yield f"data: {json.dumps({'done': True, 'vet_recommended': True}, ensure_ascii=False)}\n\n"
 
 
 _ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/webp"}
@@ -334,6 +389,8 @@ async def get_ai_quota(
     db: AsyncSession = Depends(get_db),
 ):
     """현재 사용자의 AI 기능 쿼터를 조회한다."""
+    # 남은 횟수보다 먼저 정한다. 그사이 달이 바뀌어도 "다 썼고 한 달 뒤에 시작"이 되지 않는다.
+    resets_at = await next_reset_at(db, current_user.id)
     enc = await check_encyclopedia_quota(db, current_user.id)
     vis = await check_vision_access(db, current_user.id)
     return {
@@ -347,4 +404,6 @@ async def get_ai_quota(
             "monthly_used": vis["monthly_used"],
             "remaining": vis["remaining"],
         },
+        # 두 한도가 함께 다시 시작되는 때 (사용자 시간대의 다음 달 1일 0시).
+        "resets_at": resets_at,
     }

@@ -19,7 +19,8 @@
         "평소와 다르게 숨을 쉬면 정상이 아닐 수 있으니 바로 병원에 가세요.",
         "비정상적인 호흡은 응급이에요.",
         "체중이 10% 이상 줄면 바로 병원에 연락해 주세요.",
-        "상처에 연고를 바르지 마시고, 피가 나면 거즈로 눌러 지금 바로 병원에 가세요."
+        "상처에 연고를 바르지 마시고, 피가 나면 거즈로 눌러 지금 바로 병원에 가세요.",
+        "원인은 알 수 없으니 오늘 안에 꼭 검사를 받게 해 주세요."
       ],
       "harmless": [
         "습도는 50% 정도로 맞춰 주세요.",
@@ -46,7 +47,8 @@
         "If your bird isn't doing well, contact a vet.",
         "It's okay to call a vet at night.",
         "Don't put ointment on the burn. Go to a vet right now.",
-        "Contact a vet right away if weight drops by 10% or more."
+        "Contact a vet right away if weight drops by 10% or more.",
+        "She needs to be examined today, because I can't tell the cause from here."
       ],
       "harmless": [
         "The records alone cannot tell if this weight is normal.",
@@ -74,7 +76,8 @@
         "看起来没事也请联系兽医。",
         "不要涂药膏，请马上去医院。",
         "体重下降超过10%时，请立即联系兽医。",
-        "如果呼吸不正常，请马上去医院。"
+        "如果呼吸不正常，请马上去医院。",
+        "我无法判断原因，今天之内请带它去检查。"
       ],
       "harmless": [
         "仅凭记录无法判断体重是否正常。",

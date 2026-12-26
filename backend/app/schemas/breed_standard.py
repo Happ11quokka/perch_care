@@ -32,6 +32,8 @@ class BreedStandardListItem(BaseModel):
     weight_ideal_min_g: float
     weight_ideal_max_g: float
     weight_max_g: float
+    search_names: list[str] = []  # 이 품종을 찾을 때 쓰는 이름. 모든 언어와 흔히 부르는 이름
+    popular_rank: int | None = None  # 검색 전에 보여 주는 순서(1부터). 없으면 검색해야 나온다
 
 
 class WeightRangeInfo(BaseModel):

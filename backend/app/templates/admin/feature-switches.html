@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기능 스위치 · Perch Care 운영</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 720px; margin: 32px auto; padding: 0 16px; color: #333; }
+  h1 { font-size: 22px; } h2 { font-size: 17px; margin-top: 32px; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 10px 4px; border-bottom: 1px solid #ddd; }
+  select, input, button { font: inherit; padding: 6px 10px; }
+  #message { min-height: 1.5em; }
+</style>
+</head>
+<body>
+<h1>기능 스위치</h1>
+<p id="message" role="status"></p>
+<main id="main" hidden>
+  <table><tbody id="switches"></tbody></table>
+  <p>바꾼 값은 앱을 새로 열거나 앱으로 돌아올 때 적용됩니다.</p>
+  <h2>테스트 사용자</h2>
+  <form id="addTester">
+    <label>가입 이메일 <input id="email" type="email" required></label>
+    <button>추가</button>
+  </form>
+  <table><tbody id="testers"></tbody></table>
+</main>
+<script src="admin.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const STATES = { off: '꺼짐', testers: '테스트 사용자만', on: '모두 켜짐' };
+
+function row(...cells) {
+  const tr = document.createElement('tr');
+  for (const cell of cells) tr.insertCell().append(cell);
+  return tr;
+}
+
+async function load() {
+  try {
+    const [switches, testers] = await Promise.all([
+      admin.api('/admin/feature-switches'), admin.api('/admin/feature-testers'),
+    ]);
+    $('switches').replaceChildren(...switches.map((s) => {
+      const select = document.createElement('select');
+      select.ariaLabel = s.label;
+      for (const [value, text] of Object.entries(STATES)) select.add(new Option(text, value));
+      select.value = s.state;
+      select.onchange = () => {
+        const state = select.value;
+        if (state === 'on' && !confirm(`${s.label}: 모든 사용자에게 켤까요?`)) { select.value = s.state; return; }
+        change(`${s.label}: ${STATES[state]}`, `/admin/feature-switches/${s.key}`, { method: 'PUT', body: { state } });
+      };
+      return row(s.label, select, s.updated_at ? new Date(s.updated_at).toLocaleString('ko-KR') : '바꾼 적 없음');
+    }));
+    $('testers').replaceChildren(...testers.map((t) => {
+      const button = document.createElement('button');
+      button.textContent = '빼기';
+      button.onclick = () => change(`${t.email} 뺌`, `/admin/feature-testers/${t.user_id}`, { method: 'DELETE' });
+      return row(t.email, t.nickname || '', button);
+    }));
+    $('main').hidden = false;
+  } catch (e) {
+    $('message').textContent = e.message;
+  }
+}
+
+async function change(done, path, options) {
+  try {
+    await admin.api(path, options);
+    $('message').textContent = done;
+  } catch (e) {
+    $('message').textContent = e.message;
+  }
+  await load();
+}
+
+$('addTester').onsubmit = async (e) => {
+  e.preventDefault();
+  const email = $('email').value.trim();
+  await change(`${email} 추가`, '/admin/feature-testers', { method: 'POST', body: { email } });
+  $('email').value = '';
+};
+
+admin.start(load);
+</script>
+</body>
+</html>

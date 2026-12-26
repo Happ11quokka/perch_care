@@ -13,6 +13,7 @@ from sqlalchemy import select
 from app.config import get_settings
 from app.database import get_db
 from app.dependencies import get_current_user, verify_pet_ownership
+from app.limiter import client_ip
 from app.models.pet import Pet
 from app.models.user import User
 from app.services.quota_service import check_and_reserve_vision
@@ -40,8 +41,7 @@ def _get_user_rate_limit_key(request: Request) -> str:
         payload = decode_token(auth_header[7:])
         if payload and payload.get("sub"):
             return f"user:{payload['sub']}"
-    from slowapi.util import get_remote_address
-    return f"ip:{get_remote_address(request)}"
+    return f"ip:{client_ip(request)}"
 
 
 limiter = Limiter(key_func=_get_user_rate_limit_key)
@@ -136,7 +136,7 @@ async def delete_health_check(
     pet: Pet = Depends(verify_pet_ownership),
     db: AsyncSession = Depends(get_db),
 ):
-    await health_check_service.delete_check(db, pet_id, check_id)
+    await health_check_service.delete_check(db, pet_id, check_id, pet.user_id)
 
 
 @router.post("/upload-image")

@@ -60,8 +60,23 @@ def test_general_numbers_are_not_compared_with_the_records(sentence, left):
     assert (left in numbers) if left else not any(ch.isdigit() for ch in numbers)
 
 
+@pytest.mark.parametrize("question, about", [
+    ("약 발라도 돼요?", True), ("한약을 줘도 돼요?", True), ("한약 먹여도 돼요?", True), ("약 먹여도 되나요?", True), ("약먹여도 돼요?", True), ("집에 있는 약 써도 될까요?", True),
+    ("감기약 줘도 돼요?", True), ("약을 줘야 하나요?", True),
+    ("약 10g 먹었어요", False), ("약 사흘 전부터 그래요", False), ("약 주 1회 씻겨요", False), ("근처 약국이 있나요?", False),
+])
+def test_which_questions_are_about_medicine(question, about):
+    assert answer_wording.asks_about_medicine(question) == about
+
+
 @pytest.mark.parametrize("piece", ["1", "如果", "병원 ", "not ", "약을 ", "a", "정상"])
 def test_endless_text_does_not_hold_the_server(piece):
     started = time.monotonic()
     answer_wording.clean(piece * (8000 // len(piece)), "ko", also_drop=lambda s: not answer_wording.without_general_numbers(s))
     assert time.monotonic() - started < 2
+
+
+def test_short_photo_fields_are_not_filled_with_a_fixed_line():
+    """사진 결과의 색이나 질감 칸은 "안 가도 돼요"를 빼면 비운다."""
+    assert answer_wording.clean("병원에 갈 필요는 없어요.", "ko") == ""
+    assert answer_wording.clean("병원에 갈 필요는 없어요.", "ko", keep_vet=True) == answer_wording.CANNOT_JUDGE["ko"]

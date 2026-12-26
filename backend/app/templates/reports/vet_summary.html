@@ -1,117 +1,149 @@
+{% set t = {
+  "ko": {
+    "title": "병원 방문 요약", "period": "{} ~ {} 기록",
+    "weight": "체중", "latest": "마지막 체중", "since": "{}보다", "range": "기간 중 최저 {}g · 최고 {}g",
+    "date": "날짜", "daily": "그날의 값", "measured": "잰 값", "no_time": "시각 모름", "shelter": "체중계 자동 측정",
+    "rule": "그날의 값은 보호자가 직접 잰 값 중 마지막 값이에요. 직접 잰 값이 없으면 체중계가 자동으로 잰 첫 값이에요.",
+    "no_weight": "이 기간에 잰 체중이 없어요.",
+    "memos": "보호자 메모", "mood": "기운", "no_memo": "이 기간에 남긴 메모가 없어요.",
+    "photos": "사진에서 보이는 점", "photo_note": "AI가 사진 한 장만 보고 고른 문장이고 진단이 아니에요. 사진은 보호자의 앱에 있어요.",
+    "no_photo": "이 기간에 확인한 사진이 없어요.",
+    "footer": "보호자가 Perch Care 앱에 남긴 기록을 모은 것이에요. 진단이 아니에요.", "expires": "이 링크는 {}까지 열려요.",
+  },
+  "en": {
+    "title": "Vet visit summary", "period": "Records from {} to {}",
+    "weight": "Weight", "latest": "Latest weight", "since": "since {}", "range": "Lowest {} g · highest {} g in this period",
+    "date": "Date", "daily": "Value for the day", "measured": "Measurements", "no_time": "time unknown", "shelter": "automatic scale",
+    "rule": "The value for the day is the last one the owner measured by hand. If there is none, it is the first automatic reading.",
+    "no_weight": "No weight was recorded in this period.",
+    "memos": "Owner's notes", "mood": "Energy", "no_memo": "No notes were written in this period.",
+    "photos": "What the photos show", "photo_note": "AI chose these sentences from a single photo. They are not a diagnosis. The photos are in the owner's app.",
+    "no_photo": "No photos were checked in this period.",
+    "footer": "These are records the owner kept in the Perch Care app. They are not a diagnosis.", "expires": "This link stays open until {}.",
+  },
+  "zh": {
+    "title": "就诊摘要", "period": "{} ~ {} 的记录",
+    "weight": "体重", "latest": "最近一次体重", "since": "与{}相比", "range": "期间最低 {}g · 最高 {}g",
+    "date": "日期", "daily": "当日数值", "measured": "测量值", "no_time": "时间不明", "shelter": "体重秤自动测量",
+    "rule": "当日数值为主人当天最后一次手动测量的体重。没有手动测量时，为体重秤自动测量的第一个数值。",
+    "no_weight": "这段时间没有体重记录。",
+    "memos": "主人的备注", "mood": "精神", "no_memo": "这段时间没有备注。",
+    "photos": "照片中可见的情况", "photo_note": "这些句子由 AI 仅根据一张照片选出，不是诊断。照片保存在主人的应用中。",
+    "no_photo": "这段时间没有确认过照片。",
+    "footer": "以上为主人在 Perch Care 应用中留下的记录，不是诊断。", "expires": "此链接有效期至 {}。",
+  },
+} -%}
+{% set L = t[lang] -%}
+{% macro g(value) %}{{ "%.1f"|format(value) }}{% endmacro -%}
 <!DOCTYPE html>
 <html lang="{{ lang }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ L.title }}</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: -apple-system, 'Noto Sans KR', 'Noto Sans SC', sans-serif; font-size: 10pt; color: #333; line-height: 1.4; max-width: 800px; margin: 0 auto; padding: 16px; }
-
-  .header { background: #FF9A42; color: #fff; padding: 16px 20px; border-radius: 8px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
-  .header h1 { font-size: 16pt; }
-  .header .brand { font-size: 9pt; opacity: 0.8; }
-  .header .date { font-size: 9pt; opacity: 0.8; text-align: right; }
-
-  .two-col { display: flex; gap: 16px; margin-bottom: 16px; }
-  .two-col > div { flex: 1; }
-
-  .card { background: #F9F9F9; border-radius: 8px; padding: 14px; margin-bottom: 12px; }
-  .card h3 { font-size: 11pt; color: #FF9A42; margin-bottom: 8px; border-bottom: 1px solid #FFE0C0; padding-bottom: 4px; }
-
-  .info-row { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 9pt; }
-  .info-row .label { color: #97928A; }
-  .info-row .value { font-weight: 600; }
-
-  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
-  th { background: #F0F0F0; padding: 5px 8px; text-align: left; font-weight: 600; }
-  td { padding: 4px 8px; border-bottom: 1px solid #eee; }
-
-  .vet-notes { border: 1px dashed #ccc; border-radius: 8px; padding: 14px; margin-top: 12px; min-height: 80px; }
-  .vet-notes h3 { font-size: 10pt; color: #6B6B6B; margin-bottom: 8px; }
-
-  .footer { margin-top: 16px; font-size: 7.5pt; color: #97928A; text-align: center; border-top: 1px solid #ddd; padding-top: 8px; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 680px; padding: 24px 16px 40px; background: #fff; color: #1A1A1A; font: 15px/1.55 -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'PingFang SC', 'Noto Sans SC', sans-serif; overflow-wrap: anywhere; word-break: keep-all; }
+  h1 { font-size: 24px; line-height: 1.35; margin: 4px 0; }
+  h2 { font-size: 17px; margin: 32px 0 8px; padding-top: 16px; border-top: 1px solid #D9D6D0; }
+  p { margin: 0; }
+  .quiet, th, .axis { color: #706C64; }
+  .small { font-size: 13px; }
+  .weight { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: baseline; }
+  .weight strong { font-size: 28px; }
+  svg { display: block; width: 100%; height: auto; margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th { font-size: 13px; font-weight: 400; text-align: left; }
+  th, td { padding: 6px 12px 6px 0; border-bottom: 1px solid #ECEAE6; vertical-align: top; }
+  td, .date { font-variant-numeric: tabular-nums; }
+  td:first-child, .date { white-space: nowrap; }
+  dl { margin: 0; }
+  .entry { display: flex; gap: 16px; padding: 8px 0; border-bottom: 1px solid #ECEAE6; }
+  dt { flex: none; }
+  dd { margin: 0; min-width: 0; }
+  .memo { white-space: pre-line; }
+  footer { margin-top: 32px; }
+  @media print { body { padding: 0; font-size: 12px; } tr, .entry, svg { break-inside: avoid; } h2 { break-after: avoid; } }
 </style>
 </head>
 <body>
-  {% set t = {
-    "ko": {"title": "병원 방문 요약", "patient_info": "환자 정보", "name": "이름", "species_breed": "종/품종", "birth_date": "생년월일", "gender": "성별", "latest_weight": "최근 체중", "datetime": "일시", "type": "유형", "weight_trend": "체중 변화", "date": "날짜", "weight_g": "체중 (g)", "behavior_notes": "최근 행동/메모", "vet_notes": "수의사 메모", "all_checks": "사진 확인 기록", "types": {"full_body": "전체 외형", "part_specific": "부위별 검사", "droppings": "배변 분석", "food": "먹이 안전성"}, "disclaimer": "보호자가 Perch Care 앱에 남긴 기록을 모은 것이에요. 진단이 아니에요."},
-    "en": {"title": "Vet Visit Summary", "patient_info": "Patient Info", "name": "Name", "species_breed": "Species/Breed", "birth_date": "DOB", "gender": "Gender", "latest_weight": "Latest Weight", "datetime": "Date", "type": "Type", "weight_trend": "Weight Trend", "date": "Date", "weight_g": "Weight (g)", "behavior_notes": "Recent Behavior Notes", "vet_notes": "Veterinarian Notes", "all_checks": "Photo Checks", "types": {"full_body": "Full Body", "part_specific": "Part-Specific", "droppings": "Droppings Analysis", "food": "Food Safety"}, "disclaimer": "These are records the owner kept in the Perch Care app. They are not a diagnosis."},
-    "zh": {"title": "就诊摘要", "patient_info": "患者信息", "name": "名字", "species_breed": "种类/品种", "birth_date": "出生日期", "gender": "性别", "latest_weight": "最近体重", "datetime": "日期", "type": "类型", "weight_trend": "体重变化", "date": "日期", "weight_g": "体重 (g)", "behavior_notes": "最近行为/备注", "vet_notes": "兽医备注", "all_checks": "照片确认记录", "types": {"full_body": "全身外观", "part_specific": "部位检查", "droppings": "粪便分析", "food": "食物安全"}, "disclaimer": "以上为主人在 Perch Care 应用中留下的记录，不是诊断。"}
-  } %}
-  {% set L = t.get(lang, t["en"]) %}
+<header>
+  <p class="quiet">{{ L.title }}</p>
+  <h1>{{ s.bird_name }}</h1>
+  <p>{{ s.bird_facts|join(" · ") }}</p>
+  <p class="quiet">{{ L.period.format(s.start, s.end) }}</p>
+</header>
 
-  <div class="header">
-    <div>
-      <h1>{{ L.title }}</h1>
-      <div class="brand">Perch Care</div>
-    </div>
-    <div class="date">{{ date_from }} ~ {{ date_to }}</div>
+<section>
+  <h2>{{ L.weight }}</h2>
+  {% if s.weights %}
+  {% set first, last = s.weights[0], s.weights[-1] %}
+  <p class="quiet small">{{ L.latest }} · {{ last.date }}</p>
+  <div class="weight">
+    <strong>{{ g(last.weight) }}g</strong>
+    {% if first.date != last.date %}<span>{{ L.since.format(first.date) }} {{ "%+.1f"|format(last.weight|round(1) - first.weight|round(1))|replace("-", "−") }}g</span>{% endif %}
   </div>
-
-  <div class="two-col">
-    <div class="card">
-      <h3>{{ L.patient_info }}</h3>
-      <div class="info-row"><span class="label">{{ L.name }}</span><span class="value">{{ pet.name }}</span></div>
-      <div class="info-row"><span class="label">{{ L.species_breed }}</span><span class="value">{{ pet.species }}{% if pet.breed %} / {{ pet.breed }}{% endif %}</span></div>
-      {% if pet.birth_date %}<div class="info-row"><span class="label">{{ L.birth_date }}</span><span class="value">{{ pet.birth_date }}</span></div>{% endif %}
-      {% if pet.gender %}<div class="info-row"><span class="label">{{ L.gender }}</span><span class="value">{{ pet.gender }}</span></div>{% endif %}
-      {% if weights %}<div class="info-row"><span class="label">{{ L.latest_weight }}</span><span class="value">{{ "%.1f"|format(weights[-1].weight) }}g ({{ weights[-1].recorded_date }})</span></div>{% endif %}
-    </div>
-  </div>
-
-  {% if weights and weights|length > 1 %}
-  <div class="card">
-    <h3>{{ L.weight_trend }}</h3>
-    <div class="table-wrap">
-    <table>
-      <tr><th>{{ L.date }}</th><th>{{ L.weight_g }}</th></tr>
-      {% for w in weights[-7:] %}
-      <tr><td>{{ w.recorded_date }}</td><td>{{ "%.1f"|format(w.weight) }}</td></tr>
+  {% if first.date != last.date %}<p class="quiet small">{{ L.range.format(g(s.weights|map(attribute="weight")|min), g(s.weights|map(attribute="weight")|max)) }}</p>{% endif %}
+  {% if chart %}
+  <svg viewBox="0 0 660 200" aria-hidden="true" font-size="15">
+    <g transform="translate(52 0)">
+      {% for y, value in [(chart.top, chart.high), (chart.bottom, chart.low)] %}
+      <line x1="0" x2="600" y1="{{ y }}" y2="{{ y }}" stroke="#ECEAE6"/>
+      <text class="axis" x="-8" y="{{ y + 4 }}" text-anchor="end" fill="#706C64">{{ g(value) }}g</text>
       {% endfor %}
-    </table>
-    </div>
-  </div>
+      <polyline points="{% for x, y in chart.points %}{{ x }},{{ y }} {% endfor %}" fill="none" stroke="#706C64" stroke-width="2"/>
+      {% for x, y in chart.points %}<circle cx="{{ x }}" cy="{{ y }}" r="3.5" fill="#1A1A1A"/>{% endfor %}
+      <text x="0" y="190" fill="#706C64">{{ s.start }}</text>
+      <text x="600" y="190" text-anchor="end" fill="#706C64">{{ s.end }}</text>
+    </g>
+  </svg>
   {% endif %}
-
-  {% if dailies %}
-  {% set notes_records = [] %}
-  {% for d in dailies[-7:] %}{% if d.notes %}{% if notes_records.append(d) %}{% endif %}{% endif %}{% endfor %}
-  {% if notes_records %}
-  <div class="card">
-    <h3>{{ L.behavior_notes }}</h3>
-    {% for d in notes_records %}
-    <div style="font-size: 8.5pt; margin-bottom: 4px;">
-      <strong>{{ d.recorded_date }}</strong>: {{ d.notes }}
-    </div>
+  <p class="quiet small">{{ L.rule }}</p>
+  <table>
+    <tr><th scope="col">{{ L.date }}</th><th scope="col">{{ L.daily }}</th><th scope="col">{{ L.measured }}</th></tr>
+    {% for day in s.weights|reverse %}
+    <tr>
+      <td>{{ day.date }}</td>
+      <td><strong>{{ g(day.weight) }}g</strong></td>
+      <td>{% for m in day.measurements %}{{ m.time or L.no_time }}{% if day.measurements|length > 1 %} {{ g(m.weight) }}g{% endif %}{% if m.source == "shelter" %} ({{ L.shelter }}){% endif %}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+    </tr>
     {% endfor %}
-  </div>
+  </table>
+  {% else %}
+  <p class="quiet">{{ L.no_weight }}</p>
   {% endif %}
+</section>
+
+<section>
+  <h2>{{ L.memos }}</h2>
+  {% if s.memos %}
+  <dl>
+    {% for m in s.memos %}
+    <div class="entry"><dt class="quiet date">{{ m.date }}</dt><dd>{% if m.mood %}<div>{{ L.mood }}: {{ m.mood }}</div>{% endif %}{% if m.memo %}<div class="memo">{{ m.memo }}</div>{% endif %}</dd></div>
+    {% endfor %}
+  </dl>
+  {% else %}
+  <p class="quiet">{{ L.no_memo }}</p>
   {% endif %}
+</section>
 
-  {% if health_checks %}
-  <div class="card">
-    <h3>{{ L.all_checks }}</h3>
-    <div class="table-wrap">
-    <table>
-      <tr><th>{{ L.datetime }}</th><th>{{ L.type }}</th></tr>
-      {% for hc in health_checks[:10] %}
-      <tr>
-        <td>{{ hc.checked_at.strftime('%Y-%m-%d') }}</td>
-        <td>{{ L.types.get(hc.check_type, hc.check_type) }}</td>
-      </tr>
-      {% endfor %}
-    </table>
-    </div>
-  </div>
+<section>
+  <h2>{{ L.photos }}</h2>
+  {% if s.photo_checks %}
+  <p class="quiet small">{{ L.photo_note }}</p>
+  <dl>
+    {% for c in s.photo_checks %}
+    <div class="entry"><dt class="quiet date">{{ c.date }}</dt><dd><strong>{{ c.target }}</strong>{% for line in c.lines %}<div>{{ line }}</div>{% endfor %}</dd></div>
+    {% endfor %}
+  </dl>
+  {% else %}
+  <p class="quiet">{{ L.no_photo }}</p>
   {% endif %}
+</section>
 
-  <div class="vet-notes">
-    <h3>{{ L.vet_notes }}</h3>
-  </div>
-
-  <div class="footer">
-    Perch Care | {{ generated_at.strftime('%Y-%m-%d') }} | {{ L.disclaimer }}
-  </div>
+<footer class="quiet small">
+  <p>{{ L.footer }}</p>
+  {% if expires_on %}<p>{{ L.expires.format(expires_on) }}</p>{% endif %}
+</footer>
 </body>
 </html>

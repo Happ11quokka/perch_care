@@ -6,6 +6,7 @@
 - DB fixture를 쓰지 않는 테스트에서는 Postgres를 띄우지 않는다.
 """
 import asyncio
+import inspect
 import atexit
 import os
 import shutil
@@ -66,7 +67,7 @@ from sqlalchemy.pool import NullPool  # noqa: E402
 from app.database import async_session_factory  # noqa: E402
 from app.limiter import limiter  # noqa: E402
 from app.main import app  # noqa: E402
-from app.services import push_service  # noqa: E402
+from app.services import notify_service, push_service  # noqa: E402
 from app.utils import email, security  # noqa: E402
 
 # TestClient는 요청마다 이벤트 루프가 달라서 커넥션을 재사용할 수 없다.
@@ -143,34 +144,52 @@ def sql(database):
 def fakes(monkeypatch):
     """AI, 푸시, 메일, 소셜 토큰 검증만 바꾼다. 나머지는 실제 코드가 돈다."""
     f = SimpleNamespace(
-        ai_reply="테스트 답변",      # OpenAI가 돌려줄 글. 예외를 넣으면 그 예외가 난다
+        ai_reply="테스트 답변",      # OpenAI가 돌려줄 글. 예외를 넣으면 그 예외가 나고, 함수를 넣으면 요청마다 부른다(늦는 답은 async 함수)
         ai_requests=[],             # OpenAI에 보낸 요청
         pushes=[],                  # 보낸 푸시: token, title, body, data
         push_result=(True, False),  # (성공 여부, 만료된 토큰인지)
-        emails=[],                  # 보낸 메일: to, code
+        emails=[],                  # 보낸 코드 메일: to, code, language
+        notices=[],                 # 코드가 없는 안내 메일: to, subject, text, html
         social={},                  # 소셜 토큰 → 검증된 신원. 없는 토큰은 검증 실패
     )
 
     async def ai(self, **request):
         f.ai_requests.append(request)
-        if isinstance(f.ai_reply, Exception):
-            raise f.ai_reply
+        reply = f.ai_reply(request) if callable(f.ai_reply) else f.ai_reply
+        if inspect.isawaitable(reply):
+            reply = await reply
+        if isinstance(reply, Exception):
+            raise reply
         if request.get("stream"):
-            return _ai_stream(f.ai_reply)
-        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=f.ai_reply))])
+            return _ai_stream(reply)
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=reply))])
 
     def push(token, title, body, data, access_token):
         f.pushes.append({"token": token, "title": title, "body": body, "data": data})
         return f.push_result
 
     monkeypatch.setattr(AsyncCompletions, "create", ai)
+    monkeypatch.setattr(push_service, "is_configured", lambda: True)
     monkeypatch.setattr(push_service, "_get_access_token", lambda: "test")
     monkeypatch.setattr(push_service, "_send_single", push)
     monkeypatch.setattr(email, "send_reset_code_email",
-                        lambda to_email, code: f.emails.append({"to": to_email, "code": code}))
+                        lambda to_email, code, language: f.emails.append(
+                            {"to": to_email, "code": code, "language": language}))
+    monkeypatch.setattr(email, "send_signup_code_email",
+                        lambda to_email, code, language: f.emails.append(
+                            {"to": to_email, "code": code, "language": language}))
+    monkeypatch.setattr(email, "_deliver",
+                        lambda to_email, subject, text, html: f.notices.append(
+                            {"to": to_email, "subject": subject, "text": text, "html": html}))
     for verify in ("verify_google_id_token", "verify_apple_id_token", "verify_kakao_access_token"):
         monkeypatch.setattr(security, verify, f.social.get)
     return f
+
+
+@pytest.fixture
+def send_pushes(database, fakes):
+    """요청이 저장해 둔 푸시를 보낸다. 운영에서는 스케줄러가 5초마다 한다. 결과는 fakes.pushes에 있다."""
+    return lambda: asyncio.run(notify_service.deliver_pending())
 
 
 async def _ai_stream(reply: str):
@@ -216,6 +235,15 @@ def new_user(client):
 @pytest.fixture
 def user(new_user):
     return new_user()
+
+
+@pytest.fixture
+def operator(database, fakes, monkeypatch):
+    """운영자 키를 가진 클라이언트: operator.get("/admin/...")"""
+    monkeypatch.setattr(get_settings(), "admin_api_key", "test-operator-key")
+    api = _client("10.0.2.1")
+    api.headers["X-Admin-API-Key"] = "test-operator-key"
+    return api
 
 
 @pytest.fixture

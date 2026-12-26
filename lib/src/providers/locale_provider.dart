@@ -70,8 +70,12 @@ class LocaleProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// 현재 설정된 언어 코드 (null이면 기기 설정)
-  String? get currentLanguageCode => _locale?.languageCode;
+  /// 화면에 실제로 보이는 언어. `main.dart`의 `localeResolutionCallback`과 같은 규칙이다.
+  String get displayedLanguageCode {
+    final code = _locale?.languageCode ??
+        WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+    return supportedLocales.any((l) => l.languageCode == code) ? code : 'ko';
+  }
 }
 
 // ---------------------------------------------------------------------------

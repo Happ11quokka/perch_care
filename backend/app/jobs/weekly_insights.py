@@ -1,153 +1,90 @@
-"""Weekly insights job — generates AI health insights for all users' pets.
+"""한 주 기록을 돌아보라는 알림. 지난 한 주에 기록이 있고 이 알림을 켠 사용자에게만 보낸다.
+
+기록을 외부로 보내거나 글을 만들지 않는다. 파일 이름은 cron이 부르는 이름이라 그대로 둔다.
 
 Run via Railway Cron Job: python -m app.jobs.weekly_insights
 Schedule: 0 0 * * 1 (UTC 00:00 Monday = KST 09:00 Monday)
 """
 import asyncio
 import logging
-from collections import defaultdict
+from datetime import date
+from uuid import UUID
 
-from sqlalchemy import select, delete
+from sqlalchemy import exists, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import async_session_factory
 import app.models  # noqa: F401 — register all ORM mappers
-from app.models.pet import Pet
-from app.models.user import User
 from app.models.device_token import DeviceToken
-from app.models.notification import Notification
-from app.services.insights_service import generate_weekly_insight
-from app.services.push_service import send_push_notifications_batch
+from app.models.pet import Pet
+from app.services.insights_service import last_week
+from app.services.notify_service import NotificationKind, deliver_pending, notify
+from app.services.record_reminder_service import RECORDS
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 
+# 출시된 앱에는 보여 줄 요약이 없고 새 앱은 그래프를 연다. 요약이 왔다고 말하지 않는다.
 MESSAGES = {
     "zh": {
-        "title": "本周健康洞察已生成 🐦",
-        "body": "查看{pet_name}的每周健康变化分析吧～",
+        "title": "回顾一下这一周的记录吧 🐦",
+        "body": "看看{pet_name}这一周的记录吧",
     },
     "ko": {
-        "title": "이번 주 건강 인사이트가 도착했어요 🐦",
-        "body": "{pet_name}의 주간 건강 변화를 확인해보세요~",
+        "title": "한 주 기록을 돌아볼까요? 🐦",
+        "body": "{pet_name}의 한 주 기록을 확인해 보세요",
     },
     "en": {
-        "title": "Weekly health insights ready 🐦",
-        "body": "Check {pet_name}'s weekly health analysis!",
+        "title": "Look back at the week 🐦",
+        "body": "See {pet_name}'s records from the past week.",
     },
 }
 
-DEFAULT_LANG = "zh"
 
-
-async def _get_users_with_pets(db: AsyncSession) -> list[tuple[User, list[Pet]]]:
-    """전체 사용자와 그 사용자의 펫 목록을 반환."""
-    user_result = await db.execute(select(User))
-    users = list(user_result.scalars().all())
-
-    result = []
-    for user in users:
-        pet_result = await db.execute(
-            select(Pet).where(Pet.user_id == user.id)
-        )
-        pets = list(pet_result.scalars().all())
-        if pets:
-            result.append((user, pets))
-
-    return result
+async def _recorded_birds(db: AsyncSession, start: date, end: date) -> dict[UUID, tuple[UUID, str]]:
+    """그 기간에 기록이 있는 사용자마다 먼저 등록한 새의 (id, 이름). 기기가 없는 사용자는 뺀다."""
+    recorded = or_(*(
+        exists().where(record.pet_id == Pet.id, record.recorded_date.between(start, end), written)
+        for record, written in RECORDS
+    ))
+    birds: dict[UUID, tuple[UUID, str]] = {}
+    for user_id, pet_id, name in await db.execute(
+        select(Pet.user_id, Pet.id, Pet.name)
+        .where(recorded, exists().where(DeviceToken.user_id == Pet.user_id))
+        .order_by(Pet.created_at)
+    ):
+        birds.setdefault(user_id, (pet_id, name))
+    return birds
 
 
 async def run():
-    logger.info("=== Weekly insights job started ===")
-
+    logger.info("=== Weekly summary job started ===")
+    start, end = last_week()
     async with async_session_factory() as db:
-        # 1. 전체 사용자 + 펫 조회
-        user_pets = await _get_users_with_pets(db)
-        logger.info(f"Users with pets: {len(user_pets)}")
+        birds = await _recorded_birds(db, start, end)
 
-        if not user_pets:
-            logger.info("No users to generate insights for. Exiting.")
-            return
+    # 사용자마다 세션과 commit을 나눈다. 한 사람의 실패가 다른 사람에게 번지지 않는다.
+    saved = 0
+    for user_id, (pet_id, pet_name) in birds.items():
+        texts = {
+            language: {"title": text["title"], "body": text["body"].format(pet_name=pet_name)}
+            for language, text in MESSAGES.items()
+        }
+        try:
+            async with async_session_factory() as db:
+                # 같은 주에 두 번 돌아도 한 번만 보낸다.
+                saved += len(await notify(
+                    db, [user_id], NotificationKind.WEEKLY_SUMMARY, texts,
+                    type="insight", data={"type": "weekly_insight", "pet_id": str(pet_id)}, once=start.isoformat(),
+                ))
+                await db.commit()
+        except Exception:
+            logger.exception("Failed weekly summary for user %s", user_id)
+    logger.info("Saved %d weekly notifications for %d users with records", saved, len(birds))
 
-        insights_count = 0
-        user_ids_notified = []
-
-        # 2. 각 펫에 대해 인사이트 생성
-        for user, pets in user_pets:
-            # 사용자 언어 결정 (DeviceToken에서)
-            dt_result = await db.execute(
-                select(DeviceToken.language)
-                .where(DeviceToken.user_id == user.id)
-                .limit(1)
-            )
-            lang = dt_result.scalar_one_or_none() or DEFAULT_LANG
-            if lang not in MESSAGES:
-                lang = DEFAULT_LANG
-
-            pet_names = []
-            for pet in pets:
-                try:
-                    await generate_weekly_insight(db, pet.id, user.id, lang)
-                    insights_count += 1
-                    pet_names.append(pet.name)
-                    logger.info(f"Generated insight for pet {pet.name} (user {user.id})")
-                except Exception as e:
-                    logger.error(f"Failed to generate insight for pet {pet.id}: {e}")
-
-            if pet_names:
-                user_ids_notified.append((user.id, pet_names, lang))
-
-        await db.commit()
-        logger.info(f"Generated {insights_count} insights total")
-
-        # 3. FCM 푸시 발송
-        total_success = 0
-        total_failure = 0
-        all_invalid: list[str] = []
-
-        for user_id, pet_names, lang in user_ids_notified:
-            dt_result = await db.execute(
-                select(DeviceToken).where(DeviceToken.user_id == user_id)
-            )
-            device_tokens = list(dt_result.scalars().all())
-
-            if not device_tokens:
-                continue
-
-            msg = MESSAGES[lang]
-            pet_name_str = pet_names[0] if pet_names else ""
-            title = msg["title"]
-            body = msg["body"].format(pet_name=pet_name_str)
-
-            tokens = [dt.token for dt in device_tokens]
-            success, failure, invalid = send_push_notifications_batch(
-                tokens=tokens, title=title, body=body,
-                data={"type": "weekly_insight"},
-            )
-            total_success += success
-            total_failure += failure
-            all_invalid.extend(invalid)
-
-            # 인앱 알림 생성
-            db.add(Notification(
-                user_id=user_id,
-                type="insight",
-                title=title,
-                message=body,
-            ))
-
-        if all_invalid:
-            await db.execute(
-                delete(DeviceToken).where(DeviceToken.token.in_(all_invalid))
-            )
-            logger.info(f"Removed {len(all_invalid)} invalid tokens")
-
-        await db.commit()
-        logger.info(f"Push total — success: {total_success}, failure: {total_failure}")
-        logger.info(f"Created {len(user_ids_notified)} in-app notifications")
-
-    logger.info("=== Weekly insights job completed ===")
+    await deliver_pending()
+    logger.info("=== Weekly summary job completed ===")
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
     asyncio.run(run())

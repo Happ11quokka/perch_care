@@ -12,6 +12,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:perch_care/src/services/api/api_client.dart';
 import 'package:perch_care/src/services/api/token_service.dart';
@@ -46,6 +47,20 @@ void main() {
       accessToken: 'old',
       refreshToken: 'refresh',
     );
+  });
+
+  test('로그인 전에 보내는 요청에도 앱의 언어를 알린다', () async {
+    ApiClient.languageCodeResolver = () => 'zh';
+    addTearDown(() => ApiClient.languageCodeResolver = null);
+    final seen = <Map<String, String>>[];
+    _installClient(MockClient((request) async {
+      seen.add(request.headers);
+      return http.Response('{}', 200);
+    }));
+    await ApiClient.instance
+        .post('/auth/reset-password', body: {'email': 'a@b.c'}, auth: false);
+    expect(seen.single['Accept-Language'], 'zh');
+    expect(seen.single, isNot(contains('Authorization')));
   });
 
   group('F01 — retry after refresh uses the new access token', () {
@@ -219,6 +234,51 @@ void main() {
 
       expect(refreshCalls, 2);
       expect(TokenService.instance.accessToken, 'new');
+    });
+  });
+
+  group('로그인한 사용자가 바뀌는 동안', () {
+    String token(String user) =>
+        'h.${base64Url.encode(utf8.encode(jsonEncode({'sub': user})))}.s';
+    final tokens = TokenService.instance;
+
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    for (final next in [null, 'user-b']) {
+      test('보낸 요청의 답은 ${next == null ? '로그아웃한 뒤' : '다음 사람'}에게 오지 않는다',
+          () async {
+        await tokens.saveTokens(accessToken: token('user-a'), refreshToken: 'a');
+        final requests = <String>[];
+        _installClient(MockClient((request) async {
+          requests.add(request.headers['Authorization']!);
+          next == null
+              ? await tokens.clearTokens()
+              : await tokens.saveTokens(
+                  accessToken: token(next),
+                  refreshToken: 'b',
+                );
+          return http.Response('["user-a"]', 200);
+        }));
+        await expectLater(
+          ApiClient.instance.get('/pets/'),
+          throwsA(isA<ApiException>()),
+        );
+        expect(requests, ['Bearer ${token('user-a')}']);
+        expect(tokens.userId, next);
+      });
+    }
+
+    test('로그인이 풀리면 주인을 기억하고, 로그아웃하면 잊는다', () async {
+      await tokens.saveTokens(accessToken: token('user-a'), refreshToken: 'a');
+      _installClient(MockClient((_) async => _expired()));
+      await expectLater(ApiClient.instance.get('/pets/'), throwsA(anything));
+      expect((tokens.userId, tokens.ownerId), (null, 'user-a'));
+      expect(tokens.expired.value, isTrue);
+
+      await tokens.saveTokens(accessToken: token('user-a'), refreshToken: 'a');
+      expect(tokens.expired.value, isFalse);
+      await tokens.clearTokens();
+      expect((tokens.ownerId, tokens.expired.value), (null, false));
     });
   });
 

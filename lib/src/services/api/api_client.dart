@@ -28,8 +28,8 @@ class ApiClient {
 
   static const _requestTimeout = Duration(seconds: 10);
   static const _refreshTimeout = Duration(seconds: 5);
-  static const _uploadTimeout = Duration(seconds: 30);
   static const _aiTimeout = Duration(seconds: 60);
+  static const _fileTimeout = Duration(seconds: 60);
 
   String get _baseUrl => Environment.apiBaseUrl;
   final _tokenService = TokenService.instance;
@@ -38,10 +38,12 @@ class ApiClient {
   Map<String, String> get _headers {
     return {
       'Content-Type': 'application/json',
+      'Accept-Language': acceptLanguage,
     };
   }
 
-  String get _acceptLanguage {
+  /// 서버에 보내는 앱 언어.
+  String get acceptLanguage {
     final appLang = languageCodeResolver?.call();
     if (appLang != null) return appLang;
     final locale = ui.PlatformDispatcher.instance.locale;
@@ -54,7 +56,7 @@ class ApiClient {
     return {
       'Content-Type': 'application/json',
       'Authorization': 'Bearer $token',
-      'Accept-Language': _acceptLanguage,
+      'Accept-Language': acceptLanguage,
     };
   }
 
@@ -63,6 +65,17 @@ class ApiClient {
     final uri = Uri.parse('$_baseUrl$path').replace(queryParameters: queryParams);
     final response = await _makeRequest(() => _httpClient.get(uri, headers: _authHeaders));
     return _handleResponse(response);
+  }
+
+  /// 파일을 돌려주는 GET 요청.
+  Future<Uint8List> getFile(String path) async {
+    final uri = Uri.parse('$_baseUrl$path');
+    final response = await _makeRequest(
+      () => _httpClient.get(uri, headers: _authHeaders),
+      timeout: _fileTimeout,
+    );
+    if (response.statusCode != 200) _handleError(response);
+    return response.bodyBytes;
   }
 
   /// POST 요청
@@ -80,6 +93,18 @@ class ApiClient {
     return _handleResponse(response);
   }
 
+  /// 파일을 돌려주는 POST 요청. 줄 파일이 없으면(204) null.
+  Future<Uint8List?> postForFile(String path, {required Map<String, dynamic> body}) async {
+    final uri = Uri.parse('$_baseUrl$path');
+    final response = await _makeRequest(
+      () => _httpClient.post(uri, headers: _authHeaders, body: jsonEncode(body)),
+      timeout: _fileTimeout,
+    );
+    if (response.statusCode == 204) return null;
+    if (response.statusCode != 200) _handleError(response);
+    return response.bodyBytes;
+  }
+
   /// PUT 요청
   Future<dynamic> put(String path, {Map<String, dynamic>? body}) async {
     final uri = Uri.parse('$_baseUrl$path');
@@ -89,26 +114,21 @@ class ApiClient {
     return _handleResponse(response);
   }
 
-  /// DELETE 요청
-  Future<void> delete(String path, {Map<String, dynamic>? body}) async {
+  /// PATCH 요청
+  Future<dynamic> patch(String path, {Map<String, dynamic>? body}) async {
+    final uri = Uri.parse('$_baseUrl$path');
+    final response = await _makeRequest(
+      () => _httpClient.patch(uri, headers: _authHeaders, body: body != null ? jsonEncode(body) : null),
+    );
+    return _handleResponse(response);
+  }
+
+  /// DELETE 요청. 돌려주는 것이 없으면(204) null.
+  Future<dynamic> delete(String path, {Map<String, dynamic>? body}) async {
     final uri = Uri.parse('$_baseUrl$path');
     final response = await _makeRequest(
       () => _httpClient.delete(uri, headers: _authHeaders, body: body != null ? jsonEncode(body) : null),
     );
-    if (response.statusCode != 204 && response.statusCode != 200) {
-      _handleError(response);
-    }
-  }
-
-  /// 멀티파트 파일 업로드
-  Future<dynamic> uploadFile(String path, Uint8List fileBytes, String fileName) async {
-    final uri = Uri.parse('$_baseUrl$path');
-    final request = http.MultipartRequest('POST', uri);
-    request.headers['Authorization'] = 'Bearer ${_tokenService.accessToken}';
-    request.files.add(http.MultipartFile.fromBytes('file', fileBytes, filename: fileName));
-
-    final streamedResponse = await _httpClient.send(request).timeout(_uploadTimeout);
-    final response = await http.Response.fromStream(streamedResponse);
     return _handleResponse(response);
   }
 
@@ -140,13 +160,16 @@ class ApiClient {
       return http.Response.fromStream(streamedResponse);
     }
 
+    final user = _tokenService.userId;
     var response = await sendRequest();
+    _dropIfUserChanged(user);
 
     // 401이면 토큰 갱신 후 재시도
     if (response.statusCode == 401 && _tokenService.refreshToken != null) {
       final refreshed = await _refreshToken();
       if (refreshed) {
         response = await sendRequest();
+        _dropIfUserChanged(user);
       }
     }
 
@@ -166,17 +189,28 @@ class ApiClient {
   /// 토큰 갱신이 포함된 요청 래퍼
   Future<http.Response> _makeRequest(Future<http.Response> Function() request, {Duration? timeout}) async {
     final effectiveTimeout = timeout ?? _requestTimeout;
+    final user = _tokenService.userId;
     var response = await request().timeout(effectiveTimeout);
+    _dropIfUserChanged(user);
 
     // 401이면 토큰 갱신 시도
     if (response.statusCode == 401 && _tokenService.refreshToken != null) {
       final refreshed = await _refreshToken();
       if (refreshed) {
         response = await request().timeout(effectiveTimeout);
+        _dropIfUserChanged(user);
       }
     }
 
     return response;
+  }
+
+  /// 기다리는 동안 [user]가 로그아웃했거나 다른 사람이 로그인했으면 앞 사람의 답을 버린다.
+  /// 다음 사람의 화면이나 저장소에 들어가지 않는다.
+  void _dropIfUserChanged(String? user) {
+    if (user != null && _tokenService.userId != user) {
+      throw ApiException(statusCode: 401, message: 'Signed-in user changed');
+    }
   }
 
   /// 외부에서 토큰 갱신이 필요할 때 (예: SSE 스트리밍)
@@ -239,6 +273,9 @@ class ApiClient {
         )
         .timeout(_refreshTimeout);
 
+    // 기다리는 동안 로그아웃했거나 다른 계정으로 로그인했으면 그 세션을 건드리지 않는다.
+    if (_tokenService.refreshToken != refreshToken) return false;
+
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       await _tokenService.saveTokens(
@@ -253,7 +290,7 @@ class ApiClient {
         debugPrint('[ApiClient] Refresh token rejected: ${response.statusCode}');
       }
       try {
-        await _tokenService.clearTokens();
+        await _tokenService.expire();
       } catch (_) {/* ignore cleanup errors */}
       return false;
     }

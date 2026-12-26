@@ -31,6 +31,8 @@ const _lightSurfaces = <String, Color>{
   'gray100': AppColors.gray100,
   'gray200': AppColors.gray200,
   'brandLight': AppColors.brandLight,
+  'surfacePage': AppColors.surfacePage,
+  'surfaceSunken': AppColors.surfaceSunken,
 };
 
 void main() {
@@ -39,6 +41,8 @@ void main() {
       'textSecondary': AppColors.textSecondary,
       'brandTextOnLight': AppColors.brandTextOnLight,
       'mediumGray': AppColors.mediumGray,
+      'statusCaution': AppColors.statusCaution,
+      'statusDangerText': AppColors.statusDangerText,
       'nearBlack': AppColors.nearBlack,
     }.entries) {
       for (final bg in _lightSurfaces.entries) {

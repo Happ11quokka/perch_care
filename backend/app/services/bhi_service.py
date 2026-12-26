@@ -28,6 +28,7 @@ from app.models.weight_record import WeightRecord
 from app.models.food_record import FoodRecord
 from app.models.water_record import WaterRecord
 from app.schemas.bhi import BHIResponse
+from app.services.growth_stage import released_app_stage
 
 logger = logging.getLogger(__name__)
 
@@ -223,12 +224,13 @@ async def _calc_water_score(db: AsyncSession, pet_id: UUID, target_date: date) -
 
 
 async def _find_latest_record_date(db: AsyncSession, pet_id: UUID, up_to: date) -> date | None:
-    """pet_id의 가장 최근 기록 날짜를 반환 (weight/food/water 중 가장 최신)."""
+    """점수를 낼 기록이 있는 가장 최근 날짜를 반환 (weight/food/water 중 가장 최신)."""
     q_weight = select(WeightRecord.recorded_date.label("d")).where(
         WeightRecord.pet_id == pet_id, WeightRecord.recorded_date <= up_to
     )
     q_food = select(FoodRecord.recorded_date.label("d")).where(
-        FoodRecord.pet_id == pet_id, FoodRecord.recorded_date <= up_to
+        FoodRecord.pet_id == pet_id, FoodRecord.recorded_date <= up_to,
+        FoodRecord.target_grams > 0,  # 새 앱의 기록만 있는 날은 점수를 낼 수 없다
     )
     q_water = select(WaterRecord.recorded_date.label("d")).where(
         WaterRecord.pet_id == pet_id, WaterRecord.recorded_date <= up_to
@@ -264,7 +266,7 @@ async def calculate_bhi_with_context(db: AsyncSession, pet_id: UUID, target_date
         from fastapi import HTTPException, status
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pet not found")
 
-    growth_stage = pet.growth_stage or 'adult'
+    growth_stage = released_app_stage(pet, target_date) or 'adult'
 
     weight_score, has_weight, w_rel, w_abs, w_t, w_t7 = await _calc_weight_score(db, pet_id, target_date, growth_stage, pet)
     food_score, has_food, food_total, food_target = await _calc_food_score(db, pet_id, target_date)

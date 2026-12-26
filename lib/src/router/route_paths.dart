@@ -8,40 +8,19 @@ class RoutePaths {
   static const String login = '/login';
   static const String signup = '/signup';
   static const String emailLogin = '/email-login';
-  static const String forgotPasswordMethod = '/forgot-password/method';
-  static const String forgotPasswordCode = '/forgot-password/code';
+  static const String emailPassword = '/email-login/password';
   static const String forgotPasswordReset = '/forgot-password/reset';
   static const String termsDetailPublic = '/terms/detail';
 
-  // 탭 루트 경로
-  static const String home = '/home';
-  static const String weightDetail = '/weight-detail';
-  static const String aiEncyclopedia = '/ai-encyclopedia';
+  // 탭 첫 화면
+  static const String angbaksa = '/angbaksa';
+  static const String records = '/records';
+  static const String profile = '/profile';
 
-  // 홈 탭 하위 경로 (full: /home/...)
-  static const String notification = '/home/notification';
-  static const String profile = '/home/profile';
-  static const String petProfileDetail = '/home/pet/profile/detail';
-  static const String petAdd = '/home/pet/add';
-  static const String foodRecord = '/home/food/record';
-  static const String waterRecord = '/home/water/record';
-  static const String wciIndex = '/home/wci/index';
-  static const String bhiDetail = '/home/bhi/detail';
-  static const String profileSetup = '/home/profile/setup';
-  static const String profileSetupComplete = '/home/profile/setup/complete';
-  static const String termsDetail = '/home/terms/detail';
-  static const String faq = '/home/faq';
+  // 기록 탭 하위 경로
+  static const String notification = '/records/notification';
+  static const String vetSummary = '/records/vet-summary';
 
-  // 체중 탭 하위 경로 (full: /weight-detail/...)
-  static const String weightRecord = '/weight-detail/record';
-  static const String weightAddToday = '/weight-detail/add/today';
-  static const String weightAdd = '/weight-detail/add/:date';
-
-  // 건강체크 하위 경로 (full: /home/health-check/...)
-  static const String healthCheck = '/home/health-check';
-  static const String healthCheckCapture = '/home/health-check/capture';
-  static const String healthCheckAnalyzing = '/home/health-check/analyzing';
-  static const String healthCheckResult = '/home/health-check/result';
-  static const String healthCheckHistory = '/home/health-check/history';
-  static const String vetSummary = '/home/health-check/vet-summary';
+  // 디자인 부품 견본 (디버그 빌드에만 등록)
+  static const String componentGallery = '/debug/components';
 }

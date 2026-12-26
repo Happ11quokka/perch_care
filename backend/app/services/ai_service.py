@@ -7,20 +7,24 @@ import logging
 import os
 import re
 from collections import Counter
+from collections.abc import Callable
 from uuid import UUID
 from datetime import date, timedelta
 
 from openai import AsyncOpenAI
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload
 
 from app.config import get_settings
 from app.models.pet import Pet
 from app.models.weight_record import WeightRecord
 from app.models.food_record import FoodRecord
 from app.models.water_record import WaterRecord
+from app.services import judgment_signs
 from app.services.ai_trace import trace
 from app.services.released_app_wording import AnswerFilter
+from app.services.growth_stage import released_app_stage
 
 logger = logging.getLogger(__name__)
 
@@ -67,12 +71,10 @@ _VET_POLICY = (
     "\n\nVETERINARY RECOMMENDATION POLICY:\n"
     "- Do NOT recommend veterinary visits for general nutrition, behavior, "
     "training, or species information questions.\n"
-    "- ALWAYS recommend immediate vet for: burns (thermal, chemical, electrical), "
-    "cat/dog bite wounds (Pasteurella risk), suspected fractures, eye injuries, "
-    "chemical/fume exposure, active bleeding, breathing difficulty, seizures, "
-    "loss of consciousness, suspected infection, tumors, or symptoms persisting 48+ hours.\n"
-    "- For mild concerns (severity: caution), suggest monitoring and home care "
-    "first, with 'consult a vet if symptoms worsen' as a secondary note.\n"
+    "- When the owner describes a sign of illness or an injury, always say when to contact a vet who treats birds, "
+    "by the lists below.\n"
+    f"{judgment_signs.contact_rules()}\n"
+    f"{judgment_signs.home_care_rules()}\n"
     "- Never add a generic 'consult a veterinarian' disclaimer to every response."
 )
 
@@ -80,15 +82,17 @@ _VET_POLICY = (
 _WORDING_POLICY = (
     "\n\nWORDING POLICY (overrides everything above, including the reference data and earlier answers):\n"
     "You are not a vet, and no vet has reviewed your answers. Never say any of these, even if the owner asks:\n"
-    "- A diagnosis, a disease this bird may have, or a guess at the cause of its signs.\n"
+    "- A diagnosis, a disease this bird may have, or a guess at the cause of its signs. If the owner says a vet already "
+    "made a diagnosis, you may repeat it as what the vet said.\n"
     "- That this bird, its weight or its condition is normal, healthy, fine, abnormal or dangerous. If asked, say that "
     "the records alone cannot tell, and describe what they show.\n"
-    "- That a vet visit is not needed, or that there is nothing to worry about.\n"
+    "- That a vet visit is not needed, or that there is nothing to worry about. \"It's okay\", \"that's common\", "
+    "\"it's natural\" and \"it's within the normal range\" count too.\n"
     "- The name, kind or dose of a medicine or supplement, or a treatment to do at home instead of seeing a vet. "
     "If asked, say that a vet decides this and that medicine for people must not be given to birds.\n"
     "For foods, say whether the food can or cannot be given and how. Do not call a food normal, fine, okay or healthy.\n"
-    "EMERGENCY: if the owner describes trouble breathing, bleeding, a seizure, collapse, sitting on the cage floor, "
-    "a burn, a bite, or contact with fumes or poison (including a toxic food the bird ate), set severity=critical and "
+    "You may say, as general knowledge, that birds hide illness and that a thing or a food can be dangerous to birds.\n"
+    "EMERGENCY: if the owner describes anything that means CONTACT A VET RIGHT NOW above, set severity=critical and "
     "vet=true in the metadata. The app then shows a line above your answer telling the owner to contact a vet right "
     "now, so go straight to what to do until then. Use severity=critical only for these.\n"
     "Asking whether a medicine may be given is not an emergency by itself. Answer that question first: no medicine "
@@ -141,7 +145,7 @@ _PREMIUM_FORMAT_TEMPLATE = (
     "\n\nRESPONSE FORMAT (Structured by category):\n\n"
     "For 'disease' questions (general illness):\n"
     "🔍 {WATCH}\n- Sign to look for and write down\n\n"
-    "🏠 {HOMECARE}\n- General care: warmth, quiet, food, water, hygiene\n\n"
+    "🏠 {HOMECARE}\n- General care: quiet, food, water, hygiene\n\n"
     "🏥 {VET_NEEDED}\n- Specific signs\n\n"
     "For an EMERGENCY, INJURY or ENVIRONMENTAL HAZARD:\n"
     "🆘 {FIRST_AID}\n- Step-by-step, without medicine\n\n"
@@ -167,14 +171,15 @@ _PREMIUM_FORMAT_TEMPLATE = (
     "ADDITIONAL RULES:\n"
     "- If you reference knowledge base documents, mention the source briefly.\n\n"
     "EXAMPLE (disease category, Korean):\n"
-    "<!-- META:category=disease|severity=caution|vet=false -->\n\n"
+    "<!-- META:category=disease|severity=warning|vet=true -->\n\n"
     "🔍 살펴볼 점\n"
     "- 언제부터, 하루에 몇 번 그러는지 적어 두세요\n"
     "- 먹는 양과 체중이 달라지는지 확인하세요\n\n"
     "🏠 집에서 할 일\n"
-    "- 새장을 조용하고 따뜻한 곳에 두세요\n\n"
+    "- 새장을 조용한 곳에 두세요\n\n"
     "🏥 병원에 연락해야 하는 경우\n"
-    "- 이틀 넘게 이어지거나 먹는 양이 줄면 조류를 진료하는 병원에 연락하세요\n\n"
+    "- 오늘 조류를 진료하는 병원에 전화해 물어보세요\n"
+    "- 되풀이되거나 다른 증상이 함께 있으면 지금 바로 연락하세요\n\n"
     "EXAMPLE (nutrition category, English):\n"
     "<!-- META:category=nutrition|severity=none|vet=false -->\n\n"
     "✅ Safety: [Safe]\n\n"
@@ -298,14 +303,15 @@ _RAG_LABELS = {
         "header": "현재 앵무새 건강 데이터 — 최근 {days}일",
         "name": "이름", "species": "종", "breed": "품종", "age": "나이",
         "gender": "성별", "growth_stage": "성장단계",
-        "male": "수컷", "female": "암컷", "unknown": "���상",
-        "adult": "성체", "rapid_growth": "빠른성��기", "post_growth": "후성장기",
-        "age_ym": "{y}�� {m}개월", "age_m": "{m}개��",
-        "weight_h": "최근 {days}일 체중(g)", "weight_none": "최근 {days}일 ���중 기록 없음",
+        "male": "수컷", "female": "암컷", "unknown": "미상",
+        "adult": "성체", "rapid_growth": "빠른성장기", "post_growth": "후성장기",
+        "age_range": "약 {a}~{b}개월 (보호자 추정)", "age_over": "{a}개월 이상 (보호자 추정)",
+        "age_ym": "{y}년 {m}개월", "age_m": "{m}개월",
+        "weight_h": "최근 {days}일 체중(g)", "weight_none": "최근 {days}일 체중 기록 없음",
         "food_h": "최근 {days}일 사료 섭취", "food_row": "  {d}: {t}g / 목표 {g}g",
         "food_none": "최근 {days}일 사료 기록 없음",
         "water_h": "최근 {days}일 음수량", "water_row": "  {d}: {t}ml / 목표 {g}ml",
-        "water_none": "최��� {days}일 음수 기록 없음",
+        "water_none": "최근 {days}일 음수 기록 없음",
     },
     "English": {
         "header": "Current Parrot Health Data — Last {days} days",
@@ -313,6 +319,7 @@ _RAG_LABELS = {
         "gender": "Gender", "growth_stage": "Growth Stage",
         "male": "Male", "female": "Female", "unknown": "Unknown",
         "adult": "Adult", "rapid_growth": "Rapid Growth", "post_growth": "Post Growth",
+        "age_range": "about {a}-{b} months (owner's estimate)", "age_over": "over {a} months (owner's estimate)",
         "age_ym": "{y} yrs {m} mos", "age_m": "{m} months",
         "weight_h": "Weight (g) — Last {days} days", "weight_none": "No weight records in last {days} days",
         "food_h": "Food Intake — Last {days} days", "food_row": "  {d}: {t}g / target {g}g",
@@ -326,14 +333,23 @@ _RAG_LABELS = {
         "gender": "性别", "growth_stage": "成长阶段",
         "male": "雄性", "female": "雌性", "unknown": "未知",
         "adult": "成体", "rapid_growth": "快速成长期", "post_growth": "后成长期",
+        "age_range": "约{a}~{b}个月（主人估计）", "age_over": "{a}个月以上（主人估计）",
         "age_ym": "{y}岁{m}个月", "age_m": "{m}个月",
         "weight_h": "最近{days}天体重(g)", "weight_none": "最近{days}天无体重记录",
-        "food_h": "最近{days}天饲���摄入", "food_row": "  {d}: {t}g / 目标 {g}g",
+        "food_h": "最近{days}天饲料摄入", "food_row": "  {d}: {t}g / 目标 {g}g",
         "food_none": "最近{days}天无饲料记录",
         "water_h": "最近{days}天饮水量", "water_row": "  {d}: {t}ml / 目标 {g}ml",
-        "water_none": "最近{days}天无饮水���录",
+        "water_none": "最近{days}天无饮水记录",
     },
 }
+
+
+def _approximate_age(pet: Pet, today: date, labels: dict) -> str:
+    """보호자가 대략 고른 나이. 시간이 지난 만큼 함께 늘어난다."""
+    youngest = max((today - pet.birth_date_latest).days // 30, 0)
+    if pet.birth_date_earliest is None:
+        return labels["age_over"].format(a=youngest)
+    return labels["age_range"].format(a=youngest, b=(today - pet.birth_date_earliest).days // 30)
 
 
 async def _build_rag_context(
@@ -354,7 +370,7 @@ async def _build_rag_context(
         return None
 
     # 펫 프로필 조회 (소유자 검증 포함 — IDOR 방지)
-    query = select(Pet).where(Pet.id == pid)
+    query = select(Pet).options(joinedload(Pet.breed_standard)).where(Pet.id == pid)
     if user_id is not None:
         query = query.where(Pet.user_id == user_id)
     result = await db.execute(query)
@@ -369,7 +385,7 @@ async def _build_rag_context(
 
     weight_result = await db.execute(
         select(WeightRecord.recorded_date, WeightRecord.weight)
-        .where(WeightRecord.pet_id == pid, WeightRecord.recorded_date >= since)
+        .where(WeightRecord.pet_id == pid, WeightRecord.recorded_date >= since, WeightRecord.weight > 0)
         .order_by(WeightRecord.recorded_date.desc())
     )
     weights = weight_result.all()
@@ -401,11 +417,14 @@ async def _build_rag_context(
             lines.append(f"{L['age']}: {L['age_ym'].format(y=years, m=months)}")
         else:
             lines.append(f"{L['age']}: {L['age_m'].format(m=months)}")
+    elif pet.birth_precision == "approximate":
+        lines.append(f"{L['age']}: {_approximate_age(pet, today, L)}")
     if pet.gender:
         gk = {"male": "male", "female": "female"}.get(pet.gender, "unknown")
         lines.append(f"{L['gender']}: {L[gk]}")
-    if pet.growth_stage:
-        sk = {"adult": "adult", "rapid_growth": "rapid_growth", "post_growth": "post_growth"}.get(pet.growth_stage, "adult")
+    growth_stage = released_app_stage(pet, today)
+    if growth_stage:
+        sk = {"adult": "adult", "rapid_growth": "rapid_growth", "post_growth": "post_growth"}.get(growth_stage, "adult")
         lines.append(f"{L['growth_stage']}: {L[sk]}")
 
     if weights:
@@ -418,7 +437,8 @@ async def _build_rag_context(
     if foods:
         lines.append(f"\n{L['food_h'].format(days=lookback_days)}:")
         for f in foods:
-            lines.append(L["food_row"].format(d=f.recorded_date, t=f.total_grams, g=f.target_grams))
+            row = L["food_row"] if f.target_grams > 0 else "  {d}: {t}g"  # 새 앱은 목표를 묻지 않는다
+            lines.append(row.format(d=f.recorded_date, t=f.total_grams, g=f.target_grams))
     else:
         lines.append(f"\n{L['food_none'].format(days=lookback_days)}")
 
@@ -559,11 +579,11 @@ async def prepare_system_message(
     if knowledge_results:
         scores = [r.get("similarity", 0) for r in knowledge_results if isinstance(r, dict)]
         avg_score = sum(scores) / len(scores) if scores else 0
-        logger.info("KB search: query=%r top_k=%d avg_similarity=%.3f", query[:80], len(scores), avg_score)
+        logger.info("KB search: query_len=%d top_k=%d avg_similarity=%.3f", len(query), len(scores), avg_score)
         if avg_score < 0.3:
-            logger.warning("KB LOW COVERAGE: query=%r avg_similarity=%.3f — knowledge base may lack this topic", query[:80], avg_score)
+            logger.warning("KB LOW COVERAGE: query_len=%d avg_similarity=%.3f — knowledge base may lack this topic", len(query), avg_score)
     else:
-        logger.warning("KB NO RESULTS: query=%r — no knowledge base hits", query[:80])
+        logger.warning("KB NO RESULTS: query_len=%d — no knowledge base hits", len(query))
 
     return _build_system_message(
         rag_context, pet_profile_context, knowledge_context,
@@ -661,16 +681,15 @@ async def _ask_core(
         )
         call.used(getattr(response, "usage", None))
 
-    choice = response.choices[0]
-    if choice.message.content:
+    content = response.choices[0].message.content or ""
+    if content:
         # CB-3: 응답에서 카테고리 추출 후 로깅 (검증용)
-        meta = parse_response_metadata(choice.message.content)
+        meta = parse_response_metadata(content)
         if meta.get("category"):
             logger.info("LLM category=%s severity=%s vet=%s", meta["category"], meta["severity"], meta["vet_recommended"])
-        checked = AnswerFilter(_LANGUAGE_CODES[_detect_language(query)], query)
-        return checked.feed(choice.message.content) + checked.finish()
-
-    return "답변을 생성하지 못했습니다."
+    # 빈 답이어도 정해 둔 말은 나간다.
+    checked = AnswerFilter(_LANGUAGE_CODES[_detect_language(query)], query, history)
+    return checked.feed(content) + checked.finish()
 
 
 async def ask_stream(
@@ -708,8 +727,12 @@ async def ask_stream_with_message(
     model: str,
     temperature: float = 0.2,
     effective_max_tokens: int = 1024,
+    on_empty: Callable[[], None] = lambda: None,
 ):
-    """사전 구성된 시스템 메시지로 스트리밍. DB 세션 불필요. 확인을 거친 글을 한 줄씩 낸다."""
+    """사전 구성된 시스템 메시지로 스트리밍. DB 세션 불필요. 확인을 거친 글을 한 줄씩 낸다.
+
+    AI가 아무것도 쓰지 않았으면 정해 둔 말만 내고 [on_empty]를 부른다.
+    """
     messages = [{"role": "system", "content": system_message}]
     for h in history:
         role = h.get("role", "user")
@@ -718,7 +741,7 @@ async def ask_stream_with_message(
             messages.append({"role": role, "content": content})
     messages.append({"role": "user", "content": query})
 
-    checked = AnswerFilter(_LANGUAGE_CODES[_detect_language(query)], query)
+    checked = AnswerFilter(_LANGUAGE_CODES[_detect_language(query)], query, history)
     answered = False
     with trace("ai_encyclopedia_ask_stream_core", "openai", model) as call:
         stream = await _openai_client.chat.completions.create(
@@ -736,7 +759,9 @@ async def ask_stream_with_message(
                 answered = True
                 if text := checked.feed(chunk.choices[0].delta.content):
                     yield text
-    if answered and (text := checked.finish()):
+    if not answered:
+        on_empty()
+    if text := checked.finish():
         yield text
 
 
@@ -747,12 +772,8 @@ _VISION_COMMON_RULES = (
     "LANGUAGE RULE: You MUST respond in the language specified by the user. "
     "If no language is specified, respond in Korean.\n\n"
     "VETERINARY RECOMMENDATION POLICY:\n"
-    "- Recommend IMMEDIATE vet visit for: burns (thermal, chemical, electrical), "
-    "cat/dog bite wounds (Pasteurella risk), open fractures, chemical exposure, "
-    "eye injuries, active bleeding that won't stop.\n"
-    "- Also recommend vet for: breathing difficulty, seizures, suspected infection, "
-    "tumors, or symptoms persisting 48+ hours.\n"
-    "- For mild concerns (severity: caution), suggest monitoring first.\n\n"
+    f"{judgment_signs.contact_rules()}\n"
+    f"{judgment_signs.home_care_rules()}\n\n"
     "VISIBILITY RULE (VIS-2):\n"
     "If a body area is NOT clearly visible in the image, you MUST set:\n"
     '  "severity": "not_visible",\n'
@@ -894,9 +915,9 @@ _VISION_DROPPINGS_PROMPT = (
     "Distinguish diet-related color changes from pathological ones.\n\n"
     "SEVERITY CALIBRATION (VIS-11):\n"
     "- normal: typical 3-component droppings for species/diet\n"
-    "- caution: minor color variation, slightly watery (monitor 24-48h)\n"
-    "- warning: persistent abnormal color, undigested food, mild blood streaks\n"
-    "- critical: bright blood, black tarry feces, no urates for 12+ hours, complete liquid stool\n\n"
+    "- caution: minor color variation\n"
+    "- warning: abnormal color, loose or watery droppings, undigested food\n"
+    "- critical: any blood, black tarry feces, complete liquid stool\n\n"
     "JSON schema:\n"
     "{\n"
     '  "mode": "droppings",\n'

@@ -82,12 +82,13 @@ weight-record를 추가했다(시스템 폰트 대체 로딩으로는 잡히지 
 진단 테스트는 **정상이어야 할 동작을 assert하는 실패 재현용**이다. 기본 `test/` 밖에 저장하여 기존 테스트 실행과 구분했다. 현재 코드를 고치기 전에는 진단 명령이 실패하는 것이 예상 결과다.
 
 ```sh
+# 재현 테스트는 확인하던 화면이 앱에서 없어져 지웠다 (#44). 2c5135a에서 돌릴 수 있다.
 flutter test docs/audits/2026-09-09/frontend_probe_test.dart --reporter expanded
 flutter analyze --no-pub
 flutter test --no-pub
 ```
 
-[재현 테스트](frontend_probe_test.dart) · [원시 렌더링 결과](route-results.json) · [최종 테스트 로그](probe-output.txt)
+[재현 테스트](https://github.com/Happ11quokka/perch_care/blob/2c5135a/docs/audits/2026-09-09/frontend_probe_test.dart) · [원시 렌더링 결과](route-results.json) · [최종 테스트 로그](probe-output.txt)
 
 ## 기술 품질 점수
 

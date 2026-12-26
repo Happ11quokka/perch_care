@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../../models/pet.dart';
+import '../../models/pet_birth.dart';
 import '../api/api_client.dart';
 import 'pet_local_cache_service.dart';
 
@@ -33,6 +34,9 @@ class PetService {
     _lastActivePetFetch = null;
     _lastPetsFetch = null;
   }
+
+  /// 서버에서 마지막으로 받은 목록. 다시 묻지 않는다.
+  List<Pet> get knownPets => _cachedPets ?? const [];
 
   /// 내 반려동물 목록 조회 (캐시-우선)
   Future<List<Pet>> getMyPets({bool forceRefresh = false}) async {
@@ -156,11 +160,13 @@ class PetService {
 
   /// 반려동물 생성
   Future<Pet> createPet({
+    required String id,
     required String name,
     required String species,
     String? breed,
     String? breedId,
     DateTime? birthDate,
+    PetBirth? birth,
     String? gender,
     String? growthStage,
     double? weight,
@@ -168,12 +174,14 @@ class PetService {
     String? profileImageUrl,
   }) async {
     final body = <String, dynamic>{
+      'id': id,
       'name': name,
       'species': species,
       if (breed != null) 'breed': breed,
       if (breedId != null) 'breed_id': breedId,
       if (birthDate != null)
         'birth_date': birthDate.toIso8601String().split('T').first,
+      if (birth != null) ...birth.toJson(),
       if (gender != null) 'gender': gender,
       if (growthStage != null) 'growth_stage': growthStage,
       if (weight != null) 'weight': weight,
@@ -197,10 +205,12 @@ class PetService {
     String? breedId,
     bool updateBreedFields = false,
     DateTime? birthDate,
+    PetBirth? birth,
     String? gender,
     String? growthStage,
     double? weight,
     DateTime? adoptionDate,
+    bool clearAdoptionDate = false,
     String? profileImageUrl,
   }) async {
     final updates = <String, dynamic>{};
@@ -216,11 +226,14 @@ class PetService {
     if (birthDate != null) {
       updates['birth_date'] = birthDate.toIso8601String().split('T').first;
     }
+    if (birth != null) updates.addAll(birth.toJson());
     if (gender != null) updates['gender'] = gender;
     if (growthStage != null) updates['growth_stage'] = growthStage;
     if (weight != null) updates['weight'] = weight;
     if (adoptionDate != null) {
       updates['adoption_date'] = adoptionDate.toIso8601String().split('T').first;
+    } else if (clearAdoptionDate) {
+      updates['adoption_date'] = null;
     }
     if (profileImageUrl != null) updates['profile_image_url'] = profileImageUrl;
 
@@ -230,9 +243,13 @@ class PetService {
     return pet;
   }
 
-  /// 반려동물 삭제
+  /// 반려동물 삭제. 서버에 이미 없으면 지운 것으로 본다.
   Future<void> deletePet(String petId) async {
-    await _api.delete('/pets/$petId');
+    try {
+      await _api.delete('/pets/$petId');
+    } on ApiException catch (e) {
+      if (e.statusCode != 404) rethrow;
+    }
     invalidateCache();
   }
 

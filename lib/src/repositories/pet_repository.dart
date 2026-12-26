@@ -1,6 +1,17 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:http/http.dart' show ClientException;
+
 import '../models/pet.dart';
+import '../models/pet_birth.dart';
+import '../services/pet/bird_local_data.dart';
 import '../services/pet/pet_service.dart';
 import '../services/pet/pet_local_cache_service.dart';
+import '../services/sync/sync_service.dart';
+
+/// 연결이 끊겨 활성 새를 서버에 알리지 못했다.
+class ActivePetNotSent implements Exception {}
 
 /// Pet 도메인 Repository — ViewModel이 의존하는 단일 데이터 접근 지점.
 ///
@@ -10,14 +21,16 @@ import '../services/pet/pet_local_cache_service.dart';
 abstract class PetRepository {
   Future<List<Pet>> getMyPets({bool forceRefresh = false});
   Future<Pet?> getActivePet({bool forceRefresh = false});
-  Future<Pet?> getPetById(String petId);
 
+  /// 생일은 [birth]로 준다. 같은 [id]로 다시 부르면 서버에는 한 마리만 있고 마지막 값이 남는다.
   Future<Pet> createPet({
+    required String id,
     required String name,
     required String species,
     String? breed,
     String? breedId,
     DateTime? birthDate,
+    PetBirth? birth,
     String? gender,
     String? growthStage,
     double? weight,
@@ -25,6 +38,7 @@ abstract class PetRepository {
     String? profileImageUrl,
   });
 
+  /// 준 값만 바꾼다. 생일은 [birth]로 준다.
   Future<Pet> updatePet({
     required String petId,
     String? name,
@@ -33,14 +47,20 @@ abstract class PetRepository {
     String? breedId,
     bool updateBreedFields = false,
     DateTime? birthDate,
+    PetBirth? birth,
     String? gender,
     String? growthStage,
     double? weight,
     DateTime? adoptionDate,
+    bool clearAdoptionDate = false,
     String? profileImageUrl,
   });
 
+  /// 서버에서 지우고, 지웠다는 답을 받으면 이 휴대폰에 남은 그 새의 것도 치운다.
+  /// 서버가 지우지 못했으면 아무것도 치우지 않고 예외를 던진다.
   Future<void> deletePet(String petId);
+
+  /// 연결이 끊겨 보내지 못하면 [ActivePetNotSent].
   Future<void> setActivePet(String petId);
 
   /// 로컬 캐시(영속)에 upsert — 활성 펫 지정 포함.
@@ -51,9 +71,6 @@ abstract class PetRepository {
 
   /// 로컬 캐시 펫 목록(삭제 후 남은 펫 판단 등에 사용).
   Future<List<Pet>> getLocalPets();
-
-  /// 로컬 캐시의 활성 펫 — 네트워크를 타지 않는 오프라인 폴백 전용.
-  Future<Pet?> getActivePetFromLocalCache();
 }
 
 /// 기본 구현 — 기존 `PetService` + `PetLocalCacheService`를 래핑한다.
@@ -61,11 +78,14 @@ class PetRepositoryImpl implements PetRepository {
   PetRepositoryImpl({
     PetService? service,
     PetLocalCacheService? cache,
+    SyncService? sync,
   })  : _service = service ?? PetService.instance,
-        _cache = cache ?? PetLocalCacheService.instance;
+        _cache = cache ?? PetLocalCacheService.instance,
+        _sync = sync ?? SyncService.instance;
 
   final PetService _service;
   final PetLocalCacheService _cache;
+  final SyncService _sync;
 
   @override
   Future<List<Pet>> getMyPets({bool forceRefresh = false}) =>
@@ -76,15 +96,14 @@ class PetRepositoryImpl implements PetRepository {
       _service.getActivePet(forceRefresh: forceRefresh);
 
   @override
-  Future<Pet?> getPetById(String petId) => _service.getPetById(petId);
-
-  @override
   Future<Pet> createPet({
+    required String id,
     required String name,
     required String species,
     String? breed,
     String? breedId,
     DateTime? birthDate,
+    PetBirth? birth,
     String? gender,
     String? growthStage,
     double? weight,
@@ -92,11 +111,13 @@ class PetRepositoryImpl implements PetRepository {
     String? profileImageUrl,
   }) {
     return _service.createPet(
+      id: id,
       name: name,
       species: species,
       breed: breed,
       breedId: breedId,
       birthDate: birthDate,
+      birth: birth,
       gender: gender,
       growthStage: growthStage,
       weight: weight,
@@ -114,10 +135,12 @@ class PetRepositoryImpl implements PetRepository {
     String? breedId,
     bool updateBreedFields = false,
     DateTime? birthDate,
+    PetBirth? birth,
     String? gender,
     String? growthStage,
     double? weight,
     DateTime? adoptionDate,
+    bool clearAdoptionDate = false,
     String? profileImageUrl,
   }) {
     return _service.updatePet(
@@ -128,19 +151,43 @@ class PetRepositoryImpl implements PetRepository {
       breedId: breedId,
       updateBreedFields: updateBreedFields,
       birthDate: birthDate,
+      birth: birth,
       gender: gender,
       growthStage: growthStage,
       weight: weight,
       adoptionDate: adoptionDate,
+      clearAdoptionDate: clearAdoptionDate,
       profileImageUrl: profileImageUrl,
     );
   }
 
   @override
-  Future<void> deletePet(String petId) => _service.deletePet(petId);
+  Future<void> deletePet(String petId) async {
+    // 서버는 지우는 순간까지 받은 체중으로 연속 기록을 남긴다. 아직 못 보낸 저장과
+    // 삭제를 먼저 보내야 오늘이 빠지거나 손으로 지운 날이 남지 않는다.
+    if (_sync
+        .getPendingItems(SyncService.weightMeasurementType, petId)
+        .isNotEmpty) {
+      await _sync
+          .processQueue()
+          .timeout(const Duration(seconds: 5), onTimeout: () {});
+    }
+    await _service.deletePet(petId);
+    await BirdLocalData.erase(petId);
+  }
 
   @override
-  Future<void> setActivePet(String petId) => _service.setActivePet(petId);
+  Future<void> setActivePet(String petId) async {
+    try {
+      await _service.setActivePet(petId);
+    } on SocketException {
+      throw ActivePetNotSent();
+    } on ClientException {
+      throw ActivePetNotSent();
+    } on TimeoutException {
+      throw ActivePetNotSent();
+    }
+  }
 
   @override
   Future<void> upsertLocalCache(Pet pet, {bool setActive = true}) {
@@ -163,13 +210,6 @@ class PetRepositoryImpl implements PetRepository {
   Future<List<Pet>> getLocalPets() async {
     final cached = await _cache.getPets();
     return cached.map(_petFromCache).toList();
-  }
-
-  @override
-  Future<Pet?> getActivePetFromLocalCache() async {
-    final cached = await _cache.getActivePet();
-    if (cached == null) return null;
-    return _petFromCache(cached);
   }
 
   /// `PetProfileCache` → `Pet` 최소 매핑.

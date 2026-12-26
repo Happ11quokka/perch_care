@@ -6,6 +6,7 @@ import pytest
 from sqlalchemy import text
 
 from app.database import async_session_factory
+from app.utils import email
 
 EMAIL = "me@example.com"
 VERIFY, UPDATE = "/auth/verify-reset-code", "/auth/update-password"
@@ -37,6 +38,35 @@ def wrong(code):
 
 def stored(sql):
     return sql("SELECT attempts FROM password_reset_codes")
+
+
+def test_a_mail_that_was_not_sent_is_not_called_sent(new_user, send, monkeypatch):
+    sent = []
+
+    def cut_off(to_email, code, language):
+        sent.append(code)
+        raise OSError("connection lost")
+
+    owner = new_user(EMAIL)
+    monkeypatch.setattr(email, "send_reset_code_email", cut_off)
+    assert owner.post("/auth/reset-password", json={"email": EMAIL}).status_code == 503
+    # 메일 서버가 받은 뒤에 끊겼으면 메일은 온다. 그 코드는 쓸 수 있다.
+    assert send(UPDATE, sent[0]).status_code == 200
+
+
+def test_other_requests_are_answered_while_the_mail_is_sent(new_user, monkeypatch):
+    def in_the_event_loop():
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            return False
+        return True
+
+    seen = []
+    owner = new_user(EMAIL)
+    monkeypatch.setattr(email, "send_reset_code_email", lambda *_: seen.append(in_the_event_loop()))
+    assert owner.post("/auth/reset-password", json={"email": EMAIL}).status_code == 200
+    assert seen == [False]
 
 
 @pytest.mark.parametrize("guess", [VERIFY, UPDATE])
@@ -116,3 +146,28 @@ def test_codes_requested_at_the_same_time_leave_one_row(new_user, sql, client):
     at_the_same_time([lambda c=c: c.post("/auth/reset-password", json={"email": EMAIL}) for c in clients],
                      "LOCK TABLE password_reset_codes IN SHARE MODE")
     assert len(stored(sql)) == 1
+
+
+def test_letter_case_of_the_email_shares_one_code_and_count(new_user, sql, fakes):
+    """가입, 코드 요청, 확인에서 대소문자를 다르게 적어도 같은 코드와 횟수를 쓴다."""
+    new_user("Bird.Owner@example.com")
+    spellings = ["bird.owner@example.com", "BIRD.OWNER@example.com", "Bird.Owner@example.com"]
+    for email in spellings:
+        assert new_user().post("/auth/reset-password", json={"email": email}).status_code == 200
+    assert len(fakes.emails) == 3
+    assert len(stored(sql)) == 1
+
+    code = fakes.emails[-1]["code"]
+    for i in range(5):
+        body = {"email": spellings[i % 3], "code": wrong(code)}
+        assert new_user().post(VERIFY, json=body).status_code == 400
+    body = {"email": spellings[0], "code": code, "new_password": "changed22"}
+    assert new_user().post(UPDATE, json=body).status_code == 429
+
+
+@pytest.mark.parametrize("header, language", [(None, "ko"), ("zh-Hans-CN", "zh"), ("en-US,en;q=0.9", "en")])
+def test_the_code_mail_is_in_the_language_of_the_app(new_user, fakes, header, language):
+    owner = new_user(EMAIL)
+    headers = {"Accept-Language": header} if header else {}
+    assert owner.post("/auth/reset-password", json={"email": EMAIL}, headers=headers).status_code == 200
+    assert fakes.emails[-1]["language"] == language

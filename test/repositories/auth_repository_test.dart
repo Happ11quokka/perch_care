@@ -1,7 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:perch_care/src/models/account.dart';
+import 'package:perch_care/src/models/first_use.dart';
 import 'package:perch_care/src/repositories/auth_repository.dart';
+import 'package:perch_care/src/services/api/api_client.dart';
 import 'package:perch_care/src/services/auth/auth_service.dart';
 import 'package:perch_care/src/services/api/token_service.dart';
 
@@ -13,6 +17,8 @@ void main() {
   late MockAuthService service;
   late MockTokenService tokenService;
   late AuthRepository repo;
+
+  setUpAll(() => registerFallbackValue(const TermsConsent(marketing: false)));
 
   setUp(() {
     service = MockAuthService();
@@ -28,13 +34,57 @@ void main() {
     });
   });
 
-  group('signInWithEmail', () {
-    test('calls service then returns LoginAuthenticated with hasPets', () async {
+  group('서버의 거절', () {
+    ApiException refused(int code) => ApiException(statusCode: code, message: '');
+    const google = LinkedAccount(id: '1', provider: SocialProvider.google);
+
+    test('맞지 않는 비밀번호와 코드는 도메인 예외가 된다', () async {
       when(() => service.signInWithEmailPassword(
             email: any(named: 'email'),
             password: any(named: 'password'),
-          )).thenAnswer((_) async {});
-      when(() => service.hasPets()).thenAnswer((_) async => true);
+          )).thenThrow(refused(401));
+      await expectLater(
+        repo.signInWithEmail(email: 'a@b.com', password: 'pw'),
+        throwsA(isA<WrongCredentials>()),
+      );
+
+      when(() => service.signUpWithEmail(
+            email: any(named: 'email'),
+            password: any(named: 'password'),
+            code: any(named: 'code'),
+            consent: any(named: 'consent'),
+          )).thenThrow(refused(400));
+      await expectLater(
+        repo.signUpWithEmail(
+          email: 'a@b.com',
+          password: 'pw',
+          code: '000000',
+          consent: const TermsConsent(marketing: false),
+        ),
+        throwsA(isA<WrongCode>()),
+      );
+    });
+
+    test('마지막 로그인 방법은 끊지 못하고, 이미 끊긴 것은 끊긴 것으로 본다', () async {
+      when(() => service.unlinkSocialAccount(google)).thenThrow(refused(409));
+      await expectLater(repo.unlink(google), throwsA(isA<LastLoginMethod>()));
+
+      when(() => service.unlinkSocialAccount(google)).thenThrow(refused(404));
+      await repo.unlink(google);
+    });
+
+    test('다른 상태 코드는 그대로 던진다', () async {
+      when(() => service.unlinkSocialAccount(google)).thenThrow(refused(500));
+      await expectLater(repo.unlink(google), throwsA(isA<ApiException>()));
+    });
+  });
+
+  group('signInWithEmail', () {
+    test('calls service then returns LoginAuthenticated with next step', () async {
+      when(() => service.signInWithEmailPassword(
+            email: any(named: 'email'),
+            password: any(named: 'password'),
+          )).thenAnswer((_) async => FirstUseStep.bird);
 
       final result = await repo.signInWithEmail(
         email: 'a@b.com',
@@ -45,9 +95,7 @@ void main() {
             email: 'a@b.com',
             password: 'pw',
           )).called(1);
-      verify(() => service.hasPets()).called(1);
-      expect(result, isA<LoginAuthenticated>());
-      expect((result as LoginAuthenticated).hasPets, true);
+      expect(result.firstUseStep, FirstUseStep.bird);
     });
 
     test('propagates service error', () async {
@@ -65,25 +113,27 @@ void main() {
 
   group('signUpWithEmail', () {
     test('delegates to service', () async {
+      const consent = TermsConsent(marketing: true);
       when(() => service.signUpWithEmail(
             email: any(named: 'email'),
             password: any(named: 'password'),
-            nickname: any(named: 'nickname'),
-            marketingAgreed: any(named: 'marketingAgreed'),
-          )).thenAnswer((_) async {});
+            code: any(named: 'code'),
+            consent: any(named: 'consent'),
+          )).thenAnswer((_) async => FirstUseStep.nickname);
 
-      await repo.signUpWithEmail(
+      final result = await repo.signUpWithEmail(
         email: 'a@b.com',
         password: 'pw',
-        nickname: 'nick',
-        marketingAgreed: true,
+        code: '123456',
+        consent: consent,
       );
 
+      expect(result.firstUseStep, FirstUseStep.nickname);
       verify(() => service.signUpWithEmail(
             email: 'a@b.com',
             password: 'pw',
-            nickname: 'nick',
-            marketingAgreed: true,
+            code: '123456',
+            consent: consent,
           )).called(1);
     });
   });
@@ -100,6 +150,32 @@ void main() {
   });
 
   group('signInWithGoogle', () {
+    test('이미 가입한 계정이면 아는 방법만 골라 LoginAccountExists로 전달한다', () async {
+      when(() => service.signInWithGoogle(idToken: any(named: 'idToken')))
+          .thenAnswer((_) async => SocialLoginResult.accountExists(
+                email: 'a@b.com',
+                loginMethods: ['email', 'apple', 'something-new'],
+              ));
+
+      final result = await repo.signInWithGoogle(idToken: 'tok');
+
+      expect(result, isA<LoginAccountExists>());
+      final existing = result as LoginAccountExists;
+      expect(existing.email, 'a@b.com');
+      expect(existing.methods, [LoginMethod.email, LoginMethod.apple]);
+    });
+
+    test('계정에서 지워진 로그인이면 unlinked로 전달한다', () async {
+      when(() => service.signInWithGoogle(idToken: any(named: 'idToken')))
+          .thenAnswer((_) async =>
+              SocialLoginResult.accountExists(email: '', loginMethods: []));
+
+      final result = await repo.signInWithGoogle(idToken: 'tok');
+
+      expect((result as LoginAccountExists).unlinked, isTrue);
+      expect(result.methods, isEmpty);
+    });
+
     test('signupRequired maps to LoginSignupRequired', () async {
       when(() => service.signInWithGoogle(idToken: any(named: 'idToken')))
           .thenAnswer((_) async => SocialLoginResult.signupNeeded(
@@ -117,34 +193,15 @@ void main() {
       expect(signup.providerEmail, 'g@x.com');
     });
 
-    test(
-        'authenticated routes hasPets through service.hasPets() tri-state '
-        'fallback, not result.hasPets', () async {
-      // 서버가 has_pets를 생략하면 SocialLoginResult.hasPets는 false로 디폴트된다.
-      // service.hasPets()가 GET /pets/ 폴백으로 true를 찾아내면 그 값을 써야 한다.
+    test('authenticated carries the next first-use step', () async {
       when(() => service.signInWithGoogle(idToken: any(named: 'idToken')))
-          .thenAnswer(
-              (_) async => SocialLoginResult.authenticated(hasPets: false));
-      when(() => service.hasPets()).thenAnswer((_) async => true);
+          .thenAnswer((_) async => SocialLoginResult.authenticated(
+                firstUseStep: FirstUseStep.terms,
+              ));
 
       final result = await repo.signInWithGoogle(idToken: 'tok');
 
-      expect(result, isA<LoginAuthenticated>());
-      expect((result as LoginAuthenticated).hasPets, true);
-      verify(() => service.hasPets()).called(1);
-    });
-
-    test('authenticated preserves null from service.hasPets() (tri-state)',
-        () async {
-      when(() => service.signInWithGoogle(idToken: any(named: 'idToken')))
-          .thenAnswer(
-              (_) async => SocialLoginResult.authenticated(hasPets: false));
-      when(() => service.hasPets()).thenAnswer((_) async => null);
-
-      final result = await repo.signInWithGoogle(idToken: 'tok');
-
-      expect(result, isA<LoginAuthenticated>());
-      expect((result as LoginAuthenticated).hasPets, null);
+      expect((result as LoginAuthenticated).firstUseStep, FirstUseStep.terms);
     });
   });
 
@@ -173,59 +230,6 @@ void main() {
       expect(signup.provider, 'apple');
       expect(signup.providerId, 'aid-1');
       expect(signup.providerEmail, 'a@x.com');
-    });
-
-    test(
-        'authenticated routes hasPets through service.hasPets() tri-state '
-        'fallback, not result.hasPets', () async {
-      when(() => service.signInWithApple(
-            idToken: any(named: 'idToken'),
-            userIdentifier: any(named: 'userIdentifier'),
-            fullName: any(named: 'fullName'),
-            email: any(named: 'email'),
-          )).thenAnswer(
-              (_) async => SocialLoginResult.authenticated(hasPets: false));
-      when(() => service.hasPets()).thenAnswer((_) async => true);
-
-      final result = await repo.signInWithApple(idToken: 'tok');
-
-      expect(result, isA<LoginAuthenticated>());
-      expect((result as LoginAuthenticated).hasPets, true);
-      verify(() => service.hasPets()).called(1);
-    });
-
-    test('authenticated preserves null from service.hasPets() (tri-state)',
-        () async {
-      when(() => service.signInWithApple(
-            idToken: any(named: 'idToken'),
-            userIdentifier: any(named: 'userIdentifier'),
-            fullName: any(named: 'fullName'),
-            email: any(named: 'email'),
-          )).thenAnswer(
-              (_) async => SocialLoginResult.authenticated(hasPets: false));
-      when(() => service.hasPets()).thenAnswer((_) async => null);
-
-      final result = await repo.signInWithApple(idToken: 'tok');
-
-      expect(result, isA<LoginAuthenticated>());
-      expect((result as LoginAuthenticated).hasPets, null);
-    });
-  });
-
-  group('hasPets tri-state', () {
-    test('true passes through unchanged', () async {
-      when(() => service.hasPets()).thenAnswer((_) async => true);
-      expect(await repo.hasPets(), true);
-    });
-
-    test('false passes through unchanged', () async {
-      when(() => service.hasPets()).thenAnswer((_) async => false);
-      expect(await repo.hasPets(), false);
-    });
-
-    test('null passes through unchanged', () async {
-      when(() => service.hasPets()).thenAnswer((_) async => null);
-      expect(await repo.hasPets(), null);
     });
   });
 
@@ -286,61 +290,49 @@ void main() {
           )).called(1);
     });
 
-    test('getProfile', () async {
-      when(() => service.getProfile())
-          .thenAnswer((_) async => {'nickname': 'n'});
-      final result = await repo.getProfile();
-      expect(result, {'nickname': 'n'});
+  });
+
+  group('계정', () {
+    final fromServer = {
+      'id': 'user-a',
+      'nickname': '앵집사',
+      'email': 'kakao_1@oauth.placeholder',
+      'has_password': false,
+      'social_accounts': [
+        {'id': 's1', 'provider': 'kakao', 'provider_email': null},
+        {'id': 's2', 'provider': 'google', 'provider_email': 'a@b.com'},
+      ],
+    };
+
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    test('카카오와 자리만 채운 이메일은 보이지 않고, 받은 값은 기기에 남는다', () async {
+      when(() => tokenService.userId).thenReturn('user-a');
+      when(() => service.getAccount())
+          .thenAnswer((_) async => Account.fromJson(fromServer));
+
+      expect(await repo.localAccount(), isNull);
+      await repo.fetchAccount();
+
+      final account = (await repo.localAccount())!;
+      expect(account.nickname, '앵집사');
+      expect(account.email, isNull);
+      expect(account.linked.single.provider, SocialProvider.google);
+      expect(account.canUnlink, isFalse);
+
+      when(() => tokenService.userId).thenReturn('user-b');
+      expect(await repo.localAccount(), isNull);
     });
 
-    test('updateProfile', () async {
-      when(() => service.updateProfile(
-            nickname: any(named: 'nickname'),
-            avatarUrl: any(named: 'avatarUrl'),
-          )).thenAnswer((_) async {});
+    test('받는 동안 사용자가 바뀌면 앞 사용자의 답을 버린다', () async {
+      when(() => tokenService.userId).thenReturn('user-a');
+      when(() => service.getAccount()).thenAnswer((_) async {
+        when(() => tokenService.userId).thenReturn('user-b');
+        return Account.fromJson(fromServer);
+      });
 
-      await repo.updateProfile(nickname: 'nick', avatarUrl: 'url');
-
-      verify(() => service.updateProfile(nickname: 'nick', avatarUrl: 'url'))
-          .called(1);
-    });
-
-    test('linkSocialAccount', () async {
-      when(() => service.linkSocialAccount(
-            provider: any(named: 'provider'),
-            idToken: any(named: 'idToken'),
-            accessToken: any(named: 'accessToken'),
-            providerId: any(named: 'providerId'),
-            providerEmail: any(named: 'providerEmail'),
-          )).thenAnswer((_) async {});
-
-      await repo.linkSocialAccount(provider: 'google', idToken: 'tok');
-
-      verify(() => service.linkSocialAccount(
-            provider: 'google',
-            idToken: 'tok',
-            accessToken: null,
-            providerId: null,
-            providerEmail: null,
-          )).called(1);
-    });
-
-    test('getSocialAccounts', () async {
-      final accounts = [
-        LinkedSocialAccount(
-            provider: 'google', providerEmail: 'g@x.com', createdAt: 'now')
-      ];
-      when(() => service.getSocialAccounts()).thenAnswer((_) async => accounts);
-
-      final result = await repo.getSocialAccounts();
-
-      expect(result, accounts);
-    });
-
-    test('unlinkSocialAccount', () async {
-      when(() => service.unlinkSocialAccount(any())).thenAnswer((_) async {});
-      await repo.unlinkSocialAccount('google');
-      verify(() => service.unlinkSocialAccount('google')).called(1);
+      expect(await repo.fetchAccount(), isNull);
+      expect(await repo.localAccount(), isNull);
     });
   });
 }

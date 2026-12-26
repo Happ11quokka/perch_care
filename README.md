@@ -8,12 +8,12 @@
 
 <p align="center">
   <b>AI-powered health companion for pet birds.</b><br/>
-  <sub>Track weight · food · water → get a 0–100 Bird Health Index → ask an AI vet in Korean / English / 中文.</sub>
+  <sub>Record weight · food · notes every day → see how your bird is doing → ask 앵박사, an AI bird advisor, in Korean / English / 中文.</sub>
 </p>
 
 <p align="center">
   <b>우리 새의 건강을 숫자로, AI로, 매일의 기록으로.</b><br/>
-  <sub>체중 · 식사 · 음수량을 기록하면 Bird Health Index가 건강 상태를 알려줍니다.</sub>
+  <sub>체중 · 사료 · 메모를 기록하면 우리 새의 평소와 비교해 건강 상태를 알려줍니다.</sub>
 </p>
 
 <!-- Project / Meta -->
@@ -53,6 +53,8 @@
 
 ## 📸 Screenshots
 
+> 아래 그림은 출시된 앱(2.1.1)이다. 2026-12 개편한 화면은 아직 담지 않았다.
+
 <table align="center">
   <tr>
     <td align="center" width="25%">
@@ -88,7 +90,7 @@
 - [MVVM Architecture](#-mvvm-architecture)
 - [Network & Communication Pipeline](#-network--communication-pipeline)
 - [AI / RAG Engine](#-ai--rag-engine)
-- [Premium Quota Model](#-premium-quota-model)
+- [AI Usage Limits](#-ai-usage-limits)
 - [Tech Stack](#-tech-stack)
 - [Project Structure](#-project-structure)
 - [Getting Started](#-getting-started)
@@ -102,26 +104,23 @@
 ## ✨ Features
 
 ### 🏥 Health Tracking
-- **Bird Health Index (BHI)** — 체중(60%) · 식사(25%) · 음수(15%)를 조합한 0-100 건강 점수. 성장 단계별 수식을 적용해 성조·유조를 구분합니다. [모델 상세 →](docs/BHI.md)
-- **체중 기록 & 차트** — 하루에 여러 번 기록, 주·월·연간 차트를 `fl_chart`로 시각화
-- **식사 & 음수 기록** — 급여량과 섭취량을 분리 기록, 섭취율 자동 계산
+- **매일 기록** — 체중 → 사료 → 메모를 한 단계씩. 하루에 여러 번 잰 체중과 끼니를 모두 남긴다
+- **건강 상태** — 그 새의 평소와 비교해 살펴볼 것을 알린다. 체형 다섯 단계와 연속 기록일도 보여 준다
+- **캘린더 & 그래프** — 지난 날의 기록을 보고 고친다. 체중 그래프는 앱이 직접 그린다
+- **병원 방문 요약** — 최근 30일 기록을 7일 동안 열리는 링크로 공유한다
 
 ### 🤖 AI-Powered
-- **AI 건강 상담** — OpenAI 기반 RAG 챗봇, SSE 스트리밍으로 실시간 응답. 한국어 · English · 中文 지원
-- **AI 건강 검진** — GPT-4V로 사진 분석 (전신 · 부위 · 배설물 · 먹이 안전성)
-- **AI 백과사전** — 30+ 종 프로필 + 50+ 질병 지식베이스, pgvector로 유사도 검색
+- **앵박사** — 새 한두 마리의 기록을 바탕으로 답하는 상담. 급한 신호면 병원 찾기로 잇는다. 한국어 · English · 中文 지원
+- **사진 확인** — 부위나 배변 사진을 살펴보고 결과를 새 프로필에 모은다
+- **성분표 읽기** — 사료 성분표 사진에서 성분을 읽어 등록한다
 
 ### 🔔 Engagement
-- **FCM 푸시** — 매일 17:00, 오늘 기록이 없는 사용자에게 알림
-- **다국어** — `flutter_localizations`로 ko / en / zh 자동 전환 (기기 로케일 기반)
-- **Coachmarks** — 첫 실행 시 핵심 기능 온보딩 가이드
-
-### 💎 Premium
-- **Monthly Quota 모델** — 무료 사용자도 월간 기본 수량 사용 가능, 초과 시 안내
-- **In-App Purchase** — App Store / Play Store 결제 연동 (`in_app_purchase: ^3.2.0`)
+- **FCM 푸시** — 사용자의 시간대와 고른 시각에 맞춘 기록 알림, 주간 요약, 친구 소식, 늦게 온 답
+- **친구** — 콕 찌르기와 응원, 함께 이어 가는 연속 기록
+- **다국어** — `flutter_localizations`로 ko / en / zh
 
 ### 📱 Offline-First
-- **Sync Queue** — 서버 전송 실패 시 로컬 큐에 저장, 앱 재시작 시 자동 재전송
+- **Sync Queue** — 서버 전송 실패 시 로컬 큐에 저장, 연결되면 자동 재전송
 - **4-tier Cache** — 메모리(5분 TTL) → SharedPreferences → SQLite → Remote API fallback
 
 <br/>
@@ -133,7 +132,7 @@ Flutter App — MVVM 5-layer + Riverpod DI
   ├── View       (Screens, ConsumerWidget)         ← Presentation
   ├── ViewModel  (AsyncNotifier<T>, state + action) ← State owner
   ├── Repository (abstract + impl)                 ← Data source 추상화
-  ├── Services (26)                                ← API 호출 · 비즈니스 로직
+  ├── Services                                     ← API 호출 · 비즈니스 로직
   └── ApiClient                                    ← Network (4-tier cache-first)
          │ HTTPS + JWT
          ▼
@@ -142,19 +141,19 @@ FastAPI Backend (Railway)
   ├── Services               ← Business logic
   ├── SQLAlchemy / Alembic   ← ORM + migrations
   ├── RAG pipeline           ← OpenAI embedding + pgvector retrieval
-  └── FCM cron               ← Daily reminder (17:00 KST)
+  └── Scheduler              ← 기록 알림 · 주간 요약 · 늦은 답 이어받기
          │
          ▼
    PostgreSQL + pgvector
 ```
 
-**Design principles**: MVVM layered architecture · Repository pattern · Cache-first 네트워크 · Offline-first 쓰기 (큐 보장) · freemium 쿼터 우선 UX.
+**Design principles**: MVVM layered architecture · Repository pattern · Cache-first 네트워크 · Offline-first 쓰기 (큐 보장) · 한도는 서버가 판단.
 
 <br/>
 
 ## 🧱 MVVM Architecture
 
-2026-04 기준 표준 **MVVM 5-layer** 아키텍처를 점진적으로 도입 중이며, 핵심 도메인(pet · home · weight · food · water)은 전환 완료. 상세 리팩터링 기록은 [`2026-04-18-mvvm-architecture-adoption.md`](docs/development-logs/2026-04-18-mvvm-architecture-adoption.md) 참조.
+모든 화면이 표준 **MVVM 5-layer** 구조를 따른다. 탭, 라우터, 분야별 Repository와 ViewModel은 [`app-structure.md`](docs/architecture/app-structure.md), 처음 도입한 기록은 [`2026-04-18-mvvm-architecture-adoption.md`](docs/development-logs/2026-04-18-mvvm-architecture-adoption.md) 참조.
 
 <p align="center">
   <img src="assets/images/readme/mvvm-architecture.svg" width="100%" alt="perch_care MVVM 5-Layer Architecture" />
@@ -169,7 +168,7 @@ View (Screen: ConsumerWidget)
 ViewModel (AsyncNotifier<T>)
   ↓ ref.read(xxxRepositoryProvider)     — 데이터 의존
 Repository (abstract + impl)
-  ├── Service (REST API, 기존 26개 유지)
+  ├── Service (REST API)
   └── LocalDataSource (SharedPreferences / SQLite)
         ↓
      Model (POJO)
@@ -180,23 +179,11 @@ Repository (abstract + impl)
 - **Repository**: 데이터 소스 추상화. SyncService enqueue · 4-tier 캐시 폴백 등 데이터 정책 캡슐화.
 - **Service / LocalDataSource**: 원본 API · 영속화. Repository 안에서만 호출.
 
-### 전환 현황
-
-| 도메인 | 상태 | Repository | ViewModel |
-|---|---|---|---|
-| **pet** | ✅ 완료 | `PetRepository` | `PetListViewModel` · `ActivePetViewModel` · `PetAddViewModel` |
-| **home** | ✅ 완료 | `HomeRepository` (aggregated facade) + `HomeState` | `HomeViewModel` |
-| **weight** | ✅ 완료 | `WeightRepository` | `WeightAddViewModel` |
-| **food** | ✅ 완료 | `FoodRepository` | `FoodRecordViewModel` |
-| **water** | ✅ 완료 | `WaterRepository` | `WaterRecordViewModel` |
-| 그 외 (auth · bhi · health_check · ai_encyclopedia · premium · profile) | 🚧 점진 전환 | — | — |
-
 ### 핵심 패턴
 
 - **`AsyncViewModel<T>` base** ([lib/src/view_models/base/async_view_model.dart](lib/src/view_models/base/async_view_model.dart)) — `runLoad(loader)` 헬퍼로 `AsyncLoading.copyWithPrevious + AsyncValue.guard` 보일러플레이트 제거.
-- **SyncService 책임 이관** — 기존 4개 Screen에 흩어져 있던 `SyncService.enqueue()` 직접 호출을 Repository 내부로 전부 이관. Weight는 fire-and-forget, Food/Water는 `SaveOutcome { online, offline }` 반환으로 UI가 스낵바 분기.
-- **Legacy provider alias** — 기존 `activePetProvider` / `petListProvider` 이름을 새 ViewModel provider의 alias로 유지 → 18개 caller 무변경 호환.
-- **State mirroring** — 1500 lines의 거대한 화면(`home_screen.dart`)은 UI 위젯 재작성 없이 ViewModel state를 build 시점에 인스턴스 필드로 mirror.
+- **오프라인 큐는 Repository 안에서** — 저장은 `SyncService` 큐에 먼저 넣고 화면은 기다리지 않는다.
+- **탭 사이의 부탁** — 다른 탭이 체중 시트나 그래프를 열게 할 때 `recordsRequestProvider`에 적고 탭을 옮긴다.
 
 ### 테스트 전략
 
@@ -207,8 +194,6 @@ final container = ProviderContainer(overrides: [
 ]);
 final pets = await container.read(petListViewModelProvider.future);
 ```
-
-ViewModel 단위 테스트 9개 작성 (Pet 3 · Home 4 · Weight 2). 전체 `flutter test`: **178/178 pass**.
 
 <br/>
 
@@ -250,58 +235,49 @@ UI request
 
 네트워크 실패 시 쓰기 요청은 자동으로 오프라인 큐에 적재 (§7.5 참조).
 
-### 7.3 AI Chatbot (RAG Streaming)
+### 7.3 앵박사 상담
 
 ```
-User message
-  └─▶ Flutter chat_screen
-       └─▶ POST /chat/stream  (SSE)
-            ├─ embed(query)  via text-embedding-3-large
-            ├─ pgvector similarity search (top-k chunks)
-            ├─ prompt = system + retrieved + history + user
-            ├─ OpenAI (primary) / DeepSeek (fallback)
-            └─ stream tokens → SSE events
-  ◀── Flutter: append chunks to message bubble (실시간 렌더)
+질문
+  └─▶ POST /consultations/questions   (질문 ID는 앱이 정한다. 다시 보내도 한 번이다)
+       ├─ 월 한도 예약 → 바로 commit
+       ├─ 그 새의 최근 기록 + 지식 검색 (pgvector)
+       ├─ AI 답 → 질문과 함께 저장
+       └─ 급한 신호면 병원 찾기로 잇는 카드
+  ◀── 답. 앱이 화면을 떠났으면 서버가 끝까지 답하고 알림을 보낸다
 ```
 
-- **Streaming**: Server-Sent Events (SSE) — 토큰 단위 전송
-- **Model routing**: OpenAI 우선, 장애/비용 상황에 DeepSeek fallback
+출시된 앱(2.1.x)은 SSE로 답을 흘려 받는 `/ai/encyclopedia/stream`을 쓴다. 이 API도 그대로 있다.
 
-### 7.4 Push Notification (FCM Daily Reminder)
+### 7.4 Push Notification
 
 ```
 App start
   └─▶ firebase_messaging.getToken()
-       └─▶ POST /fcm/register  (서버에 토큰 저장)
+       └─▶ POST /users/me/device-token
 
-Backend cron (매일 17:00 KST)
-  ├─ query users with no record today
-  ├─ send FCM to device tokens
+Backend scheduler
+  ├─ 기록 알림 — 사용자의 시간대에서 고른 시각에, 그날 기록이 없을 때
+  ├─ 주간 요약 · 친구 소식 · 늦게 온 답 · 쉼터
   └─ user taps notification
-       └─▶ deep link → 기록 화면 진입
+       └─▶ data.type → 그 기록, 친구, 대화 화면
 ```
 
 ### 7.5 Offline Sync Queue
 
 ```
-Write request (food / water / weight)
-  ├─ try POST → success → done
-  └─ fail    → SyncService.enqueue(SyncItem)
-                └─ SharedPreferences 'sync_queue'
-
-App next start / resume
-  └─ SyncService.processQueue()
-       ├─ 큐 순회 (세션당 최대 5회 retry)
-       ├─ success → item 삭제
-       └─ fail    → item 보존 (다음 세션 재시도)
-
-최초 1회 (펫별):
-  └─ syncLocalRecordsIfNeeded(petId) — 오프라인 누적분 일괄 업로드
+기록 저장
+  ├─ SyncService.enqueue(SyncItem)   ← SharedPreferences 'sync_queue'
+  ├─ 기기 저장소에 반영 → 화면은 바로 바뀐다
+  └─ processQueue()
+       ├─ 서버가 받음     → 큐에서 삭제
+       ├─ 연결 문제       → 횟수를 세지 않고 기다렸다가 다시
+       └─ 서버가 거절     → 'sync_dead_letter' 보관함
 ```
 
-- **Queue key**: `sync_queue` (SharedPreferences StringList)
-- **Retry budget**: 세션당 5회, 실패해도 삭제하지 않음
-- **Initial sync flag**: `sync_initial_done_{petId}` (펫별 1회 전체 업로드)
+- **보내는 때**: 앱 시작, 로그인, 앱으로 돌아올 때, 새 기록이 들어올 때, 실패 뒤 잠시 후
+- **한 번만 저장**: 기록의 ID를 앱이 정하므로 응답을 못 받아 다시 보내도 겹치지 않는다
+- **출시된 앱이 남긴 기록**: 음수처럼 화면이 없어진 것도 업데이트한 뒤 보낸다
 
 <br/>
 
@@ -321,20 +297,17 @@ Bird Health Index 수식과 임계값은 [`docs/BHI.md`](docs/BHI.md) 참조. RA
 
 <br/>
 
-## 💎 Premium Quota Model
+## 💎 AI Usage Limits
 
-### 배경 (App Store 3.1.1 피벗)
+모든 사용자의 한도가 같고 결제는 없다. 한도는 서버만 지키고, 앱은 서버가 준 숫자를 알려 주기만 한다.
 
-> 초기에는 "premium upgrade" 게이팅 모델이었으나 **App Store 3.1.1 리젝 대응**으로 "월간 한도" UX로 전환. 무료 사용자도 기본 수량 사용 가능, 초과 시 다국어 안내 메시지를 표시.
+| 한도 | 기본값 | 앱에 보이는 것 |
+|---|---|---|
+| 앵박사 질문 | 월 30회 | 첫 화면에 남은 질문 수, 다 쓰면 다시 쓸 수 있는 날 |
+| 사진 확인 | 월 10회 | 다 쓰면 다시 쓸 수 있는 날 |
+| 성분표 읽기 | 하루 3회 | 촬영 화면에 남은 횟수, 다 쓰면 직접 입력 |
 
-### 구현
-
-- **쿼터 모델**: `EncyclopediaQuota`, `VisionQuota` — 월별 사용량/한도 추적
-- **무제한 표시**: `monthlyLimit == -1` 이면 unlimited
-- **결제**: `PremiumService` + `IAPService` (`in_app_purchase: ^3.2.0`)
-- **현재 상태**: **restore-only 모드** (심사 대응 기간)
-- **한도 도달 메시지**: `premium_healthCheckBlocked` ("이번 달 사용 한도에 도달했어요")
-- **UI**: [`lib/src/widgets/quota_badge.dart`](lib/src/widgets/quota_badge.dart) — 업그레이드 CTA 제거, 현재 사용량만 표시
+월과 하루의 경계는 사용자의 시간대를 따른다. 동시 요청과 실패한 답을 다루는 법은 [`quota-system.md`](docs/architecture/quota-system.md) 참조.
 
 <br/>
 
@@ -342,12 +315,11 @@ Bird Health Index 수식과 임계값은 [`docs/BHI.md`](docs/BHI.md) 참조. RA
 
 | Layer | Technology |
 |---|---|
-| **Frontend** | Flutter `^3.8.1` · Dart · Material 3 · Riverpod 2.6 · go_router 14.6 · fl_chart · sqflite |
+| **Frontend** | Flutter `^3.8.1` · Dart · Material 3 · Riverpod 2.6 · go_router 14.6 · sqflite |
 | **Backend** | FastAPI · SQLAlchemy · Alembic · PostgreSQL + pgvector |
 | **AI** | OpenAI (GPT + embeddings + Vision) · DeepSeek (fallback) · LangChain · pgvector RAG |
 | **Auth** | JWT (access + refresh) · Google / Apple / Kakao OAuth · `flutter_secure_storage` |
 | **Storage** | `flutter_secure_storage` (tokens) · `shared_preferences` (sync queue, cache) · `sqflite` (local DB) |
-| **Payment** | `in_app_purchase: ^3.2.0` (App Store / Play Store) |
 | **Infra** | Docker · Railway · Firebase (FCM + Analytics) |
 
 <br/>
@@ -359,19 +331,19 @@ perch_care/
 ├── lib/src/
 │   ├── config/         환경 변수 (.env) + 앱 설정
 │   ├── models/         데이터 모델 (Pet · WeightRecord · DailyRecord …)
-│   ├── router/         go_router (app_router · route_names · route_paths)
-│   ├── screens/        21개 도메인 화면 (auth · home · pet · weight · food · water · ai_* · premium · …)
-│   ├── view_models/    MVVM ViewModel (base · pet · home · weight · food · water) ← Phase 1-3 (2026-04)
-│   ├── repositories/   Repository 추상화 + 구현 (pet · home · weight · food · water + SaveOutcome)
-│   ├── services/       26개 서비스 (auth · api · sync · premium · ai · chat · bhi · breed · fcm · …)
-│   ├── providers/      Riverpod DI (service · auth · pet · premium · locale · bhi · repository)
-│   ├── theme/          Material 3 (colors · typography · spacing · shadows · icons)
-│   └── widgets/        재사용 컴포넌트 (quota_badge · charts · …)
+│   ├── router/         go_router. 화면은 routes/의 분야 파일에 더한다
+│   ├── screens/        앵박사 · 기록 · 프로필 탭과 그 안의 화면
+│   ├── view_models/    화면별 ViewModel
+│   ├── repositories/   Repository 추상화 + 구현
+│   ├── services/       API · 동기화 · 기기 저장소
+│   ├── providers/      Riverpod DI (repository · service · today · locale)
+│   ├── theme/          색 · 글자 · 간격 토큰
+│   └── widgets/        공용 부품 (perch/는 디자인 시스템)
 │
 ├── test/
 │   ├── view_models/    ViewModel 단위 테스트 (Mock Repository)
 │   ├── services/       Service 단위 테스트 (sync · weight)
-│   ├── features/       화면/피쳐 통합 테스트
+│   ├── screens/        화면 테스트
 │   └── models/         모델 직렬화 테스트
 │
 ├── backend/app/
@@ -457,6 +429,7 @@ flutter clean              # 캐시 초기화
 | 문서 | 내용 |
 |---|---|
 | [`docs/AI_ARCHITECTURE.md`](docs/AI_ARCHITECTURE.md) | **AI 아키텍처 3축 정리** — ① 지식DB·RAG(HyDE+pgvector) ② Hybrid LLM 라우팅·Vision AI ③ BHI·배포 인프라. draw.io 다이어그램 3개 + 로컬 검증 결과(pytest 64/64, 실측/코드검증 구분) 포함 |
+| [`docs/architecture/app-structure.md`](docs/architecture/app-structure.md) | 탭 · 라우터 · 레이어 · 오프라인 기록 · 출시된 앱과의 호환 |
 | [`docs/BHI.md`](docs/BHI.md) | Bird Health Index 수식 (체중·식사·음수 가중치, 성장 단계별 수식, 5-tier 레벨) |
 | [`docs/project-analysis-report.md`](docs/project-analysis-report.md) | 전체 프로젝트 분석 리포트 (모델·서비스·라우터·화면·데이터 스키마) |
 | [`docs/development-logs/2026-04-18-mvvm-architecture-adoption.md`](docs/development-logs/2026-04-18-mvvm-architecture-adoption.md) | **MVVM 5-layer 도입** — 설계 결정, 레이어 계약, 리팩터링 패턴, 테스트 전략 |

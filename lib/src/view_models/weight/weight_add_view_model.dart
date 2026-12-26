@@ -4,28 +4,34 @@ import '../../models/weight_record.dart';
 import '../../providers/repository_providers.dart';
 import '../../repositories/weight_repository.dart';
 import '../../services/analytics/analytics_service.dart';
+import '../angbaksa/bird_today_view_model.dart';
+import '../records/records_home_view_model.dart';
+import '../streak/streak_view_model.dart';
 
 /// 체중 추가 입력 ViewModel.
 ///
-/// - View: `WeightAddScreen`, `WeightRecordScreen`(인라인 입력 모드)
+/// - View: 기록 탭과 날짜 상세의 체중 시트
 /// - 상태: `AsyncValue<void>` (진행 중/완료/에러)
-/// - 규약: 로컬 저장 성공이 곧 UX 성공. 백엔드 동기화는 Repository가 fire-and-forget 처리.
+/// - 기기에 남으면 성공이다. 서버 전송은 Repository가 뒤에서 한다.
 class WeightAddViewModel extends AsyncNotifier<void> {
   WeightRepository get _repo => ref.read(weightRepositoryProvider);
 
   @override
   Future<void> build() async {}
 
-  /// 체중 기록 저장 — 로컬 영속화 + 백엔드 sync(enqueue 포함)를 Repository에 위임.
+  /// 측정 하나를 저장하고 체중을 보여 주는 화면을 갱신한다.
   Future<WeightRecord> saveRecord(WeightRecord record) async {
     state = const AsyncLoading<void>();
     try {
       final local = await _repo.saveRecord(record);
       try {
-        AnalyticsService.instance.logWeightRecorded(record.petId);
+        AnalyticsService.instance.logWeightRecorded();
       } catch (_) {
         // Firebase 미초기화(예: 테스트) 환경에서는 무시
       }
+      ref.invalidate(recordsHomeViewModelProvider);
+      ref.invalidate(birdTodayViewModelProvider);
+      await ref.read(streakViewModelProvider.notifier).weightSaved();
       state = const AsyncData(null);
       return local;
     } catch (e, st) {

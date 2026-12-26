@@ -1,5 +1,7 @@
 import os
+import shutil
 import uuid
+from pathlib import Path
 import aiofiles
 from starlette.staticfiles import StaticFiles
 from app.config import get_settings
@@ -47,6 +49,23 @@ def delete_upload_file(file_url: str, user_id: str, sub_dir: str = "health-check
         return False
     os.remove(file_path)
     return True
+
+
+def user_file_owners() -> set[uuid.UUID]:
+    """올린 파일이 있는 사용자."""
+    owners = set()
+    for folder in Path(settings.upload_dir).glob("*/*"):
+        try:
+            owners.add(uuid.UUID(folder.name))
+        except ValueError:
+            continue
+    return owners
+
+
+def delete_user_files(user_id: str) -> None:
+    """사용자가 올린 파일을 종류에 상관없이 모두 지운다. 파일은 늘 `{sub_dir}/{user_id}/`에 저장한다."""
+    for folder in Path(settings.upload_dir).glob(f"*/{user_id}"):
+        shutil.rmtree(folder)
 
 
 _IMAGE_TYPES = {

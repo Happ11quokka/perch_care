@@ -1,3 +1,5 @@
+import 'pet_birth.dart';
+
 /// 반려동물 모델
 class Pet {
   final String id;
@@ -6,9 +8,12 @@ class Pet {
   final String species; // 'dog', 'cat', 'bird', 'hamster' 등
   final String? breed;
   final String? breedId; // breed_standards 테이블 FK
-  final DateTime? birthDate;
+  final String? breedKey; // 언어와 관계없는 품종 이름. 종별 그림을 고른다. 기기에 저장된 새에는 없다
+  final DateTime? birthDate; // 날짜나 연·월을 알 때만 있다. 화면에는 birth를 쓴다
+  final PetBirth? birth; // 생일을 어디까지 아는지와 태어났을 수 있는 기간
   final String? gender; // 'male', 'female', 'unknown'
-  final String? growthStage; // 'rapid_growth', 'post_growth', 'adult' (새 전용)
+  final String? growthStage; // 'rapid_growth', 'post_growth', 'adult' (새 전용). 보호자가 고른 값
+  final String? currentGrowthStage; // 서버가 오늘 나이로 계산한 단계. 값은 growthStage와 같다
   final double? weight; // 체중 (g 단위)
   final DateTime? adoptionDate; // 가족이 된 날
   final String? profileImageUrl;
@@ -23,9 +28,12 @@ class Pet {
     required this.species,
     this.breed,
     this.breedId,
+    this.breedKey,
     this.birthDate,
+    this.birth,
     this.gender,
     this.growthStage,
+    this.currentGrowthStage,
     this.weight,
     this.adoptionDate,
     this.profileImageUrl,
@@ -42,11 +50,14 @@ class Pet {
       species: json['species'] as String,
       breed: json['breed'] as String?,
       breedId: json['breed_id'] as String?,
+      breedKey: json['breed_key'] as String?,
       birthDate: json['birth_date'] != null
           ? DateTime.parse(json['birth_date'] as String)
           : null,
+      birth: PetBirth.fromPetJson(json),
       gender: json['gender'] as String?,
       growthStage: json['growth_stage'] as String?,
+      currentGrowthStage: json['current_growth_stage'] as String?,
       weight: (json['weight'] as num?)?.toDouble(),
       adoptionDate: json['adoption_date'] != null
           ? DateTime.parse(json['adoption_date'] as String)
@@ -67,6 +78,7 @@ class Pet {
       'breed': breed,
       if (breedId != null) 'breed_id': breedId,
       'birth_date': birthDate?.toIso8601String().split('T').first,
+      if (birth != null) ...birth!.toJson(),
       'gender': gender,
       'growth_stage': growthStage,
       if (weight != null) 'weight': weight,
@@ -103,9 +115,12 @@ class Pet {
     String? species,
     String? breed,
     String? breedId,
+    String? breedKey,
     DateTime? birthDate,
+    PetBirth? birth,
     String? gender,
     String? growthStage,
+    String? currentGrowthStage,
     double? weight,
     DateTime? adoptionDate,
     String? profileImageUrl,
@@ -120,9 +135,12 @@ class Pet {
       species: species ?? this.species,
       breed: breed ?? this.breed,
       breedId: breedId ?? this.breedId,
+      breedKey: breedKey ?? this.breedKey,
       birthDate: birthDate ?? this.birthDate,
+      birth: birth ?? this.birth,
       gender: gender ?? this.gender,
       growthStage: growthStage ?? this.growthStage,
+      currentGrowthStage: currentGrowthStage ?? this.currentGrowthStage,
       weight: weight ?? this.weight,
       adoptionDate: adoptionDate ?? this.adoptionDate,
       profileImageUrl: profileImageUrl ?? this.profileImageUrl,

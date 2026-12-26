@@ -9,6 +9,7 @@ from google.auth.transport import requests as google_requests
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicNumbers
 from cryptography.hazmat.backends import default_backend
 from app.config import get_settings
+from app.models.user import User
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -31,15 +32,18 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
 
 
-def create_access_token(user_id: str) -> str:
+def create_access_token(user_id: str, token_version: int, session_id: str) -> str:
+    """session_id는 로그인마다 다르고, 토큰을 갱신해도 그대로다."""
     expire = datetime.now(timezone.utc) + timedelta(minutes=settings.access_token_expire_minutes)
-    payload = {"sub": user_id, "exp": expire, "iat": datetime.now(timezone.utc), "type": "access"}
+    payload = {"sub": user_id, "exp": expire, "iat": datetime.now(timezone.utc), "type": "access",
+               "ver": token_version, "sid": session_id}
     return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 
 
-def create_refresh_token(user_id: str) -> str:
+def create_refresh_token(user_id: str, token_version: int, session_id: str) -> str:
     expire = datetime.now(timezone.utc) + timedelta(days=settings.refresh_token_expire_days)
-    payload = {"sub": user_id, "exp": expire, "iat": datetime.now(timezone.utc), "type": "refresh"}
+    payload = {"sub": user_id, "exp": expire, "iat": datetime.now(timezone.utc), "type": "refresh",
+               "ver": token_version, "sid": session_id}
     return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 
 
@@ -49,6 +53,13 @@ def decode_token(token: str) -> dict | None:
         return payload
     except JWTError:
         return None
+
+
+def is_current_token(payload: dict, user: User) -> bool:
+    """로그아웃된 토큰이면 False. 버전이 없던 때의 토큰은 0으로 본다."""
+    if payload.get("ver", 0) == user.token_version:
+        return True
+    return user.kept_session_id is not None and payload.get("sid") == user.kept_session_id
 
 
 def verify_kakao_access_token(token: str) -> dict | None:

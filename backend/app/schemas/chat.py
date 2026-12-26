@@ -43,7 +43,7 @@ class ChatMessageResponse(BaseModel):
     session_id: UUID
     role: str
     content: str
-    metadata: dict[str, Any] | None = Field(default=None, validation_alias="metadata_")
+    metadata: dict[str, Any] | None = Field(default=None, validation_alias="released_app_metadata")
     created_at: datetime
 
     model_config = {"from_attributes": True}

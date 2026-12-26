@@ -14,7 +14,6 @@ dependencies:
 
   flutter_svg: ^2.0.10+1
   go_router: ^14.6.2
-  fl_chart: ^0.68.0
   flutter_dotenv: ^5.1.0
   http: ^1.2.2
   http_parser: ^4.1.0
@@ -27,6 +26,7 @@ dependencies:
   path_provider: ^2.1.5
   path: ^1.9.0
   uuid: ^4.5.1
+  crypto: ^3.0.6
   google_sign_in: ^7.2.0
   sign_in_with_apple: ^7.0.1
 
@@ -36,9 +36,19 @@ dependencies:
   in_app_review: ^2.0.10
   share_plus: ^10.1.4
   flutter_riverpod: ^2.6.1
-  google_fonts: ^6.3.2
   flutter_markdown: ^0.7.6
   url_launcher: ^6.3.1
+  flutter_timezone: ^5.1.1
+  app_settings: ^7.0.0 # 8부터 CocoaPods를 지원하지 않는다
+  intl: ^0.20.2
+  package_info_plus: ^8.3.1
+  # 위치. `geolocator`는 Linux용으로 package_info_plus 9를 함께 가져오는데, 그것이 이
+  # 프로젝트보다 높은 Android Gradle Plugin(8.12)을 요구해서 쓰는 플랫폼만 넣는다.
+  geolocator_platform_interface: ">=4.4.0 <4.5.0"
+  geolocator_android: ">=5.2.1 <5.3.0" # 5.3.1부터 Android Gradle Plugin 8.9.1이 필요하다
+  geolocator_apple: ">=2.4.4 <2.5.0"
+  # 병원 지도. 이 패키지의 위치 기능은 쓰지 않는다(위치는 위의 패키지로만 읽는다).
+  flutter_naver_map: ^1.4.4
 
 dev_dependencies:
   flutter_test:
@@ -60,13 +70,14 @@ flutter:
   assets:
     - assets/images/
     - .env
-    - assets/images/login_vector/
     - assets/images/btn_google/
     - assets/images/btn_apple/
-
-    - assets/images/signup_vector/
     - assets/images/home_vector/
-    - assets/images/profile/
+    - assets/images/icons/
+    - assets/images/map/
+    - assets/images/mood/
+    - assets/images/bird/
+    - assets/images/shelter/
     # OFL은 폰트 배포 시 라이선스 동봉을 요구한다 — 앱 번들에 함께 넣는다.
     - assets/fonts/LICENSE-Pretendard.txt
 

@@ -26,7 +26,7 @@ class Settings(BaseSettings):
 
     # File upload
     upload_dir: str = "uploads"
-    max_upload_size: int = 10 * 1024 * 1024  # 10MB
+    max_upload_size: int = 10 * 1024 * 1024  # 10MB. 앱의 maxPhotoBytes와 같다
 
     # OpenAI
     openai_api_key: str = ""
@@ -65,6 +65,8 @@ class Settings(BaseSettings):
     # AI Quota (환경변수로 재배포 없이 조정 가능)
     free_encyclopedia_monthly_limit: int = 30  # 월간 한도 (2026-04-25: 50 → 30 축소, 챗봇 공통)
     free_vision_monthly_limit: int = 10        # 월간 한도 (2026-04-25: 30 → 10 축소)
+    food_label_daily_limit: int = 3            # 성분표 읽기 (사진 확인의 월 한도와 따로 센다)
+    food_label_daily_failure_limit: int = 10   # 실패는 위 횟수에서 빼지만 비용은 들어 따로 막는다
 
     # Admin
     admin_api_key: str = ""  # 관리자 API 키 (코드 생성 등)
@@ -80,6 +82,7 @@ class Settings(BaseSettings):
 
     # Server
     api_v1_prefix: str = "/api/v1"
+    railway_environment_name: str = ""  # Railway가 자동으로 넣는다. 비어 있으면 Railway가 아니다
     cors_origins: list[str] = []
 
     model_config = {"env_file": ".env", "extra": "ignore"}

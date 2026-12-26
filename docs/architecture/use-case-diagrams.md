@@ -5,6 +5,8 @@
 > **범위** — Flutter 앱 모든 화면/액션 + FastAPI 16개 라우터(약 100개 endpoint) + 외부 통합 14개 + 어드민 대시보드.
 >
 > **마지막 갱신** — 2026-05-13 (Railway `superb-kindness/staging` 기준).
+>
+> **2026-12 개편** — 앱 쪽 화면과 흐름은 출시된 앱(2.1.x)의 것이다. 새 앱의 구조는 [app-structure.md](app-structure.md)를 본다. 여기 나오는 서버 API는 출시된 앱이 쓰므로 그대로 있다.
 
 ## 목차
 
@@ -332,7 +334,7 @@ flowchart LR
 | UC-PET-06 | 활성 펫 전환 | `PUT /api/v1/pets/{pet_id}/activate` | `/home/profile` |
 | UC-PET-07 | 펫 프로필 이미지 저장 | (로컬 SQLite, `LocalImageStorageService`) | 펫 등록/수정 |
 | UC-PET-08 | 펫 건강 요약 조회 | `GET /api/v1/pets/{pet_id}/health-summary?target_date=...` | `/home` |
-| UC-PET-09 | 펫 인사이트 (주간) | `GET /api/v1/pets/{pet_id}/insights?type=weekly` | `/home` (Premium 전용, 403 시 카드 미표시) |
+| UC-PET-09 | 펫 인사이트 (주간) | `GET /api/v1/pets/{pet_id}/insights?type=weekly` | `/home` (출시된 앱만. 새로 만들지 않으며 null이면 카드 미표시) |
 | UC-PET-10 | 품종 검색/조회 | `GET /api/v1/breed-standards/`, `/{breed_id}` | 펫 등록 시 |
 
 ### 다이어그램

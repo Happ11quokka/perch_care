@@ -1,4 +1,4 @@
-// 기록 화면(water/food/weight) 위젯 테스트 공용 하네스.
+// 위젯 테스트 공용 하네스.
 //
 // F04 회귀 가드용: 활성 펫 provider가 화면 마운트 *이후*에 확정되거나 전환되는
 // 시나리오를 재현하기 위해, build()를 pending Future로 두거나 state를 직접
@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:perch_care/l10n/app_localizations.dart';
 import 'package:perch_care/src/models/pet.dart';
+import 'package:perch_care/src/screens/records/health_text.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 
 Pet testPet(String id, {String? breedId}) => Pet(
@@ -42,12 +43,6 @@ class ControllableActivePet extends ActivePetViewModel {
 
   void setError(Object error) => state = AsyncError(error, StackTrace.empty);
 }
-
-/// 코치마크를 이미 본 것으로 표시 — 오버레이/지연 타이머가 테스트를 오염시키지 않게.
-Map<String, Object> coachMarksSeen() => {
-      for (final screen in ['food_record', 'water_record', 'weight_record'])
-        'coach_mark_seen_$screen': true,
-    };
 
 const _localizationsDelegates = [
   AppLocalizations.delegate,
@@ -95,8 +90,14 @@ Future<void> pumpFrames(WidgetTester tester, [int frames = 6]) async {
   }
 }
 
-/// AppSnackBar 자동 dismiss 타이머(3s)를 소진 — 테스트 종료 시 pending timer 방지.
+/// 안내 막대가 사라질 때까지 기다린다 — 테스트 종료 시 pending timer 방지.
 Future<void> drainSnackBars(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 4));
   await tester.pump(const Duration(seconds: 1));
 }
+
+/// 건강 상태 줄의 글. 보이는 글에는 "오늘 38.6g"이 갈라지지 않게 하는 글자가 들어 있다.
+Finder findHealthText(String text) => find.byWidgetPredicate(
+      (w) => w is Text && spokenHealthText(w.data ?? '').contains(text),
+      description: '"$text"',
+    );

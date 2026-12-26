@@ -10,6 +10,8 @@ from uuid import UUID
 
 import pytest
 
+from app.tests.test_photo_checks import photo
+
 TODAY = "2026-03-10"
 WEEK_AGO = "2026-03-03"
 
@@ -232,6 +234,50 @@ def test_health_score(user, new_pet):
     check(ok(user.get(f"{url}/bhi/?target_date=2026-03-12")), {"bhi_score": 55.0, "target_date": TODAY})
 
 
+# ── 사진 진단 ─────────────────────────────────────────────────────────
+
+def analyze(user, pet, **fields):
+    return user.post(f"/pets/{pet['id']}/health-checks/analyze", data=fields,
+                     files={"image": ("photo.jpg", photo(), "image/jpeg")})
+
+
+@pytest.mark.parametrize("fields, sign, status, finding", [
+    ({"mode": "part_specific", "part": "eye", "language": "ko"}, "eye_wet", "warning", {"observation": "눈 주위가 젖어 있어요"}),
+    ({"mode": "full_body", "notes": "산책을 다녀왔어요"}, "body_bare", "caution", {"observation": is_text}),
+    ({"mode": "droppings", "language": "ko"}, "feces_loose", "warning",
+     {"component": "feces", "status": "warning", "color": is_text, "texture": "변의 모양이 잡혀 있지 않아요"}),
+    ({"mode": "droppings", "language": "ko"}, "feces_red", "warning",
+     {"component": "feces", "status": "warning", "color": is_text, "texture": is_text}),
+])
+def test_photo_analysis(user, pet, fakes, fields, sign, status, finding):
+    """앱이 읽는 모양은 그대로다. 글은 정해 둔 문장만 나가고 점수는 비운다."""
+    fakes.ai_reply = json.dumps({"visible": True, "signs": [sign], "needs_vet_now": False})
+    saved = ok(analyze(user, pet, **fields), 201)
+    check(saved, {"id": is_id, "pet_id": pet["id"], "check_type": fields["mode"], "status": status,
+                  "image_url": is_text, "confidence_score": None, "checked_at": is_time, "created_at": is_time})
+    ask_vet = status == "warning"
+    check(saved["result"], {"mode": fields["mode"], "overall_status": status, "confidence_score": None,
+                            "vet_visit_needed": ask_vet,
+                            "vet_reason": is_text if sign == "feces_red" else None})
+    check(saved["result"]["findings"][0], {**finding, "severity": status})
+    assert all(map(is_text, saved["result"]["recommendations"]))
+    # 같은 사진을 다시 보내도 지금처럼 매번 센다.
+    ok(analyze(user, pet, **fields), 201)
+    assert len(ok(user.get(f"/pets/{pet['id']}/health-checks/"))) == 2
+    check(ok(user.get("/ai/quota"))["vision"], {"monthly_limit": 10, "monthly_used": 2, "remaining": 8})
+
+
+def test_photo_analysis_errors(user, pet, fakes, sql):
+    assert analyze(user, pet, mode="part_specific").status_code == 422
+    fakes.ai_reply = RuntimeError("down")
+    assert analyze(user, pet, mode="full_body").status_code == 500
+    sql("""INSERT INTO ai_vision_logs (id, user_id, mode, image_size_bytes, response_time_ms, model, created_at)
+           SELECT gen_random_uuid(), users.id, 'full_body', 1, 1, 'test', now() FROM users, generate_series(1, 10)""")
+    r = analyze(user, pet, mode="full_body")
+    assert r.status_code == 403
+    assert is_text(r.json()["detail"])
+
+
 # ── 알림 ─────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("kind", ["reminder", "healthWarning", "system"])
@@ -301,7 +347,9 @@ def test_chat_history(user, pet):
 def test_chat_session_list(user, pet):
     ok(user.post("/chat/sessions", json={"first_message": "안녕", "pet_id": pet["id"]}), 201)
     [listed] = ok(user.get("/chat/sessions"))
-    # 앱은 started_at도 읽지만 이 목록에는 원래 없다. 지금 응답 그대로만 확인한다.
+    # 앱은 started_at이 없어 이 목록을 읽지 못하고 휴대폰의 대화를 보여 준다. 더하면 앱이 서버의 최근 대화
+    # 하나로 휴대폰의 대화를 덮어써서, 휴대폰에만 있던 것이 사라진다.
+    assert "started_at" not in listed
     check(listed, {"id": is_id, "pet_id": pet["id"], "title": "안녕", "message_count": 1, "last_message_at": is_time})
 
 
@@ -345,3 +393,19 @@ def test_monthly_limit_returns_429(user, pet, sql, path):
     sql("""INSERT INTO ai_encyclopedia_logs (id, user_id, query_length, response_length, response_time_ms, model, created_at)
            SELECT gen_random_uuid(), users.id, 1, 1, 1, 'test', now() FROM users, generate_series(1, 30)""")
     assert user.post(path, json=question(pet)).status_code == 429
+
+
+def test_water_is_saved_once_a_day_and_read_by_date(user, pet):
+    """새 앱도 휴대폰에 남아 있던 음수를 이 경로로 보낸다."""
+    url = f"/pets/{pet['id']}/water-records"
+    record = {"recorded_date": TODAY, "total_ml": 12.5, "target_ml": 20.0, "count": 2}
+    first = ok(user.post(f"{url}/", json=record), 201)
+    check(first, {**record, "pet_id": pet["id"], "id": is_id, "created_at": is_time, "updated_at": is_time})
+
+    # 같은 날 다시 저장하면 그 줄이 바뀐다. count를 빼면 1이다.
+    again = ok(user.post(f"{url}/", json={"recorded_date": TODAY, "total_ml": 15.0, "target_ml": 20.0}), 201)
+    check(again, {"id": first["id"], "total_ml": 15.0, "count": 1})
+    for path in (f"by-date/{TODAY}", f"range?start={TODAY}&end={TODAY}", ""):
+        found = ok(user.get(f"{url}/{path}"))
+        check(found if isinstance(found, dict) else found[0], {"id": first["id"], "total_ml": 15.0, "target_ml": 20.0})
+    assert ok(user.get(f"{url}/by-date/2020-01-01")) is None

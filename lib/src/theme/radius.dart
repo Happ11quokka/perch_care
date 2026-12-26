@@ -5,8 +5,6 @@ class AppRadius {
   AppRadius._();
 
   // Radius values
-  static const double none = 0;
-  static const double xs = 4;
   static const double sm = 8;
   static const double md = 12;
   static const double lg = 16;
@@ -15,8 +13,6 @@ class AppRadius {
   static const double full = 9999; // 완전히 둥근 모서리
 
   // BorderRadius objects
-  static const BorderRadius radiusNone = BorderRadius.zero;
-  static const BorderRadius radiusXs = BorderRadius.all(Radius.circular(xs));
   static const BorderRadius radiusSm = BorderRadius.all(Radius.circular(sm));
   static const BorderRadius radiusMd = BorderRadius.all(Radius.circular(md));
   static const BorderRadius radiusLg = BorderRadius.all(Radius.circular(lg));
@@ -32,6 +28,12 @@ class AppRadius {
     topLeft: Radius.circular(lg),
     topRight: Radius.circular(lg),
   );
+
+  /// 개편 바텀 시트 — radius/xxl. 기존 시트는 [bottomSheet]를 쓴다.
+  static const BorderRadius sheet = BorderRadius.vertical(
+    top: Radius.circular(xxl),
+  );
+
   static const BorderRadius chip = radiusFull;
   static const BorderRadius textField = radiusSm;
 }

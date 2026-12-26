@@ -148,24 +148,6 @@ void main() {
       expect(SyncService.dateKey(DateTime(2024, 12, 31)), '2024-12-31');
     });
 
-    test('weightEntityId — hour:minute 형식 반환', () {
-      expect(SyncService.weightEntityId(recordedHour: 9, recordedMinute: 30), '9:30');
-      expect(SyncService.weightEntityId(recordedHour: 0, recordedMinute: 0), '0:0');
-      expect(SyncService.weightEntityId(recordedHour: 23, recordedMinute: 59), '23:59');
-    });
-
-    test('weightEntityId — 인수가 null이면 defaultEntityId 반환', () {
-      expect(SyncService.weightEntityId(), SyncService.defaultEntityId);
-      expect(
-        SyncService.weightEntityId(recordedHour: 9, recordedMinute: null),
-        SyncService.defaultEntityId,
-      );
-      expect(
-        SyncService.weightEntityId(recordedHour: null, recordedMinute: 30),
-        SyncService.defaultEntityId,
-      );
-    });
-
     test('defaultEntityId 상수값은 "default"', () {
       expect(SyncService.defaultEntityId, 'default');
     });
@@ -186,7 +168,6 @@ void main() {
     // ----------------------------------------------------------------
     test('init — 빈 큐를 로드한다', () async {
       // setUp에서 이미 init()이 호출됐으므로 큐가 비어 있어야 한다.
-      expect(SyncService.instance.hasPending('food', 'pet-1', '2026-03-21'), isFalse);
       expect(SyncService.instance.getPendingItems('food', 'pet-1'), isEmpty);
     });
 
@@ -212,7 +193,7 @@ void main() {
       final item = _makeItem(type: 'food', petId: 'pet-1', date: '2026-03-21');
       await SyncService.instance.enqueue(item);
 
-      expect(SyncService.instance.hasPending('food', 'pet-1', '2026-03-21'), isTrue);
+      expect(SyncService.instance.getPendingItems('food', 'pet-1').single.date, '2026-03-21');
       final pending = SyncService.instance.getPendingItems('food', 'pet-1');
       expect(pending.length, 1);
     });
@@ -256,21 +237,6 @@ void main() {
     });
 
     // ----------------------------------------------------------------
-    // hasPending
-    // ----------------------------------------------------------------
-    test('hasPending — 해당 type+petId+date 항목이 존재하면 true', () async {
-      await SyncService.instance.enqueue(
-        _makeItem(type: 'water', petId: 'pet-2', date: '2026-03-20'),
-      );
-
-      expect(SyncService.instance.hasPending('water', 'pet-2', '2026-03-20'), isTrue);
-    });
-
-    test('hasPending — 항목이 없으면 false', () {
-      expect(SyncService.instance.hasPending('water', 'pet-2', '2026-03-20'), isFalse);
-    });
-
-    // ----------------------------------------------------------------
     // getPendingItems
     // ----------------------------------------------------------------
     test('getPendingItems — type+petId로 필터링하여 반환한다', () async {
@@ -294,56 +260,6 @@ void main() {
 
       expect(result.length, 2);
       expect(result.every((i) => i.type == 'food' && i.petId == 'pet-1'), isTrue);
-    });
-
-    // ----------------------------------------------------------------
-    // markMutationSynced
-    // ----------------------------------------------------------------
-    test('markMutationSynced — 정확한 항목만 제거한다', () async {
-      final target = _makeItem(
-        type: 'food',
-        petId: 'pet-1',
-        date: '2026-03-21',
-        entityId: SyncService.defaultEntityId,
-      );
-      final other = _makeItem(
-        type: 'food',
-        petId: 'pet-1',
-        date: '2026-03-20', // 다른 날짜
-        entityId: SyncService.defaultEntityId,
-      );
-
-      await SyncService.instance.enqueue(target);
-      await SyncService.instance.enqueue(other);
-
-      await SyncService.instance.markMutationSynced(
-        type: 'food',
-        petId: 'pet-1',
-        date: '2026-03-21',
-        entityId: SyncService.defaultEntityId,
-      );
-
-      // 타겟 항목은 제거됐어야 함
-      expect(SyncService.instance.hasPending('food', 'pet-1', '2026-03-21'), isFalse);
-      // 다른 날짜 항목은 유지됐어야 함
-      expect(SyncService.instance.hasPending('food', 'pet-1', '2026-03-20'), isTrue);
-    });
-
-    test('markMutationSynced — 큐에 없는 항목이면 큐를 변경하지 않는다', () async {
-      final item = _makeItem(type: 'food', petId: 'pet-1', date: '2026-03-21');
-      await SyncService.instance.enqueue(item);
-
-      // 존재하지 않는 날짜로 호출
-      await SyncService.instance.markMutationSynced(
-        type: 'food',
-        petId: 'pet-1',
-        date: '2025-01-01',
-        entityId: SyncService.defaultEntityId,
-      );
-
-      // 기존 항목은 그대로여야 함
-      expect(SyncService.instance.hasPending('food', 'pet-1', '2026-03-21'), isTrue);
-      expect(SyncService.instance.getPendingItems('food', 'pet-1').length, 1);
     });
   });
 }
