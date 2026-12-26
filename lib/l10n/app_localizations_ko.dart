@@ -3139,6 +3139,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hospital_regionTitle => '어느 지역에서 찾을까요?';
 
   @override
+  String get hospital_regionPick => '지역 고르기';
+
+  @override
   String hospital_regionCount(String region, String count) {
     return '$region $count';
   }
@@ -3159,6 +3162,9 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get hospital_locationReason =>
       '내 위치에서 병원까지의 거리를 계산하고 지도에 내 위치를 보여 줄 때만 써요. 위치는 저장하거나 Perch Care 서버로 보내지 않아요. 지도를 열면 화면에 보이는 지역이 네이버로 전달돼서, 내가 있는 동네를 네이버가 짐작할 수 있어요.';
+
+  @override
+  String get hospital_locationShort => '가까운 병원부터 보여 드려요';
 
   @override
   String get hospital_locationUse => '내 위치로 찾기';
@@ -4005,7 +4011,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get hospital_emergencyNoneBody =>
-      '밤에는 새를 보지 않는 병원도 있어요. 이름에 \'24시\'가 있어도 마찬가지예요. 출발하기 전에 전화해서 지금 새를 볼 수 있는지 꼭 물어보세요.';
+      '이름에 \'24시\'가 있어도 밤에는 새를 보지 않을 수 있어요. 출발 전에 꼭 전화해서 지금 새를 볼 수 있는지 물어보세요.';
 
   @override
   String get hospital_emergencyNoPhones => '전체 목록에서 병원을 골라 지도로 전화번호를 찾아보세요.';

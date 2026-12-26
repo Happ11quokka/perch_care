@@ -351,7 +351,11 @@ void main() {
     await tester.pumpAndSettle();
     verify(() => apps.dial(_withPhone.phone!)).called(1);
 
-    // 지역은 한 번에 고른다. 거기에 전화할 곳이 없으면 다른 지역을 보여 준다.
+    // 고른 지역에 전화할 곳이 없으면 다른 지역을 보여 준다.
+    await tester.tap(find.text(
+      l10n.hospital_regionChip(l10n.hospital_regionAll),
+    ));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.hospital_regionCount('부산', '0')));
     await tester.pumpAndSettle();
     expect(find.text(l10n.hospital_callFirstElsewhere), findsOneWidget);

@@ -68,6 +68,7 @@ class PerchBottomSheet extends StatelessWidget {
     this.title,
     required this.child,
     this.actions = const [],
+    this.pinnedAction,
   });
 
   final String? title;
@@ -76,9 +77,14 @@ class PerchBottomSheet extends StatelessWidget {
   /// 아래에 세로로 쌓는 버튼. 보통 주 버튼 하나와 `PerchButton.text` 하나.
   final List<Widget> actions;
 
+  /// 내용을 내려도 시트 아래에 남는 버튼. 내용이 길어도 늘 보여야 할 때만 쓴다.
+  final Widget? pinnedAction;
+
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
+    final bottom =
+        math.max(AppSpacing.xxl, media.padding.bottom + AppSpacing.lg);
     return Padding(
       padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
       child: Material(
@@ -95,10 +101,7 @@ class PerchBottomSheet extends StatelessWidget {
                   AppSpacing.xl,
                   AppSpacing.xl,
                   AppSpacing.xl,
-                  math.max(
-                    AppSpacing.xxl,
-                    media.padding.bottom + AppSpacing.lg,
-                  ),
+                  pinnedAction == null ? bottom : AppSpacing.lg,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -123,6 +126,21 @@ class PerchBottomSheet extends StatelessWidget {
                 ),
               ),
             ),
+            if (pinnedAction case final action?)
+              DecoratedBox(
+                decoration: const BoxDecoration(
+                  border: Border(top: BorderSide(color: AppColors.lineDefault)),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    AppSpacing.sm,
+                    AppSpacing.xl,
+                    bottom,
+                  ),
+                  child: action,
+                ),
+              ),
           ],
         ),
       ),

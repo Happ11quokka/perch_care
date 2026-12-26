@@ -7,6 +7,7 @@ import '../../models/hospital.dart';
 import '../../repositories/location_repository.dart';
 import '../../router/route_names.dart';
 import '../../theme/colors.dart';
+import '../../theme/large_text.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/auth/session_view_model.dart';
@@ -48,6 +49,64 @@ class HospitalRegionChips extends StatelessWidget {
       ],
     );
   }
+}
+
+/// 지역을 고르는 시트를 연다.
+Future<void> pickHospitalRegion(
+  BuildContext context,
+  WidgetRef ref,
+  HospitalSearchState state,
+) {
+  final viewModel = ref.read(hospitalSearchViewModelProvider.notifier);
+  return showPerchBottomSheet<void>(
+    context,
+    builder: (sheet) => PerchBottomSheet(
+      title: AppLocalizations.of(sheet).hospital_regionTitle,
+      child: HospitalRegionChips(
+        state: state,
+        onSelected: (region) {
+          viewModel.selectRegion(region);
+          Navigator.pop(sheet);
+        },
+      ),
+    ),
+  );
+}
+
+/// 가까운 병원을 찾는다. 시스템 창이 뜨기 전에 위치를 어디에 쓰는지 먼저 알린다.
+Future<void> findNearbyHospitals(
+  BuildContext context,
+  WidgetRef ref,
+  HospitalSearchState state,
+) async {
+  final viewModel = ref.read(hospitalSearchViewModelProvider.notifier);
+  if (state.position == null) {
+    final agreed = await showPerchBottomSheet<bool>(
+      context,
+      builder: (sheet) {
+        final l10n = AppLocalizations.of(sheet);
+        return PerchBottomSheet(
+          title: l10n.hospital_locationTitle,
+          actions: [
+            PerchButton(
+              label: l10n.hospital_locationUse,
+              onPressed: () => Navigator.pop(sheet, true),
+            ),
+            PerchButton.text(
+              label: l10n.common_cancel,
+              onPressed: () => Navigator.pop(sheet),
+            ),
+          ],
+          child: Text(
+            l10n.hospital_locationReason,
+            style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
+          ),
+        );
+      },
+    );
+    if (agreed != true) return;
+  }
+  await viewModel.showNearby();
 }
 
 /// 목록을 언제 받았는지. 휴대폰에 있던 목록이면 그렇다고 밝힌다.
@@ -228,6 +287,43 @@ class HospitalLinkRow extends StatelessWidget {
   }
 }
 
+/// 급할 때 병원을 밀어내지 않게 한 줄로 위치를 권한다. 자세한 까닭은 누르면 알린다.
+class HospitalLocationLine extends ConsumerWidget {
+  const HospitalLocationLine(this.state, {super.key});
+
+  final HospitalSearchState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final text = Text(
+      l10n.hospital_locationShort,
+      style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
+    );
+    final button = PerchButton.secondary(
+      label: l10n.hospital_locationUse,
+      size: PerchButtonSize.small,
+      onPressed: () => findNearbyHospitals(context, ref, state),
+    );
+    return PerchCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm,
+      ),
+      child: usesTightText(context)
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.sm,
+              children: [text, button],
+            )
+          : Row(
+              spacing: AppSpacing.md,
+              children: [Expanded(child: text), button],
+            ),
+    );
+  }
+}
+
 /// 위치를 처음 찾는 중이거나, 찾지 못한 까닭. [HospitalSearchState.locationPending]일 때 쓴다.
 class HospitalLocationNotice extends ConsumerWidget {
   const HospitalLocationNotice(this.state, {super.key});
@@ -250,6 +346,15 @@ class HospitalLocationNotice extends ConsumerWidget {
     }
     final inSettings =
         problem == LocationProblem.blocked || problem == LocationProblem.off;
+    final retry = problem == LocationProblem.denied
+        ? null
+        : PerchButton.secondary(
+            label: inSettings ? l10n.hospital_openSettings : l10n.hc_retry,
+            size: PerchButtonSize.small,
+            onPressed: inSettings
+                ? viewModel.openLocationSettings
+                : viewModel.showNearby,
+          );
     return HospitalNotice(
       title: switch (problem) {
         LocationProblem.denied => l10n.hospital_locationDenied,
@@ -257,24 +362,29 @@ class HospitalLocationNotice extends ConsumerWidget {
         LocationProblem.off => l10n.hospital_locationOff,
         LocationProblem.notFound => l10n.hospital_locationNotFound,
       },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.md,
-        children: [
-          HospitalRegionChips(
-            state: state,
-            onSelected: viewModel.selectRegion,
-          ),
-          if (problem != LocationProblem.denied)
-            PerchButton.secondary(
-              label: inSettings ? l10n.hospital_openSettings : l10n.hc_retry,
-              size: PerchButtonSize.small,
-              onPressed: inSettings
-                  ? viewModel.openLocationSettings
-                  : viewModel.showNearby,
+      // 급하면 지역 칩이 병원을 밀어내지 않게 시트에서 고른다.
+      child: state.emergencyOnly
+          ? PerchEqualRow(
+              children: [
+                PerchButton.secondary(
+                  label: l10n.hospital_regionPick,
+                  size: PerchButtonSize.small,
+                  onPressed: () => pickHospitalRegion(context, ref, state),
+                ),
+                ?retry,
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.md,
+              children: [
+                HospitalRegionChips(
+                  state: state,
+                  onSelected: viewModel.selectRegion,
+                ),
+                ?retry,
+              ],
             ),
-        ],
-      ),
     );
   }
 }

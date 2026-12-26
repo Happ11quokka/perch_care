@@ -3101,6 +3101,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hospital_regionTitle => '在哪个地区查找？';
 
   @override
+  String get hospital_regionPick => '选择地区';
+
+  @override
   String hospital_regionCount(String region, String count) {
     return '$region $count';
   }
@@ -3121,6 +3124,9 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get hospital_locationReason =>
       '您的位置仅用于计算到医院的距离，并在地图上显示您所在的位置，不会保存，也不会发送到我们的服务器。打开地图时，屏幕上显示的区域会发送给 NAVER，因此 NAVER 可能会推测出您的大致位置。';
+
+  @override
+  String get hospital_locationShort => '优先显示离您近的医院';
 
   @override
   String get hospital_locationUse => '用我的位置查找';
