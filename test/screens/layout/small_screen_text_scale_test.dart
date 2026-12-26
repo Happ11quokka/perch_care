@@ -130,6 +130,10 @@ final _routes = <String, _Route>{
   for (final step in ['terms', 'nickname', 'bird'])
     'first-use-$step': (path: firstUsePath, extra: null),
   'terms': (path: RoutePaths.termsDetailPublic, extra: TermsType.termsOfService),
+  'terms-marketing': (
+    path: RoutePaths.termsDetailPublic,
+    extra: TermsType.marketing,
+  ),
   'terms-profile': (
     path: '${RoutePaths.profile}/terms/detail',
     extra: TermsType.privacyPolicy,
