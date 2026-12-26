@@ -221,6 +221,10 @@ class _Notifications extends Fake implements NotificationRepository {
 }
 
 class _Shelters extends Fake implements ShelterRepository {
+  _Shelters(this.world);
+
+  final LayoutWorld world;
+
   @override
   bool get usesWifi => true;
   @override
@@ -230,16 +234,17 @@ class _Shelters extends Fake implements ShelterRepository {
           serial: 'LOPI-0001',
           petIds: const ['layout-pet'],
           lastSeenAt: DateTime(2026, 12, 9, 9),
-          batteryPercent: 12,
+          batteryPercent: world.shelterBattery,
           firmware: '1.0.0',
-          connected: false,
-          lowBattery: true,
+          connected: world.shelterConnected,
+          lowBattery: world.shelterBattery <= 20,
           todayCount: 3,
         ),
       ];
 
   @override
   Future<List<ShelterReading>> getReadings() async => [
+        ...world.shelterReadings,
         ShelterReading(
           id: 'r1',
           shelterId: 'shelter',
@@ -261,7 +266,13 @@ class _Shelters extends Fake implements ShelterRepository {
       ];
 
   @override
-  Future<List<ShelterQuestion>> getQuestions() async => const [];
+  Future<List<ShelterQuestion>> getQuestions() async => world.shelterQuestions;
+
+  @override
+  Future<bool> sawFirstWeight(String petId, DateTime day) async => false;
+
+  @override
+  Future<void> rememberFirstWeight(String petId, DateTime day) async {}
 }
 
 class _Switches extends Fake implements FeatureSwitchRepository {
@@ -347,6 +358,11 @@ class LayoutWorld {
   /// 등록해 둔 사료. null이면 이 휴대폰에 등록한 것만 있다.
   final List<RegisteredFood>? foods;
   final weights = <WeightRecord>[];
+
+  bool shelterConnected = false;
+  int shelterBattery = 12;
+  List<ShelterReading> shelterReadings = const [];
+  List<ShelterQuestion> shelterQuestions = const [];
   final exported = <RecordExportRequest>[];
   final consultations = _consultations();
 
@@ -714,7 +730,7 @@ List<Override> _overrides(LayoutWorld world) {
     foodLabelRepositoryProvider.overrideWithValue(_Labels()),
     recordExportRepositoryProvider.overrideWithValue(_Exports(world)),
     friendRepositoryProvider.overrideWithValue(world.friends),
-    shelterRepositoryProvider.overrideWithValue(_Shelters()),
+    shelterRepositoryProvider.overrideWithValue(_Shelters(world)),
     featureSwitchRepositoryProvider
         .overrideWithValue(_Switches(world.features)),
     externalAppRepositoryProvider.overrideWithValue(world.apps),

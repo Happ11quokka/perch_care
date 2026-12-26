@@ -16,6 +16,7 @@ import 'package:perch_care/src/models/health_check_record.dart';
 import 'package:perch_care/src/models/photo_check.dart';
 import 'package:perch_care/src/models/health_state.dart';
 import 'package:perch_care/src/models/registered_food.dart';
+import 'package:perch_care/src/models/shelter_reading.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/router/app_router.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
@@ -500,6 +501,69 @@ void _flows(String language) {
     await start(tester, LayoutWorld(), shelterReadingsPath('shelter'));
     await tester.tapLabel(RegExp(RegExp.escape(l10n.dayDetail_more('@')).replaceFirst('@', '.*')));
     await tester.tapText(l10n.shelter_restore);
+    await tester.finish();
+  });
+
+  testWidgets('쉼터: 오늘 측정, 어느 새인지 묻기, 충전 안내, 기기 정보', (tester) async {
+    final now = DateTime.now();
+    final reading = ShelterReading(
+      id: 'today',
+      shelterId: 'shelter',
+      date: DateTime(now.year, now.month, now.day),
+      hour: 12,
+      minute: 10,
+      weight: 1040.4,
+      petId: 'layout-pet',
+    );
+    final world = LayoutWorld()
+      ..shelterConnected = true
+      ..shelterBattery = 72
+      ..shelterReadings = [reading]
+      ..weights.add(
+        WeightRecord(
+          id: 'today',
+          petId: 'layout-pet',
+          date: reading.date,
+          weight: reading.weight,
+          recordedHour: reading.hour,
+          recordedMinute: reading.minute,
+          source: 'shelter',
+        ),
+      );
+    await start(tester, world, RoutePaths.records);
+    await tester.tapText(
+      RegExp(
+        RegExp.escape(l10n.shelter_hintMeasured('@', '1040.4'))
+            .replaceFirst('@', '.*'),
+      ),
+    );
+    expect(find.text(l10n.shelter_weighAgain), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+
+    world.shelterQuestions = [
+      ShelterQuestion(
+        shelterId: 'shelter',
+        date: reading.date,
+        readings: [reading],
+        birds: const [(petId: 'layout-pet', recentWeight: 838.6)],
+      ),
+    ];
+    await start(tester, world, RoutePaths.records);
+    await tester.tapText(
+      RegExp(RegExp.escape(l10n.shelter_hintAsk('@')).replaceFirst('@', '.*')),
+    );
+    expect(
+      find.textContaining(RegExp(r'Bird layout-pet.*838\.6.*[)）]')),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
+
+    world.shelterBattery = 12;
+    await start(tester, world, RoutePaths.profile);
+    await tester.tapText(l10n.shelter_batteryLow(12));
+    await tester.unfold(l10n.shelter_carryTitle, l10n.shelter_carryBody);
+    await tester.fold(l10n.shelter_carryTitle, l10n.shelter_carryBody);
+    await tester.unfold(l10n.shelter_info, 'LOPI-0001');
     await tester.finish();
   });
 }
