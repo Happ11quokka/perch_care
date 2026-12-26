@@ -701,7 +701,7 @@ void main() {
         100,
         scrollable: detailScroll,
       );
-      expect(spoken(tester, '사료 그래프'), contains('3일 평균 4g'));
+      expect(spoken(tester, '사료 그래프'), contains('3일 기록 · 평균 4g'));
       expect(find.text('사료 기록을 다 불러오지 못했어요'), findsNothing);
     });
 
@@ -813,18 +813,71 @@ void main() {
       expect(find.textContaining('서버에 전해지면'), findsOneWidget);
     });
 
-    testWidgets('기록이 모자라면 몇 번 더 하면 되는지 알린다', (tester) async {
+    testWidgets('기록이 모자라면 그래프 바로 아래에서 한 번만 몇 번 더 하면 되는지 알린다', (tester) async {
       weigh(2);
+      store.health = const HealthState(
+        petId: 'p1',
+        message: HealthMessage.needRecords,
+        recordsNeeded: 2,
+      );
       await openToday(tester);
+      final needed = find.text('2번 더 기록하면 체중 흐름을 볼 수 있어요');
+      final chart = find.byType(RecordChart);
+      await tester.ensureVisible(chart);
+      await tester.pumpAndSettle();
+      expect(tester.widget<RecordChart>(chart).drawLine, isFalse);
+      expect(
+        tester.getTopLeft(needed).dy - tester.getBottomLeft(chart).dy,
+        inInclusiveRange(0, 24),
+      );
+      expect(find.textContaining('일 기록 중'), findsNothing);
+
       await tester.scrollUntilVisible(
-        find.text('2번 더 기록하면 체중 흐름을 볼 수 있어요'),
+        find.text('사료 추가'),
         100,
         scrollable: detailScroll,
       );
-      expect(
-        tester.widget<RecordChart>(find.byType(RecordChart)).drawLine,
-        isFalse,
+      expect(find.textContaining('번 더 재면'), findsNothing);
+      expect(find.textContaining('번 남음'), findsNothing);
+    });
+
+    testWidgets('흐름을 볼 만큼 쟀어도 비교할 기록이 모자라면 카드로 알린다', (tester) async {
+      weigh(5);
+      store.health = HealthState(
+        petId: 'p1',
+        message: HealthMessage.needRecords,
+        recordsNeeded: 1,
+        lastWeight: 38.9,
+        lastWeightDate: today,
       );
+      await openToday(tester);
+      expect(find.text('Bird p1의 체중 총 5일 기록 중'), findsOneWidget);
+      expect(find.textContaining('체중 흐름을 볼 수'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.textContaining('1번 더 재면'),
+        100,
+        scrollable: detailScroll,
+      );
+    });
+
+    testWidgets('사료는 이름, 양, 기간과 평균 한 줄의 순서로 보인다', (tester) async {
+      store.meals = [meal('a', today, 6), meal('b', ago(2), 4)];
+      // 테스트 글꼴은 실제보다 훨씬 넓다.
+      await open(tester, width: 700);
+      await tapText(tester, '오늘 기록 보기·추가');
+      final average = find.text('2일 기록 · 평균 5g');
+      await tester.scrollUntilVisible(average, 100, scrollable: detailScroll);
+      await tester.ensureVisible(average);
+      await tester.pumpAndSettle();
+      final name = tester.getRect(find.textContaining('펠릿'));
+      final grams = tester.getRect(find.text('6g'));
+      final period = tester.getRect(
+        find.textContaining(RegExp(r'^\d+월 \d+일~\d+월 \d+일$')).last,
+      );
+      expect(name.bottom, lessThanOrEqualTo(grams.top));
+      expect(grams.bottom, lessThan(period.top));
+      expect(period.center.dy, tester.getRect(average).center.dy);
+      expect(period.right, lessThan(tester.getRect(average).left));
     });
 
     testWidgets('품종 참고 범위를 누르면 설명을 연다', (tester) async {

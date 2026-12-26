@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
+import '../../l10n/app_localizations.dart';
 import '../theme/colors.dart';
 import '../theme/typography.dart';
 
@@ -74,6 +75,45 @@ class RecordChart extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// 그래프 아래의 "29일 기록 중". 날 수만 진하다.
+class RecordedDaysText extends StatelessWidget {
+  const RecordedDaysText({
+    super.key,
+    required this.days,
+    required this.sentence,
+  });
+
+  final int days;
+
+  /// 날 수("29일")를 넣은 문장.
+  final String Function(String days) sentence;
+
+  /// 날 수의 자리. 새 이름에 들어갈 수 없는 글자다.
+  static const _mark = '\u0000';
+
+  @override
+  Widget build(BuildContext context) {
+    final [before, after] = sentence(_mark).split(_mark);
+    return Text.rich(
+      TextSpan(
+        text: before,
+        children: [
+          TextSpan(
+            text: AppLocalizations.of(context).graph_dayCount(days),
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          TextSpan(text: after),
+        ],
+      ),
+      textAlign: TextAlign.center,
+      style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
     );
   }
 }
@@ -239,7 +279,7 @@ class _ChartPainter extends CustomPainter {
     canvas.drawRRect(
       pill,
       Paint()
-        ..shader = AppColors.brandGradientVertical.createShader(pill.outerRect),
+        ..shader = AppColors.chartPillGradient.createShader(pill.outerRect),
     );
     canvas
       ..save()
