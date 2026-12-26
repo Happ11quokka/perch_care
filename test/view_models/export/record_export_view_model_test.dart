@@ -23,8 +23,7 @@ class _FakeExports implements RecordExportRepository {
   final discarded = <bool>[];
 
   @override
-  Future<Map<ExportItem, DateTime>> firstRecordDays(String petId) async =>
-      const {};
+  Future<DateTime?> firstRecordDay(String petId, ExportItem item) async => null;
 
   @override
   Future<int> sendUnsent(RecordExportRequest request) async => 0;

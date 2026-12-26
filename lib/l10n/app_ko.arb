@@ -209,8 +209,6 @@
   "notificationPermission_allow": "알림 받기",
   "reminderSheet_title": "언제 알려 드릴까요?",
   "reminderSheet_message": "매일 같은 시간에 1분만 기록해요",
-  "reminderSheet_morning": "오전 9시",
-  "reminderSheet_evening": "오후 8시",
   "reminderSheet_custom": "직접 고르기",
   "reminderSheet_period": "{part, select, dawn{오전} morning{오전} other{오후}}",
   "@reminderSheet_period": {

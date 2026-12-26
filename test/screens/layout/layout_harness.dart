@@ -176,8 +176,8 @@ class _Exports extends Fake implements RecordExportRepository {
 
   /// 해가 달라 가장 긴 기간이 나온다.
   @override
-  Future<Map<ExportItem, DateTime>> firstRecordDays(String petId) async =>
-      {ExportItem.weight: DateTime(DateTime.now().year - 1, 11, 10)};
+  Future<DateTime?> firstRecordDay(String petId, ExportItem item) async =>
+      DateTime(DateTime.now().year - 1, 11, 10);
 
   @override
   Future<int> sendUnsent(RecordExportRequest request) async => 2;

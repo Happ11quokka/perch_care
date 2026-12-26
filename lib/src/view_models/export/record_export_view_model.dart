@@ -149,11 +149,12 @@ class RecordExportViewModel
       DateTime(day.year, day.month, day.day - days);
 }
 
-/// 새 하나의 항목마다의 첫 기록일. 기록이 없는 항목은 없다.
-final firstRecordDaysProvider = FutureProvider.autoDispose
-    .family<Map<ExportItem, DateTime>, String>(
-  (ref, petId) =>
-      ref.watch(recordExportRepositoryProvider).firstRecordDays(petId),
+/// 새 하나의 한 항목의 첫 기록일. 기록이 없으면 null이다.
+final firstRecordDayProvider = FutureProvider.autoDispose
+    .family<DateTime?, ({String petId, ExportItem item})>(
+  (ref, of) => ref
+      .watch(recordExportRepositoryProvider)
+      .firstRecordDay(of.petId, of.item),
 );
 
 final recordExportViewModelProvider = NotifierProvider.autoDispose

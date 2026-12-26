@@ -3,12 +3,13 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../models/app_feature.dart';
 import '../../models/weight_history.dart';
 import '../../providers/repository_providers.dart';
 import '../../providers/today_provider.dart';
 import '../../theme/durations.dart';
+import '../feature_switch/feature_switch_view_model.dart';
 import '../pet/active_pet_view_model.dart';
-import '../pet/pet_list_view_model.dart';
 import '../streak/streak_view_model.dart';
 import 'records_home_view_model.dart';
 
@@ -54,13 +55,20 @@ class WeightCelebrationViewModel extends Notifier<WeightCelebration?> {
   }
 
   /// 기록 탭에서 [petId]의 오늘 체중을 저장했다.
-  void savedByHand(String petId) => _start(
-    WeightCelebration(
-      petId: petId,
-      savedByHand: true,
-      gained: ref.read(streakViewModelProvider).valueOrNull?.justCounted ?? false,
-    ),
-  );
+  Future<void> savedByHand(String petId) async {
+    var gained =
+        ref.read(streakViewModelProvider).valueOrNull?.justCounted ?? false;
+    if (ref.read(featureEnabledProvider(AppFeature.shelter))) {
+      // 쉼터가 다른 새를 먼저 쟀으면 저장해도 연속 기록이 늘지 않는다. 그래도 오늘의
+      // 축하를 아직 보지 않았으면 지금 한다.
+      try {
+        gained = await ref.read(streakViewModelProvider.notifier).celebrateToday();
+      } catch (e) {
+        if (kDebugMode) debugPrint('[WeightCelebration] not shared: $e');
+      }
+    }
+    _start(WeightCelebration(petId: petId, savedByHand: true, gained: gained));
+  }
 
   bool hasSeen(String petId, DateTime day) => _seen == (petId, day);
 
@@ -78,17 +86,15 @@ class WeightCelebrationViewModel extends Notifier<WeightCelebration?> {
     final shelter = ref.read(shelterRepositoryProvider);
     try {
       if (await shelter.sawFirstWeight(petId, today)) return;
-      final byHand = _weighedByHand(weights, today);
+      final byHand = weights.allOn(today).any((record) => !record.isShelter);
       // 남긴 뒤에 읽다가 실패하면 그날의 축하를 잃는다. 먼저 다 읽는다.
-      final gained = !byHand && !await _countedByOthers(petId, today);
+      final gained = !byHand &&
+          await ref.read(streakViewModelProvider.notifier).celebrateToday();
       await shelter.rememberFirstWeight(petId, today);
       if (!byHand) {
         _start(
           WeightCelebration(petId: petId, savedByHand: false, gained: gained),
         );
-        if (gained) {
-          await ref.read(streakViewModelProvider.notifier).shelterWeightSeen();
-        }
       }
     } catch (e) {
       _seen = null;
@@ -118,26 +124,6 @@ class WeightCelebrationViewModel extends Notifier<WeightCelebration?> {
       _ending ??= Timer(AppDurations.celebrationDisplay, finish);
     }
   }
-
-  /// `+1`은 하루에 한 번이다. 다른 새의 오늘 체중으로 이미 늘었는지.
-  Future<bool> _countedByOthers(String petId, DateTime day) async {
-    final shelter = ref.read(shelterRepositoryProvider);
-    final weights = ref.read(weightRepositoryProvider);
-    final pets = ref.read(petListViewModelProvider).valueOrNull ?? const [];
-    for (final pet in pets.where((pet) => pet.id != petId)) {
-      if (await shelter.sawFirstWeight(pet.id, day) ||
-          _weighedByHand(
-            WeightHistory(await weights.fetchLocal(petId: pet.id)),
-            day,
-          )) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  static bool _weighedByHand(WeightHistory weights, DateTime day) =>
-      weights.allOn(day).any((record) => !record.isShelter);
 }
 
 final weightCelebrationViewModelProvider =

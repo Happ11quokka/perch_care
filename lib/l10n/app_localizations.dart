@@ -1054,18 +1054,6 @@ abstract class AppLocalizations {
   /// **'매일 같은 시간에 1분만 기록해요'**
   String get reminderSheet_message;
 
-  /// No description provided for @reminderSheet_morning.
-  ///
-  /// In ko, this message translates to:
-  /// **'오전 9시'**
-  String get reminderSheet_morning;
-
-  /// No description provided for @reminderSheet_evening.
-  ///
-  /// In ko, this message translates to:
-  /// **'오후 8시'**
-  String get reminderSheet_evening;
-
   /// No description provided for @reminderSheet_custom.
   ///
   /// In ko, this message translates to:

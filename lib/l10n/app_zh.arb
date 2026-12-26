@@ -208,8 +208,6 @@
   "notificationPermission_allow": "接收通知",
   "reminderSheet_title": "什么时候提醒您？",
   "reminderSheet_message": "每天同一时间，只需记录1分钟",
-  "reminderSheet_morning": "上午9点",
-  "reminderSheet_evening": "晚上8点",
   "reminderSheet_custom": "自选时间",
   "reminderSheet_period": "{part, select, dawn{凌晨} morning{上午} noon{中午} afternoon{下午} other{晚上}}",
   "@reminderSheet_period": {

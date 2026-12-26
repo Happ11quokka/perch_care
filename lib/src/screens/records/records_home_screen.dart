@@ -207,7 +207,10 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
       _showSaveError(l10n.error_saveWeightFailed);
       return false;
     }
-    if (mounted) _celebration.savedByHand(pet.id);
+    // 열어 둔 채 자정이 지났으면 어제의 기록이라 오늘을 축하하지 않는다.
+    if (mounted && input.date == ref.read(todayProvider)) {
+      await _celebration.savedByHand(pet.id);
+    }
     return true;
   }
 
@@ -552,6 +555,8 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
       todayMood: state.progress.note?.mood,
     );
     final shown = ref.watch(weightCelebrationViewModelProvider);
+    // 새 체중의 답이 오기 전에는 앞선 판정을 따른다.
+    final calm = (now ?? health)?.hasAlert ?? false;
     // 새를 바꾸는 동안에는 앞 새의 축하일 수 있다.
     final celebration =
         shown?.petId == petId && state.weighedToday ? shown : null;
@@ -598,10 +603,9 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                           // 체중 한 번으로는 잘 바뀌지 않아서 그림이 깜박이지 않는다.
                           step: health?.bodyShape.step,
                           faint: state.weights.isEmpty,
-                          // 새 체중의 답이 오기 전에는 앞선 판정을 따른다.
-                          calm: (now ?? health)?.hasAlert ?? false,
+                          calm: calm,
                           onTap: () => openBirdProfile(context, state.pet!.id),
-                          celebrating: celebration != null,
+                          celebrating: celebration != null && !calm,
                         ),
                       ),
                       _HealthLine(

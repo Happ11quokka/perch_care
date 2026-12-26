@@ -8,6 +8,15 @@ import '../services/api/api_client.dart';
 import '../services/api/token_service.dart';
 import '../services/sync/sync_service.dart';
 
+/// 이 휴대폰에서 하루에 한 번만 보이는 것. 손으로 저장한 체중과 쉼터가 잰 체중이 함께 쓴다.
+enum StreakMoment {
+  /// 배지의 `+1`
+  gain,
+
+  /// 7·30·100일의 축하 시트
+  sheet,
+}
+
 /// 연속 기록. 서버가 센 값을 기기에 남겨 두고, 보내지 않은 체중을 더해 돌려준다.
 abstract class StreakRepository {
   /// 기록이 서버에 도착했거나 로그인한 사용자가 바뀌면 알린다. 다시 읽을 때다.
@@ -27,6 +36,10 @@ abstract class StreakRepository {
     DateTime day, {
     required bool someoneWeighed,
   });
+
+  /// [day]에 이 휴대폰에서 이미 보인 것.
+  Future<Set<StreakMoment>> shownOn(DateTime day);
+  Future<void> rememberShown(StreakMoment moment, DateTime day);
 }
 
 class StreakRepositoryImpl implements StreakRepository {
@@ -89,6 +102,32 @@ class StreakRepositoryImpl implements StreakRepository {
     );
     await prefs.setString(_key(user), jsonEncode(streak.toJson()));
     return streak;
+  }
+
+  // 키에 사용자 ID가 있어 탈퇴하면 함께 지워진다.
+  static String _shownKey(String userId) => 'streak_shown_$userId';
+
+  @override
+  Future<Set<StreakMoment>> shownOn(DateTime day) async =>
+      _shown(await SharedPreferences.getInstance(), day);
+
+  /// 날짜와 그날 보인 것의 이름. 날이 바뀌면 새로 적는다.
+  Set<StreakMoment> _shown(SharedPreferences prefs, DateTime day) {
+    final saved = prefs.getStringList(_shownKey(_tokens.userId ?? '')) ?? [];
+    return {
+      if (saved.firstOrNull == SyncService.dateKey(day))
+        for (final moment in StreakMoment.values)
+          if (saved.contains(moment.name)) moment,
+    };
+  }
+
+  @override
+  Future<void> rememberShown(StreakMoment moment, DateTime day) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_shownKey(_tokens.userId ?? ''), [
+      SyncService.dateKey(day),
+      for (final shown in {..._shown(prefs, day), moment}) shown.name,
+    ]);
   }
 
   List<SyncItem> _unsent() =>

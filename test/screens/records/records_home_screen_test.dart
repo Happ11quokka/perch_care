@@ -250,16 +250,31 @@ class _ActivePet extends ControllableActivePet {
 
 /// 어제까지 [days]일째이고, 기기에 저장한 체중을 더해 돌려준다.
 class _Streaks extends Fake implements StreakRepository {
-  _Streaks(this.days, this.saved);
+  _Streaks(this.days, this.saved, this.answer, this.shown);
 
   final int days;
   final List<WeightRecord> Function() saved;
+
+  /// 있으면 이 기기에서 받은 적이 없고, 이때 처음 받는다.
+  final Completer<void>? answer;
+
+  /// 이 휴대폰에서 보인 것과 날. 앱을 다시 켜도 남는다.
+  final Set<(StreakMoment, DateTime)> shown;
+
+  @override
+  Future<Set<StreakMoment>> shownOn(DateTime day) async =>
+      {for (final (moment, on) in shown) if (on == day) moment};
+
+  @override
+  Future<void> rememberShown(StreakMoment moment, DateTime day) async =>
+      shown.add((moment, day));
 
   @override
   final Listenable changes = ChangeNotifier();
 
   @override
   Future<Streak?> local() async {
+    if (!(answer?.isCompleted ?? true)) return null;
     final now = DateTime.now();
     final yesterday = DateTime(now.year, now.month, now.day - 1, 12);
     String key(DateTime d) => d.toIso8601String().split('T').first;
@@ -282,7 +297,10 @@ class _Streaks extends Fake implements StreakRepository {
   }
 
   @override
-  Future<Streak?> fetch() => local();
+  Future<Streak?> fetch() async {
+    await answer?.future;
+    return local();
+  }
 }
 
 /// 축하 시트를 열려고 하면 실패한다.
@@ -300,9 +318,12 @@ class _Shelters extends Fake implements ShelterRepository {
   @override
   Future<List<ShelterQuestion>> getQuestions() async => const [];
 
+  /// 휴대폰의 저장소를 읽지 못한다.
+  bool broken = false;
+
   @override
   Future<bool> sawFirstWeight(String petId, DateTime day) async =>
-      _seen[petId] == day;
+      broken ? throw Exception('storage') : _seen[petId] == day;
 
   @override
   Future<void> rememberFirstWeight(String petId, DateTime day) async =>
@@ -350,6 +371,8 @@ void main() {
   /// 쉼터 기능을 켠다. 연결한 쉼터는 없다.
   late bool shelterOn;
   late _Shelters shelters;
+  late Completer<void>? streakAnswer;
+  late Set<(StreakMoment, DateTime)> streakShown;
 
   setUpAll(() {
     registerFallbackValue(
@@ -371,6 +394,8 @@ void main() {
     birds = ['p1'];
     shelterOn = false;
     shelters = _Shelters();
+    streakAnswer = null;
+    streakShown = {};
     now = DateTime.now;
     Future<List<WeightRecord>> recordsOf(Invocation i) async => [
           ...records.where((r) => r.petId == i.namedArguments[#petId]),
@@ -409,7 +434,7 @@ void main() {
         healthStateRepositoryProvider.overrideWithValue(health),
         friendRepositoryProvider.overrideWithValue(friends),
         streakRepositoryProvider
-            .overrideWithValue(_Streaks(streak, () => records)),
+            .overrideWithValue(_Streaks(streak, () => records, streakAnswer, streakShown)),
         weightRepositoryProvider.overrideWithValue(repo),
         mealRepositoryProvider.overrideWithValue(meals),
         registeredFoodRepositoryProvider.overrideWithValue(foods),
@@ -1036,24 +1061,47 @@ void main() {
           lastWeight: records.last.weight,
           lastWeightDate: DateUtils.dateOnly(records.last.date),
         );
+    Future<void> judge(HealthMessage message, [HealthNotice? notice]) async {
+      health.state = judged(message, notice);
+      health.recordsArrived.value++;
+      await tester.pumpAndSettle();
+    }
+
+    /// 새 위에 겹치는 축하 반짝이.
+    double sparkle() => tester
+        .widget<AnimatedOpacity>(find
+            .ancestor(
+              of: find.byWidgetPredicate(
+                (w) =>
+                    w is SvgPicture &&
+                    '${w.bytesLoader}'.contains('bird_sparkle'),
+              ),
+              matching: find.byType(AnimatedOpacity),
+            )
+            .first)
+        .opacity;
+
     records = [record(1, 38.9)];
     health.state = judged(HealthMessage.changed, HealthNotice.bigDrop);
     await open(tester);
     expect((art().calm, art().step), (true, null));
 
-    // 새로 잰 체중의 답을 받기 전에도 앞선 알림을 따른다.
+    // 새로 잰 체중의 답을 받기 전에도 앞선 알림을 따른다. 저장한 것을 축하하는 반짝이도
+    // 그리지 않고 +1만 보인다.
     await openSheet(tester);
     await save(tester);
-    expect(art().calm, isTrue);
-    health.state = judged(HealthMessage.stable);
-    health.recordsArrived.value++;
-    await tester.pumpAndSettle();
-    expect(art().calm, isFalse);
+    expect((art().calm, sparkle()), (true, 0));
+    expect(find.textContaining('+1'), findsOneWidget);
 
-    health.state = judged(HealthMessage.reweigh);
-    health.recordsArrived.value++;
-    await tester.pumpAndSettle();
-    expect(art().calm, isTrue);
+    await judge(HealthMessage.stable);
+    expect((art().calm, sparkle()), (false, 1));
+    // 서버가 늦게 알림을 주면 그때 거둔다.
+    await judge(HealthMessage.reweigh);
+    expect((art().calm, sparkle()), (true, 0));
+    expect(find.textContaining('+1'), findsOneWidget);
+    // 정한 감량 중이고 알릴 것이 없으면 평소의 새다.
+    await judge(HealthMessage.plannedLoss, HealthNotice.plannedLoss);
+    expect(art().calm, isFalse);
   });
 
   group('체중 다음 사료', () {
@@ -1491,15 +1539,14 @@ void main() {
         expectSparkle(tester, true);
       });
 
-      testWidgets('다른 새의 기록을 읽지 못했으면 다음에 다시 보고 축하한다', (tester) async {
+      testWidgets('오늘 봤는지 읽지 못했으면 다음에 다시 보고 축하한다', (tester) async {
         records = [measured()];
-        when(() => repo.fetchLocal(petId: 'p2'))
-            .thenThrow(Exception('storage'));
+        shelters.broken = true;
         await open(tester);
         await tester.pumpAndSettle();
         expectSparkle(tester, false);
 
-        when(() => repo.fetchLocal(petId: 'p2')).thenAnswer((_) async => []);
+        shelters.broken = false;
         await comeBack(tester);
         expect(find.textContaining('+1'), findsOneWidget);
         expectSparkle(tester, true);
@@ -1546,13 +1593,17 @@ void main() {
         expectSparkle(tester, false);
       });
 
-      testWidgets('다른 새를 손으로 기록한 날에는 +1 없이 반짝인다', (tester) async {
-        records = [
-          record(0, 68).copyWith(petId: 'p2', id: 'm-hand'),
-          measured(),
-        ];
+      testWidgets('다른 새를 손으로 저장해 +1을 봤으면 앱을 다시 켜도 반짝이만 보인다',
+          (tester) async {
         await open(tester);
-        await tester.pumpAndSettle();
+        await openSheet(tester);
+        await save(tester);
+        expect(find.textContaining('+1'), findsOneWidget);
+
+        records = [...records, measured('p2')];
+        await tester.pumpWidget(const SizedBox());
+        await open(tester);
+        await tap(tester, 'Bird p2');
         expectSparkle(tester, true);
         expect(find.textContaining('+1'), findsNothing);
       });
@@ -1818,6 +1869,117 @@ void main() {
         expect(find.text(praise), findsOneWidget);
       });
     });
+
+    testWidgets('시트를 본 뒤 오늘 체중을 지우고 다시 재도 또 열리지 않는다', (tester) async {
+      await weighOnSeventhDay(tester);
+      await wait(tester);
+      await closeSheet(tester);
+      await wait(tester);
+      await tap(tester, '나중에');
+
+      records = [];
+      health.recordsArrived.value++;
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('알림'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('뒤로 가기'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('6일째'), findsOneWidget);
+
+      await openSheet(tester);
+      await save(tester);
+      expect(find.textContaining('7일째 +1'), findsOneWidget);
+      await wait(tester, 5);
+      expect(find.text(praise), findsNothing);
+    });
+
+    group('두 마리를 쉼터와 손으로 나누어 재도 하루에 한 번 축하한다:', () {
+      WeightRecord measured(String petId) {
+        final now = DateTime.now();
+        return WeightRecord(
+          id: 'm-shelter-$petId',
+          petId: petId,
+          date: DateTime(now.year, now.month, now.day),
+          weight: 38.6,
+          recordedHour: 0,
+          recordedMinute: 5,
+          source: 'shelter',
+          createdAt: DateTime(2026),
+        );
+      }
+
+      setUp(() {
+        shelterOn = true;
+        birds = ['p1', 'p2'];
+      });
+
+      testWidgets('쉼터가 먼저 잰 새를 아직 보지 않았으면 손으로 저장할 때', (tester) async {
+        records = [measured('p2')];
+        await weighOnSeventhDay(tester);
+        expect(find.textContaining('7일째 +1'), findsOneWidget);
+        await wait(tester);
+        expect(find.text(praise), findsOneWidget);
+        await closeSheet(tester);
+        await wait(tester);
+        expect(find.text(invitation), findsOneWidget);
+        await tap(tester, '나중에');
+
+        await tap(tester, 'Bird p2');
+        expect(find.textContaining('+1'), findsNothing);
+        await wait(tester, 5);
+        expect(find.text(praise), findsNothing);
+      });
+
+      testWidgets('쉼터가 잰 새를 먼저 봤으면 그때', (tester) async {
+        records = [measured('p1')];
+        await openOnSeventhDay(tester);
+        expect(find.textContaining('7일째 +1'), findsOneWidget);
+        await wait(tester);
+        expect(find.text(praise), findsOneWidget);
+        await closeSheet(tester);
+
+        await tap(tester, 'Bird p2');
+        await openSheet(tester);
+        await save(tester);
+        expect(find.textContaining('+1'), findsNothing);
+        await wait(tester, 5);
+        expect(find.text(praise), findsNothing);
+      });
+    });
+
+    for (final byHand in [false, true]) {
+      testWidgets(
+          '${byHand ? '손으로 저장한' : '쉼터가 잰'} 뒤에 연속 기록을 처음 받으면 받은 뒤에 열린다',
+          (tester) async {
+        shelterOn = true;
+        final answer = streakAnswer = Completer<void>();
+        if (byHand) {
+          await weighOnSeventhDay(tester);
+        } else {
+          final now = DateTime.now();
+          records = [
+            WeightRecord(
+              id: 'm-shelter',
+              petId: 'p1',
+              date: DateTime(now.year, now.month, now.day),
+              weight: 38.6,
+              source: 'shelter',
+              createdAt: DateTime(2026),
+            ),
+          ];
+          await openOnSeventhDay(tester);
+        }
+        await wait(tester, 3);
+        expect(find.text(praise), findsNothing);
+        if (byHand) await tap(tester, '나중에');
+
+        answer.complete();
+        await tester.pumpAndSettle();
+        expect(find.textContaining('7일째 +1'), findsOneWidget);
+        await wait(tester);
+        expect(find.text(praise), findsOneWidget);
+      });
+    }
 
     testWidgets('열지 못해도 기록 알림은 권한다', (tester) async {
       await weighOnSeventhDay(tester, [

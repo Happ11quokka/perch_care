@@ -502,12 +502,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reminderSheet_message => '매일 같은 시간에 1분만 기록해요';
 
   @override
-  String get reminderSheet_morning => '오전 9시';
-
-  @override
-  String get reminderSheet_evening => '오후 8시';
-
-  @override
   String get reminderSheet_custom => '직접 고르기';
 
   @override

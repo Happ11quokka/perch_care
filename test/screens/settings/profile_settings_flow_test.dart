@@ -60,6 +60,10 @@ class _Streaks implements StreakRepository {
     DateTime day, {
     required bool someoneWeighed,
   }) async {}
+  @override
+  Future<Set<StreakMoment>> shownOn(DateTime day) async => const {};
+  @override
+  Future<void> rememberShown(StreakMoment moment, DateTime day) async {}
 }
 
 class _NoSwitches implements FeatureSwitchRepository {
@@ -661,6 +665,32 @@ void main() {
         expect(find.text(shown), findsOneWidget);
         await tap(tester, l10n.common_save);
         expect(find.text('我们会在每天$shown提醒您'), findsOneWidget);
+        await letToastGo(tester);
+      }
+    });
+
+    testWidgets('24시간제의 중국어는 정각도 숫자로만 적고, 한국어 토스트는 그대로다', (tester) async {
+      tester.platformDispatcher.alwaysUse24HourFormatTestValue = true;
+      addTearDown(tester.platformDispatcher.clearAlwaysUse24HourTestValue);
+      for (final (language, time, saved) in [
+        ('zh', const TimeOfDay(hour: 20, minute: 0), '我们会在每天20:00提醒您'),
+        ('zh', const TimeOfDay(hour: 20, minute: 30), '我们会在每天20:30提醒您'),
+        ('ko', const TimeOfDay(hour: 20, minute: 0), '매일 오후 8시에 알려 드릴게요'),
+      ]) {
+        await LocaleProvider.instance.setLocale(Locale(language));
+        final l10n = lookupAppLocalizations(Locale(language));
+        notificationSettings.time = time;
+        await tester.pumpWidget(const SizedBox.shrink()); // 앞의 상태를 비운다
+        await open(tester, '/settings/notifications');
+        final shown = '20:${'${time.minute}'.padLeft(2, '0')}';
+        expect(
+          find.text(l10n.notificationSettings_everyDayAt(shown)),
+          findsOneWidget,
+        );
+        await tap(tester, l10n.notificationSettings_reminderTime);
+        if (language == 'zh') expect(find.text(shown), findsOneWidget);
+        await tap(tester, l10n.common_save);
+        expect(find.text(saved), findsOneWidget);
         await letToastGo(tester);
       }
     });

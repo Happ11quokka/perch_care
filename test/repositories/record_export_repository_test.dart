@@ -153,8 +153,14 @@ void main() {
   group('첫 기록일', () {
     late Map<String, Object> answers;
 
-    Future<DateTime> firstDay() async => (await repo.firstRecordDays('p1'))
+    Future<Map<ExportItem, DateTime?>> firstDays() async => {
+          for (final item in ExportItem.values)
+            item: await repo.firstRecordDay('p1', item),
+        };
+
+    Future<DateTime> firstDay() async => (await firstDays())
         .values
+        .nonNulls
         .reduce((a, b) => a.isBefore(b) ? a : b);
 
     setUp(() {
@@ -200,11 +206,12 @@ void main() {
       expect(await firstDay(), DateTime(2026, 11, 3));
     });
 
-    test('항목마다 따로 알려 준다. 기록이 없는 항목은 없다', () async {
-      expect(await repo.firstRecordDays('p1'), {
+    test('항목마다 따로 알려 준다. 기록이 없으면 null이다', () async {
+      expect(await firstDays(), {
         ExportItem.weight: DateTime(2026, 11, 10),
         ExportItem.food: DateTime(2026, 11, 12),
         ExportItem.memo: DateTime(2026, 11, 11),
+        ExportItem.photo: null,
       });
     });
 
@@ -234,13 +241,32 @@ void main() {
       expect(await firstDay(), DateTime(2026, 11, 6));
     });
 
-    test('기록이 없으면 null이고, 하나라도 받지 못하면 모른다', () async {
-      for (final path in answers.keys.toList()) {
-        answers[path] = <Object>[];
-      }
-      expect(await repo.firstRecordDays('p1'), isEmpty);
+    test('받지 못한 항목만 모른다', () async {
       answers['/pets/p1/daily-records/'] = Exception('offline');
-      await expectLater(repo.firstRecordDays('p1'), throwsException);
+      await expectLater(
+        repo.firstRecordDay('p1', ExportItem.memo),
+        throwsException,
+      );
+      expect(
+        await repo.firstRecordDay('p1', ExportItem.weight),
+        DateTime(2026, 11, 10),
+      );
+    });
+
+    test('첫날의 것을 지우고 아직 못 보냈으면 모른다. 그날 새로 잰 것이 있으면 그날이다', () async {
+      final type = SyncService.weightMeasurementType;
+      queue[type] = [
+        item(type, '2026-11-10', {SyncService.deletedKey: true}),
+      ];
+      await expectLater(
+        repo.firstRecordDay('p1', ExportItem.weight),
+        throwsStateError,
+      );
+      queue[type]!.add(item(type, '2026-11-10', {'weight': 38.6}));
+      expect(
+        await repo.firstRecordDay('p1', ExportItem.weight),
+        DateTime(2026, 11, 10),
+      );
     });
   });
 }

@@ -500,12 +500,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reminderSheet_message => '每天同一时间，只需记录1分钟';
 
   @override
-  String get reminderSheet_morning => '上午9点';
-
-  @override
-  String get reminderSheet_evening => '晚上8点';
-
-  @override
   String get reminderSheet_custom => '自选时间';
 
   @override

@@ -95,7 +95,7 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
   /// 그려 둔 이름의 크기. 이름이 없으면 null이다.
   Size? _nameSize;
 
-  /// 이름까지 다 그린 병원과 그 자리.
+  /// 지금 고른 핀으로 그려 둔 병원과 그 자리.
   (HospitalPin, NLatLng)? _selected;
 
   /// 지금 지도에 그려 둔 핀과 묶음.
@@ -225,7 +225,10 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
     final selected = chosen == null
         ? null
         : (chosen, alone == null ? _position(chosen) : _at(alone.center));
-    if (selected == _selected) return;
+    // 이름을 그리지 못했으면 바뀐 것이 없어도 다시 그린다.
+    if (selected == _selected && (selected == null || _nameSize != null)) {
+      return;
+    }
 
     NMarker? pin, name;
     if (selected != null) {
@@ -245,7 +248,7 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
     final gone = _selectedMarkers.difference(markers);
     _selectedMarkers = markers;
     _nameSize = name?.size;
-    if (selected == null || name != null) _selected = selected;
+    _selected = selected;
     for (final old in gone) {
       await map.deleteOverlay(old.info);
     }

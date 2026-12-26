@@ -198,8 +198,6 @@
   "notificationPermission_allow": "Turn on notifications",
   "reminderSheet_title": "When should we remind you?",
   "reminderSheet_message": "Record for just a minute at the same time each day",
-  "reminderSheet_morning": "9 AM",
-  "reminderSheet_evening": "8 PM",
   "reminderSheet_custom": "Pick a time",
   "reminderSheet_period": "{part, select, dawn{AM} morning{AM} other{PM}}",
   "@reminderSheet_period": {

@@ -126,15 +126,17 @@ class _RecordExportSheetState extends ConsumerState<_RecordExportSheet> {
     onPicked(DateTime(picked.year, picked.month, picked.day!));
   }
 
-  /// "전체" 칩. 고른 새들의 첫 기록일을 모두 알 때만, 고른 항목의 기간을 붙인다.
+  /// "전체" 칩. 고른 새와 항목의 첫 기록일을 모두 알 때만 기간을 붙인다.
   String _allPeriod(AppLocalizations l10n, RecordExportState state) {
+    // 끈 항목도 지켜본다. 다시 켤 때 또 받지 않는다.
     final firsts = [
-      for (final id in state.petIds) ref.watch(firstRecordDaysProvider(id)),
+      for (final id in state.petIds)
+        for (final item in ExportItem.values)
+          if (ref.watch(firstRecordDayProvider((petId: id, item: item)))
+              case final first when state.items.contains(item))
+            first,
     ];
-    final days = [
-      for (final first in firsts)
-        for (final item in state.items) ?first.valueOrNull?[item],
-    ];
+    final days = [for (final first in firsts) ?first.valueOrNull];
     if (days.isEmpty || firsts.any((first) => !first.hasValue)) {
       return l10n.export_periodAll;
     }

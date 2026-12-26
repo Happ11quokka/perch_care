@@ -177,4 +177,27 @@ void main() {
     expect(map.selectedCounts.last, 1);
     expect(map.markers['name:a'], isNotNull);
   });
+
+  testWidgets('이름을 그리지 못한 뒤 앞의 선택으로 돌아가도 고른 핀이 맞다', (tester) async {
+    Iterable<String> selected() =>
+        map.markers.keys.where((id) => id.startsWith('selected'));
+    // 다른 테스트가 만들어 두지 않은 글자 크기라 그림을 새로 저장한다.
+    tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await open(tester, 'a');
+    final path = temp.path;
+    final away = temp.renameSync('$path-away');
+    addTearDown(() => temp.existsSync() ? null : away.renameSync(path));
+
+    await show(tester, 'b');
+    expect(selected(), ['selected:b']);
+    await show(tester, 'a');
+    expect(selected(), ['selected:a']);
+
+    await show(tester, null);
+    expect(selected(), isEmpty);
+    await show(tester, 'b');
+    await show(tester, null);
+    expect(selected(), isEmpty);
+  });
 }

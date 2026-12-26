@@ -523,12 +523,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Record for just a minute at the same time each day';
 
   @override
-  String get reminderSheet_morning => '9 AM';
-
-  @override
-  String get reminderSheet_evening => '8 PM';
-
-  @override
   String get reminderSheet_custom => 'Pick a time';
 
   @override
