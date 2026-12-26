@@ -660,6 +660,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String records_weightYesterday(String weight) {
+    return '어제 ${weight}g';
+  }
+
+  @override
   String records_weightLast(String weight, String date) {
     return '지난 기록 ${weight}g · $date';
   }
@@ -713,7 +718,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String health_needRecords(int count) {
-    return '기록이 부족해요. $count번 더 재면 평소와 비교할 수 있어요';
+    return '$count번 더 재면 평소와 비교할 수 있어요';
   }
 
   @override
