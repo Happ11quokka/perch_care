@@ -7,16 +7,15 @@
 3. 문서 제목(H1) + 섹션 헤더를 각 청크 앞에 붙임
 4. References 섹션 제외
 5. 1500자 초과 시 문단 경계로 서브 분할
-6. 100자 미만 청크 스킵
+6. 제목만 있고 본문이 없는 청크 스킵. 짧은 본문은 남긴다(응급 안내는 한두 줄인 때가 많다)
 """
 
 import re
 from pathlib import Path
 
 SKIP_FILES = {"_index.md", "README.md"}
-SKIP_SECTIONS = {"references", "参考来源", "参考资料", "主要参考来源"}
+SKIP_SECTIONS = {"references", "参考来源", "参考资料", "主要参考来源", "참고 자료"}
 MAX_CHUNK_CHARS = 1500
-MIN_CHUNK_CHARS = 100
 
 
 def parse_markdown_into_chunks(
@@ -127,41 +126,43 @@ def _add_chunks(
     section_title: str,
 ):
     """텍스트를 청크 리스트에 추가. 너무 길면 문단 경계로 분할."""
-    if len(text) < MIN_CHUNK_CHARS:
-        return
+    header, body = _split_header(text)
+    if not re.search(r"\w", body):
+        return  # 제목이나 구분선(---)뿐이다
 
     if len(text) <= MAX_CHUNK_CHARS:
+        parts = [body]
+    else:
+        # 문단 경계(\n\n)로 서브 분할. 조각마다 제목을 붙여 무엇에 대한 글인지 남긴다.
+        parts = _split_by_paragraphs(body, MAX_CHUNK_CHARS - len(header))
+    for i, part in enumerate(parts):
         chunks.append({
-            "content": text,
+            "content": header + part,
             "source": source,
             "category": category,
             "language": language,
-            "section_title": section_title,
+            "section_title": f"{section_title} (part {i + 1})" if len(parts) > 1 else section_title,
         })
-    else:
-        # 문단 경계(\n\n)로 서브 분할
-        sub_chunks = _split_by_paragraphs(text)
-        for i, sub in enumerate(sub_chunks):
-            if len(sub) < MIN_CHUNK_CHARS:
-                continue
-            sub_title = f"{section_title} (part {i + 1})" if len(sub_chunks) > 1 else section_title
-            chunks.append({
-                "content": sub,
-                "source": source,
-                "category": category,
-                "language": language,
-                "section_title": sub_title,
-            })
 
 
-def _split_by_paragraphs(text: str) -> list[str]:
-    """긴 텍스트를 문단 경계로 분할하여 MAX_CHUNK_CHARS 이하로 만듦."""
+def _split_header(text: str) -> tuple[str, str]:
+    """_build_chunk_text가 앞에 붙인 제목 줄들과 본문."""
+    lines = text.split("\n")
+    count = 0
+    while count < min(2, len(lines)) and re.match(r"#{1,2} ", lines[count]):
+        count += 1
+    header = "".join(line + "\n" for line in lines[:count])
+    return header, "\n".join(lines[count:]).strip()
+
+
+def _split_by_paragraphs(text: str, limit: int) -> list[str]:
+    """긴 텍스트를 문단 경계로 분할하여 되도록 [limit] 이하로 만듦."""
     paragraphs = re.split(r"\n\n+", text)
     result = []
     current = ""
 
     for para in paragraphs:
-        if current and len(current) + len(para) + 2 > MAX_CHUNK_CHARS:
+        if current and len(current) + len(para) + 2 > limit:
             result.append(current.strip())
             current = para
         else:

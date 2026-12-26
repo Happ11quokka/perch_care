@@ -20,15 +20,15 @@
 
 ### 지식 소스
 
-`knowledge/`(한/영, 235개 문서)와 `knowledge-zh/`(중국어, 52개 문서)는 **상하이 특수동물병원(上海特殊动物医院)** 자료를 포함한 조류 수의학 전문 자료를 질병(infectious/nutritional/respiratory/gastrointestinal/reproductive/musculoskeletal/dermatological/neurological/organ-diseases/toxicology/emergency/general-care) · 영양 · 종(species) · 행동 4개 대분류로 정리한 마크다운 문서 세트다. 중국어 지식베이스는 법규(`legal/`) · 시장(`market/`) · 문화(`culture/`) 카테고리를 별도로 두어 중국 사용자에게 필요한 합법 사육 품종·라이선스·현지 병원 정보까지 포함한다.
+`knowledge-ko/`(한국어, 16개 문서)는 한국 보호자가 자주 묻는 것을 공개된 수의·정부 자료로 새로 쓴 것이다. `knowledge/`(영어, 235개 문서)와 `knowledge-zh/`(중국어, 52개 문서)는 **상하이 특수동물병원(上海特殊动物医院)** 자료를 포함한 조류 수의학 전문 자료를 질병(infectious/nutritional/respiratory/gastrointestinal/reproductive/musculoskeletal/dermatological/neurological/organ-diseases/toxicology/emergency/general-care) · 영양 · 종(species) · 행동 4개 대분류로 정리한 마크다운 문서 세트다. 중국어 지식베이스는 법규(`legal/`) · 시장(`market/`) · 문화(`culture/`) 카테고리를 별도로 두어 중국 사용자에게 필요한 합법 사육 품종·라이선스·현지 병원 정보까지 포함한다.
 
 ### 파이프라인 — 질문 → HyDE → 벡터검색 → 근거 주입 → 응답
 
 ```
 사용자 질문 (ko/en/zh)
-  └─▶ HyDE 가상 문서 생성 (gpt-4o-mini, temp=0.0, 150-300단어 영문)
+  └─▶ HyDE 가상 문서 생성 (gpt-4o-mini, temp=0.0, 60-100단어 영문)
        └─▶ text-embedding-3-large 임베딩 (3,072차원)
-            └─▶ pgvector HNSW 코사인 유사도 검색 (top_k=5, min_sim=0.3)
+            └─▶ 질문(종·앞선 질문 포함)의 임베딩과 더해 pgvector 코사인 유사도 검색 (top_k=5, min_sim=0.3)
                  └─▶ Re-ranking (임베딩 유사도 0.8 + 키워드 오버랩 0.2)
                       └─▶ top-5 청크 + 최근 10턴 대화이력 → system prompt
                            └─▶ LLM 응답 (Axis 2 라우팅으로 이어짐)
@@ -42,7 +42,7 @@
 
 ### Ingestion 파이프라인 (오프라인)
 
-마크다운 문서는 `agent/chunker.py`의 `parse_markdown_into_chunks()`가 H2 섹션 → H3 서브섹션 단위로 분할한다(100-1,500자, References 섹션 제외, 1,500자 초과 시 문단 경계로 재분할). 청크마다 `SHA-256(lang+source+content)` 해시를 계산해 `chunk_hash`로 저장하므로, 문서 내용이 바뀌지 않은 청크는 재임베딩하지 않고 건너뛴다(증분 로드). 임베딩은 100개 배치 단위로 OpenAI에 요청한 뒤 `ON CONFLICT DO UPDATE`로 pgvector에 upsert한다.
+마크다운 문서는 `agent/chunker.py`의 `parse_markdown_into_chunks()`가 H2 섹션 → H3 서브섹션 단위로 분할한다(최대 1,500자, References 섹션 제외, 1,500자 초과 시 문단 경계로 재분할, 짧은 본문도 남김). 청크마다 `SHA-256(lang+source+content)` 해시를 계산해 `chunk_hash`로 저장하므로, 문서 내용이 바뀌지 않은 청크는 재임베딩하지 않고 건너뛴다(증분 로드). 임베딩을 모두 만든 뒤 한 트랜잭션으로 새 청크를 넣고 파일에서 사라진 청크를 지운다.
 
 ### 다이어그램 — Axis 1
 
@@ -59,7 +59,7 @@
 | `backend/app/services/vector_search_service.py` | pgvector 검색 + Re-ranking + KB 가용성 모니터링 |
 | `backend/app/models/knowledge_chunk.py` | `knowledge_chunks` 테이블 (`Vector(3072)` 컬럼, 별도 `VectorBase`) |
 | `backend/scripts/load_knowledge.py` | 마크다운 → 청킹 → 임베딩 → pgvector 적재 스크립트 |
-| `knowledge/`, `knowledge-zh/` | 지식베이스 원본 (한/영 235 파일, 중국어 52 파일) |
+| `knowledge/`, `knowledge-zh/`, `knowledge-ko/` | 지식베이스 원본 (영어 235 파일, 중국어 52 파일, 한국어 16 파일) |
 
 ---
 

@@ -2,7 +2,7 @@
 
 > 앵박사 백과사전·비전 분석의 **RAG 컨텍스트 수집 파이프라인**. LLM 라우팅·SSE 응답은 [hybrid-llm-pipeline.md](hybrid-llm-pipeline.md) 참조.
 >
-> **갱신** — 2026-05-14
+> **갱신** — 2026-12-26 (한국어 지식, 질문과 HyDE를 함께 쓰는 검색, 나라별 문서, 채점 도구)
 
 ---
 
@@ -10,17 +10,17 @@
 
 ### 설명
 
-HyDE 가상 문서 → 임베딩 → pgvector HNSW 검색 → Re-ranking → top-5 컨텍스트 주입의 production-grade RAG 파이프라인을 구축했다. EN 2,306 / ZH 537 chunk가 하나의 vector space에 공존해 사용자 언어와 무관하게 양쪽 지식을 동시 검색하며, 유사도 로깅으로 KB 커버리지 격차를 운영 단에서 추적한다.
+질문과 HyDE 가상 문서의 임베딩을 더해 → pgvector 전체 비교 검색 → Re-ranking → top-5 컨텍스트를 주입한다. 한국어·영어·중국어 chunk 약 3,200개가 하나의 vector space에 있어 질문한 언어와 무관하게 함께 검색하고, 한 나라의 법·시세·병원 문서는 그 언어로 물을 때만 찾는다. 유사도 로깅으로 KB 커버리지 격차를 운영 단에서 추적한다.
 
 ### 사용 기술 스택
 
 | 구성 요소 | 기술 | 핵심 파라미터 |
 |-----------|------|-------------|
-| 벡터 DB | PostgreSQL **pgvector** + HNSW | 코사인 거리, top_k=5, min_sim=0.3 |
+| 벡터 DB | PostgreSQL **pgvector** (색인 없이 전체 비교. 3,072차원은 HNSW 한도를 넘고, 지금 양에는 필요 없다) | 코사인 거리, top_k=5, min_sim=0.3 |
 | 임베딩 | OpenAI **text-embedding-3-large** | 3,072 dim |
-| HyDE 생성 | **gpt-4o-mini** | temp=0.0, 150-300 words |
+| HyDE 생성 | **gpt-4o-mini** | temp=0.0, 60-100 words |
 | Re-ranking | 임베딩 0.8 + 키워드 0.2 blending | 외부 API 없음 |
-| 청킹 | H2/H3 섹션 기반 분할 | 100-1,500 chars |
+| 청킹 | H2/H3 섹션 기반 분할 | 최대 1,500 chars, 짧은 본문도 남김 |
 | 비동기 | async/await + AsyncSession | DB 세션 분리 |
 
 ### 설계 디자인
@@ -32,7 +32,7 @@ HyDE 가상 문서 → 임베딩 → pgvector HNSW 검색 → Re-ranking → top
 ```mermaid
 flowchart LR
     subgraph 선택["pgvector"]
-        PG["PostgreSQL 확장<br/>+ HNSW 인덱스"]
+        PG["PostgreSQL 확장"]
     end
 
     subgraph 이유["선택 근거"]
@@ -113,11 +113,12 @@ flowchart LR
     Q["사용자 질문<br/>(다국어)"]
     HyDE["HyDE 가상 영문 문서<br/>gpt-4o-mini"]
     Emb["text-embedding-3-large<br/>3,072 dim"]
-    PG[("pgvector HNSW<br/>EN 2,306 / ZH 537")]
+    PG[("pgvector<br/>KO / EN / ZH")]
     RR["Re-ranking<br/>0.8 + 0.2"]
     Ctx["top-5 chunk 주입<br/>(다국어 라벨)"]
 
     Q --> HyDE --> Emb --> PG --> RR --> Ctx
+    Q -- "종·앞선 질문과 함께" --> Emb
     PG -. "검색 실패" .-> Skip["graceful degradation"]
 
     classDef rag fill:#FFF8E7,stroke:#FF9A42
@@ -146,15 +147,27 @@ xychart-beta
 | zh → EN KB | 0.15-0.22 | 0.70-0.85 | **+20-38%** |
 | en → EN KB | 0.66-0.69 | 0.80-0.88 | +16-33% |
 
+위 표는 유사도이고 맞는 문서를 찾았는지는 아니다. 그것은 `backend/scripts/measure_knowledge_search.py`가 지어낸 질문
+91개로 잰다(위 5개 안에 맞는 문서가 있는 비율, 2026-12-26):
+
+| 방식 | 전체 | 이어지는 질문 | 응급 |
+|------|------|------|------|
+| HyDE만, 질문 한 줄 | 67% | 27% | 87% |
+| 질문만 | 70% | 60% | 87% |
+| 질문 + HyDE (지금) | **91%** | 87% | 93% |
+
+HyDE 글은 60-100단어로 쓰게 한다. 전처럼 150-300단어면 넷 중 셋이 제한 시간 5초를 넘겨 버려졌다.
+검색 방식을 고를 때 본 질문이므로 처음 보는 질문에서는 이보다 낮을 수 있다. 출시된 앱은 앞선 질문과 새의 종을 아직 함께 보내지 않는다.
+
 ## Ingestion 파이프라인
 
 ```mermaid
 flowchart LR
-    MD["마크다운 274파일<br/>EN 232 / ZH 42"]
-    CH["H2/H3 섹션 청킹<br/>100-1,500 chars"]
+    MD["마크다운<br/>knowledge, -zh, -ko"]
+    CH["H2/H3 섹션 청킹<br/>최대 1,500 chars"]
     HS["SHA-256 해시<br/>(lang+source+content)"]
-    EB["배치 임베딩<br/>100 chunk/batch"]
-    DB[("pgvector upsert<br/>ON CONFLICT DO UPDATE")]
+    EB["바뀐 조각만 임베딩<br/>100 chunk/batch"]
+    DB[("한 트랜잭션으로<br/>새 조각 넣고 옛 조각 삭제")]
 
     MD --> CH --> HS --> EB --> DB
 
@@ -164,7 +177,8 @@ flowchart LR
     class DB db
 ```
 
-- 총 2,843 chunk | 임베딩 ~16.5s | `chunk_hash` 기반 증분 로드 지원
+- 올린 뒤 DB는 파일과 똑같다. 고치거나 지운 문장은 DB에서도 사라지고, 도중에 실패하면 DB는 그대로다.
+- 올리기 전에 `--dry-run`으로 무엇이 바뀌는지 본다. 조각이 절반 넘게 사라지면 멈춘다.
 
 ## KB 모니터링
 
@@ -190,8 +204,9 @@ flowchart LR
 |------|------|
 | `backend/app/services/embedding_service.py` | text-embedding-3-large + HyDE 생성 |
 | `backend/app/services/vector_search_service.py` | pgvector 검색 + Re-ranking + KB 모니터링 |
-| `backend/scripts/load_knowledge.py` | 마크다운 → 청킹 → 임베딩 → pgvector 적재 |
-| `backend/alembic/versions/007_add_pgvector_knowledge.py` | pgvector 확장 + HNSW 인덱스 |
+| `backend/scripts/load_knowledge.py` | 지식 파일과 벡터 DB를 맞춘다 |
+| `backend/scripts/measure_knowledge_search.py` | 맞는 문서를 찾는지 채점 |
+| `backend/alembic/versions/007_add_pgvector_knowledge.py` | 빈 마이그레이션. 표는 `main.py`가 만든다 |
 | `backend/app/config.py` | 임베딩 모델·검색 파라미터 설정 |
 
 **관련**: [hybrid-llm-pipeline.md](hybrid-llm-pipeline.md) — LLM 라우팅 / SSE 응답 / 메타 stripping
