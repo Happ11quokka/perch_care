@@ -2,11 +2,11 @@
 
 ## Overview
 
-Knowing when to seek veterinary care for a parrot is one of the most important skills a bird owner can develop. Parrots are prey animals that instinctively hide signs of illness as a survival mechanism, meaning that by the time symptoms are visible, the disease may already be advanced. Understanding the difference between true emergencies requiring immediate veterinary attention and urgent signs that need prompt but not immediate care helps owners make critical decisions that can save their bird's life. When in doubt, it is always better to seek veterinary evaluation than to wait and observe.
+Knowing when to seek veterinary care for a parrot is one of the most important skills a bird owner can develop. Parrots are prey animals that instinctively hide signs of illness as a survival mechanism, meaning that by the time symptoms are visible, the disease may already be advanced. Understanding the difference between true emergencies that need a veterinarian right now and urgent signs that need contact the same day helps owners make critical decisions that can save their bird's life. When in doubt, it is always better to seek veterinary evaluation than to wait and observe.
 
 ## Affected Species
 
-This guidance applies to all pet parrot species. Smaller species (budgerigars, cockatiels, lovebirds, parrotlets) may deteriorate more rapidly due to higher metabolic rates and smaller body reserves, making timely recognition even more critical. Larger parrots may have slightly more time before becoming critically ill, but delay in treatment always worsens outcomes regardless of species.
+This guidance applies to all pet parrot species. Smaller species (budgerigars, cockatiels, lovebirds, parrotlets) may deteriorate more rapidly due to higher metabolic rates and smaller body reserves, making timely recognition even more critical. Larger parrots should not be given more time: the same signs need the same speed in every species and size.
 
 ## Causes
 
@@ -29,42 +29,48 @@ The need for emergency or urgent veterinary care can arise from numerous causes:
 
 The following signs indicate a life-threatening situation requiring immediate veterinary attention, day or night:
 
-- **Active bleeding** that does not stop with direct pressure within 5-10 minutes
-- **Difficulty breathing**: Open-mouth breathing, tail bobbing, labored respiration, gasping, or clicking sounds
+- **Bleeding that has not stopped**, or when it is not clear that it has
+- **Difficulty breathing**: Open-mouth breathing, tail bobbing with each breath (also at rest), labored respiration, gasping, or noisy or clicking breathing
+- **Not eating at all, or unable to swallow**: For any species and any size; do not wait to see whether appetite returns
+- **Overheating**: Panting with the wings held away from the body
 - **Seizures**: Uncontrolled muscle contractions, falling, paddling, loss of consciousness
-- **Trauma**: Any attack by a cat (cat bites always require antibiotics), dog bite, severe fall, or ceiling fan injury
-- **Known toxin exposure**: Ingestion of avocado, chocolate, heavy metals, or exposure to PTFE/Teflon fumes, smoke, or chemical fumes
+- **Trauma**: Any bite or scratch from a cat, dog, or other animal even when no wound can be seen (cat bites always require antibiotics), any fall, crash, or blow to the head, a deep wound, a possible broken bone, or an injured eye
+- **Known or suspected toxin exposure**: Ingestion of avocado, chocolate, heavy metals, toxic plants, tobacco, alcohol, salt, or human medicine, or exposure to PTFE/Teflon fumes, smoke, or chemical fumes, even before any signs appear
 - **Egg binding**: Straining, swollen abdomen, sitting on cage floor, unable to pass an egg (females)
 - **Prolapse**: Tissue protruding from the vent (cloaca)
-- **Burns**: Thermal or chemical burns on any body part
+- **Burns**: Thermal, electrical, or chemical burns on any body part, or any contact with electric current
 - **Complete collapse**: Bird found on cage floor unresponsive or barely responsive
+- **Sitting on the cage floor or unable to perch**: Healthy parrots rarely sit on the floor; this indicates weakness or illness
+- **Loss of balance, a tilted head, or a leg or wing the bird cannot use**
+- **Red or black droppings, no droppings, or far fewer droppings than usual**
+- **A hand-fed chick whose crop does not empty**
 - **Drowning or near-drowning**: After submersion in water
 
-### URGENT SIGNS - Seek Veterinary Care Within 24 Hours
+### URGENT SIGNS - Contact a Veterinarian the Same Day
 
-These signs indicate significant illness that requires prompt veterinary evaluation:
+These signs indicate significant illness. Contact a veterinarian today, not tomorrow. If two or more appear together, or one keeps coming back or does not stop, treat it as an emergency and contact a veterinarian right now:
 
-- **Appetite loss lasting more than 24 hours**: Birds cannot safely fast for extended periods
-- **Fluffed feathers and lethargy**: Persistent puffed-up appearance with reduced activity
-- **Sitting on the cage floor**: Healthy parrots rarely sit on the floor; this indicates weakness or illness
+- **Eating less than usual**: If the bird is not eating at all, contact a veterinarian right now
+- **Fluffed feathers or lethargy**: Persistent puffed-up appearance or reduced activity
 - **Vomiting or excessive regurgitation**: Distinguished from normal regurgitation by head-shaking and involuntary expulsion
-- **Eyes partially or fully closed**: Especially during the day when the bird should be alert
-- **Change in droppings**: Significant color changes (bright green, bloody, black, or pure yellow), absence of droppings, or dramatic changes in consistency
-- **Excessive sneezing or nasal discharge**: Persistent respiratory signs
-- **Unusual swelling anywhere on the body**: Lumps, bumps, or abdominal distension
-- **Limping or inability to grip**: Favoring one foot, wing droop, or balance problems
+- **Eyes partially or fully closed, swollen, wet, or crusted**: Especially during the day when the bird should be alert
+- **Change in droppings**: Unusual color such as bright green or yellow, loose, watery, or shapeless droppings, or whole seeds or bits of food in the droppings
+- **Sneezing or a runny or blocked nose**
+- **Unusual swelling anywhere on the body**: Lumps, bumps, or abdominal distension (a swollen belly in a female may be egg binding: contact a veterinarian right now)
+- **A swollen foot, favoring one foot, or one wing hanging lower than the other**
 - **Weight loss**: Noticeable keel bone prominence or documented weight decrease exceeding 10% of body weight
-- **Tail bobbing at rest**: Rhythmic up-and-down tail movement indicating respiratory effort
 - **Voice changes**: Loss of voice, hoarseness, or change in normal vocalizations
 - **Excessive thirst or urination**: Dramatic increase in water intake or urine output
+- **An overgrown, crooked, or cracked beak**
+- **A small bleed from a nail or feather that has already stopped**: Leave the clot alone
 
 ### SCHEDULE A VETERINARY VISIT - Not Immediately Urgent
 
 - Gradual feather changes (discoloration, stress bars, mild feather loss)
-- Mild beak or nail overgrowth
+- Feather plucking or bare patches
+- Nail overgrowth or mild flaking of the beak
 - Behavioral changes (increased aggression, new fears)
-- Mild changes in droppings without other signs
-- Gradually increasing or decreasing weight
+- Gradually increasing weight
 - Questions about diet, husbandry, or behavior
 
 ## Diagnosis
@@ -73,7 +79,7 @@ The veterinarian will perform diagnostics appropriate to the presenting signs, w
 
 ## Treatment
 
-Treatment depends entirely on the specific condition diagnosed. Emergency treatments may include oxygen therapy, fluid therapy, pain management, antibiotics, anti-seizure medications, chelation therapy, or surgery. The sooner treatment is initiated, the better the outcome for most avian emergencies.
+Treatment depends entirely on the specific condition diagnosed. Emergency treatments may include oxygen therapy, fluid therapy, pain management, antibiotics, anti-seizure medications, chelation therapy, or surgery. These are given by the veterinary team, not at home. The sooner treatment is initiated, the better the outcome for most avian emergencies.
 
 ## Prevention
 
@@ -93,6 +99,6 @@ The single most important factor determining the prognosis of most avian emergen
 
 ## References
 
-- https://vcahospitals.com/know-your-pet/signs-of-illness-in-birds
+- https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/injuries-and-accidents-of-pet-birds
 - https://lafeber.com/vet/emergency-care-for-birds/
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds

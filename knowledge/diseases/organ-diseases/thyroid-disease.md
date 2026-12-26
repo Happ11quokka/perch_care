@@ -39,11 +39,15 @@ Thyroid disease is most commonly reported in budgerigars, cockatiels, and Amazon
 - Regurgitation or crop dysfunction due to esophageal compression
 - Visible swelling at the base of the neck (in severe cases)
 
+Trouble breathing (open beak, tail bobbing with each breath, noisy breathing) or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Diagnosis of thyroid disease in birds is challenging. Blood levels of total T4 (thyroxine) and free T4 can be measured, though species-specific reference ranges are limited. TSH stimulation testing is not widely standardized for avian species. Radiographs or ultrasound may detect thyroid enlargement (goiter) or masses. Cytology or biopsy of thyroid tissue provides definitive diagnosis for neoplasia. Clinical response to thyroid supplementation trial may be used as a diagnostic tool for suspected hypothyroidism. Complete blood work and lipid profiles help assess metabolic status.
 
 ## Treatment
+
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home.
 
 - **Iodine supplementation**: For iodine-deficiency goiter; Lugol's iodine solution in drinking water under veterinary guidance
 - **Levothyroxine (T4 supplementation)**: Synthetic thyroid hormone replacement for confirmed hypothyroidism
@@ -67,6 +71,5 @@ Prognosis for iodine-deficiency goiter is generally good with dietary correction
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/nutritional-diseases-of-pet-birds
 - https://lafeber.com/vet/thyroid-disease-in-birds/
-- https://beautyofbirds.com/thyroid-problems-goiter-in-birds/

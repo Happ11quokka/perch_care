@@ -560,7 +560,7 @@ async def prepare_system_message(
     user_language = _detect_language(query)
 
     tasks = [
-        search_knowledge(query),
+        search_knowledge(query, asker_language=_LANGUAGE_CODES[user_language]),
         _build_rag_context(db, pet_id, user_id=user_id, tier=tier, language=user_language),
     ]
     if is_chinese_premium:
@@ -1159,7 +1159,7 @@ async def analyze_vision_health_check(
     is_chinese = resolved_language == "Chinese"
 
     tasks = [
-        search_knowledge(search_query),
+        search_knowledge(search_query, asker_language=_LANGUAGE_CODES[resolved_language]),
         _build_rag_context(db, pet_id, user_id=user_id, tier=tier, language=resolved_language),
         _fetch_previous_analyses(db, pet_id, mode),
     ]

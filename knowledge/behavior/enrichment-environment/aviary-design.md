@@ -123,5 +123,4 @@ An aviary is a large, enclosed structure that provides companion parrots with a 
 - Lafeber Company – Bird Housing: https://lafeber.com/pet-birds/bird-cages/
 - VCA Animal Hospitals – Housing for Birds: https://vcahospitals.com/know-your-pet/housing-for-birds
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
-- Beauty of Birds – Aviary Design: https://beautyofbirds.com/aviary-design/
 - LafeberVet – Basic Information for the Companion Parrot: https://lafeber.com/vet/basic-information-sheet-for-the-companion-parrot/

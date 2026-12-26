@@ -38,13 +38,15 @@ Symptoms vary depending on the plant species and the toxin involved:
 - **General signs**: Lethargy, depression, appetite loss, excessive salivation
 - **Severe cases**: Organ failure and death
 
+If a bird may have chewed or eaten a toxic plant, contact an avian veterinarian right now, even before any signs appear.
+
 ## Diagnosis
 
 Diagnosis is based on witnessed or suspected plant ingestion combined with compatible clinical signs. Identification of the specific plant is crucial for determining the expected toxin and prognosis. Physical examination may reveal oral lesions from calcium oxalate plants, cardiac abnormalities from glycoside-containing plants, or neurological deficits. Blood chemistry panel and complete blood count assess organ function. Electrocardiography is essential when cardiac glycoside ingestion is suspected. Crop contents may contain identifiable plant fragments.
 
 ## Treatment
 
-Treatment depends on the specific plant and toxin involved:
+Contact an avian veterinarian right now, remove any plant within reach, and bring a sample or photo of the plant. Do not induce vomiting, flush the crop, or give charcoal, food, or water by hand at home. Veterinary treatment depends on the specific plant and toxin involved:
 
 - **Crop lavage**: Removal of plant material from the crop if ingestion is recent
 - **Activated charcoal**: To reduce further absorption of toxins
@@ -70,10 +72,10 @@ Treatment depends on the specific plant and toxin involved:
 
 ## Prognosis
 
-Prognosis varies dramatically depending on the plant species involved. Mild irritants like philodendron typically resolve with supportive care and carry a good prognosis. Cardiac glycoside-containing plants (oleander, foxglove, yew) carry a poor to grave prognosis due to the risk of fatal arrhythmias. Hepatotoxic plants like sago palm can cause fatal liver failure. Early identification of the plant, prompt veterinary care, and appropriate supportive treatment improve outcomes for most plant toxicities.
+Prognosis varies dramatically depending on the plant species involved. Mild irritants like philodendron typically resolve with veterinary supportive care and carry a good prognosis. Cardiac glycoside-containing plants (oleander, foxglove, yew) carry a poor to grave prognosis due to the risk of fatal arrhythmias. Hepatotoxic plants like sago palm can cause fatal liver failure. Early identification of the plant, prompt veterinary care, and appropriate supportive treatment improve outcomes for most plant toxicities.
 
 ## References
 
+- https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/household-hazards-for-pet-birds
+- https://www.aspcapro.org/sites/default/files/apcc_birdtoxic.pdf
 - https://lafeber.com/vet/toxic-foods-and-plants-for-birds/
-- https://beautyofbirds.com/toxic-plants-for-birds/
-- https://petmd.com/bird/conditions/poisoning-birds

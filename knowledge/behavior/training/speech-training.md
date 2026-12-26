@@ -98,7 +98,5 @@ This demonstrates a level of understanding beyond simple mimicry and is facilita
 ## References
 
 - Lafeber Company – Teaching Your Bird to Talk: https://lafeber.com/pet-birds/teaching-bird-to-talk/
-- VCA Animal Hospitals – Training Birds: https://vcahospitals.com/know-your-pet/training-birds
 - Pepperberg, I.M. – The Alex Studies: Cognitive and Communicative Abilities of Grey Parrots (Harvard University Press)
-- PetMD – How to Teach Your Bird to Talk: https://www.petmd.com/bird/care/how-teach-your-parrot-talk
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds

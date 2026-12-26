@@ -48,7 +48,7 @@ Mineral blocks (sometimes called mineral chews or conditioning perches) are comm
 
 ## Grit: The Debate
 
-- **Grit** consists of small stones or crusite particles that some bird species use in the gizzard to grind food.
+- **Grit** consists of small stones or crushed mineral particles that some bird species use in the gizzard to grind food.
 - **Psittacines (parrots) do NOT require grit**. Parrots hull their seeds before swallowing and their muscular gizzard can process food without the aid of grit.
 - Excessive grit consumption can cause crop impaction and intestinal blockage, which is a medical emergency.
 - Most avian veterinarians recommend **against** offering grit to parrots.
@@ -63,7 +63,7 @@ Mineral blocks (sometimes called mineral chews or conditioning perches) are comm
 
 ### Calcium Supplements
 - Liquid calcium (calcium glubionate, calcium gluconate) for oral administration under veterinary direction.
-- Calcium powder (calcium carbonate or calcium lactate) to sprinkle on fresh foods.
+- Calcium powder (calcium carbonate or calcium lactate) to sprinkle on fresh foods, under veterinary direction.
 - Particularly important for African Grey Parrots and actively egg-laying females.
 
 ### Clay Licks
@@ -83,4 +83,3 @@ Mineral blocks (sometimes called mineral chews or conditioning perches) are comm
 - VCA Animal Hospitals – Feeding Parrots: https://vcahospitals.com/know-your-pet/parrots-feeding
 - Lafeber Company – Bird Food Guide: https://lafeber.com/pet-birds/bird-food-guide/
 - Merck Veterinary Manual – Nutrition in Psittacines: https://www.merckvetmanual.com/management-and-nutrition/nutrition-exotic-and-zoo-animals/nutrition-in-psittacines
-- Beauty of Birds – Supplements for Birds: https://beautyofbirds.com/supplements-for-birds/

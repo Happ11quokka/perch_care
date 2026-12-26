@@ -15,11 +15,11 @@ While the subjective experience of grief in animals is debated scientifically, t
 ## Signs of Grief
 
 ### Behavioral Changes
-- **Loss of appetite**: Reduced food intake or complete refusal to eat. This can become dangerous if prolonged (birds have high metabolic rates).
+- **Loss of appetite**: Reduced food intake or complete refusal to eat. Birds have high metabolic rates, so do not wait it out: contact an avian veterinarian the same day if the bird eats less than usual, and right away if it is not eating at all.
 - **Silence**: A normally vocal bird becoming quiet -- no singing, talking, or contact calling.
 - **Calling for the lost companion**: Repeated contact calls directed at areas where the companion used to be.
 - **Searching behavior**: Moving restlessly through the cage or around the home as if looking for someone.
-- **Lethargy**: Decreased activity, sitting fluffed on a perch, reduced interest in play or interaction.
+- **Lethargy**: Decreased activity, sitting fluffed on a perch, reduced interest in play or interaction. These are also signs of illness, so contact an avian veterinarian the same day, or right away if they appear together or keep coming back.
 - **Feather destructive behavior**: Onset or worsening of feather plucking following a loss.
 - **Changes in sleep**: Sleeping more than usual or restlessness during sleep.
 - **Decreased grooming**: Neglect of normal preening behavior.
@@ -44,7 +44,7 @@ While the subjective experience of grief in animals is debated scientifically, t
 ## Supporting a Grieving Bird
 
 ### Immediate Actions
-- **Monitor food and water intake closely**: Weigh the bird daily. If the bird is not eating for more than 24-48 hours, consult an avian veterinarian. Assist feeding may be necessary.
+- **Monitor food and water intake closely**: Weigh the bird daily. If the bird is not eating at all, contact an avian veterinarian right away. If it eats less than usual, contact one the same day. Do not force-feed at home; if feeding support is needed, the veterinarian provides it.
 - **Maintain routine**: Keep the daily schedule as normal as possible. Routine provides security and predictability.
 - **Increase social interaction**: Spend extra time with the bird. Talk to it, sit nearby, offer favorite treats.
 - **Familiar environment**: Do not rearrange the cage or move it during the acute grief period -- additional changes add stress.
@@ -63,10 +63,10 @@ While the subjective experience of grief in animals is debated scientifically, t
 - Observe the individual bird's response and adjust accordingly.
 
 ### When to Seek Veterinary Help
-- If the bird refuses food for more than 24-48 hours.
+- **Right away** if the bird is not eating at all, and the same day if it eats less than usual.
 - If the bird loses significant weight (more than 5-10% of body weight).
-- If feather destructive behavior or self-mutilation begins.
-- If the bird shows signs of illness (fluffed feathers, lethargy, abnormal droppings, respiratory changes).
+- If feather destructive behavior begins. Self-mutilation (broken skin or bleeding) needs a veterinarian right away.
+- The same day if the bird shows signs of illness (fluffed feathers, lethargy, abnormal droppings), and **right away** if signs appear together or the bird has any trouble breathing.
 - Grief can suppress immune function, making the bird vulnerable to opportunistic infections.
 
 ## Considering a New Companion
@@ -74,7 +74,7 @@ While the subjective experience of grief in animals is debated scientifically, t
 - Do not rush to replace a lost companion. The grieving bird needs time to process.
 - A new bird is not guaranteed to help and may cause additional stress (territory disputes, incompatibility).
 - If considering a new bird, wait until the grieving bird has stabilized emotionally and physically (usually weeks to months).
-- Follow proper introduction protocols (see multi-bird-household.md) including quarantine.
+- Follow proper introduction protocols (see multi-bird-household.md) including quarantine for at least 6 weeks.
 - Some birds may never accept a new companion, particularly older birds that were bonded to one partner for many years.
 
 ## Owner Grief
@@ -86,7 +86,7 @@ While the subjective experience of grief in animals is debated scientifically, t
 ## References
 
 - Lafeber Company – Grief in Birds: https://lafeber.com/pet-birds/grieving-birds/
-- VCA Animal Hospitals – Behavior of Birds: https://vcahospitals.com/know-your-pet/behavior-of-birds
+- Merck Veterinary Manual – Behavior of Pet Birds: https://www.merckvetmanual.com/bird-owners/choosing-and-taking-care-of-a-pet-bird/behavior-of-pet-birds
 - LafeberVet – Psittacine Behavior: https://lafeber.com/vet/psittacine-behavior-handling-restraint/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
-- Beauty of Birds – When a Companion Bird Dies: https://beautyofbirds.com/when-a-companion-bird-dies/
+- Merck Veterinary Manual – Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds

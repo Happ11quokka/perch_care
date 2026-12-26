@@ -95,6 +95,5 @@ Regular annual health checks are associated with significantly improved health o
 
 ## References
 
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
 - https://lafeber.com/vet/annual-exam-for-birds/
-- https://vcahospitals.com/know-your-pet/veterinary-care-for-your-new-bird
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds

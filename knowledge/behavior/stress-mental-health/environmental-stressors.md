@@ -7,7 +7,7 @@ Environmental stressors are physical conditions in a companion parrot's living s
 ## Air Quality
 
 ### Airborne Toxins
-- **Nonstick cookware fumes (PTFE/Teflon)**: When overheated, polytetrafluoroethylene (PTFE)-coated cookware releases fumes that are rapidly fatal to birds. Even normal cooking temperatures can release harmful particles. This is the most common cause of acute toxic death in companion birds.
+- **Nonstick cookware fumes (PTFE/Teflon)**: When the coating overheats, from about 280°C (536°F), it releases fumes that can rapidly kill birds. An empty or forgotten pan can get that hot within minutes. Keep birds out of the kitchen and do not use PTFE-coated products near them.
 - **Aerosol sprays**: Air fresheners, hairspray, perfume, deodorant sprays, cleaning sprays.
 - **Scented candles and incense**: Release volatile compounds and particulate matter.
 - **Cigarette/cigar/vape smoke**: Causes respiratory damage, feather deterioration, and increased disease risk. Secondhand and thirdhand smoke are dangerous.
@@ -15,6 +15,7 @@ Environmental stressors are physical conditions in a companion parrot's living s
 - **New carpet/furniture off-gassing**: Volatile organic compounds (VOCs) from new materials.
 - **Paint fumes**: Fresh paint and solvents release VOCs.
 - **Cleaning chemicals**: Bleach, ammonia, and chemical cleaners in enclosed spaces.
+- **After any exposure to fumes or smoke**: Move the bird to fresh air and contact an avian veterinarian right now, even if it looks well.
 
 ### Dust and Particulates
 - **Construction dust**: Home renovations create dangerous particulate exposure.
@@ -30,7 +31,7 @@ Environmental stressors are physical conditions in a companion parrot's living s
 - **Safe range**: 18-27°C (65-80°F) for most companion parrot species.
 - **Drafts**: Cold air drafts from windows, doors, or air conditioning vents cause localized chilling. Birds are particularly susceptible to drafts.
 - **Rapid temperature changes**: Moving from a warm room to a cold one (or vice versa) is stressful.
-- **Overheating**: Direct sun exposure without shade, placement near heaters or radiators, poor ventilation in hot weather. Birds do not sweat and rely on panting and holding wings away from the body to cool down.
+- **Overheating**: Direct sun exposure without shade, placement near heaters or radiators, poor ventilation in hot weather. Birds do not sweat and rely on panting and holding wings away from the body to cool down. A bird doing this is in danger: move it out of the heat to a cooler, airy place and contact an avian veterinarian right now. Do not use ice, a cold water bath, or cold wind blown directly at the bird.
 - **Hypothermia risk**: Temperatures below 15°C (60°F) are dangerous for most tropical species.
 
 ## Light
@@ -93,7 +94,7 @@ Environmental stressors are physical conditions in a companion parrot's living s
 - Zinc: Found in galvanized wire, zippers, snaps, and some toys.
 - Lead: Found in old paint, some curtain weights, some stained glass, and fishing weights.
 - Copper: Found in pennies (post-1982 pennies have a zinc core).
-- **Solution**: Ensure all cage components are stainless steel. Remove access to metal objects.
+- **Solution**: Ensure all cage components are stainless steel. Remove access to metal objects. If the bird may have swallowed or chewed metal, contact an avian veterinarian right away.
 
 ## Vibration
 - Washing machines, dryers, HVAC systems, and heavy foot traffic create vibrations that can disturb birds, particularly at night.
@@ -115,8 +116,8 @@ When evaluating environmental stressors, systematically check:
 
 ## References
 
-- VCA Animal Hospitals – Housing for Birds: https://vcahospitals.com/know-your-pet/housing-for-birds
+- Merck Veterinary Manual – Household Hazards for Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/household-hazards-for-pet-birds
 - Lafeber Company – Bird-Safe Home: https://lafeber.com/pet-birds/bird-safe-home/
 - LafeberVet – Common Toxins: https://lafeber.com/vet/avian-toxicology/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
-- PetMD – Making Your Home Safe for Birds: https://www.petmd.com/bird/care/making-your-home-safe-birds
+- Merck Veterinary Manual – Toxicoses of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/toxicoses-of-pet-birds

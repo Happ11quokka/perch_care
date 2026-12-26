@@ -12,19 +12,21 @@ The causative agent is *Chlamydia psittaci*, an obligate intracellular bacterium
 ## Symptoms
 Clinical signs are highly variable and may include lethargy, fluffed feathers, decreased appetite, and weight loss. Characteristic lime-green to yellow-green diarrhea is a hallmark sign resulting from hepatitis and biliverdinuria. Respiratory signs such as nasal discharge, sneezing, and dyspnea are common. Conjunctivitis with swollen, reddened eyes may be observed. In severe cases, birds develop hepatomegaly, splenomegaly, and polyuria. Some birds remain asymptomatic carriers and shed the organism intermittently, particularly during stressful events.
 
+Trouble breathing (open beak, tail bobbing with each breath, noisy breathing) or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 Diagnosis involves a combination of clinical signs, history, and laboratory testing. PCR testing of combined choanal and cloacal swabs is considered the most reliable diagnostic method. Serology using elementary body agglutination (EBA) or complement fixation tests can detect antibodies, though paired titers showing a fourfold rise are more meaningful. Hematology often reveals heterophilia and elevated liver enzymes (AST, LDH). Radiographs may show hepatomegaly and splenomegaly. Post-mortem findings include enlarged liver and spleen with fibrinous airsacculitis.
 
 ## Treatment
-The treatment of choice is doxycycline administered for a minimum of 45 days. Oral doxycycline can be given directly or medicated in water, though water-based administration may result in inconsistent dosing. Injectable doxycycline hyclate (75-100 mg/kg IM every 5-7 days) provides more reliable blood levels. Supportive care including fluid therapy, nutritional support, and heat supplementation is essential. Calcium-rich foods and supplements should be avoided during treatment, as calcium chelates doxycycline and reduces its effectiveness. Environmental decontamination with quaternary ammonium disinfectants is critical.
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. The treatment of choice is doxycycline administered for a minimum of 45 days. Doxycycline can be given orally as prescribed or in medicated water, though water-based administration may result in inconsistent dosing. Injectable doxycycline given by the veterinarian provides more reliable blood levels. Supportive care including fluid therapy, nutritional support, and heat supplementation is essential. Calcium-rich foods and supplements should be avoided during treatment, as calcium chelates doxycycline and reduces its effectiveness. Environmental decontamination with quaternary ammonium disinfectants is critical.
 
 ## Prevention
-Quarantine all new birds for a minimum of 30-45 days with appropriate testing before introduction to existing flocks. Maintain excellent hygiene with regular cage cleaning and disinfection. Minimize stress through proper husbandry, nutrition, and environmental management. Test birds prior to purchase when possible. Owners should be educated about the zoonotic risk and advised to seek medical attention if they develop flu-like symptoms after bird exposure.
+Quarantine all new birds for at least 6 weeks in a separate room with separate air, with a veterinary check and appropriate testing, before introduction to existing flocks. Maintain excellent hygiene with regular cage cleaning and disinfection. Minimize stress through proper husbandry, nutrition, and environmental management. Test birds prior to purchase when possible. Owners should be educated about the zoonotic risk and advised to seek medical attention if they develop flu-like symptoms after bird exposure.
 
 ## Prognosis
 With prompt diagnosis and appropriate doxycycline therapy for the full 45-day course, the prognosis is generally good for uncomplicated cases. Severely debilitated birds or those with concurrent infections carry a guarded prognosis. Carrier states can persist even after treatment, and some birds may relapse during periods of stress. Human cases respond well to antibiotic therapy when diagnosed early.
 
 ## References
-- [Merck Veterinary Manual - Chlamydiosis in Pet Birds](https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/chlamydiosis-in-pet-birds)
-- [VCA Hospitals - Psittacosis in Birds](https://vcahospitals.com/know-your-pet/psittacosis-in-birds)
+- [Merck Veterinary Manual - Bacterial Diseases of Pet Birds](https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/bacterial-diseases-of-pet-birds)
+- [Association of Avian Veterinarians - Avian Chlamydiosis and Psittacosis](https://cdn.ymaws.com/www.aav.org/resource/collection/AE20E93E-0F61-4C20-AB88-E237BD795B43/chlamydiosis-final.pdf)
 - [CDC - Psittacosis](https://www.cdc.gov/psittacosis/)

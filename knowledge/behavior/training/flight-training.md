@@ -62,7 +62,7 @@ Wing clipping is one of the most debated topics in avian care. Both sides have v
 - **Injury risk**: Clipped birds that attempt flight may fall and injure themselves (keel fractures, lacerations).
 - **Psychological impact**: Inability to fly can increase fear (the bird cannot escape threats), learned helplessness, and frustration, potentially contributing to feather plucking and aggression.
 - **Obesity risk**: Reduced exercise contributes to weight gain and associated health problems.
-- **Fall injuries**: Clipped birds fall rather than fly, and can suffer crop ruptures, keel bruising, and broken beaks.
+- **Fall injuries**: Clipped birds fall rather than fly, and can suffer crop ruptures, keel bruising, and broken beaks. After a hard fall or crash, contact an avian veterinarian right away, and neither warm nor cool the bird.
 
 ### If You Choose to Clip
 - Have an **avian veterinarian or experienced avian groomer** perform the clip. Improper clipping can cause pain, blood feather damage, and inadequate or excessive flight restriction.
@@ -90,7 +90,7 @@ A flight harness (such as the Aviator Harness) allows a flighted bird to be take
 ## References
 
 - Lafeber Company – Flight and Your Pet Bird: https://lafeber.com/pet-birds/flight-and-your-pet-bird/
-- VCA Animal Hospitals – Wing Clipping in Birds: https://vcahospitals.com/know-your-pet/wing-clipping-in-birds
+- Merck Veterinary Manual – Grooming and Routine Care of Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/grooming-and-routine-care-of-pet-birds
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
 - LafeberVet – Psittacine Behavior: https://lafeber.com/vet/psittacine-behavior-handling-restraint/
-- PetMD – Should You Clip Your Bird's Wings: https://www.petmd.com/bird/care/should-you-clip-your-birds-wings
+- Merck Veterinary Manual – Traumatic Injury of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/traumatic-injury-of-pet-birds

@@ -89,7 +89,7 @@ Before starting recall training, the bird should:
 
 | Problem | Solution |
 |---------|----------|
-| Bird won't leave the perch | Decrease distance, increase treat value, ensure the bird is slightly hungry |
+| Bird won't leave the perch | Decrease distance, increase treat value, train before a regular meal (never withhold food) |
 | Bird flies to you but crashes/misses | The bird may lack flight fitness; start with very short distances and build flight muscle gradually |
 | Bird flies away instead of to you | Training environment has too many distractions or the bird is not sufficiently motivated; simplify |
 | Bird recalls inconsistently | Increase reinforcement value; ensure the cue is always followed by reward |
@@ -98,7 +98,6 @@ Before starting recall training, the bird should:
 ## References
 
 - Lafeber Company – Flight and Your Pet Bird: https://lafeber.com/pet-birds/flight-and-your-pet-bird/
-- VCA Animal Hospitals – Training Birds: https://vcahospitals.com/know-your-pet/training-birds
 - PetMD – How to Train a Bird: https://www.petmd.com/bird/how-train-bird
 - LafeberVet – Psittacine Behavior: https://lafeber.com/vet/psittacine-behavior-handling-restraint/
 - Association of Avian Veterinarians – Positive Reinforcement Training for Birds: https://www.aav.org/blogpost/1778905/323818/Positive-Reinforcement-Training-for-Birds

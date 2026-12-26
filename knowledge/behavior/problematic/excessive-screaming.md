@@ -52,7 +52,7 @@ Vocalization is a natural and essential part of parrot behavior. In the wild, pa
 
 ### Medical Causes
 - Pain or illness can cause increased vocalization.
-- Changes in vocal quality (hoarseness, loss of voice) may indicate respiratory infection, aspergillosis, or goiter.
+- Changes in vocal quality (hoarseness, loss of voice) may indicate respiratory infection, aspergillosis, or goiter. Contact an avian veterinarian right away, and treat noisy or open-beak breathing or tail bobbing as an emergency.
 
 ### Sleep Deprivation
 - Birds not getting 10-12 hours of sleep are more irritable and prone to excessive screaming.
@@ -85,7 +85,7 @@ Vocalization is a natural and essential part of parrot behavior. In the wild, pa
 
 ## When to Seek Help
 
-- If screaming is accompanied by other behavioral changes (plucking, aggression, lethargy).
+- If screaming is accompanied by other behavioral changes (plucking, aggression). If the bird is also lethargic, contact an avian veterinarian the same day.
 - If screaming started suddenly without an obvious environmental change (may indicate pain or illness).
 - If vocal quality has changed (hoarseness, clicking, wheezing) -- see an avian veterinarian immediately.
 - If consistent behavioral management has not shown improvement after 4-6 weeks.
@@ -93,8 +93,8 @@ Vocalization is a natural and essential part of parrot behavior. In the wild, pa
 
 ## References
 
-- VCA Animal Hospitals – Behavior of Birds: https://vcahospitals.com/know-your-pet/behavior-of-birds
+- Merck Veterinary Manual – Behavior of Pet Birds: https://www.merckvetmanual.com/bird-owners/choosing-and-taking-care-of-a-pet-bird/behavior-of-pet-birds
 - Lafeber Company – Why Birds Scream: https://lafeber.com/pet-birds/why-birds-scream/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
 - LafeberVet – Psittacine Behavior: https://lafeber.com/vet/psittacine-behavior-handling-restraint/
-- PetMD – Why Is My Bird Screaming: https://www.petmd.com/bird/behavior/why-my-bird-screaming
+- Merck Veterinary Manual – Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds

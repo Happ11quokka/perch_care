@@ -11,7 +11,7 @@ All bird species are highly susceptible to airborne toxins due to their efficien
 ## Causes
 
 **PTFE/Teflon fumes:**
-- Overheated non-stick cookware (pans, pots, baking sheets)
+- Overheated non-stick cookware (pans, pots, baking sheets), from about 280 degrees Celsius (536 degrees Fahrenheit); an empty or forgotten pan gets there within minutes
 - Non-stick coatings on drip pans, waffle irons, bread machines, and air fryers
 - Self-cleaning oven cycles that heat PTFE-coated surfaces to extreme temperatures
 - PTFE-coated heat lamps, space heaters, and hair dryers
@@ -48,20 +48,21 @@ Onset is often extremely rapid, within minutes of exposure:
 - Cyanosis (blue discoloration)
 - Loss of consciousness
 
+Any exposure is an emergency, even before signs appear: move the bird to fresh air and contact an avian veterinarian right now.
+
 ## Diagnosis
 
 Diagnosis is based on history of exposure to fumes or chemicals combined with acute respiratory distress or sudden death. There is no specific test for PTFE poisoning. Post-mortem examination typically reveals pulmonary hemorrhage, edema, and congestion. History is the most critical diagnostic element: determining what was used, heated, sprayed, or burning in the environment prior to the onset of signs. Environmental assessment helps identify the specific source.
 
 ## Treatment
 
-Treatment is limited and often unsuccessful due to the rapid, devastating nature of inhalation toxicosis:
+Move the bird from the toxic environment to fresh air immediately and contact an avian veterinarian right now, even if it looks normal. Handle it as little as possible and do not give food or water by hand, dropper, or syringe. Veterinary treatment is not always successful, because inhalation toxicosis is so rapid:
 
-- **Immediate removal** from the toxic environment to fresh air
 - **Oxygen therapy**: Supplemental oxygen in an incubator or oxygen cage
 - **Anti-inflammatory medications**: Dexamethasone or other corticosteroids to reduce airway inflammation
 - **Bronchodilators**: To open airways and ease breathing
 - **Fluid therapy**: To support hydration and circulation
-- **Warmth and quiet**: Minimize stress and metabolic demand
+- **Warm, quiet incubator**: Minimizes stress and metabolic demand
 - **Antibiotics**: To prevent secondary bacterial pneumonia in survivors
 
 Many birds die before treatment can be initiated. Even with aggressive treatment, mortality rates for PTFE toxicosis remain very high.
@@ -87,6 +88,5 @@ Prognosis for acute PTFE/fume toxicosis is grave. Many birds die within minutes 
 
 ## References
 
-- https://vcahospitals.com/know-your-pet/teflon-toxicity-in-birds
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
-- https://petmd.com/bird/conditions/teflon-toxicity-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/toxicoses-of-pet-birds
+- https://www.aspcapro.org/sites/default/files/apcc_birdtoxic.pdf

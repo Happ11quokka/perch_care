@@ -15,13 +15,13 @@ Understanding avian body language is fundamental to building a strong relationsh
 - Eyes opened wider than normal may indicate fear, surprise, or alertness to perceived danger.
 
 ### Half-Closed Eyes
-- Sleepy, relaxed eyes indicate contentment and trust. A bird that closes its eyes while being handled is showing comfort with the handler.
+- Sleepy, relaxed eyes indicate contentment and trust. A bird that briefly closes its eyes while being handled is showing comfort with the handler. A bird that keeps its eyes closed or is sleepier than usual may be ill: contact an avian veterinarian the same day.
 
 ## Feather Signals
 
 ### Feather Fluffing
 - **Brief fluffing**: Normal. Birds fluff their feathers to regulate temperature, after preening, or upon waking. Brief, full-body fluffing followed by a shake is a normal "resettling" behavior.
-- **Prolonged fluffing**: Can indicate illness (the bird is trying to conserve heat), cold environmental temperature, or general malaise. If a bird remains fluffed for extended periods, veterinary evaluation is warranted.
+- **Prolonged fluffing**: Can indicate illness (the bird is trying to conserve heat), cold environmental temperature, or general malaise. If a bird stays fluffed up, contact an avian veterinarian the same day, or right away if it keeps happening or comes with any other sign.
 
 ### Crest Position (Cockatoos, Cockatiels)
 - **Crest flat against head**: Fear, submission, or relaxed resting state.
@@ -65,8 +65,8 @@ Understanding avian body language is fundamental to building a strong relationsh
 - In Eclectus parrots: may indicate dietary issues (see species-specific notes).
 
 ### Wing Drooping
-- Wings held slightly away from the body: normal in hot conditions (thermoregulation).
-- Persistent wing drooping: may indicate illness, injury, or weakness. Seek veterinary evaluation.
+- Wings held away from the body: the bird is too hot. Move it out of the heat to a cooler, airy place. If it is also panting, contact an avian veterinarian right now.
+- Persistent wing drooping: may indicate illness, injury, or weakness. Contact an avian veterinarian the same day, or right away if the bird cannot use the wing.
 
 ### Wing Display (Spreading)
 - Wings spread wide, often accompanied by tail fanning: display behavior. Can be territorial, courtship, or simply showing off.
@@ -74,7 +74,7 @@ Understanding avian body language is fundamental to building a strong relationsh
 ## Tail Signals
 
 ### Tail Bobbing (Rhythmic, with Breathing)
-- Tail moving up and down in sync with breathing: indicates respiratory effort. This is **abnormal** and suggests respiratory distress. Seek immediate veterinary attention.
+- Tail moving up and down in sync with breathing: indicates respiratory effort. This is **abnormal** and suggests respiratory distress. This is an emergency: contact an avian veterinarian right now.
 
 ### Tail Fanning
 - Spreading the tail feathers wide: excitement, arousal, aggression, or display behavior. Common in Amazon parrots during territorial or hormonal displays.
@@ -92,13 +92,15 @@ Understanding avian body language is fundamental to building a strong relationsh
 
 ### Open Beak / Lunging
 - Open beak directed at a person or another bird while leaning forward: a warning that the bird may bite. Respect this signal and back off.
+- Beak held open to breathe, without lunging: this is not a warning but trouble breathing or overheating. Contact an avian veterinarian right now.
 
 ### Regurgitation
-- Bobbing the head and bringing up food: when directed at a person or another bird, this is a sign of affection and bonding (the bird is "feeding" its loved one). While endearing, it should not be encouraged excessively as it can trigger hormonal behavior.
+- Bobbing the head and bringing up food: when directed at a person or another bird, this is a sign of affection and bonding (the bird is "feeding" its loved one). While endearing, it should not be encouraged excessively as it can trigger hormonal behavior. Vomiting is different (food flung about, head feathers soiled, not directed at anyone): contact an avian veterinarian the same day, or right away if it repeats.
 
 ## References
 
 - LafeberVet – Psittacine Behavior: https://lafeber.com/vet/psittacine-behavior-handling-restraint/
 - Lafeber Company – Teaching Your Bird: https://lafeber.com/pet-birds/teaching-your-bird/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
-- PetMD – How to Read Bird Body Language: https://www.petmd.com/bird/behavior/how-read-bird-body-language
+- Merck Veterinary Manual – Behavior of Pet Birds: https://www.merckvetmanual.com/bird-owners/choosing-and-taking-care-of-a-pet-bird/behavior-of-pet-birds
+- Merck Veterinary Manual – Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds

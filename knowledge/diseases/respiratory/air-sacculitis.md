@@ -29,6 +29,8 @@ All parrot species are susceptible. African grey parrots, Amazon parrots, and ma
 - Cyanosis (bluish discoloration) of the feet or skin in severe cases
 - Respiratory clicking or wheezing sounds
 
+Tail bobbing with each breath, open-mouth breathing, or noisy breathing is an emergency: contact an avian veterinarian right now.
+
 ## Diagnosis
 
 - **Physical examination**: Auscultation may reveal abnormal respiratory sounds.
@@ -40,6 +42,8 @@ All parrot species are susceptible. African grey parrots, Amazon parrots, and ma
 - **Complete blood count and biochemistry**: To assess overall health and immune response.
 
 ## Treatment
+
+Trouble breathing is an emergency: contact an avian veterinarian right now. Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home.
 
 - **Antifungal therapy**: For aspergillosis, treatment typically involves itraconazole, voriconazole, or amphotericin B. Nebulization with antifungal agents may be used as adjunct therapy.
 - **Antibiotics**: Selected based on culture and sensitivity results for bacterial infections.
@@ -62,6 +66,6 @@ Prognosis varies depending on the underlying cause and extent of involvement. Ba
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/respiratory-diseases-of-pet-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/lung-and-airway-disorders-of-pet-birds
 - https://lafeber.com/vet/aspergillosis-in-birds/
 - https://vcahospitals.com/know-your-pet/aspergillosis-in-birds

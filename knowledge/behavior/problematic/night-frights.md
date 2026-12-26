@@ -32,10 +32,10 @@ Night frights (also called "night thrashing" or "night panic") are sudden, viole
 
 ## Potential Injuries
 
-- **Broken blood feathers**: The most common injury. Thrashing causes growing feathers to break and bleed.
+- **Broken blood feathers**: The most common injury. Thrashing causes growing feathers to break and bleed. Never pull one at home; contact an avian veterinarian right away.
 - **Wing and toe injuries**: Catching wings or toes in cage bars.
 - **Bruising**: Impact with cage bars and perches.
-- **Head trauma**: Crashing into cage bars or the top of the cage.
+- **Head trauma**: Crashing into cage bars or the top of the cage. Contact an avian veterinarian right away, and neither warm nor cool the bird.
 - **Lacerations**: Cuts from sharp cage edges, broken toys, or food dish clips.
 - **Broken feathers**: Wing and tail feathers can be snapped off.
 - **Stress**: Repeated episodes cause chronic stress, even if no physical injury occurs.
@@ -46,8 +46,8 @@ When you hear a night fright in progress:
 1. **Turn on a light** (a dim light first, then gradually brighter) so the bird can see and orient itself.
 2. **Speak calmly and softly** to the bird. Your familiar voice will help it calm down.
 3. **Do NOT reach into the cage immediately**. The bird is still panicked and may bite defensively. Wait until the bird settles.
-4. **Check for injuries**: Once calm, examine the bird for broken blood feathers, bleeding, limping, or wing droop.
-5. **First aid for bleeding**: Apply styptic powder or cornstarch to any bleeding blood feathers. If bleeding is heavy, the feather may need to be pulled (see molting-behavior.md for blood feather emergency protocol).
+4. **Check for injuries**: Once calm, look the bird over for broken blood feathers, bleeding, limping, or wing droop. If it hit its head, is hurt, or is off balance, contact an avian veterinarian right away, and neither warm nor cool the bird.
+5. **First aid for bleeding**: Press gently on a bleeding blood feather with clean gauze (cornstarch or flour can be dabbed on the broken end of the feather) and contact an avian veterinarian right away. **Never pull the feather at home.** Bleeding that does not stop is an emergency.
 6. **Keep the light on** for the rest of the night if the bird seems anxious.
 
 ## Prevention Strategies
@@ -86,9 +86,9 @@ When you hear a night fright in progress:
 
 ## When to Seek Veterinary Attention
 
-- If the bird is injured after a night fright (bleeding that does not stop, wing droop, limping, head tilt).
-- If night frights are occurring frequently despite preventive measures (may indicate an underlying medical issue such as seizures, which can mimic night frights).
-- If the bird exhibits neurological signs during or after episodes (incoordination, head tilt, circling).
+- **Right away** if the bird is injured after a night fright (a blow to the head, any bleeding from a blood feather, wing droop, limping, head tilt, or sitting on the cage floor).
+- If night frights are occurring frequently despite preventive measures (may indicate an underlying medical issue such as seizures, which can mimic night frights). If an episode looks like a seizure or the bird collapses, contact an avian veterinarian right away and do not warm it.
+- **Right away** if the bird exhibits neurological signs during or after episodes (incoordination, head tilt, circling).
 - Neurological conditions, heavy metal toxicosis, or seizure disorders should be ruled out if episodes are frequent or unusual.
 
 ## References
@@ -96,5 +96,5 @@ When you hear a night fright in progress:
 - VCA Animal Hospitals – Bird Care: https://vcahospitals.com/know-your-pet/birds
 - Lafeber Company – Cockatiels: https://lafeber.com/pet-birds/species/cockatiel/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
-- Beauty of Birds – Cockatiel Night Frights: https://beautyofbirds.com/cockatiel-night-frights/
-- PetMD – Why Is My Bird Thrashing at Night: https://www.petmd.com/bird/care/night-frights-birds
+- Merck Veterinary Manual – Injuries and Accidents of Pet Birds: https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/injuries-and-accidents-of-pet-birds
+- VCA Animal Hospitals – Pin or Blood Feathers in Birds: https://vcahospitals.com/know-your-pet/pin-or-blood-feathers-in-birds

@@ -41,7 +41,7 @@ Methylxanthines act by:
 
 ## Clinical Signs
 
-Signs may appear within **1-4 hours** of ingestion:
+Signs may begin within hours but can be delayed. No symptoms yet does not mean the bird is safe: contact an avian veterinarian right after any chocolate or caffeine is eaten, without waiting for signs. Possible signs:
 - Hyperactivity and restlessness
 - Increased heart rate (tachycardia) and cardiac arrhythmias
 - Vomiting and diarrhea
@@ -54,14 +54,14 @@ Signs may appear within **1-4 hours** of ingestion:
 
 ## Treatment
 
-- **Seek emergency veterinary care immediately** if ingestion is known or suspected.
-- Treatment is supportive:
+- **Seek emergency veterinary care immediately** if ingestion is known or suspected, even if the bird looks well. Do not try to make it vomit or flush its crop at home.
+- Treatment is supportive and is given by a veterinarian:
   - Crop lavage if ingestion was recent
   - Activated charcoal to reduce absorption
   - Intravenous fluids to support excretion and hydration
   - Anti-convulsants if seizures occur
   - Cardiac monitoring and anti-arrhythmic medications if needed
-- Methylxanthines are metabolized slowly in birds, so monitoring should continue for 12-24+ hours.
+- Methylxanthines are metabolized slowly in birds, so the clinic may keep the bird under observation.
 
 ## Prevention
 
@@ -80,6 +80,5 @@ Signs may appear within **1-4 hours** of ingestion:
 
 - Lafeber Company – Foods Toxic to Pet Birds: https://lafeber.com/pet-birds/foods-toxic-pet-birds/
 - PetMD – Foods That Are Toxic to Birds: https://www.petmd.com/bird/foods-are-toxic-birds
-- Merck Veterinary Manual – Chocolate Toxicosis: https://www.merckvetmanual.com/toxicology/food-hazards/chocolate
-- VCA Animal Hospitals – Chocolate Poisoning in Birds: https://vcahospitals.com/know-your-pet/chocolate-poisoning-in-birds
-- PubMed (Case Report) – Chocolate poisoning in a wild parrot (Nestor notabilis): https://pubmed.ncbi.nlm.nih.gov/12070843/
+- Merck Veterinary Manual – Chocolate Toxicosis: https://www.merckvetmanual.com/toxicology/food-hazards/chocolate-toxicosis-in-animals
+- PubMed (Case Report) – Death by chocolate: a fatal problem for an inquisitive wild parrot (Nestor notabilis): https://pubmed.ncbi.nlm.nih.gov/17534419/

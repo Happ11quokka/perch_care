@@ -50,15 +50,19 @@ All parrot species are susceptible. Larger parrots such as macaws, cockatoos, an
 - Weakness and leg paralysis
 - Feather picking
 
+If a bird may have swallowed lead, zinc, or any metal object, or shows seizures, loss of balance, or dark or bloody droppings, contact an avian veterinarian right now.
+
 ## Diagnosis
 
 - **Radiographs**: Whole-body radiographs are essential to identify metallic foreign bodies in the gastrointestinal tract, which appear as bright radio-dense particles or objects
-- **Blood metal levels**: Lead levels above 20 mcg/dL indicate toxicity (above 50 mcg/dL is severe); zinc levels above 200 mcg/dL indicate toxicosis
+- **Blood metal levels**: Lead levels above 20 mcg/dL indicate toxicity (above 50 mcg/dL is severe); zinc levels above 200 mcg/dL (2 ppm) indicate toxicosis in most parrots, but cockatoos and Eclectus parrots have higher normal zinc levels, so the veterinarian interprets the result by species
 - **Complete blood count**: May show regenerative anemia, basophilic stippling of red blood cells (lead), or heterophilia
 - **Blood chemistry panel**: Evaluates kidney and liver function for secondary organ damage
 - **Uric acid levels**: Elevated levels suggest renal compromise
 
 ## Treatment
+
+Heavy metal poisoning is an emergency: contact an avian veterinarian right now, and bring the metal object if possible. Do not try to flush the object out or induce vomiting at home. The treatments below are given by the veterinarian:
 
 - **Chelation therapy**: CaEDTA (calcium disodium EDTA) administered by intramuscular injection is the primary chelating agent; treatment courses typically last 3-5 days with monitoring periods between courses
 - **DMSA (succimer)**: Oral chelating agent used as follow-up therapy or when injections are difficult
@@ -77,7 +81,7 @@ All parrot species are susceptible. Larger parrots such as macaws, cockatoos, an
 - Do not use pennies or small metal objects as toys
 - Store fishing tackle, ammunition, and craft supplies out of reach
 - Regularly audit the bird's environment for potential metal hazards
-- Choose powder-coated or stainless steel food and water dishes
+- Choose stainless steel food and water dishes
 
 ## Prognosis
 
@@ -85,6 +89,6 @@ Prognosis is good to excellent when heavy metal poisoning is diagnosed early and
 
 ## References
 
-- https://vcahospitals.com/know-your-pet/heavy-metal-toxicity-in-birds
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/toxicoses-of-pet-birds
+- https://pubmed.ncbi.nlm.nih.gov/12968734/
 - https://lafeber.com/vet/lead-and-zinc-toxicosis/

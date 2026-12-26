@@ -81,6 +81,8 @@ Moderate. Some Goffin's Cockatoos can learn a small vocabulary of words and phra
 
 ## Common Health Issues
 
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 | Condition | Description |
 |-----------|-------------|
 | **Feather Plucking** | Can occur due to boredom, stress, or lack of mental stimulation. While potentially less common than in the larger, more emotionally demanding cockatoo species, it remains a risk, particularly in under-stimulated birds. |
@@ -106,3 +108,4 @@ Regular veterinary checkups with an avian veterinarian are recommended at least 
 - Parrot Essentials - Goffin's Cockatoo Profile & Care Guide: https://www.parrotessentials.co.uk/blog/goffins-cockatoo-profile-care-guide
 - VCA Animal Hospitals - Cockatoos General Information: https://vcahospitals.com/know-your-pet/cockatoos---general-information
 - Lafeber Company - Goffin's Cockatoo: https://lafeber.com/pet-birds/species/goffins-cockatoo/
+- Merck Veterinary Manual - Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds

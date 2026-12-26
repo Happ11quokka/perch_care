@@ -43,7 +43,7 @@ Dogs' risk level varies more than cats, but all dogs should be considered potent
 - Assess the individual dog's prey drive and temperament. Some dogs (particularly those bred for bird hunting) should never be in the same room as a bird.
 - Initial introductions should have the bird safely in its cage and the dog on a leash.
 - Obedience training: The dog must have reliable "leave it" and "down/stay" commands.
-- Never allow the dog to put its mouth on the bird, even in "play."
+- Never allow the dog to put its mouth on the bird, even in "play." If it does, or if it scratches the bird, contact an avian veterinarian right away even if no wound is visible.
 - The bird should always have a safe retreat (cage) available.
 - Some dog-bird households function safely with strict management, but the default should always be separation when unsupervised.
 
@@ -70,16 +70,16 @@ Dogs' risk level varies more than cats, but all dogs should be considered potent
 See multi-bird-household.md for detailed guidance. Key points:
 - Size compatibility is critical.
 - Same-species pairings are safest.
-- Quarantine new birds for 30-45 days before introducing to existing birds.
+- Quarantine new birds for at least 6 weeks in a separate room with separate air, and have them checked by a veterinarian, before introducing them to existing birds.
 - Even compatible birds should be supervised during interactions.
 
 ## Emergency Protocol
 
 If another pet attacks a bird:
 1. **Separate immediately** but safely (do not get bitten yourself).
-2. **Assess injuries**: Check for puncture wounds, lacerations, broken bones, and breathing difficulties.
-3. **Contact an avian veterinarian immediately**: Even if wounds appear minor, internal injuries and bacterial infection (especially from cat contact) can be fatal.
-4. **Keep the bird warm and calm**: Place in a quiet, warm, dim environment during transport to the veterinarian.
+2. **Contact an avian veterinarian immediately**: Even if wounds appear minor or cannot be seen, internal injuries and bacterial infection (especially from cat contact) can be fatal.
+3. **Look for injuries to report**: Puncture wounds, lacerations, broken bones, bleeding, and breathing difficulties. Press gently on bleeding with clean gauze. Do not put ointment or powder on wounds.
+4. **Keep the bird calm**: Place it in a quiet, dark carrier during transport to the veterinarian. Gentle warmth is only a stopgap on the way, and never for a bird that is panting, breathing with its beak open, or has hit its head.
 5. **Antibiotics**: The veterinarian will likely start antibiotics immediately for any cat or dog contact, even without visible wounds.
 6. **Time is critical**: Pasteurella infection from cat contact can kill within 24 hours. Do not "wait and see."
 
@@ -94,8 +94,8 @@ If another pet attacks a bird:
 
 ## References
 
-- VCA Animal Hospitals – Birds and Other Pets: https://vcahospitals.com/know-your-pet/birds-and-other-pets
 - Lafeber Company – Birds and Other Pets: https://lafeber.com/pet-birds/birds-and-other-pets/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
 - LafeberVet – Psittacine Emergency Medicine: https://lafeber.com/vet/basic-information-sheet-for-the-companion-parrot/
-- PetMD – Can Birds and Cats Live Together: https://www.petmd.com/bird/care/can-birds-and-cats-live-together
+- Merck Veterinary Manual – Traumatic Injury of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/traumatic-injury-of-pet-birds
+- Association of Avian Veterinarians (AAV) – Chlamydiosis (quarantine advice): https://cdn.ymaws.com/www.aav.org/resource/collection/AE20E93E-0F61-4C20-AB88-E237BD795B43/chlamydiosis-final.pdf

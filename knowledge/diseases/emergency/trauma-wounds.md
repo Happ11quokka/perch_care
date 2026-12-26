@@ -34,6 +34,8 @@ All parrot species are at risk for traumatic injuries. Free-flighted birds are v
 - Visible bone through skin (open fracture)
 - Loss of appetite
 
+Contact an avian veterinarian right now after a fall, a crash, or a bite, or for any open wound, even if the bird looks normal.
+
 ## Diagnosis
 
 Thorough physical examination under appropriate restraint is essential. All wounds should be carefully evaluated for depth, contamination, and proximity to vital structures. Radiographs are critical for assessing fractures, air sac integrity, and internal injuries. Complete blood count evaluates blood loss, infection, and inflammatory response. Blood chemistry panel assesses organ function. Culture and sensitivity testing of wound samples guide antibiotic selection. Fluorescein staining is used to assess corneal damage in facial injuries. CT imaging may be warranted for head trauma or complex fractures.
@@ -41,10 +43,10 @@ Thorough physical examination under appropriate restraint is essential. All woun
 ## Treatment
 
 **Immediate first aid:**
-1. Control bleeding with direct pressure using clean gauze
-2. Keep the bird warm and quiet in a dark, enclosed container
-3. Do not attempt to clean deep wounds or remove foreign material
-4. Transport to an avian veterinarian as an emergency
+1. Contact an avian veterinarian right now and transport the bird as an emergency
+2. Control bleeding with gentle direct pressure using clean gauze
+3. Keep the bird quiet in a dark, ventilated carrier; after a fall, a crash, or a blow to the head, neither warm nor cool it
+4. Do not attempt to clean deep wounds or remove foreign material, and do not put ointment on wounds
 
 **Veterinary treatment:**
 - **Wound care**: Gentle irrigation with sterile saline, debridement of devitalized tissue, and appropriate closure (sutures, tissue glue, or open wound management)
@@ -72,10 +74,10 @@ Thorough physical examination under appropriate restraint is essential. All woun
 
 ## Prognosis
 
-Prognosis varies widely depending on the nature and severity of the injury. Minor abrasions and superficial lacerations have a good prognosis with proper wound care. Cat bite wounds carry a guarded prognosis due to the high virulence of Pasteurella, which can cause fatal septicemia within 24-72 hours even from apparently minor punctures; aggressive antibiotic therapy must be initiated immediately. Simple fractures managed with appropriate stabilization generally heal well. Complex fractures, open fractures, and spinal injuries carry a more guarded prognosis. Head trauma outcomes depend on the severity of brain injury. Prompt veterinary intervention is the single most important factor in determining outcome.
+Prognosis varies widely depending on the nature and severity of the injury. Minor abrasions and superficial lacerations have a good prognosis with proper veterinary wound care. Cat bite wounds carry a guarded prognosis due to the high virulence of Pasteurella, which can cause fatal septicemia within 24-72 hours even from apparently minor punctures; aggressive antibiotic therapy must be initiated immediately. Simple fractures managed with appropriate stabilization generally heal well. Complex fractures, open fractures, and spinal injuries carry a more guarded prognosis. Head trauma outcomes depend on the severity of brain injury. Prompt veterinary intervention is the single most important factor in determining outcome.
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
-- https://vcahospitals.com/know-your-pet/first-aid-for-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/injuries-and-accidents-of-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/traumatic-injury-of-pet-birds
 - https://lafeber.com/vet/emergency-care-for-birds/

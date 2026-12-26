@@ -87,13 +87,15 @@ Moderate. Galahs can learn some words and short phrases, though they are not con
 
 ## Common Health Issues
 
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 | Condition | Description |
 |-----------|-------------|
 | **Fatty Liver Disease (Hepatic Lipidosis)** | One of the most common health concerns for captive Galahs. Their naturally lower activity levels compared to wild counterparts, combined with calorie-rich captive diets, make them highly susceptible. Careful dietary management is the primary preventive measure. |
 | **Obesity** | Closely linked to fatty liver disease. Captive Galahs are less active than their wild counterparts and prone to weight gain. A low-fat, pellet-based diet with limited seed and nut intake is essential. |
 | **Psittacine Beak and Feather Disease (PBFD)** | Viral disease affecting feathers, beak, and immune system. No cure; prevention through testing and biosecurity is important. |
 | **Feather Plucking** | Can occur due to stress, boredom, hormonal fluctuations, or underlying medical conditions. While generally less prone to plucking than the more emotionally demanding cockatoo species, it remains a risk. |
-| **Respiratory Infections** | Can be caused by bacterial, viral, or fungal agents. Symptoms include nasal discharge, labored breathing, and lethargy. Prompt veterinary attention is essential. |
+| **Respiratory Infections** | Can be caused by bacterial, viral, or fungal agents. Symptoms include nasal discharge, labored breathing, and lethargy. Labored breathing is an emergency; for the other signs contact a veterinarian the same day. |
 
 Regular avian veterinary checkups (at least annually) are important, with particular attention to weight, liver values in blood panels, and overall body condition.
 
@@ -114,3 +116,4 @@ Regular avian veterinary checkups (at least annually) are important, with partic
 - The Spruce Pets - Rose-Breasted Cockatoo (Galah): https://www.thesprucepets.com/galah-cockatoo-390509
 - Lafeber Company - Galah (Rose-Breasted Cockatoo): https://lafeber.com/pet-birds/species/galah-rose-breasted-cockatoo/
 - PetMD - Cockatoo Bird Species Types, Lifespan & Care: https://www.petmd.com/bird/general-health/cockatoo-bird-species-types-lifespan-care
+- Merck Veterinary Manual - Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds

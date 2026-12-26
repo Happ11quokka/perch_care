@@ -11,7 +11,7 @@ Lovebirds (genus *Agapornis*) are active, energetic small parrots that require a
 | Pellets | 50-60% | Small-sized pellets |
 | Fresh vegetables | 20-30% | Chopped small |
 | Fresh fruits | 5-10% | In moderation |
-| Seeds | 10-15% | As supplement and enrichment |
+| Seeds | 10% or less | As supplement and enrichment |
 
 ## Pellets
 
@@ -49,7 +49,8 @@ Lovebirds (genus *Agapornis*) are active, energetic small parrots that require a
 
 ### Calcium Needs
 - Important for all lovebirds, critical for egg-laying females.
-- Female lovebirds frequently lay eggs even without a mate, increasing calcium demand.
+- Female lovebirds frequently lay eggs even without a mate, increasing calcium demand. If a bird lays repeatedly, shorten the light to about 8 hours a day, remove nest-like places, and see an avian veterinarian.
+- Straining, a swollen belly, or a female on the cage floor may be egg binding, an emergency: contact an avian veterinarian right away.
 - Cuttlebone should always be available.
 
 ### Iron Storage (for species kept in mixed collections)

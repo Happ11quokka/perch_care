@@ -31,13 +31,15 @@ All parrot species can develop ataxia and head tilt. Cockatiels, budgerigars, an
 - Disorientation and confusion
 - Tremors or involuntary head bobbing
 
+Loss of balance or a tilted head is an emergency: contact an avian veterinarian right now.
+
 ## Diagnosis
 
 A comprehensive diagnostic approach is essential. This includes physical and neurological examination, complete blood count and blood chemistry panel, heavy metal levels (lead and zinc), whole-body radiographs, and infectious disease testing including PCR for avian bornavirus and Chlamydia psittaci. Advanced imaging with CT or MRI may be needed to evaluate intracranial structures. Otoscopic examination can help identify middle or inner ear disease. Endoscopy and crop biopsy may be indicated for PDD diagnosis.
 
 ## Treatment
 
-Treatment targets the underlying cause. Inner ear infections require systemic antibiotics or antifungals for extended courses. PDD management involves anti-inflammatory therapy (NSAIDs such as meloxicam) and supportive care, though no cure exists. Heavy metal toxicity is treated with chelation therapy. Head trauma patients receive anti-inflammatory medication, supportive care, and cage rest. Nutritional deficiencies are corrected through diet improvement and supplementation. Physical therapy and environmental modifications, such as lowered perches and padded cage floors, help prevent injury during recovery.
+Contact an avian veterinarian right now, and keep the bird in a low, padded carrier meanwhile; after a fall or a blow to the head, neither warm nor cool it. Veterinary treatment targets the underlying cause. Inner ear infections require systemic antibiotics or antifungals for extended courses. PDD management involves anti-inflammatory therapy (NSAIDs such as meloxicam) and supportive care, though no cure exists. Heavy metal toxicity is treated with chelation therapy. Head trauma patients receive anti-inflammatory medication, supportive care, and cage rest. Nutritional deficiencies are corrected through diet improvement and supplementation. Physical therapy and environmental modifications, such as lowered perches and padded cage floors, help prevent injury during recovery.
 
 ## Prevention
 
@@ -53,6 +55,6 @@ Prognosis depends heavily on the underlying cause. Inner ear infections often re
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
+- https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/viral-diseases-of-pet-birds
 - https://lafeber.com/vet/avian-neurology/
-- https://vcahospitals.com/know-your-pet/proventricular-dilatation-disease-in-birds

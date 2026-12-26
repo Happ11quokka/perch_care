@@ -28,9 +28,11 @@ All parrot species can sustain fractures. Wing-clipped birds that fall or crash-
 - Pain response when the area is touched
 - Inability to perch or grip with the affected foot
 - Bleeding at the site (open fractures)
-- Crepitus (grinding sensation when the fracture site is palpated)
+- Crepitus (grinding sensation the veterinarian may feel; do not press on or move the limb to check)
 - Lethargy and decreased activity
 - Reluctance to move
+
+A possible broken bone is an emergency: contact an avian veterinarian right now.
 
 ## Diagnosis
 
@@ -41,9 +43,8 @@ All parrot species can sustain fractures. Wing-clipped birds that fall or crash-
 
 ## Treatment
 
-Treatment depends on the fracture location, type, and the bird's overall health:
+Contact an avian veterinarian right now. Place the bird in a small, quiet, padded carrier and handle it as little as possible; do not splint, bandage, or straighten the limb at home, and after a fall or crash neither warm nor cool the bird. Veterinary treatment depends on the fracture location, type, and the bird's overall health:
 
-- **Stabilization**: The bird should be placed in a quiet, warm, padded environment to prevent further injury.
 - **Pain management**: Meloxicam or butorphanol for analgesia.
 - **External fixation (splinting)**: Appropriate for many simple fractures, especially in smaller birds. Materials include figure-of-eight wraps for wing fractures, ball bandages for foot fractures, and various splinting materials for leg fractures.
 - **Internal fixation (surgery)**: Intramedullary pins, external skeletal fixators (ESF), or cerclage wire for complex or displaced fractures. ESF is considered the gold standard for many avian fractures.
@@ -69,6 +70,6 @@ Prognosis depends on the fracture location, type, and treatment. Simple fracture
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/musculoskeletal-diseases-of-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/traumatic-injury-of-pet-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/bone-and-muscle-disorders-of-pet-birds
 - https://lafeber.com/vet/avian-orthopedics/
-- https://vcahospitals.com/know-your-pet/first-aid-for-broken-blood-feathers-and-broken-bones-in-birds

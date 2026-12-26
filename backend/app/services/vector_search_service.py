@@ -1,5 +1,5 @@
 """
-Vector search service — HyDE + pgvector cosine similarity search.
+Vector search service — question + HyDE, pgvector cosine similarity search.
 
 Uses a SEPARATE vector database (vector_session_factory) from the main app DB.
 Graceful degradation: returns empty list on any failure.
@@ -7,7 +7,9 @@ The AI service continues to work normally without knowledge context.
 """
 import asyncio
 import logging
+import math
 import time
+from collections.abc import Sequence
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,6 +18,12 @@ from app.config import get_settings
 from app.services.embedding_service import create_embedding, generate_hypothetical_document
 
 logger = logging.getLogger(__name__)
+
+# 한 나라의 법, 시세, 병원, 가게 이야기. 문서의 언어로 묻는 사람에게만 찾아 준다. (문서의 언어, source의 LIKE)
+_LOCAL_DOCUMENTS = {
+    "zh": ["legal/%", "market/%", "culture/%", "health/avian-hospitals.md", "nutrition/local-food-brands.md"],
+    "ko": ["korea/%"],
+}
 
 settings = get_settings()
 
@@ -73,11 +81,18 @@ async def search_knowledge(
     query: str,
     top_k: int | None = None,
     category: str | None = None,
-    language: str | None = None,
     use_hyde: bool = True,
     timeout_seconds: float = 15.0,
+    *,
+    asker_language: str | None = None,
+    species: Sequence[str] = (),
+    earlier: Sequence[str] = (),
 ) -> list[dict]:
     """Search knowledge base using HyDE + pgvector cosine similarity.
+
+    [asker_language]는 질문한 언어(ko, en, zh). 다른 나라의 법이나 병원 문서를 빼는 데 쓰고, 모르면 모두 뺀다.
+    [species]는 질문한 새의 종, [earlier]는 같은 대화에서 보호자가 앞서 한 질문(오래된 순). "그럼 얼마나 줘요?"처럼
+    질문만으로는 무엇을 찾을지 모를 때 쓴다.
 
     Uses its own vector DB session internally — no external db parameter needed.
     Returns empty list on any failure (graceful degradation).
@@ -88,11 +103,16 @@ async def search_knowledge(
     if top_k is None:
         top_k = settings.vector_search_top_k
 
+    started = time.monotonic()
     try:
-        return await asyncio.wait_for(
-            _search_knowledge_impl(query, top_k, category, language, use_hyde),
+        results = await asyncio.wait_for(
+            _search_knowledge_impl(query, species, earlier, top_k, category, asker_language, use_hyde),
             timeout=timeout_seconds,
         )
+        # 어떤 문서가 나왔는지는 무엇을 물었는지 드러내므로 숫자만 남긴다.
+        logger.info("Knowledge search: results=%d best=%.3f ms=%d asker=%s", len(results),
+                    max((r["similarity"] for r in results), default=0), (time.monotonic() - started) * 1000, asker_language)
+        return results
     except asyncio.TimeoutError:
         logger.warning(f"Vector search timed out after {timeout_seconds}s (query_len={len(query)})")
         return []
@@ -101,20 +121,40 @@ async def search_knowledge(
         return []
 
 
+def _with_context(question: str, species: Sequence[str], earlier: Sequence[str]) -> str:
+    lines = [f"Bird: {', '.join(species)}"] if species else []
+    lines += [f"Asked before: {before}" for before in earlier]
+    return "\n".join([*lines, f"Asked now: {question}"]) if lines else question
+
+
+def _together(*embeddings: list[float]) -> list[float]:
+    """길이를 1로 맞춰 더한 것. 어느 쪽과도 가까운 문서를 찾는다."""
+    return [sum(values) for values in zip(*([x / (math.hypot(*e) or 1) for x in e] for e in embeddings), strict=True)]
+
+
+async def _embed_question(question: str, species: Sequence[str], earlier: Sequence[str], use_hyde: bool) -> list[float]:
+    """질문과, 질문에 답하는 영어 가상 문서(HyDE)를 함께 쓴다. 한쪽만 쓸 때보다 맞는 문서를 더 찾는다
+    (scripts/measure_knowledge_search.py). 종은 가상 문서에 넣지 않는다. 넣으면 증상 대신 그 종의 소개를 찾는다.
+    """
+    asked = create_embedding(_with_context(question, species, earlier))
+    if not use_hyde:
+        return await asked
+
+    async def imagined() -> list[float]:
+        return await create_embedding(await generate_hypothetical_document(_with_context(question, (), earlier)))
+    return _together(*await asyncio.gather(asked, imagined()))
+
+
 async def _search_knowledge_impl(
     query: str,
+    species: Sequence[str],
+    earlier: Sequence[str],
     top_k: int,
     category: str | None,
-    language: str | None,
+    asker_language: str | None,
     use_hyde: bool,
 ) -> list[dict]:
-    """Internal implementation of knowledge search."""
-    # Step 1: HyDE — generate hypothetical document, then embed it
-    if use_hyde:
-        hypothetical_doc = await generate_hypothetical_document(query)
-        query_embedding = await create_embedding(hypothetical_doc)
-    else:
-        query_embedding = await create_embedding(query)
+    query_embedding = await _embed_question(query, species, earlier, use_hyde)
 
     # Step 2: pgvector cosine distance search
     max_distance = 1.0 - settings.vector_search_min_similarity
@@ -129,9 +169,10 @@ async def _search_knowledge_impl(
     if category:
         where_clauses.append("category = :category")
         params["category"] = category
-    if language:
-        where_clauses.append("language = :language")
-        params["language"] = language
+    for language, sources in _LOCAL_DOCUMENTS.items():
+        if language != asker_language:
+            where_clauses.append(f"NOT (language = '{language}' AND source LIKE ANY(:local_{language}))")
+            params[f"local_{language}"] = sources
 
     where_sql = ""
     if where_clauses:

@@ -17,8 +17,8 @@ Seeds are severely deficient in vitamin A (beta-carotene), which is critical for
 ### Calcium Deficiency
 Most seeds, particularly sunflower and safflower seeds, are very low in calcium and have a poor calcium-to-phosphorus ratio. Chronic calcium deficiency leads to:
 - Metabolic bone disease
-- Egg binding in female birds
-- Seizures (hypocalcemic tetany)
+- Egg binding in female birds (an emergency: contact an avian veterinarian right away)
+- Seizures (hypocalcemic tetany; also an emergency)
 - Weak bones and pathological fractures
 
 ### Amino Acid Imbalances
@@ -55,12 +55,12 @@ Birds fed exclusively on seeds have significantly reduced lifespans compared to 
 
 ## Transitioning Away from Seeds
 
-While seeds should not form the dietary base, they can be used in small amounts (10-20% of diet) as:
+While seeds should not form the dietary base, they can be used in small amounts (about 10% of the diet or less) as:
 - Training rewards
 - Foraging enrichment
 - Supplementary variety
 
-The transition from seeds to pellets should be done gradually under veterinary guidance, monitoring the bird's weight daily to ensure adequate food intake during the conversion period.
+The transition from seeds to pellets should be done gradually under veterinary guidance, monitoring the bird's weight daily to ensure adequate food intake during the conversion period. A bird that is not eating at all needs an avian veterinarian right away.
 
 ## References
 

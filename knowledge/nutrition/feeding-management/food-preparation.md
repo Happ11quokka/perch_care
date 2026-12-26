@@ -44,7 +44,7 @@ Some foods should be cooked before offering to birds:
 
 - Serve fresh foods at **room temperature**.
 - Never serve food directly from the refrigerator (cold food may be rejected and can cause crop discomfort).
-- Never serve food that is hot -- it can cause crop burns.
+- Never serve food that is hot -- it can cause crop burns. If the bird may have been burned, contact an avian veterinarian right away.
 - Warm foods can be gently warmed to room temperature before offering.
 
 ## Removing Uneaten Fresh Food

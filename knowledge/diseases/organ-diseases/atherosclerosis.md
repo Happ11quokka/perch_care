@@ -30,13 +30,15 @@ Atherosclerosis is often called a "silent killer" because clinical signs may not
 - Peripheral signs: cold feet, cyanotic (blue) nails or skin
 - Abdominal distension from liver congestion
 
+Trouble breathing (open beak, tail bobbing with each breath, noisy breathing), fainting or collapse, seizures or loss of balance, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Diagnosis is challenging in living birds. Radiographs may reveal mineralized arterial walls in advanced cases. Echocardiography (cardiac ultrasound) can assess heart function and identify cardiomegaly. Blood chemistry including cholesterol, triglycerides, and lipoprotein levels may indicate elevated lipids. CT angiography is the most definitive imaging modality but is not widely available for avian patients. Definitive diagnosis is often made post-mortem during necropsy.
 
 ## Treatment
 
-There is no cure for established atherosclerosis, and treatment focuses on slowing progression and managing complications:
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. There is no cure for established atherosclerosis, and treatment focuses on slowing progression and managing complications:
 
 - **Dietary modification**: Transition from seed-based to a balanced pelleted diet with fresh vegetables and limited high-fat foods
 - **Weight management**: Gradual weight loss through diet and increased activity
@@ -59,6 +61,5 @@ Prognosis is guarded to poor once significant atherosclerosis is established, as
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/heart-and-blood-vessel-disorders-of-pet-birds
 - https://lafeber.com/vet/atherosclerosis-in-psittacine-birds/
-- https://vcahospitals.com/know-your-pet/atherosclerosis-in-birds

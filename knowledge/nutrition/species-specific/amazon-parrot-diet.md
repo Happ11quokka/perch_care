@@ -84,4 +84,3 @@ Amazon parrots (particularly Blue-fronted, Yellow-naped, and Double Yellow-heade
 - VCA Animal Hospitals – Amazon Parrots Feeding: https://vcahospitals.com/know-your-pet/amazon-parrots-feeding
 - Lafeber Company – Amazon Parrot Care: https://lafeber.com/pet-birds/species/amazon-parrot/
 - Merck Veterinary Manual – Nutrition in Psittacines: https://www.merckvetmanual.com/management-and-nutrition/nutrition-exotic-and-zoo-animals/nutrition-in-psittacines
-- PetMD – Amazon Parrot Diet: https://www.petmd.com/bird/nutrition/what-do-amazon-parrots-eat

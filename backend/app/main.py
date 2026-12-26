@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,10 +17,15 @@ from app.routers import auth, users, pets, weights, weight_measurements, daily_r
 
 settings = get_settings()
 
+# uvicorn은 앱의 INFO 기록을 내보내지 않는다. 지식 검색의 기록(숫자뿐이다)만 내보낸다.
+_search_log = logging.getLogger("app.services.vector_search_service")
+_search_log.setLevel(logging.INFO)
+if not _search_log.handlers:
+    _search_log.addHandler(logging.StreamHandler())
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    import logging
     _logger = logging.getLogger(__name__)
 
     # JWT Secret 기본값 사용 차단

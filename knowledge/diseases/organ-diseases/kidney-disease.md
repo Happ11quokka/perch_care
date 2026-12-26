@@ -33,11 +33,15 @@ All parrot species can develop kidney disease. Budgerigars are particularly pred
 - Ruffled feathers and fluffed appearance
 - Sudden death in acute renal failure
 
+A leg the bird cannot use, no droppings or far fewer than usual, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Diagnosis requires comprehensive blood work. Blood chemistry panel evaluating uric acid levels is essential, though elevated uric acid indicates significant renal compromise (approximately 70% or more loss of function). Blood urea nitrogen may also be elevated. Complete blood count can reveal anemia of chronic disease or infection. Electrolyte imbalances (potassium, calcium, phosphorus) may be present. Radiographs may show renomegaly (enlarged kidneys). Ultrasound helps assess kidney size, shape, and texture. Urinalysis, when obtainable, provides additional information. Biopsy is definitive for identifying the cause of renal disease.
 
 ## Treatment
+
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home.
 
 - **Fluid therapy**: Aggressive hydration with intravenous or subcutaneous fluids to support renal perfusion
 - **Dietary modification**: Reduce protein levels and ensure balanced nutrition; transition to high-quality pelleted diet
@@ -63,6 +67,5 @@ Prognosis depends on the cause and extent of renal damage. Acute kidney injury f
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
-- https://vcahospitals.com/know-your-pet/kidney-disease-in-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/kidney-and-urinary-tract-disorders-of-pet-birds
 - https://lafeber.com/vet/renal-disease-in-birds/

@@ -2,11 +2,11 @@
 
 ## Overview
 
-Avocado is one of the most dangerous foods for companion birds. All parts of the avocado plant -- fruit flesh, skin, pit, leaves, and bark -- contain **persin**, a fungicidal toxin that is highly toxic to birds. Avocado toxicosis can cause rapid cardiac failure and death in parrots, often within 12-48 hours of ingestion. There is no antidote for persin poisoning, making prevention absolutely critical.
+Avocado is one of the most dangerous foods for companion birds. All parts of the avocado plant -- fruit flesh, skin, pit, leaves, and bark -- contain **persin**, a fungicidal toxin that is highly toxic to birds. Avocado toxicosis can cause rapid cardiac failure and death in parrots, often within 1-2 days of ingestion. There is no antidote for persin poisoning, making prevention absolutely critical. If a bird has eaten any avocado, contact an avian veterinarian right away, even if it looks well.
 
 ## Toxic Compound
 
-- **Persin** (a fatty acid derivative): Found in all parts of the avocado plant, with highest concentrations in the leaves, skin, and pit. The flesh contains lower but still toxic levels.
+- **Persin** (a fatty acid derivative): Found in all parts of the avocado plant. The leaves are the most toxic part, but the flesh, skin, and pit are toxic too.
 - The exact lethal dose for birds has not been precisely established, but even small amounts of avocado can be fatal.
 - All avocado varieties (Hass, Fuerte, etc.) are considered toxic to birds.
 
@@ -18,7 +18,7 @@ Avocado is one of the most dangerous foods for companion birds. All parts of the
 
 ## Clinical Signs
 
-Signs of avocado toxicosis typically appear within **15 minutes to 12 hours** after ingestion:
+Signs of avocado toxicosis can begin within hours, but they can also appear **after 12 hours or later (up to about 48 hours)**. No symptoms yet does not mean the bird is safe: contact an avian veterinarian right after it has eaten avocado, without waiting for signs. Possible signs:
 - Weakness and lethargy
 - Fluffed feathers, huddled posture
 - Difficulty breathing, increased respiratory rate
@@ -42,8 +42,8 @@ All bird species are considered susceptible. Documented avocado toxicosis has be
 ## Treatment
 
 - **There is no specific antidote** for persin toxicity.
-- If ingestion is witnessed or suspected, **seek emergency veterinary care immediately**.
-- Treatment is supportive and may include:
+- If ingestion is witnessed or suspected, **seek emergency veterinary care immediately**, even if the bird has no symptoms. Do not try to make it vomit or flush its crop at home.
+- Treatment is supportive, is given by a veterinarian, and may include:
   - Crop lavage (washing out the crop) if ingestion was recent
   - Activated charcoal administration
   - Intravenous fluids
@@ -63,5 +63,7 @@ All bird species are considered susceptible. Documented avocado toxicosis has be
 
 - Lafeber Company – Foods Toxic to Pet Birds: https://lafeber.com/pet-birds/foods-toxic-pet-birds/
 - PetMD – Foods That Are Toxic to Birds: https://www.petmd.com/bird/foods-are-toxic-birds
-- Merck Veterinary Manual – Avocado Toxicosis: https://www.merckvetmanual.com/toxicology/food-hazards/avocado
+- Merck Veterinary Manual – Avocado Toxicosis: https://www.merckvetmanual.com/toxicology/food-hazards/avocado-persea-spp-toxicosis-in-animals
+- ASPCA Animal Poison Control Center – Potential Toxicoses in Birds: https://www.aspcapro.org/sites/default/files/apcc_birdtoxic.pdf
+- PubMed – Avocado (Persea americana) intoxication in caged birds: https://pubmed.ncbi.nlm.nih.gov/2914792/
 - Beauty of Birds – Toxic Foods: https://beautyofbirds.com/toxic-foods/

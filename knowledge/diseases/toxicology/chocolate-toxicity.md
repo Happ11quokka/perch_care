@@ -10,8 +10,8 @@ All parrot species are susceptible to chocolate toxicity. Smaller species such a
 
 ## Causes
 
-- **Dark chocolate**: Contains the highest concentration of theobromine (approximately 130-450 mg per ounce)
-- **Baking chocolate and cocoa powder**: Extremely concentrated sources of theobromine
+- **Dark chocolate**: High concentration of methylxanthines (approximately 150-160 mg per ounce in semisweet chocolate, more with a higher cocoa percentage)
+- **Baking chocolate and cocoa powder**: The most concentrated sources (approximately 440 mg and 800 mg of methylxanthines per ounce)
 - **Milk chocolate**: Lower concentration but still toxic to birds
 - **White chocolate products**: Very low methylxanthines, but still inappropriate and potentially harmful as bird food
 - **Chocolate-flavored foods**: Cookies, cakes, ice cream, and candy containing chocolate
@@ -22,12 +22,12 @@ All parrot species are susceptible to chocolate toxicity. Smaller species such a
 ## Dose Considerations
 
 - A validated avian LD50 for theobromine/caffeine has not been established for companion parrots.
-- Risk depends on chocolate type (cocoa concentration), amount ingested, and bird body weight.
+- Risk depends on chocolate type (cocoa concentration), amount ingested, and bird body weight. No amount is known to be safe, so contact an avian veterinarian right now after any amount.
 - Published avian case data are limited, but a fatal case has been reported in a Kea after dark-chocolate ingestion with an estimated dose of approximately 250 mg/kg theobromine and 20 mg/kg caffeine.
 
 ## Symptoms
 
-Symptoms may appear within 1-4 hours of ingestion and include:
+Symptoms may take hours to appear, so a bird that still looks normal is not safe yet: contact an avian veterinarian right now, as soon as any chocolate has been eaten. Signs include:
 
 - **Gastrointestinal signs**: Vomiting, regurgitation, diarrhea, increased thirst
 - **Cardiovascular signs**: Increased heart rate (tachycardia), cardiac arrhythmias, hypertension
@@ -42,7 +42,7 @@ Diagnosis is based primarily on history of chocolate exposure combined with comp
 
 ## Treatment
 
-There is **no specific antidote** for chocolate poisoning in birds. Treatment is supportive and symptomatic:
+Contact an avian veterinarian right now, even if the bird looks normal, and say what kind of chocolate and how much. Do not induce vomiting, flush the crop, or give charcoal, food, or water by hand at home. There is **no specific antidote** for chocolate poisoning in birds. Veterinary treatment is supportive and symptomatic:
 
 - **Crop lavage**: If ingestion is very recent, flushing the crop to remove undigested chocolate
 - **Activated charcoal**: May help reduce further absorption of theobromine if administered early
@@ -64,11 +64,10 @@ There is **no specific antidote** for chocolate poisoning in birds. Treatment is
 
 ## Prognosis
 
-Prognosis depends on the type and amount of chocolate consumed relative to the bird's body weight, as well as how quickly treatment is initiated. Small amounts of milk chocolate ingested by larger parrots may result in mild GI upset with a good prognosis if treated promptly. Ingestion of dark chocolate, baking chocolate, or cocoa powder carries a more guarded to poor prognosis, especially in smaller species. Severe cardiac arrhythmias and status epilepticus are poor prognostic indicators. Early veterinary intervention significantly improves survival chances.
+Prognosis depends on the type and amount of chocolate consumed relative to the bird's body weight, as well as how quickly treatment is initiated. Small amounts of milk chocolate ingested by larger parrots may result in mild GI upset with a good prognosis if a veterinarian treats the bird promptly. Ingestion of dark chocolate, baking chocolate, or cocoa powder carries a more guarded to poor prognosis, especially in smaller species. Severe cardiac arrhythmias and status epilepticus are poor prognostic indicators. Early veterinary intervention significantly improves survival chances.
 
 ## References
 
+- ASPCA Animal Poison Control Center – Managing Pet Bird Toxicoses: https://www.aspcapro.org/sites/default/files/apcc_birdtoxic.pdf
 - Merck Veterinary Manual – Chocolate Toxicosis: https://www.merckvetmanual.com/toxicology/food-hazards/chocolate
-- VCA Animal Hospitals – Chocolate Poisoning in Birds: https://vcahospitals.com/know-your-pet/chocolate-poisoning-in-birds
-- PetMD – Chocolate Toxicity in Birds: https://www.petmd.com/bird/conditions/chocolate-toxicity-birds
-- PubMed (Case Report) – Chocolate poisoning in a wild parrot (Nestor notabilis): https://pubmed.ncbi.nlm.nih.gov/12070843/
+- PubMed (Case Report) – Chocolate poisoning in a wild parrot (Nestor notabilis): https://pubmed.ncbi.nlm.nih.gov/17534419/

@@ -51,7 +51,7 @@ For birds new to foraging, start simple:
 
 - **Start easy**: If your bird has never foraged, begin at Level 1 and gradually increase difficulty. Frustration from immediate high difficulty can cause stress.
 - **Ensure adequate nutrition**: During the foraging learning phase, maintain one accessible food bowl alongside foraging opportunities to ensure the bird eats enough.
-- **Monitor intake**: Watch for signs that the bird is not consuming enough food (weight loss, lethargy).
+- **Monitor intake**: Watch for signs that the bird is not consuming enough food (weight loss, lethargy). Put food back in the open bowl and contact an avian veterinarian the same day if it eats less than usual, or right away if it is not eating at all.
 - **Use preferred foods first**: Start foraging with the bird's favorite foods to motivate exploration.
 - **Rotate foraging methods**: Change foraging setups regularly to maintain novelty and interest.
 - **Safety**: All foraging materials must be bird-safe (no toxic inks, adhesives, or small parts that could be swallowed).

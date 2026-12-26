@@ -25,13 +25,15 @@ The primary cause is a high-fat diet, most commonly seed-based diets rich in sun
 - Decreased appetite in advanced stages
 - Sudden death from liver hemorrhage
 
+Trouble breathing (open beak, tail bobbing with each breath, noisy breathing), collapse, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Blood chemistry reveals elevated liver enzymes (AST, LDH), elevated bile acids, elevated triglycerides and cholesterol. Plasma protein electrophoresis may show changes consistent with liver disease. Radiography typically shows hepatomegaly (enlarged liver) and may reveal coelomic fat deposits. Ultrasound can visualize liver changes and fatty infiltration. Liver biopsy provides definitive diagnosis, showing fat-laden hepatocytes (lipid vacuoles within liver cells). The biopsy also assesses the degree of fibrosis and irreversible damage. Physical examination often reveals an obese bird with palpable subcutaneous fat.
 
 ## Treatment
 
-Dietary modification is the cornerstone of treatment. The diet must be gradually transitioned from high-fat seeds to a balanced formulated pellet diet supplemented with fresh vegetables and limited fruits. Weight loss should be gradual and monitored, as rapid weight loss can paradoxically worsen hepatic lipidosis. Lactulose may be prescribed to reduce hepatic toxin absorption. Milk thistle (silymarin) is commonly used as a hepatoprotective supplement. Choline and methionine supplementation supports hepatic fat metabolism. Increased exercise through flight time, foraging opportunities, and environmental enrichment is essential. Fluid therapy and supportive care are needed for severely affected birds.
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. Dietary modification is the cornerstone of treatment. The diet must be gradually transitioned from high-fat seeds to a balanced formulated pellet diet supplemented with fresh vegetables and limited fruits. Weight loss should be gradual and monitored, as rapid weight loss can paradoxically worsen hepatic lipidosis. Lactulose may be prescribed to reduce hepatic toxin absorption. Milk thistle (silymarin) is commonly used as a hepatoprotective supplement. Choline and methionine supplementation supports hepatic fat metabolism. Increased exercise through flight time, foraging opportunities, and environmental enrichment is essential. Fluid therapy and supportive care are needed for severely affected birds.
 
 ## Prevention
 
@@ -50,5 +52,4 @@ The prognosis depends on the stage of disease at diagnosis. Early hepatic lipido
 ## References
 
 - Merck Veterinary Manual – Nutritional Diseases of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/nutritional-diseases-of-pet-birds
-- VCA Animal Hospitals – Fatty Liver Disease in Birds: https://vcahospitals.com/know-your-pet/fatty-liver-disease-in-birds
 - Lafeber Veterinary – Hepatic Lipidosis: https://lafeber.com/vet/hepatic-lipidosis/

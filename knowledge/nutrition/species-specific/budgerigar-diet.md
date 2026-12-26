@@ -46,6 +46,7 @@ Budgerigars (budgies) are the most commonly kept companion bird worldwide, yet t
 - Budgerigars are the species most commonly affected by iodine deficiency goiter.
 - Provide an iodine-supplemented mineral block at all times.
 - A pellet-based diet prevents iodine deficiency entirely.
+- Noisy, open-beak, or clicking breathing or tail bobbing is an emergency: contact an avian veterinarian right now.
 
 ### Obesity
 - Budgerigars are prone to obesity on seed-heavy diets, leading to fatty tumors (lipomas) and hepatic lipidosis.

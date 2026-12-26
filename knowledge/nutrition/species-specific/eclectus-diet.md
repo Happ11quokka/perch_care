@@ -59,7 +59,7 @@ Eclectus Parrots (*Eclectus roratus*) have dietary requirements that differ from
 ### Vitamin and Mineral Hypersensitivity
 - The Eclectus parrot's long digestive tract (which is proportionally longer than in most parrots) results in **very efficient nutrient absorption**.
 - This may increase susceptibility to **hypervitaminosis** (vitamin excess) when heavily fortified pellets and synthetic supplements are overused.
-- Suspected signs of vitamin/mineral excess may include toe-tapping, wing-flipping, muscle spasms, and feather abnormalities.
+- Suspected signs of vitamin/mineral excess may include toe-tapping, wing-flipping, muscle spasms, and feather abnormalities. Have an avian veterinarian check the bird, right away if it has seizures, loses its balance, or cannot perch.
 - **Solution**: Base the diet on fresh, natural foods rather than heavily fortified pellets. Avoid synthetic vitamin supplements unless prescribed by an avian veterinarian.
 
 ### Toe-Tapping and Wing-Flipping

@@ -56,6 +56,8 @@ The Timneh African Grey is noticeably smaller and darker than the Congo African 
 
 ## Common Health Issues
 
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 | Condition | Notes |
 |-----------|-------|
 | **Hypocalcemia** | Calcium deficiency is a significant concern, as with all African Greys. Provide UV lighting or supervised outdoor time for vitamin D3 synthesis, along with dietary calcium. |
@@ -63,7 +65,7 @@ The Timneh African Grey is noticeably smaller and darker than the Congo African 
 | **Aspergillosis** | Fungal respiratory infection; maintain clean, well-ventilated environments. |
 | **Feather Plucking** | Less common than in Congos, but still possible due to stress, boredom, or medical causes. |
 | **Proventricular Dilatation Disease (PDD)** | Neurological/gastrointestinal viral disease. |
-| **Respiratory Infections** | Monitor for nasal discharge, wheezing, and tail bobbing. |
+| **Respiratory Infections** | Monitor for nasal discharge (contact a veterinarian the same day), and for wheezing or tail bobbing (an emergency). |
 | **Vitamin A Deficiency** | Prevented through a balanced diet with adequate fresh vegetables. |
 
 Overall, the Timneh African Grey is considered generally hardier and slightly more resilient than the Congo African Grey, with a somewhat lower incidence of stress-related health issues.
@@ -78,3 +80,4 @@ Timneh African Greys reach sexual maturity at approximately 3-5 years of age. Br
 - BirdLife Data Zone – Timneh Parrot (*Psittacus timneh*) Factsheet: https://datazone.birdlife.org/species/factsheet/timneh-parrot-psittacus-timneh
 - World Parrot Trust – Timneh Parrot Encyclopedia Entry: https://www.parrots.org/encyclopedia/timneh-parrot/
 - CITES Appendices: https://www.cites.org/eng/app/appendices.php
+- Merck Veterinary Manual - Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds

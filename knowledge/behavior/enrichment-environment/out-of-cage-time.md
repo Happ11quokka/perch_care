@@ -13,7 +13,7 @@ Out-of-cage time is a non-negotiable requirement for the physical and psychologi
 ## Setting Up a Safe Out-of-Cage Area
 
 ### Bird-Proofing
-- **Windows and mirrors**: Cover or use decals to prevent flight collisions.
+- **Windows and mirrors**: Cover or use decals to prevent flight collisions. If the bird does crash or fall hard, contact an avian veterinarian right away, and neither warm nor cool the bird.
 - **Ceiling fans**: Always off when the bird is out.
 - **Doors and windows**: Closed. Use caution when entering and exiting rooms.
 - **Toxic plants**: Remove all plants from the flight area (many common houseplants are toxic to birds).
@@ -22,7 +22,7 @@ Out-of-cage time is a non-negotiable requirement for the physical and psychologi
 - **Other pets**: Remove cats, dogs, and ferrets from the room.
 - **Small objects**: Remove items small enough to be swallowed (beads, small toys, jewelry, pen caps).
 - **Electrical cords**: Cover or block access to exposed wiring.
-- **Chemical exposure**: Remove air fresheners, candles, nonstick cookware fumes, cleaning chemicals.
+- **Chemical exposure**: Remove air fresheners, candles, and cleaning chemicals, and keep the bird away from the kitchen and nonstick (PTFE) products. If it breathes in fumes, move it to fresh air and contact an avian veterinarian right now.
 
 ### Providing Stations
 - **Playstands/T-stands**: Provide one or more designated play areas with perches, toys, and food/water.
@@ -95,8 +95,8 @@ Out-of-cage time is a non-negotiable requirement for the physical and psychologi
 
 ## References
 
-- VCA Animal Hospitals – Enrichment for Birds: https://vcahospitals.com/know-your-pet/enrichment-for-birds
+- Merck Veterinary Manual – Household Hazards for Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/household-hazards-for-pet-birds
 - Lafeber Company – Bird Enrichment: https://lafeber.com/pet-birds/bird-enrichment/
 - LafeberVet – Environmental Enrichment: https://lafeber.com/vet/environmental-enrichment-for-companion-parrots/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
-- PetMD – Bird Enrichment Activities: https://www.petmd.com/bird/care/enrichment-activities-birds
+- Merck Veterinary Manual – Injuries and Accidents of Pet Birds: https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/injuries-and-accidents-of-pet-birds

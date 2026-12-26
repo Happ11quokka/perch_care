@@ -94,7 +94,6 @@ Bathing is an essential behavior for companion parrots that supports feather hea
 ## References
 
 - Lafeber Company – Bathing Your Bird: https://lafeber.com/pet-birds/bathing-your-bird/
-- VCA Animal Hospitals – Bathing and Feather Care: https://vcahospitals.com/know-your-pet/feather-care-for-birds
+- VCA Animal Hospitals – Bathing Birds: https://vcahospitals.com/know-your-pet/birds
 - LafeberVet – Basic Information for the Companion Parrot: https://lafeber.com/vet/basic-information-sheet-for-the-companion-parrot/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
-- Beauty of Birds – Bathing Your Bird: https://beautyofbirds.com/bathing-your-bird/

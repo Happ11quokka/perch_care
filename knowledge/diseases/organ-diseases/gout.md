@@ -36,11 +36,15 @@ All parrot species are susceptible to gout, though it is most commonly diagnosed
 - Rapid decline and death (visceral gout is often acute and severe)
 - White chalky deposits on organ surfaces found at necropsy
 
+Being unable to perch, being unable to use a foot, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Blood chemistry showing elevated uric acid levels supports the diagnosis, though normal levels do not rule it out. Radiographs may reveal joint swelling or mineralized deposits in articular gout. Aspiration of joint swellings showing urate crystals under microscopy is confirmatory for articular gout. Complete blood count and additional blood chemistry assess overall kidney function and identify underlying causes. Ultrasound may detect organ changes consistent with visceral gout. Definitive diagnosis of visceral gout is usually made at necropsy, with characteristic white urate deposits visible on serosal surfaces of organs.
 
 ## Treatment
+
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home.
 
 - **Allopurinol**: Xanthine oxidase inhibitor that reduces uric acid production; the cornerstone of medical management
 - **Colchicine**: Anti-inflammatory agent used to reduce urate crystal inflammation
@@ -67,6 +71,6 @@ Articular gout can often be managed long-term with allopurinol, dietary modifica
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
-- https://vcahospitals.com/know-your-pet/gout-in-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/miscellaneous-diseases-of-pet-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/kidney-and-urinary-tract-disorders-of-pet-birds
 - https://lafeber.com/vet/gout-in-birds/

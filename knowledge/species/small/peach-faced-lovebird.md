@@ -41,7 +41,7 @@ Peach-faced lovebirds are bold, energetic, and highly social birds with strong p
 
 ### Diet
 - **Pellets**: Should comprise approximately 60-70% of the diet. High-quality formulated pellets provide balanced nutrition.
-- **Seeds**: A small seed mix can supplement the diet but should not exceed 20-30%. Lovebirds prefer small seeds such as millet, canary seed, and safflower.
+- **Seeds**: A small seed mix can supplement the diet but should be a small part of it (about 10% or less). Lovebirds prefer small seeds such as millet, canary seed, and safflower.
 - **Fresh vegetables**: Offer daily -- dark leafy greens (kale, Swiss chard, dandelion greens), carrots, bell peppers, broccoli, corn, peas, and green beans.
 - **Fresh fruits**: Small portions of berries, apple, grapes, banana, mango, and papaya as treats.
 - **Sprouted seeds**: Excellent nutritional supplement; lovebirds particularly enjoy sprouted mung beans and lentils.
@@ -56,12 +56,15 @@ Peach-faced lovebirds are bold, energetic, and highly social birds with strong p
 - Social interaction is essential, whether with another lovebird or with their human companion.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 Peach-faced lovebirds are susceptible to several health conditions:
 
 - **Psittacine beak and feather disease (PBFD)**: A viral disease caused by circovirus that leads to progressive feather loss, beak deformities, and immunosuppression. There is no cure, and it is often fatal.
-- **Polyomavirus**: Affects young birds, causing lethargy, crop stasis, and sudden death.
+- **Polyomavirus**: Affects young birds, causing lethargy, crop stasis, and sudden death. A chick whose crop does not empty needs an avian veterinarian right away.
 - **Psittacosis (Chlamydiosis)**: Bacterial infection causing respiratory signs, lethargy, and green droppings. Zoonotic.
-- **Chronic egg laying and egg binding**: Common in single females. Egg binding is a life-threatening emergency requiring immediate veterinary care. Ensure adequate calcium and avoid hormonal triggers.
+- **Chronic egg laying and egg binding**: Common in single females. Egg binding is a life-threatening emergency requiring immediate veterinary care. Ensure adequate calcium. If a hen lays repeatedly, shorten the light to about 8 hours a day, remove nest-like places, and see an avian veterinarian.
 - **Self-mutilation and feather plucking**: Can occur due to stress, boredom, hormonal changes, or medical conditions.
 - **Respiratory infections**: Including aspergillosis (a fungal infection), particularly in damp or poorly ventilated environments.
 - **Proventricular dilatation disease (PDD)**: Caused by avian bornavirus, affecting the nervous system and gastrointestinal tract, leading to weight loss and undigested food in droppings.
@@ -75,10 +78,10 @@ Peach-faced lovebirds are susceptible to several health conditions:
 - **Fledging**: Chicks fledge at approximately 5-6 weeks.
 - **Weaning**: Complete weaning occurs around 8 weeks of age.
 - **Nest box**: Approximately 20 cm x 20 cm x 30 cm (8" x 8" x 12") with a 5-6 cm (2") entrance hole. Peach-faced lovebirds are unique among lovebird species in that the female tucks nesting material (strips of bark, paper, or palm leaves) into her rump feathers to carry it to the nest.
-- Females can lay eggs without a male present. Chronic egg laying should be discouraged through environmental management.
+- Females can lay eggs without a male present. Repeated egg laying should be discouraged by shortening the light to about 8 hours a day and removing nest-like places, and the bird should see an avian veterinarian.
 
 ## References
 - [Lovebirds - Lafeber Company](https://lafeber.com/pet-birds/species/lovebird/)
 - [Lovebirds - General Information - VCA Animal Hospitals](https://vcahospitals.com/know-your-pet/lovebirds-general)
 - [Peach-Faced Lovebird (Rosy-Faced Lovebird) - The Spruce Pets](https://www.thesprucepets.com/peach-faced-lovebirds-390517)
-- [Lovebird Care Guide - Beauty of Birds](https://www.beautyofbirds.com/lovebirds.html)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

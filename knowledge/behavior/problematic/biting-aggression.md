@@ -99,5 +99,4 @@ Biting is one of the most common reasons companion parrots are surrendered, reho
 - VCA Animal Hospitals – Behavior of Birds: https://vcahospitals.com/know-your-pet/behavior-of-birds
 - Lafeber Company – Biting and Screaming: https://lafeber.com/pet-birds/biting-and-screaming/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
-- PetMD – How to Stop Your Bird From Biting: https://www.petmd.com/bird/behavior/how-stop-your-bird-biting
 - LafeberVet – Psittacine Behavior, Handling, and Restraint: https://lafeber.com/vet/psittacine-behavior-handling-restraint/

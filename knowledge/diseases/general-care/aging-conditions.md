@@ -32,20 +32,22 @@ Aging is a natural biological process, but certain factors can accelerate age-re
 - **Immune**: Increased susceptibility to infections, slower recovery from illness
 - **Reproductive**: Decreased fertility, but potential for chronic egg-laying complications
 
+Do not put these changes down to age alone. Fainting, loss of balance, being unable to perch, trouble breathing, or not eating at all means contact an avian veterinarian right now; eating less than usual means contact one the same day.
+
 ## Diagnosis
 
 Geriatric assessment should include comprehensive veterinary evaluation. Complete blood count and blood chemistry panel establish organ function baselines and detect early kidney, liver, or thyroid disease. Radiographs evaluate heart size, liver size, bone density, and arthritic changes. Echocardiography assesses cardiac function in at-risk species. Ophthalmic examination identifies cataracts and other ocular changes. Blood pressure measurement when available. Fecal analysis checks for parasites and bacterial imbalances. Body weight trend analysis over time reveals gradual changes. Comparison with prior blood work results helps identify progressive organ decline.
 
 ## Treatment
 
-Treatment focuses on managing individual conditions and optimizing quality of life:
+Treatment focuses on managing individual conditions and optimizing quality of life. Medicines are prescribed by an avian veterinarian, never taken from human or other pet supplies:
 
 - **Arthritis management**: Meloxicam or other avian-safe NSAIDs for joint pain, glucosamine supplements, and joint-supportive nutraceuticals
 - **Dietary adjustments**: Easier-to-eat food formulations, increased antioxidants (vitamin E, beta-carotene), appropriate calcium and vitamin D3, omega-3 fatty acids for anti-inflammatory effects
 - **Environmental modifications**: Lower perches, wider and textured perch surfaces for better grip, ramps instead of ladders, food and water placed at accessible heights, softer cage flooring
 - **Cataract management**: No effective medical treatment; surgical removal is possible in some cases but rarely performed in birds; adapt environment for reduced vision
 - **Cardiovascular support**: Dietary management, weight control, and cardiac medications as indicated
-- **Warmth**: Aging birds may be less able to thermoregulate; maintain appropriate ambient temperature
+- **Warmth**: Aging birds may be less able to thermoregulate; maintain appropriate ambient temperature and avoid overheating
 - **Veterinary monitoring**: Increase wellness exam frequency to every 6 months for geriatric birds
 
 ## Prevention
@@ -67,6 +69,5 @@ Aging is a natural process, and many geriatric parrots enjoy good quality of lif
 
 ## References
 
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
 - https://lafeber.com/vet/geriatric-bird-care/
-- https://vcahospitals.com/know-your-pet/owning-a-pet-bird
-- https://beautyofbirds.com/senior-bird-care/

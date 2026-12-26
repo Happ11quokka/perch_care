@@ -85,7 +85,6 @@ In the wild, parrots spend 4-8 hours per day (40-75% of their waking hours) fora
 ## References
 
 - Lafeber Company – Foraging for Parrots: https://lafeber.com/pet-birds/foraging-for-parrots/
-- VCA Animal Hospitals – Enrichment for Birds: https://vcahospitals.com/know-your-pet/enrichment-for-birds
 - LafeberVet – Environmental Enrichment: https://lafeber.com/vet/environmental-enrichment-for-companion-parrots/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
 - Beauty of Birds – Foraging Ideas: https://beautyofbirds.com/foraging-ideas-for-parrots/

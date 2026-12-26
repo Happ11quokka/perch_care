@@ -33,6 +33,8 @@ All parrot species are susceptible to thermal burns. Free-flighted birds are at 
 - Fluffed feathers and signs of shock in severe cases
 - Secondary infection developing over 24-72 hours: swelling, discharge, and foul odor
 
+Any burn or scald is an emergency, however small it looks: contact an avian veterinarian right now.
+
 ## Diagnosis
 
 Diagnosis is based on the witnessed or suspected burn event and characteristic appearance of the affected tissue. Physical examination assesses the location, depth, and total body surface area involved. Burns affecting more than 10% of body surface area are considered critical in birds. Bacterial culture and sensitivity testing of burn wounds guide antibiotic selection when secondary infection is suspected. Complete blood count and blood chemistry panels assess systemic inflammatory response and organ function. Serial examination is necessary because the full extent of thermal tissue damage may not become apparent for 24-48 hours after the initial injury.
@@ -40,11 +42,11 @@ Diagnosis is based on the witnessed or suspected burn event and characteristic a
 ## Treatment
 
 **Immediate first aid:**
-1. Remove the bird from the heat source immediately
+1. Remove the bird from the heat source immediately and contact an avian veterinarian right now
 2. Gently run cool (not cold, not ice) water over the burned area for 5-10 minutes to stop the progression of thermal damage; do NOT apply ice, ice water, butter, or ointments
 3. Do not attempt to remove adhered feathers or skin from the burn
-4. Keep the bird warm overall to prevent hypothermia while cooling only the burn area
-5. Place the bird in a quiet, warm, dark transport container
+4. Cool only the burned area, not the whole bird, and do not use a heat source on a burned bird
+5. Place the bird in a quiet, dark transport carrier
 6. Transport to an avian veterinarian immediately
 
 **Veterinary treatment:**
@@ -68,12 +70,11 @@ Diagnosis is based on the witnessed or suspected burn event and characteristic a
 
 ## Prognosis
 
-Prognosis depends on the severity and extent of the burn. First-degree burns affecting a small area have a good prognosis and typically heal within one to two weeks with appropriate care. Second-degree burns carry a fair to good prognosis if treated promptly, though healing may take several weeks and may result in scarring and permanent feather loss in the affected area. Third-degree burns and burns covering a large body surface area carry a guarded to poor prognosis due to the risk of overwhelming infection, fluid loss, and systemic organ damage. Burns to the feet can result in permanent loss of gripping ability. Early and aggressive veterinary intervention significantly improves outcomes.
+Prognosis depends on the severity and extent of the burn. First-degree burns affecting a small area have a good prognosis and typically heal within one to two weeks with appropriate veterinary care. Second-degree burns carry a fair to good prognosis if treated promptly, though healing may take several weeks and may result in scarring and permanent feather loss in the affected area. Third-degree burns and burns covering a large body surface area carry a guarded to poor prognosis due to the risk of overwhelming infection, fluid loss, and systemic organ damage. Burns to the feet can result in permanent loss of gripping ability. Early and aggressive veterinary intervention significantly improves outcomes.
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
-- https://vcahospitals.com/know-your-pet/first-aid-for-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/injuries-and-accidents-of-pet-birds
+- https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/household-hazards-for-pet-birds
 - https://lafeber.com/vet/emergency-care-for-birds/
 - https://lafeber.com/pet-birds/kitchen-hazards-and-your-bird/
-- https://petmd.com/bird/care/bird-proofing-your-home

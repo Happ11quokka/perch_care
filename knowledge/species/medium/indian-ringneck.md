@@ -42,6 +42,9 @@ A high-quality pellet-based diet should form the foundation, supplemented with a
 Indian Ringnecks are active, intelligent birds that require daily out-of-cage time and mental stimulation. They enjoy puzzle toys, foraging opportunities, and learning tricks. Regular training sessions strengthen the bond with their owner and provide necessary mental exercise. These birds appreciate a variety of chewable and interactive toys, and the toy selection should be rotated regularly.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 - **Polyomavirus**: Indian Ringnecks can be susceptible to avian polyomavirus, which is particularly dangerous to young birds.
 - **Psittacosis (Chlamydiosis)**: A bacterial infection that can cause respiratory symptoms, lethargy, and discharge; transmissible to humans.
 - **Aspergillosis**: A fungal respiratory infection related to poor hygiene or ventilation.
@@ -55,5 +58,4 @@ Indian Ringnecks breed readily in captivity. They typically reach sexual maturit
 
 ## References
 - [Lafeber Pet Birds - Ring-Necked Parakeet](https://lafeber.com/pet-birds/species/ring-necked-parakeet/)
-- [Beauty of Birds - Indian Ringneck Parrots](https://www.beautyofbirds.com/indianringneck.html)
-- [Merck Veterinary Manual - Pet Birds](https://www.merckvetmanual.com/all-other-pets/pet-birds)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

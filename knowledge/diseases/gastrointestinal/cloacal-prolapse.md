@@ -31,6 +31,8 @@ All parrot species can experience cloacal prolapse. It is most commonly seen in 
 - Decreased appetite
 - Other birds pecking at the prolapsed tissue
 
+Any tissue protruding from the vent is an emergency: contact an avian veterinarian right now.
+
 ## Diagnosis
 
 - **Physical examination**: Visual identification of protruding tissue.
@@ -42,10 +44,15 @@ All parrot species can experience cloacal prolapse. It is most commonly seen in 
 
 ## Treatment
 
-This is an emergency. First aid measures should be initiated immediately:
+This is an emergency. Contact an avian veterinarian right now.
 
-- **Keep tissue moist**: Apply sterile saline, water-based lubricant, or sugar water (hypertonic solution to reduce swelling) to the prolapsed tissue. Do not allow it to dry out.
-- **Prevent self-trauma**: Use an Elizabethan collar if the bird is pecking at the tissue.
+**While contacting the veterinarian:**
+- Do not push the tissue back in, pull on it, or apply oil, ointment, or sugar.
+- **Keep tissue moist**: Sterile saline can be used to keep the tissue from drying out.
+- **Prevent further trauma**: Keep the bird alone in a clean, quiet carrier.
+
+**Veterinary treatment:**
+- **Reducing swelling and self-trauma**: The veterinarian may use lubricant or a hypertonic solution on the tissue, and an Elizabethan collar if the bird is pecking at it.
 - **Veterinary reduction**: The veterinarian will gently clean and replace the prolapsed tissue, often using lubrication and gentle pressure. A purse-string suture around the vent may be placed to prevent recurrence while allowing passage of droppings.
 - **Address underlying cause**: Treat egg binding, infections, papillomas, or other contributing conditions.
 - **Anti-inflammatories**: Meloxicam to reduce swelling and pain.
@@ -68,6 +75,5 @@ Prognosis depends on the duration of prolapse and the underlying cause. Fresh pr
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/gastrointestinal-diseases-of-pet-birds
-- https://vcahospitals.com/know-your-pet/prolapse-of-the-cloaca-in-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/reproductive-diseases-of-pet-birds
 - https://lafeber.com/vet/avian-gastrointestinal-disease/

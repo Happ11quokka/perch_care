@@ -26,20 +26,22 @@ The primary cause is an all-seed or seed-predominant diet. Seeds are nutritional
 - Lethargy, weakness, and reduced activity
 - Immune suppression leading to susceptibility to infectious diseases
 
+Trouble breathing (open beak, tail bobbing with each breath, noisy breathing), straining to lay an egg, being unable to perch, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Diagnosis is primarily based on dietary history and physical examination findings. A detailed dietary history revealing seed-based feeding with limited fresh food variety is the most important diagnostic indicator. Physical examination may reveal poor feather condition, beak abnormalities, and signs of specific vitamin or mineral deficiencies. Blood work may show anemia, low total protein, hypoalbuminemia, and abnormalities in specific nutrient levels. Plasma protein electrophoresis can reveal chronic immune stimulation from recurrent infections. Assessment for specific deficiencies (vitamin A, calcium, vitamin D3) should be performed.
 
 ## Treatment
 
-The cornerstone of treatment is comprehensive dietary reform. Birds should be gradually transitioned from seed-based diets to a balanced formulated pellet diet (pellets should constitute approximately 60-80 percent of the diet) supplemented with a variety of fresh vegetables, leafy greens, fruits, and healthy protein sources. The transition must be gradual (over weeks to months) to ensure the bird continues to eat adequately. Initial vitamin and mineral supplementation may be necessary under veterinary guidance to correct acute deficiencies. Specific deficiency treatments (vitamin A injection, calcium supplementation, etc.) should be administered as needed. Foraging enrichment encourages acceptance of new foods.
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. The cornerstone of treatment is comprehensive dietary reform. Birds should be gradually transitioned from seed-based diets to a balanced formulated pellet diet (pellets should constitute approximately 60-80 percent of the diet) supplemented with a variety of fresh vegetables, leafy greens, fruits, and healthy protein sources. The transition must be gradual (over weeks to months) to ensure the bird continues to eat adequately. Initial vitamin and mineral supplementation may be necessary under veterinary guidance to correct acute deficiencies. Specific deficiency treatments (vitamin A injection, calcium supplementation, etc.) should be administered as needed. Foraging enrichment encourages acceptance of new foods.
 
 ## Prevention
 
 - Educate bird owners about proper avian nutrition from the time of acquisition
 - Feed a balanced formulated pelleted diet as the dietary foundation
 - Offer a wide variety of fresh vegetables, leafy greens, and limited fruits daily
-- Limit seeds and nuts to less than 20 percent of the total diet
+- Limit seeds and nuts to about 10 percent of the total diet or less
 - Introduce varied foods early in life when birds are more receptive
 - Avoid monotonous diets, even if the bird seems content
 - Regular veterinary health examinations with nutritional counseling
@@ -52,5 +54,4 @@ The prognosis for malnutrition is generally good if dietary changes are implemen
 ## References
 
 - Merck Veterinary Manual – Nutritional Diseases of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/nutritional-diseases-of-pet-birds
-- VCA Animal Hospitals – Nutrition in Birds: https://vcahospitals.com/know-your-pet/nutrition-general-feeding-guidelines-for-birds
 - Lafeber Veterinary – Malnutrition: https://lafeber.com/vet/malnutrition/

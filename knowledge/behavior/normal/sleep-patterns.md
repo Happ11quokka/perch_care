@@ -16,7 +16,7 @@ Adequate sleep is essential for the physical and psychological health of compani
 - **Head tucked under wing**: Many species tuck their head under the wing or into the back feathers during deep sleep. This conserves heat.
 - **Beak grinding**: Soft grinding of the beak often precedes sleep and is a sign of contentment.
 - **Fluffed feathers**: Slight feather fluffing during sleep is normal (thermoregulation).
-- **Eye closing during day**: Brief napping during the day is normal, especially after meals. However, a bird that sleeps excessively during the day may be ill.
+- **Eye closing during day**: Brief napping during the day is normal, especially after meals. However, a bird that is sleepier than usual during the day may be ill: contact an avian veterinarian the same day.
 - **Preferred sleeping spot**: Birds often have a preferred perch position for sleeping, typically the highest perch in the cage.
 
 ## Creating a Good Sleep Environment
@@ -59,7 +59,7 @@ Chronic insufficient sleep can cause:
 ## Napping
 
 - Brief daytime naps (15-30 minutes) are normal, particularly after meals or during quiet afternoon periods.
-- Excessive daytime sleeping (sleeping most of the day, sleeping on the cage floor) is abnormal and may indicate illness. Seek veterinary evaluation.
+- Sleeping most of the day is abnormal and may indicate illness: contact an avian veterinarian the same day. A bird that sits or sleeps on the cage floor or cannot perch needs a veterinarian right away.
 
 ## Night Frights
 

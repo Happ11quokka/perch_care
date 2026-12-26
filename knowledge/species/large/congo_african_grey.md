@@ -35,7 +35,7 @@ There are no widely established color mutations in Congo African Greys, though o
 
 - **Minimum Cage Size**: 36" x 24" x 48" (width x depth x height)
 - **Bar Spacing**: 3/4 inch to 1 inch
-- The cage should be placed in a social area of the home where the bird can observe and interact with the family, but away from the kitchen (fumes from heated cookware are toxic to birds).
+- The cage should be placed in a social area of the home where the bird can observe and interact with the family, but away from the kitchen (fumes from overheated nonstick cookware can kill birds).
 - Provide multiple perches of varying diameters and materials to promote foot health.
 - Include a play stand or play top outside the cage for supervised out-of-cage time.
 
@@ -56,14 +56,16 @@ There are no widely established color mutations in Congo African Greys, though o
 
 ## Common Health Issues
 
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 | Condition | Notes |
 |-----------|-------|
-| **Hypocalcemia** | Very common in African Greys. Calcium deficiency can cause seizures, weakness, and bone deformities. Regular calcium supplementation and UV lighting or outdoor time for vitamin D3 synthesis are essential. |
+| **Hypocalcemia** | Very common in African Greys. Calcium deficiency can cause seizures and weakness (emergencies) and bone deformities. A calcium-rich diet, veterinarian-guided supplementation, and UV lighting or outdoor time for vitamin D3 synthesis are essential. |
 | **Psittacine Beak and Feather Disease (PBFD)** | Viral disease causing abnormal feather growth, beak deformities, and immune suppression. No cure; supportive care only. |
 | **Aspergillosis** | Fungal respiratory infection. African Greys are particularly susceptible. Maintain clean, well-ventilated living environments. |
 | **Feather Plucking** | Common behavioral and medical issue. Can be triggered by stress, boredom, dietary deficiencies, or medical conditions. Requires thorough veterinary and behavioral evaluation. |
 | **Proventricular Dilatation Disease (PDD)** | Viral disease affecting the nervous system and digestive tract. Causes weight loss, regurgitation, and undigested food in droppings. |
-| **Respiratory Infections** | Susceptible to bacterial and fungal respiratory infections. Watch for nasal discharge, labored breathing, and tail bobbing. |
+| **Respiratory Infections** | Susceptible to bacterial and fungal respiratory infections. Watch for nasal discharge (contact a veterinarian the same day), and for labored breathing or tail bobbing (an emergency). |
 | **Vitamin A Deficiency** | Results from seed-heavy diets. Causes respiratory and skin problems. Prevented with a balanced diet rich in beta-carotene. |
 
 ## Breeding Information
@@ -75,3 +77,4 @@ Congo African Greys reach sexual maturity at approximately 3-5 years of age. In 
 - Lafeber Vet - Basic Information Sheet for the African Grey Parrot: https://lafeber.com/vet/basic-information-sheet-for-the-african-grey-parrot/
 - VCA Hospitals - African Grey Parrots Feeding: https://vcahospitals.com/know-your-pet/african-grey-parrots-feeding
 - The Spruce Pets - African Grey Parrots: https://thesprucepets.com/african-grey-parrots-390522
+- Merck Veterinary Manual - Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds

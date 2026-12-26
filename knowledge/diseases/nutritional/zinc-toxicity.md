@@ -26,19 +26,21 @@ Zinc toxicity occurs from ingestion of zinc-containing materials. Common sources
 - Renal failure signs (excessive urates in droppings)
 - Pancreatic damage (secondary diabetes-like signs)
 
+Any of these signs, or possible swallowing of a zinc object without any signs yet, is an emergency: contact an avian veterinarian right now.
+
 ## Diagnosis
 
-Diagnosis is based on history of potential zinc exposure, clinical signs, and laboratory testing. Blood zinc levels (measured by atomic absorption spectrophotometry or ICP-MS) above the normal range confirm elevated zinc. Normal blood zinc levels in parrots are approximately 0.7-2.0 ppm (mcg/mL), with toxicity generally occurring above 2.0 ppm. Radiography is important to identify any metallic foreign bodies in the gastrointestinal tract that serve as a continuing source of zinc absorption. Complete blood count may show anemia and heterophilia. Blood chemistry may reveal elevated kidney values (uric acid), liver enzymes, and pancreatic enzymes.
+Diagnosis is based on history of potential zinc exposure, clinical signs, and laboratory testing. Blood zinc levels (measured by atomic absorption spectrophotometry or ICP-MS) above the normal range confirm elevated zinc. Normal blood zinc levels in parrots are approximately 0.7-2.0 ppm (mcg/mL), with toxicity generally occurring above 2.0 ppm; cockatoos and Eclectus parrots have higher normal zinc levels, so results are interpreted by species. Radiography is important to identify any metallic foreign bodies in the gastrointestinal tract that serve as a continuing source of zinc absorption. Complete blood count may show anemia and heterophilia. Blood chemistry may reveal elevated kidney values (uric acid), liver enzymes, and pancreatic enzymes.
 
 ## Treatment
 
-If metallic foreign bodies are identified on radiographs, their removal is the first priority. Gavage (flushing the proventriculus and ventriculus), endoscopic retrieval, or surgical removal may be necessary depending on the location and size of the metallic objects. Chelation therapy with calcium disodium EDTA (CaEDTA) is the primary medical treatment, administered by injection to bind circulating zinc and promote its excretion through the kidneys. Chelation is typically administered for 5 days, followed by reassessment. D-penicillamine can be used as an oral chelation agent for less severe cases or as follow-up therapy. Supportive care including fluid therapy, nutritional support, and anti-nausea medication is essential.
+Zinc poisoning is an emergency: contact an avian veterinarian right now and bring the suspected object. Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. If metallic foreign bodies are identified on radiographs, their removal is the first priority. Gavage (flushing the proventriculus and ventriculus), endoscopic retrieval, or surgical removal may be necessary depending on the location and size of the metallic objects. Chelation therapy with calcium disodium EDTA (CaEDTA) is the primary medical treatment, administered by injection to bind circulating zinc and promote its excretion through the kidneys. Chelation is typically administered for 5 days, followed by reassessment. D-penicillamine can be used as an oral chelation agent for less severe cases or as follow-up therapy. Supportive care including fluid therapy, nutritional support, and anti-nausea medication is essential.
 
 ## Prevention
 
-- Use only stainless steel or powder-coated (zinc-free) cage materials
+- Use stainless steel cage materials; powder coating can hide zinc underneath, so use it only if it is confirmed zinc-free and not chipped
 - Inspect and remove any galvanized wire, clips, or hardware from cages
-- If galvanized wire must be used, scrub it with vinegar or a wire brush and rinse thoroughly before use
+- If galvanized wire must be used, scrub it with vinegar or a wire brush and rinse thoroughly before use; this lowers the zinc risk but does not remove it
 - Remove quick-links, padlocks, and other zinc-containing hardware from cages
 - Bird-proof the home by removing accessible zinc-containing items
 - Avoid giving birds access to coins, zippers, keys, and costume jewelry
@@ -50,6 +52,5 @@ The prognosis depends on the amount of zinc ingested, duration of exposure, and 
 
 ## References
 
-- Merck Veterinary Manual – Toxicities in Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/toxicities-of-pet-birds
-- VCA Animal Hospitals – Heavy Metal Poisoning in Birds: https://vcahospitals.com/know-your-pet/heavy-metal-poisoning-in-birds
-- PetMD – Zinc Toxicosis in Birds: https://www.petmd.com/bird/conditions/digestive/zinc-toxicosis-birds
+- Merck Veterinary Manual – Toxicoses of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/toxicoses-of-pet-birds
+- PubMed – Normal and toxic zinc concentrations in psittacines: https://pubmed.ncbi.nlm.nih.gov/12968734/

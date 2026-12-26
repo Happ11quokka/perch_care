@@ -62,6 +62,8 @@ Captive-bred color mutations are uncommon but blue (lutino-like) and cinnamon va
 
 ## Common Health Issues
 
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 | Condition | Notes |
 |-----------|-------|
 | **Obesity** | The single most significant health concern for Amazon parrots. High-calorie, seed-heavy diets combined with limited exercise lead to weight gain, which cascades into other health problems. |
@@ -80,3 +82,4 @@ Blue-fronted Amazons reach sexual maturity at approximately 3-5 years of age, th
 - Lafeber Pet Birds - Blue-fronted Amazon: https://lafeber.com/pet-birds/species/blue-fronted-amazon/
 - Legacy Animal Medical Center - Blue-fronted Amazon Parrot: https://legacyamc.com/site/blog/2023/12/15/blue-fronted-amazon-parrot
 - Parrot Essentials - Blue-fronted Amazon Profile & Care Guide: https://parrotessentials.co.uk/blog/blue-fronted-amazon-profile-care-guide
+- Merck Veterinary Manual - Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds

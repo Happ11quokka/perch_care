@@ -39,6 +39,8 @@ All parrot species can develop bumblefoot, but it is most common in heavier-bodi
 - Curled toes or abnormal foot posture
 - Loss of appetite in severe cases
 
+Contact an avian veterinarian the same day for a red sole, a swollen foot, or a foot the bird will not stand on, and right now for an open or bleeding sore, a bird that cannot perch, or one that is not eating at all.
+
 ## Diagnosis
 
 - **Physical examination**: Careful inspection of the plantar surface of both feet, grading the lesion severity.
@@ -49,14 +51,14 @@ All parrot species can develop bumblefoot, but it is most common in heavier-bodi
 
 ## Treatment
 
-Treatment is guided by the grade of the lesion:
+An avian veterinarian grades the lesion and prescribes or carries out all medicines, wound care, and bandaging. Do not cut or pick scabs, or put ointment on the foot at home. Treatment is guided by the grade of the lesion:
 
 - **Grade I-II (Early)**:
   - Change perches to natural wood branches of varying diameter and texture.
   - Add padded perches (rope or veterinary wrap-covered perches).
-  - Apply topical treatments such as silver sulfadiazine cream or chlorhexidine.
+  - Topical treatments such as silver sulfadiazine cream or chlorhexidine, if the veterinarian prescribes them.
   - Address weight management and diet.
-  - Supplement vitamin A if deficient.
+  - Vitamin A if the veterinarian finds a deficiency.
 
 - **Grade III (Moderate)**:
   - All of the above, plus systemic antibiotics based on culture results.
@@ -89,6 +91,6 @@ Prognosis is excellent for Grade I and II bumblefoot with appropriate husbandry 
 
 ## References
 
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/nutritional-diseases-of-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/bacterial-diseases-of-pet-birds
 - https://lafeber.com/vet/bumblefoot-pododermatitis/
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/musculoskeletal-diseases-of-pet-birds
-- https://vcahospitals.com/know-your-pet/bumblefoot-in-birds

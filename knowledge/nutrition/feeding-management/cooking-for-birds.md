@@ -26,7 +26,7 @@ Birdie bread is a baked mixture of cornbread or muffin batter with added bird-he
 1. Preheat oven to 200°C (400°F).
 2. Mix cornbread batter according to package directions.
 3. Fold in chosen add-ins.
-4. Pour into a greased muffin tin or baking dish.
+4. Pour into a muffin tin or baking dish lined with plain paper (not a nonstick-coated one).
 5. Bake for 20-25 minutes until golden and a toothpick comes out clean.
 6. Cool completely before serving.
 
@@ -68,7 +68,7 @@ A warm mash of cooked grains, vegetables, and legumes is nutritious and often ea
 
 ### Do NOT
 - Add salt, sugar, oil, butter, or any seasoning.
-- Use non-stick cookware for cooking bird food (PTFE/Teflon fumes are fatal to birds -- see toxicology section).
+- Use non-stick (PTFE/Teflon) cookware for cooking bird food. When the coating overheats, from about 280°C (536°F), its fumes can kill birds, and an empty or forgotten pan gets that hot within minutes. Keep birds out of the kitchen. After any exposure, move the bird to fresh air and contact an avian veterinarian right now.
 - Serve food hot (causes crop burns).
 - Leave cooked food in the cage for more than 2-4 hours.
 - Use processed ingredients (canned vegetables with sodium, pre-seasoned rice mixes).
@@ -84,5 +84,5 @@ A warm mash of cooked grains, vegetables, and legumes is nutritious and often ea
 ## References
 
 - Lafeber Company – Bird Food Guide: https://lafeber.com/pet-birds/bird-food-guide/
-- Beauty of Birds – Cooking for Your Bird: https://beautyofbirds.com/birdie-bread/
+- Merck Veterinary Manual – Toxicoses of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/toxicoses-of-pet-birds
 - VCA Animal Hospitals – Feeding Parrots: https://vcahospitals.com/know-your-pet/parrots-feeding

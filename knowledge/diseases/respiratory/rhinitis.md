@@ -29,6 +29,8 @@ All parrot species can develop rhinitis. Cockatiels, budgerigars, and African gr
 - Decreased vocalization or voice changes
 - Lethargy and appetite loss in severe cases
 
+Open-beak or noisy breathing, tail bobbing with each breath, or not eating at all means contact an avian veterinarian right now. For sneezing or a runny or blocked nose, contact one the same day, and right now if it keeps happening or comes with any other sign.
+
 ## Diagnosis
 
 - Physical examination of the nares and choana
@@ -40,6 +42,8 @@ All parrot species can develop rhinitis. Cockatiels, budgerigars, and African gr
 - Vitamin A level assessment based on dietary history
 
 ## Treatment
+
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home.
 
 - **Antibiotics**: Based on culture and sensitivity results. Doxycycline is used if chlamydiosis is confirmed.
 - **Nasal flush**: Sterile saline flushes to clear discharge and debris from nares.
@@ -62,6 +66,5 @@ Prognosis for rhinitis is generally good when the underlying cause is identified
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/respiratory-diseases-of-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/bacterial-diseases-of-pet-birds
 - https://lafeber.com/vet/basic-information-for-respiratory-disease-in-birds/
-- https://vcahospitals.com/know-your-pet/chlamydiosis-in-birds

@@ -62,7 +62,7 @@ Fear is a normal, adaptive emotion that helps parrots survive in the wild by ena
 - Refusing food or treats.
 
 ### Severe Fear/Panic
-- **Thrashing**: Violent, panicked flight within the cage, risking injury (broken blood feathers, bruising, concussion).
+- **Thrashing**: Violent, panicked flight within the cage, risking injury (broken blood feathers, bruising, concussion). Contact an avian veterinarian right away for bleeding or a blow to the head.
 - **Screaming**: Loud, continuous alarm calls.
 - **Biting**: Fear bites are defensive and often the hardest bites a bird delivers.
 - **Night frights**: Panic episodes in darkness (see night-frights.md).
@@ -113,16 +113,16 @@ The gold-standard treatment for phobias combines two techniques:
 
 ## When to Seek Help
 
-- If fear is severely limiting the bird's quality of life (unable to leave cage, unable to eat, constant stress).
-- If fear-related behaviors cause injury (thrashing, night frights with injury).
+- If fear is severely limiting the bird's quality of life (unable to leave cage, constant stress). A bird that is not eating at all needs an avian veterinarian right away.
+- If fear-related behaviors cause injury (thrashing, night frights with injury): contact an avian veterinarian right away for bleeding, a blow to the head, or a leg or wing the bird cannot use.
 - If phobias are worsening despite consistent desensitization attempts.
 - If the bird develops secondary problems (feather plucking, self-mutilation, chronic stress).
 - Consult an avian behaviorist for guidance on complex phobia cases.
 
 ## References
 
-- VCA Animal Hospitals – Behavior of Birds: https://vcahospitals.com/know-your-pet/behavior-of-birds
+- Merck Veterinary Manual – Behavior of Pet Birds: https://www.merckvetmanual.com/bird-owners/choosing-and-taking-care-of-a-pet-bird/behavior-of-pet-birds
 - Lafeber Company – Fear in Birds: https://lafeber.com/pet-birds/questions/fear-in-birds/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
 - LafeberVet – Psittacine Behavior: https://lafeber.com/vet/psittacine-behavior-handling-restraint/
-- PetMD – How to Help a Scared Bird: https://www.petmd.com/bird/behavior/how-help-scared-bird
+- Merck Veterinary Manual – Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds

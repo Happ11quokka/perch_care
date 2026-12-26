@@ -68,10 +68,9 @@ Establish a "reward hierarchy" with different treat values for different trainin
 - Sharing a healthy meal with your bird is itself a rewarding experience for social species.
 - Eating together reinforces flock bonding behavior.
 - Offer safe foods from your plate: plain vegetables, plain rice, plain pasta, fruit pieces.
-- Never share: salty, sweet, fried, or seasoned foods; anything containing avocado, chocolate, caffeine, onion, or garlic.
+- Never share: salty, sweet, fried, or seasoned foods; anything containing avocado, chocolate, caffeine, onion, or garlic. If the bird eats any of these, contact an avian veterinarian right away, even if it looks well.
 
 ## References
 
 - Lafeber Company – Healthy Bird Treats: https://lafeber.com/pet-birds/bird-food-guide/
 - VCA Animal Hospitals – Feeding Parrots: https://vcahospitals.com/know-your-pet/parrots-feeding
-- PetMD – Best Treats for Pet Birds: https://www.petmd.com/bird/nutrition/best-treats-pet-birds

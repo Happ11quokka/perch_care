@@ -14,8 +14,8 @@ Vitamin E is a fat-soluble antioxidant vitamin that plays a critical role in pro
 
 ## Signs of Deficiency
 
-- **Encephalomalacia**: Softening of brain tissue causing ataxia (loss of coordination), head tilt, torticollis, and neurological signs. Seen primarily in young birds.
-- **White muscle disease (nutritional muscular dystrophy)**: Degeneration of skeletal and cardiac muscle, causing weakness, inability to perch, and potentially heart failure.
+- **Encephalomalacia**: Softening of brain tissue causing ataxia (loss of coordination), head tilt, torticollis, and neurological signs. Seen primarily in young birds. Contact an avian veterinarian right away for loss of balance or a tilted head.
+- **White muscle disease (nutritional muscular dystrophy)**: Degeneration of skeletal and cardiac muscle, causing weakness, inability to perch, and potentially heart failure. A bird that cannot perch needs an avian veterinarian right away.
 - **Poor reproductive performance**: Infertility, embryonic death, and reduced hatch rates.
 - **Immune suppression**: Increased susceptibility to infectious diseases.
 - **Exudative diathesis**: Fluid accumulation under the skin due to vascular damage (more common in poultry but can occur in psittacines).
@@ -61,5 +61,5 @@ Vitamin E is a fat-soluble antioxidant vitamin that plays a critical role in pro
 
 - Merck Veterinary Manual – Nutritional Disorders of Pet Birds: https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/nutritional-disorders-of-pet-birds
 - LafeberVet – Avian Nutrition Practical Applications: https://lafeber.com/vet/avian-nutrition-practical-applications/
-- Merck Veterinary Manual – Vitamin E Deficiency in Poultry: https://www.merckvetmanual.com/poultry/nutrition-and-management-poultry/vitamin-e-deficiency-in-poultry
+- Merck Veterinary Manual – Vitamin Deficiencies in Poultry: https://www.merckvetmanual.com/poultry/nutrition-and-management-poultry/vitamin-deficiencies-in-poultry
 - VCA Animal Hospitals – Feeding Parrots: https://vcahospitals.com/know-your-pet/parrots-feeding

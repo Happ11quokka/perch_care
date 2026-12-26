@@ -75,6 +75,8 @@ Moderate. While not the most prolific talkers, Umbrella Cockatoos can learn a mo
 
 ## Common Health Issues
 
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 | Condition | Description |
 |-----------|-------------|
 | **Feather Plucking** | Extremely common in this species; often caused by stress, boredom, lack of social interaction, or underlying medical conditions. Can escalate to self-mutilation if not addressed. |
@@ -82,7 +84,7 @@ Moderate. While not the most prolific talkers, Umbrella Cockatoos can learn a mo
 | **Fatty Liver Disease (Hepatic Lipidosis)** | Often caused by a high-fat, seed-based diet and insufficient exercise. Can lead to liver failure if untreated. |
 | **Obesity** | Common in captive birds due to high-calorie diets and limited physical activity. Contributes to fatty liver disease and other conditions. |
 | **Behavioral Issues** | Screaming, biting, aggression, and self-mutilation often stem from inadequate socialization, lack of routine, or environmental stressors. |
-| **Self-Mutilation** | In severe cases, feather plucking can progress to skin mutilation and tissue damage, requiring veterinary intervention and behavioral modification. |
+| **Self-Mutilation** | In severe cases, feather plucking can progress to skin mutilation and tissue damage, which needs an avian veterinarian right away, followed by behavioral modification. |
 
 Regular veterinary checkups with an avian veterinarian are essential. Annual wellness exams should include blood panels, gram stains, and physical examinations.
 
@@ -101,3 +103,4 @@ Regular veterinary checkups with an avian veterinarian are essential. Annual wel
 - VCA Animal Hospitals - Cockatoos General Information: https://vcahospitals.com/know-your-pet/cockatoos---general-information
 - WebMD - What to Know About the Umbrella Cockatoo: https://www.webmd.com/pets/what-to-know-about-the-umbrella-cockatoo
 - The Spruce Pets - Umbrella Cockatoo (White Cockatoo): https://www.thesprucepets.com/umbrella-cockatoo-390522
+- Merck Veterinary Manual - Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds

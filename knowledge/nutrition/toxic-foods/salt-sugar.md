@@ -22,6 +22,7 @@ Excessive salt (sodium chloride) intake is dangerous for companion birds. Birds 
 
 ## Clinical Signs of Salt Toxicity
 
+If a bird has eaten salt or very salty food, or shows any of these signs, contact an avian veterinarian right away:
 - Excessive thirst (polydipsia) and increased water consumption
 - Increased urination (polyuria) and watery droppings
 - Depression and lethargy
@@ -57,13 +58,13 @@ While not toxic in the same acute sense as salt, excessive dietary sugar can cau
 
 ## Treatment
 
-- For suspected salt toxicity, provide access to fresh water immediately and seek veterinary care.
-- Treatment is supportive: fluid therapy to help excrete excess sodium, monitoring electrolytes, and treating seizures if present.
+- For suspected salt toxicity, contact an avian veterinarian right away. Leave the bird's usual fresh water within reach, but do not force it to drink or give water by dropper or syringe.
+- Treatment is supportive and is given by a veterinarian: fluid therapy to help excrete excess sodium, monitoring electrolytes, and treating seizures if present.
 - Prognosis depends on the amount ingested and the speed of treatment.
 
 ## References
 
 - Lafeber Company – Foods Toxic to Pet Birds: https://lafeber.com/pet-birds/foods-toxic-pet-birds/
 - PetMD – Foods That Are Toxic to Birds: https://www.petmd.com/bird/foods-are-toxic-birds
-- Merck Veterinary Manual – Salt Toxicosis: https://www.merckvetmanual.com/toxicology/salt-toxicosis/overview-of-salt-toxicosis
+- Merck Veterinary Manual – Sodium Ion Toxicosis in Animals: https://www.merckvetmanual.com/toxicology/sodium-ion-toxicosis/sodium-ion-toxicosis-in-animals
 - VCA Animal Hospitals – Feeding Parrots: https://vcahospitals.com/know-your-pet/parrots-feeding

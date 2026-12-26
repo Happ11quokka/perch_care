@@ -42,13 +42,13 @@ Pacific parrotlets are known for their bold, confident, and sometimes stubborn p
 
 ### Diet
 - **Pellets**: Should form the base of the diet (approximately 60-70%). Use small or mini-sized pellets appropriate for their beak size.
-- **Seeds**: A small seed mix can be offered as a supplement (no more than 15-20%). Parrotlets enjoy millet, canary seed, and small amounts of flax and hemp seed.
+- **Seeds**: A small seed mix can be offered as a supplement (about 10% of the diet or less). Parrotlets enjoy millet, canary seed, and small amounts of flax and hemp seed.
 - **Fresh vegetables**: Offer daily -- dark leafy greens (kale, Swiss chard, dandelion greens), carrots, broccoli, bell peppers, peas, corn, and sweet potato.
 - **Fresh fruits**: Small amounts of berries, apple, grapes, banana, and melon as treats.
 - **Sprouted seeds**: Highly nutritious and enjoyed by parrotlets.
 - **Avoid**: Avocado, chocolate, caffeine, alcohol, onion, garlic, and fruit seeds/pits.
 - **Water**: Fresh, clean water at all times.
-- **Note**: Despite their small size, parrotlets have a fast metabolism and should never go without food for extended periods.
+- **Note**: Despite their small size, parrotlets have a fast metabolism and should always have food. If the bird is not eating at all, contact an avian veterinarian right away; if it eats less than usual, contact one the same day.
 
 ### Exercise & Enrichment
 - Daily out-of-cage time is essential (at least 1-2 hours in a bird-safe room).
@@ -58,14 +58,17 @@ Pacific parrotlets are known for their bold, confident, and sometimes stubborn p
 - Bathing via gentle misting or a small dish is usually enjoyed.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 Pacific parrotlets are generally hardy birds but can be affected by:
 
 - **Obesity and fatty liver disease (hepatic lipidosis)**: Can occur with high-fat seed diets and insufficient exercise. Parrotlets can become overweight quickly due to their small size.
-- **Chronic egg laying**: Single females may lay excessively, leading to calcium depletion and egg binding.
-- **Egg binding**: A medical emergency in which the hen cannot pass an egg. More common in calcium-deficient or overweight birds.
+- **Chronic egg laying**: Single females may lay excessively, leading to calcium depletion and egg binding. If a hen lays repeatedly, shorten the light to about 8 hours a day, remove nest-like places, and see an avian veterinarian.
+- **Egg binding**: A medical emergency in which the hen cannot pass an egg. More common in calcium-deficient or overweight birds. Contact an avian veterinarian right away. Do not use oil, massage, or a warm bath.
 - **Psittacosis (Chlamydiosis)**: Bacterial infection with respiratory and systemic signs. Zoonotic.
-- **Respiratory infections**: Bacterial, viral, or fungal. Signs include nasal discharge, sneezing, tail bobbing, and labored breathing.
-- **Trauma and injuries**: Due to their small size, parrotlets are at particular risk for injuries from falls, other pets, being stepped on, or flying into windows and mirrors. Clipping wing feathers can help in some cases but must be done carefully.
+- **Respiratory infections**: Bacterial, viral, or fungal. Signs include nasal discharge and sneezing (contact a veterinarian the same day), and tail bobbing or labored breathing (an emergency).
+- **Trauma and injuries**: Due to their small size, parrotlets are at particular risk for injuries from falls, other pets, being stepped on, or flying into windows and mirrors. Clipping wing feathers can help in some cases but must be done carefully. After any fall, crash, or bite, contact an avian veterinarian right away, and do not warm or cool a bird that has hit its head.
 - **Heavy metal toxicosis**: Parrotlets are curious chewers and may ingest zinc or lead from cage hardware, jewelry, or household items.
 - **Proventricular dilatation disease (PDD)**: Caused by avian bornavirus, affecting digestion and the nervous system.
 - **Nutritional deficiencies**: Vitamin A deficiency from seed-only diets leads to respiratory and immune problems.
@@ -85,4 +88,4 @@ Pacific parrotlets are generally hardy birds but can be affected by:
 - [Pacific Parrotlet - Lafeber Company](https://lafeber.com/pet-birds/species/pacific-parrotlet/)
 - [Parrotlets - General Care - VCA Animal Hospitals](https://vcahospitals.com/know-your-pet/parrotlets-general-care)
 - [Pacific Parrotlet Care Guide - The Spruce Pets](https://www.thesprucepets.com/pacific-parrotlets-390526)
-- [Pacific Parrotlet - Beauty of Birds](https://www.beautyofbirds.com/pacificparrotlets.html)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

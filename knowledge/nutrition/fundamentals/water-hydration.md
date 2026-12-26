@@ -44,11 +44,11 @@ Birds fed primarily dry diets (pellets and seeds) will drink more water than tho
 - Lethargy and weakness
 - Wrinkled skin on the toes
 
-Dehydration is a medical emergency in birds. If signs of dehydration are observed, seek veterinary attention immediately.
+Dehydration is a medical emergency in birds. If signs of dehydration are observed, seek veterinary attention immediately. Leave fresh water within reach, but do not give water by dropper or syringe.
 
 ## Special Considerations
 
-- **Vitamins in water**: Adding liquid vitamins to water is generally discouraged by avian veterinarians, as it promotes bacterial growth, alters water taste (potentially reducing intake), and provides inconsistent dosing. Vitamins are better delivered through food or direct oral supplementation.
+- **Vitamins in water**: Adding liquid vitamins to water is generally discouraged by avian veterinarians, as it promotes bacterial growth, alters water taste (potentially reducing intake), and provides inconsistent dosing. Vitamins are better delivered through food, and supplements should be given only as a veterinarian directs.
 - **Electrolyte solutions**: May be recommended by a veterinarian for sick or dehydrated birds, but should not be used routinely without veterinary guidance.
 - **Bathing water**: Bathing water is separate from drinking water. Never add soap or chemicals to bathing water.
 

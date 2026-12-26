@@ -36,6 +36,8 @@ French molt is most classically described in budgerigars, where it is extremely 
 - Pale or jaundiced appearance
 - Dehydration and weight loss
 
+Bruising, a crop that does not empty, tremors, or loss of balance in a chick means contact an avian veterinarian right now.
+
 ## Diagnosis
 
 - **Clinical presentation**: The pattern of flight and tail feather loss in young budgerigars is highly suggestive.
@@ -47,7 +49,7 @@ French molt is most classically described in budgerigars, where it is extremely 
 
 ## Treatment
 
-There is no specific antiviral treatment for avian polyomavirus:
+There is no specific antiviral treatment for avian polyomavirus. An avian veterinarian directs the care below:
 
 - **Supportive care**: Nutritional support, hydration, warmth, and stress reduction for symptomatic birds.
 - **Secondary infection management**: Antibiotics for any secondary bacterial infections.
@@ -71,6 +73,5 @@ For classic French molt in budgerigars, affected birds often survive and can liv
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/feather-disorders-of-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/viral-diseases-of-pet-birds
 - https://lafeber.com/vet/avian-polyomavirus/
-- https://beautyofbirds.com/french-molt-in-budgerigars/

@@ -85,7 +85,6 @@ The key principle remains the same: the marker must be short, distinct, consiste
 ## References
 
 - Lafeber Company – Teaching Your Bird: https://lafeber.com/pet-birds/teaching-your-bird/
-- VCA Animal Hospitals – Training Birds: https://vcahospitals.com/know-your-pet/training-birds
 - PetMD – How to Train a Bird: https://www.petmd.com/bird/how-train-bird
 - Karen Pryor Academy – Clicker Training: https://www.clickertraining.com/
 - LafeberVet – Psittacine Behavior: https://lafeber.com/vet/psittacine-behavior-handling-restraint/

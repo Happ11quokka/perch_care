@@ -25,13 +25,15 @@ The primary causes of calcium deficiency include inadequate dietary calcium inta
 - Beak deformities in chronic cases
 - Lethargy and depression
 
+Seizures or tremors, falling from the perch or being unable to grip it, straining to lay an egg, a possible broken bone, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Blood calcium levels (total and ionized calcium) are measured to confirm hypocalcemia. Normal total calcium levels in parrots are approximately 8-12 mg/dL, depending on the species. Ionized calcium is a more accurate indicator of functional calcium status. Radiography may reveal decreased bone density, pathological fractures, or medullary bone changes. Blood phosphorus levels and the calcium-to-phosphorus ratio should be evaluated. Vitamin D3 levels can be assessed but are not widely available. Parathyroid hormone (PTH) levels may be elevated in response to low calcium.
 
 ## Treatment
 
-Acute hypocalcemic seizures are an emergency requiring immediate intravenous or intramuscular calcium gluconate administration. Oral calcium supplementation is used for chronic or mild deficiency. Vitamin D3 supplementation is essential, as calcium cannot be absorbed effectively without it. Exposure to full-spectrum UVB lighting (specifically UVB wavelengths around 290-315 nm) for several hours daily promotes natural vitamin D3 synthesis. Dietary correction to include calcium-rich foods (broccoli, kale, almonds, cooked egg with shell) and formulated pellets is critical. Egg-laying females may require additional calcium support.
+Seizures, tremors, or falling from the perch are an emergency: contact an avian veterinarian right now, and do not give calcium by syringe at home. Acute hypocalcemic seizures require immediate intravenous or intramuscular calcium gluconate administration. Oral calcium supplementation is used for chronic or mild deficiency. Vitamin D3 supplementation is essential, as calcium cannot be absorbed effectively without it. Exposure to full-spectrum UVB lighting (specifically UVB wavelengths around 290-315 nm) for several hours daily promotes natural vitamin D3 synthesis. Dietary correction to include calcium-rich foods (broccoli, kale, almonds, cooked egg with shell) and formulated pellets is critical. Egg-laying females may require additional calcium support.
 
 ## Prevention
 
@@ -50,5 +52,4 @@ The prognosis for hypocalcemia depends on the severity and chronicity of the con
 ## References
 
 - Merck Veterinary Manual – Nutritional Diseases of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/nutritional-diseases-of-pet-birds
-- VCA Animal Hospitals – Calcium Deficiency in Birds: https://vcahospitals.com/know-your-pet/calcium-deficiency-in-birds
 - Lafeber Veterinary – Hypocalcemia in African Greys: https://lafeber.com/vet/hypocalcemia-in-grey-parrots/

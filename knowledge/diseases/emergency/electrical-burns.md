@@ -2,7 +2,7 @@
 
 ## Overview
 
-Electrical burns occur when a parrot chews through or contacts an energized electrical cord, wire, or outlet, resulting in electrical current passing through the bird's body. Parrots are particularly at risk because of their instinctive need to chew and explore with their beaks, which makes electrical cords an attractive target during out-of-cage time. Electrical injuries can range from mild oral burns to severe electrocution resulting in cardiac arrest and death. Even seemingly minor electrical burns warrant veterinary evaluation due to the risk of internal injuries not immediately apparent on external examination.
+Electrical burns occur when a parrot chews through or contacts an energized electrical cord, wire, or outlet, resulting in electrical current passing through the bird's body. Parrots are particularly at risk because of their instinctive need to chew and explore with their beaks, which makes electrical cords an attractive target during out-of-cage time. Electrical injuries can range from mild oral burns to severe electrocution resulting in cardiac arrest and death. Even seemingly minor electrical burns need a veterinarian right now due to the risk of internal injuries not immediately apparent on external examination.
 
 ## Affected Species
 
@@ -43,6 +43,8 @@ All parrot species are susceptible, though species with stronger chewing instinc
 - Tissue necrosis extending beyond the initial visible burn area
 - Difficulty breathing from delayed pulmonary complications
 
+Contact an avian veterinarian right now after any contact with electric current, even if the bird looks normal.
+
 ## Diagnosis
 
 Diagnosis is typically based on witnessed or suspected electrical cord contact combined with characteristic oral burns. Physical examination reveals thermal burns on the beak, oral tissues, or skin. Cardiac auscultation and electrocardiography (ECG) assess for arrhythmias. Thoracic radiographs evaluate for pulmonary edema, which may not develop for 24-48 hours after the incident. Complete blood count and blood chemistry panel assess overall organ function and inflammatory response. Serial monitoring is important because pulmonary edema and tissue necrosis can progress over days.
@@ -51,9 +53,9 @@ Diagnosis is typically based on witnessed or suspected electrical cord contact c
 
 **Immediate first aid:**
 1. Ensure the electrical source is disconnected or the bird is safely separated from the current (do not touch the bird while it is in contact with live current)
-2. Check for breathing and heartbeat
-3. Keep the bird warm, calm, and quiet
-4. Transport to an avian veterinarian immediately
+2. Contact an avian veterinarian right now and transport the bird immediately, even if it looks normal
+3. Keep the bird calm in a dark, quiet carrier; do not warm it
+4. Do not put ointment on burns, and do not give food or water by hand, dropper, or syringe
 
 **Veterinary treatment:**
 - **Burn wound care**: Gentle cleaning and debridement of oral burns, topical antimicrobial agents
@@ -79,10 +81,10 @@ Diagnosis is typically based on witnessed or suspected electrical cord contact c
 
 ## Prognosis
 
-Prognosis depends on the severity of the electrical injury. Minor oral burns that do not involve deep tissue have a good prognosis with appropriate wound care, pain management, and time. The beak and oral mucosa have good regenerative capacity. More severe electrical injuries with cardiac involvement or pulmonary edema carry a guarded to poor prognosis. Birds that survive the initial event but develop delayed pulmonary edema require intensive care. Complete electrocution is immediately fatal. Follow-up monitoring for 48-72 hours after the incident is essential, as delayed complications can alter the prognosis.
+Prognosis depends on the severity of the electrical injury. Minor oral burns that do not involve deep tissue have a good prognosis with appropriate wound care, pain management, and time. The beak and oral mucosa have good regenerative capacity. More severe electrical injuries with cardiac involvement or pulmonary edema carry a guarded to poor prognosis. Birds that survive the initial event but develop delayed pulmonary edema require intensive care. Complete electrocution is immediately fatal. After the first visit, veterinary follow-up for 48-72 hours is essential, as delayed complications can alter the prognosis.
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
+- https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/household-hazards-for-pet-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/injuries-and-accidents-of-pet-birds
 - https://lafeber.com/vet/basic-information-sheet-for-pet-birds/
-- https://petmd.com/bird/care/bird-proofing-your-home

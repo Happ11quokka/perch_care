@@ -24,13 +24,15 @@ Infection occurs through ingestion of embryonated (infective) eggs from the envi
 - Poor feather condition
 - Stunted growth in young birds
 
+Straining without passing droppings, no droppings or far fewer than usual, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Fecal flotation examination is the standard diagnostic method, revealing characteristic large, oval, thick-shelled eggs. Direct fecal smear can also detect eggs. Adult worms may occasionally be seen in droppings or regurgitated material. Post-mortem examination in fatal cases reveals adult worms within the intestinal lumen. Egg counts from quantitative fecal techniques help assess the worm burden. Radiography may show soft tissue densities or intestinal obstruction in severe cases.
 
 ## Treatment
 
-Fenbendazole is the anthelmintic of choice for roundworm infections in parrots, typically administered orally for 3 to 5 days. Pyrantel pamoate is an alternative that can be given as a single dose. Ivermectin administered orally or by injection is also effective. Levamisole has been used but has a narrower safety margin in birds. Treatment should be repeated in two to three weeks to eliminate larvae that were not susceptible to the initial treatment. In cases of intestinal obstruction, emergency surgical intervention may be required. Supportive care including fluid therapy and nutritional support should be provided for debilitated birds.
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. Fenbendazole is the anthelmintic of choice for roundworm infections in parrots, typically administered orally for 3 to 5 days. Pyrantel pamoate is an alternative that can be given as a single dose. Ivermectin administered orally or by injection is also effective. Levamisole has been used but has a narrower safety margin in birds. Treatment should be repeated in two to three weeks to eliminate larvae that were not susceptible to the initial treatment. In cases of intestinal obstruction, emergency surgical intervention may be required. Supportive care including fluid therapy and nutritional support should be provided for debilitated birds.
 
 ## Prevention
 
@@ -38,9 +40,9 @@ Fenbendazole is the anthelmintic of choice for roundworm infections in parrots, 
 - Avoid ground-level housing where fecal contamination of soil occurs
 - Use wire-bottom cages or elevated food and water stations in aviaries
 - Regular fecal parasite screening, especially for aviary birds
-- Quarantine and deworm new birds before introduction to established flocks
+- Quarantine new birds for at least 6 weeks, and deworm them only as an avian veterinarian directs, before introduction to established flocks
 - Prevent access to earthworms and potentially contaminated soil
-- Routine prophylactic deworming protocols for aviary collections
+- Preventive deworming of aviary collections only as an avian veterinarian directs
 
 ## Prognosis
 
@@ -48,6 +50,6 @@ The prognosis for roundworm infection is good with appropriate anthelmintic trea
 
 ## References
 
+- Merck Veterinary Manual – Digestive Disorders of Pet Birds: https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/digestive-disorders-of-pet-birds
 - Merck Veterinary Manual – Parasitic Diseases of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/parasitic-diseases-of-pet-birds
-- VCA Animal Hospitals – Intestinal Parasites in Birds: https://vcahospitals.com/know-your-pet/intestinal-parasites-in-birds
 - Lafeber Veterinary – Parasites in Birds: https://lafeber.com/vet/parasitology/
