@@ -465,11 +465,7 @@ void main() {
       'verified_until': '2027-06-18',
     };
 
-    test('확인된 병원이 없으면 고를 수 없고, 확인되지 않은 병원은 오더라도 숨긴다', () async {
-      when(() => hospitals.fetchAll()).thenAnswer((_) async => directory([
-            ..._list,
-            _json('청두 확인 예정', region: 'chengdu', phone: '+86-28-1'),
-          ]));
+    test('서버가 보낸 병원이 없으면 고를 수 없다', () async {
       await open();
       expect(state().hasChinese, isFalse);
       viewModel().selectArea(HospitalArea.chinese);
@@ -477,12 +473,12 @@ void main() {
       expect(names(), hasLength(_list.length));
     });
 
-    test('한국과 섞지 않고, 확인된 병원이 있는 도시만 센다', () async {
+    test('한국과 섞지 않고, 서버가 보낸 병원은 확인 전이어도 도시마다 센다', () async {
       when(() => hospitals.fetchAll()).thenAnswer((_) async => directory([
             ..._list,
             _json('청두', region: 'chengdu', phone: '+86-28-1', night: yes),
             _json('홍콩', region: 'hongkong', phone: '+852-1', night: yes),
-            _json('베이징 확인 예정', region: 'beijing', phone: '+86-10-1'),
+            _json('베이징', region: 'beijing', phone: '+86-10-1'),
           ]));
       await open();
       await viewModel().showNearby();
@@ -491,10 +487,14 @@ void main() {
 
       viewModel().selectArea(HospitalArea.chinese);
       expect(state().nearby, isFalse);
-      expect(names(), ['청두', '홍콩']);
+      expect(names(), ['청두', '홍콩', '베이징']);
       expect(
         {for (final r in state().regions) r.region: r.count},
-        {HospitalRegion.chengdu: 1, HospitalRegion.hongkong: 1},
+        {
+          HospitalRegion.beijing: 1,
+          HospitalRegion.chengdu: 1,
+          HospitalRegion.hongkong: 1,
+        },
       );
 
       // 전화해 볼 병원도 한국에서 찾지 않는다.

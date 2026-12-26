@@ -116,15 +116,20 @@ Hospital _night(GeoPoint? location) => Hospital(
       nightBirdCareValidUntil: DateTime(2100),
     );
 
-Hospital _abroad(String name, HospitalRegion region) => Hospital(
+Hospital _abroad(
+  String name,
+  HospitalRegion region, {
+  bool confirmed = true,
+}) =>
+    Hospital(
       id: name,
       name: name,
       region: region,
       address: '前锋街1号',
       addressComplete: true,
       phone: '+86-18500000000',
-      confirmed: true,
-      verifiedUntil: DateTime(2100),
+      confirmed: confirmed,
+      verifiedUntil: confirmed ? DateTime(2100) : null,
     );
 
 void main() {
@@ -219,7 +224,7 @@ void main() {
           ),
         );
 
-    testWidgets('확인된 병원이 없으면 한국 목록만 보인다', (tester) async {
+    testWidgets('중국어권 병원이 없으면 한국 목록만 보인다', (tester) async {
       final l10n = await open(tester, '/hospitals');
       expect(find.text(l10n.hospital_areaChinese), findsNothing);
     });
@@ -236,8 +241,8 @@ void main() {
         },
       );
       withAbroad([
-        _abroad('成都医院', HospitalRegion.chengdu),
-        _abroad('北京医院', HospitalRegion.beijing),
+        _abroad('成都医院', HospitalRegion.chengdu, confirmed: false),
+        _abroad('北京医院', HospitalRegion.beijing, confirmed: false),
         _abroad('香港醫院', HospitalRegion.hongkong),
       ]);
       final l10n = await open(tester, '/hospitals', language: 'zh');
@@ -319,7 +324,7 @@ void main() {
     expect(find.text(l10n.angbaksa_findHospital), findsOneWidget);
   });
 
-  testWidgets('질문을 다 써도 위급해요에서 전화까지 이어지고, 확인된 곳이 없다고 밝힌다',
+  testWidgets('질문을 다 써도 위급해요에서 전화까지 이어지고, 밤에는 먼저 전화하라고 알린다',
       (tester) async {
     final l10n = await open(tester, '/');
     await tester.tap(find.text(l10n.emergency_button));
@@ -332,11 +337,13 @@ void main() {
     await tester.tap(find.text(l10n.angbaksa_findHospital).last);
     await tester.pumpAndSettle();
 
-    expect(find.text(l10n.hospital_emergencyNoneTitle), findsOneWidget);
+    expect(find.text(l10n.hospital_emergencyNoneBody), findsOneWidget);
+    // 전화해 볼 병원을 야간 진료 병원으로 세지 않는다.
+    expect(find.text(l10n.hospital_emergencyCount(1)), findsNothing);
+    expect(find.text(l10n.hospital_mapCount(1)), findsOneWidget);
     expect(find.text(l10n.hospital_visitSummary), findsOneWidget);
     expect(find.text(l10n.hospital_callFirstTitle(1)), findsOneWidget);
     expect(find.text(_withPhone.name), findsOneWidget);
-    expect(find.text(l10n.hospital_pending), findsOneWidget);
     expect(find.text(_nameOnly.name), findsNothing); // 전화할 수 없다
     verifyNever(() => location.current());
 
@@ -353,7 +360,7 @@ void main() {
     await tester.tap(find.text(l10n.hospital_showAll));
     await tester.pumpAndSettle();
     expect(find.text(_nameOnly.name), findsOneWidget);
-    expect(find.text(l10n.hospital_emergencyNoneTitle), findsNothing);
+    expect(find.text(l10n.hospital_emergencyNoneBody), findsNothing);
   });
 
   testWidgets('사진 결과에서도 위급해요로 병원을 찾고, 닫으면 결과로 돌아온다', (tester) async {
@@ -362,7 +369,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.angbaksa_findHospital));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.hospital_emergencyNoneTitle), findsOneWidget);
+    expect(find.text(l10n.hospital_emergencyNoneBody), findsOneWidget);
 
     await tester.tap(find.byTooltip(l10n.a11y_goBack));
     await tester.pumpAndSettle();
@@ -377,15 +384,16 @@ void main() {
     );
     await tester.tap(find.text(l10n.angbaksa_findHospital));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.hospital_emergencyNoneTitle), findsOneWidget);
+    expect(find.text(l10n.hospital_emergencyNoneBody), findsOneWidget);
   });
 
-  testWidgets('오늘 방문은 확인된 곳과 전화해 볼 곳을 나눠 보이고, 확인된 곳이 없으면 밝힌다',
+  testWidgets('오늘 방문은 확인된 곳과 전화해 볼 곳을 나눠 보인다',
       (tester) async {
     final l10n = await open(tester, '/hospitals');
     await tester.tap(find.text(l10n.hospital_todayVisit));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.hospital_todayVisitNone), findsOneWidget);
+    expect(find.text(l10n.hospital_todayVisitAsk), findsOneWidget);
+    expect(find.text(l10n.hospital_todayVisitCount(1)), findsNothing);
     expect(find.text(l10n.hospital_askByPhoneTitle(1)), findsOneWidget);
     expect(find.text(_withPhone.name), findsOneWidget);
     expect(find.text(_nameOnly.name), findsNothing);
@@ -408,7 +416,6 @@ void main() {
     await open(tester, '/hospitals');
     await tester.tap(find.text(l10n.hospital_phoneConsult));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.hospital_phoneConsultNone), findsNothing);
     expect(find.text(l10n.hospital_phoneConsultCount(1)), findsOneWidget);
     expect(find.text(l10n.hospital_consultYes), findsOneWidget);
     expect(find.text(l10n.hospital_visitReservation), findsOneWidget);
@@ -438,7 +445,7 @@ void main() {
     final l10n = await open(tester, '/hospitals?emergency=true');
     expect(find.text(l10n.hospital_open), findsNothing);
     expect(find.text(l10n.hospital_hospitalOpenOnly), findsOneWidget);
-    expect(find.text(l10n.hospital_nightUnknown), findsOneWidget);
+    expect(find.text(l10n.hospital_nightAsk), findsOneWidget);
   });
 
   testWidgets('확인한 지 오래된 병원은 목록과 상세에서 확인됐다고 하지 않고 그날을 알린다',
@@ -468,7 +475,6 @@ void main() {
     final l10n = await open(tester, '/hospitals');
     final outdated = l10n.hospital_outdated('2020년 1월 2일');
     expect(find.text(outdated), findsOneWidget);
-    expect(find.text(l10n.hospital_pending), findsOneWidget); // 확인 예정 병원만
     expect(find.text(l10n.hospital_open), findsNothing);
 
     await tester.tap(find.text('오래전 확인 병원'));
@@ -478,23 +484,36 @@ void main() {
     expect(find.text(l10n.hospital_open), findsNothing);
     expect(find.text(l10n.hospital_hoursBird), findsNothing);
     expect(find.text(l10n.hospital_hoursOutdated), findsOneWidget);
-    expect(find.text(l10n.hospital_phoneOutdated), findsOneWidget);
   });
 
-  testWidgets('전화번호를 모르면 전화 버튼이 없고, 확인 전이라고 밝힌다', (tester) async {
+  testWidgets('모르는 것은 적지 않고, 상세에서 전화로 물어보라고 알린다', (tester) async {
     final l10n = await open(tester, '/hospitals');
     expect(find.text(l10n.hospital_call), findsOneWidget); // 두 병원 중 하나만
     expect(find.text(l10n.hospital_directions), findsNWidgets(2));
-    expect(find.text(l10n.hospital_pending), findsNWidgets(2));
-    expect(find.text(l10n.hospital_hoursUnknown), findsNWidgets(2));
-    expect(find.text(l10n.hospital_phoneUnconfirmed), findsOneWidget);
+    expect(find.text(_withPhone.address!), findsOneWidget);
+    expect(
+      find.textContaining(RegExp('미확인|확인 안 됨|확인 예정|확인 필요|모름|몰라')),
+      findsNothing,
+    );
     // 이름의 24시를 밤에도 새를 본다는 뜻으로 보여 주지 않는다.
-    expect(find.text(l10n.hospital_nightUnknown), findsOneWidget);
+    expect(find.text(l10n.hospital_nightAsk), findsOneWidget);
 
     await tester.tap(find.text(l10n.hospital_call));
     await tester.pumpAndSettle();
     verify(() => apps.dial('02-000-0000')).called(1);
     expect(find.text(l10n.hospital_title), findsOneWidget); // 상세로 가지 않는다
+
+    for (final hospital in [_withPhone, _nameOnly]) {
+      await tester.tap(find.text(hospital.name));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.hospital_callAhead), findsOneWidget);
+      expect(
+        find.textContaining(RegExp('미확인|확인 안 됨|확인 예정|확인 필요|모름|몰라')),
+        findsNothing,
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('내 주변은 까닭을 알린 뒤에만 위치를 묻는다', (tester) async {
@@ -517,7 +536,6 @@ void main() {
     await tester.tap(find.text(l10n.hospital_regionCount('부산', '1')));
     await tester.pumpAndSettle();
     expect(find.text(_nameOnly.name), findsOneWidget);
-    expect(find.text(l10n.hospital_distanceUnknown), findsOneWidget);
   });
 
   testWidgets('설치되지 않은 지도는 웹으로 연다고 알리고, 좌표가 없으면 검색이라고 알린다',
@@ -584,14 +602,12 @@ void main() {
       expect(maps.starts, 1);
       expect(find.text(l10n.hospital_mapFromNaver), findsOneWidget);
       expect(find.text(l10n.hospital_mapUnlocated(1)), findsOneWidget);
-      expect(find.text(l10n.hospital_mapPinCheck), findsOneWidget);
       expect(find.text(_withPhone.name), findsNothing);
 
       await tester.tap(find.text('핀 phone'));
       await tester.pumpAndSettle();
       expect(map(tester).selectedId, 'phone');
       expect(find.text(_withPhone.name), findsOneWidget);
-      expect(find.text(l10n.hospital_pending), findsOneWidget);
       expect(find.text(l10n.hospital_mapFromNaver), findsOneWidget);
       await tester.tap(find.text(l10n.hospital_call));
       await tester.pumpAndSettle();
@@ -678,12 +694,12 @@ void main() {
       expect(find.text(_withPhone.name), findsOneWidget);
     });
 
-    testWidgets('응급이면 확인된 곳이 없다고 밝히고 먼저 전화해 볼 병원을 찍는다', (tester) async {
+    testWidgets('응급이면 먼저 전화하라고 알리고 전화해 볼 병원을 찍는다', (tester) async {
       final l10n = await open(tester, '/hospitals?emergency=true');
       expect(maps.starts, 0); // 급할 때는 목록부터 연다
       await showMap(tester, l10n);
       await tester.pumpAndSettle();
-      expect(find.text(l10n.hospital_emergencyNoneTitle), findsOneWidget);
+      expect(find.text(l10n.hospital_emergencyNoneBody), findsOneWidget);
       expect(map(tester).pins.single.kind, HospitalPinKind.callFirst);
       expect(find.text(l10n.hospital_mapPinCall), findsOneWidget);
       expect(find.text(l10n.emergency_callBefore), findsNothing);

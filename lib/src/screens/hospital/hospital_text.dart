@@ -17,7 +17,8 @@ extension HospitalLocale on Hospital {
       };
 }
 
-/// 병원 화면의 글. 모르는 것은 모른다고 적는다.
+/// 병원 화면의 글. 모르는 것은 적지 않고, 필요하면 전화로 물어보라고만 한다. 모르는 것을
+/// 아는 것처럼 적지도 않는다.
 extension HospitalText on AppLocalizations {
   String hospitalRegionName(HospitalRegion? region) =>
       region == null ? hospital_regionAll : hospital_region(region.name);
@@ -39,34 +40,21 @@ extension HospitalText on AppLocalizations {
         HospitalNeed.phoneConsult => hospital_phoneConsult,
       };
 
-  /// 확인된 곳만 센다.
   String hospitalNeedCount(HospitalNeed need, int count) => switch (need) {
         HospitalNeed.emergency => hospital_emergencyCount(count),
         HospitalNeed.todayVisit => hospital_todayVisitCount(count),
         HospitalNeed.phoneConsult => hospital_phoneConsultCount(count),
       };
 
-  ({String noneTitle, String noneHereTitle, String ask, String askNoneConfirmed})
-      hospitalNeedNotice(HospitalNeed need) => switch (need) {
-            HospitalNeed.emergency => (
-                noneTitle: hospital_emergencyNoneTitle,
-                noneHereTitle: hospital_emergencyNoneHereTitle,
-                ask: emergency_callBefore,
-                askNoneConfirmed: hospital_emergencyNoneBody,
-              ),
-            HospitalNeed.todayVisit => (
-                noneTitle: hospital_todayVisitNone,
-                noneHereTitle: hospital_todayVisitNoneHere,
-                ask: hospital_todayVisitAsk,
-                askNoneConfirmed: hospital_todayVisitAsk,
-              ),
-            HospitalNeed.phoneConsult => (
-                noneTitle: hospital_phoneConsultNone,
-                noneHereTitle: hospital_phoneConsultNoneHere,
-                ask: hospital_phoneConsultAsk,
-                askNoneConfirmed: hospital_phoneConsultAsk,
-              ),
-          };
+  /// 가기 전에 할 일. [known]은 그 진료를 한다고 아는 병원이 목록에 있는지다. 없으면 응급은
+  /// 24시 병원도 밤에 새를 보지 않을 수 있다고 알린다.
+  String hospitalNeedAsk(HospitalNeed need, {required bool known}) =>
+      switch (need) {
+        HospitalNeed.emergency =>
+          known ? emergency_callBefore : hospital_emergencyNoneBody,
+        HospitalNeed.todayVisit => hospital_todayVisitAsk,
+        HospitalNeed.phoneConsult => hospital_phoneConsultAsk,
+      };
 
   /// 전화로 확인한 당일 방문 방법. 모르거나 확인한 지 오래됐으면 null.
   String? hospitalVisit(Hospital hospital, DateTime now) =>
@@ -77,12 +65,12 @@ extension HospitalText on AppLocalizations {
         null => null,
       };
 
-  /// 내 위치를 모르거나 해외 병원이면 null, 병원의 위치를 모르면 "거리 모름".
+  /// 내 위치나 병원의 위치를 모르거나 해외 병원이면 null.
   String? hospitalDistance(HospitalSearchState state, Hospital hospital) {
     final position = state.position;
     if (position == null || hospital.area != HospitalArea.korea) return null;
     final meters = state.metersTo(hospital);
-    if (meters == null) return hospital_distanceUnknown;
+    if (meters == null) return null;
     if (position.approximate) {
       return meters < 1000
           ? hospital_distanceUnder
@@ -98,15 +86,16 @@ extension HospitalText on AppLocalizations {
     return hospital_distanceKm(km.toStringAsFixed(km < 9.95 ? 1 : 0));
   }
 
-  String hospitalState(HospitalOpenState state) => switch (state) {
+  /// 모르면 null.
+  String? hospitalState(HospitalOpenState state) => switch (state) {
         HospitalOpenState.open => hospital_open,
         HospitalOpenState.onBreak => hospital_onBreak,
         HospitalOpenState.closed => hospital_closed,
-        HospitalOpenState.unknown => hospital_hoursUnknown,
+        HospitalOpenState.unknown => null,
       };
 
   /// 급할 때의 진료 상태. 병원이 문을 연 것과 새를 보는 것을 구분한다.
-  String hospitalEmergencyStatus(HospitalStatus status, DateTime now) =>
+  String? hospitalEmergencyStatus(HospitalStatus status, DateTime now) =>
       status.state == HospitalOpenState.open && !status.birdHours
           ? hospital_hospitalOpenOnly
           : hospitalStatus(status, now);
@@ -123,11 +112,13 @@ extension HospitalText on AppLocalizations {
     };
   }
 
-  /// "진료 종료 · 내일 오전 9:00부터"
-  String hospitalStatus(HospitalStatus status, DateTime now) {
+  /// "진료 종료 · 내일 오전 9:00부터". 진료 시간을 모르면 null.
+  String? hospitalStatus(HospitalStatus status, DateTime now) {
+    final state = hospitalState(status.state);
+    if (state == null) return null;
     final opens = status.nextOpenAt;
     return [
-      hospitalState(status.state),
+      state,
       if (opens != null) hospital_opensAt(_when(opens, now, status.area)),
     ].join(' · ');
   }
@@ -183,7 +174,7 @@ extension HospitalText on AppLocalizations {
   String? hospitalNightCare(Hospital hospital, DateTime now) {
     if (hospital.confirmationOutdatedAt(now)) {
       // 오래됐다는 말은 [hospitalOutdated]가 병원 전체에 한 번 한다.
-      return hospital.looksOpenAtNight ? hospital_nightUnknown : null;
+      return hospital.looksOpenAtNight ? hospital_nightAsk : null;
     }
     if (hospital.nightBirdCareVerifiedOn case final verifiedOn?
         when hospital.nightBirdCareValidUntil != null) {
@@ -193,6 +184,6 @@ extension HospitalText on AppLocalizations {
           : hospital_nightOutdated(date);
     }
     if (hospital.nightBirdCare == false) return hospital_nightNo;
-    return hospital.looksOpenAtNight ? hospital_nightUnknown : null;
+    return hospital.looksOpenAtNight ? hospital_nightAsk : null;
   }
 }

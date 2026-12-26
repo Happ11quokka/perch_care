@@ -154,8 +154,12 @@ class _Detail extends ConsumerWidget {
     final region = hospital.region;
     final now = ref.watch(clockProvider)();
     final outdated = l10n.hospitalOutdated(hospital, now);
-    final night = l10n.hospitalNightCare(hospital, now) ??
-        l10n.hospital_nightUnknown;
+    final night = l10n.hospitalNightCare(hospital, now);
+    final where = [
+      ?distance,
+      if (region != null) l10n.hospitalRegionName(region),
+      ?night,
+    ].join(' · ');
     final verifiedOn = hospital.verifiedOn;
     final hasPhone = hospital.phone != null;
     return PerchCard(
@@ -169,14 +173,7 @@ class _Detail extends ConsumerWidget {
             locale: hospital.textLocale,
             style: PerchText.titleM.copyWith(color: AppColors.textPrimary),
           ),
-          Text(
-            [
-              ?distance,
-              if (region != null) l10n.hospitalRegionName(region),
-              night,
-            ].join(' · '),
-            style: _quietStyle,
-          ),
+          if (where.isNotEmpty) Text(where, style: _quietStyle),
           if (l10n.hospitalVisit(hospital, now) case final visit?)
             Text(visit, style: _quietStyle),
           if (hospital.phoneConsultAt(now) case final consult?)
@@ -198,13 +195,8 @@ class _Detail extends ConsumerWidget {
                 ),
                 style: _smallStyle,
               ),
-          ] else ...[
-            Text(
-              l10n.hospital_pending,
-              style: PerchText.label.copyWith(color: AppColors.textPrimary),
-            ),
-            Text(l10n.hospital_pendingBody, style: _quietStyle),
-          ],
+          ] else
+            Text(l10n.hospital_callAhead, style: _quietStyle),
           if (!hasPhone) Text(l10n.hospital_noPhoneBody, style: _quietStyle),
           PerchEqualRow(
             children: [
@@ -248,10 +240,9 @@ class _Detail extends ConsumerWidget {
             _korean ? l10n.hospital_todayHours : l10n.hospital_todayHoursLocal,
             style: _labelStyle,
           ),
-          Text(
-            l10n.hospitalStatus(hospital.birdStatusAt(now), now),
-            style: _bodyStyle,
-          ),
+          if (l10n.hospitalStatus(hospital.birdStatusAt(now), now)
+              case final open?)
+            Text(open, style: _bodyStyle),
           if (today != null)
             Text(
               [l10n.hospitalHours(today), ?breaks].join('\n'),
@@ -297,30 +288,15 @@ class _Detail extends ConsumerWidget {
           if (address != null)
             Text(address, locale: hospital.textLocale, style: _smallStyle),
           if (!hospital.addressComplete)
-            Text(
-              address == null
-                  ? l10n.hospital_addressUnknown
-                  : l10n.hospital_addressPartial,
-              style: _quietStyle,
+            Text(l10n.hospital_addressPartial, style: _quietStyle),
+          if (phone != null) ...[
+            const Divider(
+              height: 1,
+              thickness: 1,
+              color: AppColors.surfaceDivider,
             ),
-          const Divider(
-            height: 1,
-            thickness: 1,
-            color: AppColors.surfaceDivider,
-          ),
-          Text(l10n.hospital_phone, style: _labelStyle),
-          if (phone == null)
-            Text(l10n.hospital_noPhone, style: _smallStyle)
-          else ...[
+            Text(l10n.hospital_phone, style: _labelStyle),
             Text(phone, style: _smallStyle),
-            if (hospital.phoneConfirmed && outdated)
-              Text(l10n.hospital_phoneOutdated, style: _quietStyle),
-            if (!hospital.phoneConfirmed)
-              Text(
-                '${l10n.hospital_phoneUnconfirmed}. '
-                '${l10n.hospital_phoneUnconfirmedBody}',
-                style: _quietStyle,
-              ),
           ],
         ],
       ),
@@ -352,13 +328,6 @@ class _Detail extends ConsumerWidget {
                 address,
                 locale: hospital.textLocale,
                 style: PerchText.titleM.copyWith(color: AppColors.textPrimary),
-              ),
-            if (!hospital.addressComplete)
-              Text(
-                hospital.address == null
-                    ? l10n.hospital_addressUnknown
-                    : l10n.hospital_addressPartial,
-                style: _quietStyle,
               ),
             if (hospital.phone case final phone?)
               Text(

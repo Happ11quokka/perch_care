@@ -3186,21 +3186,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hospital_nearbyEmptyTitle => '50km 안에서 찾은 병원이 없어요';
 
   @override
-  String get hospital_nearbyEmptyBody => '위치가 확인된 병원 가운데 가까운 곳이 없어요.';
+  String get hospital_nearbyEmptyBody => '지역을 골라 다른 병원을 찾아보세요.';
 
   @override
-  String get hospital_nearRegions => '가까운 지역이지만 정확한 위치를 몰라요';
+  String get hospital_nearRegions => '가까운 지역의 병원';
 
   @override
   String hospital_unlocated(int count) {
-    return '정확한 위치를 모르는 병원이 다른 지역에 $count곳 더 있어요. 지역을 골라 확인해 보세요.';
+    return '다른 지역에 병원이 $count곳 더 있어요. 지역을 골라 보세요.';
   }
 
   @override
-  String get hospital_regionEmpty => '이 지역에서 아는 조류 진료 병원이 없어요';
+  String get hospital_regionEmpty => '이 지역에는 등록된 조류 진료 병원이 없어요';
 
   @override
-  String get hospital_listEmpty => '아직 등록된 병원이 없어요';
+  String get hospital_listEmpty => '등록된 병원이 없어요';
 
   @override
   String get hospital_loadFailed => '병원 목록을 불러오지 못했어요';
@@ -3227,9 +3227,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hospital_distanceUnder => '1km 안쪽';
 
   @override
-  String get hospital_distanceUnknown => '거리 모름';
-
-  @override
   String get hospital_distanceNote => '거리는 직선거리예요. 실제로 가는 길은 더 멀 수 있어요.';
 
   @override
@@ -3243,9 +3240,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get hospital_closedToday => '오늘 휴진';
-
-  @override
-  String get hospital_hoursUnknown => '시간 확인 필요';
 
   @override
   String hospital_opensAt(String time) {
@@ -3282,35 +3276,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hospital_holiday => '오늘은 공휴일이에요';
 
   @override
-  String get hospital_pending => '확인 예정 · 전화 후 방문';
-
-  @override
-  String get hospital_pendingBody =>
-      '공개된 자료를 옮긴 정보라 지금과 다를 수 있어요. 새를 진료하는지 전화로 확인한 뒤 방문해 주세요.';
-
-  @override
   String hospital_confirmedOn(String date) {
     return '$date에 병원에 확인했어요';
   }
 
   @override
-  String get hospital_nightUnknown => '야간 조류 진료는 확인 안 됨';
+  String get hospital_callAhead => '방문 전에 전화로 새 진료가 되는지, 언제 가면 되는지 물어보세요.';
 
   @override
   String get hospital_nightNo => '밤에는 새를 진료하지 않아요';
 
   @override
-  String get hospital_noPhone => '전화번호 모름';
+  String get hospital_nightAsk => '야간 새 진료는 전화로 문의';
 
   @override
-  String get hospital_noPhoneBody =>
-      '아직 전화번호를 몰라요. 지도에서 병원을 찾아 전화해 본 뒤 방문해 주세요.';
-
-  @override
-  String get hospital_phoneUnconfirmed => '전화번호 확인 안 됨';
-
-  @override
-  String get hospital_phoneUnconfirmedBody => '공공 자료의 번호라 다를 수 있어요';
+  String get hospital_noPhoneBody => '지도에서 병원을 찾아 전화번호를 알아보세요.';
 
   @override
   String get hospital_call => '전화';
@@ -3336,7 +3316,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hospital_todayHours => '오늘 진료 시간';
 
   @override
-  String get hospital_hoursUnknownBody => '진료 시간을 아직 몰라요. 가기 전에 전화로 물어봐 주세요.';
+  String get hospital_hoursUnknownBody => '방문 전에 진료 시간을 알아봐 주세요.';
 
   @override
   String get hospital_hoursHospitalOnly => '병원 전체 시간이에요. 새를 보는 시간은 다를 수 있어요.';
@@ -3348,10 +3328,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hospital_address => '주소';
 
   @override
-  String get hospital_addressUnknown => '주소를 아직 몰라요';
-
-  @override
-  String get hospital_addressPartial => '자세한 주소는 아직 몰라요';
+  String get hospital_addressPartial => '지도에서 병원 이름으로 찾아보세요';
 
   @override
   String get hospital_copy => '복사';
@@ -3387,8 +3364,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hospital_mapNaverWeb => '네이버지도 웹으로 열기';
 
   @override
-  String get hospital_mapSearchNote =>
-      '정확한 위치를 몰라 이름과 주소로 검색해요. 찾은 곳이 맞는지 확인해 주세요.';
+  String get hospital_mapSearchNote => '병원 이름과 주소로 검색해요. 찾은 곳이 맞는지 봐 주세요.';
 
   @override
   String get hospital_mapFailed => '지도를 열지 못했어요';
@@ -4024,26 +4000,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String hospital_emergencyCount(int count) {
-    return '야간 조류 진료가 확인된 곳만 · $count곳';
+    return '야간 조류 진료 · $count곳';
   }
 
   @override
-  String get hospital_emergencyNoneTitle => '밤에 새를 진료한다고 확인된 병원이 아직 없어요';
-
-  @override
-  String get hospital_emergencyNoneHereTitle => '여기에는 밤에 새를 진료한다고 확인된 병원이 없어요';
-
-  @override
   String get hospital_emergencyNoneBody =>
-      '아래 병원에 먼저 전화해서 지금 새를 볼 수 있는지 물어보세요. 이름에 \'24시\'가 있어도 밤에 새를 보는지는 확인되지 않았어요.';
+      '밤에는 새를 보지 않는 병원도 있어요. 이름에 \'24시\'가 있어도 마찬가지예요. 출발하기 전에 전화해서 지금 새를 볼 수 있는지 꼭 물어보세요.';
 
   @override
-  String get hospital_emergencyNoPhones =>
-      '전화번호를 아는 병원도 아직 없어요. 전체 목록에서 지도로 찾아 전화해 보세요.';
+  String get hospital_emergencyNoPhones => '전체 목록에서 병원을 골라 지도로 전화번호를 찾아보세요.';
 
   @override
   String hospital_emergencySeeConfirmed(int count) {
-    return '확인된 $count곳 모두 보기';
+    return '다른 지역 $count곳 보기';
   }
 
   @override
@@ -4052,8 +4021,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get hospital_callFirstElsewhere =>
-      '찾는 곳에는 전화번호를 아는 병원이 없어요. 다른 지역의 병원을 가까운 순으로 보여 드려요.';
+  String get hospital_callFirstElsewhere => '다른 지역의 병원을 가까운 순으로 보여 드려요.';
 
   @override
   String get hospital_showAll => '전체 병원 목록 보기';
@@ -4066,28 +4034,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String hospital_todayVisitCount(int count) {
-    return '오늘 방문이 확인된 곳 · $count곳';
+    return '오늘 방문할 수 있는 곳 · $count곳';
   }
 
   @override
   String hospital_phoneConsultCount(int count) {
-    return '전화 상담이 확인된 곳 · $count곳';
+    return '전화 상담을 하는 곳 · $count곳';
   }
 
   @override
-  String get hospital_todayVisitNone => '오늘 갈 수 있다고 확인된 병원이 아직 없어요';
-
-  @override
-  String get hospital_todayVisitNoneHere => '여기에는 오늘 갈 수 있다고 확인된 병원이 없어요';
-
-  @override
   String get hospital_todayVisitAsk => '가기 전에 전화해서 새를 진료하는지, 오늘 가도 되는지 물어보세요.';
-
-  @override
-  String get hospital_phoneConsultNone => '전화 상담을 한다고 확인된 병원이 아직 없어요';
-
-  @override
-  String get hospital_phoneConsultNoneHere => '여기에는 전화 상담을 한다고 확인된 병원이 없어요';
 
   @override
   String get hospital_phoneConsultAsk =>
@@ -4114,16 +4070,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hospital_consultNo => '전화 상담은 하지 않아요';
 
   @override
-  String get hospital_hospitalOpenOnly => '병원은 진료 시간이에요 · 새를 보는지는 전화로 확인';
+  String get hospital_hospitalOpenOnly => '병원은 진료 시간이에요 · 새 진료는 전화로 문의';
 
   @override
   String hospital_nightConfirmedOn(String date) {
-    return '야간 조류 진료 확인됨 · $date';
+    return '야간 조류 진료 · $date 병원에 확인';
   }
 
   @override
   String hospital_nightOutdated(String date) {
-    return '야간 조류 진료는 $date에 확인해서 다시 확인이 필요해요';
+    return '야간 조류 진료는 전화로 문의 ($date 기준)';
   }
 
   @override
@@ -4143,18 +4099,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String hospital_outdated(String date) {
-    return '확인한 지 오래됐어요 · 전화로 확인하세요 ($date 확인)';
+    return '$date 기준 정보예요 · 방문 전에 전화해 주세요';
   }
 
   @override
   String get hospital_outdatedBody =>
-      '새 진료, 전화번호, 진료 시간이 그사이 바뀌었을 수 있어요. 새를 진료하는지 전화로 확인한 뒤 방문해 주세요.';
+      '그사이 바뀌었을 수 있으니, 방문 전에 전화로 새 진료가 되는지와 진료 시간을 물어보세요.';
 
   @override
-  String get hospital_hoursOutdated => '전에 확인한 시간이라 바뀌었을 수 있어요';
-
-  @override
-  String get hospital_phoneOutdated => '전에 확인한 번호라 바뀌었을 수 있어요';
+  String get hospital_hoursOutdated => '전에 병원에 물어본 시간이에요. 방문 전에 전화해 주세요.';
 
   @override
   String get hospital_viewMap => '지도';
@@ -4179,7 +4132,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String hospital_mapUnlocated(int count) {
-    return '정확한 위치를 몰라 지도에 없는 병원이 $count곳 있어요. 목록에서 볼 수 있어요.';
+    return '지도에 없는 병원 $count곳은 목록에서 볼 수 있어요.';
   }
 
   @override
@@ -4189,10 +4142,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hospital_mapReader => '병원 지도예요. 화면 읽기를 쓰면 같은 병원을 목록에서 볼 수 있어요.';
 
   @override
-  String get hospital_mapPinConfirmed => '확인된 병원';
-
-  @override
-  String get hospital_mapPinCheck => '확인이 필요한 병원';
+  String get hospital_mapPinClinic => '조류 진료 병원';
 
   @override
   String get hospital_mapPinCall => '먼저 전화해 볼 병원';
@@ -4306,7 +4256,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String graph_referenceBody(String range) {
-    return '같은 품종 성체에서 알맞다고 보는 체중 범위($range)예요. Perch Care의 품종 체중표에 있는 값이고, 수의사 검토는 아직 받지 않았어요. 성별이나 타고난 몸집에 따라 알맞은 체중이 다를 수 있으니 수의사 상담과 함께 참고해 주세요.';
+    return '같은 품종 성체에서 알맞다고 보는 체중 범위($range)예요. Perch Care의 품종 체중표에 있는 참고용 값이에요. 성별이나 타고난 몸집에 따라 알맞은 체중이 다를 수 있으니 수의사 상담과 함께 참고해 주세요.';
   }
 
   @override
@@ -4316,7 +4266,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get graph_referenceNone => '품종을 모르거나 체중표에 없어서 참고 체중을 보여 드리지 않아요';
 
   @override
-  String get graph_referenceReview => '이 품종의 참고 체중은 확인하는 중이라 아직 보여 드리지 않아요';
+  String get graph_referenceReview => '이 품종은 참고 체중을 제공하지 않아요';
 
   @override
   String get graph_referenceAge => '생일이나 대략 나이를 등록하면 성체인 새의 참고 체중을 보여 드려요';

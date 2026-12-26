@@ -160,9 +160,9 @@ void main() {
       expect(
         {for (final p in state.pins) p.id: p.kind},
         {
-          '확인됨': HospitalPinKind.confirmed,
-          '오래됨': HospitalPinKind.needsCheck,
-          '확인 예정': HospitalPinKind.needsCheck,
+          '확인됨': HospitalPinKind.clinic,
+          '오래됨': HospitalPinKind.clinic,
+          '확인 예정': HospitalPinKind.clinic,
         },
       );
       expect(state.shownWithoutPlace, 1);
@@ -187,7 +187,7 @@ void main() {
         night: true,
       );
       final state = _state([night, pending], emergencyOnly: true);
-      expect(state.pins.single.kind, HospitalPinKind.confirmed);
+      expect(state.pins.single.kind, HospitalPinKind.clinic);
       expect(state.pins.single.id, '야간');
     });
   });

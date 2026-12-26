@@ -832,14 +832,14 @@ void main() {
       await openToday(tester);
       await tapText(tester, '성체 참고 체중 35~42.5g');
       expect(find.textContaining('참고 체중이란?'), findsOneWidget);
-      expect(find.textContaining('수의사 검토는 아직'), findsOneWidget);
+      expect(find.textContaining('참고용 값'), findsOneWidget);
       await tapText(tester, '확인');
       expect(find.textContaining('참고 체중이란?'), findsNothing);
     });
 
     for (final (reason, text) in [
       (BodyShapeUnavailable.noReference, '품종을 모르거나'),
-      (BodyShapeUnavailable.referenceUnderReview, '확인하는 중'),
+      (BodyShapeUnavailable.referenceUnderReview, '제공하지 않아요'),
       (BodyShapeUnavailable.growing, '자라는 새'),
       (BodyShapeUnavailable.ageUnknown, '생일이나 대략 나이'),
     ]) {

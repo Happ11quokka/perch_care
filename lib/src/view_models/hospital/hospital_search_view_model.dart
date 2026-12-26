@@ -25,10 +25,7 @@ enum HospitalNeed {
 }
 
 enum HospitalPinKind {
-  confirmed,
-
-  /// 확인 예정이거나 확인한 지 오래됐다.
-  needsCheck,
+  clinic,
 
   /// [HospitalNeed]에 맞는지 확인되지 않아 먼저 전화해 볼 병원.
   callFirst,
@@ -90,10 +87,9 @@ class HospitalSearchState {
 
   List<Hospital> get _hospitals => _in(area).toList();
 
-  // 서버도 확인한 곳만 보낸다. 확인하지 않은 해외 병원은 어떤 경우에도 보여 주지 않는다.
-  Iterable<Hospital> _in(HospitalArea area) => directory.hospitals.where(
-        (h) => h.area == area && (area == HospitalArea.korea || h.confirmed),
-      );
+  // 어느 해외 병원을 보일지는 서버가 정한다.
+  Iterable<Hospital> _in(HospitalArea area) =>
+      directory.hospitals.where((h) => h.area == area);
 
   /// 야간 진료 확인이 아직 유효한지 따지는 시각. 목록을 새로 받거나 받으려 할 때마다,
   /// 적어도 한국 자정마다 바뀐다.
@@ -193,9 +189,7 @@ class HospitalSearchState {
             longitude: at.longitude,
             kind: i >= confirmed
                 ? HospitalPinKind.callFirst
-                : hospital.confirmed && !hospital.confirmationOutdatedAt(asOf)
-                    ? HospitalPinKind.confirmed
-                    : HospitalPinKind.needsCheck,
+                : HospitalPinKind.clinic,
           ),
     ];
   }

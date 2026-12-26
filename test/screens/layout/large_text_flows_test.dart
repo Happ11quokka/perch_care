@@ -280,7 +280,7 @@ void _flows(String language) {
   testWidgets('오늘 방문과 전화 상담으로 병원을 찾는다', (tester) async {
     await start(tester, LayoutWorld(), '${RoutePaths.angbaksa}/hospitals');
     await tester.tapText(l10n.hospital_todayVisit);
-    expect(find.text(l10n.hospital_todayVisitNone), findsOneWidget);
+    expect(find.text(l10n.hospital_todayVisitAsk), findsOneWidget);
     await tester.tapText(l10n.hospital_phoneConsult);
     await tester.tapText('전화로 확인한 조류특수동물의료센터 해운대센텀점');
     expect(find.text(l10n.hospital_visitSameDayCall), findsOneWidget);

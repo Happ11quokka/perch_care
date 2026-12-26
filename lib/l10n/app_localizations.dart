@@ -5515,31 +5515,31 @@ abstract class AppLocalizations {
   /// No description provided for @hospital_nearbyEmptyBody.
   ///
   /// In ko, this message translates to:
-  /// **'위치가 확인된 병원 가운데 가까운 곳이 없어요.'**
+  /// **'지역을 골라 다른 병원을 찾아보세요.'**
   String get hospital_nearbyEmptyBody;
 
   /// No description provided for @hospital_nearRegions.
   ///
   /// In ko, this message translates to:
-  /// **'가까운 지역이지만 정확한 위치를 몰라요'**
+  /// **'가까운 지역의 병원'**
   String get hospital_nearRegions;
 
   /// No description provided for @hospital_unlocated.
   ///
   /// In ko, this message translates to:
-  /// **'정확한 위치를 모르는 병원이 다른 지역에 {count}곳 더 있어요. 지역을 골라 확인해 보세요.'**
+  /// **'다른 지역에 병원이 {count}곳 더 있어요. 지역을 골라 보세요.'**
   String hospital_unlocated(int count);
 
   /// No description provided for @hospital_regionEmpty.
   ///
   /// In ko, this message translates to:
-  /// **'이 지역에서 아는 조류 진료 병원이 없어요'**
+  /// **'이 지역에는 등록된 조류 진료 병원이 없어요'**
   String get hospital_regionEmpty;
 
   /// No description provided for @hospital_listEmpty.
   ///
   /// In ko, this message translates to:
-  /// **'아직 등록된 병원이 없어요'**
+  /// **'등록된 병원이 없어요'**
   String get hospital_listEmpty;
 
   /// No description provided for @hospital_loadFailed.
@@ -5578,12 +5578,6 @@ abstract class AppLocalizations {
   /// **'1km 안쪽'**
   String get hospital_distanceUnder;
 
-  /// No description provided for @hospital_distanceUnknown.
-  ///
-  /// In ko, this message translates to:
-  /// **'거리 모름'**
-  String get hospital_distanceUnknown;
-
   /// No description provided for @hospital_distanceNote.
   ///
   /// In ko, this message translates to:
@@ -5613,12 +5607,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'오늘 휴진'**
   String get hospital_closedToday;
-
-  /// No description provided for @hospital_hoursUnknown.
-  ///
-  /// In ko, this message translates to:
-  /// **'시간 확인 필요'**
-  String get hospital_hoursUnknown;
 
   /// No description provided for @hospital_opensAt.
   ///
@@ -5668,29 +5656,17 @@ abstract class AppLocalizations {
   /// **'오늘은 공휴일이에요'**
   String get hospital_holiday;
 
-  /// No description provided for @hospital_pending.
-  ///
-  /// In ko, this message translates to:
-  /// **'확인 예정 · 전화 후 방문'**
-  String get hospital_pending;
-
-  /// No description provided for @hospital_pendingBody.
-  ///
-  /// In ko, this message translates to:
-  /// **'공개된 자료를 옮긴 정보라 지금과 다를 수 있어요. 새를 진료하는지 전화로 확인한 뒤 방문해 주세요.'**
-  String get hospital_pendingBody;
-
   /// No description provided for @hospital_confirmedOn.
   ///
   /// In ko, this message translates to:
   /// **'{date}에 병원에 확인했어요'**
   String hospital_confirmedOn(String date);
 
-  /// No description provided for @hospital_nightUnknown.
+  /// No description provided for @hospital_callAhead.
   ///
   /// In ko, this message translates to:
-  /// **'야간 조류 진료는 확인 안 됨'**
-  String get hospital_nightUnknown;
+  /// **'방문 전에 전화로 새 진료가 되는지, 언제 가면 되는지 물어보세요.'**
+  String get hospital_callAhead;
 
   /// No description provided for @hospital_nightNo.
   ///
@@ -5698,29 +5674,17 @@ abstract class AppLocalizations {
   /// **'밤에는 새를 진료하지 않아요'**
   String get hospital_nightNo;
 
-  /// No description provided for @hospital_noPhone.
+  /// No description provided for @hospital_nightAsk.
   ///
   /// In ko, this message translates to:
-  /// **'전화번호 모름'**
-  String get hospital_noPhone;
+  /// **'야간 새 진료는 전화로 문의'**
+  String get hospital_nightAsk;
 
   /// No description provided for @hospital_noPhoneBody.
   ///
   /// In ko, this message translates to:
-  /// **'아직 전화번호를 몰라요. 지도에서 병원을 찾아 전화해 본 뒤 방문해 주세요.'**
+  /// **'지도에서 병원을 찾아 전화번호를 알아보세요.'**
   String get hospital_noPhoneBody;
-
-  /// No description provided for @hospital_phoneUnconfirmed.
-  ///
-  /// In ko, this message translates to:
-  /// **'전화번호 확인 안 됨'**
-  String get hospital_phoneUnconfirmed;
-
-  /// No description provided for @hospital_phoneUnconfirmedBody.
-  ///
-  /// In ko, this message translates to:
-  /// **'공공 자료의 번호라 다를 수 있어요'**
-  String get hospital_phoneUnconfirmedBody;
 
   /// No description provided for @hospital_call.
   ///
@@ -5767,7 +5731,7 @@ abstract class AppLocalizations {
   /// No description provided for @hospital_hoursUnknownBody.
   ///
   /// In ko, this message translates to:
-  /// **'진료 시간을 아직 몰라요. 가기 전에 전화로 물어봐 주세요.'**
+  /// **'방문 전에 진료 시간을 알아봐 주세요.'**
   String get hospital_hoursUnknownBody;
 
   /// No description provided for @hospital_hoursHospitalOnly.
@@ -5788,16 +5752,10 @@ abstract class AppLocalizations {
   /// **'주소'**
   String get hospital_address;
 
-  /// No description provided for @hospital_addressUnknown.
-  ///
-  /// In ko, this message translates to:
-  /// **'주소를 아직 몰라요'**
-  String get hospital_addressUnknown;
-
   /// No description provided for @hospital_addressPartial.
   ///
   /// In ko, this message translates to:
-  /// **'자세한 주소는 아직 몰라요'**
+  /// **'지도에서 병원 이름으로 찾아보세요'**
   String get hospital_addressPartial;
 
   /// No description provided for @hospital_copy.
@@ -5869,7 +5827,7 @@ abstract class AppLocalizations {
   /// No description provided for @hospital_mapSearchNote.
   ///
   /// In ko, this message translates to:
-  /// **'정확한 위치를 몰라 이름과 주소로 검색해요. 찾은 곳이 맞는지 확인해 주세요.'**
+  /// **'병원 이름과 주소로 검색해요. 찾은 곳이 맞는지 봐 주세요.'**
   String get hospital_mapSearchNote;
 
   /// No description provided for @hospital_mapFailed.
@@ -6961,37 +6919,25 @@ abstract class AppLocalizations {
   /// No description provided for @hospital_emergencyCount.
   ///
   /// In ko, this message translates to:
-  /// **'야간 조류 진료가 확인된 곳만 · {count}곳'**
+  /// **'야간 조류 진료 · {count}곳'**
   String hospital_emergencyCount(int count);
-
-  /// No description provided for @hospital_emergencyNoneTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'밤에 새를 진료한다고 확인된 병원이 아직 없어요'**
-  String get hospital_emergencyNoneTitle;
-
-  /// No description provided for @hospital_emergencyNoneHereTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'여기에는 밤에 새를 진료한다고 확인된 병원이 없어요'**
-  String get hospital_emergencyNoneHereTitle;
 
   /// No description provided for @hospital_emergencyNoneBody.
   ///
   /// In ko, this message translates to:
-  /// **'아래 병원에 먼저 전화해서 지금 새를 볼 수 있는지 물어보세요. 이름에 \'24시\'가 있어도 밤에 새를 보는지는 확인되지 않았어요.'**
+  /// **'밤에는 새를 보지 않는 병원도 있어요. 이름에 \'24시\'가 있어도 마찬가지예요. 출발하기 전에 전화해서 지금 새를 볼 수 있는지 꼭 물어보세요.'**
   String get hospital_emergencyNoneBody;
 
   /// No description provided for @hospital_emergencyNoPhones.
   ///
   /// In ko, this message translates to:
-  /// **'전화번호를 아는 병원도 아직 없어요. 전체 목록에서 지도로 찾아 전화해 보세요.'**
+  /// **'전체 목록에서 병원을 골라 지도로 전화번호를 찾아보세요.'**
   String get hospital_emergencyNoPhones;
 
   /// No description provided for @hospital_emergencySeeConfirmed.
   ///
   /// In ko, this message translates to:
-  /// **'확인된 {count}곳 모두 보기'**
+  /// **'다른 지역 {count}곳 보기'**
   String hospital_emergencySeeConfirmed(int count);
 
   /// No description provided for @hospital_callFirstTitle.
@@ -7003,7 +6949,7 @@ abstract class AppLocalizations {
   /// No description provided for @hospital_callFirstElsewhere.
   ///
   /// In ko, this message translates to:
-  /// **'찾는 곳에는 전화번호를 아는 병원이 없어요. 다른 지역의 병원을 가까운 순으로 보여 드려요.'**
+  /// **'다른 지역의 병원을 가까운 순으로 보여 드려요.'**
   String get hospital_callFirstElsewhere;
 
   /// No description provided for @hospital_showAll.
@@ -7027,44 +6973,20 @@ abstract class AppLocalizations {
   /// No description provided for @hospital_todayVisitCount.
   ///
   /// In ko, this message translates to:
-  /// **'오늘 방문이 확인된 곳 · {count}곳'**
+  /// **'오늘 방문할 수 있는 곳 · {count}곳'**
   String hospital_todayVisitCount(int count);
 
   /// No description provided for @hospital_phoneConsultCount.
   ///
   /// In ko, this message translates to:
-  /// **'전화 상담이 확인된 곳 · {count}곳'**
+  /// **'전화 상담을 하는 곳 · {count}곳'**
   String hospital_phoneConsultCount(int count);
-
-  /// No description provided for @hospital_todayVisitNone.
-  ///
-  /// In ko, this message translates to:
-  /// **'오늘 갈 수 있다고 확인된 병원이 아직 없어요'**
-  String get hospital_todayVisitNone;
-
-  /// No description provided for @hospital_todayVisitNoneHere.
-  ///
-  /// In ko, this message translates to:
-  /// **'여기에는 오늘 갈 수 있다고 확인된 병원이 없어요'**
-  String get hospital_todayVisitNoneHere;
 
   /// No description provided for @hospital_todayVisitAsk.
   ///
   /// In ko, this message translates to:
   /// **'가기 전에 전화해서 새를 진료하는지, 오늘 가도 되는지 물어보세요.'**
   String get hospital_todayVisitAsk;
-
-  /// No description provided for @hospital_phoneConsultNone.
-  ///
-  /// In ko, this message translates to:
-  /// **'전화 상담을 한다고 확인된 병원이 아직 없어요'**
-  String get hospital_phoneConsultNone;
-
-  /// No description provided for @hospital_phoneConsultNoneHere.
-  ///
-  /// In ko, this message translates to:
-  /// **'여기에는 전화 상담을 한다고 확인된 병원이 없어요'**
-  String get hospital_phoneConsultNoneHere;
 
   /// No description provided for @hospital_phoneConsultAsk.
   ///
@@ -7111,19 +7033,19 @@ abstract class AppLocalizations {
   /// No description provided for @hospital_hospitalOpenOnly.
   ///
   /// In ko, this message translates to:
-  /// **'병원은 진료 시간이에요 · 새를 보는지는 전화로 확인'**
+  /// **'병원은 진료 시간이에요 · 새 진료는 전화로 문의'**
   String get hospital_hospitalOpenOnly;
 
   /// No description provided for @hospital_nightConfirmedOn.
   ///
   /// In ko, this message translates to:
-  /// **'야간 조류 진료 확인됨 · {date}'**
+  /// **'야간 조류 진료 · {date} 병원에 확인'**
   String hospital_nightConfirmedOn(String date);
 
   /// No description provided for @hospital_nightOutdated.
   ///
   /// In ko, this message translates to:
-  /// **'야간 조류 진료는 {date}에 확인해서 다시 확인이 필요해요'**
+  /// **'야간 조류 진료는 전화로 문의 ({date} 기준)'**
   String hospital_nightOutdated(String date);
 
   /// No description provided for @hospital_listFrom.
@@ -7147,26 +7069,20 @@ abstract class AppLocalizations {
   /// No description provided for @hospital_outdated.
   ///
   /// In ko, this message translates to:
-  /// **'확인한 지 오래됐어요 · 전화로 확인하세요 ({date} 확인)'**
+  /// **'{date} 기준 정보예요 · 방문 전에 전화해 주세요'**
   String hospital_outdated(String date);
 
   /// No description provided for @hospital_outdatedBody.
   ///
   /// In ko, this message translates to:
-  /// **'새 진료, 전화번호, 진료 시간이 그사이 바뀌었을 수 있어요. 새를 진료하는지 전화로 확인한 뒤 방문해 주세요.'**
+  /// **'그사이 바뀌었을 수 있으니, 방문 전에 전화로 새 진료가 되는지와 진료 시간을 물어보세요.'**
   String get hospital_outdatedBody;
 
   /// No description provided for @hospital_hoursOutdated.
   ///
   /// In ko, this message translates to:
-  /// **'전에 확인한 시간이라 바뀌었을 수 있어요'**
+  /// **'전에 병원에 물어본 시간이에요. 방문 전에 전화해 주세요.'**
   String get hospital_hoursOutdated;
-
-  /// No description provided for @hospital_phoneOutdated.
-  ///
-  /// In ko, this message translates to:
-  /// **'전에 확인한 번호라 바뀌었을 수 있어요'**
-  String get hospital_phoneOutdated;
 
   /// No description provided for @hospital_viewMap.
   ///
@@ -7207,7 +7123,7 @@ abstract class AppLocalizations {
   /// No description provided for @hospital_mapUnlocated.
   ///
   /// In ko, this message translates to:
-  /// **'정확한 위치를 몰라 지도에 없는 병원이 {count}곳 있어요. 목록에서 볼 수 있어요.'**
+  /// **'지도에 없는 병원 {count}곳은 목록에서 볼 수 있어요.'**
   String hospital_mapUnlocated(int count);
 
   /// No description provided for @hospital_mapShowList.
@@ -7222,17 +7138,11 @@ abstract class AppLocalizations {
   /// **'병원 지도예요. 화면 읽기를 쓰면 같은 병원을 목록에서 볼 수 있어요.'**
   String get hospital_mapReader;
 
-  /// No description provided for @hospital_mapPinConfirmed.
+  /// No description provided for @hospital_mapPinClinic.
   ///
   /// In ko, this message translates to:
-  /// **'확인된 병원'**
-  String get hospital_mapPinConfirmed;
-
-  /// No description provided for @hospital_mapPinCheck.
-  ///
-  /// In ko, this message translates to:
-  /// **'확인이 필요한 병원'**
-  String get hospital_mapPinCheck;
+  /// **'조류 진료 병원'**
+  String get hospital_mapPinClinic;
 
   /// No description provided for @hospital_mapPinCall.
   ///
@@ -7393,7 +7303,7 @@ abstract class AppLocalizations {
   /// No description provided for @graph_referenceBody.
   ///
   /// In ko, this message translates to:
-  /// **'같은 품종 성체에서 알맞다고 보는 체중 범위({range})예요. Perch Care의 품종 체중표에 있는 값이고, 수의사 검토는 아직 받지 않았어요. 성별이나 타고난 몸집에 따라 알맞은 체중이 다를 수 있으니 수의사 상담과 함께 참고해 주세요.'**
+  /// **'같은 품종 성체에서 알맞다고 보는 체중 범위({range})예요. Perch Care의 품종 체중표에 있는 참고용 값이에요. 성별이나 타고난 몸집에 따라 알맞은 체중이 다를 수 있으니 수의사 상담과 함께 참고해 주세요.'**
   String graph_referenceBody(String range);
 
   /// No description provided for @graph_referenceGrowing.
@@ -7411,7 +7321,7 @@ abstract class AppLocalizations {
   /// No description provided for @graph_referenceReview.
   ///
   /// In ko, this message translates to:
-  /// **'이 품종의 참고 체중은 확인하는 중이라 아직 보여 드리지 않아요'**
+  /// **'이 품종은 참고 체중을 제공하지 않아요'**
   String get graph_referenceReview;
 
   /// No description provided for @graph_referenceAge.

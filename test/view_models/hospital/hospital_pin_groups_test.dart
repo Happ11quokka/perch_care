@@ -8,7 +8,7 @@ HospitalPin _pin(String id, double latitude, double longitude) => (
       name: id,
       latitude: latitude,
       longitude: longitude,
-      kind: HospitalPinKind.needsCheck,
+      kind: HospitalPinKind.clinic,
     );
 
 List<List<String>> _ids(List<HospitalPin> pins, double zoom) => [

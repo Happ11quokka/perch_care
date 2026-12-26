@@ -58,7 +58,7 @@ class GeoBounds {
 enum HospitalArea {
   korea(Duration(hours: 9)),
 
-  /// 중국 본토, 홍콩, 대만. 병원에 확인을 마친 곳만 보여 준다. 좌표는 모른다.
+  /// 중국 본토, 홍콩, 대만. 좌표는 모른다.
   chinese(Duration(hours: 8));
 
   const HospitalArea(this.zone);
@@ -339,7 +339,7 @@ class Hospital {
   /// 진료 전에 전화로 새의 상태를 물어볼 수 있는지. 모르면 null.
   final bool? phoneConsult;
 
-  /// 운영자가 병원에 확인한 적이 있다. 아니면 "확인 예정"이다. 지금도 믿을 수 있는지는
+  /// 운영자가 병원에 확인한 적이 있다. 지금도 믿을 수 있는지는
   /// [confirmationOutdatedAt]으로 본다.
   final bool confirmed;
   final DateTime? verifiedOn;

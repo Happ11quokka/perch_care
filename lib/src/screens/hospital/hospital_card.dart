@@ -45,6 +45,9 @@ class HospitalCard extends ConsumerWidget {
     final quiet = PerchText.bodyS.copyWith(color: AppColors.textSecondary);
     final night = l10n.hospitalNightCare(hospital, now);
     final visit = l10n.hospitalVisit(hospital, now);
+    final hours = emergency
+        ? l10n.hospitalEmergencyStatus(status, now)
+        : l10n.hospitalStatus(status, now);
 
     return Semantics(
       container: true,
@@ -85,25 +88,21 @@ class HospitalCard extends ConsumerWidget {
                     ),
                 ],
               ),
-              Text(
-                emergency
-                    ? l10n.hospitalEmergencyStatus(status, now)
-                    : l10n.hospitalStatus(status, now),
-                style: status.state == HospitalOpenState.open
-                    ? quiet.copyWith(color: AppColors.textPrimary)
-                    : quiet,
-              ),
-              if (!hospital.confirmed) Text(l10n.hospital_pending, style: quiet),
+              if (hours != null)
+                Text(
+                  hours,
+                  style: status.state == HospitalOpenState.open
+                      ? quiet.copyWith(color: AppColors.textPrimary)
+                      : quiet,
+                ),
+              if (hospital.address case final address?)
+                Text(address, locale: hospital.textLocale, style: quiet),
               if (l10n.hospitalOutdated(hospital, now) case final outdated?)
                 Text(outdated, style: quiet),
               if (night != null) Text(night, style: quiet),
               if (visit != null) Text(visit, style: quiet),
               if (hospital.phoneConsultAt(now) == true)
                 Text(l10n.hospital_consultYes, style: quiet),
-              if (hospital.phone == null)
-                Text(l10n.hospital_noPhone, style: quiet)
-              else if (!hospital.phoneConfirmed)
-                Text(l10n.hospital_phoneUnconfirmed, style: quiet),
               const SizedBox(height: AppSpacing.xs),
               PerchEqualRow(
                 children: [

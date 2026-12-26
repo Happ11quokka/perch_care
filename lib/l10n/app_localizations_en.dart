@@ -3428,12 +3428,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hospital_nearbyEmptyTitle => 'No clinics found within 50 km';
 
   @override
-  String get hospital_nearbyEmptyBody =>
-      'None of the clinics with a known location are close to you.';
+  String get hospital_nearbyEmptyBody => 'Pick a region to find other clinics.';
 
   @override
-  String get hospital_nearRegions =>
-      'In a nearby region, exact location unknown';
+  String get hospital_nearRegions => 'Clinics in nearby regions';
 
   @override
   String hospital_unlocated(int count) {
@@ -3443,15 +3441,15 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count more clinics',
       one: '1 more clinic',
     );
-    return '$_temp0 in other regions have no exact location yet. Check by region.';
+    return '$_temp0 in other regions. Pick a region to see them.';
   }
 
   @override
   String get hospital_regionEmpty =>
-      'We don\'t know of any bird clinics in this region';
+      'No bird clinics are listed in this region';
 
   @override
-  String get hospital_listEmpty => 'No clinics have been added yet';
+  String get hospital_listEmpty => 'No clinics are listed';
 
   @override
   String get hospital_loadFailed => 'Couldn\'t load the clinics';
@@ -3479,9 +3477,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hospital_distanceUnder => 'Under 1 km';
 
   @override
-  String get hospital_distanceUnknown => 'Distance unknown';
-
-  @override
   String get hospital_distanceNote =>
       'Distances are in a straight line. The actual route may be longer.';
 
@@ -3496,9 +3491,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hospital_closedToday => 'Closed today';
-
-  @override
-  String get hospital_hoursUnknown => 'Hours not confirmed';
 
   @override
   String hospital_opensAt(String time) {
@@ -3535,36 +3527,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hospital_holiday => 'Today is a public holiday in Korea';
 
   @override
-  String get hospital_pending => 'Not confirmed yet · call before you go';
-
-  @override
-  String get hospital_pendingBody =>
-      'This comes from public listings and may be out of date. Call to check that they treat birds before you go.';
-
-  @override
   String hospital_confirmedOn(String date) {
     return 'Confirmed with the clinic on $date';
   }
 
   @override
-  String get hospital_nightUnknown => 'Night bird care not confirmed';
+  String get hospital_callAhead =>
+      'Before you go, call to ask if they can see your bird and when to come.';
 
   @override
   String get hospital_nightNo => 'Does not treat birds at night';
 
   @override
-  String get hospital_noPhone => 'No phone number yet';
+  String get hospital_nightAsk => 'Call about night bird care';
 
   @override
   String get hospital_noPhoneBody =>
-      'We don\'t have a phone number yet. Look the clinic up on the map and call before you go.';
-
-  @override
-  String get hospital_phoneUnconfirmed => 'Phone number not confirmed';
-
-  @override
-  String get hospital_phoneUnconfirmedBody =>
-      'From public records, so it may have changed';
+      'Look the clinic up on the map to find its phone number.';
 
   @override
   String get hospital_call => 'Call';
@@ -3591,7 +3570,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hospital_hoursUnknownBody =>
-      'We don\'t know the hours yet. Please call before you go.';
+      'Please check the opening hours before you go.';
 
   @override
   String get hospital_hoursHospitalOnly =>
@@ -3604,10 +3583,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hospital_address => 'Address';
 
   @override
-  String get hospital_addressUnknown => 'We don\'t have the address yet';
-
-  @override
-  String get hospital_addressPartial => 'We don\'t have the full address yet';
+  String get hospital_addressPartial =>
+      'Search for the clinic by name on the map';
 
   @override
   String get hospital_copy => 'Copy';
@@ -3645,7 +3622,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hospital_mapSearchNote =>
-      'We don\'t have the exact location, so the map will search by name and address. Please check it\'s the right place.';
+      'The map searches by name and address. Please check it\'s the right place.';
 
   @override
   String get hospital_mapFailed => 'Couldn\'t open the map';
@@ -4349,34 +4326,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String hospital_emergencyCount(int count) {
-    return 'Confirmed night bird care only · $count';
+    return 'Night bird care · $count';
   }
 
   @override
-  String get hospital_emergencyNoneTitle =>
-      'No clinic is confirmed to treat birds at night yet';
-
-  @override
-  String get hospital_emergencyNoneHereTitle =>
-      'No clinic here is confirmed to treat birds at night';
-
-  @override
   String get hospital_emergencyNoneBody =>
-      'Call the clinics below first and ask if they can see your bird now. Even a clinic with \"24\" in its name is not confirmed to treat birds at night.';
+      'Some clinics don\'t see birds at night, even with \"24\" in the name. Before you leave, call and ask if they can see your bird now.';
 
   @override
   String get hospital_emergencyNoPhones =>
-      'We don\'t have any phone numbers yet either. See all clinics and look up their numbers on the map.';
+      'Choose a clinic from the full list and find its phone number on the map.';
 
   @override
   String hospital_emergencySeeConfirmed(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'See all $count confirmed clinics',
-      one: 'See the 1 confirmed clinic',
-    );
-    return '$_temp0';
+    return 'See $count in other regions';
   }
 
   @override
@@ -4386,7 +4349,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hospital_callFirstElsewhere =>
-      'We don\'t have phone numbers for clinics in this area. These are in other regions, nearest first.';
+      'These clinics are in other regions, nearest first.';
 
   @override
   String get hospital_showAll => 'See all clinics';
@@ -4399,33 +4362,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String hospital_todayVisitCount(int count) {
-    return 'Confirmed for a visit today · $count';
+    return 'Open to visits today · $count';
   }
 
   @override
   String hospital_phoneConsultCount(int count) {
-    return 'Confirmed phone advice · $count';
+    return 'Phone advice · $count';
   }
-
-  @override
-  String get hospital_todayVisitNone =>
-      'No clinic is confirmed for a visit today yet';
-
-  @override
-  String get hospital_todayVisitNoneHere =>
-      'No clinic here is confirmed for a visit today';
 
   @override
   String get hospital_todayVisitAsk =>
       'Before you go, call to ask if they treat birds and can see yours today.';
-
-  @override
-  String get hospital_phoneConsultNone =>
-      'No clinic is confirmed to give advice by phone yet';
-
-  @override
-  String get hospital_phoneConsultNoneHere =>
-      'No clinic here is confirmed to give advice by phone';
 
   @override
   String get hospital_phoneConsultAsk =>
@@ -4453,16 +4400,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hospital_hospitalOpenOnly =>
-      'Clinic is open · call to ask if they see birds';
+      'Clinic is open · call about bird care';
 
   @override
   String hospital_nightConfirmedOn(String date) {
-    return 'Night bird care confirmed · $date';
+    return 'Night bird care · checked with the clinic $date';
   }
 
   @override
   String hospital_nightOutdated(String date) {
-    return 'Night bird care was last confirmed $date and needs checking again';
+    return 'Call about night bird care (as of $date)';
   }
 
   @override
@@ -4482,20 +4429,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String hospital_outdated(String date) {
-    return 'Confirmed a while ago · call to check (confirmed $date)';
+    return 'As of $date · call before you go';
   }
 
   @override
   String get hospital_outdatedBody =>
-      'Bird care, the phone number or hours may have changed since then. Call to check that they treat birds before you go.';
+      'Things may have changed since then. Call before you go to ask about bird care and hours.';
 
   @override
   String get hospital_hoursOutdated =>
-      'These hours were checked a while ago and may have changed';
-
-  @override
-  String get hospital_phoneOutdated =>
-      'This number was checked a while ago and may have changed';
+      'These hours were checked earlier. Please call before you go.';
 
   @override
   String get hospital_viewMap => 'Map';
@@ -4531,10 +4474,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count clinics are not on the map because their exact locations are unknown. You can find them in the list.',
-      one:
-          '1 clinic is not on the map because its exact location is unknown. You can find it in the list.',
+      other: '$count more clinics are in the list.',
+      one: '1 more clinic is in the list.',
     );
     return '$_temp0';
   }
@@ -4547,10 +4488,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Clinic map. With a screen reader, you can find the same clinics in the list.';
 
   @override
-  String get hospital_mapPinConfirmed => 'Confirmed';
-
-  @override
-  String get hospital_mapPinCheck => 'Needs checking';
+  String get hospital_mapPinClinic => 'Bird clinic';
 
   @override
   String get hospital_mapPinCall => 'Call first';
@@ -4689,7 +4627,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String graph_referenceBody(String range) {
-    return 'This is the weight range considered suitable for adults of the same breed ($range). It comes from Perch Care\'s breed weight table and has not been reviewed by a vet yet. The right weight can differ with sex and natural build, so please use it together with your vet\'s advice.';
+    return 'This is the weight range considered suitable for adults of the same breed ($range). It comes from Perch Care\'s breed weight table and is for reference only. The right weight can differ with sex and natural build, so please use it together with your vet\'s advice.';
   }
 
   @override
@@ -4702,7 +4640,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get graph_referenceReview =>
-      'The reference weight for this breed is being checked, so it is not shown yet';
+      'A reference weight isn\'t available for this breed';
 
   @override
   String get graph_referenceAge =>

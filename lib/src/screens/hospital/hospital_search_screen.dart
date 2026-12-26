@@ -22,7 +22,7 @@ import 'hospital_text.dart';
 /// 조류 진료 병원 찾기 (Figma M1, M2). `openHospitalSearch`로 연다.
 ///
 /// 처음에는 전국 목록이고, 위치는 사용자가 눌렀을 때만 묻는다. 지도도 눌러야 열린다.
-/// 열면 네이버와 통신하기 때문이다. 확인된 중국어권 병원이 있으면 한국과 나눠 보여 주고,
+/// 열면 네이버와 통신하기 때문이다. 중국어권 병원이 있으면 한국과 나눠 보여 주고,
 /// 그곳은 지도 대신 도시 약도로 찾는다.
 class HospitalSearchScreen extends ConsumerStatefulWidget {
   const HospitalSearchScreen({super.key, this.emergency = false});
@@ -179,7 +179,8 @@ class _FilterRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final viewModel = ref.read(hospitalSearchViewModelProvider.notifier);
-    final count = state.results.length;
+    final (:results, :confirmed, elsewhere: _) = state.shown;
+    final count = results.length;
     final korean = state.area == HospitalArea.korea;
 
     return Padding(
@@ -245,9 +246,10 @@ class _FilterRow extends ConsumerWidget {
           Semantics(
             liveRegion: true,
             child: Text(
-              state.need != null
-                  ? l10n.hospitalNeedCount(state.need!, count)
-                  : onMap
+              // 전화해 볼 병원까지 그 진료를 하는 곳으로 세지 않는다.
+              state.need != null && confirmed > 0
+                  ? l10n.hospitalNeedCount(state.need!, confirmed)
+                  : onMap || state.need != null
                   ? l10n.hospital_mapCount(count)
                   : state.position == null || !korean
                   ? l10n.hospital_sortName(count)

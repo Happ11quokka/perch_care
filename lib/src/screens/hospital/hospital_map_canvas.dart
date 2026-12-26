@@ -29,8 +29,7 @@ final hospitalMapCanvasProvider = Provider<
 extension HospitalPinAsset on HospitalPinKind {
   String asset({required bool selected}) {
     final name = switch (this) {
-      HospitalPinKind.confirmed => 'pin',
-      HospitalPinKind.needsCheck => 'pin_check',
+      HospitalPinKind.clinic => 'pin',
       HospitalPinKind.callFirst => 'pin_call',
     };
     return 'assets/images/map/$name${selected ? '_selected' : ''}.svg';

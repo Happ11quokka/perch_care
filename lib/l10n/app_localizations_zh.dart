@@ -3147,21 +3147,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hospital_nearbyEmptyTitle => '50 公里内没有找到医院';
 
   @override
-  String get hospital_nearbyEmptyBody => '已知位置的医院中，没有离您近的。';
+  String get hospital_nearbyEmptyBody => '请选择地区查找其他医院。';
 
   @override
-  String get hospital_nearRegions => '位于附近地区，但确切位置未知';
+  String get hospital_nearRegions => '附近地区的医院';
 
   @override
   String hospital_unlocated(int count) {
-    return '其他地区还有 $count 家医院位置尚未确认。请按地区查看。';
+    return '其他地区还有 $count 家医院，请按地区查看。';
   }
 
   @override
-  String get hospital_regionEmpty => '该地区暂无已知的鸟类诊疗医院';
+  String get hospital_regionEmpty => '该地区没有收录鸟类诊疗医院';
 
   @override
-  String get hospital_listEmpty => '尚未收录医院';
+  String get hospital_listEmpty => '没有收录医院';
 
   @override
   String get hospital_loadFailed => '无法加载医院列表';
@@ -3188,9 +3188,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hospital_distanceUnder => '1 公里以内';
 
   @override
-  String get hospital_distanceUnknown => '距离未知';
-
-  @override
   String get hospital_distanceNote => '距离为直线距离，实际路程可能更远。';
 
   @override
@@ -3204,9 +3201,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hospital_closedToday => '今日休诊';
-
-  @override
-  String get hospital_hoursUnknown => '营业时间待确认';
 
   @override
   String hospital_opensAt(String time) {
@@ -3243,33 +3237,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hospital_holiday => '今天是韩国公休日';
 
   @override
-  String get hospital_pending => '待确认 · 请先致电再前往';
-
-  @override
-  String get hospital_pendingBody => '信息来自公开资料，可能与现状不同。请先致电确认是否诊疗鸟类再前往。';
-
-  @override
   String hospital_confirmedOn(String date) {
     return '已于 $date 向医院确认';
   }
 
   @override
-  String get hospital_nightUnknown => '夜间是否诊疗鸟类未确认';
+  String get hospital_callAhead => '前往前请致电询问能否接诊您的鸟，以及何时方便就诊。';
 
   @override
   String get hospital_nightNo => '夜间不诊疗鸟类';
 
   @override
-  String get hospital_noPhone => '暂无电话号码';
+  String get hospital_nightAsk => '夜间鸟类诊疗请致电询问';
 
   @override
-  String get hospital_noPhoneBody => '暂时没有电话号码。请在地图上找到医院，致电后再前往。';
-
-  @override
-  String get hospital_phoneUnconfirmed => '电话号码未确认';
-
-  @override
-  String get hospital_phoneUnconfirmedBody => '来自公共资料，可能有变化';
+  String get hospital_noPhoneBody => '请在地图上找到医院并查询电话号码。';
 
   @override
   String get hospital_call => '电话';
@@ -3295,7 +3277,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hospital_todayHours => '今日营业时间（韩国时间）';
 
   @override
-  String get hospital_hoursUnknownBody => '尚不清楚营业时间，前往前请致电确认。';
+  String get hospital_hoursUnknownBody => '前往前请先了解营业时间。';
 
   @override
   String get hospital_hoursHospitalOnly => '这是医院整体的营业时间，鸟类诊疗时间可能不同。';
@@ -3307,10 +3289,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hospital_address => '地址';
 
   @override
-  String get hospital_addressUnknown => '暂无地址';
-
-  @override
-  String get hospital_addressPartial => '暂无详细地址';
+  String get hospital_addressPartial => '请在地图上按医院名称查找';
 
   @override
   String get hospital_copy => '复制';
@@ -3346,7 +3325,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hospital_mapNaverWeb => '打开 Naver Map 网页版';
 
   @override
-  String get hospital_mapSearchNote => '没有确切位置，将按名称和地址搜索。请确认结果是否正确。';
+  String get hospital_mapSearchNote => '将按名称和地址搜索，请核对是否为该医院。';
 
   @override
   String get hospital_mapFailed => '无法打开地图';
@@ -3971,25 +3950,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String hospital_emergencyCount(int count) {
-    return '仅显示已确认夜间诊疗鸟类的医院 · $count家';
+    return '夜间诊疗鸟类 · $count家';
   }
 
   @override
-  String get hospital_emergencyNoneTitle => '目前还没有已确认夜间诊疗鸟类的医院';
-
-  @override
-  String get hospital_emergencyNoneHereTitle => '这里没有已确认夜间诊疗鸟类的医院';
-
-  @override
   String get hospital_emergencyNoneBody =>
-      '请先致电下面的医院，确认现在能否接诊您的鸟。即使名称中有“24”，也未确认夜间诊疗鸟类。';
+      '有些医院夜间不接诊鸟类，名称中有“24”的也一样。出发前请务必致电询问现在能否接诊您的鸟。';
 
   @override
-  String get hospital_emergencyNoPhones => '目前也没有已知电话的医院。请查看全部医院，并通过地图查找电话。';
+  String get hospital_emergencyNoPhones => '请从全部医院中选择，并在地图上查找电话。';
 
   @override
   String hospital_emergencySeeConfirmed(int count) {
-    return '查看全部已确认的$count家';
+    return '查看其他地区的 $count 家';
   }
 
   @override
@@ -3998,8 +3971,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get hospital_callFirstElsewhere =>
-      '该地区没有已知电话的医院，以下是其他地区的医院，按距离由近到远排列。';
+  String get hospital_callFirstElsewhere => '以下是其他地区的医院，按距离由近到远排列。';
 
   @override
   String get hospital_showAll => '查看全部医院';
@@ -4012,28 +3984,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String hospital_todayVisitCount(int count) {
-    return '已确认今天可就诊 · $count家';
+    return '今天可就诊 · $count家';
   }
 
   @override
   String hospital_phoneConsultCount(int count) {
-    return '已确认可电话咨询 · $count家';
+    return '可电话咨询 · $count家';
   }
 
   @override
-  String get hospital_todayVisitNone => '目前还没有已确认今天可就诊的医院';
-
-  @override
-  String get hospital_todayVisitNoneHere => '这里没有已确认今天可就诊的医院';
-
-  @override
   String get hospital_todayVisitAsk => '出发前请先致电，确认是否诊疗鸟类、今天能否就诊。';
-
-  @override
-  String get hospital_phoneConsultNone => '目前还没有已确认可电话咨询的医院';
-
-  @override
-  String get hospital_phoneConsultNoneHere => '这里没有已确认可电话咨询的医院';
 
   @override
   String get hospital_phoneConsultAsk => '电话咨询不能代替诊疗。如果鸟儿情况紧急，请在“急诊”中查找医院。';
@@ -4059,16 +4019,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hospital_consultNo => '不提供电话咨询';
 
   @override
-  String get hospital_hospitalOpenOnly => '医院营业中 · 是否接诊鸟类请致电确认';
+  String get hospital_hospitalOpenOnly => '医院营业中 · 鸟类诊疗请致电询问';
 
   @override
   String hospital_nightConfirmedOn(String date) {
-    return '已确认夜间诊疗鸟类 · $date';
+    return '夜间诊疗鸟类 · $date已向医院确认';
   }
 
   @override
   String hospital_nightOutdated(String date) {
-    return '夜间诊疗鸟类的确认日期为$date，需要重新确认';
+    return '夜间鸟类诊疗请致电询问（截至$date）';
   }
 
   @override
@@ -4088,17 +4048,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String hospital_outdated(String date) {
-    return '确认时间已久 · 请致电核实（$date确认）';
+    return '截至$date的信息 · 前往前请致电';
   }
 
   @override
-  String get hospital_outdatedBody => '鸟类诊疗、电话或营业时间可能已变更。请先致电确认是否诊疗鸟类再前往。';
+  String get hospital_outdatedBody => '信息可能已变更。前往前请致电询问是否接诊鸟类及诊疗时间。';
 
   @override
-  String get hospital_hoursOutdated => '这是以前确认的时间，可能已变更';
-
-  @override
-  String get hospital_phoneOutdated => '这是以前确认的电话，可能已变更';
+  String get hospital_hoursOutdated => '这是之前向医院了解的时间，前往前请致电。';
 
   @override
   String get hospital_viewMap => '地图';
@@ -4122,7 +4079,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String hospital_mapUnlocated(int count) {
-    return '有 $count 家医院因准确位置未知而未显示在地图上，可在列表中查看。';
+    return '另有 $count 家医院可在列表中查看。';
   }
 
   @override
@@ -4132,10 +4089,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hospital_mapReader => '医院地图。使用屏幕朗读时，可在列表中查看相同的医院。';
 
   @override
-  String get hospital_mapPinConfirmed => '已确认的医院';
-
-  @override
-  String get hospital_mapPinCheck => '需要确认的医院';
+  String get hospital_mapPinClinic => '鸟类诊疗医院';
 
   @override
   String get hospital_mapPinCall => '请先致电的医院';
@@ -4249,7 +4203,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String graph_referenceBody(String range) {
-    return '这是同品种成鸟较合适的体重范围（$range）。数值来自 Perch Care 的品种体重表，尚未经过兽医审核。合适的体重会因性别和天生体格而不同，请结合兽医的建议参考。';
+    return '这是同品种成鸟较合适的体重范围（$range）。数值来自 Perch Care 的品种体重表，仅供参考。合适的体重会因性别和天生体格而不同，请结合兽医的建议参考。';
   }
 
   @override
@@ -4259,7 +4213,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get graph_referenceNone => '品种未知或不在品种体重表中，因此不显示参考体重';
 
   @override
-  String get graph_referenceReview => '该品种的参考体重正在核对，暂不显示';
+  String get graph_referenceReview => '该品种不提供参考体重';
 
   @override
   String get graph_referenceAge => '登记生日或大致年龄后，可显示成鸟的参考体重';

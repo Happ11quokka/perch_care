@@ -279,8 +279,7 @@ class HospitalLocationNotice extends ConsumerWidget {
   }
 }
 
-/// 고른 진료에 맞는 병원을 보기 전에 알아야 할 것. 확인된 곳이 거의 없는 동안에는 없다고
-/// 밝히는 것이 보통의 화면이다.
+/// 고른 진료에 맞는 병원을 보기 전에 알아야 할 것.
 class HospitalNeedNotice extends ConsumerWidget {
   const HospitalNeedNotice(this.state, {super.key});
 
@@ -293,17 +292,13 @@ class HospitalNeedNotice extends ConsumerWidget {
       return HospitalNotice(title: l10n.hospital_listEmpty);
     }
     final (:results, :confirmed, elsewhere: _) = state.shown;
-    final (:noneTitle, :noneHereTitle, :ask, :askNoneConfirmed) =
-        l10n.hospitalNeedNotice(state.need!);
-    if (confirmed > 0) return HospitalNotice(body: ask);
     final total = state.confirmedTotal;
+    final ask = l10n.hospitalNeedAsk(state.need!, known: confirmed > 0);
+    if (confirmed > 0) return HospitalNotice(body: ask);
     return HospitalNotice(
-      title: total == 0 ? noneTitle : noneHereTitle,
-      body: results.isNotEmpty
-          ? askNoneConfirmed
-          : total == 0
+      body: results.isEmpty && total == 0
           ? l10n.hospital_emergencyNoPhones
-          : null,
+          : ask,
       child: total == 0
           ? null
           : PerchButton.secondary(
@@ -317,7 +312,7 @@ class HospitalNeedNotice extends ConsumerWidget {
   }
 }
 
-/// 확인된 목록이 아니라는 것을 카드 앞에서 밝힌다.
+/// 여기부터는 전화로 먼저 물어볼 병원이라는 것을 카드 앞에서 알린다.
 class HospitalCallFirstHeader extends StatelessWidget {
   const HospitalCallFirstHeader(
     this.need, {

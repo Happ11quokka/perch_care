@@ -524,23 +524,27 @@ def test_holidays_are_calculated_for_years_ahead(operator):
 ABROAD = {"overseas": True}
 
 
-def test_overseas_draft_is_only_for_the_operator_until_confirmed(operator, user, imported):
-    panda = by_source(operator, "cn-chengdu-01")
+def test_overseas_draft_shows_only_clinics_with_evidence(operator, user, imported):
+    panda, weak = by_source(operator, "cn-chengdu-01"), by_source(operator, "cn-shanghai-02")
     assert (panda["region"], panda["verification_status"], panda["address_complete"]) == ("chengdu", "pending", True)
     assert "coordinates" not in panda["missing"]
-    assert user.get("/hospitals/", params=ABROAD).json()["total"] == 110
-    assert user.get(f"/hospitals/{panda['id']}").status_code == 404
-    assert user.post(f"/hospitals/{panda['id']}/reports", json={"kind": "phone"}).status_code == 404
-
-    edit(operator, "cn-chengdu-01", **CONFIRMED)
     listed = user.get("/hospitals/", params=ABROAD).json()
+    assert listed["total"] == 110 + 16
     assert [h["name"] for h in listed["hospitals"] if h["region"] == "chengdu"] == [panda["name"]]
+    assert all(h["phone"] or h["address"] for h in listed["hospitals"] if h["source"] == "own_research")
     assert user.get(f"/hospitals/{panda['id']}").status_code == 200
+
+    # 새를 진료한다는 근거가 약한 곳은 병원에 확인할 때까지 운영자에게만 보인다
+    assert "shanghai" not in {h["region"] for h in listed["hospitals"]}
+    assert user.get(f"/hospitals/{weak['id']}").status_code == 404
+    assert user.post(f"/hospitals/{weak['id']}/reports", json={"kind": "phone"}).status_code == 404
+    edit(operator, "cn-shanghai-02", **CONFIRMED)
+    assert user.get(f"/hospitals/{weak['id']}").status_code == 200
     # overseas를 모르는 앱은 한국 병원으로 보여 주므로 보내지 않는다
     assert user.get("/hospitals/").json()["total"] == 110
 
     edit(operator, "cn-chengdu-01", is_active=False)  # 병원이 싣지 말아 달라고 했다
-    assert user.get("/hospitals/", params=ABROAD).json()["total"] == 110
+    assert user.get(f"/hospitals/{panda['id']}").status_code == 404
 
 
 def test_overseas_numbers_start_with_the_country_code(operator, imported):

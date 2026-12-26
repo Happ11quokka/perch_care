@@ -3,6 +3,7 @@ import csv
 import json
 import re
 from datetime import date, datetime, timedelta
+from functools import cache
 from pathlib import Path
 from uuid import UUID
 
@@ -160,7 +161,7 @@ def _international(phone: str, country: str) -> str:
 
 
 def _read_overseas_draft() -> dict[str, dict]:
-    """중국어권 초안. 병원에 확인할 때까지 운영자에게만 보인다."""
+    """중국어권 초안. 앱에는 _overseas_with_evidence의 병원만 보인다."""
     draft = {}
     with (DATA / "hospitals-cn-draft.csv").open(encoding="utf-8-sig") as f:
         for row in csv.DictReader(f):
@@ -187,6 +188,14 @@ def _read_overseas_draft() -> dict[str, dict]:
                 note=" · ".join(filter(None, (f"전화 순서: {r['call_priority']}", r["note"]))),
             )
     return draft
+
+
+@cache
+def _overseas_with_evidence() -> frozenset[str]:
+    """새를 진료한다는 공식 페이지나 보도가 있고(전화 순서 '먼저'), 전화번호나 주소로 찾아갈 수 있는 병원."""
+    with (DATA / "hospitals-cn-draft.csv").open(encoding="utf-8-sig") as f:
+        first = {r["id"] for r in csv.DictReader(f) if r["call_priority"].strip() == "먼저"}
+    return frozenset(i for i, d in _read_overseas_draft().items() if i in first and (d["phone"] or d["address"]))
 
 
 def _dump_week(week: dict | WeekHours | None) -> dict | None:
@@ -379,8 +388,9 @@ async def _calendars(db: AsyncSession) -> dict[str, HolidayCalendar]:
 
 
 def _shown(h: Hospital | None) -> bool:
-    """앱에 보일 병원. 해외 병원은 병원에 확인하고 동의를 받은 뒤에만 보인다."""
-    return h is not None and h.is_active and (country_of(h.region) == "KR" or h.verification_status == "confirmed")
+    """앱에 보일 병원. 해외 병원은 새를 진료한다는 근거가 있거나 운영자가 병원에 확인한 곳만 보인다."""
+    return h is not None and h.is_active and (
+        country_of(h.region) == "KR" or h.verification_status == "confirmed" or h.source_id in _overseas_with_evidence())
 
 
 def verified_until(h: Hospital) -> date | None:

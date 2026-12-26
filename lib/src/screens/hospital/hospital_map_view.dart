@@ -104,7 +104,7 @@ class _HospitalMapViewState extends ConsumerState<HospitalMapView> {
                         ),
                       ),
                     _Legend({for (final pin in pins) pin.kind}),
-                    // 핀을 골라 전화하려는 때에도 보여야 한다. 확인된 곳이 없다는 안내가 보일 때는 거기에 있다.
+                    // 핀을 골라 전화하려는 때에도 보여야 한다. 다른 안내가 보일 때는 거기에 있다.
                     if (state.emergencyOnly &&
                         (selected != null || state.shown.confirmed > 0))
                       HospitalNotice(body: l10n.emergency_callBefore),
@@ -195,7 +195,9 @@ class _Legend extends StatelessWidget {
             runSpacing: AppSpacing.xs,
             children: [
               for (final kind in HospitalPinKind.values)
-                if (kinds.contains(kind))
+                // 보통 핀뿐이면 화면 제목과 같은 말이라 적지 않는다.
+                if (kinds.contains(kind) &&
+                    (kind != HospitalPinKind.clinic || kinds.length > 1))
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     spacing: AppSpacing.xs,
@@ -208,10 +210,8 @@ class _Legend extends StatelessWidget {
                       Flexible(
                         child: Text(
                           switch (kind) {
-                            HospitalPinKind.confirmed =>
-                              l10n.hospital_mapPinConfirmed,
-                            HospitalPinKind.needsCheck =>
-                              l10n.hospital_mapPinCheck,
+                            HospitalPinKind.clinic =>
+                              l10n.hospital_mapPinClinic,
                             HospitalPinKind.callFirst =>
                               l10n.hospital_mapPinCall,
                           },
