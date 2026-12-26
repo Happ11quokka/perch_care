@@ -244,7 +244,7 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
     return health?.petId == _actions.pet.id ? health : null;
   }
 
-  /// 체중 그래프 아래의 기록 부족 안내와 분석 정확도.
+  /// 체중 카드 아래의 기록 부족 안내와 분석 정확도. 보여 줄 것이 있을 때만 있다.
   List<Widget> _analysisCards() {
     final health = _healthOfPet;
     final note = ref.watch(
@@ -254,14 +254,17 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
         (health?.includes(_detail.weights, todayMood: note?.mood) ?? false)
             ? health
             : null;
+    final needed = current?.message == HealthMessage.needRecords &&
+            ref.watch(weighedDaysProvider) >= recordsForTrend
+        ? current!.recordsNeeded
+        : 0;
     return [
       for (final card in [
-        RecordsNeededNotice(
-          weighedDays: ref.watch(weighedDaysProvider),
-          health: current,
-        ),
-        // 정확도는 지금의 기록을 본 것이라 지난 날에는 보여 주지 않는다.
-        if (_detail.isToday) AccuracyGauge(health: current),
+        if (needed > 0) RecordsNeededNotice(needed: needed),
+        // 정확도는 지금의 기록을 본 것이라 지난 날에는 보여 주지 않는다. 급성장기에는
+        // 평소와 비교하지 않아 정확도도 없다.
+        if (_detail.isToday && (current == null || current.accuracy != null))
+          AccuracyGauge(health: current),
       ])
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -281,9 +284,12 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
         trailing: const GraphPeriodToggle(),
         children: [
           for (final meal in record.meals)
-            _MealRow(
-              meal: meal,
-              onMore: meal.canDelete ? () => _changeMeal(meal) : null,
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: _MealRow(
+                meal: meal,
+                onMore: meal.canDelete ? () => _changeMeal(meal) : null,
+              ),
             ),
           if (record.meals.where((m) => !m.isServing).length > 1)
             Text(
@@ -291,6 +297,15 @@ class _DayDetailViewState extends ConsumerState<DayDetailView> {
               style: PerchText.caption.copyWith(color: AppColors.textSecondary),
             ),
           if (isKnown && record.meals.isEmpty) _Empty(l10n.dayDetail_noFood),
+          if (isKnown || record.meals.isNotEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: Divider(
+                height: 1,
+                thickness: 1,
+                color: AppColors.lineDefault,
+              ),
+            ),
           FoodGraph(
             day: _detail.day,
             onSelectDay: widget.onSelectDay,
@@ -642,10 +657,7 @@ class _RecordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm,
-      ),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: const BoxDecoration(
         color: AppColors.surfaceSunken,
         borderRadius: AppRadius.radiusLg,
@@ -654,24 +666,29 @@ class _RecordCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.xs,
         children: [
-          ConstrainedBox(
+          Container(
             constraints: const BoxConstraints(minHeight: 44),
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    style: PerchText.label.copyWith(
-                      color: AppColors.textSecondary,
+            alignment: Alignment.center,
+            child: SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      style: PerchText.label.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ),
-                ),
-                ?trailing,
-                if (onMore != null) _MoreButton(record: title, onTap: onMore!),
-              ],
+                  ?trailing,
+                  if (onMore != null)
+                    _MoreButton(record: title, onTap: onMore!),
+                ],
+              ),
             ),
           ),
           ...children,
@@ -755,8 +772,10 @@ class _WeightRow extends StatelessWidget {
       if (isMain && !isOnly) l10n.dayDetail_representative,
     ].join(' · ');
     return _Row(
-      title: isOnly ? null : weight,
-      caption: caption,
+      lines: [
+        if (!isOnly) Text(weight, style: _Row.valueStyle),
+        Text(caption, style: _Row.captionStyle),
+      ],
       trailing: onMore == null
           ? null
           : _MoreButton(record: '$weight, $caption', onTap: onMore!),
@@ -783,9 +802,14 @@ class _MealRow extends StatelessWidget {
       ?_timeText(context, meal.hour, meal.minute),
     ].join(' · ');
     return _Row(
-      title: grams,
-      caption: caption,
-      note: meal.memo,
+      lines: [
+        Text(
+          caption,
+          style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
+        ),
+        Text(grams, style: _Row.valueStyle),
+        if (meal.memo case final memo?) Text(memo, style: _Row.captionStyle),
+      ],
       trailing: onMore == null
           ? null
           : _MoreButton(record: '$caption, $grams', onTap: onMore!),
@@ -800,23 +824,18 @@ String? _timeText(BuildContext context, int? hour, int? minute) =>
             .formatTimeOfDay(TimeOfDay(hour: hour, minute: minute));
 
 class _Row extends StatelessWidget {
-  const _Row({
-    required this.title,
-    required this.caption,
-    this.note,
-    this.trailing,
-  });
+  const _Row({required this.lines, this.trailing});
 
-  final String? title;
-  final String caption;
-  final String? note;
+  final List<Widget> lines;
   final Widget? trailing;
+
+  static final valueStyle =
+      PerchText.titleS.copyWith(color: AppColors.textPrimary);
+  static final captionStyle =
+      PerchText.caption.copyWith(color: AppColors.textSecondary);
 
   @override
   Widget build(BuildContext context) {
-    final captionStyle = PerchText.caption.copyWith(
-      color: AppColors.textSecondary,
-    );
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 44),
       child: Row(
@@ -826,17 +845,7 @@ class _Row extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (title case final title?)
-                    Text(
-                      title,
-                      style: PerchText.titleS.copyWith(
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  Text(caption, style: captionStyle),
-                  if (note case final note?) Text(note, style: captionStyle),
-                ],
+                children: lines,
               ),
             ),
           ),

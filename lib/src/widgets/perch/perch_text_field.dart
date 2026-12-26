@@ -62,7 +62,7 @@ class PerchTextField extends StatelessWidget {
   /// 입력란 안 오른쪽의 버튼 (44x44).
   final Widget? trailing;
 
-  /// 대문자와 숫자로 된 코드. 자동 고침이 바꾸지 않게 한다.
+  /// 대문자와 숫자로 된 코드. 자동 고침이 바꾸지 않게 하고 글자를 크고 진하게 쓴다.
   final bool code;
 
   bool get _multiline => maxLines != 1;
@@ -102,7 +102,8 @@ class PerchTextField extends StatelessWidget {
       onTap: onTap,
       readOnly: onTap != null,
       cursorColor: AppColors.textPrimary,
-      style: PerchText.body.copyWith(color: AppColors.textPrimary),
+      style: (code ? PerchText.titleS : PerchText.body)
+          .copyWith(color: AppColors.textPrimary),
       decoration: InputDecoration(
         isDense: true,
         filled: true,

@@ -126,6 +126,25 @@ class _RecordExportSheetState extends ConsumerState<_RecordExportSheet> {
     onPicked(DateTime(picked.year, picked.month, picked.day!));
   }
 
+  /// "전체" 칩. 고른 새들의 첫 기록일을 모두 알 때만 기간을 붙인다.
+  String _allPeriod(AppLocalizations l10n, Set<String> petIds) {
+    final firsts = [
+      for (final id in petIds) ref.watch(firstRecordDayProvider(id)),
+    ];
+    final days = [for (final first in firsts) ?first.valueOrNull];
+    if (days.isEmpty || firsts.any((first) => !first.hasValue)) {
+      return l10n.export_periodAll;
+    }
+    final start = days.reduce((a, b) => a.isBefore(b) ? a : b);
+    final today = ref.watch(todayProvider);
+    final format = start.year == today.year
+        ? DateFormat('M/d')
+        : DateFormat.yMd(l10n.localeName);
+    return l10n.export_periodAllDates(
+      l10n.graph_dates(format.format(start), format.format(today)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -177,7 +196,7 @@ class _RecordExportSheetState extends ConsumerState<_RecordExportSheet> {
             title: l10n.export_period,
             chips: [
               for (final (period, label) in [
-                (ExportPeriod.all, l10n.export_periodAll),
+                (ExportPeriod.all, _allPeriod(l10n, state.petIds)),
                 (ExportPeriod.last30Days, l10n.export_period30),
                 (ExportPeriod.custom, l10n.export_periodCustom),
               ])

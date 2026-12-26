@@ -399,10 +399,9 @@ class _Summary extends StatelessWidget {
         // 공유 링크의 그래프와 같다. 잰 날은 점으로 보인다.
         joinWithin: summary.end.difference(summary.start).inDays + 1,
       ),
-      Text(
-        l10n.visitSummary_weightDays(days.length),
-        textAlign: TextAlign.center,
-        style: _bodyStyle.copyWith(color: AppColors.textSecondary),
+      RecordedDaysText(
+        days: days.length,
+        sentence: l10n.visitSummary_weightDays,
       ),
       if (days.any((d) => d.measurementCount > 1))
         Text(l10n.visitSummary_dailyRule, style: _quietStyle),

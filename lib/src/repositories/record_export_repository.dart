@@ -8,6 +8,10 @@ import '../services/sync/sync_service.dart';
 
 /// 기록 내보내기. 파일은 서버가 만든다. 모든 기간의 기록과 사진 확인 문구가 서버에만 있다.
 abstract class RecordExportRepository {
+  /// 서버에 있는 이 새의 기록 가운데 파일에 들어갈 첫날. 기록이 없으면 null이다.
+  /// 하나라도 받지 못하면 예외가 난다.
+  Future<DateTime?> firstRecordDay(String petId);
+
   /// 아직 서버에 없어 파일에 빠질 기록을 먼저 보내 보고, 남은 수를 돌려준다.
   Future<int> sendUnsent(RecordExportRequest request);
 
@@ -40,6 +44,46 @@ class RecordExportRepositoryImpl implements RecordExportRepository {
     ExportItem.memo: [SyncService.dailyNoteType],
     ExportItem.photo: <String>[],
   };
+
+  /// 서버의 `record_export_service._rows`가 파일에 넣는 것과 같은 기록만 센다.
+  @override
+  Future<DateTime?> firstRecordDay(String petId) async {
+    Future<List<DateTime>> days(
+      String path,
+      DateTime? Function(Map<String, dynamic> json) dayOf,
+    ) async =>
+        [
+          for (final json in await _api.get('/pets/$petId/$path') as List)
+            ?dayOf(json as Map<String, dynamic>),
+        ];
+    DateTime day(Map<String, dynamic> json) =>
+        DateTime.parse(json['recorded_date'] as String);
+
+    final found = await Future.wait([
+      days('weights/', (json) => (json['weight'] as num) > 0 ? day(json) : null),
+      days(
+        'food-records/daily-totals',
+        (json) => json['eaten_grams'] == null ? null : day(json),
+      ),
+      days(
+        'daily-records/',
+        (json) => json['mood'] == null &&
+                ((json['notes'] as String?) ?? '').trim().isEmpty
+            ? null
+            : day(json),
+      ),
+      days('health-checks/', (json) {
+        if (json['check_type'] == 'food' || json['status'] == 'error') {
+          return null;
+        }
+        final at = DateTime.parse(json['checked_at'] as String).toLocal();
+        return DateTime(at.year, at.month, at.day);
+      }),
+    ]);
+    return found
+        .expand((days) => days)
+        .fold<DateTime?>(null, (a, b) => a == null || b.isBefore(a) ? b : a);
+  }
 
   @override
   Future<int> sendUnsent(RecordExportRequest request) async {

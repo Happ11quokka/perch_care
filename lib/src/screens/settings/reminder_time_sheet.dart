@@ -27,6 +27,26 @@ Future<TimeOfDay?> showReminderTimeSheet(
   );
 }
 
+const _morning = TimeOfDay(hour: 9, minute: 0);
+const _evening = TimeOfDay(hour: 20, minute: 0);
+
+/// 시간을 저장한 뒤의 토스트 문구. 정각이면 시트의 "오후 8시"처럼 분을 뺀다.
+String reminderSavedText(BuildContext context, TimeOfDay time) {
+  final l10n = AppLocalizations.of(context);
+  final names = MaterialLocalizations.of(context);
+  return l10n.reminderSheet_saved(switch (time) {
+    _morning => l10n.reminderSheet_morning,
+    _evening => l10n.reminderSheet_evening,
+    TimeOfDay(minute: 0) => l10n.reminderSheet_hour(
+        time.period == DayPeriod.am
+            ? names.anteMeridiemAbbreviation
+            : names.postMeridiemAbbreviation,
+        time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod,
+      ),
+    _ => time.format(context),
+  });
+}
+
 class _ReminderTimeSheet extends StatefulWidget {
   const _ReminderTimeSheet({
     required this.initial,
@@ -45,9 +65,6 @@ class _ReminderTimeSheet extends StatefulWidget {
 }
 
 class _ReminderTimeSheetState extends State<_ReminderTimeSheet> {
-  static const _morning = TimeOfDay(hour: 9, minute: 0);
-  static const _evening = TimeOfDay(hour: 20, minute: 0);
-
   late TimeOfDay _time = widget.initial;
 
   bool get _isCustom => _time != _morning && _time != _evening;

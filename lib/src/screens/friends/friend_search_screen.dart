@@ -54,6 +54,7 @@ class _FriendSearchScreenState extends ConsumerState<FriendSearchScreen> {
 
     return SettingsPage(
       title: l10n.friend_find,
+      titleAtStart: true,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,
@@ -349,6 +350,8 @@ class _MyCode extends ConsumerWidget {
               ),
               PerchButton.text(
                 label: l10n.friend_copy,
+                textStyle:
+                    PerchText.label.copyWith(color: AppColors.textPrimary),
                 onPressed: () => copyFriendCode(context, code),
               ),
             ],

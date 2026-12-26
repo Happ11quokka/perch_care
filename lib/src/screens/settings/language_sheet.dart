@@ -30,6 +30,7 @@ class _LanguageSheet extends ConsumerWidget {
     return PerchBottomSheet(
       title: l10n.profile_languageSelect,
       child: Column(
+        spacing: AppSpacing.sm,
         children: [
           for (final locale in [null, ...LocaleProvider.supportedLocales])
             _LanguageRow(

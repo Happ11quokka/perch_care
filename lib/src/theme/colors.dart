@@ -107,4 +107,11 @@ class AppColors {
     end: Alignment.bottomCenter,
     colors: [brandPrimary, brandDark],
   );
+
+  /// 그래프에서 고른 날의 알약. 지도 핀과 반대로 위가 진하다.
+  static const LinearGradient chartPillGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [brandDark, brandPrimary],
+  );
 }

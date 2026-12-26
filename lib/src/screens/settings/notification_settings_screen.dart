@@ -68,8 +68,7 @@ class _Settings extends ConsumerWidget {
       ref
           .read(notificationSettingsViewModelProvider.notifier)
           .setReminderTime(time),
-      savedMessage: AppLocalizations.of(context)
-          .reminderSheet_saved(time.format(context)),
+      savedMessage: reminderSavedText(context, time),
     );
   }
 

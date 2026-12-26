@@ -509,6 +509,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reminderSheet_custom => '自选时间';
 
   @override
+  String reminderSheet_hour(String period, int hour) {
+    return '$period$hour点';
+  }
+
+  @override
   String reminderSheet_saved(String time) {
     return '我们会在每天 $time 提醒您';
   }
@@ -2718,8 +2723,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String visitSummary_weightDays(int count) {
-    return '共记录了$count天';
+  String visitSummary_weightDays(String days) {
+    return '共记录了$days';
   }
 
   @override
@@ -2781,6 +2786,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get export_periodAll => '全部';
+
+  @override
+  String export_periodAllDates(String dates) {
+    return '全部（$dates）';
+  }
 
   @override
   String get export_period30 => '最近30天';
@@ -4131,8 +4141,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String graph_weightTotal(String name, int count) {
-    return '$name的体重共记录了$count天';
+  String graph_dayCount(int count) {
+    return '$count天';
+  }
+
+  @override
+  String graph_weightTotal(String name, String days) {
+    return '$name的体重共记录了$days';
   }
 
   @override
@@ -4152,7 +4167,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String graph_foodAverage(int days, String grams) {
-    return '记录了进食量的$days天日均 $grams g';
+    return '记录了$days天 · 平均 $grams g';
   }
 
   @override

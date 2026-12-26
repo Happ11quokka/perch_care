@@ -89,7 +89,7 @@ class _ReminderPromptHostState extends ConsumerState<ReminderPromptHost> {
       final permission = await _viewModel.accept(time);
       if (!mounted) return;
       message = permission == PushPermission.granted
-          ? l10n.reminderSheet_saved(time.format(context))
+          ? reminderSavedText(context, time)
           : l10n.reminderPrompt_denied;
     } catch (_) {
       message = l10n.notificationSettings_saveFailed;

@@ -211,6 +211,13 @@
   "reminderSheet_morning": "上午9点",
   "reminderSheet_evening": "晚上8点",
   "reminderSheet_custom": "自选时间",
+  "reminderSheet_hour": "{period}{hour}点",
+  "@reminderSheet_hour": {
+    "placeholders": {
+      "period": { "type": "String" },
+      "hour": { "type": "int" }
+    }
+  },
   "reminderSheet_saved": "我们会在每天 {time} 提醒您",
   "@reminderSheet_saved": {
     "placeholders": {
@@ -899,7 +906,7 @@
   "visitSummary_weightTitle": "最近30天体重",
   "visitSummary_weightRange": "最低 {low} g · 最高 {high} g",
   "visitSummary_weightChange": "与{date}相比 {diff} g",
-  "visitSummary_weightDays": "共记录了{count}天",
+  "visitSummary_weightDays": "共记录了{days}",
   "visitSummary_dailyRule": "一天测量多次时，显示您最后一次手动测量的数值。链接中会显示所有测量值。",
   "visitSummary_weightNone": "最近30天没有体重记录",
   "visitSummary_photosTitle": "照片中可见的情况",
@@ -917,6 +924,8 @@
   "export_birds": "鸟（可多选）",
   "export_period": "时间范围",
   "export_periodAll": "全部",
+  "export_periodAllDates": "全部（{dates}）",
+  "@export_periodAllDates": {"placeholders": {"dates": {"type": "String"}}},
   "export_period30": "最近30天",
   "export_periodCustom": "自选日期",
   "export_start": "开始日期",
@@ -1326,12 +1335,14 @@
   "@graph_datesSpoken": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}},
   "graph_recorded": "{total}天中记录了{days}天",
   "@graph_recorded": {"placeholders": {"total": {"type": "int"}, "days": {"type": "int"}}},
-  "graph_weightTotal": "{name}的体重共记录了{count}天",
-  "@graph_weightTotal": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "graph_dayCount": "{count}天",
+  "@graph_dayCount": {"placeholders": {"count": {"type": "int"}}},
+  "graph_weightTotal": "{name}的体重共记录了{days}",
+  "@graph_weightTotal": {"placeholders": {"name": {"type": "String"}, "days": {"type": "String"}}},
   "graph_weightSpoken": "体重图表，{dates}，{recorded}。最初 {first} g，最后 {last} g，最低 {low} g，最高 {high} g",
   "@graph_weightSpoken": {"placeholders": {"dates": {"type": "String"}, "recorded": {"type": "String"}, "first": {"type": "String"}, "last": {"type": "String"}, "low": {"type": "String"}, "high": {"type": "String"}}},
   "graph_weightEmpty": "这段时间没有体重记录",
-  "graph_foodAverage": "记录了进食量的{days}天日均 {grams} g",
+  "graph_foodAverage": "记录了{days}天 · 平均 {grams} g",
   "@graph_foodAverage": {"placeholders": {"days": {"type": "int"}, "grams": {"type": "String"}}},
   "graph_foodUnknown": "不含未知的{days}天",
   "@graph_foodUnknown": {"placeholders": {"days": {"type": "int"}}},
