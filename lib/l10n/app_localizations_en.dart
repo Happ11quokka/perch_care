@@ -532,6 +532,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderSheet_custom => 'Pick a time';
 
   @override
+  String reminderSheet_hour(String period, int hour) {
+    return '$hour $period';
+  }
+
+  @override
   String reminderSheet_saved(String time) {
     return 'We\'ll remind you every day at $time';
   }
@@ -682,6 +687,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String records_weightYesterday(String weight) {
+    return 'Yesterday $weight g';
+  }
+
+  @override
   String records_weightLast(String weight, String date) {
     return 'Last record $weight g · $date';
   }
@@ -743,7 +753,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: 'Weigh $count more times',
       one: 'Weigh 1 more time',
     );
-    return 'Not enough recent records. $_temp0 to compare with usual';
+    return '$_temp0 to compare with usual';
   }
 
   @override
@@ -2941,14 +2951,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String visitSummary_weightDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Recorded on $count days',
-      one: 'Recorded on 1 day',
-    );
-    return '$_temp0';
+  String visitSummary_weightDays(String days) {
+    return 'Recorded on $days';
   }
 
   @override
@@ -3019,6 +3023,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get export_periodAll => 'All';
+
+  @override
+  String export_periodAllDates(String dates) {
+    return 'All ($dates)';
+  }
 
   @override
   String get export_period30 => 'Last 30 days';
@@ -4527,14 +4536,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String graph_weightTotal(String name, int count) {
+  String graph_dayCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days of weight records for $name',
-      one: '1 day of weight records for $name',
+      other: '$count days',
+      one: '1 day',
     );
     return '$_temp0';
+  }
+
+  @override
+  String graph_weightTotal(String name, String days) {
+    return '$days of weight records for $name';
   }
 
   @override
@@ -4557,10 +4571,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$grams g a day over $days recorded days',
-      one: '$grams g on 1 recorded day',
+      other: '$days days recorded',
+      one: '1 day recorded',
     );
-    return '$_temp0';
+    return '$_temp0 · average $grams g';
   }
 
   @override

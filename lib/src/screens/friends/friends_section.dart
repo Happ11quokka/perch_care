@@ -93,6 +93,7 @@ class _FriendsSectionState extends ConsumerState<FriendsSection> {
             if (all.requests.isNotEmpty)
               SettingsGroup(
                 title: l10n.friend_requests,
+                dividerInset: AppSpacing.lg,
                 rows: [
                   for (final request in all.requests)
                     _RequestRow(
@@ -112,6 +113,7 @@ class _FriendsSectionState extends ConsumerState<FriendsSection> {
                         all.friends.length,
                         all.togetherCount,
                       ),
+                dividerInset: AppSpacing.lg,
                 rows: [for (final friend in all.friends) _FriendRow(friend)],
               ),
           ],

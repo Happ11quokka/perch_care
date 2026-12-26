@@ -202,6 +202,20 @@ class _Groups extends StatelessWidget {
   }
 }
 
+/// 제목만으로 뜻이 통해 설명을 보이지 않는 종류. 푸시에는 설명이 그대로 있다.
+///
+/// 요청은 무엇이 공유되는지 알고 답해야 하고, 모르는 종류는 제목으로 충분한지
+/// 알 수 없으므로 여기에 넣지 않는다.
+bool _titleSaysItAll(Map<String, dynamic> data) => const {
+      'daily_reminder',
+      'weekly_insight',
+      // data가 저장되기 전의 기록 알림과 주간 요약.
+      'reminder',
+      'insight',
+      'friend_poke',
+      'friend_cheer',
+    }.contains(data['type']);
+
 /// 알림 한 줄. 누르면 관련 화면을 열고, 옆으로 밀면 지운다.
 class _NotificationRow extends ConsumerStatefulWidget {
   const _NotificationRow(
@@ -281,7 +295,8 @@ class _NotificationRowState extends ConsumerState<_NotificationRow> {
           notification.title,
           style: PerchText.bodyS.copyWith(color: AppColors.textPrimary),
         ),
-        if (notification.message.isNotEmpty)
+        if (notification.message.isNotEmpty &&
+            !_titleSaysItAll(notification.data))
           Text(notification.message, style: secondary),
         Text(_time(context), style: secondary),
       ],

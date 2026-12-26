@@ -72,7 +72,8 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   bool _wasVisible = true;
   _Section _section = _Section.record;
 
-  /// 방금 체중을 저장한 새. 이 새를 보는 동안 반짝이를 보여 준다.
+  /// 방금 체중을 저장한 새. 다음 단계를 마치거나 다른 새를 고를 때까지 `+1`, 반짝이,
+  /// 쉼터 소개를 보여 준다.
   String? _celebratedPetId;
 
   @override
@@ -364,6 +365,16 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
     final pet = activePet.valueOrNull;
     // 분할 버튼이나 새를 바꾸는 동안에도 캘린더에서 보던 달과 날짜를 기억한다.
     ref.listen(recordsCalendarViewModelProvider, (_, _) {});
+    // 날짜 상세에서 사료를 더해도 다음 단계로 넘어간다. 기록이 바뀐 것이라 화면은
+    // 어차피 다시 그려진다.
+    ref.listen(
+      recordsHomeViewModelProvider.select((s) => s.valueOrNull?.nextStep),
+      (before, _) {
+        if (before == RecordStep.food || before == RecordStep.memo) {
+          _celebratedPetId = null;
+        }
+      },
+    );
 
     final Widget body;
     if (pet == null && activePet.isLoading) {
@@ -772,20 +783,11 @@ class _HealthLine extends StatelessWidget {
       child: Row(
         spacing: AppSpacing.sm,
         children: [
-          Container(
-            width: 20,
-            height: 20,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: attention ? null : AppColors.textTertiary,
-              gradient: attention ? AppColors.brandGradient : null,
-            ),
-            child: const PerchIcon(
-              PerchIconData.angbaksaFace,
-              size: 14,
-              color: AppColors.onBrandPrimary,
-            ),
+          PerchIcon(
+            PerchIconData.angbaksaFace,
+            size: 20,
+            color:
+                attention ? AppColors.statusCaution : AppColors.textSecondary,
           ),
           Expanded(
             child: Semantics(
@@ -795,6 +797,7 @@ class _HealthLine extends StatelessWidget {
                 children: [
                   Text(
                     text.line,
+                    semanticsLabel: spokenHealthText(text.line),
                     style: PerchText.bodyS.copyWith(
                       color: attention || text.status == null
                           ? AppColors.textPrimary

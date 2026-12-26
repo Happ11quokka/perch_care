@@ -167,7 +167,7 @@ String? fromUsualText(AppLocalizations l10n, HealthState? health) {
       : l10n.health_aboveUsual(percent);
 }
 
-/// 오늘 체중, 없으면 지난 체중과 그 날짜.
+/// 오늘 체중, 없으면 어제 체중이나 지난 체중과 그 날짜.
 String _weight(BuildContext context, WeightHistory weights) {
   final l10n = AppLocalizations.of(context);
   final now = DateTime.now();
@@ -176,22 +176,39 @@ String _weight(BuildContext context, WeightHistory weights) {
     return l10n.records_weightToday(today.weight.toStringAsFixed(1));
   }
   final last = weights.before(now);
-  return last == null
-      ? l10n.records_weightNone
+  if (last == null) return l10n.records_weightNone;
+  final weight = last.weight.toStringAsFixed(1);
+  return WeightHistory.isDayBefore(last.date, now)
+      ? l10n.records_weightYesterday(weight)
       : l10n.records_weightLast(
-          last.weight.toStringAsFixed(1),
-          MaterialLocalizations.of(context).formatShortMonthDay(last.date),
+          weight,
+          _unbroken(
+            MaterialLocalizations.of(context).formatShortMonthDay(last.date),
+          ),
         );
 }
 
-/// 체중과 앞선 기록과의 차이. 좋고 나쁨은 말하지 않는다.
+const _noBreakSpace = '\u00A0';
+const _wordJoiner = '\u2060';
+
+/// 줄이 바뀔 때 통째로 내려가는 말. 한국어와 중국어는 글자 사이 어디서나 줄이 바뀐다.
+String _unbroken(String text) =>
+    text.replaceAll(' ', _noBreakSpace).split('').join(_wordJoiner);
+
+/// [healthText]와 [weightChangeText]의 말을 화면 읽기에 줄 때 쓴다. 줄바꿈을 막는
+/// 글자가 "12월"을 끊어 읽게 하지 않도록 뺀다.
+String spokenHealthText(String text) =>
+    text.replaceAll(_noBreakSpace, ' ').replaceAll(_wordJoiner, '');
+
+/// 체중과 앞선 기록과의 차이, 첫 기록이면 그 말. 좋고 나쁨은 말하지 않는다.
 String weightChangeText(BuildContext context, WeightHistory weights) {
   final l10n = AppLocalizations.of(context);
   final now = DateTime.now();
   final text = _weight(context, weights);
   final today = weights.on(now);
   final last = weights.before(now);
-  if (today == null || last == null) return text;
+  if (today == null) return text;
+  if (last == null) return '${l10n.weightSheet_first} · $text';
 
   // 화면에 보이는 0.1g 단위로 비교해야 숫자와 말이 어긋나지 않는다.
   final tenths = (today.weight * 10).round() - (last.weight * 10).round();
