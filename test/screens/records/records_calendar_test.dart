@@ -25,6 +25,7 @@ import 'package:perch_care/src/screens/records/month_calendar.dart';
 import 'package:perch_care/src/screens/records/records_home_screen.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
+import 'package:perch_care/src/widgets/perch/perch.dart';
 import 'package:perch_care/src/widgets/today_watcher.dart';
 
 import '../../support/analytics_events.dart';
@@ -116,9 +117,15 @@ void main() {
         });
   });
 
-  Future<void> openCalendar(WidgetTester tester) async {
+  Future<void> openCalendar(
+    WidgetTester tester, {
+    Size size = const Size(390, 760),
+    double textScale = 1,
+  }) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 760);
+    tester.view.physicalSize = size;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     addTearDown(tester.view.reset);
     final container = ProviderContainer(overrides: [
       weightRepositoryProvider.overrideWithValue(weightRepo),
@@ -202,6 +209,42 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(DayDetailView), findsOneWidget);
   });
+
+  for (final (size, textScale) in const [
+    (Size(390, 760), 1.0),
+    (Size(320, 504), 1.0),
+    (Size(320, 504), 2.0),
+  ]) {
+    // 2026년 10월은 다섯 주, 8월은 여섯 주다.
+    for (final today in [
+      DateTime(2026, 10, 1),
+      DateTime(2026, 10, 9),
+      DateTime(2026, 10, 14),
+      DateTime(2026, 10, 20),
+      DateTime(2026, 10, 31),
+      DateTime(2026, 8, 31),
+    ]) {
+      testWidgets(
+          '잠긴 안내가 오늘(${today.month}/${today.day})을 가리지 않는다: '
+          '${size.width}x${size.height}, 글자 $textScale배', (tester) async {
+        clock = () => today.add(const Duration(hours: 9));
+        await openCalendar(tester, size: size, textScale: textScale);
+        final card = tester.getRect(
+          find.ancestor(of: lockMessage, matching: find.byType(PerchCard)),
+        );
+        expect(card.overlaps(tester.getRect(day(today.day))), isFalse);
+        expect(tester.takeException(), isNull);
+        if (textScale == 1) {
+          expect(find.text('체중 재기').hitTestable(), findsOneWidget);
+        }
+        await tester.ensureVisible(find.text('체중 재기'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('체중 재기'));
+        await tester.pumpAndSettle();
+        expect(find.text('저장'), findsOneWidget);
+      });
+    }
+  }
 
   testWidgets('잠긴 캘린더를 연 것과 거기서 시작한 체중을 나눠 남긴다', (tester) async {
     final events = recordAnalyticsEvents();

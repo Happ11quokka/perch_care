@@ -149,6 +149,13 @@ class RecordExportViewModel
       DateTime(day.year, day.month, day.day - days);
 }
 
+/// 새 하나의 첫 기록일. 기록이 없으면 null이다.
+final firstRecordDayProvider = FutureProvider.autoDispose
+    .family<DateTime?, String>(
+  (ref, petId) =>
+      ref.watch(recordExportRepositoryProvider).firstRecordDay(petId),
+);
+
 final recordExportViewModelProvider = NotifierProvider.autoDispose
     .family<RecordExportViewModel, RecordExportState, RecordExportStart>(
   RecordExportViewModel.new,

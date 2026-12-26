@@ -30,22 +30,32 @@ class MonthCalendar extends StatelessWidget {
   /// null이면 다음 달 화살표가 흐려진다.
   final VoidCallback? onNextMonth;
 
+  /// 1일 앞의 빈칸. 일요일부터 시작한다.
+  static int _leading(DateTime month) =>
+      DateTime(month.year, month.month).weekday % DateTime.daysPerWeek;
+
+  static int weeksIn(DateTime month) =>
+      weekOf(DateTime(month.year, month.month + 1, 0)) + 1;
+
+  /// [day]가 그 달의 몇째 줄인지. 0부터 센다.
+  static int weekOf(DateTime day) =>
+      (_leading(day) + day.day - 1) ~/ DateTime.daysPerWeek;
+
+  static const double bottomPadding = AppSpacing.lg;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final material = MaterialLocalizations.of(context);
-    // 일요일부터 시작한다.
-    final leading = month.weekday % DateTime.daysPerWeek;
-    final weeks =
-        ((leading + DateUtils.getDaysInMonth(month.year, month.month)) / 7)
-            .ceil();
+    final leading = _leading(month);
+    final weeks = weeksIn(month);
 
     return PerchCard(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.sm,
         AppSpacing.lg,
-        AppSpacing.lg,
+        bottomPadding,
       ),
       // 일곱 칸은 폭이 정해져 있어 글자가 끝없이 커질 수 없다.
       child: MediaQuery.withClampedTextScaling(
@@ -193,6 +203,8 @@ class CalendarDay extends StatelessWidget {
   final bool hasRecord;
   final VoidCallback? onTap;
 
+  static const double minHeight = 52;
+
   @override
   Widget build(BuildContext context) {
     final Color color;
@@ -221,7 +233,7 @@ class CalendarDay extends StatelessWidget {
         excludeFromSemantics: onTap == null,
         child: ExcludeSemantics(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 52),
+            constraints: const BoxConstraints(minHeight: minHeight),
             child: Center(
               heightFactor: 1,
               child: Column(

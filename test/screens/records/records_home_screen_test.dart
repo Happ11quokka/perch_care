@@ -3,12 +3,15 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:perch_care/src/models/app_feature.dart';
 import 'package:perch_care/src/models/friend.dart';
 import 'package:perch_care/src/models/body_shape.dart';
 import 'package:perch_care/src/models/daily_record.dart';
@@ -19,6 +22,8 @@ import 'package:perch_care/src/models/meal.dart';
 import 'package:perch_care/src/models/notification.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/models/registered_food.dart';
+import 'package:perch_care/src/models/shelter.dart';
+import 'package:perch_care/src/models/shelter_reading.dart';
 import 'package:perch_care/src/models/streak.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/providers/repository_providers.dart';
@@ -29,6 +34,7 @@ import 'package:perch_care/src/repositories/health_state_repository.dart';
 import 'package:perch_care/src/repositories/meal_repository.dart';
 import 'package:perch_care/src/repositories/notification_repository.dart';
 import 'package:perch_care/src/repositories/registered_food_repository.dart';
+import 'package:perch_care/src/repositories/shelter_repository.dart';
 import 'package:perch_care/src/repositories/streak_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
 import 'package:perch_care/src/router/app_router.dart';
@@ -41,6 +47,7 @@ import 'package:perch_care/src/router/routes/food_routes.dart';
 import 'package:perch_care/src/router/routes/graph_routes.dart';
 import 'package:perch_care/src/screens/records/record_graph.dart';
 import 'package:perch_care/src/screens/records/records_home_screen.dart';
+import 'package:perch_care/src/view_models/feature_switch/feature_switch_view_model.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 import 'package:perch_care/src/view_models/pet/bird_registration_view_model.dart';
 import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
@@ -278,6 +285,14 @@ class _BrokenCelebration extends StreakViewModel {
   void celebrated() => throw StateError('celebration');
 }
 
+class _NoShelters extends Fake implements ShelterRepository {
+  @override
+  Future<List<Shelter>> getMine() async => const [];
+
+  @override
+  Future<List<ShelterQuestion>> getQuestions() async => const [];
+}
+
 class _NoNotifications extends Fake implements NotificationRepository {
   @override
   final ValueNotifier<String?> currentUserId = ValueNotifier('test-user');
@@ -316,6 +331,9 @@ void main() {
   late _Labels labels;
   late FakeFriends friends;
 
+  /// 쉼터 기능을 켠다. 연결한 쉼터는 없다.
+  late bool shelterOn;
+
   setUpAll(() {
     registerFallbackValue(
         WeightRecord(petId: 'p', date: DateTime(2026), weight: 1));
@@ -334,6 +352,7 @@ void main() {
     foods = _Foods();
     notes = _Notes();
     birds = ['p1'];
+    shelterOn = false;
     now = DateTime.now;
     Future<List<WeightRecord>> recordsOf(Invocation i) async => [
           ...records.where((r) => r.petId == i.namedArguments[#petId]),
@@ -381,6 +400,12 @@ void main() {
         activePetViewModelProvider.overrideWith(_ActivePet.new),
         petListViewModelProvider.overrideWith(() => _PetList(birds)),
         clockProvider.overrideWithValue(() => now()),
+        if (shelterOn) ...[
+          featureEnabledProvider.overrideWith(
+            (_, feature) => feature == AppFeature.shelter,
+          ),
+          shelterRepositoryProvider.overrideWithValue(_NoShelters()),
+        ],
       ];
 
   Future<void> open(WidgetTester tester, {int streak = 3}) async {
@@ -714,7 +739,7 @@ void main() {
     records = [record(1, 38.9)];
     health.state = judged(38.9, HealthMessage.stable);
     await open(tester);
-    expect(find.textContaining('체중 기록은 평소와 비슷해요 · 지난 기록 38.9g'), findsOneWidget);
+    expect(find.textContaining('체중 기록은 평소와 비슷해요 · 어제 38.9g'), findsOneWidget);
     // 체중만 본 것이라고 함께 알린다.
     expect(find.text('체중이 그대로여도 아플 수 있어요. 진단이 아니에요'), findsOneWidget);
 
@@ -741,7 +766,71 @@ void main() {
     );
     await open(tester);
     expect(find.text('아직 체중 기록이 없어요'), findsOneWidget);
-    expect(find.text('기록이 부족해요. 4번 더 재면 평소와 비교할 수 있어요'), findsOneWidget);
+    expect(find.text('4번 더 재면 평소와 비교할 수 있어요'), findsOneWidget);
+  });
+
+  testWidgets('첫 기록을 저장하면 시작했다는 말과 남은 횟수가 보인다', (tester) async {
+    HealthState needs(int count) => HealthState(
+          petId: 'p1',
+          message: HealthMessage.needRecords,
+          recordsNeeded: count,
+          lastWeight: records.lastOrNull?.weight,
+          lastWeightDate: records.lastOrNull?.date,
+        );
+    health.state = needs(4);
+    await open(tester);
+    await openSheet(tester);
+    await save(tester);
+    health.state = needs(3);
+    health.recordsArrived.value++;
+    await tester.pumpAndSettle();
+    expect(find.text('첫 기록이에요 · 오늘 50.0g'), findsOneWidget);
+    expect(find.text('3번 더 재면 평소와 비교할 수 있어요'), findsOneWidget);
+    expect(find.textContaining('부족해요'), findsNothing);
+
+    // 앞선 날의 기록이 있으면 첫 기록이 아니다.
+    records = [record(3, 49), ...records];
+    health.recordsArrived.value++;
+    await tester.pumpAndSettle();
+    expect(find.textContaining('첫 기록이에요'), findsNothing);
+    expect(find.text('오늘 50.0g · 지난 기록보다 1.0g 늘었어요'), findsOneWidget);
+  });
+
+  testWidgets('지난 기록의 날짜는 어느 폭에서도 중간에 끊기지 않는다', (tester) async {
+    records = [record(9, 38.9)];
+    final date = records.single.date;
+    health.state = HealthState(
+      petId: 'p1',
+      message: HealthMessage.stable,
+      lastWeight: 38.9,
+      lastWeightDate: date,
+    );
+    await open(tester);
+    // 화면 읽기에는 줄바꿈을 막는 글자를 넣지 않는다.
+    expect(
+      find.bySemanticsLabel(RegExp(
+        '비슷해요 · 지난 기록 38.9g · ${date.month}월 ${date.day}일',
+      )),
+      findsOneWidget,
+    );
+
+    for (var width = 320.0; width <= 430; width += 5) {
+      tester.view.physicalSize = Size(width, 844);
+      await tester.pump();
+      final text = tester.renderObject<RenderParagraph>(find.descendant(
+        of: find.textContaining('지난 기록 38.9g'),
+        matching: find.byType(RichText),
+      ));
+      final plain = text.text.toPlainText(includeSemanticsLabels: false);
+      final lines = {
+        for (final box in text.getBoxesForSelection(TextSelection(
+          baseOffset: plain.lastIndexOf('·') + 2,
+          extentOffset: plain.length,
+        )))
+          box.top,
+      };
+      expect(lines, hasLength(1), reason: '폭 $width');
+    }
   });
 
   testWidgets('첫 기록은 품종을 몰라도 시작값이 있고, 끌거나 직접 쳐서 고친다', (tester) async {
@@ -763,7 +852,7 @@ void main() {
     await tester.enterText(find.byType(TextField), '92.4');
 
     expect((await save(tester)).weight, 92.4);
-    expect(find.text('오늘 92.4g'), findsOneWidget);
+    expect(find.text('첫 기록이에요 · 오늘 92.4g'), findsOneWidget);
   });
 
   testWidgets('측정 시간을 바꿔 저장한다', (tester) async {
@@ -950,7 +1039,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(meals.saved, isEmpty);
       expect(find.text('Bird p1 사료'), findsNothing);
-      expect(find.text('오늘 50.0g'), findsOneWidget);
+      expect(find.text('첫 기록이에요 · 오늘 50.0g'), findsOneWidget);
       expect(find.text('메모 남기기'), findsOneWidget);
     });
 
@@ -1107,6 +1196,65 @@ void main() {
       expect((meals.saved.length, notes.saved.length), (1, 1));
       await tap(tester, 'Bird p1');
       expect(find.text('오늘 Bird p1 기록 완료'), findsOneWidget);
+    });
+
+    group('체중을 저장한 직후의 +1, 반짝이, 쉼터 소개', () {
+      const intro = '쉼터에 앉으면 체중이 자동으로 기록돼요';
+
+      void expectCelebrating(WidgetTester tester, bool celebrating) {
+        expect(
+          find.text('4일째${celebrating ? ' +1' : ''} · 오늘 1마리 중 1마리 기록'),
+          findsOneWidget,
+        );
+        final sparkle = find.byWidgetPredicate(
+          (w) =>
+              w is SvgPicture && '${w.bytesLoader}'.contains('bird_sparkle'),
+        );
+        expect(
+          tester
+              .widget<FadeTransition>(find
+                  .ancestor(of: sparkle, matching: find.byType(FadeTransition))
+                  .first)
+              .opacity
+              .value,
+          celebrating ? 1 : 0,
+        );
+        expect(find.text(intro), celebrating ? findsOneWidget : findsNothing);
+        expect(recordedChip('Bird p1'), findsOneWidget);
+      }
+
+      Future<void> weigh(WidgetTester tester) async {
+        foods.foods = [powder];
+        shelterOn = true;
+        await open(tester);
+        await openSheet(tester);
+        await save(tester);
+        expectCelebrating(tester, true);
+      }
+
+      for (final button in ['저장', '건너뛰기']) {
+        testWidgets('사료 시트에서 $button 버튼을 누르면 사라진다', (tester) async {
+          await weigh(tester);
+          // 그냥 닫으면 아직 체중을 저장한 직후다.
+          await tap(tester, '사료 기록하기');
+          await tester.tapAt(const Offset(195, 20));
+          await tester.pumpAndSettle();
+          expectCelebrating(tester, true);
+
+          await tap(tester, '사료 기록하기');
+          await tap(tester, button);
+          expect(find.text('메모 남기기'), findsOneWidget);
+          expectCelebrating(tester, false);
+        });
+      }
+
+      testWidgets('사료를 먼저 마친 날에는 메모를 마치면 사라진다', (tester) async {
+        notes.days['p1'] = const DayProgress(skipped: {RecordStep.food});
+        await weigh(tester);
+        await tap(tester, '메모 남기기');
+        await tap(tester, '건너뛰기');
+        expectCelebrating(tester, false);
+      });
     });
 
     testWidgets('시트를 그냥 닫으면 그 단계에 머물고, 앱을 다시 켜면 남은 단계부터 한다',
@@ -1501,7 +1649,7 @@ void main() {
 
       final saved = await save(tester);
       expect((saved.petId, saved.weight), ('p1', 50.0));
-      expect(find.text('오늘 50.0g'), findsOneWidget);
+      expect(find.text('첫 기록이에요 · 오늘 50.0g'), findsOneWidget);
       // 한 번만 열린다.
       expect(find.text('첫 기록이에요'), findsNothing);
     });
