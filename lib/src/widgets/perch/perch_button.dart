@@ -50,6 +50,7 @@ class PerchButton extends StatelessWidget {
     this.size = PerchButtonSize.large,
     this.icon,
   })  : _kind = _Kind.primary,
+        textStyle = null,
         destructive = false;
 
   const PerchButton.secondary({
@@ -59,12 +60,14 @@ class PerchButton extends StatelessWidget {
     this.size = PerchButtonSize.large,
     this.icon,
     this.destructive = false,
-  }) : _kind = _Kind.secondary;
+  })  : _kind = _Kind.secondary,
+        textStyle = null;
 
   const PerchButton.text({
     super.key,
     required this.label,
     required this.onPressed,
+    this.textStyle,
   })  : _kind = _Kind.text,
         size = PerchButtonSize.small,
         icon = null,
@@ -77,6 +80,9 @@ class PerchButton extends StatelessWidget {
 
   /// 지우기·탈퇴처럼 되돌릴 수 없는 행동이면 글자를 빨갛게 한다.
   final bool destructive;
+
+  /// 글자 버튼의 글씨. 없으면 [PerchText.bodyS]이고, 색이 없으면 보조 글자색이다.
+  final TextStyle? textStyle;
 
   final _Kind _kind;
 
@@ -95,7 +101,7 @@ class PerchButton extends StatelessWidget {
         _Kind.primary => AppColors.onBrandPrimary,
         _Kind.secondary =>
           destructive ? AppColors.statusDangerText : AppColors.textPrimary,
-        _Kind.text => AppColors.textSecondary,
+        _Kind.text => textStyle?.color ?? AppColors.textSecondary,
       };
     }
 
@@ -129,7 +135,7 @@ class PerchButton extends StatelessWidget {
                       child: Text(
                         label,
                         textAlign: TextAlign.center,
-                        style: (isText ? PerchText.bodyS : size._text)
+                        style: (isText ? textStyle ?? PerchText.bodyS : size._text)
                             .copyWith(color: foreground),
                       ),
                     ),

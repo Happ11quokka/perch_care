@@ -9,16 +9,21 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:perch_care/l10n/app_localizations.dart';
+import 'package:perch_care/src/models/app_feature.dart';
+import 'package:perch_care/src/models/body_shape.dart';
 import 'package:perch_care/src/models/first_use.dart';
 import 'package:perch_care/src/models/health_check_record.dart';
 import 'package:perch_care/src/models/photo_check.dart';
 import 'package:perch_care/src/models/health_state.dart';
+import 'package:perch_care/src/models/registered_food.dart';
+import 'package:perch_care/src/models/shelter_reading.dart';
 import 'package:perch_care/src/models/weight_record.dart';
 import 'package:perch_care/src/router/app_router.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/route_paths.dart';
 import 'package:perch_care/src/router/routes/first_use_routes.dart';
 import 'package:perch_care/src/router/routes/shelter_routes.dart';
+import 'package:perch_care/src/screens/food/nutrient_text.dart';
 import 'package:perch_care/src/view_models/first_use/first_use_view_model.dart';
 import 'package:perch_care/src/widgets/perch/perch.dart';
 
@@ -362,6 +367,96 @@ void _flows(String language) {
     await tester.finish();
   });
 
+  // 이 검사는 움직임 줄이기를 켜고 돈다.
+  for (final (name, birds) in [
+    ('한 마리', {'layout-pet': 'Bird layout-pet'}),
+    ('두 마리', {'layout-pet': 'Bird layout-pet', 'www': 'www'}),
+  ]) {
+    testWidgets('앵박사 답을 펼치고 접는다: $name', (tester) async {
+      final world = LayoutWorld();
+      world.consultations.stored.add(conversationJson('fold', birds, messages: [
+        questionJson('q', 'www'),
+        answerJson('a', answer: {
+          'headline': 'www',
+          'from_records': [
+            for (final MapEntry(:key, :value) in birds.entries)
+              {
+                'bird_id': key,
+                'name': value,
+                'lines': ['www'],
+              },
+          ],
+          'care': ['www'],
+          'see_vet': ['www'],
+        }),
+      ]));
+      await start(
+        tester,
+        world,
+        '${RoutePaths.angbaksa}/chat?conversation=fold',
+      );
+      await tester.unfold(l10n.angbaksa_more, l10n.angbaksa_care);
+      await tester.fold(l10n.common_collapse, l10n.angbaksa_care);
+      await tester.finish();
+    });
+  }
+
+  testWidgets('자주 묻는 질문을 펼치고 접는다', (tester) async {
+    await start(tester, LayoutWorld(), '${RoutePaths.profile}/faq');
+    await tester.unfold(l10n.faq_weightQ, l10n.faq_weightA);
+    await tester.fold(l10n.faq_weightQ, l10n.faq_weightA);
+    await tester.finish();
+  });
+
+  for (final named in [false, true]) {
+    testWidgets('새 프로필의 체형, 사진 결과, 사료를 펼치고 접는다: '
+        '단계 이름 ${named ? '있음' : '없음'}', (tester) async {
+      late final LayoutWorld world;
+      final health = LayoutHealth(() => world.weights)
+        ..bodyShape = const BodyShape(
+          step: BodyStep.justRight,
+          weight: 1040.4,
+          weightsUsed: 3,
+          reference: (min: 900, idealMin: 1000, idealMax: 1100, max: 1200),
+        );
+      world = LayoutWorld(
+        health: health,
+        features: {if (named) AppFeature.bodyShapeNames},
+        foods: const [
+          RegisteredFood(
+            id: 'food',
+            name: 'www',
+            kind: FoodKind.pellet,
+            nutrients: {
+              Nutrient.protein: NutrientAmount(18, NutrientBound.min),
+              Nutrient.phosphorus: NutrientAmount(0.45, NutrientBound.min),
+              Nutrient.energy: NutrientAmount(3.5),
+            },
+          ),
+        ],
+      )..weights.add(
+          WeightRecord(
+            petId: 'layout-pet',
+            date: DateTime.now(),
+            weight: 1040.4,
+          ),
+        );
+      await start(tester, world, '${RoutePaths.profile}/bird/layout-pet');
+      for (final (row, inside) in [
+        (
+          named ? l10n.bodyShape_howTo : l10n.bodyShape_howToMethod,
+          l10n.bodyShape_method,
+        ),
+        (l10n.birdProfile_photo, l10n.birdProfile_photoAll),
+        ('www', l10n.nutrient(Nutrient.phosphorus)),
+      ]) {
+        await tester.unfold(row, inside);
+        await tester.fold(row, inside);
+      }
+      await tester.finish();
+    });
+  }
+
   testWidgets('체중 알림마다, 그리고 새의 상태 표시하기', (tester) async {
     late final LayoutWorld world;
     final health = LayoutHealth(() => world.weights);
@@ -408,6 +503,69 @@ void _flows(String language) {
     await tester.tapText(l10n.shelter_restore);
     await tester.finish();
   });
+
+  testWidgets('쉼터: 오늘 측정, 어느 새인지 묻기, 충전 안내, 기기 정보', (tester) async {
+    final now = DateTime.now();
+    final reading = ShelterReading(
+      id: 'today',
+      shelterId: 'shelter',
+      date: DateTime(now.year, now.month, now.day),
+      hour: 12,
+      minute: 10,
+      weight: 1040.4,
+      petId: 'layout-pet',
+    );
+    final world = LayoutWorld()
+      ..shelterConnected = true
+      ..shelterBattery = 72
+      ..shelterReadings = [reading]
+      ..weights.add(
+        WeightRecord(
+          id: 'today',
+          petId: 'layout-pet',
+          date: reading.date,
+          weight: reading.weight,
+          recordedHour: reading.hour,
+          recordedMinute: reading.minute,
+          source: 'shelter',
+        ),
+      );
+    await start(tester, world, RoutePaths.records);
+    await tester.tapText(
+      RegExp(
+        RegExp.escape(l10n.shelter_hintMeasured('@', '1040.4'))
+            .replaceFirst('@', '.*'),
+      ),
+    );
+    expect(find.text(l10n.shelter_weighAgain), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+
+    world.shelterQuestions = [
+      ShelterQuestion(
+        shelterId: 'shelter',
+        date: reading.date,
+        readings: [reading],
+        birds: const [(petId: 'layout-pet', recentWeight: 838.6)],
+      ),
+    ];
+    await start(tester, world, RoutePaths.records);
+    await tester.tapText(
+      RegExp(RegExp.escape(l10n.shelter_hintAsk('@')).replaceFirst('@', '.*')),
+    );
+    expect(
+      find.textContaining(RegExp(r'Bird layout-pet.*838\.6.*[)）]')),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
+
+    world.shelterBattery = 12;
+    await start(tester, world, RoutePaths.profile);
+    await tester.tapText(l10n.shelter_batteryLow(12));
+    await tester.unfold(l10n.shelter_carryTitle, l10n.shelter_carryBody);
+    await tester.fold(l10n.shelter_carryTitle, l10n.shelter_carryBody);
+    await tester.unfold(l10n.shelter_info, 'LOPI-0001');
+    await tester.finish();
+  });
 }
 
 /// 달력에서 하루를 읽는 이름: "2026년 12월 1일 화요일, 기록 있음".
@@ -434,6 +592,20 @@ extension on WidgetTester {
             : find.textContaining(text, findRichText: true),
         '$text',
       );
+
+  /// [button]을 누르면 [inside]가 보이는지, 펼친 것을 끝까지 내려 보며 확인한다.
+  Future<void> unfold(String button, String inside) async {
+    expect(find.text(inside), findsNothing);
+    await tapText(button);
+    await ensureVisible(find.text(inside));
+    await settle();
+    expect(find.text(inside).hitTestable(), findsOneWidget);
+  }
+
+  Future<void> fold(String button, String inside) async {
+    await tapText(button);
+    expect(find.text(inside), findsNothing);
+  }
 
   /// 이름이 [label]인 칸이나 버튼. 글자는 누르는 자리 밖에 있다.
   Future<void> tapUnder<T>(String label) => _reachAndTap(

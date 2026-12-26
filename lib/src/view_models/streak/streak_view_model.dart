@@ -55,8 +55,12 @@ class StreakViewModel extends AsyncNotifier<StreakState?>
   StreakRepository get _repo => ref.read(streakRepositoryProvider);
   int _requestId = 0;
 
+  /// 연속 기록을 처음 받으면 축하 시트를 열어야 하는지.
+  bool _sheetWhenReceived = false;
+
   @override
   Future<StreakState?> build() async {
+    _sheetWhenReceived = false;
     // 앱으로 돌아올 때마다 갱신되므로 날짜가 정말 바뀌었을 때만 다시 만든다.
     ref.watch(todayProvider.select((day) => day));
     final changes = ref.watch(streakRepositoryProvider).changes;
@@ -66,10 +70,16 @@ class StreakViewModel extends AsyncNotifier<StreakState?>
       _requestId++;
     });
 
+    // +1은 보였는데 시트를 열기 전에 앱이 꺼졌으면 이어서 연다.
+    final shown = await _shownOn(ref.read(todayProvider));
+    final sheetDue = shown.contains(StreakMoment.gain) &&
+        !shown.contains(StreakMoment.sheet);
     final streak = await _local();
     // build가 끝난 뒤에 시작해야 결과가 덮이지 않는다.
     unawaited(Future(refresh));
-    return streak == null ? null : _show(streak);
+    if (streak != null) return _show(streak, celebrationPending: sheetDue);
+    _sheetWhenReceived = sheetDue;
+    return null;
   }
 
   /// 서버가 센 값으로 맞춘다. 못 받으면 기기가 아는 값을 보여 준다.
@@ -94,13 +104,44 @@ class StreakViewModel extends AsyncNotifier<StreakState?>
     if (before == null || streak == null) return;
     final after = _show(streak);
     final counted = !before.countedToday && after.countedToday;
+    // 오늘 체중을 지우고 다시 재도 시트는 그날 한 번이다.
+    final sheetShown = counted &&
+        (await _shownOn(after.today)).contains(StreakMoment.sheet);
     state = AsyncData(
       _show(
         streak,
         justCounted: counted,
-        celebrationPending: counted || before._celebrationPending,
+        celebrationPending:
+            counted && !sheetShown || before._celebrationPending,
       ),
     );
+  }
+
+  /// 쉼터 기능을 쓸 때, 기록 탭에서 오늘 체중을 저장했거나 쉼터가 잰 것을 봤다. 어느 쪽이
+  /// 먼저든 이 휴대폰에서 오늘 처음이면 true이고 `+1`을 보인다.
+  ///
+  /// 축하할 일수면 그날 한 번 시트도 연다. 연속 기록을 아직 받지 못했으면 받은 뒤에 연다.
+  Future<bool> celebrateToday() async {
+    await future;
+    final today = ref.read(todayProvider);
+    final before = await _repo.shownOn(today);
+    if (!before.contains(StreakMoment.sheet)) {
+      final shown = state.valueOrNull;
+      if (shown == null) {
+        _sheetWhenReceived = true;
+      } else {
+        state = AsyncData(
+          _show(
+            shown._streak,
+            justCounted: shown.justCounted,
+            celebrationPending: true,
+          ),
+        );
+      }
+    }
+    if (before.contains(StreakMoment.gain)) return false;
+    await _repo.rememberShown(StreakMoment.gain, today);
+    return true;
   }
 
   /// 이 새의 [day] 체중을 모두 지운 뒤 부른다.
@@ -116,8 +157,14 @@ class StreakViewModel extends AsyncNotifier<StreakState?>
   /// 축하 시트를 열었으면 다시 저절로 열지 않는다.
   void celebrated() {
     final shown = state.valueOrNull;
-    if (shown != null) {
-      state = AsyncData(_show(shown._streak, justCounted: shown.justCounted));
+    if (shown == null) return;
+    state = AsyncData(_show(shown._streak, justCounted: shown.justCounted));
+    if (shown.isMilestone) {
+      unawaited(
+        _repo
+            .rememberShown(StreakMoment.sheet, shown.today)
+            .catchError((Object e) => debugPrint('[Streak] not kept: $e')),
+      );
     }
   }
 
@@ -129,9 +176,11 @@ class StreakViewModel extends AsyncNotifier<StreakState?>
           : _show(
               streak,
               justCounted: shown?.justCounted ?? false,
-              celebrationPending: shown?._celebrationPending ?? false,
+              celebrationPending:
+                  shown?._celebrationPending ?? _sheetWhenReceived,
             ),
     );
+    if (streak != null) _sheetWhenReceived = false;
   }
 
   StreakState _show(
@@ -147,6 +196,16 @@ class StreakViewModel extends AsyncNotifier<StreakState?>
       justCounted: justCounted && streak.countedOn(ref.read(todayProvider)),
       celebrationPending: celebrationPending,
     );
+  }
+
+  /// 읽지 못하면 보인 것이 없다고 본다. 그 때문에 연속 기록이나 체중 저장이 실패하지 않는다.
+  Future<Set<StreakMoment>> _shownOn(DateTime day) async {
+    try {
+      return await _repo.shownOn(day);
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Streak] shown failed: $e');
+      return const {};
+    }
   }
 
   Future<Streak?> _local() async {

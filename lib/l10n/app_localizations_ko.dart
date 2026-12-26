@@ -502,13 +502,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reminderSheet_message => '매일 같은 시간에 1분만 기록해요';
 
   @override
-  String get reminderSheet_morning => '오전 9시';
-
-  @override
-  String get reminderSheet_evening => '오후 8시';
-
-  @override
   String get reminderSheet_custom => '직접 고르기';
+
+  @override
+  String reminderSheet_period(String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'dawn': '오전',
+      'morning': '오전',
+      'other': '오후',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String reminderSheet_hour(String period, int hour) {
+    return '$period $hour시';
+  }
 
   @override
   String reminderSheet_saved(String time) {
@@ -660,6 +669,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String records_weightYesterday(String weight) {
+    return '어제 ${weight}g';
+  }
+
+  @override
   String records_weightLast(String weight, String date) {
     return '지난 기록 ${weight}g · $date';
   }
@@ -713,7 +727,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String health_needRecords(int count) {
-    return '기록이 부족해요. $count번 더 재면 평소와 비교할 수 있어요';
+    return '$count번 더 재면 평소와 비교할 수 있어요';
   }
 
   @override
@@ -2752,8 +2766,8 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String visitSummary_weightDays(int count) {
-    return '$count일 기록했어요';
+  String visitSummary_weightDays(String days) {
+    return '$days 기록했어요';
   }
 
   @override
@@ -2816,6 +2830,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get export_periodAll => '전체';
+
+  @override
+  String export_periodAllDates(String dates) {
+    return '전체 ($dates)';
+  }
 
   @override
   String get export_period30 => '최근 30일';
@@ -2895,6 +2914,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get shelter_askTitle => '쉼터에 오른 새가 누구였나요?';
+
+  @override
+  String shelter_askUnlike(String what, String name, String weight) {
+    return '$what (평소 $name ${weight}g과 달라요)';
+  }
+
+  @override
+  String shelter_askAlike(String what, String names) {
+    return '$what ($names의 평소 체중이 비슷해요)';
+  }
+
+  @override
+  String shelter_twoBirds(String first, String second) {
+    return '$first $second';
+  }
 
   @override
   String shelter_askCount(String date, int count) {
@@ -2992,12 +3026,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shelter_connected => '연결됨';
 
   @override
-  String get shelter_disconnected => '연결 끊김';
-
-  @override
   String shelter_battery(int percent) {
     return '배터리 $percent%';
   }
+
+  @override
+  String shelter_batteryLow(int percent) {
+    return '배터리 $percent% · 충전해 주세요';
+  }
+
+  @override
+  String get shelter_connectionLost => '연결이 끊겼어요';
 
   @override
   String shelter_todayCount(int count) {
@@ -3139,6 +3178,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hospital_regionTitle => '어느 지역에서 찾을까요?';
 
   @override
+  String get hospital_regionPick => '지역 고르기';
+
+  @override
   String hospital_regionCount(String region, String count) {
     return '$region $count';
   }
@@ -3159,6 +3201,9 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get hospital_locationReason =>
       '내 위치에서 병원까지의 거리를 계산하고 지도에 내 위치를 보여 줄 때만 써요. 위치는 저장하거나 Perch Care 서버로 보내지 않아요. 지도를 열면 화면에 보이는 지역이 네이버로 전달돼서, 내가 있는 동네를 네이버가 짐작할 수 있어요.';
+
+  @override
+  String get hospital_locationShort => '가까운 병원부터 보여 드려요';
 
   @override
   String get hospital_locationUse => '내 위치로 찾기';
@@ -3322,7 +3367,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hospital_hoursHospitalOnly => '병원 전체 시간이에요. 새를 보는 시간은 다를 수 있어요.';
 
   @override
-  String get hospital_hoursBird => '새를 진료하는 시간이에요';
+  String get hospital_hoursBird => '새를 진료하는 시간 기준이에요';
 
   @override
   String get hospital_address => '주소';
@@ -4005,7 +4050,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get hospital_emergencyNoneBody =>
-      '밤에는 새를 보지 않는 병원도 있어요. 이름에 \'24시\'가 있어도 마찬가지예요. 출발하기 전에 전화해서 지금 새를 볼 수 있는지 꼭 물어보세요.';
+      '이름에 \'24시\'가 있어도 밤에는 새를 보지 않을 수 있어요. 출발 전에 꼭 전화해서 지금 새를 볼 수 있는지 물어보세요.';
 
   @override
   String get hospital_emergencyNoPhones => '전체 목록에서 병원을 골라 지도로 전화번호를 찾아보세요.';
@@ -4071,6 +4116,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get hospital_hospitalOpenOnly => '병원은 진료 시간이에요 · 새 진료는 전화로 문의';
+
+  @override
+  String get hospital_nightConfirmed => '야간 조류 진료';
 
   @override
   String hospital_nightConfirmedOn(String date) {
@@ -4175,8 +4223,13 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String graph_weightTotal(String name, int count) {
-    return '$name의 체중 총 $count일 기록 중';
+  String graph_dayCount(int count) {
+    return '$count일';
+  }
+
+  @override
+  String graph_weightTotal(String name, String days) {
+    return '$name의 체중 총 $days 기록 중';
   }
 
   @override
@@ -4196,7 +4249,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String graph_foodAverage(int days, String grams) {
-    return '먹은 양을 적은 $days일 평균 ${grams}g';
+    return '$days일 기록 · 평균 ${grams}g';
   }
 
   @override

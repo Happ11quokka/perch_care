@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../models/app_feature.dart';
 import '../../models/body_shape.dart';
 import '../../models/daily_record.dart';
 import '../../models/day_progress.dart';
@@ -27,12 +28,14 @@ import '../../theme/durations.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/daily_record/daily_note_view_model.dart';
-import '../../view_models/food/meal_add_view_model.dart';
+import '../../view_models/feature_switch/feature_switch_view_model.dart';
 import '../../view_models/first_use/reminder_prompt_view_model.dart';
+import '../../view_models/food/meal_add_view_model.dart';
 import '../../view_models/health_state/health_state_view_model.dart';
 import '../../view_models/records/daily_flow.dart';
 import '../../view_models/records/records_calendar_view_model.dart';
 import '../../view_models/records/records_home_view_model.dart';
+import '../../view_models/records/weight_celebration_view_model.dart';
 import '../../view_models/shelter/shelter_readings_view_model.dart';
 import '../../view_models/shelter/shelters_view_model.dart';
 import '../../view_models/streak/streak_view_model.dart';
@@ -72,13 +75,24 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   bool _wasVisible = true;
   _Section _section = _Section.record;
 
-  /// 방금 체중을 저장한 새. 이 새를 보는 동안 반짝이를 보여 준다.
-  String? _celebratedPetId;
+  WeightCelebrationViewModel get _celebration =>
+      ref.read(weightCelebrationViewModelProvider.notifier);
 
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _reload);
+    // 쉼터가 잰 체중으로 축하할 일수가 되면 저장한 때처럼 시트를 연다. 저장한 때는
+    // _record가 이어서 기다린다. 이 화면보다 먼저 정해졌을 수도 있어 지금 값도 본다.
+    ref.listenManual(
+      streakViewModelProvider.select(
+        (streak) => streak.valueOrNull?.shouldCelebrate ?? false,
+      ),
+      (_, due) {
+        if (due) unawaited(_celebrateStreak());
+      },
+      fireImmediately: true,
+    );
   }
 
   @override
@@ -128,31 +142,40 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
       RecordStep.food => _recordFood(state, entryPoint),
       RecordStep.memo => _recordMemo(state),
     };
-    // 체중 뒤에 바로 다음 시트를 열었으면 축하를 미뤘으니 단계마다 다시 본다.
+    // 축하하지 못해도 알림은 권한다.
     await _celebrateStreak();
     if (!saved || !mounted) return;
     // 축하까지 끝난 마지막에 둔다. 닫거나 건너뛴 것은 기록이 아니다.
     await ref.read(reminderPromptViewModelProvider.notifier).afterRecord();
   }
 
-  /// 연속 7·30·100일이 된 날, 시트가 모두 닫혀 있을 때 연속 기록 시트를 한 번 연다.
-  Future<void> _celebrateStreak() async {
+  /// 연속 7·30·100일이 된 날, 연속 기록 시트를 한 번 연다. 그사이 다른 화면이나 시트를
+  /// 열었으면 닫을 때까지 기다린다. 이미 기다리는 중이면 그것이 끝날 때까지다.
+  Future<void> _celebrateStreak() => _celebrating ??= _openStreakSheet()
+      .catchError((Object e) => debugPrint('[Records] celebration failed: $e'))
+      .whenComplete(() => _celebrating = null);
+  Future<void>? _celebrating;
+
+  Future<void> _openStreakSheet() async {
     bool due() =>
-        ref.read(streakViewModelProvider).valueOrNull?.shouldCelebrate ?? false;
-    if (!mounted || !due()) return;
-    await Future<void>.delayed(AppDurations.celebrationDelay);
-    // 그사이 다른 화면이나 시트를 열었으면 방해하지 않고 다음 기록 뒤로 미룬다.
-    if (!mounted || !due() || !_isInFront(context)) return;
-    ref.read(streakViewModelProvider.notifier).celebrated();
-    await showStreakSheet(context);
+        mounted &&
+        (ref.read(streakViewModelProvider).valueOrNull?.shouldCelebrate ??
+            false);
+    while (due()) {
+      await Future<void>.delayed(AppDurations.celebrationDelay);
+      if (!mounted || !due() || !_isInFront(context)) continue;
+      ref.read(streakViewModelProvider.notifier).celebrated();
+      await showStreakSheet(context);
+    }
   }
 
   /// 이 화면 위에 덮인 화면이나 시트가 없는지. 시트는 바깥 Navigator에 열린다.
   static bool _isInFront(BuildContext context) {
     if (!TickerMode.valuesOf(context).enabled) return false;
-    final route = ModalRoute.of(context);
-    if (route == null) return true;
-    return route.isCurrent && _isInFront(Navigator.of(context).context);
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
+    // Navigator.of는 Navigator의 context를 받으면 바깥이 아니라 자신을 돌려준다.
+    final outer = context.findAncestorStateOfType<NavigatorState>();
+    return outer == null || _isInFront(outer.context);
   }
 
   /// 체중 시트를 연다. 저장했으면 true다.
@@ -173,7 +196,8 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
         WeightStartBasis.dayBefore =>
           l10n.weightSheet_centerYesterday(startWeight),
         WeightStartBasis.earlier => l10n.weightSheet_centerLast(startWeight),
-        WeightStartBasis.none => l10n.weightSheet_first,
+        WeightStartBasis.none =>
+          state.weights.complete ? l10n.weightSheet_first : null,
       },
       date: state.today,
     );
@@ -194,8 +218,10 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
       _showSaveError(l10n.error_saveWeightFailed);
       return false;
     }
-    if (!mounted) return true;
-    setState(() => _celebratedPetId = pet.id);
+    // 열어 둔 채 자정이 지났으면 어제의 기록이라 오늘을 축하하지 않는다.
+    if (mounted && input.date == ref.read(todayProvider)) {
+      await _celebration.savedByHand(pet.id);
+    }
     return true;
   }
 
@@ -235,6 +261,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                 ),
               );
           log.saved();
+          if (mounted) _celebration.finish();
           return true;
       }
     } catch (_) {
@@ -264,6 +291,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                   notes: notes,
                 ),
               );
+          if (mounted) _celebration.finish();
           if (askAngbaksa && mounted) {
             unawaited(
               openChat(context, birdIds: [state.pet!.id], day: state.today),
@@ -277,9 +305,12 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
     }
   }
 
-  Future<void> _skip(RecordsHomeState state, RecordStep step) => ref
-      .read(recordsHomeViewModelProvider.notifier)
-      .skip(state.pet!.id, state.today, step);
+  Future<void> _skip(RecordsHomeState state, RecordStep step) async {
+    await ref
+        .read(recordsHomeViewModelProvider.notifier)
+        .skip(state.pet!.id, state.today, step);
+    if (mounted) _celebration.finish();
+  }
 
   void _showSaveError(String message) {
     if (!mounted) return;
@@ -510,16 +541,34 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
 
   void _selectBird(Pet bird) {
     _forgetRequest();
-    setState(() => _celebratedPetId = null);
     ref.read(activePetViewModelProvider.notifier).switchPet(bird.id);
   }
 
   Widget _buildBody(AppLocalizations l10n, RecordsHomeState state) {
     final received = ref.watch(healthStateViewModelProvider).valueOrNull;
     final health = received?.petId == state.pet!.id ? received : null;
-    // 방금 저장한 오늘 체중을 상세에서 지웠으면 축하를 거둔다.
-    final celebrating = _celebratedPetId == state.pet!.id &&
-        state.weights.on(state.today) != null;
+    final petId = state.pet!.id;
+    final now = healthNow(
+      petId,
+      state.weights,
+      received: health,
+      limits: ref.watch(alertLimitsProvider(petId)).valueOrNull,
+      todayMood: state.progress.note?.mood,
+    );
+    final shown = ref.watch(weightCelebrationViewModelProvider);
+    // 새 체중의 답이 오기 전에는 앞선 판정을 따른다.
+    final calm = (now ?? health)?.hasAlert ?? false;
+    // 새를 바꾸는 동안에는 앞 새의 축하일 수 있다.
+    final celebration =
+        shown?.petId == petId && state.weighedToday ? shown : null;
+    if (state.weighedToday &&
+        ref.watch(featureEnabledProvider(AppFeature.shelter)) &&
+        TickerMode.valuesOf(context).enabled &&
+        !_celebration.hasSeen(petId, state.today)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _celebration.markSeen(petId, state.weights, state.today);
+      });
+    }
     return Stack(
       children: [
         const Positioned.fill(child: _StageLight()),
@@ -546,7 +595,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                           case final streak?)
                         StreakBadge(
                           streak: streak,
-                          showGain: celebrating,
+                          showGain: celebration?.gained ?? false,
                         ),
                       Expanded(
                         child: _BirdStage(
@@ -555,28 +604,21 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                           // 체중 한 번으로는 잘 바뀌지 않아서 그림이 깜박이지 않는다.
                           step: health?.bodyShape.step,
                           faint: state.weights.isEmpty,
+                          calm: calm,
                           onTap: () => openBirdProfile(context, state.pet!.id),
-                          celebrating: celebrating,
+                          celebrating: celebration != null && !calm,
                         ),
                       ),
                       _HealthLine(
                         weights: state.weights,
-                        health: healthNow(
-                          state.pet!.id,
-                          state.weights,
-                          received: health,
-                          limits: ref
-                              .watch(alertLimitsProvider(state.pet!.id))
-                              .valueOrNull,
-                          todayMood: state.progress.note?.mood,
-                        ),
+                        health: now,
                         onTap: () => openBirdProfile(context, state.pet!.id),
                         // 오늘 체중이 있으면 기록 버튼은 이미 다음 단계다.
                         onReweigh: () => _record(RecordStep.weight, state),
                         onMark: () => showCareSheet(context, state.pet!.id),
                       ),
                       if (ref.watch(
-                        shelterHintProvider(_celebratedPetId == state.pet!.id),
+                        shelterHintProvider(celebration?.savedByHand ?? false),
                       )
                           case final hint?)
                         ShelterHintLine(
@@ -601,7 +643,7 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
                         ),
                       // 단계를 마치면 기록 버튼은 다음 일로 넘어간다. 두 번째 체중과
                       // 끼니를 더하고 메모를 고치는 길은 오늘의 날짜 상세다.
-                      if (state.weights.on(state.today) != null)
+                      if (state.weighedToday)
                         PerchButton.text(
                           label: l10n.dayDetail_openToday,
                           onPressed: () => _openToday(state.today),
@@ -656,6 +698,7 @@ class _BirdStage extends StatelessWidget {
     required this.breedKey,
     required this.step,
     required this.faint,
+    required this.calm,
     required this.celebrating,
     required this.onTap,
   });
@@ -663,6 +706,7 @@ class _BirdStage extends StatelessWidget {
   final String? breedKey;
   final BodyStep? step;
   final bool faint;
+  final bool calm;
   final bool celebrating;
   final VoidCallback onTap;
 
@@ -693,6 +737,7 @@ class _BirdStage extends StatelessWidget {
                         breedKey: breedKey,
                         step: step,
                         faint: faint,
+                        calm: calm,
                         width: 244,
                       ),
                       Positioned.fill(
@@ -764,20 +809,11 @@ class _HealthLine extends StatelessWidget {
       child: Row(
         spacing: AppSpacing.sm,
         children: [
-          Container(
-            width: 20,
-            height: 20,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: attention ? null : AppColors.textTertiary,
-              gradient: attention ? AppColors.brandGradient : null,
-            ),
-            child: const PerchIcon(
-              PerchIconData.angbaksaFace,
-              size: 14,
-              color: AppColors.onBrandPrimary,
-            ),
+          PerchIcon(
+            PerchIconData.angbaksaFace,
+            size: 20,
+            color:
+                attention ? AppColors.statusCaution : AppColors.textSecondary,
           ),
           Expanded(
             child: Semantics(
@@ -787,6 +823,7 @@ class _HealthLine extends StatelessWidget {
                 children: [
                   Text(
                     text.line,
+                    semanticsLabel: spokenHealthText(text.line),
                     style: PerchText.bodyS.copyWith(
                       color: attention || text.status == null
                           ? AppColors.textPrimary

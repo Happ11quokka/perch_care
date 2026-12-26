@@ -27,6 +27,7 @@ import 'package:perch_care/src/models/health_check_record.dart';
 import 'package:perch_care/src/services/maps/map_links.dart';
 import 'package:perch_care/src/models/account.dart';
 import 'package:perch_care/src/models/app_feature.dart';
+import 'package:perch_care/src/models/body_shape.dart';
 import 'package:perch_care/src/models/food_label.dart';
 import 'package:perch_care/src/models/friend.dart';
 import 'package:perch_care/src/models/notification.dart';
@@ -40,6 +41,7 @@ import 'package:perch_care/src/repositories/external_app_repository.dart';
 import 'package:perch_care/src/repositories/feature_switch_repository.dart';
 import 'package:perch_care/src/repositories/food_label_repository.dart';
 import 'package:perch_care/src/repositories/record_export_repository.dart';
+import 'package:perch_care/src/repositories/registered_food_repository.dart';
 import 'package:perch_care/src/repositories/shelter_repository.dart';
 import 'package:perch_care/src/models/ai_quota.dart';
 import 'package:perch_care/src/models/first_use.dart';
@@ -136,6 +138,18 @@ class _PhotoChecks extends Fake implements HealthCheckRepository {
       [layoutPhotoCheck];
 }
 
+class _Foods extends Fake implements RegisteredFoodRepository {
+  _Foods(this.foods);
+
+  final List<RegisteredFood> foods;
+
+  @override
+  Future<List<RegisteredFood>> fetchLocal() async => foods;
+
+  @override
+  Future<List<RegisteredFood>> fetchAll() async => foods;
+}
+
 /// 성분표 사진에서 단백질과 열량만 읽힌다.
 class _Labels extends Fake implements FoodLabelRepository {
   static const _usage = FoodLabelUsage(dailyLimit: 3, remaining: 2);
@@ -159,6 +173,11 @@ class _Exports extends Fake implements RecordExportRepository {
   _Exports(this.world);
 
   final LayoutWorld world;
+
+  /// 해가 달라 가장 긴 기간이 나온다.
+  @override
+  Future<DateTime?> firstRecordDay(String petId, ExportItem item) async =>
+      DateTime(DateTime.now().year - 1, 11, 10);
 
   @override
   Future<int> sendUnsent(RecordExportRequest request) async => 2;
@@ -202,6 +221,10 @@ class _Notifications extends Fake implements NotificationRepository {
 }
 
 class _Shelters extends Fake implements ShelterRepository {
+  _Shelters(this.world);
+
+  final LayoutWorld world;
+
   @override
   bool get usesWifi => true;
   @override
@@ -211,16 +234,17 @@ class _Shelters extends Fake implements ShelterRepository {
           serial: 'LOPI-0001',
           petIds: const ['layout-pet'],
           lastSeenAt: DateTime(2026, 12, 9, 9),
-          batteryPercent: 12,
+          batteryPercent: world.shelterBattery,
           firmware: '1.0.0',
-          connected: false,
-          lowBattery: true,
+          connected: world.shelterConnected,
+          lowBattery: world.shelterBattery <= 20,
           todayCount: 3,
         ),
       ];
 
   @override
   Future<List<ShelterReading>> getReadings() async => [
+        ...world.shelterReadings,
         ShelterReading(
           id: 'r1',
           shelterId: 'shelter',
@@ -242,7 +266,13 @@ class _Shelters extends Fake implements ShelterRepository {
       ];
 
   @override
-  Future<List<ShelterQuestion>> getQuestions() async => const [];
+  Future<List<ShelterQuestion>> getQuestions() async => world.shelterQuestions;
+
+  @override
+  Future<bool> sawFirstWeight(String petId, DateTime day) async => false;
+
+  @override
+  Future<void> rememberFirstWeight(String petId, DateTime day) async {}
 }
 
 class _Switches extends Fake implements FeatureSwitchRepository {
@@ -310,6 +340,7 @@ class LayoutWorld {
     this.questionsLeft = 27,
     this.features = const {AppFeature.shelter},
     this.health,
+    this.foods,
   });
 
   /// 처음 쓰는 흐름의 이 단계에 멈춰 있다.
@@ -323,7 +354,15 @@ class LayoutWorld {
 
   /// 건강 상태. null이면 연결이 없는 것과 같다.
   final LayoutHealth? health;
+
+  /// 등록해 둔 사료. null이면 이 휴대폰에 등록한 것만 있다.
+  final List<RegisteredFood>? foods;
   final weights = <WeightRecord>[];
+
+  bool shelterConnected = false;
+  int shelterBattery = 12;
+  List<ShelterReading> shelterReadings = const [];
+  List<ShelterQuestion> shelterQuestions = const [];
   final exported = <RecordExportRequest>[];
   final consultations = _consultations();
 
@@ -368,6 +407,7 @@ class LayoutHealth extends Fake implements HealthStateRepository {
   BirdCare? care;
   List<DateTime> visits = [];
   bool ended = false;
+  BodyShape bodyShape = const BodyShape();
 
   @override
   final Listenable recordsArrived = ValueNotifier(0);
@@ -404,6 +444,7 @@ class LayoutHealth extends Fake implements HealthStateRepository {
         visitResetsUsual: true,
         growthStage: 'post_growth',
         care: care,
+        bodyShape: bodyShape,
         lastWeight: world().lastOrNull?.weight,
         lastWeightDate: world().lastOrNull?.date,
         limits: AlertLimits(asOf: DateTime.now()),
@@ -507,6 +548,7 @@ final _visitSummary = VisitSummary(
 );
 
 final _hospitals = HospitalDirectory(
+  receivedAt: DateTime(2026, 12, 9, 9, 41),
   hospitals: [
     Hospital(
       id: 'h1',
@@ -688,7 +730,7 @@ List<Override> _overrides(LayoutWorld world) {
     foodLabelRepositoryProvider.overrideWithValue(_Labels()),
     recordExportRepositoryProvider.overrideWithValue(_Exports(world)),
     friendRepositoryProvider.overrideWithValue(world.friends),
-    shelterRepositoryProvider.overrideWithValue(_Shelters()),
+    shelterRepositoryProvider.overrideWithValue(_Shelters(world)),
     featureSwitchRepositoryProvider
         .overrideWithValue(_Switches(world.features)),
     externalAppRepositoryProvider.overrideWithValue(world.apps),
@@ -701,6 +743,8 @@ List<Override> _overrides(LayoutWorld world) {
     usageStatsRepositoryProvider.overrideWithValue(FakeUsageStats()),
     notificationSettingsRepositoryProvider
         .overrideWithValue(world.notificationSettings ?? notificationSettings),
+    if (world.foods case final foods?)
+      registeredFoodRepositoryProvider.overrideWithValue(_Foods(foods)),
     if (world.health case final health?)
       healthStateRepositoryProvider.overrideWithValue(health),
     activePetViewModelProvider.overrideWith(() => _ActiveFixture(world)),
@@ -713,8 +757,12 @@ List<Override> _overrides(LayoutWorld world) {
   ];
 }
 
-ProviderContainer layoutContainer(LayoutWorld world) {
-  final container = ProviderContainer(overrides: _overrides(world));
+ProviderContainer layoutContainer(
+  LayoutWorld world, [
+  List<Override> extra = const [],
+]) {
+  final container =
+      ProviderContainer(overrides: [..._overrides(world), ...extra]);
   addTearDown(container.dispose);
   return container;
 }

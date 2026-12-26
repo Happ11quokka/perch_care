@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../theme/colors.dart';
 import '../../theme/radius.dart';
+import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 
 /// 저울 모양 체중 다이얼 (Figma "Scale · 체중").
@@ -36,6 +37,9 @@ class _WeightDialState extends State<WeightDial> {
   /// 이만큼 끌면 0.1g. 한 번에 크게 움직이면(빠르게 끌면) 다섯 배로 친다.
   static const double _dragPerStep = 7;
   static const double _fastDrag = 14;
+
+  /// 눈금 200과 양쪽 버튼 44.
+  static const double _controlsWidth = 288;
 
   double _dragged = 0;
   Timer? _repeat;
@@ -79,38 +83,57 @@ class _WeightDialState extends State<WeightDial> {
     // 좁은 화면에서는 눈금만 줄이고 버튼은 44를 지킨다.
     // 눈금 안 글자는 그림의 일부라 키우지 않는다.
     return MediaQuery.withNoTextScaling(
-      child: Row(
-        children: [
-          _button('−0.1', -1),
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Semantics(
-                container: true,
-                slider: true,
-                label: l10n.a11y_weightDial,
-                value: grams(widget.value),
-                increasedValue: grams(widget.value + 1),
-                decreasedValue: grams(widget.value - 1),
-                onIncrease: () => _step(1),
-                onDecrease: () => _step(-1),
-                excludeSemantics: true,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapUp: (d) => _step(d.localPosition.dx < 100 ? -1 : 1),
-                  onHorizontalDragStart: (_) => _dragged = 0,
-                  onHorizontalDragUpdate: _onDrag,
-                  child: CustomPaint(
-                    size: const Size(200, 150),
-                    painter: _DialPainter(offset),
-                  ),
+      child: LayoutBuilder(
+        builder: (context, box) => Padding(
+          // 버튼을 다이얼 가까이 둔다. 눈금이 줄어야 할 만큼 좁으면 여백부터 줄인다.
+          padding: EdgeInsets.symmetric(
+            horizontal: ((box.maxWidth - _controlsWidth) / 2).clamp(
+              0,
+              AppSpacing.md,
+            ),
+          ),
+          child: _controls(l10n, offset, grams),
+        ),
+      ),
+    );
+  }
+
+  Widget _controls(
+    AppLocalizations l10n,
+    int offset,
+    String Function(int) grams,
+  ) {
+    return Row(
+      children: [
+        _button('−0.1', -1),
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Semantics(
+              container: true,
+              slider: true,
+              label: l10n.a11y_weightDial,
+              value: grams(widget.value),
+              increasedValue: grams(widget.value + 1),
+              decreasedValue: grams(widget.value - 1),
+              onIncrease: () => _step(1),
+              onDecrease: () => _step(-1),
+              excludeSemantics: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapUp: (d) => _step(d.localPosition.dx < 100 ? -1 : 1),
+                onHorizontalDragStart: (_) => _dragged = 0,
+                onHorizontalDragUpdate: _onDrag,
+                child: CustomPaint(
+                  size: const Size(200, 150),
+                  painter: _DialPainter(offset),
                 ),
               ),
             ),
           ),
-          _button('+0.1', 1),
-        ],
-      ),
+        ),
+        _button('+0.1', 1),
+      ],
     );
   }
 

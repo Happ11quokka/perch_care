@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../router/hospital_navigation.dart';
 import '../../services/analytics/button_tap.dart';
 import '../../theme/colors.dart';
+import '../../theme/large_text.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
@@ -22,34 +23,42 @@ Future<void> showEmergencySheet(BuildContext context) async {
     context, keep: true,
     builder: (sheet) {
       final l10n = AppLocalizations.of(sheet);
+      final findHospital = PerchButton(
+        label: l10n.angbaksa_findHospital,
+        icon: const PerchIcon(
+          PerchIconData.map,
+          color: AppColors.onBrandPrimary,
+        ),
+        onPressed: () => Navigator.pop(sheet, true),
+      );
+      // 글자가 크면 안내 글만으로 화면이 차서 버튼을 그 위에 둔다.
+      final buttonFirst = usesTightText(sheet);
       return PerchBottomSheet(
         title: l10n.emergency_title,
-        actions: [
-          PerchButton.text(
-            label: l10n.common_close,
-            onPressed: () => Navigator.pop(sheet),
-          ),
-        ],
+        // 아래 목록이 길어도 어떻게 나가는지 늘 보이게 한다.
+        pinnedAction: PerchButton.text(
+          label: l10n.common_close,
+          onPressed: () => Navigator.pop(sheet),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.sm,
           children: [
+            if (buttonFirst) ...[
+              findHospital,
+              const SizedBox(height: AppSpacing.xs),
+            ],
             for (final text in [l10n.emergency_body, l10n.emergency_callBefore])
               Text(
                 text,
                 style:
                     PerchText.bodyS.copyWith(color: AppColors.textSecondary),
               ),
-            const SizedBox(height: AppSpacing.xs),
             // 증상 목록이 길어 병원 찾기를 그 위에 둔다.
-            PerchButton(
-              label: l10n.angbaksa_findHospital,
-              icon: const PerchIcon(
-                PerchIconData.map,
-                color: AppColors.onBrandPrimary,
-              ),
-              onPressed: () => Navigator.pop(sheet, true),
-            ),
+            if (!buttonFirst) ...[
+              const SizedBox(height: AppSpacing.xs),
+              findHospital,
+            ],
             const SizedBox(height: AppSpacing.sm),
             _Lines(
               title: l10n.emergency_signsTitle,

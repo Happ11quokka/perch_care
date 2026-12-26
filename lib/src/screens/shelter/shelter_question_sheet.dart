@@ -7,6 +7,8 @@ import '../../models/shelter_reading.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../utils/korean_particle.dart';
+import '../../view_models/pet/active_pet_view_model.dart';
 import '../../view_models/pet/breed_name.dart';
 import '../../widgets/perch/perch.dart';
 import 'shelter_reading_flow.dart';
@@ -41,10 +43,32 @@ class _ShelterQuestionSheetState extends ConsumerState<ShelterQuestionSheet> {
     if (!_selected.remove(id)) _selected.add(id);
   });
 
+  /// "콩이와 보리", "콩이, 보리와 초코"
+  String _joined(AppLocalizations l10n, List<String> names) {
+    final first = [
+      ...names.take(names.length - 2),
+      l10n.localeName == 'ko'
+          ? withParticle(names[names.length - 2], '과', '와')
+          : names[names.length - 2],
+    ].join(l10n.localeName == 'zh' ? '、' : ', ');
+    return l10n.shelter_twoBirds(first, names.last);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final question = widget.question;
+    final what = shelterQuestionText(context, question);
+    final unlike = question.unlike(
+      ref.watch(activePetViewModelProvider).valueOrNull?.id,
+    );
+    final unlikePet = widget.pets
+        .where((pet) => pet.id == unlike?.petId)
+        .firstOrNull;
+    final alike = [
+      for (final id in question.alike)
+        ?widget.pets.where((pet) => pet.id == id).firstOrNull?.name,
+    ];
     VoidCallback? answer(String? petId) => _selected.isEmpty
         ? null
         : () => Navigator.of(
@@ -57,7 +81,15 @@ class _ShelterQuestionSheetState extends ConsumerState<ShelterQuestionSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            shelterQuestionText(context, question),
+            unlike != null && unlikePet != null
+                ? l10n.shelter_askUnlike(
+                    what,
+                    unlikePet.name,
+                    unlike.weight.toStringAsFixed(1),
+                  )
+                : alike.length > 1
+                    ? l10n.shelter_askAlike(what, _joined(l10n, alike))
+                    : what,
             style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
           ),
           if (question.readings.length > 1) ...[

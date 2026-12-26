@@ -11,6 +11,7 @@ import '../../router/hospital_navigation.dart';
 import '../../router/navigation_extensions.dart';
 import '../../router/route_paths.dart';
 import '../../theme/colors.dart';
+import '../../theme/large_text.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/export/record_export_view_model.dart';
@@ -76,6 +77,13 @@ class _VisitSummaryScreenState extends ConsumerState<VisitSummaryScreen> {
     final state =
         petId == null ? null : ref.watch(visitSummaryViewModelProvider(petId));
 
+    final shareNotice = Text(
+      l10n.visitSummary_shareNotice,
+      style: PerchText.caption.copyWith(color: AppColors.textSecondary),
+    );
+    // 글자가 크면 안내 글이 요약의 자리를 다 차지해, 요약의 끝에서 함께 넘긴다.
+    final noticeInSummary = usesTightText(context);
+
     final Widget body;
     if (petId == null) {
       body = active.isLoading
@@ -96,7 +104,10 @@ class _VisitSummaryScreenState extends ConsumerState<VisitSummaryScreen> {
           l10n.visitSummary_loadFailed,
           onRetry: () => ref.invalidate(visitSummaryViewModelProvider(petId)),
         ),
-        data: (data) => _Summary(data),
+        data: (data) => _Summary(
+          data,
+          notice: noticeInSummary ? shareNotice : null,
+        ),
       );
     }
 
@@ -139,11 +150,7 @@ class _VisitSummaryScreenState extends ConsumerState<VisitSummaryScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: AppSpacing.md,
                   children: [
-                    Text(
-                      l10n.visitSummary_shareNotice,
-                      style: PerchText.caption
-                          .copyWith(color: AppColors.textSecondary),
-                    ),
+                    if (!noticeInSummary) shareNotice,
                     Builder(
                       builder: (button) => PerchButton(
                         label: l10n.report_vetShareButton,
@@ -250,9 +257,12 @@ final _quietStyle = PerchText.caption.copyWith(color: AppColors.textSecondary);
 String _shortDate(DateTime d) => '${d.month}/${d.day}';
 
 class _Summary extends StatelessWidget {
-  const _Summary(this.data);
+  const _Summary(this.data, {this.notice});
 
   final VisitSummaryState data;
+
+  /// 맨 끝에 두는 공유 안내.
+  final Widget? notice;
 
   @override
   Widget build(BuildContext context) {
@@ -333,6 +343,10 @@ class _Summary extends StatelessWidget {
           label: l10n.hospital_find,
           onTap: () => openHospitalSearch(context),
         ),
+        if (notice case final notice?) ...[
+          const SizedBox(height: AppSpacing.lg),
+          notice,
+        ],
       ],
     );
   }
@@ -399,10 +413,9 @@ class _Summary extends StatelessWidget {
         // 공유 링크의 그래프와 같다. 잰 날은 점으로 보인다.
         joinWithin: summary.end.difference(summary.start).inDays + 1,
       ),
-      Text(
-        l10n.visitSummary_weightDays(days.length),
-        textAlign: TextAlign.center,
-        style: _bodyStyle.copyWith(color: AppColors.textSecondary),
+      RecordedDaysText(
+        days: days.length,
+        sentence: l10n.visitSummary_weightDays,
       ),
       if (days.any((d) => d.measurementCount > 1))
         Text(l10n.visitSummary_dailyRule, style: _quietStyle),

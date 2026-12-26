@@ -327,5 +327,52 @@ void main() {
       await open();
       expect((shown()!.isMilestone, shown()!.shouldCelebrate), (true, false));
     });
+
+    test('시트를 봤으면 오늘 체중을 지우고 다시 재도, 앱을 다시 켜도 그날은 열지 않는다', () async {
+      expect(await celebratesAt(7), isTrue);
+      container.read(streakViewModelProvider.notifier).celebrated();
+      await pumpEventQueue();
+      server.online = false;
+      Future<void> weighAgain() async {
+        for (final item
+            in sync.getPendingItems(SyncService.weightMeasurementType)) {
+          await sync.removeArrived([item]);
+        }
+        await container.read(streakViewModelProvider.notifier).dayForgotten(
+              'p1',
+              DateTime(2026, 12, 9),
+              someoneWeighed: false,
+            );
+        expect(shown()!.current, 6);
+        await weigh();
+        expect((shown()!.current, shown()!.justCounted), (7, true));
+      }
+
+      await weighAgain();
+      expect(shown()!.shouldCelebrate, isFalse);
+      container.dispose();
+      await open();
+      await weighAgain();
+      expect(shown()!.shouldCelebrate, isFalse);
+    });
+
+    test('쉼터와 손이 함께 쓰는 +1은 하루에 한 번이고, 사람마다 따로다', () async {
+      Future<bool> first() =>
+          container.read(streakViewModelProvider.notifier).celebrateToday();
+      await open();
+      expect(await first(), isTrue);
+      expect(await first(), isFalse);
+      container.dispose();
+      await open();
+      expect(await first(), isFalse);
+
+      passTo(DateTime(2026, 12, 10, 8));
+      expect(await first(), isTrue);
+
+      await TokenService.instance.clearTokens();
+      await _login('you');
+      await pumpEventQueue();
+      expect(await first(), isTrue);
+    });
   });
 }

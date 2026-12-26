@@ -262,6 +262,12 @@ class HealthState {
   /// 무엇을 말하고 권할지. null이면 [message]만큼만 말한다.
   final HealthNotice? notice;
 
+  /// 알림이 있거나 살펴볼 상태인지. 이때는 새를 반짝이게 그리지 않는다. 정한 감량 중이라는
+  /// 것만으로는 알릴 것이 없다.
+  bool get hasAlert =>
+      message.needsAttention ||
+      (notice != null && notice != HealthNotice.plannedLoss);
+
   /// 먹이는 그대로거나 늘었는데 체중이 줄었는지.
   final bool eatingButLosing;
 

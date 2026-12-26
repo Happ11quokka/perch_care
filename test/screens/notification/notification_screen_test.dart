@@ -61,12 +61,13 @@ AppNotification _notif(
   DateTime time, {
   Map<String, dynamic> data = const {'type': 'reminder'},
   bool isRead = false,
+  String message = '',
 }) =>
     AppNotification(
       id: title,
       userId: 'u1',
       title: title,
-      message: '',
+      message: message,
       timestamp: time,
       isRead: isRead,
       data: data,
@@ -176,6 +177,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(NotificationScreen), findsOneWidget);
     expect(find.byType(UnreadDot), findsNothing);
+  });
+
+  testWidgets('제목으로 뜻이 통하는 알림은 제목과 시간만 보인다', (tester) async {
+    for (final type in [
+      'daily_reminder',
+      'weekly_insight',
+      'friend_poke',
+      'friend_cheer',
+      // data가 저장되기 전의 기록 알림과 주간 요약.
+      'reminder',
+      'insight',
+    ]) {
+      repo.server = [
+        _notif('제목', DateTime.now(),
+            data: {'type': type, 'actor_id': 'mina'}, message: '설명'),
+      ];
+      await open(tester);
+      await openInbox(tester);
+      expect(find.text('제목'), findsOneWidget, reason: type);
+      expect(find.text('방금 전'), findsOneWidget, reason: type);
+      expect(find.text('설명'), findsNothing, reason: type);
+    }
+  });
+
+  testWidgets('요청과 모르는 종류의 알림은 설명도 보인다', (tester) async {
+    for (final data in [
+      {'type': 'friend_request', 'request_id': 'r1', 'actor_id': 'mina'},
+      {'type': 'together_request', 'actor_id': 'mina'},
+      {'type': 'from_the_future'},
+      <String, dynamic>{},
+    ]) {
+      repo.server = [
+        _notif('제목', DateTime.now(), data: data, message: '설명'),
+      ];
+      await open(tester);
+      await openInbox(tester);
+      expect(find.text('제목'), findsOneWidget, reason: '$data');
+      expect(find.text('설명'), findsOneWidget, reason: '$data');
+    }
   });
 
   testWidgets('푸시로 누르든 알림함에서 누르든 같은 화면이 열린다', (tester) async {

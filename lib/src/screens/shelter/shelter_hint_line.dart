@@ -70,7 +70,7 @@ class ShelterHintLine extends StatelessWidget {
                 if (onTap != null)
                   const PerchIcon(
                     PerchIconData.chevronRight,
-                    color: AppColors.textPrimary,
+                    color: AppColors.textSecondary,
                   ),
               ],
             ),

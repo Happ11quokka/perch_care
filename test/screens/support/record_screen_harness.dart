@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:perch_care/l10n/app_localizations.dart';
 import 'package:perch_care/src/models/pet.dart';
+import 'package:perch_care/src/screens/records/health_text.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 
 Pet testPet(String id, {String? breedId}) => Pet(
@@ -94,3 +95,9 @@ Future<void> drainSnackBars(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 4));
   await tester.pump(const Duration(seconds: 1));
 }
+
+/// 건강 상태 줄의 글. 보이는 글에는 "오늘 38.6g"이 갈라지지 않게 하는 글자가 들어 있다.
+Finder findHealthText(String text) => find.byWidgetPredicate(
+      (w) => w is Text && spokenHealthText(w.data ?? '').contains(text),
+      description: '"$text"',
+    );

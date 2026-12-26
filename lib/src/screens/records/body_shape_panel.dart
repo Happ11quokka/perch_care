@@ -14,6 +14,7 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/feature_switch/feature_switch_view_model.dart';
 import '../../widgets/bird_art.dart';
+import '../../widgets/expanding_size.dart';
 import '../../widgets/perch/perch.dart';
 import 'health_text.dart';
 
@@ -62,6 +63,9 @@ class _BodyShapePanelState extends ConsumerState<BodyShapePanel> {
             ? health
             : null;
     final text = healthText(context, weights, current);
+    // 상태를 따로 말할 때 오늘 체중은 아래의 추이가 말한다.
+    final line =
+        step == null && text.status != null ? text.status! : text.line;
     final fromUsual = weights.isEmpty ? null : fromUsualText(l10n, current);
     final reason = switch (health?.bodyShape.unavailable) {
       BodyShapeUnavailable.growing => l10n.bodyShape_growing,
@@ -81,6 +85,7 @@ class _BodyShapePanelState extends ConsumerState<BodyShapePanel> {
           breedKey: widget.pet.breedKey,
           step: step,
           faint: weights.isEmpty,
+          calm: (current ?? health)?.hasAlert ?? false,
           width: 92,
         ),
         // 품종의 범위보다 이 새의 평소가 먼저다.
@@ -106,8 +111,8 @@ class _BodyShapePanelState extends ConsumerState<BodyShapePanel> {
           spacing: AppSpacing.xs,
           children: [
             Text(
-              // 오늘 체중은 아래의 추이가 말한다.
-              step == null && text.status != null ? text.status! : text.line,
+              line,
+              semanticsLabel: spokenHealthText(line),
               style: PerchText.body.copyWith(color: AppColors.textSecondary),
             ),
             // 상태만 말한 줄에는 추이가 없다.
@@ -128,10 +133,7 @@ class _BodyShapePanelState extends ConsumerState<BodyShapePanel> {
             open: _open,
             onTap: () => setState(() => _open = !_open),
           ),
-          AnimatedSize(
-            duration: AppDurations.of(context, AppDurations.quick),
-            curve: AppCurves.enter,
-            alignment: Alignment.topCenter,
+          ExpandingSize(
             child: _open
                 ? _Details(step: step, shape: shape!, named: named)
                 : const SizedBox(width: double.infinity),
@@ -364,6 +366,7 @@ class _Caption extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
         text,
+        semanticsLabel: spokenHealthText(text),
         style: PerchText.caption.copyWith(color: AppColors.textSecondary),
       );
 }

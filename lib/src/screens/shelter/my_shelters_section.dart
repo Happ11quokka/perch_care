@@ -54,15 +54,9 @@ class MySheltersSection extends ConsumerWidget {
               title: l10n.shelter_nameWithCode(shelter.code),
               subtitle: shelter.petIds.isEmpty
                   ? l10n.shelter_setupUnfinished
-                  : [
-                      if (!shelter.connected)
-                        l10n.shelter_disconnected
-                      else ...[
-                        l10n.shelter_connected,
-                        if (shelter.batteryPercent case final percent?)
-                          l10n.shelter_battery(percent),
-                      ],
-                    ].join(' · '),
+                  : shelterStatusText(l10n, shelter),
+              attention:
+                  shelter.petIds.isNotEmpty && shelter.needsAttention,
               onTap: () => shelter.petIds.isEmpty
                   ? context.pushNamed(ShelterRouteNames.connect)
                   : context.pushNamed(
@@ -81,12 +75,16 @@ class _DeviceRow extends StatelessWidget {
     required this.icon,
     required this.title,
     this.subtitle,
+    this.attention = false,
     required this.onTap,
   });
 
   final PerchIconData icon;
   final String title;
   final String? subtitle;
+
+  /// 충전하거나 다시 연결해야 해서 주의 색 점을 붙인다.
+  final bool attention;
   final VoidCallback onTap;
 
   @override
@@ -113,12 +111,21 @@ class _DeviceRow extends StatelessWidget {
                 title,
                 style: PerchText.body.copyWith(color: AppColors.textPrimary),
               ),
-              if (subtitle case final subtitle? when subtitle.isNotEmpty)
-                ShelterStepNote(subtitle),
+              if (subtitle case final subtitle?)
+                Row(
+                  spacing: 6,
+                  children: [
+                    if (attention) const ShelterAttentionDot(),
+                    Expanded(child: ShelterStepNote(subtitle)),
+                  ],
+                ),
             ],
           ),
         ),
-        const PerchIcon(PerchIconData.chevronRight),
+        const PerchIcon(
+          PerchIconData.chevronRight,
+          color: AppColors.textSecondary,
+        ),
       ],
     ),
   );

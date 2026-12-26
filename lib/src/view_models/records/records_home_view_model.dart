@@ -7,6 +7,7 @@ import '../../models/day_progress.dart';
 import '../../models/meal.dart';
 import '../../models/pet.dart';
 import '../../models/weight_history.dart';
+import '../../models/weight_record.dart';
 import '../../providers/repository_providers.dart';
 import '../../providers/today_provider.dart';
 import '../../repositories/daily_record_repository.dart';
@@ -43,9 +44,11 @@ class RecordsHomeState {
   WeightStart startFor(DateTime day) =>
       weights.startFor(day, breedWeight: breedWeight);
 
+  bool get weighedToday => weights.on(today) != null;
+
   /// 이 새에게 오늘 남은 첫 단계. 다 했거나 건너뛰었으면 null이다.
   RecordStep? get nextStep {
-    if (weights.on(today) == null) return RecordStep.weight;
+    if (!weighedToday) return RecordStep.weight;
     for (final (step, done) in [
       (RecordStep.food, meals.hasAny(today)),
       (RecordStep.memo, progress.note?.hasNote ?? false),
@@ -80,6 +83,9 @@ class RecordsHomeViewModel extends AsyncNotifier<RecordsHomeState>
   MealRepository get _meals => ref.read(mealRepositoryProvider);
   DailyRecordRepository get _daily => ref.read(dailyRecordRepositoryProvider);
 
+  /// 체중 이력을 서버에서 한 번이라도 받은 새. 저장하고 다시 읽어도 남는다.
+  final _received = <String>{};
+
   @override
   Future<RecordsHomeState> build() async {
     // 쌓아 둔 기록이 서버에 도착하면 서버 ID를 받아야 고치거나 지울 수 있다.
@@ -100,7 +106,7 @@ class RecordsHomeViewModel extends AsyncNotifier<RecordsHomeState>
       return RecordsHomeState(
         today: today,
         pet: pet,
-        weights: WeightHistory(records),
+        weights: WeightHistory(records, _received.contains(pet.id)),
         meals: MealHistory(meals),
         progress: progress,
       );
@@ -108,7 +114,7 @@ class RecordsHomeViewModel extends AsyncNotifier<RecordsHomeState>
 
     // 기기에 없으면 첫 기록인지 알 수 없으니 서버 답을 기다린다.
     await Future.wait([
-      _orKeep(() async => records = await _repo.fetchAll(petId: pet.id)),
+      _orKeep(() async => records = await _fetchWeights(pet.id)),
       _orKeep(() async => meals = await _meals.fetchRecent(petId: pet.id)),
       _orKeep(() async => progress = await _fetchProgress(pet.id, today)),
     ]);
@@ -116,7 +122,7 @@ class RecordsHomeViewModel extends AsyncNotifier<RecordsHomeState>
     return RecordsHomeState(
       today: today,
       pet: pet,
-      weights: WeightHistory(records),
+      weights: WeightHistory(records, _received.contains(pet.id)),
       meals: MealHistory(meals),
       progress: progress,
       breedWeight: records.isEmpty && breedId != null
@@ -132,6 +138,12 @@ class RecordsHomeViewModel extends AsyncNotifier<RecordsHomeState>
     ref.invalidate(birdTodayViewModelProvider);
   }
 
+  Future<List<WeightRecord>> _fetchWeights(String petId) async {
+    final records = await _repo.fetchAll(petId: petId);
+    _received.add(petId);
+    return records;
+  }
+
   Future<DayProgress> _fetchProgress(String petId, DateTime day) async {
     await _daily.getByDate(petId, day);
     return _daily.fetchLocal(petId, day);
@@ -145,8 +157,8 @@ class RecordsHomeViewModel extends AsyncNotifier<RecordsHomeState>
 
   Future<void> _refresh(String petId) => Future.wait([
         _orKeep(() async {
-          final records = await _repo.fetchAll(petId: petId);
-          _show(petId, (s) => s._with(weights: WeightHistory(records)));
+          final records = await _fetchWeights(petId);
+          _show(petId, (s) => s._with(weights: WeightHistory(records, true)));
         }),
         _orKeep(() async {
           final meals = await _meals.fetchRecent(petId: petId);

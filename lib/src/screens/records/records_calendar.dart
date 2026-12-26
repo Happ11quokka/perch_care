@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -8,6 +11,7 @@ import '../../models/pet.dart';
 import '../../models/weight_history.dart';
 import '../../router/visit_summary_navigation.dart';
 import '../../theme/colors.dart';
+import '../../theme/large_text.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
@@ -50,26 +54,34 @@ class RecordsCalendar extends ConsumerWidget {
 
     if (ref.watch(calendarUnlockedProvider) != true &&
         view.graphPetId != pet.id) {
-      final locked = _scrollable(
-        Stack(
-          fit: StackFit.expand,
-          children: [
-            ExcludeSemantics(
-              child: IgnorePointer(
-                child: Opacity(
-                  opacity: 0.3,
-                  child: MonthCalendar(
-                    month: view.month,
-                    today: view.today,
-                    selected: view.selected,
-                    hasRecord: weighed.contains,
+      final locked = LayoutBuilder(
+        builder: (context, constraints) => _refreshable([
+          SliverPadding(
+            padding: _padding,
+            sliver: SliverToBoxAdapter(
+              child: _LockedLayout(
+                today: view.today,
+                viewHeight: constraints.maxHeight - _padding.vertical,
+                children: [
+                  ExcludeSemantics(
+                    child: IgnorePointer(
+                      child: Opacity(
+                        opacity: 0.3,
+                        child: MonthCalendar(
+                          month: view.month,
+                          today: view.today,
+                          selected: view.selected,
+                          hasRecord: weighed.contains,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  _LockCard(name: pet.name, onWeigh: onUnlock),
+                ],
               ),
             ),
-            Center(child: _LockCard(name: pet.name, onWeigh: onUnlock)),
-          ],
-        ),
+          ),
+        ]),
       );
       return Column(
         children: [
@@ -124,18 +136,32 @@ class RecordsCalendar extends ConsumerWidget {
       builder: (context, constraints) => Column(
         children: [
           Expanded(
-            child: _scrollable(
-              MonthCalendar(
-                month: view.month,
-                today: view.today,
-                selected: view.selected,
-                hasRecord: hasRecord,
-                onSelect: calendar.select,
-                onPreviousMonth: calendar.showPreviousMonth,
-                onNextMonth: view.hasNextMonth ? calendar.showNextMonth : null,
+            child: _refreshable([
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: _padding.copyWith(bottom: AppSpacing.md),
+                  child: Column(
+                    spacing: AppSpacing.sm,
+                    children: [
+                      Expanded(
+                        child: MonthCalendar(
+                          month: view.month,
+                          today: view.today,
+                          selected: view.selected,
+                          hasRecord: hasRecord,
+                          onSelect: calendar.select,
+                          onPreviousMonth: calendar.showPreviousMonth,
+                          onNextMonth:
+                              view.hasNextMonth ? calendar.showNextMonth : null,
+                        ),
+                      ),
+                      const _VisitSummaryRow(),
+                    ],
+                  ),
+                ),
               ),
-              footer: const _VisitSummaryRow(),
-            ),
+            ]),
           ),
           ConstrainedBox(
             // 큰 글씨에서도 달력을 다 가리지 않는다. 넘치면 안에서 스크롤한다.
@@ -156,35 +182,133 @@ class RecordsCalendar extends ConsumerWidget {
     );
   }
 
-  Widget _scrollable(Widget calendar, {Widget? footer}) {
+  static const _padding = EdgeInsets.fromLTRB(
+    AppSpacing.lg,
+    AppSpacing.sm,
+    AppSpacing.lg,
+    0,
+  );
+
+  Widget _refreshable(List<Widget> slivers) {
     return RefreshIndicator.adaptive(
       color: AppColors.brandPrimary,
       onRefresh: onRefresh,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.sm,
-                AppSpacing.lg,
-                footer == null ? 0 : AppSpacing.md,
-              ),
-              child: Column(
-                spacing: AppSpacing.sm,
-                children: [
-                  Expanded(child: calendar),
-                  ?footer,
-                ],
-              ),
-            ),
-          ),
-        ],
+        slivers: slivers,
       ),
     );
   }
+}
+
+/// 비치는 달력 위에 잠김 안내를 놓는다. 자식은 달력, 안내의 순서다.
+///
+/// 안내는 오늘이 있는 주를 가리지 않는다. 그 주의 아래에 두고, 화면에 다 들어가지
+/// 않으면 위에 둔다. 위에도 자리가 모자라면 달력을 내린다. 어디에 두든 안내의 버튼이
+/// 먼저 보인다.
+class _LockedLayout extends MultiChildRenderObjectWidget {
+  const _LockedLayout({
+    required this.today,
+    required this.viewHeight,
+    required super.children,
+  });
+
+  final DateTime today;
+
+  /// 스크롤하지 않고 보이는 높이.
+  final double viewHeight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderLockedLayout(today, viewHeight);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderLockedLayout renderObject,
+  ) =>
+      renderObject
+        ..today = today
+        ..viewHeight = viewHeight;
+}
+
+class _RenderLockedLayout extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, MultiChildLayoutParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, MultiChildLayoutParentData> {
+  _RenderLockedLayout(this._today, this._viewHeight);
+
+  DateTime _today;
+  set today(DateTime value) {
+    if (value == _today) return;
+    _today = value;
+    markNeedsLayout();
+  }
+
+  double _viewHeight;
+  set viewHeight(double value) {
+    if (value == _viewHeight) return;
+    _viewHeight = value;
+    markNeedsLayout();
+  }
+
+  /// 디자인(R0)의 달력 높이.
+  static const double _calendarHeight = 443;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! MultiChildLayoutParentData) {
+      child.parentData = MultiChildLayoutParentData();
+    }
+  }
+
+  @override
+  void performLayout() {
+    final width = constraints.maxWidth;
+    final calendar = firstChild!;
+    final card = lastChild!
+      ..layout(BoxConstraints(maxWidth: width), parentUsesSize: true);
+
+    // 달력은 남는 높이를 주마다 똑같이 나눈다.
+    final least = calendar.getMinIntrinsicHeight(width);
+    final height = math.max(least, math.min(_viewHeight, _calendarHeight));
+    calendar.layout(BoxConstraints.tightFor(width: width, height: height));
+    final weeks = MonthCalendar.weeksIn(_today);
+    final week = CalendarDay.minHeight + (height - least) / weeks;
+    final weekBottom = height -
+        MonthCalendar.bottomPadding -
+        (weeks - 1 - MonthCalendar.weekOf(_today)) * week;
+    final weekTop = weekBottom - week;
+
+    var cardTop = weekBottom;
+    var calendarTop = 0.0;
+    if (cardTop + card.size.height > _viewHeight) {
+      cardTop = math.max(
+        0,
+        math.min(weekTop, _viewHeight) - card.size.height,
+      );
+      calendarTop = math.max(0, card.size.height - weekTop);
+    }
+    _place(calendar, Offset(0, calendarTop));
+    _place(card, Offset((width - card.size.width) / 2, cardTop));
+    size = constraints.constrain(
+      Size(
+        width,
+        math.max(calendarTop + height, cardTop + card.size.height),
+      ),
+    );
+  }
+
+  static void _place(RenderBox child, Offset offset) =>
+      (child.parentData! as MultiChildLayoutParentData).offset = offset;
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
 }
 
 /// 잠긴 이유와 여는 방법.
@@ -197,19 +321,27 @@ class _LockCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // 글자가 크면 작은 화면에서도 버튼까지 보이게 줄인다.
+    final compact = usesLargeText(context);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 310),
       child: PerchCard(
         outlined: true,
+        padding: EdgeInsets.all(compact ? AppSpacing.md : AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          spacing: AppSpacing.md,
+          spacing: compact ? AppSpacing.sm : AppSpacing.md,
           children: [
-            const PerchIcon(PerchIconData.lock, color: AppColors.textSecondary),
+            if (!compact)
+              const PerchIcon(
+                PerchIconData.lock,
+                color: AppColors.textSecondary,
+              ),
             Text(
               l10n.calendar_lockedMessage(name),
               textAlign: TextAlign.center,
-              style: PerchText.body.copyWith(color: AppColors.textPrimary),
+              style: (compact ? PerchText.bodyS : PerchText.body)
+                  .copyWith(color: AppColors.textPrimary),
             ),
             IntrinsicWidth(
               child: PerchButton(

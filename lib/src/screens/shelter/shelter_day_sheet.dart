@@ -78,11 +78,11 @@ class _ShelterDaySheetState extends ConsumerState<_ShelterDaySheet> {
           if (main != null)
             Wrap(
               spacing: AppSpacing.sm,
-              crossAxisAlignment: WrapCrossAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.end,
               children: [
                 Text(
                   shelterGrams(main.weight),
-                  style: PerchText.displayNum.copyWith(
+                  style: PerchText.titleL.copyWith(
                     color: AppColors.textPrimary,
                   ),
                 ),

@@ -8,6 +8,7 @@ import '../../theme/durations.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../widgets/expanding_size.dart';
 import '../../widgets/perch/perch.dart';
 import '../../widgets/pressable_scale.dart';
 
@@ -251,10 +252,7 @@ class _ExpandableRowState extends State<ExpandableRow> {
             ),
           ),
         ),
-        AnimatedSize(
-          duration: duration,
-          curve: AppCurves.enter,
-          alignment: Alignment.topCenter,
+        ExpandingSize(
           child: _open
               ? Container(
                   width: double.infinity,
@@ -280,14 +278,24 @@ class InlineAction extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.destructive = false,
+    this.showChevron = false,
   });
 
   final String label;
   final VoidCallback? onTap;
   final bool destructive;
 
+  /// 다른 화면으로 가는 버튼이면 화살표를 붙인다.
+  final bool showChevron;
+
   @override
   Widget build(BuildContext context) {
+    final text = Text(
+      label,
+      style: PerchText.chartValue.copyWith(
+        color: destructive ? AppColors.statusDangerText : AppColors.textPrimary,
+      ),
+    );
     return Semantics(
       container: true,
       button: true,
@@ -299,14 +307,19 @@ class InlineAction extends StatelessWidget {
           child: Center(
             widthFactor: 1,
             heightFactor: 1,
-            child: Text(
-              label,
-              style: PerchText.chartValue.copyWith(
-                color: destructive
-                    ? AppColors.statusDangerText
-                    : AppColors.textPrimary,
-              ),
-            ),
+            child: showChevron
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: AppSpacing.xs,
+                    children: [
+                      Flexible(child: text),
+                      const PerchIcon(
+                        PerchIconData.chevronRight,
+                        color: AppColors.textSecondary,
+                      ),
+                    ],
+                  )
+                : text,
           ),
         ),
       ),

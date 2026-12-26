@@ -33,12 +33,17 @@ class AccuracyGauge extends StatelessWidget {
   /// [health]는 화면의 기록까지 넣고 계산한 상태. 아직 없으면 null이다.
   AccuracyGauge({super.key, required HealthState? health})
       : accuracy = health?.accuracy,
+        outlined = true,
         _waiting = health == null;
 
   /// 이미 계산한 값. null이면 그리지 않는다.
-  const AccuracyGauge.of(this.accuracy, {super.key}) : _waiting = false;
+  const AccuracyGauge.of(this.accuracy, {super.key, this.outlined = true})
+      : _waiting = false;
 
   final double? accuracy;
+
+  /// 흰 면 위에 놓일 때의 테두리.
+  final bool outlined;
   final bool _waiting;
 
   @override
@@ -63,7 +68,7 @@ class AccuracyGauge extends StatelessWidget {
 
     return MergeSemantics(
       child: PerchCard(
-        outlined: true,
+        outlined: outlined,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.sm,
@@ -106,30 +111,16 @@ class AccuracyGauge extends StatelessWidget {
   }
 }
 
-/// 기록이 모자랄 때 몇 번 더 하면 되는지 (Figma "DataShortNotice"). 충분하면 없다.
+/// 평소와 비교하기에 기록이 모자랄 때 몇 번 더 재면 되는지 (Figma "DataShortNotice").
+/// 체중 흐름을 볼 만큼도 안 되면 그래프 아래의 글이 대신 알린다.
 class RecordsNeededNotice extends StatelessWidget {
-  const RecordsNeededNotice({
-    super.key,
-    required this.weighedDays,
-    required this.health,
-  });
+  const RecordsNeededNotice({super.key, required this.needed});
 
-  /// 지금까지 체중을 잰 날 수.
-  final int weighedDays;
-
-  /// 화면의 기록까지 넣고 계산한 상태. 없어도 그래프에 모자란 것은 알 수 있다.
-  final HealthState? health;
+  final int needed;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final forTrend = recordsForTrend - weighedDays;
-    final forCompare = health?.message == HealthMessage.needRecords
-        ? health!.recordsNeeded
-        : 0;
-    final needed = forTrend > 0 ? forTrend : forCompare;
-    if (needed <= 0) return const SizedBox.shrink();
-
     return MergeSemantics(
       child: PerchCard(
         outlined: true,
@@ -157,9 +148,7 @@ class RecordsNeededNotice extends StatelessWidget {
                 spacing: AppSpacing.sm,
                 children: [
                   Text(
-                    forTrend > 0
-                        ? l10n.graph_needForTrend(needed)
-                        : l10n.health_needRecords(needed),
+                    l10n.health_needRecords(needed),
                     style:
                         PerchText.bodyS.copyWith(color: AppColors.textPrimary),
                   ),

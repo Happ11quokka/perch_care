@@ -17,7 +17,9 @@ import '../../router/route_paths.dart';
 import '../../router/routes/settings_routes.dart';
 import '../../services/analytics/analytics_service.dart';
 import '../../theme/colors.dart';
+import '../../theme/large_text.dart';
 import '../../theme/spacing.dart';
+import '../../theme/typography.dart';
 import '../../utils/error_handler.dart';
 import '../../view_models/account/account_view_model.dart';
 import '../../view_models/auth/auth_view_model.dart';
@@ -194,10 +196,18 @@ class SettingsScreen extends ConsumerWidget {
             group,
             const SizedBox(height: 14),
           ],
-          const _LogoutButton(),
-          PerchButton.text(
-            label: l10n.profile_deleteAccount,
-            onPressed: () => open(SettingsRouteNames.deleteAccount),
+          Flex(
+            direction:
+                usesLargeText(context) ? Axis.vertical : Axis.horizontal,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const _LogoutButton(),
+              PerchButton.text(
+                label: l10n.profile_deleteAccount,
+                textStyle: PerchText.caption,
+                onPressed: () => open(SettingsRouteNames.deleteAccount),
+              ),
+            ],
           ),
         ],
       ),
@@ -259,6 +269,7 @@ class _LogoutButtonState extends ConsumerState<_LogoutButton> {
   Widget build(BuildContext context) {
     if (_busy) {
       return const SizedBox(
+        width: 72,
         height: 44,
         child: Center(
           child: SizedBox.square(
@@ -273,6 +284,7 @@ class _LogoutButtonState extends ConsumerState<_LogoutButton> {
     }
     return PerchButton.text(
       label: AppLocalizations.of(context).profile_logout,
+      textStyle: PerchText.caption,
       onPressed: () => unawaited(_logout()),
     );
   }

@@ -20,6 +20,7 @@ import 'package:perch_care/src/providers/service_providers.dart';
 import 'package:perch_care/src/providers/today_provider.dart';
 import 'package:perch_care/src/repositories/auth_repository.dart';
 import 'package:perch_care/src/repositories/feature_switch_repository.dart';
+import 'package:perch_care/src/repositories/notification_settings_repository.dart';
 import 'package:perch_care/src/repositories/pet_repository.dart';
 import 'package:perch_care/src/repositories/streak_repository.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
@@ -34,6 +35,7 @@ import 'package:perch_care/src/widgets/perch/perch.dart';
 
 import '../../support/fake_friends.dart';
 import '../../support/fake_usage_stats.dart';
+import '../support/first_use_fakes.dart';
 
 class _MockAuth extends Mock implements AuthRepository {}
 
@@ -58,6 +60,10 @@ class _Streaks implements StreakRepository {
     DateTime day, {
     required bool someoneWeighed,
   }) async {}
+  @override
+  Future<Set<StreakMoment>> shownOn(DateTime day) async => const {};
+  @override
+  Future<void> rememberShown(StreakMoment moment, DateTime day) async {}
 }
 
 class _NoSwitches implements FeatureSwitchRepository {
@@ -106,6 +112,7 @@ void main() {
   late Streak? streak;
   late FakeFriends friends;
   late FakeUsageStats usageStats;
+  late FakeNotificationSettingsRepository notificationSettings;
 
   setUpAll(() => registerFallbackValue(_google));
 
@@ -122,6 +129,8 @@ void main() {
     birds = [_pet('토리')];
     friends = FakeFriends();
     usageStats = FakeUsageStats();
+    notificationSettings =
+        FakeNotificationSettingsRepository(phone: PushPermission.granted);
     streak = _streak(best: 21, length: 12);
     auth = _MockAuth();
     when(() => auth.localAccount()).thenAnswer((_) async => null);
@@ -176,6 +185,8 @@ void main() {
           friendRepositoryProvider.overrideWithValue(friends),
           notificationRepositoryProvider.overrideWithValue(EmptyInbox()),
           usageStatsRepositoryProvider.overrideWithValue(usageStats),
+          notificationSettingsRepositoryProvider
+              .overrideWithValue(notificationSettings),
           featureSwitchRepositoryProvider.overrideWithValue(_NoSwitches()),
           localImageStorageServiceProvider.overrideWithValue(images),
           appVersionProvider.overrideWith((_) async => '1.2.3'),
@@ -410,6 +421,7 @@ void main() {
       await open(tester, '/friends/mina');
       await tap(tester, '함께 연속 기록 시작하기');
       expect(find.text('요청 보냄 · 수락 대기 중'), findsOneWidget);
+      expect(find.text('둘 다 기록한 날만 함께 연속 기록이 쌓여요'), findsOneWidget);
       expect(find.text('미나님에게 함께하기를 요청했어요'), findsOneWidget);
       await letToastGo(tester);
     });
@@ -593,6 +605,118 @@ void main() {
       expect(toggle('오늘 기록했는지').value, isFalse);
       expect(find.text('바꾸지 못했어요. 다시 시도해 주세요'), findsOneWidget);
       await letToastGo(tester);
+    });
+
+    testWidgets('정각의 알림 시간을 저장하면 시트의 시간과 같은 글로 알린다', (tester) async {
+      for (final (language, choice, saved) in [
+        ('ko', '오후 8시', '매일 오후 8시에 알려 드릴게요'),
+        ('en', '8 PM', "We'll remind you every day at 8 PM"),
+        ('zh', '晚上8点', '我们会在每天晚上8点提醒您'),
+      ]) {
+        await LocaleProvider.instance.setLocale(Locale(language));
+        final l10n = lookupAppLocalizations(Locale(language));
+        await tester.pumpWidget(const SizedBox.shrink()); // 앞의 상태를 비운다
+        await open(tester, '/settings/notifications');
+        await tap(tester, l10n.notificationSettings_reminderTime);
+        await tap(tester, choice);
+        await tap(tester, l10n.common_save);
+        expect(notificationSettings.time, const TimeOfDay(hour: 20, minute: 0));
+        expect(find.text(saved), findsOneWidget);
+        await letToastGo(tester);
+      }
+    });
+
+    testWidgets('직접 고른 시간도 정각이면 분을 빼고, 아니면 분까지 알린다', (tester) async {
+      for (final (time, shown) in [
+        (const TimeOfDay(hour: 0, minute: 0), '오전 12시'),
+        (const TimeOfDay(hour: 19, minute: 0), '오후 7시'),
+        (const TimeOfDay(hour: 19, minute: 30), '오후 7:30'),
+      ]) {
+        notificationSettings.time = time;
+        await tester.pumpWidget(const SizedBox.shrink()); // 앞의 상태를 비운다
+        await open(tester, '/settings/notifications');
+        await tap(tester, '알림 시간');
+        await tap(tester, '저장');
+        expect(find.text('매일 $shown에 알려 드릴게요'), findsOneWidget);
+        await letToastGo(tester);
+      }
+    });
+
+    testWidgets('중국어는 시트, 토스트, 설정 줄이 하루의 때를 같은 말로 부른다', (tester) async {
+      const language = Locale('zh');
+      await LocaleProvider.instance.setLocale(language);
+      final l10n = lookupAppLocalizations(language);
+      for (final (hour, minute, shown) in [
+        (0, 0, '凌晨0点'),
+        (0, 30, '凌晨0:30'),
+        (5, 0, '凌晨5点'),
+        (9, 0, '上午9点'),
+        (12, 0, '中午12点'),
+        (17, 5, '下午5:05'),
+        (18, 0, '晚上6点'),
+        (21, 30, '晚上9:30'),
+        (23, 0, '晚上11点'),
+      ]) {
+        notificationSettings.time = TimeOfDay(hour: hour, minute: minute);
+        await tester.pumpWidget(const SizedBox.shrink()); // 앞의 상태를 비운다
+        await open(tester, '/settings/notifications');
+        expect(find.text('每天$shown'), findsOneWidget);
+        await tap(tester, l10n.notificationSettings_reminderTime);
+        expect(find.text(shown), findsOneWidget);
+        await tap(tester, l10n.common_save);
+        expect(find.text('我们会在每天$shown提醒您'), findsOneWidget);
+        await letToastGo(tester);
+      }
+    });
+
+    testWidgets('24시간제의 중국어는 정각도 숫자로만 적고, 한국어 토스트는 그대로다', (tester) async {
+      tester.platformDispatcher.alwaysUse24HourFormatTestValue = true;
+      addTearDown(tester.platformDispatcher.clearAlwaysUse24HourTestValue);
+      for (final (language, time, saved) in [
+        ('zh', const TimeOfDay(hour: 20, minute: 0), '我们会在每天20:00提醒您'),
+        ('zh', const TimeOfDay(hour: 20, minute: 30), '我们会在每天20:30提醒您'),
+        ('ko', const TimeOfDay(hour: 20, minute: 0), '매일 오후 8시에 알려 드릴게요'),
+      ]) {
+        await LocaleProvider.instance.setLocale(Locale(language));
+        final l10n = lookupAppLocalizations(Locale(language));
+        notificationSettings.time = time;
+        await tester.pumpWidget(const SizedBox.shrink()); // 앞의 상태를 비운다
+        await open(tester, '/settings/notifications');
+        final shown = '20:${'${time.minute}'.padLeft(2, '0')}';
+        expect(
+          find.text(l10n.notificationSettings_everyDayAt(shown)),
+          findsOneWidget,
+        );
+        await tap(tester, l10n.notificationSettings_reminderTime);
+        if (language == 'zh') expect(find.text(shown), findsOneWidget);
+        await tap(tester, l10n.common_save);
+        expect(find.text(saved), findsOneWidget);
+        await letToastGo(tester);
+      }
+    });
+
+    testWidgets('로그아웃과 회원 탈퇴는 한 줄에 있고, 큰 글씨에서는 쌓인다', (tester) async {
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      Rect button(String label) => tester.getRect(find.ancestor(
+            of: find.text(label),
+            matching: find.byType(PerchButton),
+          ));
+      for (final (scale, sameRow) in [(1.0, true), (2.0, false)]) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await open(tester, '/settings');
+        await tester.scrollUntilVisible(find.text('회원 탈퇴'), 200,
+            scrollable: find.byType(Scrollable).first);
+        await tester.pumpAndSettle();
+        final (logout, delete) = (button('로그아웃'), button('회원 탈퇴'));
+        expect(logout.top == delete.top, sameRow);
+        if (!sameRow) expect(delete.top, greaterThanOrEqualTo(logout.bottom));
+        for (final size in [logout.size, delete.size]) {
+          expect(size.height, greaterThanOrEqualTo(44));
+          expect(size.width, greaterThanOrEqualTo(44));
+        }
+      }
+      await tap(tester, '회원 탈퇴');
+      expect(find.text('로그아웃'), findsNothing);
     });
 
     testWidgets('앱 버전과 약관, 로그인 방법이 보인다', (tester) async {

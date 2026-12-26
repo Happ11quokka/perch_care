@@ -231,7 +231,7 @@ void main() {
     expect(settings.log, isEmpty);
 
     await tap(tester, '저장');
-    expect(find.text('오늘 50.0g'), findsOneWidget);
+    expect(findHealthText('첫 기록이에요 · 오늘 50.0g'), findsOneWidget);
     expect(find.text('내일도 잊지 않게 알려 드릴까요?'), findsNothing);
     await waitForPrompt(tester);
     expect(find.text('내일도 잊지 않게 알려 드릴까요?'), findsOneWidget);
@@ -242,7 +242,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(settings.time, const TimeOfDay(hour: 9, minute: 0));
     expect(settings.log, ['save', 'permission']);
-    expect(find.textContaining('매일 오전 9:00'), findsOneWidget);
+    expect(find.textContaining('매일 오전 9시에'), findsOneWidget);
     await drainSnackBars(tester);
     expect(container.read(firstUseViewModelProvider), isNull);
   });

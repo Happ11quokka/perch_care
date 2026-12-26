@@ -9,18 +9,22 @@ import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../widgets/perch/perch.dart';
 
-/// 프로필 아래 화면들의 틀: 뒤로, 가운데 제목, 내용.
+/// 프로필 아래 화면들의 틀: 뒤로, 제목, 내용.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({
     super.key,
     required this.title,
     required this.child,
+    this.titleAtStart = false,
     this.canLeave = true,
     this.action,
   });
 
   final String title;
   final Widget child;
+
+  /// 제목을 뒤로 아이콘 바로 옆에 둔다. 설정 화면들은 가운데, 친구 화면들은 옆이다.
+  final bool titleAtStart;
 
   /// 되돌릴 수 없는 일을 하는 동안에는 나가지 못하게 한다.
   final bool canLeave;
@@ -40,7 +44,10 @@ class SettingsPage extends StatelessWidget {
               ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 56),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                  padding: EdgeInsetsDirectional.only(
+                    start: titleAtStart ? AppSpacing.xs : AppSpacing.lg,
+                    end: AppSpacing.lg,
+                  ),
                   child: Row(
                     children: [
                       SizedBox.square(
@@ -54,7 +61,11 @@ class SettingsPage extends StatelessWidget {
                         ),
                       ),
                       Expanded(
-                        child: PerchBarTitle(title, textAlign: TextAlign.center),
+                        child: PerchBarTitle(
+                          title,
+                          textAlign:
+                              titleAtStart ? TextAlign.start : TextAlign.center,
+                        ),
                       ),
                       SizedBox(width: 44, child: action),
                     ],
@@ -72,10 +83,18 @@ class SettingsPage extends StatelessWidget {
 
 /// 흰 카드 안에 줄로 나눈 행들. [title]은 카드 위의 묶음 이름이다.
 class SettingsGroup extends StatelessWidget {
-  const SettingsGroup({super.key, this.title, required this.rows});
+  const SettingsGroup({
+    super.key,
+    this.title,
+    required this.rows,
+    this.dividerInset = 0,
+  });
 
   final String? title;
   final List<Widget> rows;
+
+  /// 구분선 좌우의 빈 자리.
+  final double dividerInset;
 
   @override
   Widget build(BuildContext context) {
@@ -85,9 +104,11 @@ class SettingsGroup extends StatelessWidget {
         children: [
           for (final (i, row) in rows.indexed) ...[
             if (i > 0)
-              const Divider(
+              Divider(
                 height: 1,
                 thickness: 1,
+                indent: dividerInset,
+                endIndent: dividerInset,
                 color: AppColors.surfaceDivider,
               ),
             row,

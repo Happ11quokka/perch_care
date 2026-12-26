@@ -75,49 +75,65 @@ class PhotoCaptureView extends StatelessWidget {
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.xxl),
-                  child: Center(
-                    child: Container(
-                      width: double.infinity,
-                      height: 420,
-                      decoration: BoxDecoration(
-                        borderRadius: AppRadius.radiusLg,
-                        border: Border.all(color: AppColors.white, width: 1.5),
-                      ),
-                      child: Center(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.all(AppSpacing.lg),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const PerchIcon(
-                                PerchIconData.camera,
-                                size: 28,
-                                color: AppColors.white,
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xxl,
+                    AppSpacing.xxl,
+                    AppSpacing.xxl,
+                    0,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Container(
+                          width: double.infinity,
+                          height: 420,
+                          decoration: BoxDecoration(
+                            borderRadius: AppRadius.radiusLg,
+                            border:
+                                Border.all(color: AppColors.white, width: 1.5),
+                          ),
+                          child: Center(
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.all(AppSpacing.lg),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  // 글자가 크면 안내 글이 틀에 다 들어가게 뺀다.
+                                  if (!usesLargeText(context)) ...[
+                                    const PerchIcon(
+                                      PerchIconData.camera,
+                                      size: 28,
+                                      color: AppColors.white,
+                                    ),
+                                    const SizedBox(height: AppSpacing.md),
+                                  ],
+                                  ..._guide(l10n, light),
+                                ],
                               ),
-                              const SizedBox(height: AppSpacing.md),
-                              ..._guide(l10n, light),
-                            ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                      const SizedBox(height: AppSpacing.lg),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                          vertical: AppSpacing.sm,
+                        ),
+                        decoration: const BoxDecoration(
+                          color: AppColors.textSecondary,
+                          borderRadius: AppRadius.radiusFull,
+                        ),
+                        child: Text(
+                          badge,
+                          textAlign: TextAlign.center,
+                          style: PerchText.caption
+                              .copyWith(color: AppColors.white),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ),
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg,
-                  vertical: AppSpacing.sm,
-                ),
-                decoration: const BoxDecoration(
-                  color: AppColors.textSecondary,
-                  borderRadius: AppRadius.radiusFull,
-                ),
-                child: Text(
-                  badge,
-                  style: PerchText.caption.copyWith(color: AppColors.white),
                 ),
               ),
               const SizedBox(height: AppSpacing.xxl),
@@ -512,4 +528,3 @@ class StepMessage extends StatelessWidget {
     );
   }
 }
-

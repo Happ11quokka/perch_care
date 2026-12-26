@@ -63,12 +63,17 @@ void main() {
     );
   });
 
-  SyncItem item(String type, String date) => SyncItem(
+  SyncItem item(
+    String type,
+    String date, [
+    Map<String, dynamic> payload = const {},
+  ]) =>
+      SyncItem(
         type: type,
         petId: 'p1',
         date: date,
         entityId: date,
-        payload: const {},
+        payload: payload,
       );
 
   test('기기 날짜로 요청하고, 받은 파일을 두었다가 공유가 끝나면 지운다', () async {
@@ -143,5 +148,137 @@ void main() {
 
     expect(await repo.sendUnsent(request(items: {ExportItem.photo})), 0);
     verifyNever(() => sync.processQueue());
+  });
+
+  group('첫 기록일', () {
+    late Map<String, Object> answers;
+
+    Future<Map<ExportItem, DateTime?>> firstDays() async => {
+          for (final item in ExportItem.values)
+            item: await repo.firstRecordDay('p1', item),
+        };
+
+    Future<DateTime> firstDay() async => (await firstDays())
+        .values
+        .nonNulls
+        .reduce((a, b) => a.isBefore(b) ? a : b);
+
+    setUp(() {
+      answers = {
+        '/pets/p1/weights/': [
+          {'recorded_date': '2026-11-10', 'weight': 38.6},
+          {'recorded_date': '2026-11-01', 'weight': 0},
+        ],
+        '/pets/p1/food-records/daily-totals': [
+          {'recorded_date': '2026-10-01', 'eaten_grams': null},
+          {'recorded_date': '2026-11-12', 'eaten_grams': 6},
+        ],
+        '/pets/p1/daily-records/': [
+          {'recorded_date': '2026-10-02', 'mood': null, 'notes': ' '},
+          {'recorded_date': '2026-11-11', 'mood': 'good', 'notes': null},
+        ],
+        '/pets/p1/health-checks/': [
+          {
+            'checked_at': '2026-10-03T03:00:00Z',
+            'check_type': 'food',
+            'status': 'normal',
+          },
+          {
+            'checked_at': '2026-10-04T03:00:00Z',
+            'check_type': 'droppings',
+            'status': 'error',
+          },
+        ],
+      };
+      when(() => api.get(any())).thenAnswer((i) async {
+        final reply = answers[i.positionalArguments.single];
+        return reply is Exception ? throw reply : reply;
+      });
+    });
+
+    test('파일에 들어갈 기록 가운데 가장 이른 날이다', () async {
+      expect(await firstDay(), DateTime(2026, 11, 10));
+      (answers['/pets/p1/health-checks/']! as List).add({
+        'checked_at': DateTime(2026, 11, 3, 9).toUtc().toIso8601String(),
+        'check_type': 'droppings',
+        'status': 'normal',
+      });
+      expect(await firstDay(), DateTime(2026, 11, 3));
+    });
+
+    test('항목마다 따로 알려 준다. 기록이 없으면 null이다', () async {
+      expect(await firstDays(), {
+        ExportItem.weight: DateTime(2026, 11, 10),
+        ExportItem.food: DateTime(2026, 11, 12),
+        ExportItem.memo: DateTime(2026, 11, 11),
+        ExportItem.photo: null,
+      });
+    });
+
+    test('아직 보내지 못한 기록도 센다. 지운 것과 빈 것은 세지 않는다', () async {
+      final weight = SyncService.weightMeasurementType;
+      final note = SyncService.dailyNoteType;
+      queue = {
+        weight: [
+          item(weight, '2026-10-01', {SyncService.deletedKey: true}),
+          item(weight, '2026-11-09', {'weight': 38.6}),
+        ],
+        note: [
+          item(note, '2026-10-02', {'mood': null, 'notes': ' '}),
+        ],
+        'food': [
+          item('food', '2026-10-03', {'totalGrams': 0, 'targetGrams': 8}),
+        ],
+      };
+      expect(await firstDay(), DateTime(2026, 11, 9));
+      queue[note]!.add(item(note, '2026-11-08', {'mood': 'good'}));
+      expect(await firstDay(), DateTime(2026, 11, 8));
+      queue[SyncService.mealType] = [
+        item(SyncService.mealType, '2026-11-07', {'grams': 6}),
+      ];
+      expect(await firstDay(), DateTime(2026, 11, 7));
+      queue['food']!.add(item('food', '2026-11-06', {'totalGrams': 6}));
+      expect(await firstDay(), DateTime(2026, 11, 6));
+    });
+
+    test('받지 못한 항목만 모른다', () async {
+      answers['/pets/p1/daily-records/'] = Exception('offline');
+      await expectLater(
+        repo.firstRecordDay('p1', ExportItem.memo),
+        throwsException,
+      );
+      expect(
+        await repo.firstRecordDay('p1', ExportItem.weight),
+        DateTime(2026, 11, 10),
+      );
+    });
+
+    test('첫날의 메모를 적었다가 비운 것이 둘 다 못 갔으면 모른다', () async {
+      final type = SyncService.dailyNoteType;
+      queue[type] = [
+        item(type, '2026-11-01', {'mood': 'good'}),
+        item(type, '2026-11-01', {'mood': null, 'notes': null}),
+      ];
+      await expectLater(
+        repo.firstRecordDay('p1', ExportItem.memo),
+        throwsStateError,
+      );
+    });
+
+    test('첫날의 것을 지우고 아직 못 보냈으면 모른다. 그날 새로 잰 것이 있으면 그날이다', () async {
+      final type = SyncService.weightMeasurementType;
+      queue[type] = [
+        item(type, '2026-11-10', {SyncService.deletedKey: true}),
+      ];
+      await expectLater(
+        repo.firstRecordDay('p1', ExportItem.weight),
+        throwsStateError,
+      );
+      queue[type]!.add(item(type, '2026-11-10', {'weight': 38.6}));
+      expect(
+        await repo.firstRecordDay('p1', ExportItem.weight),
+        DateTime(2026, 11, 10),
+      );
+    });
   });
 }

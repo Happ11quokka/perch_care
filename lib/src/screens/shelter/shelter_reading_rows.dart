@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../models/shelter_reading.dart';
 import '../../theme/colors.dart';
+import '../../theme/large_text.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
 import '../../view_models/shelter/shelter_readings_view_model.dart';
@@ -11,7 +12,8 @@ import '../../widgets/perch/perch.dart';
 import 'shelter_reading_flow.dart';
 import 'shelter_step_layout.dart';
 
-/// 측정 하나: 무게, 시각, 덧붙이는 말. 뺀 측정은 흐리게 보이고 뺐다고 적는다.
+/// 측정 하나: 시각, 무게, 덧붙이는 말. 뺀 측정은 흐리게 보이고 뺐다고 적는다.
+/// 큰 글씨에서는 무게를 위에 두고 두 줄로 쌓는다.
 class ShelterReadingRow extends StatelessWidget {
   const ShelterReadingRow({
     super.key,
@@ -28,35 +30,45 @@ class ShelterReadingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final weight = shelterGrams(reading.weight);
-    final caption = [
-      shelterTime(context, reading.hour, reading.minute),
+    final time = shelterTime(context, reading.hour, reading.minute);
+    final notes = [
       ?label,
       if (reading.excluded) l10n.shelter_excludedLabel,
-    ].join(' · ');
+    ];
+    final caption = [time, ...notes].join(' · ');
+    final weightText = Text(
+      weight,
+      style: PerchText.body.copyWith(
+        color: reading.excluded
+            ? AppColors.textSecondary
+            : AppColors.textPrimary,
+        decoration: reading.excluded ? TextDecoration.lineThrough : null,
+      ),
+    );
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
       child: Row(
         children: [
           Expanded(
             child: MergeSemantics(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    weight,
-                    style: PerchText.titleS.copyWith(
-                      color: reading.excluded
-                          ? AppColors.textSecondary
-                          : AppColors.textPrimary,
-                      decoration: reading.excluded
-                          ? TextDecoration.lineThrough
-                          : null,
+              child: usesTightText(context)
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [weightText, ShelterStepNote(caption)],
+                    )
+                  : Row(
+                      spacing: AppSpacing.md,
+                      children: [
+                        // 시각의 길이가 달라도 무게가 한 줄로 맞는다.
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(minWidth: 56),
+                          child: ShelterStepNote(time),
+                        ),
+                        weightText,
+                        Expanded(child: ShelterStepNote(notes.join(' · '))),
+                      ],
                     ),
-                  ),
-                  ShelterStepNote(caption),
-                ],
-              ),
             ),
           ),
           Semantics(

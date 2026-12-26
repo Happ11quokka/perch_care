@@ -1054,23 +1054,23 @@ abstract class AppLocalizations {
   /// **'매일 같은 시간에 1분만 기록해요'**
   String get reminderSheet_message;
 
-  /// No description provided for @reminderSheet_morning.
-  ///
-  /// In ko, this message translates to:
-  /// **'오전 9시'**
-  String get reminderSheet_morning;
-
-  /// No description provided for @reminderSheet_evening.
-  ///
-  /// In ko, this message translates to:
-  /// **'오후 8시'**
-  String get reminderSheet_evening;
-
   /// No description provided for @reminderSheet_custom.
   ///
   /// In ko, this message translates to:
   /// **'직접 고르기'**
   String get reminderSheet_custom;
+
+  /// No description provided for @reminderSheet_period.
+  ///
+  /// In ko, this message translates to:
+  /// **'{part, select, dawn{오전} morning{오전} other{오후}}'**
+  String reminderSheet_period(String part);
+
+  /// No description provided for @reminderSheet_hour.
+  ///
+  /// In ko, this message translates to:
+  /// **'{period} {hour}시'**
+  String reminderSheet_hour(String period, int hour);
 
   /// No description provided for @reminderSheet_saved.
   ///
@@ -1318,6 +1318,12 @@ abstract class AppLocalizations {
   /// **'오늘 {weight}g'**
   String records_weightToday(String weight);
 
+  /// No description provided for @records_weightYesterday.
+  ///
+  /// In ko, this message translates to:
+  /// **'어제 {weight}g'**
+  String records_weightYesterday(String weight);
+
   /// No description provided for @records_weightLast.
   ///
   /// In ko, this message translates to:
@@ -1405,7 +1411,7 @@ abstract class AppLocalizations {
   /// No description provided for @health_needRecords.
   ///
   /// In ko, this message translates to:
-  /// **'기록이 부족해요. {count}번 더 재면 평소와 비교할 수 있어요'**
+  /// **'{count}번 더 재면 평소와 비교할 수 있어요'**
   String health_needRecords(int count);
 
   /// No description provided for @health_stableNote.
@@ -4837,8 +4843,8 @@ abstract class AppLocalizations {
   /// No description provided for @visitSummary_weightDays.
   ///
   /// In ko, this message translates to:
-  /// **'{count}일 기록했어요'**
-  String visitSummary_weightDays(int count);
+  /// **'{days} 기록했어요'**
+  String visitSummary_weightDays(String days);
 
   /// No description provided for @visitSummary_dailyRule.
   ///
@@ -4941,6 +4947,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'전체'**
   String get export_periodAll;
+
+  /// No description provided for @export_periodAllDates.
+  ///
+  /// In ko, this message translates to:
+  /// **'전체 ({dates})'**
+  String export_periodAllDates(String dates);
 
   /// No description provided for @export_period30.
   ///
@@ -5073,6 +5085,24 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'쉼터에 오른 새가 누구였나요?'**
   String get shelter_askTitle;
+
+  /// No description provided for @shelter_askUnlike.
+  ///
+  /// In ko, this message translates to:
+  /// **'{what} (평소 {name} {weight}g과 달라요)'**
+  String shelter_askUnlike(String what, String name, String weight);
+
+  /// No description provided for @shelter_askAlike.
+  ///
+  /// In ko, this message translates to:
+  /// **'{what} ({names}의 평소 체중이 비슷해요)'**
+  String shelter_askAlike(String what, String names);
+
+  /// No description provided for @shelter_twoBirds.
+  ///
+  /// In ko, this message translates to:
+  /// **'{first} {second}'**
+  String shelter_twoBirds(String first, String second);
 
   /// No description provided for @shelter_askCount.
   ///
@@ -5236,17 +5266,23 @@ abstract class AppLocalizations {
   /// **'연결됨'**
   String get shelter_connected;
 
-  /// No description provided for @shelter_disconnected.
-  ///
-  /// In ko, this message translates to:
-  /// **'연결 끊김'**
-  String get shelter_disconnected;
-
   /// No description provided for @shelter_battery.
   ///
   /// In ko, this message translates to:
   /// **'배터리 {percent}%'**
   String shelter_battery(int percent);
+
+  /// No description provided for @shelter_batteryLow.
+  ///
+  /// In ko, this message translates to:
+  /// **'배터리 {percent}% · 충전해 주세요'**
+  String shelter_batteryLow(int percent);
+
+  /// No description provided for @shelter_connectionLost.
+  ///
+  /// In ko, this message translates to:
+  /// **'연결이 끊겼어요'**
+  String get shelter_connectionLost;
 
   /// No description provided for @shelter_todayCount.
   ///
@@ -5434,6 +5470,12 @@ abstract class AppLocalizations {
   /// **'어느 지역에서 찾을까요?'**
   String get hospital_regionTitle;
 
+  /// No description provided for @hospital_regionPick.
+  ///
+  /// In ko, this message translates to:
+  /// **'지역 고르기'**
+  String get hospital_regionPick;
+
   /// No description provided for @hospital_regionCount.
   ///
   /// In ko, this message translates to:
@@ -5463,6 +5505,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'내 위치에서 병원까지의 거리를 계산하고 지도에 내 위치를 보여 줄 때만 써요. 위치는 저장하거나 Perch Care 서버로 보내지 않아요. 지도를 열면 화면에 보이는 지역이 네이버로 전달돼서, 내가 있는 동네를 네이버가 짐작할 수 있어요.'**
   String get hospital_locationReason;
+
+  /// No description provided for @hospital_locationShort.
+  ///
+  /// In ko, this message translates to:
+  /// **'가까운 병원부터 보여 드려요'**
+  String get hospital_locationShort;
 
   /// No description provided for @hospital_locationUse.
   ///
@@ -5743,7 +5791,7 @@ abstract class AppLocalizations {
   /// No description provided for @hospital_hoursBird.
   ///
   /// In ko, this message translates to:
-  /// **'새를 진료하는 시간이에요'**
+  /// **'새를 진료하는 시간 기준이에요'**
   String get hospital_hoursBird;
 
   /// No description provided for @hospital_address.
@@ -6925,7 +6973,7 @@ abstract class AppLocalizations {
   /// No description provided for @hospital_emergencyNoneBody.
   ///
   /// In ko, this message translates to:
-  /// **'밤에는 새를 보지 않는 병원도 있어요. 이름에 \'24시\'가 있어도 마찬가지예요. 출발하기 전에 전화해서 지금 새를 볼 수 있는지 꼭 물어보세요.'**
+  /// **'이름에 \'24시\'가 있어도 밤에는 새를 보지 않을 수 있어요. 출발 전에 꼭 전화해서 지금 새를 볼 수 있는지 물어보세요.'**
   String get hospital_emergencyNoneBody;
 
   /// No description provided for @hospital_emergencyNoPhones.
@@ -7035,6 +7083,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'병원은 진료 시간이에요 · 새 진료는 전화로 문의'**
   String get hospital_hospitalOpenOnly;
+
+  /// No description provided for @hospital_nightConfirmed.
+  ///
+  /// In ko, this message translates to:
+  /// **'야간 조류 진료'**
+  String get hospital_nightConfirmed;
 
   /// No description provided for @hospital_nightConfirmedOn.
   ///
@@ -7192,11 +7246,17 @@ abstract class AppLocalizations {
   /// **'{total}일 중 {days}일 기록'**
   String graph_recorded(int total, int days);
 
+  /// No description provided for @graph_dayCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}일'**
+  String graph_dayCount(int count);
+
   /// No description provided for @graph_weightTotal.
   ///
   /// In ko, this message translates to:
-  /// **'{name}의 체중 총 {count}일 기록 중'**
-  String graph_weightTotal(String name, int count);
+  /// **'{name}의 체중 총 {days} 기록 중'**
+  String graph_weightTotal(String name, String days);
 
   /// No description provided for @graph_weightSpoken.
   ///
@@ -7220,7 +7280,7 @@ abstract class AppLocalizations {
   /// No description provided for @graph_foodAverage.
   ///
   /// In ko, this message translates to:
-  /// **'먹은 양을 적은 {days}일 평균 {grams}g'**
+  /// **'{days}일 기록 · 평균 {grams}g'**
   String graph_foodAverage(int days, String grams);
 
   /// No description provided for @graph_foodUnknown.

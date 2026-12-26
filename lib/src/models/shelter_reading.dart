@@ -82,4 +82,51 @@ class ShelterQuestion {
 
   /// 쉼터를 쓰는 새. 최근 체중을 모르면 `recentWeight`가 null이다.
   final List<({String petId, double? recentWeight})> birds;
+
+  /// 이만큼 안에서 비슷하면 그 새일 수 있다. 서버 `shelter_bird_guess.SAME_BIRD`와 같은
+  /// 값이다. 한쪽을 바꾸면 함께 바꾼다.
+  static const _sameBird = 0.10;
+
+  /// 평소와 달라서 묻는 것이면 비교해 보여 줄 새. 보고 있는 새([viewing])가 먼저다.
+  ///
+  /// 비교할 체중이 없으면 null이다. 비슷한 새가 있으면 달라서 묻는 것이 아니므로 역시
+  /// null이다.
+  ({String petId, double weight})? unlike(String? viewing) {
+    if (_known.any(_couldBe)) return null;
+    return _known.where((bird) => bird.petId == viewing).firstOrNull ??
+        _known.firstOrNull;
+  }
+
+  /// 평소 체중이 서로 비슷해서 묻는 것이면 그 새들. 그렇지 않으면 비어 있다.
+  ///
+  /// 잰 값과 비슷한 새가 있고, 그 새들끼리도 모두 비슷할 때만이다.
+  List<String> get alike {
+    final group = <({String petId, double weight})>[];
+    for (final bird in [
+      ..._known.where(_couldBe),
+      ..._known.where((bird) => !_couldBe(bird)),
+    ]) {
+      if (group.isEmpty && !_couldBe(bird)) return const [];
+      if (group.every((other) => _near(bird.weight, other.weight))) {
+        group.add(bird);
+      }
+    }
+    if (group.length < 2) return const [];
+    final ids = {for (final bird in group) bird.petId};
+    return [
+      for (final bird in birds)
+        if (ids.contains(bird.petId)) bird.petId,
+    ];
+  }
+
+  List<({String petId, double weight})> get _known => [
+        for (final (:petId, :recentWeight) in birds)
+          if (recentWeight != null) (petId: petId, weight: recentWeight),
+      ];
+
+  bool _couldBe(({String petId, double weight}) bird) =>
+      readings.any((r) => _near(r.weight, bird.weight));
+
+  static bool _near(double weight, double usual) =>
+      (weight - usual).abs() <= usual * _sameBird;
 }

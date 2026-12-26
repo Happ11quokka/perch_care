@@ -1,8 +1,11 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/nearby_shelter.dart';
 import '../models/shelter.dart';
 import '../models/shelter_reading.dart';
 import '../services/api/api_client.dart';
 import '../services/shelter/shelter_link.dart';
+import '../services/sync/sync_service.dart';
 import '../utils/device_timezone.dart';
 
 /// 다른 계정에 등록된 쉼터다.
@@ -53,6 +56,10 @@ abstract class ShelterRepository {
 
   /// 뺀 측정을 다시 넣는다. 어느 새도 아니라고 했던 측정은 다시 물어보게 된다.
   Future<void> restoreReading(String readingId);
+
+  /// 이 새의 [day] 첫 체중을 기록 탭에서 이미 봤는지. 이 휴대폰에만 남는다.
+  Future<bool> sawFirstWeight(String petId, DateTime day);
+  Future<void> rememberFirstWeight(String petId, DateTime day);
 }
 
 class ShelterRepositoryImpl implements ShelterRepository {
@@ -157,4 +164,19 @@ class ShelterRepositoryImpl implements ShelterRepository {
       },
     );
   }
+
+  // 키에 새 ID가 있어 새를 지우거나 탈퇴하면 함께 지워진다.
+  static String _seenKey(String petId) => 'shelter_first_weight_seen_$petId';
+
+  @override
+  Future<bool> sawFirstWeight(String petId, DateTime day) async =>
+      (await SharedPreferences.getInstance()).getString(_seenKey(petId)) ==
+      SyncService.dateKey(day);
+
+  @override
+  Future<void> rememberFirstWeight(String petId, DateTime day) async =>
+      (await SharedPreferences.getInstance()).setString(
+        _seenKey(petId),
+        SyncService.dateKey(day),
+      );
 }

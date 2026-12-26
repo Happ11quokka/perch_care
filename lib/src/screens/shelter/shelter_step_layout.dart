@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../models/shelter.dart';
 import '../../theme/colors.dart';
 import '../../theme/large_text.dart';
 import '../../theme/radius.dart';
@@ -37,14 +38,10 @@ class ShelterStepLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    Widget headerButton(String tooltip, PerchIconData icon, VoidCallback tap) =>
+    Widget headerButton(String tooltip, PerchIcon icon, VoidCallback tap) =>
         SizedBox.square(
           dimension: 44,
-          child: IconButton(
-            tooltip: tooltip,
-            onPressed: tap,
-            icon: PerchIcon(icon, size: 20),
-          ),
+          child: IconButton(tooltip: tooltip, onPressed: tap, icon: icon),
         );
 
     return Column(
@@ -58,7 +55,11 @@ class ShelterStepLayout extends StatelessWidget {
           ),
           child: Row(
             children: [
-              headerButton(l10n.a11y_goBack, PerchIconData.back, onBack),
+              headerButton(
+                l10n.a11y_goBack,
+                const PerchIcon(PerchIconData.back, size: 20),
+                onBack,
+              ),
               const Spacer(),
               if (progress case (final step, final total))
                 Text(
@@ -70,7 +71,14 @@ class ShelterStepLayout extends StatelessWidget {
                 ),
               const SizedBox(width: AppSpacing.xs),
               if (onClose case final onClose?)
-                headerButton(l10n.a11y_close, PerchIconData.close, onClose),
+                headerButton(
+                  l10n.a11y_close,
+                  const PerchIcon(
+                    PerchIconData.close,
+                    color: AppColors.textSecondary,
+                  ),
+                  onClose,
+                ),
             ],
           ),
         ),
@@ -186,20 +194,50 @@ class ShelterStepNote extends StatelessWidget {
   );
 }
 
+/// 쉼터의 연결과 배터리. 할 일이 있으면 그것을 적는다.
+String shelterStatusText(AppLocalizations l10n, Shelter shelter) {
+  if (!shelter.connected) return l10n.shelter_connectionLost;
+  final battery = shelter.batteryPercent;
+  if (battery == null) return l10n.shelter_connected;
+  return shelter.lowBattery
+      ? l10n.shelter_batteryLow(battery)
+      : '${l10n.shelter_connected} · ${l10n.shelter_battery(battery)}';
+}
+
+/// [Shelter.needsAttention]일 때 [shelterStatusText] 앞에 붙이는 주의 색 점.
+class ShelterAttentionDot extends StatelessWidget {
+  const ShelterAttentionDot({super.key});
+
+  @override
+  Widget build(BuildContext context) => const DecoratedBox(
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: AppColors.statusCaution,
+    ),
+    child: SizedBox.square(dimension: 6),
+  );
+}
+
 /// 구분선으로 나눈 카드 줄.
 class ShelterRows extends StatelessWidget {
-  const ShelterRows({super.key, required this.children, this.sunken = false});
+  const ShelterRows({
+    super.key,
+    required this.children,
+    this.sunken = false,
+    this.verticalPadding = AppSpacing.sm,
+  });
 
   final List<Widget> children;
 
   /// 흰 시트 위에서는 들어간 면으로 구분한다.
   final bool sunken;
+  final double verticalPadding;
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(
+    padding: EdgeInsets.symmetric(
       horizontal: AppSpacing.lg,
-      vertical: AppSpacing.sm,
+      vertical: verticalPadding,
     ),
     decoration: BoxDecoration(
       color: sunken ? AppColors.surfaceSunken : AppColors.surfaceCard,
@@ -237,6 +275,10 @@ class ShelterRow extends StatelessWidget {
   final bool danger;
   final VoidCallback? onTap;
 
+  static final _valueStyle = PerchText.bodyS.copyWith(
+    color: AppColors.textSecondary,
+  );
+
   @override
   Widget build(BuildContext context) => MergeSemantics(
     child: Semantics(
@@ -268,16 +310,25 @@ class ShelterRow extends StatelessWidget {
                     if (subtitle case final subtitle?)
                       ShelterStepNote(subtitle),
                     if (value case final value? when usesLargeText(context))
-                      ShelterStepNote(value),
+                      Text(value, style: _valueStyle),
                   ],
                 ),
               ),
               if (value case final value? when !usesLargeText(context))
-                Expanded(child: ShelterStepNote(value, align: TextAlign.end)),
+                Expanded(
+                  child: Text(
+                    value,
+                    textAlign: TextAlign.end,
+                    style: _valueStyle,
+                  ),
+                ),
               if (checked case final checked?)
                 PerchCheckCircle(selected: checked)
               else if (!danger)
-                const PerchIcon(PerchIconData.chevronRight),
+                const PerchIcon(
+                  PerchIconData.chevronRight,
+                  color: AppColors.textSecondary,
+                ),
             ],
           ),
         ),
@@ -294,23 +345,26 @@ class ShelterHeader extends StatelessWidget {
   final VoidCallback onBack;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-    child: Row(
-      children: [
-        SizedBox.square(
-          dimension: 44,
-          child: IconButton(
-            tooltip: AppLocalizations.of(context).a11y_goBack,
-            onPressed: onBack,
-            icon: const PerchIcon(PerchIconData.back, size: 20),
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 56),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: Row(
+        children: [
+          SizedBox.square(
+            dimension: 44,
+            child: IconButton(
+              tooltip: AppLocalizations.of(context).a11y_goBack,
+              onPressed: onBack,
+              icon: const PerchIcon(PerchIconData.back),
+            ),
           ),
-        ),
-        Expanded(
-          child: PerchBarTitle(title, textAlign: TextAlign.center),
-        ),
-        const SizedBox(width: 44),
-      ],
+          Expanded(
+            child: PerchBarTitle(title, textAlign: TextAlign.center),
+          ),
+          const SizedBox(width: 44),
+        ],
+      ),
     ),
   );
 }

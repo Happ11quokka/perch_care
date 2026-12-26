@@ -351,7 +351,12 @@ void main() {
     await tester.pumpAndSettle();
     verify(() => apps.dial(_withPhone.phone!)).called(1);
 
-    // 지역은 한 번에 고른다. 거기에 전화할 곳이 없으면 다른 지역을 보여 준다.
+    // 고른 지역에 전화할 곳이 없으면 다른 지역을 보여 준다.
+    final region = find.text(l10n.hospital_regionChip(l10n.hospital_regionAll));
+    await tester.ensureVisible(region);
+    await tester.pumpAndSettle();
+    await tester.tap(region);
+    await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.hospital_regionCount('부산', '0')));
     await tester.pumpAndSettle();
     expect(find.text(l10n.hospital_callFirstElsewhere), findsOneWidget);
@@ -484,6 +489,41 @@ void main() {
     expect(find.text(l10n.hospital_open), findsNothing);
     expect(find.text(l10n.hospital_hoursBird), findsNothing);
     expect(find.text(l10n.hospital_hoursOutdated), findsOneWidget);
+  });
+
+  testWidgets('상세는 확인한 날을 한 번만 적고, 야간 진료를 다른 날 확인했으면 그날도 적는다',
+      (tester) async {
+    Hospital confirmed(String id, {required int nightDay}) => Hospital(
+          id: id,
+          name: id,
+          region: HospitalRegion.seoul,
+          phone: '02-000-0000',
+          confirmed: true,
+          verifiedOn: DateTime(2026, 12, 1),
+          verifiedUntil: DateTime(2100),
+          nightBirdCare: true,
+          nightBirdCareVerifiedOn: DateTime(2026, 12, nightDay),
+          nightBirdCareValidUntil: DateTime(2100),
+          status: const HospitalStatus(
+            state: HospitalOpenState.closed,
+            birdHours: true,
+            today: HospitalDayHours(open: '09:00', close: '18:00'),
+          ),
+        );
+    when(() => hospitals.fetchAll()).thenAnswer(
+      (_) async => HospitalDirectory(hospitals: [
+        confirmed('같은 날', nightDay: 1),
+        confirmed('다른 날', nightDay: 3),
+      ]),
+    );
+    final l10n = await open(tester, '/hospitals/같은 날');
+    expect(find.text('서울 · ${l10n.hospital_nightConfirmed}'), findsOneWidget);
+    expect(find.textContaining('2026년 12월 1일'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, '/hospitals/다른 날');
+    expect(find.textContaining('2026년 12월 1일'), findsOneWidget);
+    expect(find.textContaining('2026년 12월 3일'), findsOneWidget);
   });
 
   testWidgets('모르는 것은 적지 않고, 상세에서 전화로 물어보라고 알린다', (tester) async {
@@ -630,7 +670,10 @@ void main() {
       await tester.pumpAndSettle();
       final everywhere = map(tester).areaKey;
 
-      await tester.tap(find.text(l10n.hospital_regionChip('전국')));
+      final region = find.text(l10n.hospital_regionChip('전국'));
+      await tester.ensureVisible(region);
+      await tester.pumpAndSettle();
+      await tester.tap(region);
       await tester.pumpAndSettle();
       await tester.tap(find.text(l10n.hospital_regionCount('부산', '1')));
       await tester.pumpAndSettle();

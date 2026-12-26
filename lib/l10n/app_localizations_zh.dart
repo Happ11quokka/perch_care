@@ -445,7 +445,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String notificationSettings_everyDayAt(String time) {
-    return '每天 $time';
+    return '每天$time';
   }
 
   @override
@@ -500,17 +500,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reminderSheet_message => '每天同一时间，只需记录1分钟';
 
   @override
-  String get reminderSheet_morning => '上午9点';
-
-  @override
-  String get reminderSheet_evening => '晚上8点';
-
-  @override
   String get reminderSheet_custom => '自选时间';
 
   @override
+  String reminderSheet_period(String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'dawn': '凌晨',
+      'morning': '上午',
+      'noon': '中午',
+      'afternoon': '下午',
+      'other': '晚上',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String reminderSheet_hour(String period, int hour) {
+    return '$period$hour点';
+  }
+
+  @override
   String reminderSheet_saved(String time) {
-    return '我们会在每天 $time 提醒您';
+    return '我们会在每天$time提醒您';
   }
 
   @override
@@ -654,12 +665,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String records_weightToday(String weight) {
-    return '今天 $weight g';
+    return '今天 ${weight}g';
+  }
+
+  @override
+  String records_weightYesterday(String weight) {
+    return '昨天 ${weight}g';
   }
 
   @override
   String records_weightLast(String weight, String date) {
-    return '上次记录 $weight g · $date';
+    return '上次记录 ${weight}g · $date';
   }
 
   @override
@@ -670,12 +686,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String records_lessThanYesterday(String diff) {
-    return '比昨天少 $diff g';
+    return '比昨天少 ${diff}g';
   }
 
   @override
   String records_moreThanYesterday(String diff) {
-    return '比昨天多 $diff g';
+    return '比昨天多 ${diff}g';
   }
 
   @override
@@ -683,12 +699,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String records_lessThanLast(String diff) {
-    return '比上次记录少 $diff g';
+    return '比上次记录少 ${diff}g';
   }
 
   @override
   String records_moreThanLast(String diff) {
-    return '比上次记录多 $diff g';
+    return '比上次记录多 ${diff}g';
   }
 
   @override
@@ -711,7 +727,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String health_needRecords(int count) {
-    return '记录还不够。再称 $count 次，就能和平时比较';
+    return '再称 $count 次，就能和平时比较';
   }
 
   @override
@@ -802,7 +818,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String healthNotice_checkWeightAdvice(String date, String weight) {
-    return '$date记录的 $weight 克和其他记录相差很大。如果写错了，请改正。';
+    return '$date记录的 ${weight}g 和其他记录相差很大。如果写错了，请改正。';
   }
 
   @override
@@ -960,17 +976,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String bodyShape_below(String grams) {
-    return '低于$grams g';
+    return '低于${grams}g';
   }
 
   @override
   String bodyShape_range(String low, String high) {
-    return '$low~$high g';
+    return '$low~${high}g';
   }
 
   @override
   String bodyShape_above(String grams) {
-    return '超过$grams g';
+    return '超过${grams}g';
   }
 
   @override
@@ -981,22 +997,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String bodyShape_similar(String weight) {
-    return '最近体重$weight g，与合适范围相近';
+    return '最近体重${weight}g，与合适范围相近';
   }
 
   @override
   String bodyShape_lighter(String weight, int percent) {
-    return '最近体重$weight g，比合适范围轻$percent%';
+    return '最近体重${weight}g，比合适范围轻$percent%';
   }
 
   @override
   String bodyShape_heavier(String weight, int percent) {
-    return '最近体重$weight g，比合适范围重$percent%';
+    return '最近体重${weight}g，比合适范围重$percent%';
   }
 
   @override
   String bodyShape_edge(String weight) {
-    return '最近体重$weight g，接近合适范围的边缘';
+    return '最近体重${weight}g，接近合适范围的边缘';
   }
 
   @override
@@ -1117,17 +1133,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String angbaksa_reweigh(String name, String weight) {
-    return '$name今天的体重 $weight g 和平时不太一样。要不要再称一次？';
+    return '$name今天的体重 ${weight}g 和平时不太一样。要不要再称一次？';
   }
 
   @override
   String angbaksa_weightLess(String name, int days, String grams) {
-    return '$name的体重和平时不太一样，$days 天内减少了 $grams g。一起看看吧？';
+    return '$name的体重和平时不太一样，$days 天内减少了 ${grams}g。一起看看吧？';
   }
 
   @override
   String angbaksa_weightMore(String name, int days, String grams) {
-    return '$name的体重和平时不太一样，$days 天内增加了 $grams g。一起看看吧？';
+    return '$name的体重和平时不太一样，$days 天内增加了 ${grams}g。一起看看吧？';
   }
 
   @override
@@ -1142,7 +1158,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String angbaksa_weighedToday(String name, String weight) {
-    return '$name今天的体重是 $weight g。';
+    return '$name今天的体重是 ${weight}g。';
   }
 
   @override
@@ -1152,7 +1168,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String angbaksa_shelterWeighed(String time, String name, String weight) {
-    return 'Lopi 休息屋在$time称了$name的体重：$weight g。要继续记录食物吗？';
+    return 'Lopi 休息屋在$time称了$name的体重：${weight}g。要继续记录食物吗？';
   }
 
   @override
@@ -1254,7 +1270,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String angbaksa_recordsWeight(String grams) {
-    return '体重 $grams g';
+    return '体重 ${grams}g';
   }
 
   @override
@@ -1387,17 +1403,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String weightSheet_centerToday(String weight) {
-    return '中间 = 今天 $weight g';
+    return '中间 = 今天 ${weight}g';
   }
 
   @override
   String weightSheet_centerYesterday(String weight) {
-    return '中间 = 昨天 $weight g';
+    return '中间 = 昨天 ${weight}g';
   }
 
   @override
   String weightSheet_centerLast(String weight) {
-    return '中间 = 上次记录 $weight g';
+    return '中间 = 上次记录 ${weight}g';
   }
 
   @override
@@ -1433,17 +1449,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String foodSheet_today(String grams, String food) {
-    return '今天 $grams g · $food';
+    return '今天 ${grams}g · $food';
   }
 
   @override
   String foodSheet_yesterday(String grams, String food) {
-    return '昨天 $grams g · $food';
+    return '昨天 ${grams}g · $food';
   }
 
   @override
   String foodSheet_last(String date, String grams, String food) {
-    return '$date $grams g · $food';
+    return '$date ${grams}g · $food';
   }
 
   @override
@@ -1526,7 +1542,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get foodForm_columnLabel => '标示值';
 
   @override
-  String get foodForm_columnPerGram => '每 1 g';
+  String get foodForm_columnPerGram => '每 1g';
 
   @override
   String get foodForm_protein => '粗蛋白';
@@ -1573,7 +1589,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get foodForm_energyTooBig => '热量按每 1 g 填写。如果标示为 kcal/kg，请除以 1000';
+  String get foodForm_energyTooBig => '热量按每 1g 填写。如果标示为 kcal/kg，请除以 1000';
 
   @override
   String get foodForm_saved => '已添加食物';
@@ -1603,7 +1619,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get foodLabel_exampleNote => '标有“成分分析保证值”或“Guaranteed Analysis”的表格';
 
   @override
-  String get foodLabel_aiNote => 'AI 读取后按每 1 g 的营养保存';
+  String get foodLabel_aiNote => 'AI 读取后按每 1g 的营养保存';
 
   @override
   String foodLabel_remaining(int limit, int count) {
@@ -1699,7 +1715,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String calendar_weight(String weight) {
-    return '体重 $weight g';
+    return '体重 ${weight}g';
   }
 
   @override
@@ -1710,17 +1726,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String calendar_lessThanDayBefore(String diff) {
-    return '比前一天少 $diff g';
+    return '比前一天少 ${diff}g';
   }
 
   @override
   String calendar_moreThanDayBefore(String diff) {
-    return '比前一天多 $diff g';
+    return '比前一天多 ${diff}g';
   }
 
   @override
   String calendar_food(String grams) {
-    return '食量 $grams g';
+    return '食量 ${grams}g';
   }
 
   @override
@@ -1879,7 +1895,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String dayDetail_foodTotal(String grams) {
-    return '共 $grams g';
+    return '共 ${grams}g';
   }
 
   @override
@@ -1894,27 +1910,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String dayDetail_centerOriginal(String weight) {
-    return '中间 = 原来 $weight g';
+    return '中间 = 原来 ${weight}g';
   }
 
   @override
   String dayDetail_centerThatDay(String weight) {
-    return '中间 = 当天 $weight g';
+    return '中间 = 当天 ${weight}g';
   }
 
   @override
   String dayDetail_centerDayBefore(String weight) {
-    return '中间 = 前一天 $weight g';
+    return '中间 = 前一天 ${weight}g';
   }
 
   @override
   String dayDetail_centerLater(String weight) {
-    return '中间 = 之后的记录 $weight g';
+    return '中间 = 之后的记录 ${weight}g';
   }
 
   @override
   String foodSheet_original(String grams, String food) {
-    return '原来 $grams g · $food';
+    return '原来 ${grams}g · $food';
   }
 
   @override
@@ -2312,7 +2328,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String shelter_birdWeight(String weight) {
-    return '最近 $weight g';
+    return '最近 ${weight}g';
   }
 
   @override
@@ -2341,7 +2357,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String shelter_hintMeasured(String time, String weight) {
-    return '$time · Lopi 休息屋称得 $weight g';
+    return '$time · Lopi 休息屋称得 ${weight}g';
   }
 
   @override
@@ -2709,17 +2725,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String visitSummary_weightRange(String low, String high) {
-    return '最低 $low g · 最高 $high g';
+    return '最低 ${low}g · 最高 ${high}g';
   }
 
   @override
   String visitSummary_weightChange(String date, String diff) {
-    return '与$date相比 $diff g';
+    return '与$date相比 ${diff}g';
   }
 
   @override
-  String visitSummary_weightDays(int count) {
-    return '共记录了$count天';
+  String visitSummary_weightDays(String days) {
+    return '共记录了$days';
   }
 
   @override
@@ -2783,6 +2799,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get export_periodAll => '全部';
 
   @override
+  String export_periodAllDates(String dates) {
+    return '全部（$dates）';
+  }
+
+  @override
   String get export_period30 => '最近30天';
 
   @override
@@ -2843,7 +2864,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String shelter_hintAsk(String what) {
-    return '刚才进休息屋的是哪只鸟？· $what';
+    return '进休息屋的是哪只鸟？· $what';
   }
 
   @override
@@ -2861,6 +2882,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shelter_askTitle => '进休息屋的是哪只鸟？';
 
   @override
+  String shelter_askUnlike(String what, String name, String weight) {
+    return '$what（与$name平时的 ${weight}g 不同）';
+  }
+
+  @override
+  String shelter_askAlike(String what, String names) {
+    return '$what（$names平时的体重相近）';
+  }
+
+  @override
+  String shelter_twoBirds(String first, String second) {
+    return '$first和$second';
+  }
+
+  @override
   String shelter_askCount(String date, int count) {
     return '$date · 共 $count 次测量';
   }
@@ -2870,7 +2906,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String shelter_usualWeight(String weight) {
-    return '平时 $weight g';
+    return '平时 ${weight}g';
   }
 
   @override
@@ -2956,12 +2992,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shelter_connected => '已连接';
 
   @override
-  String get shelter_disconnected => '已断开';
-
-  @override
   String shelter_battery(int percent) {
     return '电量 $percent%';
   }
+
+  @override
+  String shelter_batteryLow(int percent) {
+    return '电量 $percent% · 请充电';
+  }
+
+  @override
+  String get shelter_connectionLost => '连接已断开';
 
   @override
   String shelter_todayCount(int count) {
@@ -3101,6 +3142,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hospital_regionTitle => '在哪个地区查找？';
 
   @override
+  String get hospital_regionPick => '选择地区';
+
+  @override
   String hospital_regionCount(String region, String count) {
     return '$region $count';
   }
@@ -3121,6 +3165,9 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get hospital_locationReason =>
       '您的位置仅用于计算到医院的距离，并在地图上显示您所在的位置，不会保存，也不会发送到我们的服务器。打开地图时，屏幕上显示的区域会发送给 NAVER，因此 NAVER 可能会推测出您的大致位置。';
+
+  @override
+  String get hospital_locationShort => '优先显示离您近的医院';
 
   @override
   String get hospital_locationUse => '用我的位置查找';
@@ -3283,7 +3330,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hospital_hoursHospitalOnly => '这是医院整体的营业时间，鸟类诊疗时间可能不同。';
 
   @override
-  String get hospital_hoursBird => '这是鸟类诊疗时间';
+  String get hospital_hoursBird => '以上按鸟类诊疗时间显示';
 
   @override
   String get hospital_address => '地址';
@@ -3421,7 +3468,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String birdProfile_weekChange(String change) {
-    return '最近7天 $change g';
+    return '最近7天 ${change}g';
   }
 
   @override
@@ -4022,6 +4069,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hospital_hospitalOpenOnly => '医院营业中 · 鸟类诊疗请致电询问';
 
   @override
+  String get hospital_nightConfirmed => '夜间诊疗鸟类';
+
+  @override
   String hospital_nightConfirmedOn(String date) {
     return '夜间诊疗鸟类 · $date已向医院确认';
   }
@@ -4122,8 +4172,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String graph_weightTotal(String name, int count) {
-    return '$name的体重共记录了$count天';
+  String graph_dayCount(int count) {
+    return '$count天';
+  }
+
+  @override
+  String graph_weightTotal(String name, String days) {
+    return '$name的体重共记录了$days';
   }
 
   @override
@@ -4135,7 +4190,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String low,
     String high,
   ) {
-    return '体重图表，$dates，$recorded。最初 $first g，最后 $last g，最低 $low g，最高 $high g';
+    return '体重图表，$dates，$recorded。最初 ${first}g，最后 ${last}g，最低 ${low}g，最高 ${high}g';
   }
 
   @override
@@ -4143,7 +4198,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String graph_foodAverage(int days, String grams) {
-    return '记录了进食量的$days天日均 $grams g';
+    return '记录了$days天 · 日均 ${grams}g';
   }
 
   @override
@@ -4170,7 +4225,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String low,
     String high,
   ) {
-    return '食物图表，$dates。$summary。最少的一天 $low g，最多的一天 $high g';
+    return '食物图表，$dates。$summary。最少的一天 ${low}g，最多的一天 ${high}g';
   }
 
   @override

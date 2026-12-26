@@ -68,8 +68,7 @@ class _Settings extends ConsumerWidget {
       ref
           .read(notificationSettingsViewModelProvider.notifier)
           .setReminderTime(time),
-      savedMessage: AppLocalizations.of(context)
-          .reminderSheet_saved(time.format(context)),
+      savedMessage: reminderSavedText(context, time),
     );
   }
 
@@ -208,7 +207,7 @@ class _TimeRow extends StatelessWidget {
     final stacked = usesLargeText(context);
     final name = Text(l10n.notificationSettings_reminderTime, style: style);
     final value = Text(
-      l10n.notificationSettings_everyDayAt(time.format(context)),
+      l10n.notificationSettings_everyDayAt(reminderClockText(context, time)),
       textAlign: stacked ? TextAlign.start : TextAlign.end,
       style: style,
     );
