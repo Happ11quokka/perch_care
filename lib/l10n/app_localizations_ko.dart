@@ -511,6 +511,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reminderSheet_custom => '직접 고르기';
 
   @override
+  String reminderSheet_period(String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'dawn': '오전',
+      'morning': '오전',
+      'other': '오후',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String reminderSheet_hour(String period, int hour) {
     return '$period $hour시';
   }
@@ -2917,6 +2927,16 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String shelter_askAlike(String what, String names) {
+    return '$what ($names의 평소 체중이 비슷해요)';
+  }
+
+  @override
+  String shelter_twoBirds(String first, String second) {
+    return '$first $second';
+  }
+
+  @override
   String shelter_askCount(String date, int count) {
     return '$date · $count번 쟀어요';
   }
@@ -3010,9 +3030,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get shelter_connected => '연결됨';
-
-  @override
-  String get shelter_disconnected => '연결 끊김';
 
   @override
   String shelter_battery(int percent) {

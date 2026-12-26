@@ -532,6 +532,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderSheet_custom => 'Pick a time';
 
   @override
+  String reminderSheet_period(String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'dawn': 'AM',
+      'morning': 'AM',
+      'other': 'PM',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String reminderSheet_hour(String period, int hour) {
     return '$hour $period';
   }
@@ -683,17 +693,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String records_weightToday(String weight) {
-    return 'Today $weight g';
+    return 'Today ${weight}g';
   }
 
   @override
   String records_weightYesterday(String weight) {
-    return 'Yesterday $weight g';
+    return 'Yesterday ${weight}g';
   }
 
   @override
   String records_weightLast(String weight, String date) {
-    return 'Last record $weight g · $date';
+    return 'Last record ${weight}g · $date';
   }
 
   @override
@@ -704,12 +714,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String records_lessThanYesterday(String diff) {
-    return '$diff g less than yesterday';
+    return '${diff}g less than yesterday';
   }
 
   @override
   String records_moreThanYesterday(String diff) {
-    return '$diff g more than yesterday';
+    return '${diff}g more than yesterday';
   }
 
   @override
@@ -717,12 +727,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String records_lessThanLast(String diff) {
-    return '$diff g less than the last record';
+    return '${diff}g less than the last record';
   }
 
   @override
   String records_moreThanLast(String diff) {
-    return '$diff g more than the last record';
+    return '${diff}g more than the last record';
   }
 
   @override
@@ -852,7 +862,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String healthNotice_checkWeightAdvice(String date, String weight) {
-    return 'The $weight g entered on $date is very different from the other records. Please correct it if it was a typo.';
+    return 'The ${weight}g entered on $date is very different from the other records. Please correct it if it was a typo.';
   }
 
   @override
@@ -1023,17 +1033,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bodyShape_below(String grams) {
-    return 'Under $grams g';
+    return 'Under ${grams}g';
   }
 
   @override
   String bodyShape_range(String low, String high) {
-    return '$low–$high g';
+    return '$low–${high}g';
   }
 
   @override
   String bodyShape_above(String grams) {
-    return 'Over $grams g';
+    return 'Over ${grams}g';
   }
 
   @override
@@ -1044,22 +1054,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bodyShape_similar(String weight) {
-    return 'Recent weight of $weight g is close to the just-right range';
+    return 'Recent weight of ${weight}g is close to the just-right range';
   }
 
   @override
   String bodyShape_lighter(String weight, int percent) {
-    return 'Recent weight of $weight g is $percent% below the just-right range';
+    return 'Recent weight of ${weight}g is $percent% below the just-right range';
   }
 
   @override
   String bodyShape_heavier(String weight, int percent) {
-    return 'Recent weight of $weight g is $percent% above the just-right range';
+    return 'Recent weight of ${weight}g is $percent% above the just-right range';
   }
 
   @override
   String bodyShape_edge(String weight) {
-    return 'Recent weight of $weight g is near the edge of the just-right range';
+    return 'Recent weight of ${weight}g is near the edge of the just-right range';
   }
 
   @override
@@ -1197,7 +1207,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String angbaksa_reweigh(String name, String weight) {
-    return '$name: today\'s weight, $weight g, is different from usual. Weigh once more?';
+    return '$name: today\'s weight, ${weight}g, is different from usual. Weigh once more?';
   }
 
   @override
@@ -1208,7 +1218,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$days days',
       one: '1 day',
     );
-    return '$name: weight is different from usual, down $grams g in $_temp0. Shall we take a look together?';
+    return '$name: weight is different from usual, down ${grams}g in $_temp0. Shall we take a look together?';
   }
 
   @override
@@ -1219,7 +1229,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$days days',
       one: '1 day',
     );
-    return '$name: weight is different from usual, up $grams g in $_temp0. Shall we take a look together?';
+    return '$name: weight is different from usual, up ${grams}g in $_temp0. Shall we take a look together?';
   }
 
   @override
@@ -1234,7 +1244,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String angbaksa_weighedToday(String name, String weight) {
-    return '$name: $weight g today.';
+    return '$name: ${weight}g today.';
   }
 
   @override
@@ -1244,7 +1254,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String angbaksa_shelterWeighed(String time, String name, String weight) {
-    return 'Lopi Shelter weighed $name at $time: $weight g. Shall we record food too?';
+    return 'Lopi Shelter weighed $name at $time: ${weight}g. Shall we record food too?';
   }
 
   @override
@@ -1354,7 +1364,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String angbaksa_recordsWeight(String grams) {
-    return 'Weight $grams g';
+    return 'Weight ${grams}g';
   }
 
   @override
@@ -1502,17 +1512,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String weightSheet_centerToday(String weight) {
-    return 'Center = today $weight g';
+    return 'Center = today ${weight}g';
   }
 
   @override
   String weightSheet_centerYesterday(String weight) {
-    return 'Center = yesterday $weight g';
+    return 'Center = yesterday ${weight}g';
   }
 
   @override
   String weightSheet_centerLast(String weight) {
-    return 'Center = last record $weight g';
+    return 'Center = last record ${weight}g';
   }
 
   @override
@@ -1550,17 +1560,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String foodSheet_today(String grams, String food) {
-    return 'Today $grams g · $food';
+    return 'Today ${grams}g · $food';
   }
 
   @override
   String foodSheet_yesterday(String grams, String food) {
-    return 'Yesterday $grams g · $food';
+    return 'Yesterday ${grams}g · $food';
   }
 
   @override
   String foodSheet_last(String date, String grams, String food) {
-    return '$date $grams g · $food';
+    return '$date ${grams}g · $food';
   }
 
   @override
@@ -1644,7 +1654,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get foodForm_columnLabel => 'On the label';
 
   @override
-  String get foodForm_columnPerGram => 'Per 1 g';
+  String get foodForm_columnPerGram => 'Per 1g';
 
   @override
   String get foodForm_protein => 'Crude protein';
@@ -1692,7 +1702,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get foodForm_energyTooBig =>
-      'Energy is per 1 g. If the label says kcal/kg, divide by 1000';
+      'Energy is per 1g. If the label says kcal/kg, divide by 1000';
 
   @override
   String get foodForm_saved => 'Food added';
@@ -1724,7 +1734,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The table titled \"Guaranteed Analysis\"';
 
   @override
-  String get foodLabel_aiNote => 'AI reads it and saves the nutrition per 1 g';
+  String get foodLabel_aiNote => 'AI reads it and saves the nutrition per 1g';
 
   @override
   String foodLabel_remaining(int limit, int count) {
@@ -1827,7 +1837,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String calendar_weight(String weight) {
-    return 'Weight $weight g';
+    return 'Weight ${weight}g';
   }
 
   @override
@@ -1838,17 +1848,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String calendar_lessThanDayBefore(String diff) {
-    return '$diff g less than the day before';
+    return '${diff}g less than the day before';
   }
 
   @override
   String calendar_moreThanDayBefore(String diff) {
-    return '$diff g more than the day before';
+    return '${diff}g more than the day before';
   }
 
   @override
   String calendar_food(String grams) {
-    return 'Food $grams g';
+    return 'Food ${grams}g';
   }
 
   @override
@@ -2009,7 +2019,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dayDetail_foodTotal(String grams) {
-    return '$grams g in total';
+    return '${grams}g in total';
   }
 
   @override
@@ -2024,27 +2034,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dayDetail_centerOriginal(String weight) {
-    return 'Center = original $weight g';
+    return 'Center = original ${weight}g';
   }
 
   @override
   String dayDetail_centerThatDay(String weight) {
-    return 'Center = that day $weight g';
+    return 'Center = that day ${weight}g';
   }
 
   @override
   String dayDetail_centerDayBefore(String weight) {
-    return 'Center = day before $weight g';
+    return 'Center = day before ${weight}g';
   }
 
   @override
   String dayDetail_centerLater(String weight) {
-    return 'Center = next record $weight g';
+    return 'Center = next record ${weight}g';
   }
 
   @override
   String foodSheet_original(String grams, String food) {
-    return 'Original $grams g · $food';
+    return 'Original ${grams}g · $food';
   }
 
   @override
@@ -2479,7 +2489,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shelter_birdWeight(String weight) {
-    return 'Last weight $weight g';
+    return 'Last weight ${weight}g';
   }
 
   @override
@@ -2512,7 +2522,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shelter_hintMeasured(String time, String weight) {
-    return '$time · Lopi Shelter measured $weight g';
+    return '$time · Lopi Shelter measured ${weight}g';
   }
 
   @override
@@ -2942,12 +2952,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String visitSummary_weightRange(String low, String high) {
-    return 'Lowest $low g · highest $high g';
+    return 'Lowest ${low}g · highest ${high}g';
   }
 
   @override
   String visitSummary_weightChange(String date, String diff) {
-    return '$diff g since $date';
+    return '${diff}g since $date';
   }
 
   @override
@@ -3118,7 +3128,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shelter_askUnlike(String what, String name, String weight) {
-    return '$what (unlike $name\'s usual $weight g)';
+    return '$what (unlike $name\'s usual ${weight}g)';
+  }
+
+  @override
+  String shelter_askAlike(String what, String names) {
+    return '$what ($names usually weigh about the same)';
+  }
+
+  @override
+  String shelter_twoBirds(String first, String second) {
+    return '$first and $second';
   }
 
   @override
@@ -3138,7 +3158,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shelter_usualWeight(String weight) {
-    return 'Usually $weight g';
+    return 'Usually ${weight}g';
   }
 
   @override
@@ -3229,9 +3249,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shelter_connected => 'Connected';
-
-  @override
-  String get shelter_disconnected => 'Disconnected';
 
   @override
   String shelter_battery(int percent) {
@@ -3749,7 +3766,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String birdProfile_weekChange(String change) {
-    return 'Last 7 days $change g';
+    return 'Last 7 days ${change}g';
   }
 
   @override
@@ -4576,7 +4593,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String low,
     String high,
   ) {
-    return 'Weight graph, $dates, $recorded. First $first g, last $last g, lowest $low g, highest $high g';
+    return 'Weight graph, $dates, $recorded. First ${first}g, last ${last}g, lowest ${low}g, highest ${high}g';
   }
 
   @override
@@ -4590,7 +4607,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$days days recorded',
       one: '1 day recorded',
     );
-    return '$_temp0 · average $grams g';
+    return '$_temp0 · average ${grams}g a day';
   }
 
   @override
@@ -4624,7 +4641,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String low,
     String high,
   ) {
-    return 'Food graph, $dates. $summary. Lowest day $low g, highest day $high g';
+    return 'Food graph, $dates. $summary. Lowest day ${low}g, highest day ${high}g';
   }
 
   @override

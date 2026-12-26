@@ -30,6 +30,7 @@ import 'package:perch_care/src/router/routes/shelter_routes.dart';
 import 'package:perch_care/src/screens/records/day_detail.dart';
 import 'package:perch_care/src/screens/records/records_home_screen.dart';
 import 'package:perch_care/src/screens/shelter/my_shelters_section.dart';
+import 'package:perch_care/src/screens/shelter/shelter_step_layout.dart';
 import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
 
@@ -339,7 +340,12 @@ void main() {
       '평소 Bird p1 38.6g과 달라요',
     ),
     ('비교할 체중이 없으면 까닭 없이', {'p1': null, 'p2': null}, null),
-    ('비슷한 새가 있으면 다르다고 하지 않고', {'p1': 51.0, 'p2': 53.0}, null),
+    (
+      '비슷한 두 마리가 있으면 둘이 비슷하다고',
+      {'p1': 51.0, 'p2': 53.0},
+      '(Bird p1과(와) Bird p2의 평소 체중이 비슷해요)',
+    ),
+    ('한 마리만 비슷하면 까닭 없이', {'p1': 51.0, 'p2': 61.0}, null),
   ]) {
     testWidgets('어느 새인지 물을 때 $title 묻는다', (tester) async {
       server.usual = usual;
@@ -348,8 +354,12 @@ void main() {
       await tapText(tester, '쉼터에 오른 새가 누구였나요?');
       expect(find.text('Bird p1'), findsWidgets);
       expect(
-        find.textContaining(reason ?? '달라요'),
+        find.textContaining(reason ?? '('),
         reason == null ? findsNothing : findsOneWidget,
+      );
+      expect(
+        find.textContaining('달라요'),
+        reason?.contains('달라요') ?? false ? findsOneWidget : findsNothing,
       );
     });
   }
@@ -473,6 +483,7 @@ void main() {
     await openPath(tester, AppTab.profile.path);
     await tapText(tester, '연결됨 · 배터리 72%');
     expect(find.text('연결됨 · 배터리 72% · 오늘 4번 측정'), findsOneWidget);
+    expect(find.byType(ShelterAttentionDot), findsNothing);
     expect(find.text('물어볼 측정 1건'), findsOneWidget);
     await tapOn(tester, find.bySemanticsLabel(RegExp('^쉼터 알림')));
     expect(server.shelter!.alertsEnabled, isFalse);
@@ -494,12 +505,16 @@ void main() {
     await open(tester);
     await tapText(tester, 'Lopi 쉼터 배터리 15%');
     expect(find.textContaining('USB-C로 충전해'), findsOneWidget);
+    expect(find.textContaining('배터리 15% · 충전해 주세요 · 오늘'), findsOneWidget);
+    expect(find.byType(ShelterAttentionDot), findsOneWidget);
 
     server.shelter = _shelter(connected: false);
     await openPath(tester, AppTab.records.path);
     await tapText(tester, 'Lopi 쉼터와 연결이 끊겼어요');
     expect(find.textContaining('마지막 연락'), findsOneWidget);
     expect(find.textContaining('배터리 72%'), findsNothing);
+    expect(find.textContaining('연결이 끊겼어요 ·'), findsOneWidget);
+    expect(find.byType(ShelterAttentionDot), findsOneWidget);
   });
 
   testWidgets('내 기기에서 충전하거나 다시 연결해야 할 때를 안다', (tester) async {

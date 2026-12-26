@@ -607,7 +607,7 @@ void main() {
       for (final (language, choice, saved) in [
         ('ko', '오후 8시', '매일 오후 8시에 알려 드릴게요'),
         ('en', '8 PM', "We'll remind you every day at 8 PM"),
-        ('zh', '晚上8点', '我们会在每天 晚上8点 提醒您'),
+        ('zh', '晚上8点', '我们会在每天晚上8点提醒您'),
       ]) {
         await LocaleProvider.instance.setLocale(Locale(language));
         final l10n = lookupAppLocalizations(Locale(language));
@@ -634,6 +634,33 @@ void main() {
         await tap(tester, '알림 시간');
         await tap(tester, '저장');
         expect(find.text('매일 $shown에 알려 드릴게요'), findsOneWidget);
+        await letToastGo(tester);
+      }
+    });
+
+    testWidgets('중국어는 시트, 토스트, 설정 줄이 하루의 때를 같은 말로 부른다', (tester) async {
+      const language = Locale('zh');
+      await LocaleProvider.instance.setLocale(language);
+      final l10n = lookupAppLocalizations(language);
+      for (final (hour, minute, shown) in [
+        (0, 0, '凌晨0点'),
+        (0, 30, '凌晨0:30'),
+        (5, 0, '凌晨5点'),
+        (9, 0, '上午9点'),
+        (12, 0, '中午12点'),
+        (17, 5, '下午5:05'),
+        (18, 0, '晚上6点'),
+        (21, 30, '晚上9:30'),
+        (23, 0, '晚上11点'),
+      ]) {
+        notificationSettings.time = TimeOfDay(hour: hour, minute: minute);
+        await tester.pumpWidget(const SizedBox.shrink()); // 앞의 상태를 비운다
+        await open(tester, '/settings/notifications');
+        expect(find.text('每天$shown'), findsOneWidget);
+        await tap(tester, l10n.notificationSettings_reminderTime);
+        expect(find.text(shown), findsOneWidget);
+        await tap(tester, l10n.common_save);
+        expect(find.text('我们会在每天$shown提醒您'), findsOneWidget);
         await letToastGo(tester);
       }
     });

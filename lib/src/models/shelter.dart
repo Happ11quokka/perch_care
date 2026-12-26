@@ -51,6 +51,9 @@ class Shelter {
   final bool connected;
   final bool lowBattery;
 
+  /// 충전하거나 다시 연결해야 하는지.
+  bool get needsAttention => !connected || lowBattery;
+
   /// 오늘 잰 횟수. 어느 새인지 모르는 값도 센다.
   final int todayCount;
 

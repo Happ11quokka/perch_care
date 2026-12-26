@@ -31,21 +31,44 @@ const _morning = TimeOfDay(hour: 9, minute: 0);
 const _evening = TimeOfDay(hour: 20, minute: 0);
 
 /// 시간을 저장한 뒤의 토스트 문구. 정각이면 시트의 "오후 8시"처럼 분을 뺀다.
-String reminderSavedText(BuildContext context, TimeOfDay time) {
+String reminderSavedText(BuildContext context, TimeOfDay time) =>
+    AppLocalizations.of(context).reminderSheet_saved(
+      time.minute == 0
+          ? _hourText(AppLocalizations.of(context), time)
+          : reminderClockText(context, time),
+    );
+
+/// 고른 시간. 한국어와 영어는 휴대폰의 시각 모양이다. 휴대폰의 중국어는 밤 9시도
+/// "下午"라고 해서, 중국어는 시트의 "晚上8点"처럼 때를 나눠 부른다.
+String reminderClockText(BuildContext context, TimeOfDay time) {
   final l10n = AppLocalizations.of(context);
-  final names = MaterialLocalizations.of(context);
-  return l10n.reminderSheet_saved(switch (time) {
-    _morning => l10n.reminderSheet_morning,
-    _evening => l10n.reminderSheet_evening,
-    TimeOfDay(minute: 0) => l10n.reminderSheet_hour(
-        time.period == DayPeriod.am
-            ? names.anteMeridiemAbbreviation
-            : names.postMeridiemAbbreviation,
-        time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod,
-      ),
-    _ => time.format(context),
-  });
+  if (!_isChinese(l10n)) return time.format(context);
+  if (time.minute == 0) return _hourText(l10n, time);
+  if (MediaQuery.alwaysUse24HourFormatOf(context)) return time.format(context);
+  final minute = '${time.minute}'.padLeft(2, '0');
+  return '${_period(l10n, time)}${_hour(l10n, time)}:$minute';
 }
+
+String _hourText(AppLocalizations l10n, TimeOfDay time) =>
+    l10n.reminderSheet_hour(_period(l10n, time), _hour(l10n, time));
+
+String _period(AppLocalizations l10n, TimeOfDay time) =>
+    l10n.reminderSheet_period(switch (time.hour) {
+      < 6 => 'dawn',
+      < 12 => 'morning',
+      12 => 'noon',
+      < 18 => 'afternoon',
+      _ => 'evening',
+    });
+
+/// 자정은 "오전 12시"이고 중국어로는 "凌晨0点"이다.
+int _hour(AppLocalizations l10n, TimeOfDay time) => switch (time.hour) {
+      0 => _isChinese(l10n) ? 0 : 12,
+      12 => 12,
+      final hour => hour % 12,
+    };
+
+bool _isChinese(AppLocalizations l10n) => l10n.localeName.startsWith('zh');
 
 class _ReminderTimeSheet extends StatefulWidget {
   const _ReminderTimeSheet({
@@ -115,7 +138,7 @@ class _ReminderTimeSheetState extends State<_ReminderTimeSheet> {
               ),
               PerchChip(
                 label: _isCustom
-                    ? _time.format(context)
+                    ? reminderClockText(context, _time)
                     : l10n.reminderSheet_custom,
                 selected: _isCustom,
                 onSheet: true,

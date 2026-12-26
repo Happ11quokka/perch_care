@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../models/shelter.dart';
 import '../../theme/colors.dart';
 import '../../theme/large_text.dart';
 import '../../theme/radius.dart';
@@ -190,6 +191,30 @@ class ShelterStepNote extends StatelessWidget {
     text,
     textAlign: align,
     style: PerchText.caption.copyWith(color: AppColors.textSecondary),
+  );
+}
+
+/// 쉼터의 연결과 배터리. 할 일이 있으면 그것을 적는다.
+String shelterStatusText(AppLocalizations l10n, Shelter shelter) {
+  if (!shelter.connected) return l10n.shelter_connectionLost;
+  final battery = shelter.batteryPercent;
+  if (battery == null) return l10n.shelter_connected;
+  return shelter.lowBattery
+      ? l10n.shelter_batteryLow(battery)
+      : '${l10n.shelter_connected} · ${l10n.shelter_battery(battery)}';
+}
+
+/// [Shelter.needsAttention]일 때 [shelterStatusText] 앞에 붙이는 주의 색 점.
+class ShelterAttentionDot extends StatelessWidget {
+  const ShelterAttentionDot({super.key});
+
+  @override
+  Widget build(BuildContext context) => const DecoratedBox(
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: AppColors.statusCaution,
+    ),
+    child: SizedBox.square(dimension: 6),
   );
 }
 

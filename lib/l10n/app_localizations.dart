@@ -1072,6 +1072,12 @@ abstract class AppLocalizations {
   /// **'직접 고르기'**
   String get reminderSheet_custom;
 
+  /// No description provided for @reminderSheet_period.
+  ///
+  /// In ko, this message translates to:
+  /// **'{part, select, dawn{오전} morning{오전} other{오후}}'**
+  String reminderSheet_period(String part);
+
   /// No description provided for @reminderSheet_hour.
   ///
   /// In ko, this message translates to:
@@ -5098,6 +5104,18 @@ abstract class AppLocalizations {
   /// **'{what} (평소 {name} {weight}g과 달라요)'**
   String shelter_askUnlike(String what, String name, String weight);
 
+  /// No description provided for @shelter_askAlike.
+  ///
+  /// In ko, this message translates to:
+  /// **'{what} ({names}의 평소 체중이 비슷해요)'**
+  String shelter_askAlike(String what, String names);
+
+  /// No description provided for @shelter_twoBirds.
+  ///
+  /// In ko, this message translates to:
+  /// **'{first} {second}'**
+  String shelter_twoBirds(String first, String second);
+
   /// No description provided for @shelter_askCount.
   ///
   /// In ko, this message translates to:
@@ -5259,12 +5277,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'연결됨'**
   String get shelter_connected;
-
-  /// No description provided for @shelter_disconnected.
-  ///
-  /// In ko, this message translates to:
-  /// **'연결 끊김'**
-  String get shelter_disconnected;
 
   /// No description provided for @shelter_battery.
   ///

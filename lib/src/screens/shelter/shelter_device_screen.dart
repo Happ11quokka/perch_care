@@ -251,14 +251,11 @@ class _StatusCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final lastSeen = shelter.lastSeenAt;
     final status = [
-      shelter.connected ? l10n.shelter_connected : l10n.shelter_disconnected,
+      shelterStatusText(l10n, shelter),
       if (!shelter.connected && lastSeen != null)
         l10n.shelter_lastSeen(
           DateFormat.MMMd(l10n.localeName).add_jm().format(lastSeen),
         ),
-      if (shelter.connected)
-        if (shelter.batteryPercent case final percent?)
-          l10n.shelter_battery(percent),
       l10n.shelter_todayCount(shelter.todayCount),
     ].join(' · ');
     return PerchCard(
@@ -271,8 +268,24 @@ class _StatusCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: PerchText.titleS.copyWith(color: AppColors.textPrimary),
           ),
-          ShelterStepNote(status, align: TextAlign.center),
-          if (!shelter.connected || shelter.lowBattery)
+          Text.rich(
+            TextSpan(
+              children: [
+                if (shelter.needsAttention)
+                  const WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.only(end: 6),
+                      child: ShelterAttentionDot(),
+                    ),
+                  ),
+                TextSpan(text: status),
+              ],
+            ),
+            textAlign: TextAlign.center,
+            style: PerchText.caption.copyWith(color: AppColors.textSecondary),
+          ),
+          if (shelter.needsAttention)
             Text(
               shelter.connected
                   ? l10n.shelter_chargeSoon

@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../models/app_feature.dart';
-import '../../models/shelter.dart';
 import '../../router/routes/shelter_routes.dart';
 import '../../theme/colors.dart';
 import '../../theme/spacing.dart';
@@ -53,10 +52,11 @@ class MySheltersSection extends ConsumerWidget {
             _DeviceRow(
               icon: PerchIconData.shelter,
               title: l10n.shelter_nameWithCode(shelter.code),
-              subtitle: _status(l10n, shelter),
+              subtitle: shelter.petIds.isEmpty
+                  ? l10n.shelter_setupUnfinished
+                  : shelterStatusText(l10n, shelter),
               attention:
-                  shelter.petIds.isNotEmpty &&
-                  (!shelter.connected || shelter.lowBattery),
+                  shelter.petIds.isNotEmpty && shelter.needsAttention,
               onTap: () => shelter.petIds.isEmpty
                   ? context.pushNamed(ShelterRouteNames.connect)
                   : context.pushNamed(
@@ -68,16 +68,6 @@ class MySheltersSection extends ConsumerWidget {
       ),
     );
   }
-}
-
-String _status(AppLocalizations l10n, Shelter shelter) {
-  if (shelter.petIds.isEmpty) return l10n.shelter_setupUnfinished;
-  if (!shelter.connected) return l10n.shelter_connectionLost;
-  final battery = shelter.batteryPercent;
-  if (battery == null) return l10n.shelter_connected;
-  return shelter.lowBattery
-      ? l10n.shelter_batteryLow(battery)
-      : '${l10n.shelter_connected} · ${l10n.shelter_battery(battery)}';
 }
 
 class _DeviceRow extends StatelessWidget {
@@ -125,14 +115,7 @@ class _DeviceRow extends StatelessWidget {
                 Row(
                   spacing: 6,
                   children: [
-                    if (attention)
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.statusCaution,
-                        ),
-                        child: SizedBox.square(dimension: 6),
-                      ),
+                    if (attention) const ShelterAttentionDot(),
                     Expanded(child: ShelterStepNote(subtitle)),
                   ],
                 ),
