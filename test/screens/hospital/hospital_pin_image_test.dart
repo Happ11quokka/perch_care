@@ -1,4 +1,4 @@
-// 지도 SDK 없이, 고른 핀의 그림에 이름이 담긴 흰 알약이 붙는지 본다.
+// 지도 SDK 없이, 고른 핀 아래에 둘 이름이 흰 알약에 담기는지 본다.
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -9,20 +9,16 @@ import 'package:perch_care/src/screens/hospital/hospital_pin_image.dart';
 import '../layout/layout_harness.dart';
 
 void main() {
-  const pin = Size(36, 46);
-
   setUpAll(setUpLayoutTests);
 
-  testWidgets('이름은 핀 아래의 흰 알약 안에 있고, 길면 줄인다', (tester) async {
+  testWidgets('이름은 흰 알약 안에 있고, 길면 줄인다', (tester) async {
     Future<({Size size, int white, int dark})> draw(
       String name, {
       double scale = 1,
     }) async =>
         (await tester.runAsync(() async {
-          final (:png, :size) = await namedPinImage(
-            'assets/images/map/pin_selected.svg',
-            pinSize: pin,
-            name: name,
+          final (:png, :size) = await pinNameImage(
+            name,
             textScaler: TextScaler.linear(scale),
             pixelRatio: 2,
           );
@@ -32,7 +28,7 @@ void main() {
           expect(image.height, (size.height * 2).ceil());
           final pixels = (await image.toByteData())!;
           var white = 0, dark = 0;
-          for (var y = (pin.height * 2).ceil(); y < image.height; y++) {
+          for (var y = 0; y < image.height; y++) {
             for (var x = 0; x < image.width; x++) {
               final rgba = pixels.getUint32((y * image.width + x) * 4);
               if (rgba == 0xFFFFFFFF) white++;

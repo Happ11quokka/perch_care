@@ -37,11 +37,12 @@ void main() {
     String language,
     String path, {
     double width = 390,
+    double height = 844,
     double scale = 1,
   }) async {
     tester.view
       ..devicePixelRatio = 1
-      ..physicalSize = Size(width, 844)
+      ..physicalSize = Size(width, height)
       ..padding = const FakeViewPadding(top: 44, bottom: 20)
       ..viewPadding = const FakeViewPadding(top: 44, bottom: 20);
     addTearDown(tester.view.reset);
@@ -62,9 +63,13 @@ void main() {
     await layoutFrames(tester);
   }
 
-  void expectOnScreen(WidgetTester tester, Finder finder) {
+  void expectOnScreen(
+    WidgetTester tester,
+    Finder finder, [
+    Rect area = screen,
+  ]) {
     final rect = tester.getRect(finder);
-    expect(screen.expandToInclude(rect), screen, reason: '$rect');
+    expect(area.expandToInclude(rect), area, reason: '$rect');
     expect(finder.hitTestable(), findsOneWidget);
   }
 
@@ -92,6 +97,25 @@ void main() {
       );
       await tester.ensureVisible(find.text(everywhere));
       await layoutFrames(tester);
+      expect(find.text(everywhere).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('$language: 필터가 화면 밖에 더 있으면 끝이 흐려지고, 다 넘기면 또렷하다',
+        (tester) async {
+      await open(
+        tester,
+        language,
+        '${RoutePaths.angbaksa}/hospitals',
+        width: 320,
+      );
+      final more = find.byKey(const ValueKey('more-filters'));
+      expect(more, findsOneWidget);
+      await tester.drag(
+        find.text(l10n.hospital_phoneConsult),
+        const Offset(-600, 0),
+      );
+      await layoutFrames(tester);
+      expect(more, findsNothing);
       expect(find.text(everywhere).hitTestable(), findsOneWidget);
     });
 
@@ -174,6 +198,57 @@ void main() {
       );
     });
 
+    testWidgets('$language: 중국어권의 응급 목록도 첫 화면에서 전화하고, 도시는 시트로 고른다',
+        (tester) async {
+      await open(
+        tester,
+        language,
+        '${RoutePaths.angbaksa}/hospitals?emergency=true',
+      );
+      await tester.tap(find.text(l10n.hospital_areaChinese).last);
+      await layoutFrames(tester);
+      final call = find.text(l10n.hospital_call).first;
+      expectOnScreen(tester, call);
+
+      final list = find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      final city = find.text(l10n.hospital_regionChip(l10n.hospital_cityAll));
+      expectOnScreen(tester, city);
+      expect(tester.getCenter(city).dy, lessThan(tester.getCenter(call).dy));
+      expect(find.text(l10n.hospital_cityNote).hitTestable(), findsNothing);
+
+      await tester.tap(city);
+      await layoutFrames(tester);
+      final taipei = l10n.hospital_region('taipei');
+      await tester.tap(find.textContaining(taipei).last);
+      await layoutFrames(tester);
+      expect(find.text(l10n.hospital_regionTitle), findsNothing);
+      expect(find.text(l10n.hospital_regionChip(taipei)), findsOneWidget);
+      expectOnScreen(tester, call);
+
+      await tester.scrollUntilVisible(
+        find.text(l10n.hospital_visitSummary),
+        200,
+        scrollable: list,
+      );
+      expect(find.text(l10n.hospital_visitSummary).hitTestable(), findsOneWidget);
+      expect(
+        tester.getCenter(find.text(l10n.hospital_cityNote)).dy,
+        lessThan(tester.getCenter(find.text(l10n.hospital_visitSummary)).dy),
+      );
+
+      // 급하지 않을 때는 약도가 먼저다.
+      await tester.drag(list, const Offset(0, 5000));
+      await layoutFrames(tester);
+      await tester.tap(find.text(l10n.hospital_emergency));
+      await layoutFrames(tester);
+      expect(find.text(l10n.hospital_cityNote).hitTestable(), findsOneWidget);
+    });
+
     testWidgets('$language: 응급에서도 까닭을 알린 뒤에 위치를 묻고, 거부해도 전화가 첫 화면에 있다',
         (tester) async {
       when(() => location.current())
@@ -225,5 +300,29 @@ void main() {
       await layoutFrames(tester);
       expect(find.text(l10n.emergency_title), findsNothing);
     });
+
+    for (final (width, height, scale) in [
+      (320.0, 568.0, 1.0),
+      (320.0, 568.0, 2.0),
+      (390.0, 844.0, 2.0),
+    ]) {
+      testWidgets(
+          '$language: ${width.toInt()}×${height.toInt()} 글자 $scale배에서도 위급 안내를 열면 두 버튼이 보인다',
+          (tester) async {
+        await open(
+          tester,
+          language,
+          RoutePaths.angbaksa,
+          width: width,
+          height: height,
+          scale: scale,
+        );
+        await tester.tap(find.text(l10n.emergency_button));
+        await layoutFrames(tester);
+        final all = Rect.fromLTRB(0, 44, width, height - 20);
+        expectOnScreen(tester, find.text(l10n.angbaksa_findHospital), all);
+        expectOnScreen(tester, find.text(l10n.common_close), all);
+      });
+    }
   }
 }

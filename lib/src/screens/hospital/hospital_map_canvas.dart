@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_naver_map/flutter_naver_map.dart';
@@ -80,13 +82,20 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
   static const _koreaCamera =
       NCameraPosition(target: NLatLng(36.2, 127.9), zoom: 6);
 
-  /// 아래부터 내 위치, 핀과 묶음(200000), 고른 핀. 내 위치가 묶음의 숫자를 가리면 안 된다.
+  /// 아래부터 내 위치, 핀과 묶음(200000), 고른 핀의 이름, 고른 핀. 내 위치가 묶음의 숫자를 가리면 안 된다.
   static const _hereZIndex = 190000;
   static const _selectedZIndex = 250000;
 
   NaverMapController? _controller;
   final _images = <String, NOverlayImage>{};
-  NMarker? _selectedMarker;
+
+  /// 지금 지도에 그려 둔 고른 핀과 그 이름.
+  Set<NMarker> _selectedMarkers = const {};
+
+  /// 그려 둔 이름의 크기. 이름이 없으면 null이다.
+  Size? _nameSize;
+
+  /// 이름까지 다 그린 병원과 그 자리.
   (HospitalPin, NLatLng)? _selected;
 
   /// 지금 지도에 그려 둔 핀과 묶음.
@@ -107,7 +116,8 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
       for (final asset in [
         _hereAsset,
         _clusterAsset,
-        for (final kind in HospitalPinKind.values) kind.asset(selected: false),
+        for (final kind in HospitalPinKind.values)
+          for (final selected in [false, true]) kind.asset(selected: selected),
       ]) {
         _images[asset] = await NOverlayImage.fromByteArray(
           await mapImage(asset, pixelRatio: ratio),
@@ -216,44 +226,87 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
         ? null
         : (chosen, alone == null ? _position(chosen) : _at(alone.center));
     if (selected == _selected) return;
-    _selected = selected;
-    if (_selectedMarker case final old?) {
-      _selectedMarker = null;
+
+    NMarker? pin, name;
+    if (selected != null) {
+      pin = _selectedPin(selected);
+      try {
+        name = await _nameMarker(selected);
+      } catch (e) {
+        // 이름 없이 핀만 보이고, 다음에 다시 그린다.
+        debugPrint('[HospitalMap] no name: ${e.runtimeType}');
+      }
+      if (!mounted) return;
+    }
+    // 새 핀이 나온 뒤에 옛 핀을 지워야 고른 핀이 없는 때가 없다.
+    final markers = {?pin, ?name};
+    if (markers.isNotEmpty) await map.addOverlayAll(markers);
+    // ID가 같은 것은 지도가 새것으로 바꿨다.
+    final gone = _selectedMarkers.difference(markers);
+    _selectedMarkers = markers;
+    _nameSize = name?.size;
+    if (selected == null || name != null) _selected = selected;
+    for (final old in gone) {
       await map.deleteOverlay(old.info);
     }
-    if (selected == null || !mounted) return;
-    final marker = await _namedMarker(selected);
-    _selectedMarker = marker;
-    await map.addOverlay(marker);
   }
 
-  Future<NMarker> _namedMarker((HospitalPin, NLatLng) selected) async {
+  NMarker _selectedPin((HospitalPin, NLatLng) selected) {
     final (pin, position) = selected;
-    final asset = pin.kind.asset(selected: true);
-    final ratio = MediaQuery.devicePixelRatioOf(context);
-    final textScaler = MediaQuery.textScalerOf(context);
-    final (:png, :size) = await namedPinImage(
-      asset,
-      pinSize: _selectedPinSize,
-      name: pin.name,
-      textScaler: textScaler,
-      pixelRatio: ratio,
-    );
     return NMarker(
-      id: 'selected',
+      id: 'selected:${pin.id}',
       position: position,
-      icon: await NOverlayImage.fromByteArray(
-        png,
-        cacheKey: '$asset@$ratio ${textScaler.scale(100)} ${pin.name}',
-      ),
-      size: size,
-      // 이름이 아래에 붙어 있어도 핀의 끝이 병원 자리를 가리킨다.
-      anchor: NPoint(0.5, _selectedPinSize.height / size.height),
+      icon: _images[pin.kind.asset(selected: true)],
+      size: _selectedPinSize,
       isHideCollidedSymbols: true,
     )
       ..setGlobalZIndex(_selectedZIndex)
       // 누른 것이 아래의 지도로 넘어가 선택이 풀리지 않게 한다.
       ..setOnTapListener((_) {});
+  }
+
+  /// 고른 핀 아래의 이름. 옆 핀을 가려도 그 핀을 누를 수 있게 누르기를 받지 않는다. 그 밖의
+  /// 곳을 누르면 지도를 누른 것이 되어 [_tapped]가 가려낸다.
+  Future<NMarker> _nameMarker((HospitalPin, NLatLng) selected) async {
+    final (pin, position) = selected;
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    final textScaler = MediaQuery.textScalerOf(context);
+    final (:png, :size) = await pinNameImage(
+      pin.name,
+      textScaler: textScaler,
+      pixelRatio: ratio,
+    );
+    return NMarker(
+      id: 'name:${pin.id}',
+      position: position,
+      icon: await NOverlayImage.fromByteArray(
+        png,
+        cacheKey: 'name@$ratio ${textScaler.scale(100)} ${pin.name}',
+      ),
+      size: size,
+      // 핀의 끝이 이름 그림의 맨 위 가운데다.
+      anchor: const NPoint(0.5, 0),
+      isHideCollidedSymbols: true,
+    )..setGlobalZIndex(_selectedZIndex - 1);
+  }
+
+  /// 빈 곳을 누르면 선택을 푼다. 고른 핀의 이름을 누른 것이면 그대로 둔다.
+  Future<void> _tapped(NPoint point) async {
+    final size = _nameSize;
+    final position = _selectedMarkers.firstOrNull?.position;
+    final map = _controller;
+    if (map != null && size != null && position != null) {
+      final tip = await map.latLngToScreenLocation(position);
+      if (!mounted) return;
+      final name = Rect.fromLTWH(
+        tip.x - size.width / 2,
+        tip.y,
+        size.width,
+        size.height,
+      );
+      if (name.contains(Offset(point.x, point.y))) return;
+    }
+    widget.onSelected(null);
   }
 
   Future<void> _drawHere(NaverMapController map) async {
@@ -322,7 +375,7 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
         _do(_drawPins);
         _do(_drawSelected);
       },
-      onMapTapped: (_, _) => widget.onSelected(null),
+      onMapTapped: (point, _) => unawaited(_tapped(point)),
     );
   }
 }

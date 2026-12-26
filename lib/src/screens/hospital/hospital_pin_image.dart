@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -23,15 +22,14 @@ Future<Uint8List> mapImage(String asset, {required double pixelRatio}) async {
   }
 }
 
-/// 고른 핀과 그 아래 흰 알약 속의 병원 이름 (Figma "MapPin" 선택). 지도의 기본 글자는 바탕이
-/// 없어 길 이름과 섞이므로 한 그림으로 만든다. 핀은 그림의 맨 위 가운데에 [pinSize]로 있다.
-Future<({Uint8List png, Size size})> namedPinImage(
-  String asset, {
-  required Size pinSize,
-  required String name,
+/// 고른 핀 아래에 두는 흰 알약 속의 병원 이름 (Figma "MapPin" 선택). 지도의 기본 글자는
+/// 바탕이 없어 길 이름과 섞인다. 맨 위의 [AppSpacing.xs]는 핀과의 틈이라 비어 있다.
+Future<({Uint8List png, Size size})> pinNameImage(
+  String name, {
   required TextScaler textScaler,
   required double pixelRatio,
 }) async {
+  const gap = AppSpacing.xs;
   const padding =
       EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs);
   final text = TextPainter(
@@ -46,34 +44,18 @@ Future<({Uint8List png, Size size})> namedPinImage(
     maxLines: 1,
     ellipsis: '…',
   )..layout(maxWidth: 200);
-  final info = await vg.loadPicture(SvgAssetLoader(asset), null);
   try {
-    final label = padding.inflateSize(text.size);
-    final size = Size(
-      math.max(pinSize.width, label.width),
-      pinSize.height + AppSpacing.xs + label.height,
-    );
-    final box = Offset((size.width - label.width) / 2, size.height - label.height) &
-        label;
+    final pill = const Offset(0, gap) & padding.inflateSize(text.size);
+    final size = Size(pill.width, pill.bottom);
     final png = await _png(size, pixelRatio, (canvas) {
-      canvas
-        ..save()
-        ..translate((size.width - pinSize.width) / 2, 0)
-        ..scale(
-          pinSize.width / info.size.width,
-          pinSize.height / info.size.height,
-        )
-        ..drawPicture(info.picture)
-        ..restore()
-        ..drawRRect(
-          RRect.fromRectAndRadius(box, Radius.circular(label.height / 2)),
-          Paint()..color = AppColors.surfaceCard,
-        );
-      text.paint(canvas, box.topLeft + padding.topLeft);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(pill, Radius.circular(pill.height / 2)),
+        Paint()..color = AppColors.surfaceCard,
+      );
+      text.paint(canvas, pill.topLeft + padding.topLeft);
     });
     return (png: png, size: size);
   } finally {
-    info.picture.dispose();
     text.dispose();
   }
 }

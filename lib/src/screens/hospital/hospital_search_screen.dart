@@ -188,6 +188,15 @@ class _FilterRow extends ConsumerStatefulWidget {
 class _FilterRowState extends ConsumerState<_FilterRow> {
   final _scroll = ScrollController();
 
+  /// 오른쪽 화면 밖에 필터가 더 있는지.
+  bool _more = false;
+
+  bool _measured(ScrollMetrics metrics) {
+    final more = metrics.extentAfter > 0;
+    if (more != _more) setState(() => _more = more);
+    return false;
+  }
+
   @override
   void didUpdateWidget(_FilterRow old) {
     super.didUpdateWidget(old);
@@ -268,24 +277,62 @@ class _FilterRowState extends ConsumerState<_FilterRow> {
         ),
       );
     }
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: SingleChildScrollView(
-        controller: _scroll,
-        scrollDirection: Axis.horizontal,
-        padding: padding,
-        child: Row(
-          spacing: AppSpacing.sm,
+    final row = SingleChildScrollView(
+      controller: _scroll,
+      scrollDirection: Axis.horizontal,
+      padding: padding,
+      child: Row(
+        spacing: AppSpacing.sm,
+        children: [
+          for (final filter in filters)
+            if (filter.on) filter.chip,
+          for (final filter in filters)
+            if (!filter.on) filter.chip,
+        ],
+      ),
+    );
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (changed) => _measured(changed.metrics),
+      child: NotificationListener<ScrollUpdateNotification>(
+        onNotification: (moved) => _measured(moved.metrics),
+        child: Stack(
+          alignment: AlignmentDirectional.centerStart,
           children: [
-            for (final filter in filters)
-              if (filter.on) filter.chip,
-            for (final filter in filters)
-              if (!filter.on) filter.chip,
+            row,
+            // 칩이 화면 끝에 딱 맞게 끝나도 더 있다는 것을 안다.
+            if (_more) const _MoreFilters(key: ValueKey('more-filters')),
           ],
         ),
       ),
     );
   }
+}
+
+/// 필터 줄의 오른쪽 끝을 흐리게 해 옆에 더 있다고 알린다.
+class _MoreFilters extends StatelessWidget {
+  const _MoreFilters({super.key});
+
+  @override
+  Widget build(BuildContext context) => PositionedDirectional(
+        end: 0,
+        top: 0,
+        bottom: 0,
+        width: 40,
+        child: IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.centerStart,
+                end: AlignmentDirectional.centerEnd,
+                colors: [
+                  AppColors.surfaceCard.withValues(alpha: 0),
+                  AppColors.surfaceCard,
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 /// 병원 수와, 목록을 언제 받았는지.
@@ -345,14 +392,26 @@ class _Results extends ConsumerWidget {
     final hidden = everyHospital ? state.hiddenUnlocatedCount : 0;
     final caption = PerchText.caption.copyWith(color: AppColors.textSecondary);
 
-    // 급하면 첫 화면에서 바로 전화할 수 있게 병원 앞에는 짧은 안내만 둔다.
+    final cityPicker =
+        HospitalCityPicker(state: state, onSelected: viewModel.selectRegion);
+
+    // 급하면 첫 화면에서 바로 전화할 수 있게 병원 앞에는 짧은 안내만 둔다. 도시의 약도는
+    // 병원 뒤로 가고, 앞에서는 시트로 고른다.
     final before = [
       // 글자가 크면 필터가 여러 줄이라, 머리에 두면 목록이 보일 자리가 없다.
       if (usesTightText(context)) _CountRow(state, onMap: false),
-      if (!korean)
-        HospitalCityPicker(state: state, onSelected: viewModel.selectRegion),
+      if (!korean && !emergency) cityPicker,
       if (mapUnavailable) HospitalNotice(title: l10n.hospital_mapUnavailable),
       if (!everyHospital) HospitalNeedNotice(state),
+      if (!korean && emergency)
+        HospitalLinkRow(
+          label: l10n.hospital_regionChip(
+            state.region == null
+                ? l10n.hospital_cityAll
+                : l10n.hospitalRegionName(state.region),
+          ),
+          onTap: () => pickHospitalRegion(context, ref, state),
+        ),
       if (korean && state.locationPending)
         HospitalLocationNotice(state)
       else if (korean && state.position == null && state.region == null)
@@ -381,6 +440,7 @@ class _Results extends ConsumerWidget {
         ),
     ];
     final after = [
+      if (!korean && emergency) cityPicker,
       if (emergency)
         HospitalLinkRow(
           label: l10n.hospital_visitSummary,
