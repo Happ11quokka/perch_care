@@ -628,6 +628,22 @@ void main() {
     await letToastGo(tester);
   });
 
+  testWidgets('펼치는 행은 아래를 조금씩 밀어 내린다', (tester) async {
+    pantry = [
+      const RegisteredFood(id: 'f', name: '소형 펠릿', kind: FoodKind.pellet),
+    ];
+    await open(tester);
+    double below() => tester.getTopLeft(find.text('정보 수정').last).dy;
+    final closed = below();
+    await tester.tap(find.text('소형 펠릿'));
+    await tester.pump();
+    expect(below(), closed);
+    await tester.pump(const Duration(milliseconds: 50));
+    final opening = below();
+    await tester.pumpAndSettle();
+    expect(opening, inExclusiveRange(closed, below()));
+  });
+
   group('사료의 성분', () {
     void feed(Map<Nutrient, NutrientAmount> nutrients) => pantry = [
       RegisteredFood(

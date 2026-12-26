@@ -8,6 +8,7 @@ import '../../theme/durations.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../widgets/expanding_size.dart';
 import '../../widgets/perch/perch.dart';
 import '../../widgets/pressable_scale.dart';
 
@@ -251,10 +252,7 @@ class _ExpandableRowState extends State<ExpandableRow> {
             ),
           ),
         ),
-        AnimatedSize(
-          duration: duration,
-          curve: AppCurves.enter,
-          alignment: Alignment.topCenter,
+        ExpandingSize(
           child: _open
               ? Container(
                   width: double.infinity,
