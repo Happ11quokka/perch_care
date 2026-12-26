@@ -27,6 +27,7 @@ import 'package:perch_care/src/models/health_check_record.dart';
 import 'package:perch_care/src/services/maps/map_links.dart';
 import 'package:perch_care/src/models/account.dart';
 import 'package:perch_care/src/models/app_feature.dart';
+import 'package:perch_care/src/models/body_shape.dart';
 import 'package:perch_care/src/models/food_label.dart';
 import 'package:perch_care/src/models/friend.dart';
 import 'package:perch_care/src/models/notification.dart';
@@ -40,6 +41,7 @@ import 'package:perch_care/src/repositories/external_app_repository.dart';
 import 'package:perch_care/src/repositories/feature_switch_repository.dart';
 import 'package:perch_care/src/repositories/food_label_repository.dart';
 import 'package:perch_care/src/repositories/record_export_repository.dart';
+import 'package:perch_care/src/repositories/registered_food_repository.dart';
 import 'package:perch_care/src/repositories/shelter_repository.dart';
 import 'package:perch_care/src/models/ai_quota.dart';
 import 'package:perch_care/src/models/first_use.dart';
@@ -134,6 +136,18 @@ class _PhotoChecks extends Fake implements HealthCheckRepository {
   @override
   Future<List<HealthCheckRecord>> loadHistory(String petId) async =>
       [layoutPhotoCheck];
+}
+
+class _Foods extends Fake implements RegisteredFoodRepository {
+  _Foods(this.foods);
+
+  final List<RegisteredFood> foods;
+
+  @override
+  Future<List<RegisteredFood>> fetchLocal() async => foods;
+
+  @override
+  Future<List<RegisteredFood>> fetchAll() async => foods;
 }
 
 /// 성분표 사진에서 단백질과 열량만 읽힌다.
@@ -310,6 +324,7 @@ class LayoutWorld {
     this.questionsLeft = 27,
     this.features = const {AppFeature.shelter},
     this.health,
+    this.foods,
   });
 
   /// 처음 쓰는 흐름의 이 단계에 멈춰 있다.
@@ -323,6 +338,9 @@ class LayoutWorld {
 
   /// 건강 상태. null이면 연결이 없는 것과 같다.
   final LayoutHealth? health;
+
+  /// 등록해 둔 사료. null이면 이 휴대폰에 등록한 것만 있다.
+  final List<RegisteredFood>? foods;
   final weights = <WeightRecord>[];
   final exported = <RecordExportRequest>[];
   final consultations = _consultations();
@@ -368,6 +386,7 @@ class LayoutHealth extends Fake implements HealthStateRepository {
   BirdCare? care;
   List<DateTime> visits = [];
   bool ended = false;
+  BodyShape bodyShape = const BodyShape();
 
   @override
   final Listenable recordsArrived = ValueNotifier(0);
@@ -404,6 +423,7 @@ class LayoutHealth extends Fake implements HealthStateRepository {
         visitResetsUsual: true,
         growthStage: 'post_growth',
         care: care,
+        bodyShape: bodyShape,
         lastWeight: world().lastOrNull?.weight,
         lastWeightDate: world().lastOrNull?.date,
         limits: AlertLimits(asOf: DateTime.now()),
@@ -701,6 +721,8 @@ List<Override> _overrides(LayoutWorld world) {
     usageStatsRepositoryProvider.overrideWithValue(FakeUsageStats()),
     notificationSettingsRepositoryProvider
         .overrideWithValue(world.notificationSettings ?? notificationSettings),
+    if (world.foods case final foods?)
+      registeredFoodRepositoryProvider.overrideWithValue(_Foods(foods)),
     if (world.health case final health?)
       healthStateRepositoryProvider.overrideWithValue(health),
     activePetViewModelProvider.overrideWith(() => _ActiveFixture(world)),
