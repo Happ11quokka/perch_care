@@ -827,8 +827,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.widget<RecordChart>(chart).drawLine, isFalse);
       expect(
-        tester.getTopLeft(needed).dy - tester.getBottomLeft(chart).dy,
-        inInclusiveRange(0, 24),
+        tester.getTopLeft(needed).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(chart).dy),
+      );
+      expect(
+        tester.getBottomLeft(needed).dy,
+        lessThan(tester.getTopLeft(find.text('체중 추가')).dy),
       );
       expect(find.textContaining('일 기록 중'), findsNothing);
 

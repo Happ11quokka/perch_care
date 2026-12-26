@@ -35,7 +35,6 @@ class AppColors {
   static const Color gray50 = Color(0xFFFAFAFA);
   static const Color gray100 = Color(0xFFF5F5F5);
   static const Color gray200 = Color(0xFFEEEEEE);
-  static const Color gray350 = Color(0xFFD0D0D0);
   static const Color gray500 = Color(0xFF9E9E9E);
 
   // Warm Tones
@@ -101,14 +100,7 @@ class AppColors {
     colors: [brandPrimary, brandDark],
   );
 
-  /// [brandGradient]의 세로 방향 (지도 핀).
-  static const LinearGradient brandGradientVertical = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [brandPrimary, brandDark],
-  );
-
-  /// 그래프에서 고른 날의 알약. 지도 핀과 반대로 위가 진하다.
+  /// 그래프에서 고른 날의 알약. 위가 진하다.
   static const LinearGradient chartPillGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
