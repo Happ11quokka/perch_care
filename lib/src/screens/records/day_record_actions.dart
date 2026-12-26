@@ -206,6 +206,7 @@ class DayRecordActions {
       title: detail.isToday
           ? _l10n.memoSheet_title
           : _l10n.dayDetail_memoTitle(_date),
+      breedKey: pet.breedKey,
       mood: before.mood,
       notes: before.memo,
       isToday: detail.isToday,

@@ -9,6 +9,7 @@ import '../../theme/durations.dart';
 import '../../theme/large_text.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../widgets/bird_art.dart';
 import '../../widgets/perch/perch.dart';
 import '../../widgets/pressable_scale.dart';
 import 'mood_text.dart';
@@ -35,12 +36,14 @@ class MemoSkipped extends MemoSheetResult {
 }
 
 /// 메모 시트(S3)를 연다. 저장은 부른 쪽이 한다. 고르지 않고 닫으면 null.
+/// 기운은 [breedKey] 종의 얼굴로 보인다.
 ///
 /// 이미 적은 [mood]와 [notes]에서 시작하고, 모두 비워 저장하면 지우는 것이다.
 /// [isToday]가 아니면 "오늘"이라고 하지 않는다. [canSkip]이면 건너뛰기가 보인다.
 Future<MemoSheetResult?> showMemoSheet(
   BuildContext context, {
   required String title,
+  required String? breedKey,
   Mood? mood,
   String? notes,
   bool isToday = true,
@@ -50,6 +53,7 @@ Future<MemoSheetResult?> showMemoSheet(
       context, keep: true,
       builder: (_) => _MemoSheet(
         title: title,
+        breedKey: breedKey,
         mood: mood,
         notes: notes ?? '',
         isToday: isToday,
@@ -60,6 +64,7 @@ Future<MemoSheetResult?> showMemoSheet(
 class _MemoSheet extends StatefulWidget {
   const _MemoSheet({
     required this.title,
+    required this.breedKey,
     required this.mood,
     required this.notes,
     required this.isToday,
@@ -67,6 +72,7 @@ class _MemoSheet extends StatefulWidget {
   });
 
   final String title;
+  final String? breedKey;
   final Mood? mood;
   final String notes;
   final bool isToday;
@@ -104,6 +110,7 @@ class _MemoSheetState extends State<_MemoSheet> {
   }
 
   Widget _choice(Mood mood) => _MoodChoice(
+        breedKey: widget.breedKey,
         mood: mood,
         selected: mood == _mood,
         // 다시 누르면 고르지 않은 것으로 돌아간다.
@@ -203,11 +210,13 @@ class _MemoSheetState extends State<_MemoSheet> {
 /// 기운 하나 (Figma "MoodPicker"의 칸).
 class _MoodChoice extends StatelessWidget {
   const _MoodChoice({
+    required this.breedKey,
     required this.mood,
     required this.selected,
     required this.onTap,
   });
 
+  final String? breedKey;
   final Mood mood;
   final bool selected;
   final VoidCallback onTap;
@@ -235,10 +244,7 @@ class _MoodChoice extends StatelessWidget {
                     ? AppColors.surfaceSunken
                     : AppColors.surfaceSunken.withValues(alpha: 0),
               ),
-              child: Image.asset(
-                'assets/images/mood/${mood.value}.png',
-                excludeFromSemantics: true,
-              ),
+              child: MoodArt(breedKey: breedKey, mood: mood),
             ),
             Text(
               AppLocalizations.of(context).moodLabel(mood),

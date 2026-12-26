@@ -273,7 +273,11 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   /// 메모 시트를 열고 적은 것을 저장한다. 메모를 저장했으면 true다.
   Future<bool> _recordMemo(RecordsHomeState state) async {
     final l10n = AppLocalizations.of(context);
-    final result = await showMemoSheet(context, title: l10n.memoSheet_title);
+    final result = await showMemoSheet(
+      context,
+      title: l10n.memoSheet_title,
+      breedKey: state.pet!.breedKey,
+    );
     if (result == null || !mounted) return false;
 
     try {
