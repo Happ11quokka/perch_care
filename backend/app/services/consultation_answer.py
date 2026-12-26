@@ -20,6 +20,7 @@ from app.services.owner_signs import Heard, Said, hear
 
 MODEL = "gpt-4o-mini"
 _MAX_TOKENS = 1200
+_SEARCHED_QUESTIONS = 2  # 지식을 찾을 때 함께 볼 앞선 질문의 수
 _LANGUAGE_NAMES = {"ko": "Korean (polite 해요체)", "en": "English", "zh": "Simplified Chinese"}
 _LANGUAGE_CODES = {"Korean": "ko", "English": "en", "Chinese": "zh"}
 
@@ -149,7 +150,9 @@ async def write(
     """
     language = _language_of(question, app_language)
     # DeepSeek 보충은 질문을 외부 추적에 남기고 약을 다루므로 쓰지 않는다.
-    notes = vector_search_service.format_knowledge_context(await vector_search_service.search_knowledge(question))
+    notes = vector_search_service.format_knowledge_context(await vector_search_service.search_knowledge(
+        question, asker_language=language, species=[bird.facts[0] for bird in records if bird.facts],
+        earlier=[before.question for before in earlier[-_SEARCHED_QUESTIONS:]]))
     prompt = _PROMPT.format(
         language=_LANGUAGE_NAMES[language], contact=judgment_signs.contact_rules(), home_care=judgment_signs.home_care_rules(),
         **{limit: "; ".join(s.description for code, s in judgment_signs.SIGNS.items() if limit in first_aid.limits_of([code]))

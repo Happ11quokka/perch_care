@@ -26,14 +26,14 @@ _W = r"(?:\S{1,12} )"  # 낱말 하나
 _NT = r"(?:n['’]?t|not|never|cannot|can ?not|unable to|refus\w{1,4}|stopped|no longer|quit)"
 
 _POISONS_KO = (r"(?:초콜릿|초콜렛|아보카도|(?<![가-힣])술|맥주|소주|와인|담배|꽁초|양파|마늘|커피|카페인|살충제|농약|쥐약|락스|세제|소독제|소독약|페인트|(?<![가-힣])납|건전지|배터리"
-               r"|나프탈렌|방향제|본드|접착제|사람 ?약|타이레놀|진통제|화분|잎사귀|소금|니켈|구리|동전)")
+               r"|나프탈렌|방향제|본드|접착제|사람 ?약|타이레놀|진통제|화분|잎사귀|소금|니켈|구리|동전|아연|퀵 ?링크|낚시 ?추|봉돌|커튼 ?추|과카몰리|과카몰레|포푸리)")
 _POISONS_EN = (r"(?:chocolate|avocado|alcohol|beer|wine|cigarettes?|tobacco|onions?|garlic|coffee|caffeine|insecticide|pesticide|bug spray"
                r"|bleach|detergent|disinfectant|cleaner|paint|lead(?! to)|zinc|batter(?:y|ies)|glue|poison\w{0,5}|toxic|harmful|tylenol|advil|ibuprofen|pills?|house ?plants?|lily|lilies|salt"
-               r"|antifreeze|rubber|plastic|string|thread|beads?|foil|curtain weight|magnet)")
+               r"|antifreeze|rubber|plastic|string|thread|beads?|foil|curtain weight|magnet|guacamole|potpourri|quick ?links?|fishing (?:weights?|sinkers?)|sinkers?)")
 _POISONS_ZH = (r"(?:巧克力|牛油果|鳄梨|酒|烟头|香烟|烟草|洋葱|大蒜|咖啡|杀虫剂|农药|老鼠药|漂白|洗洁精|消毒液|消毒水|油漆|电池|胶水|毒|人(?:吃|用)的药|止痛药|盆栽|绿萝|盐"
-               r"|塑料|橡皮|线头|硬币|樟脑)")
-_FUMES_KO = r"(?:연기|가스|매연|유독|독성|테프론|테플론|코팅|살충제|락스|탈취제|향수|모기향|향초|페인트|헤어 ?스프레이)"
-_FUMES_EN = (r"(?:fumes?|smoke|teflon|non-?stick|ptfe|gas(?: leak)?|aerosol|hair ?spray|air freshener|febreze|bug spray|cleaner|bleach|perfume|paint|candle"
+               r"|塑料|橡皮|线头|硬币|樟脑|锌|铅(?!笔)|快挂)")
+_FUMES_KO = r"(?:연기|가스|매연|유독|독성|테프론|테플론|코팅|살충제|락스|탈취제|향수|모기향|향초|포푸리|페인트|헤어 ?스프레이)"
+_FUMES_EN = (r"(?:fumes?|smoke|teflon|non-?stick|ptfe|gas(?: leak)?|aerosol|hair ?spray|air freshener|febreze|bug spray|cleaner|bleach|perfume|paint|candle|potpourri"
              r"|incense|insecticide|pan|pot|skillet|air ?fryer|oven|toxic \w{1,10})")
 _FUMES_ZH = r"(?:油烟|浓烟|烟雾|煤气|不粘锅|不沾锅|特氟龙|发胶|喷雾|香薰|蚊香|甲醛|二手烟|杀虫剂|消毒水|香水|油漆|清洁剂|锅)"
 

@@ -9,6 +9,7 @@ from sqlalchemy.pool import NullPool
 
 from app.database import async_session_factory
 from app.services import vector_search_service
+from app.tests.test_consultations import ask, reply
 from scripts import load_knowledge
 from scripts.load_knowledge import WouldShrink, parse_markdown_into_chunks, read_chunks, sync
 
@@ -158,6 +159,22 @@ async def test_another_countrys_law_is_not_found(store, folders, monkeypatch, ca
     assert asked == [talk] and sorted(embedded) == sorted([talk, "Bird: 왕관앵무\n" + talk])
     assert "results=" in caplog.text
     assert not any(private in caplog.text for private in ("얼마나", "해바라기", "왕관앵무", "care/a.md"))
+
+
+def test_the_answer_searches_with_the_species_and_earlier_questions(user, new_pet, fakes, monkeypatch):
+    searches = []
+
+    async def search(question, **about):
+        searches.append((question, about))
+        return []
+    monkeypatch.setattr(vector_search_service, "search_knowledge", search)
+    bird = new_pet(user, breed="왕관앵무")
+    fakes.ai_reply = reply()
+    first = ask(user, bird, text="해바라기씨 줘도 돼요?")
+    ask(user, bird, text="그럼 얼마나 줘요?", conversation=first["conversation"]["id"])
+    assert [question for question, _ in searches] == ["해바라기씨 줘도 돼요?", "그럼 얼마나 줘요?"]
+    assert searches[0][1] == {"asker_language": "ko", "species": ["왕관앵무"], "earlier": []}
+    assert searches[1][1]["earlier"] == ["해바라기씨 줘도 돼요?"]
 
 
 def test_the_question_and_the_imagined_answer_count_the_same():

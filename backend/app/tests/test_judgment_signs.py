@@ -258,6 +258,20 @@ def test_when_unsure_the_urgent_reading_stays(text):
     assert level_of(owner_words.signs_in(text)) is NOW, owner_words.signs_in(text)
 
 
+# 집에 흔한데 낱말표에 없던 것
+@pytest.mark.parametrize("text", [
+    "아연 고리를 갉아먹었어요", "퀵링크를 자꾸 핥았어요", "낚시추를 삼킨 것 같아요", "과카몰리 조금 먹었어요", "포푸리를 쪼았어요", "거실에 포푸리 냄새가 가득해요",
+    "He ate some guacamole", "she chewed on a quick link", "He swallowed a fishing weight", "She got into the potpourri",
+    "它啃了含锌的链子", "它吞了铅坠", "它咬了锌扣"])
+def test_metals_and_foods_at_home_are_poison(text):
+    assert "poison" in owner_words.signs_in(text)
+
+
+@pytest.mark.parametrize("text", ["퀵링크는 어떤 걸 사야 해요?", "아연 도금 새장 써도 돼요?", "Is a stainless quick link safe?", "它咬了铅笔", "锌合金的笼子可以用吗？"])
+def test_asking_about_a_metal_is_not_an_emergency(text):
+    assert level_of(owner_words.signs_in(text)) is not NOW, owner_words.signs_in(text)
+
+
 @pytest.mark.parametrize("text", [
     "앵무새가 못 먹는 음식이 뭔가요?", "당근을 안 먹어요", "당근 안 먹어요", "장난감이 자꾸 떨어져요", "알을 안 낳게 하려면 어떻게 해요?",
     "깃털이 많이 떨어져요", "윙컷을 해서 못 날아요", "영양 균형을 어떻게 맞춰요?", "피망 먹어도 돼요?", "토요일에 하루 비워도 되나요?",
