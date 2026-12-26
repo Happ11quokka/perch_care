@@ -211,14 +211,7 @@ class _FilterRow extends ConsumerWidget {
                   label: l10n.hospital_nearMe,
                   selected: state.nearby,
                   onSheet: true,
-                  onTap: () async {
-                    // 시스템 창이 뜨기 전에 위치를 어디에 쓰는지 먼저 알린다.
-                    if (state.position == null) {
-                      final agreed = await _askForLocation(context);
-                      if (agreed != true) return;
-                    }
-                    await viewModel.showNearby();
-                  },
+                  onTap: () => findNearbyHospitals(context, ref, state),
                 ),
                 PerchChip(
                   label: l10n.hospital_regionChip(
@@ -226,19 +219,7 @@ class _FilterRow extends ConsumerWidget {
                   ),
                   selected: !state.nearby,
                   onSheet: true,
-                  onTap: () => showPerchBottomSheet<void>(
-                    context,
-                    builder: (sheet) => PerchBottomSheet(
-                      title: l10n.hospital_regionTitle,
-                      child: HospitalRegionChips(
-                        state: state,
-                        onSelected: (region) {
-                          viewModel.selectRegion(region);
-                          Navigator.pop(sheet);
-                        },
-                      ),
-                    ),
-                  ),
+                  onTap: () => pickHospitalRegion(context, ref, state),
                 ),
               ],
             ],
@@ -258,30 +239,6 @@ class _FilterRow extends ConsumerWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Future<bool?> _askForLocation(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return showPerchBottomSheet<bool>(
-      context,
-      builder: (sheet) => PerchBottomSheet(
-        title: l10n.hospital_locationTitle,
-        actions: [
-          PerchButton(
-            label: l10n.hospital_locationUse,
-            onPressed: () => Navigator.pop(sheet, true),
-          ),
-          PerchButton.text(
-            label: l10n.common_cancel,
-            onPressed: () => Navigator.pop(sheet),
-          ),
-        ],
-        child: Text(
-          l10n.hospital_locationReason,
-          style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
-        ),
       ),
     );
   }
@@ -308,10 +265,7 @@ class _Results extends ConsumerWidget {
     final hidden = everyHospital ? state.hiddenUnlocatedCount : 0;
     final caption = PerchText.caption.copyWith(color: AppColors.textSecondary);
 
-    final visitSummary = HospitalLinkRow(
-      label: l10n.hospital_visitSummary,
-      onTap: () => openVisitSummary(context),
-    );
+    // 급하면 첫 화면에서 바로 전화할 수 있게 병원 앞에는 짧은 안내만 둔다.
     final before = [
       if (!korean)
         HospitalCityPicker(state: state, onSelected: viewModel.selectRegion),
@@ -320,8 +274,18 @@ class _Results extends ConsumerWidget {
       if (korean && state.locationPending)
         HospitalLocationNotice(state)
       else if (korean && state.position == null && state.region == null)
-        _askForLocation(l10n, viewModel),
-      if (emergency) visitSummary,
+        if (emergency)
+          HospitalLocationLine(state)
+        else
+          HospitalNotice(
+            title: l10n.hospital_locationTitle,
+            body: l10n.hospital_locationReason,
+            child: PerchButton(
+              label: l10n.hospital_locationUse,
+              size: PerchButtonSize.medium,
+              onPressed: viewModel.showNearby,
+            ),
+          ),
       if (everyHospital && results.isEmpty && !state.nearby)
         HospitalNotice(
           title: state.directory.hospitals.isEmpty
@@ -335,6 +299,11 @@ class _Results extends ConsumerWidget {
         ),
     ];
     final after = [
+      if (emergency)
+        HospitalLinkRow(
+          label: l10n.hospital_visitSummary,
+          onTap: () => openVisitSummary(context),
+        ),
       if (!everyHospital)
         PerchButton.secondary(
           label: l10n.hospital_showAll,
@@ -415,36 +384,6 @@ class _Results extends ConsumerWidget {
           );
         },
       ),
-    );
-  }
-
-  /// 가까운 병원부터 보자고 권한다.
-  Widget _askForLocation(
-    AppLocalizations l10n,
-    HospitalSearchViewModel viewModel,
-  ) {
-    final useLocation = PerchButton(
-      label: l10n.hospital_locationUse,
-      size: PerchButtonSize.medium,
-      onPressed: viewModel.showNearby,
-    );
-    return HospitalNotice(
-      title: l10n.hospital_locationTitle,
-      body: l10n.hospital_locationReason,
-      // 급하면 위치를 허용하지 않고도 한 번에 지역을 고를 수 있게 한다.
-      child: state.emergencyOnly
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.md,
-              children: [
-                useLocation,
-                HospitalRegionChips(
-                  state: state,
-                  onSelected: viewModel.selectRegion,
-                ),
-              ],
-            )
-          : useLocation,
     );
   }
 }

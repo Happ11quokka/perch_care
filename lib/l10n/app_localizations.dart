@@ -5440,6 +5440,12 @@ abstract class AppLocalizations {
   /// **'어느 지역에서 찾을까요?'**
   String get hospital_regionTitle;
 
+  /// No description provided for @hospital_regionPick.
+  ///
+  /// In ko, this message translates to:
+  /// **'지역 고르기'**
+  String get hospital_regionPick;
+
   /// No description provided for @hospital_regionCount.
   ///
   /// In ko, this message translates to:
@@ -5469,6 +5475,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'내 위치에서 병원까지의 거리를 계산하고 지도에 내 위치를 보여 줄 때만 써요. 위치는 저장하거나 Perch Care 서버로 보내지 않아요. 지도를 열면 화면에 보이는 지역이 네이버로 전달돼서, 내가 있는 동네를 네이버가 짐작할 수 있어요.'**
   String get hospital_locationReason;
+
+  /// No description provided for @hospital_locationShort.
+  ///
+  /// In ko, this message translates to:
+  /// **'가까운 병원부터 보여 드려요'**
+  String get hospital_locationShort;
 
   /// No description provided for @hospital_locationUse.
   ///
@@ -6931,7 +6943,7 @@ abstract class AppLocalizations {
   /// No description provided for @hospital_emergencyNoneBody.
   ///
   /// In ko, this message translates to:
-  /// **'밤에는 새를 보지 않는 병원도 있어요. 이름에 \'24시\'가 있어도 마찬가지예요. 출발하기 전에 전화해서 지금 새를 볼 수 있는지 꼭 물어보세요.'**
+  /// **'이름에 \'24시\'가 있어도 밤에는 새를 보지 않을 수 있어요. 출발 전에 꼭 전화해서 지금 새를 볼 수 있는지 물어보세요.'**
   String get hospital_emergencyNoneBody;
 
   /// No description provided for @hospital_emergencyNoPhones.

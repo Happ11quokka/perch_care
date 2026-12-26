@@ -224,8 +224,7 @@ class _StreakSample extends StatelessWidget {
               Row(
                 children: [
                   const PerchIcon(
-                    PerchIconData.feather,
-                    size: 18,
+                    PerchIconData.featherSmall,
                     color: AppColors.brandPrimary,
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -261,8 +260,7 @@ class _StreakSample extends StatelessWidget {
                       dimension: 40,
                       child: Center(
                         child: PerchIcon(
-                          PerchIconData.birdThumb,
-                          size: 18,
+                          PerchIconData.birdSmall,
                           color: AppColors.textSecondary,
                         ),
                       ),
@@ -283,8 +281,7 @@ class _StreakSample extends StatelessWidget {
                     ),
                   ),
                   const PerchIcon(
-                    PerchIconData.feather,
-                    size: 14,
+                    PerchIconData.featherTiny,
                     color: AppColors.textSecondary,
                   ),
                   const SizedBox(width: AppSpacing.xs),

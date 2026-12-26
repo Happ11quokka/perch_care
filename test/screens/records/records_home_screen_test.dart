@@ -16,6 +16,7 @@ import 'package:perch_care/src/models/day_progress.dart';
 import 'package:perch_care/src/models/food_label.dart';
 import 'package:perch_care/src/models/health_state.dart';
 import 'package:perch_care/src/models/meal.dart';
+import 'package:perch_care/src/models/notification.dart';
 import 'package:perch_care/src/models/pet.dart';
 import 'package:perch_care/src/models/registered_food.dart';
 import 'package:perch_care/src/models/streak.dart';
@@ -26,9 +27,11 @@ import 'package:perch_care/src/repositories/daily_record_repository.dart';
 import 'package:perch_care/src/repositories/food_label_repository.dart';
 import 'package:perch_care/src/repositories/health_state_repository.dart';
 import 'package:perch_care/src/repositories/meal_repository.dart';
+import 'package:perch_care/src/repositories/notification_repository.dart';
 import 'package:perch_care/src/repositories/registered_food_repository.dart';
 import 'package:perch_care/src/repositories/streak_repository.dart';
 import 'package:perch_care/src/repositories/weight_repository.dart';
+import 'package:perch_care/src/router/app_router.dart';
 import 'package:perch_care/src/router/app_shell.dart';
 import 'package:perch_care/src/router/app_tab.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
@@ -42,10 +45,12 @@ import 'package:perch_care/src/view_models/pet/active_pet_view_model.dart';
 import 'package:perch_care/src/view_models/pet/bird_registration_view_model.dart';
 import 'package:perch_care/src/view_models/pet/pet_list_view_model.dart';
 import 'package:perch_care/src/view_models/records/records_home_view_model.dart';
+import 'package:perch_care/src/view_models/streak/streak_view_model.dart';
 import 'package:perch_care/src/widgets/bird_art.dart';
 
 import '../../support/analytics_events.dart';
 import '../../support/fake_friends.dart';
+import '../support/first_use_fakes.dart';
 import '../support/record_screen_harness.dart';
 
 class _MockWeightRepository extends Mock implements WeightRepository {}
@@ -265,6 +270,30 @@ class _Streaks extends Fake implements StreakRepository {
 
   @override
   Future<Streak?> fetch() => local();
+}
+
+/// 축하 시트를 열려고 하면 실패한다.
+class _BrokenCelebration extends StreakViewModel {
+  @override
+  void celebrated() => throw StateError('celebration');
+}
+
+class _NoNotifications extends Fake implements NotificationRepository {
+  @override
+  final ValueNotifier<String?> currentUserId = ValueNotifier('test-user');
+
+  @override
+  final ValueNotifier<Set<String>> openedFromPush = ValueNotifier(const {});
+
+  @override
+  Future<List<AppNotification>> fetch({
+    int? limit,
+    bool unreadOnly = false,
+  }) async =>
+      const [];
+
+  @override
+  Stream<List<AppNotification>> subscribe() => const Stream.empty();
 }
 
 /// 네 단계를 마치고 완료 화면에 있는 새 등록.
@@ -1159,38 +1188,132 @@ void main() {
     expect(find.text('최고 기록 12일 · 함께하는 친구 1명'), findsOneWidget);
   });
 
-  testWidgets('7일이 되면 연속 기록 시트가 저절로 한 번 열린다', (tester) async {
+  group('축하 시트', () {
     const praise = '7일 연속 기록했어요! 일주일이 쌓였어요';
-    await open(tester, streak: 6);
-    await openSheet(tester);
-    await save(tester);
-    expect(find.text(praise), findsNothing);
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pumpAndSettle();
-    expect(find.text(praise), findsOneWidget);
+    const invitation = '내일도 잊지 않게 알려 드릴까요?';
+    const powder = RegisteredFood(
+        id: 'powder', name: '이유식 파우더', kind: FoodKind.formula);
 
-    await tester.tapAt(const Offset(10, 10));
-    await tester.pumpAndSettle();
-    await tap(tester, '사료 기록하기');
-    await tap(tester, '건너뛰기');
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pumpAndSettle();
-    expect(find.text(praise), findsNothing);
-  });
+    /// 앱의 실제 라우트를 기록 탭에서 열고 7일째 체중을 저장한다. 시트가 바깥
+    /// Navigator에 열리므로 탭까지 있어야 한다.
+    Future<void> weighOnSeventhDay(
+      WidgetTester tester, [
+      List<Override> more = const [],
+    ]) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
+      final container = ProviderContainer(overrides: [
+        ...overrides(streak: 6),
+        firstUseRepositoryProvider.overrideWithValue(FakeFirstUseRepository()),
+        notificationSettingsRepositoryProvider
+            .overrideWithValue(FakeNotificationSettingsRepository()),
+        notificationRepositoryProvider.overrideWithValue(_NoNotifications()),
+        ...more,
+      ]);
+      addTearDown(container.dispose);
+      final router = GoRouter(
+        navigatorKey: rootNavigatorKey,
+        routes: AppRouter.router.configuration.routes,
+        initialLocation: AppTab.records.path,
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        recordTestRouterApp(container: container, routerConfig: router),
+      );
+      await pumpFrames(tester);
+      await openSheet(tester);
+      await save(tester);
+      expect(find.text(praise), findsNothing);
+    }
 
-  testWidgets('바로 다음 단계로 가면 축하 시트는 그 시트를 닫은 뒤에 열린다', (tester) async {
-    await open(tester, streak: 6);
-    await openSheet(tester);
-    await save(tester);
-    await tap(tester, '사료 기록하기');
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('일주일이 쌓였어요'), findsNothing);
+    Future<void> wait(WidgetTester tester, [int seconds = 2]) async {
+      await tester.pump(Duration(seconds: seconds));
+      await tester.pumpAndSettle();
+    }
 
-    await tap(tester, '건너뛰기');
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('일주일이 쌓였어요'), findsOneWidget);
+    Future<void> closeSheet(WidgetTester tester) async {
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('7일째에 저절로 한 번 열리고, 닫으면 기록 알림을 권한다', (tester) async {
+      foods.foods = [powder];
+      await weighOnSeventhDay(tester);
+      await wait(tester);
+      expect(find.text(praise), findsOneWidget);
+      expect(find.text(invitation), findsNothing);
+
+      await closeSheet(tester);
+      expect(find.text(praise), findsNothing);
+      await wait(tester);
+      expect(find.text(invitation), findsOneWidget);
+      await tap(tester, '나중에');
+
+      await tap(tester, '사료 기록하기');
+      await tap(tester, '저장');
+      expect(meals.saved, hasLength(1));
+      await wait(tester, 5);
+      expect(find.text(praise), findsNothing);
+
+      await tap(tester, '메모 남기기');
+      await tap(tester, '없어요');
+      await tap(tester, '저장');
+      expect(notes.saved, hasLength(1));
+      await wait(tester, 5);
+      expect(find.text(praise), findsNothing);
+    });
+
+    testWidgets('바로 다음 단계로 가면 그 시트를 닫은 뒤에 열린다', (tester) async {
+      await weighOnSeventhDay(tester);
+      await tap(tester, '사료 기록하기');
+      await wait(tester, 5);
+      expect(find.text(praise), findsNothing);
+
+      await tap(tester, '건너뛰기');
+      await wait(tester);
+      expect(find.text(praise), findsOneWidget);
+      await closeSheet(tester);
+      await wait(tester);
+      expect(find.text(praise), findsNothing);
+      expect(find.text(invitation), findsOneWidget);
+    });
+
+    testWidgets('다른 화면을 열었으면 돌아온 뒤에 열린다', (tester) async {
+      await weighOnSeventhDay(tester);
+      await tester.tap(find.byTooltip('알림'));
+      await tester.pumpAndSettle();
+      await wait(tester, 5);
+      expect(find.text(praise), findsNothing);
+
+      await tester.tap(find.byTooltip('뒤로 가기'));
+      await tester.pumpAndSettle();
+      await wait(tester);
+      expect(find.text(praise), findsOneWidget);
+    });
+
+    testWidgets('배지를 눌러 먼저 봤으면 저절로 다시 열리지 않는다', (tester) async {
+      await weighOnSeventhDay(tester);
+      await tester.tap(find.textContaining('7일째'));
+      await tester.pumpAndSettle();
+      expect(find.text(praise), findsOneWidget);
+
+      await closeSheet(tester);
+      await wait(tester);
+      expect(find.text(praise), findsNothing);
+      await wait(tester);
+      expect(find.text(invitation), findsOneWidget);
+    });
+
+    testWidgets('열지 못해도 기록 알림은 권한다', (tester) async {
+      await weighOnSeventhDay(tester, [
+        streakViewModelProvider.overrideWith(_BrokenCelebration.new),
+      ]);
+      await wait(tester);
+      expect(find.text(praise), findsNothing);
+      await wait(tester);
+      expect(find.text(invitation), findsOneWidget);
+    });
   });
 
   testWidgets('없어요라고 적은 뒤에는 그 전의 판정을 보여 주지 않는다', (tester) async {

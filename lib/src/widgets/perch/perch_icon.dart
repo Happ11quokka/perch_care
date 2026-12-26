@@ -26,9 +26,16 @@ enum PerchIconData {
   /// 캘린더 분할 버튼의 자물쇠.
   lockSmall('lock_small', 12),
   feather('feather', 24),
+
+  // 큰 그림을 줄이면 선이 가늘어진다. 작게 쓸 때는 그 크기로 그린 그림을 쓴다.
+  featherSmall('feather_small', 18),
+  featherTiny('feather_tiny', 14),
   birdThumb('bird_thumb', 28),
+  birdSmall('bird_small', 18),
+  birdTiny('bird_tiny', 13),
   profile('profile', 24),
   camera('camera', 24),
+  cameraSmall('camera_small', 18),
   history('history', 20),
   send('send', 16),
 

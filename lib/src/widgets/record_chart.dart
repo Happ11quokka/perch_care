@@ -6,6 +6,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import '../../l10n/app_localizations.dart';
 import '../theme/colors.dart';
 import '../theme/typography.dart';
+import 'record_line.dart';
 
 /// 하루 값의 흐름 (Figma "Chart · 체중"). 가로는 실제 날짜 간격이고, 고른 날을 주황
 /// 알약으로 보여 준다.
@@ -157,7 +158,6 @@ class _Layout {
       _bottom = middle - half;
       _top = middle + half;
     }
-    _connect();
   }
 
   static const double _plotHeight = 98;
@@ -230,28 +230,17 @@ class _Layout {
         textScaler: scaler,
       )..layout();
 
-  /// 이웃한 날(주)의 기록끼리 묶은 점들. 묶음 안은 실선이다.
-  final List<List<Offset>> runs = [];
-
-  /// 기록이 없는 날을 건너 잇는 자리.
-  final List<(Offset, Offset)> gaps = [];
-
-  void _connect() {
-    DateTime? last;
-    for (final MapEntry(key: day, value: value) in _points.entries) {
-      final point = Offset(xOf(day), yOf(value));
-      final apart = last == null ? null : _daysBetween(last, day);
-      if (apart == _step) {
-        runs.last.add(point);
-      } else {
-        if (apart != null && apart <= chart.joinWithin) {
-          gaps.add((runs.last.last, point));
-        }
-        runs.add([point]);
-      }
-      last = day;
-    }
-  }
+  late final RecordLine line = RecordLine(
+    [
+      for (final MapEntry(key: day, value: value) in _points.entries)
+        (
+          day: _daysBetween(chart.start, day),
+          at: Offset(xOf(day), yOf(value)),
+        ),
+    ],
+    step: _step,
+    joinWithin: chart.joinWithin,
+  );
 }
 
 class _ChartPainter extends CustomPainter {
@@ -335,34 +324,15 @@ class _ChartPainter extends CustomPainter {
 
   void _drawRecords(Canvas canvas, Color color) {
     final fill = Paint()..color = color;
-    final line = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    for (final run in layout.runs) {
+    for (final run in layout.line.runs) {
       final joined = layout.chart.drawLine && run.length > 1;
       if (layout.showsEveryDot || !joined) {
         for (final point in run) {
           canvas.drawCircle(point, 3, fill);
         }
       }
-      if (joined) canvas.drawPath(Path()..addPolygon(run, false), line);
     }
-    if (!layout.chart.drawLine) return;
-    for (final (from, to) in layout.gaps) {
-      final length = (to - from).distance;
-      // 좁은 틈에서도 끊긴 선으로 보이게 적어도 두 토막을 그린다.
-      final dash = math.min(6.0, length / 3);
-      for (var at = 0.0; at < length; at += dash * 2) {
-        canvas.drawLine(
-          Offset.lerp(from, to, at / length)!,
-          Offset.lerp(from, to, math.min(at + dash, length) / length)!,
-          line,
-        );
-      }
-    }
+    if (layout.chart.drawLine) layout.line.paint(canvas, color);
   }
 
   @override

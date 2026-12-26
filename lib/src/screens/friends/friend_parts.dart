@@ -8,23 +8,24 @@ import '../../widgets/perch/perch.dart';
 
 /// 친구 자리의 새 그림. 새 사진은 주인의 휴대폰에만 있어 보여 줄 수 없다.
 class FriendThumb extends StatelessWidget {
-  const FriendThumb({super.key, this.size = 40, this.iconSize = 18});
+  const FriendThumb({super.key}) : _large = false;
 
-  final double size;
-  final double iconSize;
+  /// 친구 상세의 큰 그림.
+  const FriendThumb.large({super.key}) : _large = true;
+
+  final bool _large;
 
   @override
   Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
+        width: _large ? 64 : 40,
+        height: _large ? 64 : 40,
         alignment: Alignment.center,
         decoration: const BoxDecoration(
           shape: BoxShape.circle,
           color: AppColors.surfaceSunken,
         ),
         child: PerchIcon(
-          PerchIconData.birdThumb,
-          size: iconSize,
+          _large ? PerchIconData.birdThumb : PerchIconData.birdSmall,
           color: AppColors.textSecondary,
         ),
       );
@@ -48,8 +49,7 @@ class FriendStreak extends StatelessWidget {
         spacing: AppSpacing.xs,
         children: [
           const PerchIcon(
-            PerchIconData.feather,
-            size: 14,
+            PerchIconData.featherTiny,
             color: AppColors.textSecondary,
           ),
           Flexible(
