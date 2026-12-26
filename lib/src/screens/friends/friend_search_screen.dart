@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../models/friend.dart';
 import '../../repositories/friend_repository.dart';
 import '../../theme/colors.dart';
+import '../../theme/large_text.dart';
 import '../../theme/durations.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
@@ -74,10 +75,13 @@ class _FriendSearchScreenState extends ConsumerState<FriendSearchScreen> {
             onSubmitted: (_) {
               if (search.hasError) unawaited(_viewModel.retry());
             },
-            leading: const PerchIcon(
-              PerchIconData.search,
-              color: AppColors.textSecondary,
-            ),
+            // 글자가 크면 코드가 한 줄에 다 보이게 자리를 내준다.
+            leading: usesLargeText(context)
+                ? null
+                : const PerchIcon(
+                    PerchIconData.search,
+                    color: AppColors.textSecondary,
+                  ),
             trailing: ListenableBuilder(
               listenable: _code,
               builder: (_, _) => _code.text.isEmpty

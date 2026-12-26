@@ -99,12 +99,15 @@ class PhotoCaptureView extends StatelessWidget {
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const PerchIcon(
-                                    PerchIconData.camera,
-                                    size: 28,
-                                    color: AppColors.white,
-                                  ),
-                                  const SizedBox(height: AppSpacing.md),
+                                  // 글자가 크면 안내 글이 틀에 다 들어가게 뺀다.
+                                  if (!usesLargeText(context)) ...[
+                                    const PerchIcon(
+                                      PerchIconData.camera,
+                                      size: 28,
+                                      color: AppColors.white,
+                                    ),
+                                    const SizedBox(height: AppSpacing.md),
+                                  ],
                                   ..._guide(l10n, light),
                                 ],
                               ),
@@ -124,6 +127,7 @@ class PhotoCaptureView extends StatelessWidget {
                         ),
                         child: Text(
                           badge,
+                          textAlign: TextAlign.center,
                           style: PerchText.caption
                               .copyWith(color: AppColors.white),
                         ),

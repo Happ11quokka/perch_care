@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
 import '../../theme/colors.dart';
+import '../../theme/large_text.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
@@ -77,7 +78,7 @@ class PerchTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     final resting =
         _border(onSheet ? AppColors.surfaceSunken : AppColors.lineDefault);
-    final field = TextField(
+    Widget field = TextField(
       controller: controller,
       focusNode: focusNode,
       autofocus: autofocus,
@@ -102,7 +103,10 @@ class PerchTextField extends StatelessWidget {
       onTap: onTap,
       readOnly: onTap != null,
       cursorColor: AppColors.textPrimary,
-      style: (code ? PerchText.titleS : PerchText.body)
+      // 글자를 키운 휴대폰에서는 본문 크기로도 크다.
+      style: (code && !usesLargeText(context)
+              ? PerchText.titleS
+              : PerchText.body)
           .copyWith(color: AppColors.textPrimary),
       decoration: InputDecoration(
         isDense: true,
@@ -148,6 +152,13 @@ class PerchTextField extends StatelessWidget {
         focusedErrorBorder: _border(AppColors.statusDanger, 1.5),
       ),
     );
+    if (code && MediaQuery.sizeOf(context).width < 360) {
+      // 좁은 화면에서 더 키우면 코드의 앞이 칸 밖으로 밀려 잘린다.
+      field = MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.7,
+        child: field,
+      );
+    }
     if (label == null) return _SpokenError(errorText, child: field);
     return _SpokenError(
       errorText,

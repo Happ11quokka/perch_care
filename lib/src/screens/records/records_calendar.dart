@@ -11,6 +11,7 @@ import '../../models/pet.dart';
 import '../../models/weight_history.dart';
 import '../../router/visit_summary_navigation.dart';
 import '../../theme/colors.dart';
+import '../../theme/large_text.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
@@ -282,7 +283,10 @@ class _RenderLockedLayout extends RenderBox
     var cardTop = weekBottom;
     var calendarTop = 0.0;
     if (cardTop + card.size.height > _viewHeight) {
-      cardTop = math.max(0, weekTop - card.size.height);
+      cardTop = math.max(
+        0,
+        math.min(weekTop, _viewHeight) - card.size.height,
+      );
       calendarTop = math.max(0, card.size.height - weekTop);
     }
     _place(calendar, Offset(0, calendarTop));
@@ -317,19 +321,27 @@ class _LockCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // 글자가 크면 작은 화면에서도 버튼까지 보이게 줄인다.
+    final compact = usesLargeText(context);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 310),
       child: PerchCard(
         outlined: true,
+        padding: EdgeInsets.all(compact ? AppSpacing.md : AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          spacing: AppSpacing.md,
+          spacing: compact ? AppSpacing.sm : AppSpacing.md,
           children: [
-            const PerchIcon(PerchIconData.lock, color: AppColors.textSecondary),
+            if (!compact)
+              const PerchIcon(
+                PerchIconData.lock,
+                color: AppColors.textSecondary,
+              ),
             Text(
               l10n.calendar_lockedMessage(name),
               textAlign: TextAlign.center,
-              style: PerchText.body.copyWith(color: AppColors.textPrimary),
+              style: (compact ? PerchText.bodyS : PerchText.body)
+                  .copyWith(color: AppColors.textPrimary),
             ),
             IntrinsicWidth(
               child: PerchButton(

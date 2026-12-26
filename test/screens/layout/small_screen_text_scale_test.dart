@@ -80,6 +80,7 @@ final _routes = <String, _Route>{
     extra: null,
   ),
   'vet-summary': (path: RoutePaths.vetSummary, extra: null),
+  'vet-summary-two-birds': (path: RoutePaths.vetSummary, extra: null),
   'profile': (path: RoutePaths.profile, extra: null),
   'settings': (path: '${RoutePaths.profile}/settings', extra: null),
   'linked-accounts': (
@@ -217,16 +218,20 @@ void main() {
             }
           };
           try {
+            final world = LayoutWorld(
+              firstUseStep: FirstUseStep.values
+                  .asNameMap()[entry.key.replaceFirst('first-use-', '')],
+              questionsLeft: entry.key == 'angbaksa-limit' ? 0 : 27,
+            )..consultations.answer = (_, _) async =>
+                limitWithGuidanceJson(List.filled(7, 'www ' * 20));
+            if (entry.key == 'vet-summary-two-birds') {
+              world.pets.add(layoutPet.copyWith(id: 'layout-pet-2'));
+            }
             await tester.pumpWidget(layoutApp(
               router,
               language: scenario.language,
               scale: scenario.scale,
-              container: layoutContainer(LayoutWorld(
-                firstUseStep: FirstUseStep.values
-                    .asNameMap()[entry.key.replaceFirst('first-use-', '')],
-                questionsLeft: entry.key == 'angbaksa-limit' ? 0 : 27,
-              )..consultations.answer = (_, _) async =>
-                  limitWithGuidanceJson(List.filled(7, 'www ' * 20))),
+              container: layoutContainer(world),
             ));
             await layoutFrames(tester);
             layoutErrors.addAll(textProblems(isUserText: isLayoutUserText));
