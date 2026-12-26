@@ -210,6 +210,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get terms_requiredPrivacy => '[Required] Privacy Policy';
 
   @override
+  String get terms_aiNote =>
+      'When you use Dr. Parrot or photo checks, your question, photo, and bird records are sent to an outside AI company to create the answer. See the Privacy Policy for details';
+
+  @override
   String get terms_optionalMarketing => '[Optional] News and offers';
 
   @override

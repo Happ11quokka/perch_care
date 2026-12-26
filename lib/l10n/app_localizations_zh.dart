@@ -206,6 +206,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get terms_requiredPrivacy => '[必选] 隐私政策';
 
   @override
+  String get terms_aiNote =>
+      '使用鹦鹉博士或照片查看时，您的问题、照片和鸟的记录会发送给外部 AI 公司来生成回答。详情请见隐私政策';
+
+  @override
   String get terms_optionalMarketing => '[可选] 资讯与优惠通知';
 
   @override

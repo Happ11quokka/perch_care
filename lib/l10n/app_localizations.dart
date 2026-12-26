@@ -484,6 +484,12 @@ abstract class AppLocalizations {
   /// **'[필수] 개인정보 수집 · 이용'**
   String get terms_requiredPrivacy;
 
+  /// No description provided for @terms_aiNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'앵박사와 사진 확인을 쓰면 질문, 사진, 새 기록을 외부 AI 회사로 보내 답을 만들어요. 자세한 내용은 개인정보처리방침에 있어요'**
+  String get terms_aiNote;
+
   /// No description provided for @terms_optionalMarketing.
   ///
   /// In ko, this message translates to:
