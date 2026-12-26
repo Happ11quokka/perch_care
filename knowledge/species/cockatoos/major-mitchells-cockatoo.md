@@ -36,8 +36,8 @@ Color mutations are extremely rare. Occasional lutino individuals have been repo
 - **Flight space**: They are capable flyers and benefit from flight cages, aviaries, or supervised out-of-cage flight time in a bird-safe room.
 
 ### Diet
-- **Pellets**: Should form the base of the diet (approximately 40-50%). Medium-sized formulated pellets are appropriate. They may be resistant to converting from seeds to pellets, requiring patience.
-- **Seeds**: A moderate amount of native and low-fat seed mix (approximately 20-25%), including grass seeds, safflower, oat groats, and limited sunflower. In the wild, they feed extensively on seeds of native plants including pine seeds (*Callitris* spp.), melon seeds, and various weed seeds.
+- **Pellets**: Should form the base of the diet (approximately 55-70%). Medium-sized formulated pellets are appropriate. They may be resistant to converting from seeds to pellets, so change over gradually and weigh the bird daily while you do.
+- **Seeds**: A small amount of native and low-fat seed mix (about 5% of the diet or less), including grass seeds, safflower, oat groats, and limited sunflower. In the wild, they feed extensively on seeds of native plants including pine seeds (*Callitris* spp.), melon seeds, and various weed seeds.
 - **Fresh vegetables**: Offer daily -- dark leafy greens, carrots, broccoli, bell peppers, peas, corn, sweet potato, and squash.
 - **Fresh fruits**: Apple, berries, melon, stone fruits, pomegranate, and native Australian fruits.
 - **Nuts**: Almonds, pine nuts, and walnuts in moderation. In the wild, they eat seeds from native conifers and are adapted to a diet that includes moderate fat from seeds.
@@ -53,6 +53,9 @@ Color mutations are extremely rare. Occasional lutino individuals have been repo
 - Avoid over-cuddling, especially along the back and under the wings, as this can trigger hormonal behavior and increase aggression or bonding issues.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 - **Psittacine beak and feather disease (PBFD)**: Circovirus infection causing feather abnormalities, beak deformities, and immune suppression. A significant concern in all cockatoo species.
 - **Feather destructive behavior (FDB)**: Self-plucking and feather destruction from stress, boredom, hormonal imbalance, or insufficient social interaction.
 - **Obesity and fatty liver disease (hepatic lipidosis)**: Common in captive cockatoos fed high-fat diets with insufficient exercise.
@@ -60,7 +63,7 @@ Color mutations are extremely rare. Occasional lutino individuals have been repo
 - **Psittacosis (Chlamydiosis)**: Bacterial infection with respiratory and systemic signs. Zoonotic.
 - **Aspergillosis**: Fungal respiratory infection, particularly in immunocompromised individuals or poor ventilation environments.
 - **Proventricular dilatation disease (PDD)**: Avian bornavirus causing gastrointestinal and neurological symptoms.
-- **Cloacal prolapse**: Can occur in breeding females or birds with straining issues.
+- **Cloacal prolapse**: Can occur in breeding females or birds with straining issues. Tissue sticking out of the vent is an emergency: contact an avian veterinarian right away and do not push it back.
 - **Sarcocystosis**: Parasitic infection, a concern for birds housed in outdoor aviaries.
 - **Behavioral issues**: Aggression, screaming, and self-mutilation can develop if social and environmental needs are not met.
 
@@ -77,8 +80,8 @@ Color mutations are extremely rare. Occasional lutino individuals have been repo
 - Aggression between the pair can occur; careful monitoring is essential during the breeding season.
 
 ## References
-- [Major Mitchell's Cockatoo - Beauty of Birds](https://www.beautyofbirds.com/majormitchellscockatoos.html)
 - [Major Mitchell's Cockatoo (Leadbeater's Cockatoo) - The Spruce Pets](https://www.thesprucepets.com/major-mitchells-cockatoo-390511)
 - [Cockatoo Care Guide - Lafeber Company](https://lafeber.com/pet-birds/species/cockatoo/)
 - [Major Mitchell's Cockatoo - World Parrot Trust](https://www.parrots.org/encyclopedia/major-mitchells-cockatoo)
 - [Cockatoos - VCA Animal Hospitals](https://vcahospitals.com/know-your-pet/cockatoos-general)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

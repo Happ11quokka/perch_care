@@ -60,13 +60,16 @@ Rainbow Lorikeets have a **highly specialized diet** that differs significantly 
 - Due to their projectile droppings, have easily washable surfaces available during out-of-cage time.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 - **Iron storage disease (hemochromatosis)**: One of the most significant health concerns for lorikeets. Their digestive system is adapted to a low-iron diet, and excessive dietary iron accumulates in the liver, eventually causing organ damage and death. Avoid high-iron foods (spinach, meat, fortified foods) and ensure the commercial lorikeet formula is low-iron.
 - **Nutritional problems from improper diet**: Feeding a standard seed or pellet diet to lorikeets causes severe malnutrition, digestive problems, and shortened lifespan. The specialized nectar diet is non-negotiable.
 - **Bacterial and yeast infections (candidiasis)**: The high-sugar nectar diet creates an environment susceptible to crop candidiasis (yeast infections) if hygiene is poor or the bird's immune system is compromised.
 - **Psittacosis (Chlamydiosis)**: Bacterial infection with respiratory and systemic signs. Zoonotic.
 - **Aspergillosis**: Fungal respiratory infection.
 - **Psittacine beak and feather disease (PBFD)**: Circovirus infection, a significant concern in Australian parrots.
-- **Crop impaction**: Can occur if the bird ingests too many seeds or dry, hard foods that its digestive system cannot handle.
+- **Crop impaction**: Can occur if the bird ingests too many seeds or dry, hard foods that its digestive system cannot handle. A crop that does not empty needs an avian veterinarian right away. Do not massage or flush it at home.
 - **Obesity**: Can develop from excessive fruit sugars or commercial nectar formulas that are overly concentrated.
 - **Feather plucking**: Less common than in cockatoos but can occur due to stress, boredom, or medical issues.
 - **Proventricular dilatation disease (PDD)**: Avian bornavirus infection affecting the digestive and nervous system.
@@ -84,8 +87,8 @@ Rainbow Lorikeets have a **highly specialized diet** that differs significantly 
 - Breeding pairs should be housed individually to prevent aggression.
 
 ## References
-- [Rainbow Lorikeet - Beauty of Birds](https://www.beautyofbirds.com/rainbowlorikeets.html)
 - [Rainbow Lorikeet (Rainbow Lory) - The Spruce Pets](https://www.thesprucepets.com/rainbow-lorikeet-390546)
 - [Lorikeet and Lory Care Guide - Lafeber Company](https://lafeber.com/pet-birds/species/lorikeet-lory/)
 - [Lorikeets and Lories - VCA Animal Hospitals](https://vcahospitals.com/know-your-pet/lorikeets-and-lories)
 - [Rainbow Lorikeet - World Parrot Trust](https://www.parrots.org/encyclopedia/rainbow-lorikeet)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

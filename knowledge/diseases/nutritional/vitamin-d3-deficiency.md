@@ -25,13 +25,15 @@ The primary cause is inadequate UVB light exposure in indoor-housed birds. Stand
 - Rickets in chicks (bowed legs, keel bone deformities)
 - Generalized weakness and lethargy
 
+Seizures or tremors, a possible broken bone, straining to lay an egg, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Diagnosis is based on clinical signs, husbandry history (particularly lighting), and dietary assessment. Blood calcium and phosphorus levels may be abnormal. Measurement of plasma 25-hydroxyvitamin D3 levels is the most accurate diagnostic tool but is not widely available in avian practice. Radiography may reveal decreased bone density (osteopenia), pathological fractures, or rickets in growing birds. Response to UVB light provision and vitamin D3 supplementation can confirm the diagnosis retrospectively. Concurrent assessment of parathyroid hormone levels can help evaluate calcium-vitamin D3 metabolic status.
 
 ## Treatment
 
-Provision of appropriate UVB lighting is the cornerstone of treatment. Full-spectrum avian UVB bulbs (specifically designed for reptiles or birds, providing UVB in the 290-315 nm range) should be positioned within 12 to 18 inches of the bird's perching area for 4 to 8 hours daily. Oral vitamin D3 supplementation can be administered under veterinary guidance, but care must be taken to avoid toxicity, as vitamin D3 is fat-soluble and can accumulate to dangerous levels. Supervised outdoor time in natural, unfiltered sunlight (in a safe, escape-proof enclosure) is beneficial. Dietary correction to include vitamin D3-containing foods and formulated pellets is important. Concurrent calcium supplementation is usually necessary.
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. Provision of appropriate UVB lighting is the cornerstone of treatment. Full-spectrum avian UVB bulbs (specifically designed for reptiles or birds, providing UVB in the 290-315 nm range) should be positioned within 12 to 18 inches of the bird's perching area for 4 to 8 hours daily. Oral vitamin D3 supplementation can be administered under veterinary guidance, but care must be taken to avoid toxicity, as vitamin D3 is fat-soluble and can accumulate to dangerous levels. Supervised outdoor time in natural, unfiltered sunlight (in a safe, escape-proof enclosure) is beneficial. Dietary correction to include vitamin D3-containing foods and formulated pellets is important. Concurrent calcium supplementation is usually necessary.
 
 ## Prevention
 
@@ -51,4 +53,3 @@ The prognosis is good when the deficiency is identified and corrected early. Bon
 
 - Merck Veterinary Manual – Nutritional Diseases of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/nutritional-diseases-of-pet-birds
 - Lafeber Veterinary – Vitamin D3 and UVB Lighting: https://lafeber.com/vet/ultraviolet-light-and-companion-birds/
-- VCA Animal Hospitals – Lighting for Pet Birds: https://vcahospitals.com/know-your-pet/lighting-for-pet-birds

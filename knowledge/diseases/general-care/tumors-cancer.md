@@ -33,6 +33,8 @@ Budgerigars are the most commonly affected parrot species and have an exceptiona
 - Feather loss or discoloration over tumor site
 - Unilateral (one-sided) testicular swelling in males or cere color change in budgerigars (gonadal tumors)
 
+Trouble breathing (open beak, tail bobbing with each breath, noisy breathing), bleeding that has not stopped, a leg or wing the bird cannot use, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 - **Physical examination**: Palpation of external masses and assessment of body condition
@@ -45,6 +47,8 @@ Budgerigars are the most commonly affected parrot species and have an exceptiona
 - **Endoscopy**: Visualization of internal masses and guided biopsy
 
 ## Treatment
+
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home.
 
 - **Surgical excision**: The primary treatment for accessible tumors; complete removal with clean margins offers the best chance of cure for benign tumors and some malignant tumors
 - **Lipoma management**: Surgical removal for large or functionally impairing lipomas; dietary modification (low-fat pelleted diet) to slow growth
@@ -70,6 +74,6 @@ Prognosis varies significantly by tumor type, location, and stage. Lipomas are b
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/cancers-and-tumors-of-pet-birds
 - https://vcahospitals.com/know-your-pet/tumors-in-birds
 - https://lafeber.com/vet/neoplasia-in-pet-birds/

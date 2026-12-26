@@ -58,7 +58,7 @@ The following plants are generally considered safe around companion birds:
 
 ## Clinical Signs of Plant Poisoning
 
-Signs vary by the toxic compound involved:
+If a bird has chewed or eaten a toxic plant, contact an avian veterinarian right away and tell them which plant, even if it looks well. Do not wait for signs, which vary by the toxic compound involved:
 - **GI irritation**: Vomiting, diarrhea, crop stasis, oral swelling
 - **Cardiac toxicity**: Weakness, arrhythmia, sudden death
 - **Neurological toxicity**: Tremors, seizures, ataxia, disorientation
@@ -76,6 +76,5 @@ Signs vary by the toxic compound involved:
 ## References
 
 - Lafeber Company – Toxic and Safe Plants for Birds: https://lafeber.com/pet-birds/toxic-safe-plants/
-- PetMD – Plants Toxic to Birds: https://www.petmd.com/bird/toxic-plants-birds
-- Beauty of Birds – Toxic Plants for Birds: https://beautyofbirds.com/toxicplants/
-- Merck Veterinary Manual – Toxic Plants: https://www.merckvetmanual.com/toxicology/toxic-plants
+- Merck Veterinary Manual – Plants Poisonous to Animals: https://www.merckvetmanual.com/special-pet-topics/poisoning/plants-poisonous-to-animals
+- ASPCA Animal Poison Control Center – Potential Toxicoses in Birds: https://www.aspcapro.org/sites/default/files/apcc_birdtoxic.pdf

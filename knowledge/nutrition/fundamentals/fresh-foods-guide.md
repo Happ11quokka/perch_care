@@ -74,6 +74,8 @@ Fruits should be offered in **moderation** (smaller portions than vegetables) du
 - **Raw rhubarb** -- contains oxalic acid
 - **Mushrooms** -- some varieties can be toxic
 
+If the bird has eaten avocado, onion, garlic, fruit seeds or pits, or anything else that may be toxic, contact an avian veterinarian right away, even if it looks well.
+
 ## Tips for Encouraging Fresh Food Consumption
 
 - Offer fresh foods in the morning when birds are most hungry
@@ -87,4 +89,3 @@ Fruits should be offered in **moderation** (smaller portions than vegetables) du
 - Lafeber Company – Bird Food Guide: https://lafeber.com/pet-birds/bird-food-guide/
 - VCA Animal Hospitals – Feeding Parrots: https://vcahospitals.com/know-your-pet/parrots-feeding
 - Merck Veterinary Manual – Nutrition in Psittacines: https://www.merckvetmanual.com/management-and-nutrition/nutrition-exotic-and-zoo-animals/nutrition-in-psittacines
-- PetMD – Best Fruits and Vegetables for Birds: https://www.petmd.com/bird/nutrition/best-fruits-and-vegetables-birds

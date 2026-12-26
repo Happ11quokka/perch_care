@@ -68,7 +68,7 @@ Toys are essential tools for maintaining the mental and physical health of compa
 - **Cotton rope (when frayed)**: Long fibers can wrap around toes, legs, or neck. Trim regularly.
 - **Happy huts/snuggle tents**: Ingestion of fabric causes crop impaction. Enclosed design stimulates hormonal behavior. Generally not recommended.
 - **Mirrors**: Controversial. Some birds develop obsessive behavior with mirrors, treating their reflection as a mate. May contribute to hormonal behavior. Use with caution and monitor.
-- **Small parts**: Any part that can be broken off and swallowed (if small enough to pass through the bird's beak, it can be ingested).
+- **Small parts**: Any part that can be broken off and swallowed (if small enough to pass through the bird's beak, it can be ingested). If the bird swallows a toy part, metal, or fabric, contact an avian veterinarian right away.
 
 ## Toy Rotation Strategy
 
@@ -113,7 +113,7 @@ Toys are essential tools for maintaining the mental and physical health of compa
 ## References
 
 - Lafeber Company – Parrot Enrichment: https://lafeber.com/pet-birds/bird-enrichment/
-- VCA Animal Hospitals – Enrichment for Birds: https://vcahospitals.com/know-your-pet/enrichment-for-birds
+- Merck Veterinary Manual – Household Hazards for Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/household-hazards-for-pet-birds
 - LafeberVet – Environmental Enrichment: https://lafeber.com/vet/environmental-enrichment-for-companion-parrots/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
 - Beauty of Birds – Bird Toys: https://beautyofbirds.com/bird-toys/

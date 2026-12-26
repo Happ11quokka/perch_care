@@ -32,6 +32,8 @@ All parrot species can develop sour crop. It is most frequently seen in hand-fed
 - White plaques in the mouth (if *Candida* is present)
 - Crop feels doughy, firm, or fluid-filled on palpation
 
+A crop that does not empty, in a chick or an adult, or a bird that is not eating at all, needs an avian veterinarian right now.
+
 ## Diagnosis
 
 - **Physical examination**: Palpation reveals a distended, often fluid-filled or doughy crop with a characteristic sour smell.
@@ -43,22 +45,24 @@ All parrot species can develop sour crop. It is most frequently seen in hand-fed
 
 ## Treatment
 
+Contact an avian veterinarian right now. Do not massage or flush the crop, tip the bird upside down, or give water, vinegar, oil, or medicine by dropper or syringe at home. The treatments below are done by the veterinarian:
+
 - **Crop lavage**: The veterinarian empties the crop by gentle flushing with warm saline or dilute chlorhexidine solution to remove fermented contents. This may need to be repeated.
 - **Antifungal therapy**: Nystatin (topical in the crop) for *Candida* overgrowth. Fluconazole for systemic yeast infections.
 - **Antibiotics**: Selected based on culture results for bacterial involvement.
 - **Motility agents**: Metoclopramide to restore normal crop emptying.
 - **Rehydration**: Warm subcutaneous or intravenous fluids to correct dehydration.
 - **Heat support**: Maintain proper environmental temperature.
-- **Dietary management**: Small, frequent feedings of properly prepared formula at correct temperature.
+- **Dietary management**: Small, frequent feedings of properly prepared formula at correct temperature (102-106F / 39-41C), as the veterinarian directs.
 - **Foreign body removal**: Surgical ingluviotomy if impaction is caused by foreign material.
 
 ## Prevention
 
 - Always use clean, sterilized feeding equipment for hand-feeding.
 - Prepare fresh formula for each feeding and discard leftovers.
-- Feed formula at the correct temperature (105-110F).
+- Feed formula at the correct temperature (102-106F / 39-41C), checked with a thermometer after stirring.
 - Do not overfeed; follow appropriate volume guidelines for the species and age.
-- Monitor crop emptying between feedings and do not feed again until the crop is empty or nearly empty.
+- Monitor crop emptying between feedings and do not feed again until the crop is empty or nearly empty; if it does not empty, contact a veterinarian right away.
 - Avoid unnecessary antibiotic use that can disrupt normal crop flora.
 - Use appropriate bedding that cannot be easily ingested by chicks.
 
@@ -68,6 +72,6 @@ Prognosis is generally good when sour crop is caught early and the underlying ca
 
 ## References
 
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/pediatric-diseases-of-pet-birds
+- https://vcahospitals.com/know-your-pet/hand-feeding-baby-birds
 - https://lafeber.com/vet/crop-disorders-in-baby-parrots/
-- https://vcahospitals.com/know-your-pet/candidiasis-in-birds
-- https://beautyofbirds.com/crop-problems-in-parrots/

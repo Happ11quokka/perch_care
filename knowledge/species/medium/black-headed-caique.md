@@ -36,6 +36,9 @@ A high-quality pelleted base diet supplemented with generous amounts of fresh fr
 Black-Headed Caiques are among the most energetic parrot species and need extensive daily out-of-cage time with supervised play. A large play gym with ropes, ladders, swings, and flat surfaces for hopping is essential. These birds need a constant supply of both chewable (wood, leather, paper, coconut shell) and durable (acrylic, stainless steel) toys. Foraging toys and puzzle feeders provide important mental stimulation. Social interaction with their owners is non-negotiable -- a bored caique can develop behavioral problems.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 - **Polyomavirus**: Caiques can be susceptible to avian polyomavirus, particularly as juveniles.
 - **Aspergillosis**: A fungal respiratory disease; good cage hygiene and ventilation are important preventive measures.
 - **Proventricular Dilatation Disease (PDD)**: A viral condition caused by avian bornavirus, affecting the gastrointestinal and nervous systems.
@@ -50,4 +53,4 @@ Black-Headed Caiques typically reach sexual maturity at 2 to 3 years of age. A s
 ## References
 - [Lafeber Pet Birds - Caique](https://lafeber.com/pet-birds/species/caique/)
 - [VCA Animal Hospitals - Caiques](https://vcahospitals.com/know-your-pet/caiques)
-- [Merck Veterinary Manual - Pet Birds](https://www.merckvetmanual.com/all-other-pets/pet-birds)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

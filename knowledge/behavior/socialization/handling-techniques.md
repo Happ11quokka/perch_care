@@ -70,7 +70,7 @@ The best approach is to desensitize the bird to towels before they are needed:
 8. Offer a high-value treat immediately after release as a positive association.
 
 ### Toweling Safety
-- **Never wrap so tightly that you restrict breathing.** Monitor the bird for labored breathing or open-mouth breathing during restraint.
+- **Never wrap so tightly that you restrict breathing.** Monitor the bird for labored breathing or open-mouth breathing during restraint. If you see either, let go at once, move the bird to a cool, airy place, and contact an avian veterinarian right now.
 - **Minimize restraint time.** Have all supplies ready before toweling.
 - **Two-person technique**: One person restrains while the other performs the procedure. This is safer and faster.
 - **Species consideration**: Large macaws and cockatoos may require a larger towel and more experienced handling. Small birds (budgerigars, cockatiels) are fragile and require extremely gentle pressure.
@@ -80,7 +80,7 @@ The best approach is to desensitize the bird to towels before they are needed:
 - Overgrown nails can catch on fabric, toys, or cage bars, causing injury.
 - Use sharp bird nail clippers or human nail clippers (for small birds).
 - Trim only the tip, avoiding the quick (the blood vessel visible as a dark line in light-colored nails).
-- Have styptic powder or cornstarch on hand in case of accidental bleeding.
+- Have clean gauze and cornstarch or flour on hand in case a nail bleeds. Press gently with the gauze and dab the powder on the nail only, never on an open wound. Bleeding that does not stop is an emergency: contact an avian veterinarian right away. If it stops, have the bird seen the same day.
 - If the bird is clicker-trained, you can sometimes trim nails without toweling by clicking and treating for each nail.
 
 ## When Handling Goes Wrong
@@ -99,8 +99,8 @@ The best approach is to desensitize the bird to towels before they are needed:
 
 ## References
 
-- VCA Animal Hospitals – Handling Birds: https://vcahospitals.com/know-your-pet/handling-birds
 - Lafeber Company – Handling Your Bird: https://lafeber.com/pet-birds/handling-your-bird/
 - LafeberVet – Psittacine Behavior, Handling, and Restraint: https://lafeber.com/vet/psittacine-behavior-handling-restraint/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
-- PetMD – How to Handle a Pet Bird: https://www.petmd.com/bird/care/how-handle-pet-bird
+- Merck Veterinary Manual – Grooming and Routine Care of Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/grooming-and-routine-care-of-pet-birds
+- Merck Veterinary Manual – Injuries and Accidents of Pet Birds: https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/injuries-and-accidents-of-pet-birds

@@ -32,7 +32,7 @@ The seeds and pits of certain common fruits contain **cyanogenic glycosides** --
 
 ## Clinical Signs of Cyanide Toxicity
 
-In cases of significant cyanide ingestion:
+Any of these signs after eating seeds or pits is an emergency: contact an avian veterinarian right away.
 - Rapid breathing (tachypnea)
 - Bright red mucous membranes (due to inability to utilize oxygen at cellular level)
 - Weakness and lethargy
@@ -51,8 +51,8 @@ In cases of significant cyanide ingestion:
 
 ## Treatment
 
-- If significant seed/pit ingestion is suspected, contact an avian veterinarian immediately.
-- Treatment is supportive and may include crop lavage and activated charcoal.
+- If a bird has eaten these seeds or pits, contact an avian veterinarian right away and say what kind and how many. Do not wait for signs.
+- Treatment is supportive, is given by a veterinarian, and may include crop lavage and activated charcoal.
 - In severe cases, sodium thiosulfate may be used as a cyanide antidote under veterinary supervision.
 
 ## References

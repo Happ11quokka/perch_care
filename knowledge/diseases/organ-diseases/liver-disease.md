@@ -30,11 +30,15 @@ All parrot species can develop liver disease. Amazon Parrots, cockatoos, budgeri
 - Regurgitation or vomiting
 - Neurological signs in severe hepatic encephalopathy
 
+Trouble breathing (open beak, tail bobbing with each breath, noisy breathing), bleeding that has not stopped, seizures or loss of balance, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 A thorough diagnostic workup is essential. Blood chemistry panel is critical, evaluating AST (aspartate aminotransferase), bile acids, cholesterol, total protein, albumin, and uric acid. Elevated bile acids are the most sensitive indicator of liver dysfunction. Complete blood count may show anemia or abnormal white cell counts. Radiographs often reveal hepatomegaly (enlarged liver shadow). Ultrasound can assess liver texture, identify masses, and detect ascites. Liver biopsy provides definitive diagnosis and histological characterization. PCR testing and cultures help identify infectious causes.
 
 ## Treatment
+
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home.
 
 - **Dietary correction**: Transition from seed-based to balanced pelleted diet with fresh vegetables; essential for hepatic lipidosis
 - **Lactulose**: To reduce ammonia levels in hepatic encephalopathy
@@ -60,6 +64,5 @@ Prognosis varies based on the underlying cause and severity. Hepatic lipidosis c
 
 ## References
 
-- https://vcahospitals.com/know-your-pet/liver-disease-in-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/nutritional-diseases-of-pet-birds
 - https://lafeber.com/vet/hepatic-lipidosis-in-birds/
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds

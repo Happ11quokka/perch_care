@@ -37,11 +37,11 @@ Angel wing is most commonly documented in waterfowl (geese and ducks), but it ca
 
 ## Treatment
 
-**Early treatment is essential.** The condition can only be corrected during the active growth phase:
+**Early treatment is essential.** The condition can only be corrected during the active growth phase, so contact an avian veterinarian as soon as the wing looks twisted. Do not tape or wrap the wing at home: a wrong wrap can injure the wing or stop the chick from breathing. Under veterinary care:
 
 - **Dietary correction**: Immediately reduce protein and caloric intake to species-appropriate levels. Switch to a properly formulated hand-feeding diet if the bird is still hand-feeding.
-- **Wing wrapping**: The affected wing is gently positioned in the correct anatomical alignment and taped or wrapped in place using a figure-of-eight bandage or veterinary wrap. This holds the growing feathers in the proper position while the wing structures develop.
-- **Duration of wrapping**: The wrap is typically maintained for 1-3 weeks, with regular removal to check progress and skin health. The wrap must be changed every few days.
+- **Wing wrapping**: The veterinarian gently positions the wing in the correct anatomical alignment and tapes or wraps it in place using a figure-of-eight bandage or veterinary wrap. This holds the growing feathers in the proper position while the wing structures develop.
+- **Duration of wrapping**: The wrap is typically maintained for 1-3 weeks, with regular removal to check progress and skin health. The veterinary team changes the wrap every few days.
 - **Exercise**: Once the wrap is removed, encourage gentle wing flapping exercises to strengthen the wing muscles.
 - **Feather trimming**: In some cases, trimming the heavy flight feathers reduces the mechanical force contributing to the twist.
 - **Monitoring**: Regular veterinary follow-up to assess progress and adjust treatment.
@@ -67,5 +67,3 @@ Prognosis is excellent if angel wing is detected and treated early during the gr
 ## References
 
 - https://lafeber.com/vet/angel-wing/
-- https://beautyofbirds.com/angel-wing-in-birds/
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/musculoskeletal-diseases-of-pet-birds

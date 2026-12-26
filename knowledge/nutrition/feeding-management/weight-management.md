@@ -26,7 +26,8 @@ The primary method for assessing body condition in birds is palpation of the **k
 | Green-cheeked Conure | 60-80 g |
 | Sun Conure | 100-120 g |
 | Senegal Parrot | 120-170 g |
-| African Grey | 400-550 g |
+| African Grey (Congo) | 350-650 g (typical 400-450 g) |
+| African Grey (Timneh) | 250-375 g |
 | Amazon Parrot | 350-500 g |
 | Blue-and-Gold Macaw | 900-1200 g |
 | Umbrella Cockatoo | 450-700 g |
@@ -54,7 +55,7 @@ The primary method for assessing body condition in birds is palpation of the **k
 - **Atherosclerosis**: Cholesterol plaque in arteries, increasing risk of stroke and heart attack.
 - **Lipomas**: Benign fatty tumors, especially common in budgerigars and cockatiels.
 - **Xanthomas**: Yellow, cholesterol-filled skin masses.
-- **Reproductive problems**: Egg binding, chronic egg-laying complications.
+- **Reproductive problems**: Egg binding (an emergency: contact an avian veterinarian right away), chronic egg-laying complications.
 - **Joint stress**: Excess weight stresses joints and feet, contributing to bumblefoot.
 - **Decreased lifespan**: Obese birds live significantly shorter lives than those at healthy weight.
 - **Reduced quality of life**: Difficulty flying, perching, and playing.
@@ -63,7 +64,7 @@ The primary method for assessing body condition in birds is palpation of the **k
 
 ### Dietary Changes (Gradual)
 1. **Transition to pellets**: If the bird is on seeds, begin gradual conversion to a pellet-based diet (see converting-seed-to-pellets.md).
-2. **Eliminate or drastically reduce seeds and nuts**: Maximum 5% of diet for obese birds.
+2. **Reduce seeds and nuts step by step**: Aim for a maximum of 5% of diet for obese birds, but only once the bird reliably eats its new food. Never take away the food a bird depends on all at once.
 3. **Increase vegetables**: Low-calorie, high-fiber vegetables should be the primary fresh food.
 4. **Reduce fruit**: Limit due to sugar content.
 5. **No human food treats**: Eliminate chips, crackers, bread, cheese, and other high-calorie human foods.
@@ -76,9 +77,9 @@ The primary method for assessing body condition in birds is palpation of the **k
 - **Training sessions**: Active trick training and recall training burn calories and provide mental stimulation.
 
 ### Monitoring
-- Weigh weekly during an active weight loss program.
+- Weigh weekly during an active weight loss program, and daily while changing the diet.
 - Target weight loss rate: approximately **1-2% of body weight per week**. Faster weight loss can be dangerous.
-- If the bird loses more than 10% of body weight without veterinary guidance, consult an avian veterinarian.
+- If the bird loses more than 10% of body weight, contact an avian veterinarian immediately. If it is not eating at all, contact one right away whatever its weight, and the same day if it eats less than usual.
 - Blood work (liver values, cholesterol, triglycerides) can help monitor metabolic health during weight loss.
 
 ## Prevention

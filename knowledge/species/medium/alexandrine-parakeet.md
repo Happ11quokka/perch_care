@@ -41,7 +41,10 @@ A high-quality pellet-based diet should be supplemented with a wide variety of f
 Alexandrine Parakeets are active birds that require daily out-of-cage time and substantial mental stimulation. They enjoy chewing, climbing, and solving puzzles. A variety of durable toys, including wooden chew toys, foraging toys, and ropes, should be provided and rotated regularly. Regular training sessions and social interaction help maintain their bond with their owner and prevent behavioral issues.
 
 ## Common Health Issues
-- **Psittacosis (Chlamydiosis)**: A bacterial infection common in Psittacula species; symptoms include respiratory distress, lethargy, and nasal discharge.
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
+- **Psittacosis (Chlamydiosis)**: A bacterial infection common in Psittacula species; symptoms include respiratory distress (an emergency), lethargy, and nasal discharge.
 - **Polyomavirus**: A viral disease especially dangerous to young birds, causing feather abnormalities and organ failure.
 - **Aspergillosis**: A fungal respiratory infection; good hygiene and proper ventilation help reduce the risk.
 - **Psittacine Beak and Feather Disease (PBFD)**: A circovirus affecting feather and beak growth.
@@ -53,6 +56,6 @@ Alexandrine Parakeets are active birds that require daily out-of-cage time and s
 Alexandrine Parakeets typically reach sexual maturity at 2 to 3 years of age, though the male's full neck ring may not develop until 3 years. A large nesting box (approximately 14 x 14 x 24 inches) with a 4-inch entrance hole should be provided. The hen usually lays 2 to 4 eggs, and incubation lasts approximately 26 to 28 days. Chicks fledge at about 7 to 8 weeks. Alexandrines can be prolific breeders when provided with appropriate conditions.
 
 ## References
-- [Beauty of Birds - Alexandrine Parakeets](https://www.beautyofbirds.com/alexandrineparakeet.html)
 - [Lafeber Pet Birds - Ring-Necked Parakeet (Psittacula)](https://lafeber.com/pet-birds/species/ring-necked-parakeet/)
 - [IUCN Red List - Psittacula eupatria](https://www.iucnredlist.org/species/22685434/132057968)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

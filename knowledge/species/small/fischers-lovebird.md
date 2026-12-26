@@ -42,7 +42,7 @@ Fischer's lovebirds share many behavioral traits with other lovebird species but
 
 ### Diet
 - **Pellets**: Should constitute 60-70% of the diet. Small-size formulated pellets are appropriate.
-- **Seeds**: A limited seed mix (20-30%) including millet, canary seed, and small amounts of safflower and oats.
+- **Seeds**: A limited seed mix (about 10% of the diet or less) including millet, canary seed, and small amounts of safflower and oats.
 - **Fresh vegetables**: Daily offerings of dark leafy greens, carrots, bell peppers, squash, corn, peas, and broccoli.
 - **Fresh fruits**: Small amounts of berries, apple, banana, papaya, and mango as treats.
 - **Sprouted seeds and legumes**: An excellent nutritional supplement.
@@ -57,13 +57,16 @@ Fischer's lovebirds share many behavioral traits with other lovebird species but
 - Social interaction (with another bird or human) is critical for emotional well-being.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 Fischer's lovebirds are generally hardy but susceptible to several conditions:
 
 - **Psittacine beak and feather disease (PBFD)**: A circovirus infection causing feather loss, beak abnormalities, and immune suppression. No cure exists.
 - **Polyomavirus**: Primarily affects nestlings and juvenile birds, causing acute illness and sudden death.
 - **Psittacosis (Chlamydiosis)**: Bacterial infection with respiratory and systemic signs. Zoonotic.
 - **Avian bornavirus / Proventricular dilatation disease (PDD)**: Neurological and gastrointestinal disease causing wasting and undigested food in droppings.
-- **Chronic egg laying and egg binding**: Common in single females. Egg binding requires emergency veterinary intervention.
+- **Chronic egg laying and egg binding**: Common in single females. Egg binding requires emergency veterinary intervention. If a hen lays repeatedly, shorten the light to about 8 hours a day, remove nest-like places, and see an avian veterinarian.
 - **Respiratory infections**: Bacterial and fungal (aspergillosis), especially in poorly ventilated environments.
 - **Nutritional deficiencies**: Vitamin A and calcium deficiencies from seed-only diets.
 - **Knemidokoptes mites (scaly face/leg)**: Causes crusty lesions on the beak, cere, and legs.
@@ -81,6 +84,6 @@ Fischer's lovebirds are generally hardy but susceptible to several conditions:
 
 ## References
 - [Lovebirds - Lafeber Company](https://lafeber.com/pet-birds/species/lovebird/)
-- [Fischer's Lovebird - Beauty of Birds](https://www.beautyofbirds.com/fischerslovebirds.html)
 - [Lovebirds - General Information - VCA Animal Hospitals](https://vcahospitals.com/know-your-pet/lovebirds-general)
 - [Fischer's Lovebird - The Spruce Pets](https://www.thesprucepets.com/fischers-lovebirds-390518)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

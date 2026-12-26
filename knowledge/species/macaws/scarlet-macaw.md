@@ -50,6 +50,9 @@ Scarlet Macaws are highly active and require a minimum of 2–3 hours of out-of-
 - Bathing opportunities (misting or shallow water dish)
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 - **Proventricular Dilatation Disease (PDD)**: A serious viral disease (avian bornavirus) affecting the gastrointestinal tract and nervous system. Signs include weight loss, undigested food in droppings, and regurgitation.
 - **Psittacine Beak and Feather Disease (PBFD)**: A circoviral disease that causes feather abnormalities, beak lesions, and immunosuppression.
 - **Psittacosis (Chlamydiosis)**: A zoonotic bacterial infection causing respiratory signs, lethargy, and lime-green droppings.
@@ -68,5 +71,4 @@ The typical clutch size is 2–4 eggs (usually 2–3). Incubation is performed p
 - [VCA Hospitals - Macaws: General Information](https://vcahospitals.com/know-your-pet/macaws-general)
 - [Lafeber Company - Scarlet Macaw](https://lafeber.com/pet-birds/species/scarlet-macaw/)
 - [The Spruce Pets - Scarlet Macaw: Bird Species Profile](https://www.thesprucepets.com/scarlet-macaws-390692)
-- [Beauty of Birds - Scarlet Macaws](https://www.beautyofbirds.com/scarletmacaws.html)
-- [Merck Veterinary Manual - Disorders and Diseases of Parrots](https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-parrots)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Shock is a life-threatening condition of circulatory collapse in which the body's tissues and organs do not receive adequate blood flow, oxygen, and nutrients. In parrots, shock can develop rapidly following trauma, severe blood loss, dehydration, infection (septic shock), toxin exposure, or extreme stress. Because birds have high metabolic rates and limited physiological reserves, they can deteriorate from mild illness to full shock within hours. Shock is a veterinary emergency requiring immediate stabilization, warmth, and professional medical intervention to prevent organ failure and death.
+Shock is a life-threatening condition of circulatory collapse in which the body's tissues and organs do not receive adequate blood flow, oxygen, and nutrients. In parrots, shock can develop rapidly following trauma, severe blood loss, dehydration, infection (septic shock), toxin exposure, or extreme stress. Because birds have high metabolic rates and limited physiological reserves, they can deteriorate from mild illness to full shock within hours. Shock is a veterinary emergency requiring immediate professional medical care to prevent organ failure and death.
 
 ## Affected Species
 
@@ -39,6 +39,8 @@ Recognizing shock early is critical. Signs include:
 - Loss of balance and recumbency
 - In late stages: loss of consciousness, agonal breathing, death
 
+A bird showing these signs needs an avian veterinarian right now.
+
 ## Diagnosis
 
 Diagnosis of shock is primarily clinical, based on physical examination findings and history. Assessment includes body temperature (often hypothermic), heart rate (often tachycardic but may be bradycardic in decompensated shock), respiratory rate and effort, capillary refill time, and level of consciousness. Blood work including complete blood count, blood chemistry, and blood glucose helps identify the underlying cause and assess organ function. Blood glucose may be dangerously low (hypoglycemia) or elevated (stress response). Packed cell volume (PCV) and total protein help evaluate hydration and blood loss. Radiographs or ultrasound may be needed to identify internal injuries or organ changes. Blood culture is indicated if septic shock is suspected.
@@ -46,10 +48,10 @@ Diagnosis of shock is primarily clinical, based on physical examination findings
 ## Treatment
 
 **Immediate first aid (before reaching veterinarian):**
-1. **Warmth**: Place the bird in a warm, quiet, dark environment (29-32 degrees Celsius / 85-90 degrees Fahrenheit) using a heat lamp, heating pad under a towel, or warm room
-2. **Minimize handling**: Reduce all stress; do not attempt to give food or water to an unresponsive bird
-3. **Stop bleeding**: Apply direct pressure to any active hemorrhage
-4. **Transport quietly**: Place the bird in a small, dark, padded container and transport to an avian veterinarian immediately
+1. **Contact a veterinarian first**: Call an avian veterinarian right now and transport the bird immediately in a small, quiet, dark, padded, ventilated carrier
+2. **Minimize handling**: Reduce all stress and do not press on the chest; do not give food or water by hand, dropper, or syringe
+3. **Stop bleeding**: Apply gentle pressure with clean gauze to any active hemorrhage
+4. **Warmth only as a stopgap**: Warmth may help while you contact the veterinarian, but do not warm a bird that is panting or breathing with its beak open, has had a seizure, has collapsed or is not responding, is overheated or burned, or has fallen or hit its head
 
 **Veterinary treatment:**
 - **Fluid therapy**: Warmed intravenous or intraosseous fluids (crystalloids, colloids) are the cornerstone of shock treatment
@@ -76,10 +78,10 @@ Diagnosis of shock is primarily clinical, based on physical examination findings
 
 ## Prognosis
 
-Prognosis depends on the underlying cause, severity, and speed of intervention. Early-stage (compensated) shock treated promptly with warmth, fluids, and appropriate medical care has a fair to good prognosis. Decompensated shock with severe hypothermia, unconsciousness, and multi-organ failure carries a poor to grave prognosis. Hemorrhagic shock from controlled bleeding sources (broken blood feather) responds well to treatment when addressed quickly. Septic shock requires aggressive antibiotic therapy and carries a guarded prognosis. The single most important prognostic factor is the time between onset and initiation of treatment.
+Prognosis depends on the underlying cause, severity, and speed of intervention. Early-stage (compensated) shock treated promptly by a veterinarian has a fair to good prognosis. Decompensated shock with severe hypothermia, unconsciousness, and multi-organ failure carries a poor to grave prognosis. Hemorrhagic shock from controlled bleeding sources (broken blood feather) responds well to treatment when addressed quickly. Septic shock requires aggressive antibiotic therapy and carries a guarded prognosis. The single most important prognostic factor is the time between onset and initiation of treatment.
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/injuries-and-accidents-of-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/traumatic-injury-of-pet-birds
 - https://lafeber.com/vet/emergency-care-for-birds/
-- https://vcahospitals.com/know-your-pet/first-aid-for-birds

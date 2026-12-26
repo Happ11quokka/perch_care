@@ -17,7 +17,7 @@ Vitamin A is arguably the most critical vitamin in companion bird nutrition and 
 Hypovitaminosis A is characterized by changes to epithelial tissues throughout the body:
 - **Blunted choanal papillae**: The small, sharp projections along the choanal slit (roof of the mouth) become blunted, rounded, or absent. This is one of the earliest and most reliable clinical indicators.
 - **White oral plaques**: Squamous metaplasia produces white, raised plaques in the mouth and throat.
-- **Chronic respiratory infections**: The respiratory lining loses its normal mucus-producing cells, making it vulnerable to bacterial and fungal invasion.
+- **Chronic respiratory infections**: The respiratory lining loses its normal mucus-producing cells, making it vulnerable to bacterial and fungal invasion. Noisy or open-beak breathing or tail bobbing is an emergency: contact an avian veterinarian right now.
 - **Chronic sinusitis**: Periorbital swelling and nasal discharge.
 - **Poor feather quality**: Dull, rough feathers; abnormal coloration.
 - **Kidney disease**: Vitamin A deficiency can lead to visceral gout and kidney damage.
@@ -59,6 +59,5 @@ Quality pelleted diets contain appropriate levels of vitamin A and beta-carotene
 ## References
 
 - Merck Veterinary Manual – Nutritional Disorders of Pet Birds: https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/nutritional-disorders-of-pet-birds
-- VCA Animal Hospitals – Vitamin A Deficiency in Birds: https://vcahospitals.com/know-your-pet/vitamin-a-deficiency-in-birds
 - LafeberVet – Hypovitaminosis A: https://lafeber.com/vet/hypovitaminosis-a/
 - Lafeber Company – Bird Food Guide: https://lafeber.com/pet-birds/bird-food-guide/

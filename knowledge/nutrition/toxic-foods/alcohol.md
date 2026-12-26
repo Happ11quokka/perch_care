@@ -26,7 +26,7 @@ Alcohol (ethanol) is extremely toxic to birds. Due to their small body mass, rap
 
 ## Clinical Signs
 
-Signs appear rapidly, often within minutes to hours:
+Signs appear rapidly, often within minutes to hours. After any known or suspected exposure, contact an avian veterinarian right away without waiting for them:
 - Disorientation and incoordination (ataxia)
 - Drowsiness and lethargy
 - Loss of balance, falling from perch
@@ -40,9 +40,9 @@ Signs appear rapidly, often within minutes to hours:
 
 ## Treatment
 
-- **Emergency veterinary care is essential**.
-- Treatment is supportive:
-  - Keep the bird warm (prevent hypothermia)
+- **Emergency veterinary care is essential**, even if the bird looks well. Do not try to make it vomit or flush its crop at home.
+- Treatment is supportive and is given by a veterinarian:
+  - Warming to prevent hypothermia
   - Intravenous or subcutaneous fluid therapy
   - Dextrose (glucose) administration for hypoglycemia
   - Assisted ventilation if respiratory depression occurs
@@ -61,5 +61,5 @@ Signs appear rapidly, often within minutes to hours:
 
 - Lafeber Company – Foods Toxic to Pet Birds: https://lafeber.com/pet-birds/foods-toxic-pet-birds/
 - PetMD – Foods That Are Toxic to Birds: https://www.petmd.com/bird/foods-are-toxic-birds
-- Merck Veterinary Manual – Ethanol Toxicosis: https://www.merckvetmanual.com/toxicology/food-hazards/ethanol
+- ASPCA Animal Poison Control Center – Potential Toxicoses in Birds: https://www.aspcapro.org/sites/default/files/apcc_birdtoxic.pdf
 - VCA Animal Hospitals – Feeding Parrots: https://vcahospitals.com/know-your-pet/parrots-feeding

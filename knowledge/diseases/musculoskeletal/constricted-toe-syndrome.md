@@ -6,7 +6,7 @@ Constricted toe syndrome is a condition primarily affecting neonatal and very yo
 
 ## Affected Species
 
-Constricted toe syndrome is most commonly seen in macaw chicks (especially Eclectus parrots, African grey parrots, and various macaw species). Other psittacine species can be affected, particularly those raised in artificial incubation and hand-feeding environments. The condition is rare in parent-raised chicks.
+Constricted toe syndrome is most commonly seen in Eclectus parrot and macaw chicks, and also affects African grey parrots. Other psittacine species can be affected, particularly those raised in artificial incubation and hand-feeding environments. The condition is rare in parent-raised chicks.
 
 ## Causes
 
@@ -29,6 +29,8 @@ Constricted toe syndrome is most commonly seen in macaw chicks (especially Eclec
 - Dry, necrotic tissue at the constriction site
 - Loss of the toe tip if circulation is not restored
 
+A band around a toe, or a toe that is swollen, dark, or cold, needs an avian veterinarian right now. Do not try to cut or pull the band off at home.
+
 ## Diagnosis
 
 - **Visual examination**: Careful inspection of all toes under magnification reveals the constricting band. A magnifying glass or loupe is helpful.
@@ -38,15 +40,18 @@ Constricted toe syndrome is most commonly seen in macaw chicks (especially Eclec
 
 ## Treatment
 
-Treatment must be initiated immediately upon detection:
+Contact an avian veterinarian right now, as soon as the constriction is seen. Do not cut, pick, or pull the band, and do not put ointment or oil on the toe at home: the band is often buried in swollen tissue next to blood vessels.
 
-- **Remove the constricting material**: Using fine-tipped scissors, a scalpel blade, or a needle under magnification, carefully cut and remove the constricting band. This must be done with extreme care to avoid damaging the underlying tissue or blood vessels.
-- **Soak the foot**: If the constricting material is dried food, formula, or feces, soak the foot in warm water to soften the material before attempting removal.
-- **Topical treatment**: After removal, apply a topical antibiotic ointment to the area.
-- **Improve humidity**: Immediately increase brooder humidity to 50-60% or higher.
-- **Monitor circulation**: Observe the toe for return of normal color and blood flow after removing the constriction.
+**Done by the veterinarian:**
+- **Remove the constricting material**: The veterinarian removes the band under magnification, taking care not to damage the underlying tissue or blood vessels.
+- **Topical treatment and dressing**: A moist dressing or topical medication is applied after removal when needed.
+- **Monitor circulation**: The toe is checked for return of normal color and blood flow after the constriction is removed.
 - **Anti-inflammatories**: Meloxicam may be used for pain and swelling.
 - **Amputation**: If the toe is already necrotic and non-viable, surgical amputation of the affected portion may be necessary. This is performed under anesthesia.
+
+**At home, alongside veterinary care:**
+- **Improve humidity**: Increase brooder humidity to 50-60% or higher.
+- Remove loose threads, fibers, and dried food from the brooder.
 
 ## Prevention
 
@@ -54,7 +59,7 @@ Treatment must be initiated immediately upon detection:
 - **Inspect toes daily**: Check all toes on neonatal chicks at least once daily, preferably at each feeding.
 - **Keep feet clean**: Gently clean dried formula or feces from feet and toes after each feeding.
 - **Use appropriate nesting substrate**: Avoid fibrous materials, loose threads, and shredding fabrics. Use smooth paper towels or non-fibrous bedding.
-- **Moisturize feet**: In dry environments, light application of a safe moisturizer or coconut oil on chick feet can help prevent skin drying and cracking.
+- **No oils or creams**: Prevent dry skin on the feet with correct brooder humidity, not with moisturizer, oil, or ointment.
 - **Proper nesting conditions**: Maintain appropriate temperature and humidity in the nest box or brooder.
 
 ## Prognosis
@@ -63,6 +68,5 @@ Prognosis is excellent when constriction is identified and treated early, before
 
 ## References
 
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/pediatric-diseases-of-pet-birds
 - https://lafeber.com/vet/constricted-toe-syndrome/
-- https://beautyofbirds.com/constricted-toe-syndrome-in-parrots/
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/musculoskeletal-diseases-of-pet-birds

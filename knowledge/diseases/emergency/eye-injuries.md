@@ -32,6 +32,8 @@ All parrot species are susceptible to eye injuries. Species housed in multi-bird
 - **Decreased appetite**: Due to pain and stress
 - **Photophobia**: Avoiding bright light, seeking darker areas of the cage
 
+An injured eye is an emergency: contact an avian veterinarian right now.
+
 ## Diagnosis
 
 A thorough ophthalmic examination is essential and should be performed by an avian veterinarian experienced in avian ophthalmology. **Fluorescein staining** is the primary diagnostic test for corneal ulcers: fluorescein dye is applied to the corneal surface and adheres to areas where the epithelium is damaged, fluorescing bright green under cobalt blue or Wood's lamp illumination. **Direct and indirect ophthalmoscopy** evaluates the anterior and posterior chambers, lens, and retinal structures. **Slit-lamp biomicroscopy**, when available, provides detailed assessment of corneal depth and anterior chamber structures. **Tonometry** measures intraocular pressure to detect glaucoma secondary to trauma or uveitis. **Bacterial culture and sensitivity** of ocular discharge guides appropriate antibiotic selection. **Radiographs or CT imaging** may be indicated for periorbital fractures or suspected retrobulbar abscess. Complete blood count and chemistry panel assess systemic inflammatory response, especially if infection is suspected.
@@ -39,10 +41,10 @@ A thorough ophthalmic examination is essential and should be performed by an avi
 ## Treatment
 
 **Immediate first aid:**
-1. Prevent the bird from rubbing or scratching the affected eye; an Elizabethan collar may be needed
+1. Contact an avian veterinarian right now; collars and any handling of the eye are for the veterinarian to decide
 2. If chemical exposure occurred, gently flush the eye with sterile saline or clean lukewarm water for several minutes
 3. Do not attempt to remove embedded foreign bodies
-4. Do not apply any medications without veterinary guidance, as some eye drops (especially those containing steroids) can worsen corneal ulcers
+4. Do not apply ointments, human eye drops, or any other medication without veterinary guidance, as some eye drops (especially those containing steroids) can worsen corneal ulcers
 5. Keep the bird in a quiet, dimly lit environment to reduce photophobia and stress
 6. Transport to an avian veterinarian immediately
 
@@ -73,8 +75,7 @@ Prognosis depends on the type and severity of the eye injury. Superficial cornea
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
-- https://vcahospitals.com/know-your-pet/first-aid-for-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/eye-disorders-of-pet-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/injuries-and-accidents-of-pet-birds
 - https://lafeber.com/vet/avian-ophthalmology/
 - https://lafeber.com/vet/emergency-care-for-birds/
-- https://merckvetmanual.com/eye-and-ear/ophthalmology/corneal-ulcers-in-animals

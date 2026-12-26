@@ -30,6 +30,8 @@ All parrot species are susceptible to pneumonia. Amazon parrots, African grey pa
 - Sitting on the cage floor (too weak to perch)
 - Sudden death in acute cases
 
+Tail bobbing with each breath, open-mouth breathing, or noisy breathing is an emergency: contact an avian veterinarian right now.
+
 ## Diagnosis
 
 - **Physical examination**: Auscultation revealing abnormal lung sounds.
@@ -43,7 +45,7 @@ All parrot species are susceptible to pneumonia. Amazon parrots, African grey pa
 
 ## Treatment
 
-Pneumonia requires aggressive, immediate treatment:
+Contact an avian veterinarian right now; do not steam, warm, or medicate a bird with breathing trouble at home. Pneumonia requires aggressive, immediate veterinary treatment:
 
 - **Oxygen therapy**: Supplemental oxygen via an oxygen cage or incubator is often critical.
 - **Antibiotics**: Broad-spectrum antibiotics initiated immediately, then adjusted based on culture results. Common choices include enrofloxacin, amoxicillin-clavulanate, or trimethoprim-sulfa.
@@ -69,6 +71,6 @@ Prognosis depends on the cause, severity, and speed of treatment. Bacterial pneu
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/respiratory-diseases-of-pet-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/lung-and-airway-disorders-of-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/pediatric-diseases-of-pet-birds
 - https://lafeber.com/vet/basic-information-for-respiratory-disease-in-birds/
-- https://beautyofbirds.com/respiratory-problems-in-birds/

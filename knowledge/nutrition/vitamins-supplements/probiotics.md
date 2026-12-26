@@ -28,7 +28,7 @@ Probiotics are live beneficial microorganisms that, when administered in adequat
 - Transitioning from seeds to pellets or introducing new foods can temporarily affect the GI microbiome.
 
 ### In Birds with Chronic GI Issues
-- Birds with recurrent yeast infections, diarrhea, or crop stasis may benefit from probiotic support as part of a comprehensive treatment plan.
+- Birds with recurrent yeast infections, diarrhea, or crop stasis may benefit from probiotic support as part of a treatment plan from an avian veterinarian. Do not try probiotics first: contact a veterinarian the same day for diarrhea, and right away for a crop that does not empty.
 
 ## Types of Avian Probiotics
 
@@ -38,7 +38,7 @@ Probiotics are live beneficial microorganisms that, when administered in adequat
 - Examples include BeneBac Plus for Birds, Vetafarm Probiotic, and Avitech AviPro Plus.
 
 ### Beneficial Foods with Probiotic-Like Properties
-- **Organic apple cider vinegar** (with "mother"): Contains beneficial acetic acid bacteria. Can be added to water in small amounts (approximately 1 teaspoon per cup of water) under veterinary guidance.
+- **Organic apple cider vinegar** (with "mother"): Contains beneficial acetic acid bacteria. Add it to water only if an avian veterinarian advises it; it does not treat illness.
 - **Fermented vegetables**: Some avian nutritionists recommend small amounts of naturally fermented foods, though this is not universally endorsed.
 
 ### Prebiotics
@@ -54,7 +54,7 @@ Probiotics are live beneficial microorganisms that, when administered in adequat
 ## Limitations and Considerations
 
 - Scientific research on probiotics specifically for psittacine birds is limited compared to poultry or mammals. Most recommendations are extrapolated from poultry research and clinical experience.
-- Probiotics are not a substitute for proper veterinary care. Birds with persistent GI symptoms require diagnostic evaluation and appropriate treatment.
+- Probiotics are not a substitute for proper veterinary care. Birds with GI symptoms need an avian veterinarian the same day for diagnosis and appropriate treatment.
 - Not all commercial probiotic products contain viable organisms in effective concentrations. Choose reputable brands designed specifically for birds.
 - Storage conditions matter -- most probiotics should be refrigerated to maintain viability.
 
@@ -63,4 +63,3 @@ Probiotics are live beneficial microorganisms that, when administered in adequat
 - LafeberVet – Avian GI Tract Anatomy and Physiology: https://lafeber.com/vet/avian-digestive-system/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
 - VCA Animal Hospitals – Feeding Parrots: https://vcahospitals.com/know-your-pet/parrots-feeding
-- Beauty of Birds – Probiotics for Birds: https://beautyofbirds.com/probiotics-for-birds/

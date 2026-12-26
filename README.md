@@ -311,7 +311,7 @@ App next start / resume
 |---|---|
 | **Embedding** | `text-embedding-3-large` (OpenAI) |
 | **Vector store** | PostgreSQL + pgvector 익스텐션 |
-| **Knowledge base** | `knowledge/` (한/영) + `knowledge-zh/` (中) — 30+ 종 · 50+ 질병 |
+| **Knowledge base** | `knowledge/` (영) + `knowledge-ko/` (한) + `knowledge-zh/` (中) — 30+ 종 · 50+ 질병 |
 | **Breed standard** | 품종별 건강 기준 (무게 · 수명 · 질병 취약성) |
 | **Model routing** | OpenAI primary → DeepSeek fallback |
 | **Streaming** | SSE 토큰 단위 전송 |
@@ -381,7 +381,8 @@ perch_care/
 │   ├── jobs/           FCM 크론 (daily reminder)
 │   └── alembic/        DB 마이그레이션
 │
-├── knowledge/          RAG 지식베이스 (한/영)
+├── knowledge/          RAG 지식베이스 (영)
+├── knowledge-ko/       RAG 지식베이스 (한)
 ├── knowledge-zh/       RAG 지식베이스 (中)
 ├── docs/               BHI · 분석 리포트 · 개발 로그 · 기획 문서
 └── assets/             이미지 · 로고 · 온보딩 벡터

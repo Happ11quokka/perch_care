@@ -63,7 +63,7 @@ Play behavior is a hallmark of intelligent species, and companion parrots are am
 ## When Play Is Absent
 
 A bird that does not play may be:
-- **Ill**: Pain, malaise, or chronic disease reduces play behavior. Veterinary evaluation is warranted.
+- **Ill**: Pain, malaise, or chronic disease reduces play behavior. Contact an avian veterinarian the same day if the bird is also less active, sleepier, fluffed up, or eating less, and right away if several of these appear together or it is not eating at all.
 - **Stressed or fearful**: New environments, recent rehoming, or household changes may suppress play.
 - **Depressed**: Chronic lack of stimulation, social isolation, or loss of a companion can cause depression.
 - **Under-socialized**: Birds that were not handled or exposed to toys during development may need patient introduction to play.

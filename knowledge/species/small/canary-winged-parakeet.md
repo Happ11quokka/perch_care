@@ -34,7 +34,7 @@ Color mutations are extremely rare in captivity. Occasional lutino or dilute ind
 
 ### Diet
 - **Pellets**: Should form approximately 50-60% of the diet. Small-sized formulated pellets are appropriate.
-- **Seeds**: A small amount of quality small seed mix (approximately 10-15%) can supplement the diet. They enjoy spray millet, canary seed, and small amounts of sunflower.
+- **Seeds**: A small amount of quality small seed mix (about 10% or less) can supplement the diet. They enjoy spray millet, canary seed, and small amounts of sunflower.
 - **Fresh fruits**: A significant part of the diet -- they are naturally frugivorous. Offer apple, banana, berries, grapes, mango, papaya, melon, and kiwi daily.
 - **Fresh vegetables**: Dark leafy greens, carrots, broccoli, bell peppers, corn, peas, and green beans.
 - **Flowers and blossoms**: In the wild, they feed on nectar and blossoms. Safe edible flowers (such as hibiscus, nasturtium, and dandelion) can be offered as enrichment.
@@ -48,6 +48,9 @@ Color mutations are extremely rare in captivity. Occasional lutino or dilute ind
 - Social interaction with their owner is essential. They thrive on physical contact and can become depressed or develop behavioral issues if left alone for extended periods.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 - **Psittacosis (Chlamydiosis)**: Bacterial infection causing respiratory and systemic signs. Zoonotic risk.
 - **Respiratory infections**: Bacterial and fungal infections, including aspergillosis, particularly in poorly ventilated environments.
 - **Nutritional deficiencies**: Vitamin A and calcium deficiency from seed-only diets. Their frugivorous tendencies mean they need careful dietary balance.
@@ -55,7 +58,7 @@ Color mutations are extremely rare in captivity. Occasional lutino or dilute ind
 - **Feather plucking**: Can occur due to stress, boredom, or hormonal imbalances, particularly in birds that lack sufficient social interaction.
 - **Psittacine beak and feather disease (PBFD)**: Circovirus infection affecting feathers and immune system.
 - **Gastrointestinal parasites**: Including roundworms and Giardia, especially in imported or aviary-housed birds.
-- **Chronic egg laying**: Can affect single females, leading to calcium depletion and egg binding.
+- **Chronic egg laying**: Can affect single females, leading to calcium depletion and egg binding. If a hen lays repeatedly, shorten the light to about 8 hours a day, remove nest-like places, and see an avian veterinarian.
 - **Bumblefoot (pododermatitis)**: Foot infections from improper perching surfaces.
 
 ## Breeding Information
@@ -70,7 +73,7 @@ Color mutations are extremely rare in captivity. Occasional lutino or dilute ind
 - Breeding success is improved with a diet enriched in calcium, protein, and fresh fruits during the breeding season.
 
 ## References
-- [Canary-winged Parakeet - Beauty of Birds](https://www.beautyofbirds.com/canarywingedparakeets.html)
 - [Brotogeris Parakeets - The Spruce Pets](https://www.thesprucepets.com/brotogeris-parakeets-390329)
 - [Brotogeris Species Profile - Lafeber Company](https://lafeber.com/pet-birds/species/brotogeris/)
 - [White-winged Parakeet and Canary-winged Parakeet - VCA Hospitals](https://vcahospitals.com/know-your-pet/parakeets-brotogeris)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

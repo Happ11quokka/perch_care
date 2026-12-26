@@ -31,6 +31,8 @@ Chronic egg laying is most commonly seen in cockatiels, budgerigars, lovebirds, 
 - Prolapse of the oviduct or cloaca
 - Bone fractures from calcium depletion (pathological fractures)
 
+Straining without passing an egg, a swollen belly, sitting on the cage floor, tissue protruding from the vent, tremors, or seizures means contact an avian veterinarian right now. A hen that keeps laying should see a veterinarian even if she looks well.
+
 ## Diagnosis
 
 - **History**: Detailed reproductive history documenting egg-laying frequency and pattern.
@@ -41,17 +43,18 @@ Chronic egg laying is most commonly seen in cockatiels, budgerigars, lovebirds, 
 
 ## Treatment
 
-Treatment requires a combination of environmental modification and medical intervention:
+Treatment requires a visit to an avian veterinarian and a combination of environmental modification and medical intervention:
 
 ### Environmental Modification
-- **Reduce daylight**: Limit light exposure to 10-12 hours daily, with 12-14 hours of uninterrupted darkness.
-- **Remove nesting stimuli**: Eliminate enclosed spaces, nesting material, and shredded paper.
+- **Reduce daylight**: Shorten light exposure to about 8 hours daily, with uninterrupted darkness for the rest of the day.
+- **Remove nesting stimuli**: Eliminate nest boxes, enclosed spaces, nesting material, and shredded paper.
 - **Rearrange the cage**: Periodically change the layout to reduce territorial comfort.
-- **Remove eggs gradually**: Allow the hen to sit on eggs for a few days before removing them, or replace with dummy eggs to complete the clutch cycle.
+- **Do not remove eggs as they are laid**: Taking them away can prompt more laying. Let the hen sit on them, or on dummy eggs, for the full incubation period (generally 21-28 days), then remove them one every 1-2 days.
 - **Avoid tactile stimulation**: Do not pet the back, wings, or tail. Limit petting to the head and neck only.
 - **Diet modification**: Reduce calorie-dense foods. Transition to a pellet-based diet with limited seeds.
 
 ### Medical Intervention
+These treatments are prescribed or given by an avian veterinarian:
 - **Calcium supplementation**: Injectable or oral calcium to replenish depleted stores.
 - **Hormone therapy**: Leuprolide acetate (Lupron) injections suppress reproductive hormones. Typically given as a series of injections.
 - **Deslorelin implant (Suprelorin)**: A GnRH agonist implant placed under the skin that provides longer-term suppression of egg laying for weeks to months.
@@ -60,7 +63,7 @@ Treatment requires a combination of environmental modification and medical inter
 
 ## Prevention
 
-- Implement consistent 10-12 hour photoperiods from a young age.
+- Avoid long days (more than 12 hours of light); if a hen starts laying repeatedly, shorten light to about 8 hours a day and see a veterinarian.
 - Avoid providing nesting opportunities or enclosed spaces.
 - Feed a balanced, measured diet rather than unlimited food.
 - Limit hormonal stimulation from petting and bonding behaviors.
@@ -73,6 +76,6 @@ Prognosis is good when chronic egg laying is addressed through comprehensive env
 
 ## References
 
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/reproductive-diseases-of-pet-birds
 - https://vcahospitals.com/know-your-pet/chronic-egg-laying-in-birds
 - https://lafeber.com/vet/chronic-egg-laying/
-- https://petmd.com/bird/conditions/reproductive/chronic-egg-laying-birds

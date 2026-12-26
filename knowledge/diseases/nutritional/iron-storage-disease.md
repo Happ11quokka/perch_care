@@ -10,7 +10,7 @@ Toucans, toucanets, aracaris, mynahs (Hill Mynahs in particular), starlings, and
 
 ## Causes
 
-The primary cause is dietary iron excess relative to the species' physiological capacity to regulate iron absorption. Many commercial bird foods, fruits (especially citrus), and supplements contain iron levels that are too high for susceptible species. Vitamin C (ascorbic acid) enhances iron absorption and can worsen the condition when fed in conjunction with iron-containing foods. Citrus fruits are particularly problematic because they are both high in iron and high in vitamin C. The underlying mechanism involves unregulated iron uptake from the intestinal tract, as susceptible species lack the ability to downregulate iron absorption when body stores are adequate.
+The primary cause is dietary iron excess relative to the species' physiological capacity to regulate iron absorption. Many commercial bird foods and supplements contain iron levels that are too high for susceptible species. Vitamin C (ascorbic acid) enhances iron absorption and can worsen the condition when fed in conjunction with iron-containing foods. Citrus fruits are particularly problematic because they are high in vitamin C. The underlying mechanism involves unregulated iron uptake from the intestinal tract, as susceptible species lack the ability to downregulate iron absorption when body stores are adequate.
 
 ## Symptoms
 
@@ -24,13 +24,15 @@ The primary cause is dietary iron excess relative to the species' physiological 
 - Weakness and exercise intolerance
 - In advanced cases, signs of liver failure including jaundice
 
+Trouble breathing (open beak, tail bobbing with each breath, noisy breathing), collapse, black or red droppings, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Diagnosis requires a combination of clinical suspicion based on species and diet history, blood work, and imaging. Elevated serum iron levels and total iron-binding capacity (TIBC) can be measured. Liver biopsy with Prussian blue staining is the definitive diagnostic tool, revealing hemosiderin deposits in hepatocytes. Blood chemistry may show elevated liver enzymes (AST, bile acids). Radiography or ultrasound may reveal hepatomegaly (enlarged liver) and ascites (fluid accumulation in the abdomen). Post-mortem examination shows a darkened, enlarged liver with heavy iron deposition.
 
 ## Treatment
 
-There is no cure for iron storage disease, and treatment focuses on slowing progression and managing symptoms. Dietary modification to a strictly low-iron diet is the most important intervention. Phlebotomy (therapeutic blood removal) can reduce body iron stores and is performed under veterinary supervision in a series of sessions. Deferoxamine (an iron chelation agent) can be administered to bind excess iron for excretion, though its use in birds is limited and requires careful monitoring. Ascites may require drainage. Liver-supportive therapy including milk thistle (silymarin) may be beneficial. Vitamin C and citrus fruits must be strictly eliminated from the diet.
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. There is no cure for iron storage disease, and treatment focuses on slowing progression and managing symptoms. Dietary modification to a strictly low-iron diet is the most important intervention. Phlebotomy (therapeutic blood removal) can reduce body iron stores and is performed under veterinary supervision in a series of sessions. Deferoxamine (an iron chelation agent) can be administered to bind excess iron for excretion, though its use in birds is limited and requires careful monitoring. Ascites may require drainage. Liver-supportive therapy including milk thistle (silymarin) may be beneficial. Vitamin C and citrus fruits must be strictly eliminated from the diet.
 
 ## Prevention
 
@@ -50,4 +52,3 @@ The prognosis for iron storage disease is guarded to poor, depending on the stag
 
 - Merck Veterinary Manual – Nutritional Diseases of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/nutritional-diseases-of-pet-birds
 - Lafeber Veterinary – Iron Storage Disease: https://lafeber.com/vet/iron-storage-disease/
-- Beauty of Birds – Hemochromatosis: https://www.beautyofbirds.com/hemochromatosis.html

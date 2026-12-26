@@ -20,14 +20,15 @@ _fast_openai_client = _openai_client.with_options(
     timeout=settings.openai_timeout_seconds, max_retries=1
 )
 
-# Proven HyDE prompt — identical to agent/vector_store.py
+# 길게 쓰게 하면 hyde_timeout_seconds를 자주 넘겨 버려진다. 150-300단어는 넷 중 셋이 5초를 넘었고, 60-100단어는
+# 2.5초쯤 걸리고 맞는 문서도 덜 찾지 않았다(2026-12-26).
 HYDE_PROMPT = (
     "You are an expert avian veterinarian. "
     "Given the following question about parrots or companion birds, "
     "write a detailed, factual answer as if it were an excerpt from a veterinary reference document. "
     "Include specific medical terms, species names, symptoms, treatments, nutritional facts, or injury/trauma management details as relevant. "
     "IMPORTANT: Always write your answer in English, regardless of the question's language. "
-    "Write 150-300 words.\n\n"
+    "Write 60-100 words.\n\n"
     "Question: {query}\n\n"
     "Detailed reference answer:"
 )
@@ -70,7 +71,8 @@ async def generate_hypothetical_document(
                     {"role": "user", "content": HYDE_PROMPT.format(query=query)},
                 ],
                 temperature=0.0,
-                max_tokens=400,
+                max_tokens=200,
+                store=False,  # 보호자의 질문을 OpenAI의 대화 기록에 남기지 않는다
             ),
             timeout=timeout_seconds,
         )
@@ -82,5 +84,6 @@ async def generate_hypothetical_document(
         )
         return query
     except Exception as e:
-        logger.warning(f"HyDE generation failed, falling back to original query: {e}")
+        # 오류 글에 질문이 섞일 수 있어 종류만 남긴다.
+        logger.warning("HyDE generation failed, falling back to original query: %s", type(e).__name__)
         return query

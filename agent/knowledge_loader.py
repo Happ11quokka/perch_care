@@ -19,6 +19,7 @@ COLLECTION_NAME = "parrot_knowledge"
 KNOWLEDGE_DIRS = [
     {"path": PROJECT_ROOT / "knowledge", "language": "en"},
     {"path": PROJECT_ROOT / "knowledge-zh", "language": "zh"},
+    {"path": PROJECT_ROOT / "knowledge-ko", "language": "ko"},
 ]
 
 

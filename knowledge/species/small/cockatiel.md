@@ -41,12 +41,12 @@ Cockatiels are gentle, affectionate, and social birds that form strong bonds wit
 ### Diet
 A balanced diet is critical for cockatiel health:
 - **Pellets**: Should comprise approximately 60-70% of the diet. Formulated pellets ensure balanced nutrition and help prevent the selective eating common with seed diets.
-- **Seeds**: Can be offered as a treat or supplement (no more than 20-30% of the diet). Cockatiels are naturally ground foragers and enjoy millet, canary seed, and small amounts of sunflower seed.
+- **Seeds**: Can be offered as a treat or supplement (about 10% of the diet or less). Cockatiels are naturally ground foragers and enjoy millet, canary seed, and small amounts of sunflower seed.
 - **Fresh vegetables**: Offer daily -- dark leafy greens, carrots, sweet potato, broccoli, bell peppers, corn, peas, and beans.
 - **Fresh fruits**: Small amounts of apple, banana, berries, melon, and grapes as treats.
 - **Avoid**: Avocado, chocolate, caffeine, alcohol, onion, garlic, and fruit seeds/pits.
 - **Water**: Fresh, clean water must be available at all times.
-- **Supplements**: Cuttlebone for calcium; vitamin supplements may be recommended by an avian veterinarian for birds on seed-based diets.
+- **Supplements**: Cuttlebone for calcium; vitamin supplements may be recommended by an avian veterinarian for birds still on seed-based diets while they are moved gradually to pellets.
 
 ### Exercise & Enrichment
 - Cockatiels need daily out-of-cage time in a bird-safe environment (at least 1-2 hours).
@@ -56,14 +56,17 @@ A balanced diet is critical for cockatiel health:
 - Cockatiels enjoy music and may whistle along with tunes.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 Cockatiels are susceptible to several health conditions:
 
-- **Chronic egg laying**: Very common in single female cockatiels. Excessive egg laying depletes calcium stores and can lead to egg binding, osteoporosis, and reproductive tract infections. Management includes reducing daylight hours to 10-12 hours, removing nesting stimuli, and dietary calcium supplementation.
+- **Chronic egg laying**: Very common in single female cockatiels. Excessive egg laying depletes calcium stores and can lead to egg binding, osteoporosis, and reproductive tract infections. If a hen lays repeatedly, shorten the light to about 8 hours a day, remove nest-like places, and see an avian veterinarian, who can advise on calcium.
 - **Fatty liver disease (hepatic lipidosis)**: Common in birds on high-fat, seed-only diets. Causes obesity, overgrown beak, and liver failure.
 - **Respiratory infections**: Bacterial, fungal (particularly aspergillosis), and viral infections affecting the respiratory system.
 - **Psittacosis (Chlamydiosis)**: Caused by *Chlamydia psittaci*, causing respiratory signs and lethargy. Zoonotic.
 - **Polyomavirus**: Primarily affects young birds, causing feather abnormalities and organ failure.
-- **Night frights**: Cockatiels are particularly prone to nocturnal panic episodes where they thrash violently in the cage, potentially causing injuries to wings, feet, and chest. A nightlight can help mitigate this.
+- **Night frights**: Cockatiels are particularly prone to nocturnal panic episodes where they thrash violently in the cage, potentially causing injuries to wings, feet, and chest. Contact an avian veterinarian right away if the bird hit its head or is bleeding, and never pull a bleeding feather at home. A nightlight can help mitigate this.
 - **Nutritional deficiencies**: Vitamin A deficiency is common in seed-based diets, leading to respiratory and skin problems. Calcium deficiency contributes to egg binding and metabolic bone disease.
 - **Gastrointestinal parasites**: Including roundworms and coccidia, particularly in aviary birds.
 - **Feather cysts**: Abnormal feather growth where the feather curls beneath the skin, forming a lump.
@@ -82,3 +85,4 @@ Cockatiels are susceptible to several health conditions:
 - [Cockatiel - Lafeber Company](https://lafeber.com/pet-birds/species/cockatiel/)
 - [Cockatiels - Feeding - VCA Animal Hospitals](https://vcahospitals.com/know-your-pet/cockatiels-feeding)
 - [Cockatiel Care Sheet - The Spruce Pets](https://www.thesprucepets.com/cockatiels-1236728)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

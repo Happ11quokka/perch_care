@@ -88,6 +88,8 @@ Moderate to good. Sulphur-crested Cockatoos can develop a reasonable vocabulary 
 
 ## Common Health Issues
 
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 | Condition | Description |
 |-----------|-------------|
 | **Psittacine Beak and Feather Disease (PBFD)** | Viral disease caused by circovirus that leads to progressive feather loss, beak deformities, and immune suppression. No cure; management is supportive. Particularly concerning in this species. |
@@ -117,3 +119,4 @@ Regular avian veterinary checkups (at least annually) are essential, including b
 - VCA Animal Hospitals - Cockatoos General Information: https://vcahospitals.com/know-your-pet/cockatoos---general-information
 - Pittsburgh Parrot Society - Cockatoo Care Guide: https://buffalobirdnerd.com/storage/app/media/PSPCockatoos.pdf
 - The Spruce Pets - Sulphur-Crested Cockatoo: https://www.thesprucepets.com/sulphur-crested-cockatoo-390511
+- Merck Veterinary Manual - Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds

@@ -12,11 +12,13 @@ All parrot species are susceptible to *Salmonella* infections. Lorikeets and lor
 ## Symptoms
 Clinical presentations vary widely. Acute infection may cause severe depression, fluffed feathers, anorexia, and watery or bloody diarrhea. Birds may develop crop stasis, regurgitation, and dehydration. Septicemia can lead to rapid decline and death within 24-48 hours. Chronic infections may manifest as intermittent diarrhea, weight loss, and poor condition. Some birds become asymptomatic carriers that shed organisms intermittently, particularly during periods of stress. Joint swelling (arthritis), neurological signs, and conjunctivitis have also been reported. In breeding birds, decreased fertility, embryonic death, and nestling mortality are common.
 
+Red or black droppings, collapse, a crop that does not empty, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 Bacterial culture of fresh fecal samples or cloacal swabs is the primary diagnostic method. Multiple cultures may be necessary, as shedding can be intermittent in carrier birds. Enrichment culture techniques improve detection sensitivity. PCR testing offers faster and more sensitive detection. Blood cultures are indicated in suspected septicemia. Hematology may reveal heterophilia, anemia, and toxic changes in white blood cells. Serotyping of isolated organisms helps in epidemiological investigations. Post-mortem findings typically include enlarged liver and spleen with multiple small necrotic foci.
 
 ## Treatment
-Antibiotic therapy should be guided by culture and sensitivity results. Commonly used antibiotics include fluoroquinolones (enrofloxacin), trimethoprim-sulfamethoxazole, and amoxicillin-clavulanate. Treatment duration is typically 3-6 weeks to reduce the risk of carrier states developing. Aggressive supportive care including fluid therapy, nutritional support, and thermal support is essential for severely affected birds. Follow-up cultures after completing treatment are recommended to confirm elimination of the organism. It is important to note that antibiotic treatment may not fully eliminate carriage in all cases.
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. Antibiotic therapy should be guided by culture and sensitivity results. Commonly used antibiotics include fluoroquinolones (enrofloxacin), trimethoprim-sulfamethoxazole, and amoxicillin-clavulanate. Treatment duration is typically 3-6 weeks to reduce the risk of carrier states developing. Aggressive supportive care including fluid therapy, nutritional support, and thermal support is essential for severely affected birds. Follow-up cultures after completing treatment are recommended to confirm elimination of the organism. It is important to note that antibiotic treatment may not fully eliminate carriage in all cases.
 
 ## Prevention
 Maintain rigorous hygiene including daily cleaning and disinfection of food and water containers. Prevent exposure to wild birds, rodents, and their droppings. Properly clean and disinfect all fresh food items before feeding. Avoid feeding raw or undercooked animal products. Quarantine new birds with appropriate testing before introduction. Implement pest control programs to reduce rodent and insect vectors. Educate owners about the zoonotic risk and the importance of handwashing after handling birds or cleaning enclosures.
@@ -26,5 +28,4 @@ The prognosis varies with the severity of infection and promptness of treatment.
 
 ## References
 - [Merck Veterinary Manual - Salmonellosis in Pet Birds](https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/bacterial-diseases-of-pet-birds)
-- [VCA Hospitals - Salmonellosis in Birds](https://vcahospitals.com/know-your-pet/salmonellosis-in-birds)
 - [Lafeber Veterinary - Bacterial Infections in Birds](https://lafeber.com/vet/bacterial-infections-in-pet-birds/)

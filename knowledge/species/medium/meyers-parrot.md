@@ -44,6 +44,9 @@ A high-quality pelleted diet supplemented with fresh fruits, vegetables, and spr
 Meyer's Parrots are active climbers and players that require daily out-of-cage time. They need 10 to 12 hours of undisturbed sleep each day. Climbing is a favorite activity, so provide ropes, ladders, and perches both inside and outside the cage. A variety of chewable and interactive toys should be available, with favorites including love swings and boings. Regular bathing opportunities should be provided, as many Meyer's Parrots enjoy water -- offer a shallow bathing dish or a gentle shower.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 - **Aspergillosis**: A common fungal disease in Poicephalus parrots. Clean housing, a balanced diet, and a low-stress environment help prevent it.
 - **Bornavirus / Proventricular Dilatation Disease (PDD)**: Symptoms include weight loss despite eating and undigested food in droppings.
 - **Psittacosis (Chlamydiosis)**: A bacterial infection causing respiratory symptoms; transmissible to humans.
@@ -57,5 +60,4 @@ Meyer's Parrots typically reach sexual maturity at 2 to 3 years of age. A nestin
 
 ## References
 - [Lafeber Pet Birds - Poicephalus](https://lafeber.com/pet-birds/species/poicephalus/)
-- [Beauty of Birds - Meyer's Parrots as Pets](https://www.beautyofbirds.com/meyersparrots/)
-- [Merck Veterinary Manual - Pet Birds](https://www.merckvetmanual.com/all-other-pets/pet-birds)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

@@ -53,10 +53,10 @@ Self-mutilation can be triggered or maintained by medical conditions:
 ## Emergency First Aid
 
 If a bird is actively bleeding from self-mutilation:
-1. **Apply direct pressure** with a clean cloth or gauze.
-2. **Apply styptic powder or cornstarch** to the wound if accessible.
-3. **Keep the bird warm and calm** -- blood loss leads to shock quickly in birds.
-4. **Transport to an avian veterinarian immediately**. Self-mutilation wounds can be life-threatening.
+1. **Contact an avian veterinarian right away and take the bird in**. Self-mutilation wounds can be life-threatening.
+2. **Apply gentle direct pressure** with clean gauze.
+3. **Do NOT put powder (styptic powder, cornstarch, flour) or ointment into the open wound.**
+4. **Keep the bird calm** in a quiet, dark carrier -- blood loss leads to shock quickly in birds. Gentle warmth is only a stopgap while you contact the vet, and never for a bird that is panting.
 5. **Do NOT attempt to bandage** complex wounds at home -- improper bandaging can restrict breathing.
 
 ## Veterinary Treatment
@@ -76,7 +76,7 @@ If a bird is actively bleeding from self-mutilation:
 - **Environmental enrichment**: Extensive foraging opportunities, destructible toys, varied textures.
 - **Reduce stress**: Identify and eliminate environmental stressors.
 - **Consistent routine**: Highly predictable daily schedule reduces anxiety.
-- **Bathing**: Frequent misting soothes irritated skin and provides positive stimulation.
+- **Bathing**: Misting soothes irritated skin and provides positive stimulation. Ask the veterinarian first if there is any open wound.
 - **Sleep**: Ensure 12 hours of uninterrupted dark sleep.
 - **Positive reinforcement**: Heavily reward any non-destructive activity. Never punish self-mutilation (punishment increases stress and worsens the behavior).
 
@@ -91,8 +91,8 @@ If a bird is actively bleeding from self-mutilation:
 
 ## References
 
-- VCA Animal Hospitals – Self-Mutilation in Birds: https://vcahospitals.com/know-your-pet/self-mutilation-in-birds
-- Merck Veterinary Manual – Feather Picking in Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/feather-picking-in-pet-birds
+- Merck Veterinary Manual – Skin and Feather Disorders of Pet Birds: https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/skin-and-feather-disorders-of-pet-birds
+- Merck Veterinary Manual – Injuries and Accidents of Pet Birds: https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/injuries-and-accidents-of-pet-birds
 - LafeberVet – Feather Damaging Behavior: https://lafeber.com/vet/feather-damaging-behavior/
 - Lafeber Company – Feather Destructive Behavior: https://lafeber.com/pet-birds/feather-destructive-behavior/
 - Association of Avian Veterinarians (AAV) – Clinical resources on psittacine self-mutilation

@@ -54,7 +54,7 @@ Proper storage of bird food is essential for maintaining nutritional quality and
 ## Mold and Aspergillosis Risk
 
 - **Aspergillus** mold is ubiquitous in the environment and thrives on improperly stored grains, seeds, and nuts.
-- Birds that inhale or ingest *Aspergillus* spores can develop aspergillosis, a serious and potentially fatal fungal infection.
+- Birds that inhale or ingest *Aspergillus* spores can develop aspergillosis, a serious and potentially fatal fungal infection. Trouble breathing (open beak, noisy breathing, tail bobbing) is an emergency: contact an avian veterinarian right now.
 - **Prevention**: Proper storage in airtight containers, regular freshness checks, discarding any food with visible mold, and purchasing from reputable suppliers.
 - Peanuts and corn are particularly susceptible to *Aspergillus* contamination and aflatoxin production. Only purchase human-grade, properly stored peanuts for birds.
 

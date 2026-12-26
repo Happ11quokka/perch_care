@@ -26,7 +26,7 @@ Stereotypic behaviors (also called stereotypies) are repetitive, invariant behav
 ### Toe-Tapping and Wing-Flipping
 - Repetitive, rhythmic tapping of the toes or flicking of the wings.
 - Particularly common in Eclectus Parrots, where it may be associated with dietary factors (excess vitamin supplementation, artificial additives, or nutritional imbalance).
-- In other species, may indicate neurological issues or stereotypic behavior.
+- In other species, may indicate neurological issues or stereotypic behavior. Have it checked by an avian veterinarian, right away if the bird also loses its balance, trembles, or cannot perch.
 
 ### Repetitive Vocalizations
 - Monotonous repetition of a single sound, word, or call in a stereotyped pattern.
@@ -34,7 +34,7 @@ Stereotypic behaviors (also called stereotypies) are repetitive, invariant behav
 
 ### Circling
 - Repetitive walking or flying in tight circles, often on the cage floor.
-- Can also indicate neurological disease (ear infection, head injury, toxicosis) and should be evaluated medically.
+- Can also indicate neurological disease (ear infection, head injury, toxicosis). Contact an avian veterinarian right away if circling is new or comes with a tilted head or loss of balance.
 
 ## Causes
 
@@ -107,5 +107,6 @@ Stereotypic behaviors (also called stereotypies) are repetitive, invariant behav
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
 - LafeberVet – Psittacine Behavior: https://lafeber.com/vet/psittacine-behavior-handling-restraint/
 - Lafeber Company – Bird Enrichment: https://lafeber.com/pet-birds/bird-enrichment/
-- VCA Animal Hospitals – Behavior of Birds: https://vcahospitals.com/know-your-pet/behavior-of-birds
+- Merck Veterinary Manual – Behavior of Pet Birds: https://www.merckvetmanual.com/bird-owners/choosing-and-taking-care-of-a-pet-bird/behavior-of-pet-birds
+- Merck Veterinary Manual – Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds
 - Association of Avian Veterinarians (AAV) – Welfare guidelines for captive psittacines

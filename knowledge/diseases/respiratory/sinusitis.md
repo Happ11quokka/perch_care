@@ -2,7 +2,7 @@
 
 ## Overview
 
-Sinusitis in parrots is an infection or inflammation of the infraorbital sinuses, which are large, air-filled cavities located below and around the eyes. Because avian sinuses are extensive and poorly drained compared to mammalian sinuses, infections can become chronic and difficult to resolve. The infraorbital sinus connects to the nasal cavity, oral cavity, and cerebebral air spaces, meaning infection can spread to multiple areas of the head.
+Sinusitis in parrots is an infection or inflammation of the infraorbital sinuses, which are large, air-filled cavities located below and around the eyes. Because avian sinuses are extensive and poorly drained compared to mammalian sinuses, infections can become chronic and difficult to resolve. The infraorbital sinus connects to the nasal cavity, oral cavity, and cervicocephalic air sacs, meaning infection can spread to multiple areas of the head.
 
 ## Affected Species
 
@@ -26,6 +26,8 @@ All parrot species are susceptible, but sinusitis is particularly common in Amaz
 - Difficulty breathing if swelling is severe
 - Caseous (cheese-like) material accumulating in the sinus
 
+Open-beak or noisy breathing, tail bobbing with each breath, or not eating at all means contact an avian veterinarian right now. For sneezing, a runny nose, or swelling around the eye, contact one the same day, and right now if two or more of these appear together or do not stop.
+
 ## Diagnosis
 
 - Physical examination revealing periorbital swelling
@@ -35,6 +37,8 @@ All parrot species are susceptible, but sinusitis is particularly common in Amaz
 - Blood work to evaluate systemic health
 
 ## Treatment
+
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home.
 
 - **Sinus flush**: Saline or medicated flush through the infraorbital sinus to remove accumulated debris and caseous material. Often requires repeated treatments.
 - **Systemic antibiotics**: Selected based on culture and sensitivity results. Common choices include enrofloxacin, trimethoprim-sulfa, or doxycycline.
@@ -55,6 +59,5 @@ Prognosis is good with early detection and appropriate treatment. Chronic sinusi
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/respiratory-diseases-of-pet-birds
-- https://vcahospitals.com/know-your-pet/sinusitis-in-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/bacterial-diseases-of-pet-birds
 - https://lafeber.com/vet/avian-sinusitis/

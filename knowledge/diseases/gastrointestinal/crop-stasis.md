@@ -30,6 +30,8 @@ All parrot species can develop crop stasis. It is especially common in hand-fed 
 - Foul odor from the mouth (if fermentation occurs)
 - Doughy or thickened crop wall on palpation
 
+A crop that does not empty, in a chick or an adult, or a bird that is not eating at all, needs an avian veterinarian right now.
+
 ## Diagnosis
 
 - **Crop palpation**: Assessing crop size, consistency, and contents. A distended crop with doughy or liquid contents is suggestive.
@@ -42,24 +44,24 @@ All parrot species can develop crop stasis. It is especially common in hand-fed 
 
 ## Treatment
 
-Treatment focuses on identifying and addressing the underlying cause:
+Contact an avian veterinarian right now. Do not massage or flush the crop, tip the bird upside down, or give water, oil, or medicine by dropper or syringe at home: crop contents can enter the airway. Veterinary treatment focuses on identifying and addressing the underlying cause:
 
-- **Crop emptying**: Gentle crop massage or veterinary-guided crop lavage to remove stagnant contents.
+- **Crop emptying**: The veterinarian empties stagnant contents from the crop.
 - **Rehydration**: Warm electrolyte fluids administered via crop or subcutaneously.
 - **Antibiotics/antifungals**: Based on crop cytology and culture results. Nystatin for *Candida* overgrowth.
 - **Motility agents**: Metoclopramide or cisapride may be used to promote crop motility.
 - **Heat support**: Maintaining appropriate environmental temperature, especially in chicks.
-- **Dietary adjustment**: Smaller, more frequent feedings. Ensure hand-feeding formula is at proper temperature (105-110F).
+- **Dietary adjustment**: Smaller, more frequent feedings as the veterinarian directs once the crop is emptying. Ensure hand-feeding formula is at proper temperature (102-106F / 39-41C, checked with a thermometer and stirred).
 - **Surgery**: If foreign body obstruction is identified.
 
 ## Prevention
 
-- Follow proper hand-feeding technique with correct formula temperature and volume.
+- Follow proper hand-feeding technique with correct formula temperature (102-106F / 39-41C) and volume.
 - Use appropriate bedding for chicks (avoid substrates that can be ingested).
 - Maintain clean feeding equipment to prevent infections.
 - Ensure adult birds have a balanced diet and clean water.
 - Remove small objects and toxic metals from the bird's environment.
-- Monitor crop emptying times in hand-fed chicks after every feeding.
+- Monitor crop emptying times in hand-fed chicks after every feeding, and contact a veterinarian right away if the crop does not empty.
 
 ## Prognosis
 
@@ -67,6 +69,6 @@ Prognosis depends entirely on the underlying cause. Simple crop stasis from cold
 
 ## References
 
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/pediatric-diseases-of-pet-birds
+- https://vcahospitals.com/know-your-pet/hand-feeding-baby-birds
 - https://lafeber.com/vet/crop-disorders-in-baby-parrots/
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-of-the-crop-in-pet-birds
-- https://beautyofbirds.com/crop-problems-in-parrots/

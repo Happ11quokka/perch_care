@@ -2,7 +2,7 @@
 
 ## Overview
 
-All members of the *Allium* family -- including onions, garlic, leeks, shallots, chives, and scallions -- are toxic to birds. These plants contain **organosulfur compounds** (thiosulfinates and their derivatives) that cause oxidative damage to red blood cells, leading to hemolytic anemia. While a small accidental exposure may not be immediately fatal, regular or significant ingestion can cause progressive red blood cell destruction and serious illness.
+All members of the *Allium* family -- including onions, garlic, leeks, shallots, chives, and scallions -- are toxic to birds. These plants contain **organosulfur compounds** (thiosulfinates and their derivatives) that cause oxidative damage to red blood cells, leading to hemolytic anemia. Harm may not show at first, and regular or significant ingestion can cause progressive red blood cell destruction and serious illness.
 
 ## Toxic Compounds
 
@@ -24,7 +24,7 @@ All members of the *Allium* family -- including onions, garlic, leeks, shallots,
 
 ## Clinical Signs
 
-Signs may be delayed and develop gradually over days with chronic exposure:
+Signs may be delayed by several days. A bird that looks well after eating onion or garlic is not necessarily safe: contact an avian veterinarian right away, without waiting for signs. Possible signs:
 - Weakness and lethargy
 - Pale mucous membranes (indicating anemia)
 - Increased respiratory rate
@@ -42,7 +42,7 @@ Signs may be delayed and develop gradually over days with chronic exposure:
 ## Treatment
 
 - Remove the source of exposure immediately.
-- Seek veterinary care. Treatment is supportive:
+- Contact an avian veterinarian right away, even if the bird looks well. Treatment is supportive and is given by a veterinarian:
   - Fluid therapy
   - Blood transfusion in severe anemia (rare in small birds but possible in larger species)
   - Nutritional support
@@ -59,5 +59,5 @@ Signs may be delayed and develop gradually over days with chronic exposure:
 
 - Lafeber Company – Foods Toxic to Pet Birds: https://lafeber.com/pet-birds/foods-toxic-pet-birds/
 - PetMD – Foods That Are Toxic to Birds: https://www.petmd.com/bird/foods-are-toxic-birds
-- Merck Veterinary Manual – Onion and Garlic Toxicosis: https://www.merckvetmanual.com/toxicology/food-hazards/onions-and-garlic
+- Merck Veterinary Manual – Garlic and Onion (Allium spp) Toxicosis in Animals: https://www.merckvetmanual.com/toxicology/food-hazards/garlic-and-onion-allium-spp-toxicosis-in-animals
 - Beauty of Birds – Toxic Foods for Birds: https://beautyofbirds.com/toxic-foods/

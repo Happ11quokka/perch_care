@@ -22,13 +22,15 @@ Coccidiosis is transmitted through the fecal-oral route by ingestion of sporulat
 - Abdominal discomfort
 - In severe cases, death (particularly in young or immunocompromised birds)
 
+Bloody or black droppings, no droppings, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Diagnosis is made by fecal flotation examination, which detects oocysts in droppings. Standard zinc sulfate or sugar flotation techniques are used. Oocysts are oval to round structures with characteristic internal structures after sporulation. Direct fecal smears may reveal oocysts but are less sensitive than flotation. Quantification of oocyst numbers can help assess the severity of infection. Histopathology of intestinal tissue reveals intracellular developmental stages of the parasite within epithelial cells. It is important to differentiate pathogenic coccidia from non-pathogenic species.
 
 ## Treatment
 
-Trimethoprim-sulfonamide combinations (such as trimethoprim-sulfamethoxazole) are the most commonly used treatment in pet birds. Toltrazuril is an effective anticoccidial medication used in some countries. Sulfonamides alone (sulfadimethoxine) can also be used. Treatment is typically administered for 5 to 7 days. Amprolium is used in poultry but less commonly in companion birds. Supportive care including fluid therapy and nutritional support is essential for debilitated birds. Environmental decontamination is critical, as oocysts are resistant to many common disinfectants. Ammonia-based disinfectants and high-temperature steam cleaning are most effective.
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. Trimethoprim-sulfonamide combinations (such as trimethoprim-sulfamethoxazole) are the most commonly used treatment in pet birds. Toltrazuril is an effective anticoccidial medication used in some countries. Sulfonamides alone (sulfadimethoxine) can also be used. Treatment is typically administered for 5 to 7 days. Amprolium is used in poultry but less commonly in companion birds. Supportive care including fluid therapy and nutritional support is essential for debilitated birds. Environmental decontamination is critical, as oocysts are resistant to many common disinfectants. Ammonia-based disinfectants and high-temperature steam cleaning are most effective.
 
 ## Prevention
 
@@ -42,10 +44,9 @@ Trimethoprim-sulfonamide combinations (such as trimethoprim-sulfamethoxazole) ar
 
 ## Prognosis
 
-The prognosis for coccidiosis is generally good with appropriate treatment and environmental management. Mild infections in healthy adult birds may resolve with minimal intervention. Severe infections in young, immunocompromised, or heavily parasitized birds carry a guarded prognosis. Reinfection is common if environmental contamination is not adequately addressed. Development of partial immunity may occur in birds with previous exposure.
+The prognosis for coccidiosis is generally good with appropriate treatment and environmental management. Mild infections in healthy adult birds often recover well with prompt veterinary treatment. Severe infections in young, immunocompromised, or heavily parasitized birds carry a guarded prognosis. Reinfection is common if environmental contamination is not adequately addressed. Development of partial immunity may occur in birds with previous exposure.
 
 ## References
 
 - Merck Veterinary Manual – Coccidiosis in Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/parasitic-diseases-of-pet-birds
 - Lafeber Veterinary – Coccidia in Birds: https://lafeber.com/vet/coccidia/
-- Beauty of Birds – Coccidiosis in Birds: https://www.beautyofbirds.com/coccidiosis.html

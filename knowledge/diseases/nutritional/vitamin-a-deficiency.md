@@ -24,13 +24,15 @@ The primary cause is a diet deficient in vitamin A and beta-carotene, most commo
 - Reproductive problems (infertility, egg binding)
 - Kidney disease (renal gout due to urate accumulation)
 
+Trouble breathing (open beak, tail bobbing with each breath, noisy breathing), being unable to swallow, or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Diagnosis is based on clinical signs, dietary history, and response to supplementation. Physical examination revealing choanal papillae blunting, oral plaques, and sinus infections in a bird fed a seed-based diet is strongly suggestive. Blood testing may show elevated white blood cells due to secondary infections. Plasma vitamin A levels can be measured but are not widely available and do not always reflect tissue stores. Biopsy of affected tissues shows characteristic squamous metaplasia. Response to dietary correction and vitamin A supplementation helps confirm the diagnosis retrospectively.
 
 ## Treatment
 
-Correction of the underlying dietary deficiency is the most important step. Injectable vitamin A (retinol palmitate) can be administered by a veterinarian for acute, severe deficiency. Oral vitamin A supplementation is used for milder cases. Caution must be exercised with supplementation, as vitamin A is fat-soluble and excessive doses can cause toxicity (hypervitaminosis A). The diet should be transitioned to include vitamin A-rich foods such as sweet potato, carrots, dark leafy greens (kale, spinach, broccoli), red peppers, and formulated pelleted diets. Secondary infections require appropriate antimicrobial treatment.
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. Correction of the underlying dietary deficiency is the most important step. Injectable vitamin A (retinol palmitate) can be administered by a veterinarian for acute, severe deficiency. Oral vitamin A supplementation is used for milder cases. Caution must be exercised with supplementation, as vitamin A is fat-soluble and excessive doses can cause toxicity (hypervitaminosis A). The diet should be transitioned to include vitamin A-rich foods such as sweet potato, carrots, dark leafy greens (kale, spinach, broccoli), red peppers, and formulated pelleted diets. Secondary infections require appropriate antimicrobial treatment.
 
 ## Prevention
 
@@ -48,5 +50,4 @@ The prognosis is good if the deficiency is identified early and dietary changes 
 ## References
 
 - Merck Veterinary Manual – Nutritional Diseases of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/nutritional-diseases-of-pet-birds
-- VCA Animal Hospitals – Vitamin A Deficiency in Birds: https://vcahospitals.com/know-your-pet/vitamin-a-deficiency-in-birds
 - Lafeber Veterinary – Hypovitaminosis A: https://lafeber.com/vet/hypovitaminosis-a/

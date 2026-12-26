@@ -51,6 +51,9 @@ Green-winged Macaws need a minimum of 2–3 hours of supervised out-of-cage time
 - Supervised outdoor time in a secure aviary for natural sunlight exposure
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 - **Proventricular Dilatation Disease (PDD)**: This viral disease (avian bornavirus) is a significant concern in all large macaw species. It affects the nerves of the gastrointestinal tract, causing poor motility, weight loss, and undigested food in droppings.
 - **Psittacine Beak and Feather Disease (PBFD)**: A circoviral disease affecting feather quality, beak integrity, and immune function. Young birds are most susceptible.
 - **Aspergillosis**: A fungal infection of the respiratory tract caused by *Aspergillus* species. Stress, poor ventilation, and immunosuppression increase susceptibility.
@@ -59,7 +62,7 @@ Green-winged Macaws need a minimum of 2–3 hours of supervised out-of-cage time
 - **Atherosclerosis**: Progressive build-up of fatty deposits in arterial walls, particularly in birds fed high-fat diets over many years.
 - **Papillomatosis**: Macaws are prone to developing papillomas (benign growths) in the oral cavity, cloaca, and bile ducts, caused by a herpesvirus.
 - **Obesity**: Due to their large size and often sedentary captive lifestyle, Green-winged Macaws can be prone to weight gain, particularly when offered excessive nuts and seeds.
-- **Constricted Toe Syndrome**: A condition seen in chicks where fibers or dried tissue constrict blood flow to the toes, potentially causing toe loss if not addressed promptly.
+- **Constricted Toe Syndrome**: A condition seen in chicks where fibers or dried tissue constrict blood flow to the toes, potentially causing toe loss. Contact an avian veterinarian right away and never try to cut or pull the band at home.
 
 ## Breeding Information
 Green-winged Macaws typically reach sexual maturity at approximately 4–6 years of age, later than some smaller macaw species. In the wild, they nest in large tree cavities or cliff faces. In captivity, they require a very large, sturdy nesting box — approximately 61 cm x 61 cm x 122 cm (24 x 24 x 48 inches) — given their large body size.
@@ -70,5 +73,4 @@ The typical clutch size is 2–3 eggs. Incubation is performed primarily by the 
 - [VCA Hospitals - Macaws: General Information](https://vcahospitals.com/know-your-pet/macaws-general)
 - [Lafeber Company - Green-winged Macaw](https://lafeber.com/pet-birds/species/green-winged-macaw/)
 - [The Spruce Pets - Green-Winged Macaw: Bird Species Profile](https://www.thesprucepets.com/green-winged-macaws-390518)
-- [Beauty of Birds - Green-winged Macaws](https://www.beautyofbirds.com/greenwingedmacaws.html)
-- [Merck Veterinary Manual - Disorders and Diseases of Parrots](https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-parrots)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

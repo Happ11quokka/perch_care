@@ -37,6 +37,8 @@ Onset can be extremely rapid, especially with concentrated smoke exposure:
 - Seizures
 - Sudden death
 
+Any exposure to smoke or fumes is an emergency, even before signs appear: move the bird to fresh air and contact an avian veterinarian right now.
+
 ## Diagnosis
 
 Diagnosis is based on known smoke exposure combined with respiratory signs. Physical examination focuses on respiratory rate and quality, auscultation of lungs and air sacs, and assessment of consciousness and neurological status. Radiographs reveal pulmonary infiltrates, air sac opacification, and signs of pulmonary edema. Complete blood count may show an inflammatory response. Blood gas analysis, when available, reveals hypoxemia and potential carbon monoxide elevation. Carboxyhemoglobin levels can confirm carbon monoxide poisoning but are not always available for avian patients. Tracheal wash with cytology and culture helps guide treatment if secondary pneumonia develops.
@@ -45,9 +47,9 @@ Diagnosis is based on known smoke exposure combined with respiratory signs. Phys
 
 **Immediate first aid:**
 1. Remove the bird from the smoke-filled environment to fresh, clean air immediately
-2. Keep the bird warm and quiet, wrapped in a towel
-3. Do not give water or food until the bird is stable and alert
-4. Transport to an avian veterinarian as an emergency
+2. Contact an avian veterinarian right now and transport the bird as an emergency, even if it looks normal
+3. Keep the bird in a quiet carrier, handle it as little as possible, and do not press on its chest; do not warm it or cover the carrier if it is breathing with its beak open
+4. Do not give food or water by hand, dropper, or syringe
 
 **Veterinary treatment:**
 - **Oxygen therapy**: Supplemental oxygen in an oxygen cage or with a face mask is the most critical intervention
@@ -79,6 +81,6 @@ Prognosis depends on the type of smoke, concentration, duration of exposure, and
 
 ## References
 
-- https://vcahospitals.com/know-your-pet/teflon-toxicity-in-birds
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/toxicoses-of-pet-birds
+- https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/household-hazards-for-pet-birds
 - https://lafeber.com/vet/respiratory-system-in-birds/

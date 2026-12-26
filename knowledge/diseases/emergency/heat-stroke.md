@@ -33,6 +33,8 @@ All parrot species are susceptible to heat stroke. Species from temperate climat
 - Loss of consciousness
 - Death if not treated promptly
 
+Panting with the wings held away from the body is already an emergency: move the bird out of the heat and contact an avian veterinarian right now.
+
 ## Diagnosis
 
 Diagnosis is based on clinical signs combined with a history of heat exposure. Cloacal temperature measurement confirms hyperthermia. Physical examination reveals increased respiratory rate, tachycardia, and peripheral vasodilation. Blood work may show dehydration, electrolyte imbalances, and elevated liver and kidney enzymes indicating organ stress. In severe cases, disseminated intravascular coagulation (DIC) markers may be present.
@@ -40,12 +42,11 @@ Diagnosis is based on clinical signs combined with a history of heat exposure. C
 ## Treatment
 
 **Immediate first aid (before veterinary care):**
-- Move the bird to a cool, shaded area immediately
-- Mist the bird lightly with room-temperature water (not ice cold)
-- Place the bird near a fan for airflow
-- Offer cool (not cold) fresh water if the bird is conscious and able to drink
-- Do NOT immerse the bird in cold water or apply ice, as this causes peripheral vasoconstriction and traps core heat
-- Cool gradually; rapid cooling can cause shock
+- Move the bird out of the heat to a cooler, shaded, airy place and contact an avian veterinarian right now, even if it seems to recover
+- Do NOT use ice or a cold water bath, and do not point a fan or air conditioner directly at the bird
+- Do not warm the bird, and do not cover the cage or carrier
+- Leave fresh water within reach, but do not give water by hand, dropper, or syringe
+- Handle the bird as little as possible and do not press on its chest
 
 **Veterinary treatment:**
 - Intravenous or subcutaneous fluid therapy to correct dehydration and support circulation
@@ -61,18 +62,16 @@ Diagnosis is based on clinical signs combined with a history of heat exposure. C
 - Never leave a bird in a parked car, even for a few minutes
 - Ensure adequate ventilation in the bird's environment at all times
 - Provide fresh water at all times, especially in warm weather
-- Use air conditioning or fans during hot weather
+- Use air conditioning or fans during hot weather, without cold air blowing directly on the cage
 - Monitor indoor temperatures; maintain below 30 degrees Celsius (85 degrees Fahrenheit)
-- Mist birds with water during heat waves for cooling
 - Avoid transporting birds during the hottest parts of the day
 - Provide bathing opportunities for natural cooling behavior
 
 ## Prognosis
 
-Prognosis depends on the severity and duration of hyperthermia, as well as the speed of cooling and veterinary intervention. Mild heat stress caught early and treated promptly has a good prognosis. Moderate heat stroke with prompt treatment carries a fair to guarded prognosis. Severe hyperthermia with seizures, organ failure, or DIC carries a poor prognosis. Multi-organ failure following prolonged hyperthermia is frequently fatal despite aggressive treatment. Recovery may take several days, and secondary organ damage may not become apparent for 24-48 hours.
+Prognosis depends on the severity and duration of hyperthermia, as well as the speed of cooling and veterinary intervention. Mild heat stress caught early and treated promptly has a good prognosis. Moderate heat stroke with prompt treatment carries a fair to guarded prognosis. Severe hyperthermia with seizures, organ failure, or DIC carries a poor prognosis. Multi-organ failure following prolonged hyperthermia is frequently fatal despite aggressive treatment. Recovery may take several days, and secondary organ damage may not become apparent for 24-48 hours, so a bird that seems to have recovered still needs to be seen by a veterinarian right away.
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
+- https://kb.rspca.org.au/What-can-I-do-in-hot-weather-to-prevent-heatstroke-in-my-pet_353.html
 - https://lafeber.com/vet/basic-information-sheet-for-pet-birds/
-- https://beautyofbirds.com/heat-stroke-in-birds/

@@ -53,9 +53,12 @@ Hahn's Macaws are very energetic and playful. They should have at least 2–3 ho
 - Social interaction, as they are very people-oriented birds
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 - **Proventricular Dilatation Disease (PDD)**: Although more commonly associated with large macaws, Hahn's Macaws can also be affected by this viral condition (avian bornavirus) causing gastrointestinal and neurological signs.
 - **Psittacosis (Chlamydiosis)**: Bacterial infection caused by *Chlamydia psittaci*, presenting with respiratory signs, lethargy, and fluffed feathers.
-- **Conure Bleeding Syndrome**: Some small macaws and conures may be prone to unexplained bleeding episodes, potentially related to vitamin K or calcium deficiencies. Ensuring adequate dietary nutrition is important for prevention.
+- **Conure Bleeding Syndrome**: Some small macaws and conures may be prone to unexplained bleeding episodes, potentially related to vitamin K or calcium deficiencies. Ensuring adequate dietary nutrition is important for prevention. Unexplained bleeding or bleeding that does not stop is an emergency: contact an avian veterinarian right away.
 - **Aspergillosis**: Fungal respiratory infection, particularly in stressed or immunocompromised birds.
 - **Psittacine Beak and Feather Disease (PBFD)**: Circoviral disease that can affect feather and beak quality and compromise the immune system.
 - **Feather Destructive Behavior**: Can occur due to boredom, stress, hormonal issues, or lack of social interaction. Hahn's Macaws are social birds that can develop behavioral issues if left alone for extended periods.
@@ -71,6 +74,5 @@ The typical clutch size is 3–5 eggs (larger than most macaw species relative t
 ## References
 - [Lafeber Company - Hahn's Macaw](https://lafeber.com/pet-birds/species/hahns-macaw/)
 - [The Spruce Pets - Hahn's Macaw: Bird Species Profile](https://www.thesprucepets.com/hahns-macaw-390520)
-- [Beauty of Birds - Hahn's Macaw (Red-shouldered Macaw)](https://www.beautyofbirds.com/hahnsmacaws.html)
-- [PetMD - Hahn's Macaw](https://www.petmd.com/bird/breeds/hahns-macaw)
 - [VCA Hospitals - Macaws: General Information](https://vcahospitals.com/know-your-pet/macaws-general)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

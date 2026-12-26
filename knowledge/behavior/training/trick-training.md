@@ -88,7 +88,6 @@ Before attempting tricks, ensure the bird has:
 ## References
 
 - Lafeber Company – Teaching Your Bird: https://lafeber.com/pet-birds/teaching-your-bird/
-- VCA Animal Hospitals – Training Birds: https://vcahospitals.com/know-your-pet/training-birds
 - PetMD – How to Teach Your Bird Tricks: https://www.petmd.com/bird/how-train-bird
 - LafeberVet – Psittacine Behavior: https://lafeber.com/vet/psittacine-behavior-handling-restraint/
 - BirdTricks – Trick Training Resources: https://birdtricksstore.com/blogs/birdtricks-blog

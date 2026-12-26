@@ -28,6 +28,8 @@ Feather cysts are most commonly seen in canaries, where they are a well-recogniz
 - Multiple cysts may be present simultaneously
 - Discomfort or irritation causing the bird to pick at the area
 
+Contact an avian veterinarian the same day for a new lump, and right now if it is open or the bleeding does not stop.
+
 ## Diagnosis
 
 - **Physical examination**: Palpation of characteristic firm, subcutaneous masses along feather tracts, most commonly on the wings.
@@ -37,6 +39,8 @@ Feather cysts are most commonly seen in canaries, where they are a well-recogniz
 - **Viral testing**: PBFD and polyomavirus testing if viral cause is suspected.
 
 ## Treatment
+
+Do not squeeze, open, or pull anything out of a cyst at home. These treatments are done by an avian veterinarian:
 
 - **Surgical excision**: The definitive treatment. The entire cyst, including the follicle wall, must be removed to prevent recurrence. This is performed under general anesthesia.
 - **Incision and drainage**: A temporary measure that removes the accumulated material but typically results in recurrence because the abnormal follicle remains intact.
@@ -60,6 +64,5 @@ Prognosis is generally good for individual feather cysts treated with complete s
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/feather-disorders-of-pet-birds
+- https://www.merckvetmanual.com/bird-owners/disorders-and-diseases-of-birds/skin-and-feather-disorders-of-pet-birds
 - https://lafeber.com/vet/feather-cysts/
-- https://beautyofbirds.com/feather-cysts-in-birds/

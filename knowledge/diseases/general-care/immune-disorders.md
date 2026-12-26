@@ -38,13 +38,15 @@ Immunosuppression itself may not produce obvious signs until secondary infection
 - Frequent illness requiring antibiotic or antifungal treatment
 - Poor response to standard treatments
 
+Trouble breathing (open beak, tail bobbing with each breath, noisy breathing) or not eating at all means contact an avian veterinarian right now. Two or more signs of illness together also mean right now; for a single milder sign, contact one the same day.
+
 ## Diagnosis
 
 Diagnosing immunosuppression requires identifying both the immune deficiency and its underlying cause. Complete blood count may reveal leukopenia (low white blood cells), lymphopenia, or abnormal cell morphology. Blood chemistry panel assesses overall health and organ function. PCR testing identifies specific viral causes: circovirus (PBFD) and polyomavirus. Protein electrophoresis evaluates immunoglobulin levels and identifies chronic inflammation. Feather and blood samples can be tested for PBFD virus. Culture and sensitivity testing identifies secondary pathogens. Nutritional assessment through dietary history and blood levels of vitamin A, calcium, and other nutrients helps identify deficiencies. Stress assessment includes evaluating husbandry, environment, and social factors.
 
 ## Treatment
 
-Treatment focuses on addressing the underlying cause and managing secondary infections:
+Medicines and procedures in this section are prescribed or done by an avian veterinarian; do not try them at home. Treatment focuses on addressing the underlying cause and managing secondary infections:
 
 - **Nutritional support**: Correct dietary deficiencies with balanced pellet-based diet, vitamin A supplementation, and appropriate mineral support
 - **Stress reduction**: Environmental enrichment, appropriate social interaction, adequate sleep (10-12 hours of darkness), and minimizing stressors
@@ -73,6 +75,6 @@ Prognosis depends heavily on the underlying cause. Nutritional immunosuppression
 
 ## References
 
-- https://merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/disorders-and-diseases-of-pet-birds
+- https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/viral-diseases-of-pet-birds
 - https://vcahospitals.com/know-your-pet/psittacine-beak-and-feather-disease
 - https://lafeber.com/vet/psittacine-beak-and-feather-disease/

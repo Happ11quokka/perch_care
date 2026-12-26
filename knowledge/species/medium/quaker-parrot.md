@@ -45,6 +45,9 @@ A nutritionally balanced pellet-based diet should be supplemented with fresh fru
 Quaker Parrots are active, energetic birds that require daily out-of-cage time. They are natural builders and enjoy constructing nests from any available material, so providing safe weaving materials can be an excellent enrichment activity. Foraging toys, puzzle feeders, and a rotation of chewable toys help keep these intelligent birds mentally stimulated. Regular social interaction is essential, as these birds thrive on companionship.
 
 ## Common Health Issues
+
+**Contact an avian veterinarian right away, without waiting to see if it passes, for**: open-beak or noisy breathing, tail bobbing with each breath, bleeding that does not stop, a seizure or loss of balance, sitting on the cage floor, straining with a swollen belly, or not eating at all.
+
 - **Fatty liver disease (hepatic lipidosis)**: One of the most common health issues in Quaker Parrots, typically caused by a high-fat, seed-only diet and lack of exercise.
 - **Feather plucking and self-mutilation**: Can result from boredom, stress, or lack of social interaction; this species is particularly prone to these behaviors if neglected.
 - **Psittacosis (Chlamydiosis)**: A bacterial infection that can cause respiratory symptoms and is transmissible to humans.
@@ -59,4 +62,4 @@ Quaker Parrots are unique among parrots in building elaborate stick nests rather
 ## References
 - [Lafeber Pet Birds - Quaker Parakeet](https://lafeber.com/pet-birds/species/quaker-parakeet/)
 - [VCA Animal Hospitals - Quaker Parakeets](https://vcahospitals.com/know-your-pet/quaker-parakeets)
-- [Merck Veterinary Manual - Pet Birds](https://www.merckvetmanual.com/all-other-pets/pet-birds)
+- [Merck Veterinary Manual - Illness in Pet Birds](https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds)

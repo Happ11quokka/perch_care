@@ -101,7 +101,6 @@ A reinforcer is anything the bird finds rewarding enough to work for. Common rei
 ## References
 
 - Lafeber Company – Teaching Your Bird: https://lafeber.com/pet-birds/teaching-your-bird/
-- VCA Animal Hospitals – Training Birds: https://vcahospitals.com/know-your-pet/training-birds
 - PetMD – How to Train a Bird: https://www.petmd.com/bird/how-train-bird
 - LafeberVet – Psittacine Behavior, Handling, and Restraint: https://lafeber.com/vet/psittacine-behavior-handling-restraint/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds

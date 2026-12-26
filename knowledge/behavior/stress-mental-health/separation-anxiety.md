@@ -14,8 +14,8 @@ Separation anxiety in companion parrots is a behavioral condition characterized 
 
 ### Separation Anxiety
 - **Continuous, intense screaming** that does not subside after the owner leaves. May continue for hours.
-- **Feather plucking or self-mutilation** during the owner's absence.
-- **Refusal to eat** when the bonded person is away.
+- **Feather plucking or self-mutilation** during the owner's absence. Broken skin or bleeding needs an avian veterinarian right away.
+- **Refusal to eat** when the bonded person is away. A bird that is not eating at all needs an avian veterinarian right away, whatever the cause.
 - **Destructive behavior**: Excessive cage bar chewing, destroying toys frantically rather than playing.
 - **Extreme agitation upon departure**: Pacing, wing flapping, lunging at the cage bars as the owner prepares to leave.
 - **Excessive clinging** upon return: Refusing to be put down, frantic contact-seeking.
@@ -82,8 +82,8 @@ Separation anxiety in companion parrots is a behavioral condition characterized 
 
 ## References
 
-- VCA Animal Hospitals – Behavior of Birds: https://vcahospitals.com/know-your-pet/behavior-of-birds
+- Merck Veterinary Manual – Behavior of Pet Birds: https://www.merckvetmanual.com/bird-owners/choosing-and-taking-care-of-a-pet-bird/behavior-of-pet-birds
 - Lafeber Company – Separation Anxiety in Birds: https://lafeber.com/pet-birds/separation-anxiety-in-birds/
 - LafeberVet – Psittacine Behavior: https://lafeber.com/vet/psittacine-behavior-handling-restraint/
 - Merck Veterinary Manual – Management of Pet Birds: https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds
-- PetMD – Separation Anxiety in Birds: https://www.petmd.com/bird/behavior/separation-anxiety-birds
+- Merck Veterinary Manual – Illness in Pet Birds: https://www.merckvetmanual.com/bird-owners/routine-care-and-safety-of-birds/illness-in-pet-birds
