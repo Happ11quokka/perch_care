@@ -144,4 +144,60 @@ void main() {
     expect(await repo.sendUnsent(request(items: {ExportItem.photo})), 0);
     verifyNever(() => sync.processQueue());
   });
+
+  group('첫 기록일', () {
+    late Map<String, Object> answers;
+
+    setUp(() {
+      answers = {
+        '/pets/p1/weights/': [
+          {'recorded_date': '2026-11-10', 'weight': 38.6},
+          {'recorded_date': '2026-11-01', 'weight': 0},
+        ],
+        '/pets/p1/food-records/daily-totals': [
+          {'recorded_date': '2026-10-01', 'eaten_grams': null},
+          {'recorded_date': '2026-11-12', 'eaten_grams': 6},
+        ],
+        '/pets/p1/daily-records/': [
+          {'recorded_date': '2026-10-02', 'mood': null, 'notes': ' '},
+          {'recorded_date': '2026-11-11', 'mood': 'good', 'notes': null},
+        ],
+        '/pets/p1/health-checks/': [
+          {
+            'checked_at': '2026-10-03T03:00:00Z',
+            'check_type': 'food',
+            'status': 'normal',
+          },
+          {
+            'checked_at': '2026-10-04T03:00:00Z',
+            'check_type': 'droppings',
+            'status': 'error',
+          },
+        ],
+      };
+      when(() => api.get(any())).thenAnswer((i) async {
+        final reply = answers[i.positionalArguments.single];
+        return reply is Exception ? throw reply : reply;
+      });
+    });
+
+    test('파일에 들어갈 기록 가운데 가장 이른 날이다', () async {
+      expect(await repo.firstRecordDay('p1'), DateTime(2026, 11, 10));
+      (answers['/pets/p1/health-checks/']! as List).add({
+        'checked_at': DateTime(2026, 11, 3, 9).toUtc().toIso8601String(),
+        'check_type': 'droppings',
+        'status': 'normal',
+      });
+      expect(await repo.firstRecordDay('p1'), DateTime(2026, 11, 3));
+    });
+
+    test('기록이 없으면 null이고, 하나라도 받지 못하면 모른다', () async {
+      for (final path in answers.keys.toList()) {
+        answers[path] = <Object>[];
+      }
+      expect(await repo.firstRecordDay('p1'), isNull);
+      answers['/pets/p1/daily-records/'] = Exception('offline');
+      await expectLater(repo.firstRecordDay('p1'), throwsException);
+    });
+  });
 }

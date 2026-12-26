@@ -60,7 +60,22 @@ class WeightGraph extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final graph = ref.watch(weightGraphProvider(day));
     final weighedDays = ref.watch(weighedDaysProvider);
-    if (graph == null || weighedDays == 0) return const SizedBox.shrink();
+    if (graph == null) return const SizedBox.shrink();
+
+    // 왜 선이 없는지 그래프 바로 아래에서 알린다. 한 번도 재지 않았으면 이 글만 있다.
+    final quiet = PerchText.bodyS.copyWith(color: AppColors.textSecondary);
+    final needed = recordsForTrend - weighedDays;
+    final below = needed > 0
+        ? Text(
+            l10n.graph_needForTrend(needed),
+            textAlign: weighedDays == 0 ? null : TextAlign.center,
+            style: quiet,
+          )
+        : RecordedDaysText(
+            days: weighedDays,
+            sentence: (days) => l10n.graph_weightTotal(petName, days),
+          );
+    if (weighedDays == 0) return below;
 
     final values = graph.values;
     final recorded = l10n.graph_recorded(graph.totalDays, values.length);
@@ -105,16 +120,12 @@ class WeightGraph extends ConsumerWidget {
             selected: day,
             unit: (weight) => '${_weight(weight)}g',
             weeklyAverages: graph.weeklyAverages,
-            drawLine: weighedDays >= recordsForTrend,
+            drawLine: needed <= 0,
             joinWithin: DateTime.daysPerWeek,
             onSelectDay: onSelectDay,
           ),
         ),
-        Text(
-          l10n.graph_weightTotal(petName, weighedDays),
-          textAlign: TextAlign.center,
-          style: PerchText.bodyS.copyWith(color: AppColors.textSecondary),
-        ),
+        below,
       ],
     );
   }
@@ -174,7 +185,8 @@ class FoodGraph extends ConsumerWidget {
                   _grams(graph.low),
                   _grams(graph.high),
                 ),
-          caption: '${l10n.graph_dates(start, end)}\n$summary',
+          caption: l10n.graph_dates(start, end),
+          summary: summary,
           chart: graph.period == GraphPeriod.week
               ? _FoodBars(graph: graph, selected: day, onSelectDay: onSelectDay)
               : RecordChart(
@@ -208,15 +220,20 @@ class _Summarized extends StatelessWidget {
   const _Summarized({
     required this.label,
     required this.caption,
+    this.summary,
     required this.chart,
   });
 
   final String label;
   final String caption;
+
+  /// [caption] 줄의 오른쪽. 자리가 모자라면 다음 줄로 내려간다.
+  final String? summary;
   final Widget chart;
 
   @override
   Widget build(BuildContext context) {
+    final style = PerchText.caption.copyWith(color: AppColors.textSecondary);
     return Semantics(
       container: true,
       label: label,
@@ -225,9 +242,13 @@ class _Summarized extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.sm,
           children: [
-            Text(
-              caption,
-              style: PerchText.caption.copyWith(color: AppColors.textSecondary),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: AppSpacing.sm,
+              children: [
+                Text(caption, style: style),
+                if (summary case final summary?) Text(summary, style: style),
+              ],
             ),
             chart,
           ],

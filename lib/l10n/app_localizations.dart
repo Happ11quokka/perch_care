@@ -4843,8 +4843,8 @@ abstract class AppLocalizations {
   /// No description provided for @visitSummary_weightDays.
   ///
   /// In ko, this message translates to:
-  /// **'{count}일 기록했어요'**
-  String visitSummary_weightDays(int count);
+  /// **'{days} 기록했어요'**
+  String visitSummary_weightDays(String days);
 
   /// No description provided for @visitSummary_dailyRule.
   ///
@@ -4947,6 +4947,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'전체'**
   String get export_periodAll;
+
+  /// No description provided for @export_periodAllDates.
+  ///
+  /// In ko, this message translates to:
+  /// **'전체 ({dates})'**
+  String export_periodAllDates(String dates);
 
   /// No description provided for @export_period30.
   ///
@@ -7210,11 +7216,17 @@ abstract class AppLocalizations {
   /// **'{total}일 중 {days}일 기록'**
   String graph_recorded(int total, int days);
 
+  /// No description provided for @graph_dayCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}일'**
+  String graph_dayCount(int count);
+
   /// No description provided for @graph_weightTotal.
   ///
   /// In ko, this message translates to:
-  /// **'{name}의 체중 총 {count}일 기록 중'**
-  String graph_weightTotal(String name, int count);
+  /// **'{name}의 체중 총 {days} 기록 중'**
+  String graph_weightTotal(String name, String days);
 
   /// No description provided for @graph_weightSpoken.
   ///
@@ -7238,7 +7250,7 @@ abstract class AppLocalizations {
   /// No description provided for @graph_foodAverage.
   ///
   /// In ko, this message translates to:
-  /// **'먹은 양을 적은 {days}일 평균 {grams}g'**
+  /// **'{days}일 기록 · 평균 {grams}g'**
   String graph_foodAverage(int days, String grams);
 
   /// No description provided for @graph_foodUnknown.

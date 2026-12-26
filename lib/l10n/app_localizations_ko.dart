@@ -2757,8 +2757,8 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String visitSummary_weightDays(int count) {
-    return '$count일 기록했어요';
+  String visitSummary_weightDays(String days) {
+    return '$days 기록했어요';
   }
 
   @override
@@ -2821,6 +2821,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get export_periodAll => '전체';
+
+  @override
+  String export_periodAllDates(String dates) {
+    return '전체 ($dates)';
+  }
 
   @override
   String get export_period30 => '최근 30일';
@@ -4186,8 +4191,13 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String graph_weightTotal(String name, int count) {
-    return '$name의 체중 총 $count일 기록 중';
+  String graph_dayCount(int count) {
+    return '$count일';
+  }
+
+  @override
+  String graph_weightTotal(String name, String days) {
+    return '$name의 체중 총 $days 기록 중';
   }
 
   @override
@@ -4207,7 +4217,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String graph_foodAverage(int days, String grams) {
-    return '먹은 양을 적은 $days일 평균 ${grams}g';
+    return '$days일 기록 · 평균 ${grams}g';
   }
 
   @override
