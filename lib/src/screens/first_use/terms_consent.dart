@@ -100,7 +100,7 @@ class _TermsConsentSheetState extends State<TermsConsentSheet> {
             ),
             child: _CheckRow(
               label: l10n.terms_agreeAll,
-              style: PerchText.titleS,
+              style: PerchText.label,
               checked: _allAgreed,
               onTap: _toggleAll,
             ),

@@ -663,6 +663,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String records_weightYesterday(String weight) {
+    return '昨天 $weight g';
+  }
+
+  @override
   String records_weightLast(String weight, String date) {
     return '上次记录 $weight g · $date';
   }
@@ -716,7 +721,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String health_needRecords(int count) {
-    return '记录还不够。再称 $count 次，就能和平时比较';
+    return '再称 $count 次，就能和平时比较';
   }
 
   @override

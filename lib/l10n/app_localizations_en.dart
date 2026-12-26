@@ -687,6 +687,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String records_weightYesterday(String weight) {
+    return 'Yesterday $weight g';
+  }
+
+  @override
   String records_weightLast(String weight, String date) {
     return 'Last record $weight g · $date';
   }
@@ -748,7 +753,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: 'Weigh $count more times',
       one: 'Weigh 1 more time',
     );
-    return 'Not enough recent records. $_temp0 to compare with usual';
+    return '$_temp0 to compare with usual';
   }
 
   @override
