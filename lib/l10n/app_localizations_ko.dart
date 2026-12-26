@@ -3328,7 +3328,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hospital_hoursHospitalOnly => '병원 전체 시간이에요. 새를 보는 시간은 다를 수 있어요.';
 
   @override
-  String get hospital_hoursBird => '새를 진료하는 시간이에요';
+  String get hospital_hoursBird => '새를 진료하는 시간 기준이에요';
 
   @override
   String get hospital_address => '주소';
@@ -4077,6 +4077,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get hospital_hospitalOpenOnly => '병원은 진료 시간이에요 · 새 진료는 전화로 문의';
+
+  @override
+  String get hospital_nightConfirmed => '야간 조류 진료';
 
   @override
   String hospital_nightConfirmedOn(String date) {

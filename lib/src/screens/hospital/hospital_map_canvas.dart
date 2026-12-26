@@ -1,16 +1,14 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_naver_map/flutter_naver_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../models/hospital.dart';
 import '../../theme/colors.dart';
 import '../../theme/durations.dart';
 import '../../view_models/hospital/hospital_pin_groups.dart';
 import '../../view_models/hospital/hospital_search_view_model.dart';
+import 'hospital_pin_image.dart';
 
 /// 지도 그림을 만드는 곳. SDK가 없는 테스트에서는 바꿔 끼운다.
 final hospitalMapCanvasProvider = Provider<
@@ -109,12 +107,12 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
       for (final asset in [
         _hereAsset,
         _clusterAsset,
-        for (final kind in HospitalPinKind.values) ...[
-          kind.asset(selected: false),
-          kind.asset(selected: true),
-        ],
+        for (final kind in HospitalPinKind.values) kind.asset(selected: false),
       ]) {
-        _images[asset] = await _image(asset, ratio);
+        _images[asset] = await NOverlayImage.fromByteArray(
+          await mapImage(asset, pixelRatio: ratio),
+          cacheKey: '$asset@$ratio',
+        );
       }
     });
     _do((map) => _showArea(map, animated: false));
@@ -144,27 +142,6 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
     if (pinsChanged || old.selectedId != widget.selectedId) _do(_drawSelected);
     if (old.here != widget.here) _do(_drawHere);
     if (old.areaKey != widget.areaKey) _do(_showArea);
-  }
-
-  static Future<NOverlayImage> _image(String asset, double ratio) async {
-    final info = await vg.loadPicture(SvgAssetLoader(asset), null);
-    final recorder = ui.PictureRecorder();
-    Canvas(recorder)
-      ..scale(ratio)
-      ..drawPicture(info.picture);
-    final picture = recorder.endRecording();
-    final image = await picture.toImage(
-      (info.size.width * ratio).ceil(),
-      (info.size.height * ratio).ceil(),
-    );
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    info.picture.dispose();
-    picture.dispose();
-    image.dispose();
-    return NOverlayImage.fromByteArray(
-      bytes!.buffer.asUint8List(),
-      cacheKey: '$asset@$ratio',
-    );
   }
 
   static NLatLng _at(GeoPoint point) =>
@@ -240,25 +217,43 @@ class _HospitalMapCanvasState extends State<HospitalMapCanvas> {
         : (chosen, alone == null ? _position(chosen) : _at(alone.center));
     if (selected == _selected) return;
     _selected = selected;
-    if (_selectedMarker case final marker?) {
+    if (_selectedMarker case final old?) {
       _selectedMarker = null;
-      await map.deleteOverlay(marker.info);
+      await map.deleteOverlay(old.info);
     }
-    if (selected == null) return;
+    if (selected == null || !mounted) return;
+    final marker = await _namedMarker(selected);
+    _selectedMarker = marker;
+    await map.addOverlay(marker);
+  }
+
+  Future<NMarker> _namedMarker((HospitalPin, NLatLng) selected) async {
     final (pin, position) = selected;
-    final marker = NMarker(
+    final asset = pin.kind.asset(selected: true);
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    final textScaler = MediaQuery.textScalerOf(context);
+    final (:png, :size) = await namedPinImage(
+      asset,
+      pinSize: _selectedPinSize,
+      name: pin.name,
+      textScaler: textScaler,
+      pixelRatio: ratio,
+    );
+    return NMarker(
       id: 'selected',
       position: position,
-      icon: _images[pin.kind.asset(selected: true)],
-      size: _selectedPinSize,
-      caption: NOverlayCaption(text: pin.name, color: AppColors.textPrimary),
+      icon: await NOverlayImage.fromByteArray(
+        png,
+        cacheKey: '$asset@$ratio ${textScaler.scale(100)} ${pin.name}',
+      ),
+      size: size,
+      // 이름이 아래에 붙어 있어도 핀의 끝이 병원 자리를 가리킨다.
+      anchor: NPoint(0.5, _selectedPinSize.height / size.height),
       isHideCollidedSymbols: true,
     )
       ..setGlobalZIndex(_selectedZIndex)
       // 누른 것이 아래의 지도로 넘어가 선택이 풀리지 않게 한다.
       ..setOnTapListener((_) {});
-    _selectedMarker = marker;
-    await map.addOverlay(marker);
   }
 
   Future<void> _drawHere(NaverMapController map) async {

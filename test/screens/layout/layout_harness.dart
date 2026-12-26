@@ -507,6 +507,7 @@ final _visitSummary = VisitSummary(
 );
 
 final _hospitals = HospitalDirectory(
+  receivedAt: DateTime(2026, 12, 9, 9, 41),
   hospitals: [
     Hospital(
       id: 'h1',

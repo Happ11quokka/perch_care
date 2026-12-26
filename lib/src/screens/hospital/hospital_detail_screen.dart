@@ -154,13 +154,13 @@ class _Detail extends ConsumerWidget {
     final region = hospital.region;
     final now = ref.watch(clockProvider)();
     final outdated = l10n.hospitalOutdated(hospital, now);
-    final night = l10n.hospitalNightCare(hospital, now);
+    final verifiedOn = hospital.confirmed ? hospital.verifiedOn : null;
+    final night = l10n.hospitalNightCare(hospital, now, shownDate: verifiedOn);
     final where = [
       ?distance,
       if (region != null) l10n.hospitalRegionName(region),
       ?night,
     ].join(' · ');
-    final verifiedOn = hospital.verifiedOn;
     final hasPhone = hospital.phone != null;
     return PerchCard(
       padding: const EdgeInsets.all(18),

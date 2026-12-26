@@ -5755,7 +5755,7 @@ abstract class AppLocalizations {
   /// No description provided for @hospital_hoursBird.
   ///
   /// In ko, this message translates to:
-  /// **'새를 진료하는 시간이에요'**
+  /// **'새를 진료하는 시간 기준이에요'**
   String get hospital_hoursBird;
 
   /// No description provided for @hospital_address.
@@ -7047,6 +7047,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'병원은 진료 시간이에요 · 새 진료는 전화로 문의'**
   String get hospital_hospitalOpenOnly;
+
+  /// No description provided for @hospital_nightConfirmed.
+  ///
+  /// In ko, this message translates to:
+  /// **'야간 조류 진료'**
+  String get hospital_nightConfirmed;
 
   /// No description provided for @hospital_nightConfirmedOn.
   ///

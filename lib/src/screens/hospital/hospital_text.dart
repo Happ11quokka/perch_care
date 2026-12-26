@@ -1,5 +1,4 @@
-import 'dart:ui' show Locale;
-
+import 'package:flutter/material.dart' show DateUtils, Locale;
 import 'package:intl/intl.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -170,16 +169,25 @@ extension HospitalText on AppLocalizations {
             })
           : null;
 
-  /// 밤에 새를 보는지. 볼 것처럼 보이지도 않고 아는 것도 없으면 null.
-  String? hospitalNightCare(Hospital hospital, DateTime now) {
+  /// 밤에 새를 보는지. 볼 것처럼 보이지도 않고 아는 것도 없으면 null. 확인한 날이 화면에 따로
+  /// 적은 [shownDate]와 같으면 날짜를 되풀이하지 않는다.
+  String? hospitalNightCare(
+    Hospital hospital,
+    DateTime now, {
+    DateTime? shownDate,
+  }) {
     if (hospital.confirmationOutdatedAt(now)) {
       // 오래됐다는 말은 [hospitalOutdated]가 병원 전체에 한 번 한다.
       return hospital.looksOpenAtNight ? hospital_nightAsk : null;
     }
     if (hospital.nightBirdCareVerifiedOn case final verifiedOn?
         when hospital.nightBirdCareValidUntil != null) {
+      final confirmed = hospital.nightCareConfirmedAt(now);
+      if (DateUtils.isSameDay(verifiedOn, shownDate)) {
+        return confirmed ? hospital_nightConfirmed : hospital_nightAsk;
+      }
       final date = DateFormat.yMMMd(localeName).format(verifiedOn);
-      return hospital.nightCareConfirmedAt(now)
+      return confirmed
           ? hospital_nightConfirmedOn(date)
           : hospital_nightOutdated(date);
     }

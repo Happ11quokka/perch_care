@@ -1,9 +1,10 @@
-// 급할 때 390×844의 첫 화면에서 스크롤 없이 전화하고 나갈 수 있는지, 탭까지 포함한 실제
-// 라우트로 확인한다.
+// 병원 찾기의 첫 화면. 급할 때 390×844에서 스크롤 없이 전화하고 나갈 수 있는지, 머리의
+// 필터가 숨지 않는지 탭까지 포함한 실제 라우트로 확인한다.
 // ignore_for_file: invalid_use_of_visible_for_testing_member
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,6 +14,7 @@ import 'package:perch_care/src/repositories/location_repository.dart';
 import 'package:perch_care/src/router/app_router.dart';
 import 'package:perch_care/src/router/route_helpers.dart';
 import 'package:perch_care/src/router/route_paths.dart';
+import 'package:perch_care/src/widgets/perch/perch.dart';
 
 import '../layout/layout_harness.dart';
 
@@ -30,10 +32,16 @@ void main() {
     when(() => location.isAllowed()).thenAnswer((_) async => false);
   });
 
-  Future<void> open(WidgetTester tester, String language, String path) async {
+  Future<void> open(
+    WidgetTester tester,
+    String language,
+    String path, {
+    double width = 390,
+    double scale = 1,
+  }) async {
     tester.view
       ..devicePixelRatio = 1
-      ..physicalSize = const Size(390, 844)
+      ..physicalSize = Size(width, 844)
       ..padding = const FakeViewPadding(top: 44, bottom: 20)
       ..viewPadding = const FakeViewPadding(top: 44, bottom: 20);
     addTearDown(tester.view.reset);
@@ -46,7 +54,7 @@ void main() {
     await tester.pumpWidget(layoutApp(
       router,
       language: language,
-      scale: 1,
+      scale: scale,
       container: layoutContainer(LayoutWorld(), [
         locationRepositoryProvider.overrideWithValue(location),
       ]),
@@ -62,6 +70,76 @@ void main() {
 
   for (final language in ['ko', 'en', 'zh']) {
     final l10n = lookupAppLocalizations(Locale(language));
+    final everywhere = l10n.hospital_regionChip(l10n.hospital_regionAll);
+    final filters = [
+      l10n.hospital_emergency,
+      l10n.hospital_todayVisit,
+      l10n.hospital_phoneConsult,
+      l10n.hospital_nearMe,
+      everywhere,
+    ];
+
+    testWidgets('$language: 필터는 옆으로 넘기는 한 줄이고, 병원 수와 받은 시각도 한 줄이다',
+        (tester) async {
+      await open(tester, language, '${RoutePaths.angbaksa}/hospitals');
+      double middle(String text) => tester.getCenter(find.text(text)).dy;
+      expect({for (final filter in filters) middle(filter)}, hasLength(1));
+      expect(
+        middle(l10n.hospital_sortName(3)),
+        middle(l10n.hospital_listFrom(
+          DateFormat.MMMd(language).add_jm().format(DateTime(2026, 12, 9, 9, 41)),
+        )),
+      );
+      await tester.ensureVisible(find.text(everywhere));
+      await layoutFrames(tester);
+      expect(find.text(everywhere).hitTestable(), findsOneWidget);
+    });
+
+    for (final width in [320.0, 390.0]) {
+      testWidgets('$language: 폭 ${width.toInt()}에서 켠 필터가 모두 화면에 남는다',
+          (tester) async {
+        await open(
+          tester,
+          language,
+          '${RoutePaths.angbaksa}/hospitals',
+          width: width,
+        );
+        await tester.ensureVisible(find.text(l10n.hospital_phoneConsult));
+        await layoutFrames(tester);
+        await tester.tap(find.text(l10n.hospital_phoneConsult));
+        await layoutFrames(tester);
+        await tester.ensureVisible(find.text(everywhere));
+        await layoutFrames(tester);
+        await tester.tap(find.text(everywhere));
+        await layoutFrames(tester);
+        final busan = l10n.hospital_region('busan');
+        await tester.tap(find.text(l10n.hospital_regionCount(busan, '1')));
+        await layoutFrames(tester);
+
+        for (final on in [
+          l10n.hospital_phoneConsult,
+          l10n.hospital_regionChip(busan),
+        ]) {
+          final rect = tester.getRect(
+            find.ancestor(of: find.text(on), matching: find.byType(PerchChip)),
+          );
+          expect(rect.left, greaterThanOrEqualTo(0), reason: on);
+          expect(rect.right, lessThanOrEqualTo(width), reason: on);
+        }
+      });
+    }
+
+    testWidgets('$language: 큰 글씨에서는 필터를 넘기지 않아도 모두 보인다', (tester) async {
+      await open(
+        tester,
+        language,
+        '${RoutePaths.angbaksa}/hospitals',
+        scale: 2,
+      );
+      for (final filter in filters) {
+        expectOnScreen(tester, find.text(filter));
+      }
+    });
 
     testWidgets('$language: 위치 없이 연 응급 목록의 첫 화면에서 전화할 수 있다', (tester) async {
       await open(
