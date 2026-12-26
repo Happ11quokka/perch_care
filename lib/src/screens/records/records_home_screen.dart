@@ -82,6 +82,17 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _reload);
+    // 쉼터가 잰 체중으로 축하할 일수가 되면 저장한 때처럼 시트를 연다. 저장한 때는
+    // _record가 이어서 기다린다. 이 화면보다 먼저 정해졌을 수도 있어 지금 값도 본다.
+    ref.listenManual(
+      streakViewModelProvider.select(
+        (streak) => streak.valueOrNull?.shouldCelebrate ?? false,
+      ),
+      (_, due) {
+        if (due) unawaited(_celebrateStreak());
+      },
+      fireImmediately: true,
+    );
   }
 
   @override
@@ -376,16 +387,6 @@ class _RecordsHomeScreenState extends ConsumerState<RecordsHomeScreen> {
     final pet = activePet.valueOrNull;
     // 분할 버튼이나 새를 바꾸는 동안에도 캘린더에서 보던 달과 날짜를 기억한다.
     ref.listen(recordsCalendarViewModelProvider, (_, _) {});
-    // 쉼터가 잰 체중으로 축하할 일수가 되면 저장한 때처럼 시트를 연다. 저장한 때는
-    // _record가 이어서 기다린다.
-    ref.listen(
-      streakViewModelProvider.select(
-        (streak) => streak.valueOrNull?.shouldCelebrate ?? false,
-      ),
-      (_, due) {
-        if (due) unawaited(_celebrateStreak());
-      },
-    );
 
     final Widget body;
     if (pet == null && activePet.isLoading) {

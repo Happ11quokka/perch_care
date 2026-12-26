@@ -96,7 +96,9 @@ class RecordExportRepositoryImpl implements RecordExportRepository {
     final all = [...sent, ...added];
     if (all.isEmpty) return null;
     final first = all.reduce((a, b) => a.isBefore(b) ? a : b);
-    if (removed.contains(first) && !added.contains(first)) {
+    // 메모는 저장할 때마다 큐에 따로 쌓여, 그날 적은 것이 있어도 뒤에 비웠을 수 있다.
+    if (removed.contains(first) &&
+        (item == ExportItem.memo || !added.contains(first))) {
       throw StateError('첫날에 남는 기록이 있는지 모른다');
     }
     return first;

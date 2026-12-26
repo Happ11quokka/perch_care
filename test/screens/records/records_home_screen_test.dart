@@ -1709,6 +1709,7 @@ void main() {
     Future<void> openOnSeventhDay(
       WidgetTester tester, [
       List<Override> more = const [],
+      bool readStreakFirst = false,
     ]) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(390, 844);
@@ -1722,6 +1723,7 @@ void main() {
         ...more,
       ]);
       addTearDown(container.dispose);
+      if (readStreakFirst) await container.read(streakViewModelProvider.future);
       final router = GoRouter(
         navigatorKey: rootNavigatorKey,
         routes: AppRouter.router.configuration.routes,
@@ -1980,6 +1982,70 @@ void main() {
         expect(find.text(praise), findsOneWidget);
       });
     }
+
+    group('시트가 열리기 전에 앱이 꺼졌으면', () {
+      setUp(() {
+        final now = DateTime.now();
+        records = [
+          WeightRecord(
+            id: 'm-shelter',
+            petId: 'p1',
+            date: DateTime(now.year, now.month, now.day),
+            weight: 38.6,
+            source: 'shelter',
+            createdAt: DateTime(2026),
+          ),
+        ];
+      });
+
+      /// 앱이 꺼진다. 휴대폰에 남긴 것만 남는다.
+      Future<void> killApp(WidgetTester tester) async {
+        expect(find.text(praise), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 5));
+      }
+
+      testWidgets('연속 기록을 기다리던 중이어도 다시 켜서 받은 뒤에 한 번 열린다', (tester) async {
+        shelterOn = true;
+        streakAnswer = Completer<void>();
+        await openOnSeventhDay(tester);
+        await killApp(tester);
+
+        final answer = streakAnswer = Completer<void>();
+        await openOnSeventhDay(tester);
+        await wait(tester, 5);
+        expect(find.text(praise), findsNothing);
+        answer.complete();
+        await tester.pumpAndSettle();
+        await wait(tester);
+        expect(find.text(praise), findsOneWidget);
+        await closeSheet(tester);
+
+        await killApp(tester);
+        await openOnSeventhDay(tester);
+        await wait(tester, 5);
+        expect(find.text(praise), findsNothing);
+      });
+
+      testWidgets('다시 켠 뒤 기록 탭보다 먼저 연속 기록을 읽었어도 열린다', (tester) async {
+        shelterOn = true;
+        await openOnSeventhDay(tester);
+        await killApp(tester);
+        await openOnSeventhDay(tester, const [], true);
+        await wait(tester);
+        expect(find.text(praise), findsOneWidget);
+      });
+
+      testWidgets('쉼터 스위치가 꺼져 있으면 다시 켜도 열리지 않는다', (tester) async {
+        records = [];
+        await weighOnSeventhDay(tester);
+        await killApp(tester);
+        await openOnSeventhDay(tester);
+        await wait(tester, 5);
+        expect(find.textContaining('7일째'), findsOneWidget);
+        expect(find.text(praise), findsNothing);
+      });
+    });
 
     testWidgets('열지 못해도 기록 알림은 권한다', (tester) async {
       await weighOnSeventhDay(tester, [

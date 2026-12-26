@@ -253,6 +253,18 @@ void main() {
       );
     });
 
+    test('첫날의 메모를 적었다가 비운 것이 둘 다 못 갔으면 모른다', () async {
+      final type = SyncService.dailyNoteType;
+      queue[type] = [
+        item(type, '2026-11-01', {'mood': 'good'}),
+        item(type, '2026-11-01', {'mood': null, 'notes': null}),
+      ];
+      await expectLater(
+        repo.firstRecordDay('p1', ExportItem.memo),
+        throwsStateError,
+      );
+    });
+
     test('첫날의 것을 지우고 아직 못 보냈으면 모른다. 그날 새로 잰 것이 있으면 그날이다', () async {
       final type = SyncService.weightMeasurementType;
       queue[type] = [

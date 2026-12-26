@@ -70,10 +70,16 @@ class StreakViewModel extends AsyncNotifier<StreakState?>
       _requestId++;
     });
 
+    // +1은 보였는데 시트를 열기 전에 앱이 꺼졌으면 이어서 연다.
+    final shown = await _shownOn(ref.read(todayProvider));
+    final sheetDue = shown.contains(StreakMoment.gain) &&
+        !shown.contains(StreakMoment.sheet);
     final streak = await _local();
     // build가 끝난 뒤에 시작해야 결과가 덮이지 않는다.
     unawaited(Future(refresh));
-    return streak == null ? null : _show(streak);
+    if (streak != null) return _show(streak, celebrationPending: sheetDue);
+    _sheetWhenReceived = sheetDue;
+    return null;
   }
 
   /// 서버가 센 값으로 맞춘다. 못 받으면 기기가 아는 값을 보여 준다.
@@ -99,7 +105,8 @@ class StreakViewModel extends AsyncNotifier<StreakState?>
     final after = _show(streak);
     final counted = !before.countedToday && after.countedToday;
     // 오늘 체중을 지우고 다시 재도 시트는 그날 한 번이다.
-    final sheetShown = counted && await _sheetShownOn(after.today);
+    final sheetShown = counted &&
+        (await _shownOn(after.today)).contains(StreakMoment.sheet);
     state = AsyncData(
       _show(
         streak,
@@ -191,13 +198,13 @@ class StreakViewModel extends AsyncNotifier<StreakState?>
     );
   }
 
-  /// 체중은 이미 저장했으므로 읽지 못해도 저장이 실패한 것이 되지 않게 한다.
-  Future<bool> _sheetShownOn(DateTime day) async {
+  /// 읽지 못하면 보인 것이 없다고 본다. 그 때문에 연속 기록이나 체중 저장이 실패하지 않는다.
+  Future<Set<StreakMoment>> _shownOn(DateTime day) async {
     try {
-      return (await _repo.shownOn(day)).contains(StreakMoment.sheet);
+      return await _repo.shownOn(day);
     } catch (e) {
       if (kDebugMode) debugPrint('[Streak] shown failed: $e');
-      return false;
+      return const {};
     }
   }
 

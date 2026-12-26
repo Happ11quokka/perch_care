@@ -87,7 +87,7 @@ class WeightCelebrationViewModel extends Notifier<WeightCelebration?> {
     try {
       if (await shelter.sawFirstWeight(petId, today)) return;
       final byHand = weights.allOn(today).any((record) => !record.isShelter);
-      // 남긴 뒤에 읽다가 실패하면 그날의 축하를 잃는다. 먼저 다 읽는다.
+      // 봤다고 먼저 남기면, 축하를 준비하다 실패했을 때 그날 다시 하지 못한다.
       final gained = !byHand &&
           await ref.read(streakViewModelProvider.notifier).celebrateToday();
       await shelter.rememberFirstWeight(petId, today);

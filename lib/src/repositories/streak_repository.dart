@@ -8,12 +8,13 @@ import '../services/api/api_client.dart';
 import '../services/api/token_service.dart';
 import '../services/sync/sync_service.dart';
 
-/// 이 휴대폰에서 하루에 한 번만 보이는 것. 손으로 저장한 체중과 쉼터가 잰 체중이 함께 쓴다.
+/// 이 휴대폰에서 오늘 이미 보였는지 남기는 것. 손으로 저장한 체중과 쉼터가 잰 체중이 함께
+/// 쓴다.
 enum StreakMoment {
-  /// 배지의 `+1`
+  /// 배지의 `+1`. 쉼터 기능이 켜져 있을 때만 남기고, 그때는 하루에 한 번만 보인다.
   gain,
 
-  /// 7·30·100일의 축하 시트
+  /// 7·30·100일의 축하 시트. 언제나 하루에 한 번만 열린다.
   sheet,
 }
 
