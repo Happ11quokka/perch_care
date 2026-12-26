@@ -71,7 +71,18 @@ class _HospitalSearchScreenState extends ConsumerState<HospitalSearchScreen> {
                     // 지도는 한국뿐이고, 글자가 크면 이 줄이 지도 자리를 다 차지한다.
                     if (state.hasChinese && !onMap) _AreaRow(state.area),
                     _FilterRow(state),
-                    _CountRow(state, onMap: onMap),
+                    if (onMap || !usesTightText(context))
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.lg,
+                          AppSpacing.xs,
+                          AppSpacing.lg,
+                          AppSpacing.sm,
+                        ),
+                        child: _CountRow(state, onMap: onMap),
+                      )
+                    else
+                      const SizedBox(height: AppSpacing.sm),
                   ],
                 ],
               ),
@@ -289,34 +300,26 @@ class _CountRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final (:results, :confirmed, elsewhere: _) = state.shown;
     final count = results.length;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.xs,
-        AppSpacing.lg,
-        AppSpacing.sm,
-      ),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        spacing: AppSpacing.md,
-        children: [
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              // 전화해 볼 병원까지 그 진료를 하는 곳으로 세지 않는다.
-              state.need != null && confirmed > 0
-                  ? l10n.hospitalNeedCount(state.need!, confirmed)
-                  : onMap || state.need != null
-                  ? l10n.hospital_mapCount(count)
-                  : state.position == null || state.area != HospitalArea.korea
-                  ? l10n.hospital_sortName(count)
-                  : l10n.hospital_sortDistance(count),
-              style: PerchText.caption.copyWith(color: AppColors.textSecondary),
-            ),
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: AppSpacing.md,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            // 전화해 볼 병원까지 그 진료를 하는 곳으로 세지 않는다.
+            state.need != null && confirmed > 0
+                ? l10n.hospitalNeedCount(state.need!, confirmed)
+                : onMap || state.need != null
+                ? l10n.hospital_mapCount(count)
+                : state.position == null || state.area != HospitalArea.korea
+                ? l10n.hospital_sortName(count)
+                : l10n.hospital_sortDistance(count),
+            style: PerchText.caption.copyWith(color: AppColors.textSecondary),
           ),
-          HospitalListAge(state),
-        ],
-      ),
+        ),
+        HospitalListAge(state),
+      ],
     );
   }
 }
@@ -344,6 +347,8 @@ class _Results extends ConsumerWidget {
 
     // 급하면 첫 화면에서 바로 전화할 수 있게 병원 앞에는 짧은 안내만 둔다.
     final before = [
+      // 글자가 크면 필터가 여러 줄이라, 머리에 두면 목록이 보일 자리가 없다.
+      if (usesTightText(context)) _CountRow(state, onMap: false),
       if (!korean)
         HospitalCityPicker(state: state, onSelected: viewModel.selectRegion),
       if (mapUnavailable) HospitalNotice(title: l10n.hospital_mapUnavailable),
