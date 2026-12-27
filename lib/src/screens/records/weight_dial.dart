@@ -189,6 +189,21 @@ class _DialPainter extends CustomPainter {
         ..color = AppColors.surfaceSunken,
     );
 
+    // 가운데에서 바늘까지 칠해 얼마나 달라졌는지 보인다.
+    if (offset != 0) {
+      canvas.drawArc(
+        Rect.fromCircle(center: _hub, radius: 64),
+        -math.pi / 2,
+        offset.clamp(-_range, _range) * _tick,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 10
+          ..strokeCap = StrokeCap.round
+          ..color = AppColors.brandPrimary,
+      );
+    }
+
     for (var i = -_range; i <= _range; i++) {
       final big = i % 5 == 0;
       final direction = _direction(i);

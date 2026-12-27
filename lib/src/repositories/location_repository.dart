@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:geolocator_android/geolocator_android.dart';
 import 'package:geolocator_platform_interface/geolocator_platform_interface.dart';
 
 import '../models/hospital.dart';
@@ -95,20 +97,34 @@ class LocationRepositoryImpl implements LocationRepository {
     }
   }
 
+  /// 안드로이드는 휴대폰의 위치 기능만 쓴다. Google 서비스로 찾으면 "위치 정확도"를 켜라는
+  /// Google 창이 뜨고, 거절하고 돌아올 때마다 다시 찾느라 창이 끝없이 떴다.
+  /// 그 정확도를 꺼 둔 휴대폰은 GPS로만 찾을 수 있는데, 정확도를 높게 요청해야 GPS를 켠다.
+  static LocationSettings get _settings =>
+      defaultTargetPlatform == TargetPlatform.android
+          ? AndroidSettings(
+              accuracy: LocationAccuracy.high,
+              timeLimit: _timeLimit,
+              forceLocationManager: true,
+            )
+          : const LocationSettings(
+              accuracy: LocationAccuracy.medium,
+              timeLimit: _timeLimit,
+            );
+
   Future<Position> _position() async {
     try {
       return await _geolocator
           .getCurrentPosition(
-            locationSettings: const LocationSettings(
-              accuracy: LocationAccuracy.medium,
-              timeLimit: _timeLimit,
-            ),
+            locationSettings: _settings,
           )
           // 플러그인이 끝내 답하지 않아도 화면이 기다리지 않게 한다.
           .timeout(_timeLimit + const Duration(seconds: 2));
     } on TimeoutException {
       // 실내에서 느릴 때가 많다. 방금 전 위치가 있으면 그것으로 충분하다.
-      final last = await _geolocator.getLastKnownPosition();
+      final last = await _geolocator.getLastKnownPosition(
+        forceLocationManager: true,
+      );
       if (last == null ||
           DateTime.now().difference(last.timestamp) > _lastKnownMaxAge) {
         rethrow;

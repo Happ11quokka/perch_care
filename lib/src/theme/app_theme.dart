@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'colors.dart';
 import 'typography.dart';
 import 'radius.dart';
@@ -9,6 +10,23 @@ import 'radius.dart';
 /// MaterialApp의 theme 속성에 사용
 class AppTheme {
   AppTheme._();
+
+  /// 밝은 화면 위의 시계와 배터리. `main.dart`가 앱 전체의 바탕으로 둔다.
+  ///
+  /// 아래쪽 내비게이션 막대는 휴대폰이 정하게 둔다. `SystemUiOverlayStyle.dark`를 쓰면
+  /// 그것까지 바뀐다.
+  static const SystemUiOverlayStyle darkStatusBar = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarBrightness: Brightness.light,
+  );
+
+  /// 어두운 화면(사진 촬영) 위의 시계와 배터리.
+  static const SystemUiOverlayStyle lightStatusBar = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.dark,
+  );
 
   /// 앱 전역 페이지 전환 정책.
   /// - iOS: Cupertino 슬라이드 유지 → 가장자리 뒤로가기 스와이프 제스처 보존
