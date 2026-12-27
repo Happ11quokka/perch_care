@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:perch_care/l10n/app_localizations.dart';
 import 'package:perch_care/src/screens/login/login_screen.dart';
 import 'package:perch_care/src/services/firebase/firebase_init.dart';
+import 'package:perch_care/src/services/google/google_client_ids.dart';
 import 'package:perch_care/src/services/google/google_services.dart';
 import 'package:perch_care/src/services/push/push_notification_service.dart';
 import 'package:perch_care/src/utils/platform_support.dart';
@@ -42,6 +43,13 @@ void main() {
     phoneAnswers(() async => throw PlatformException(code: 'x'));
     await GoogleServices.check();
     expect(canStartGoogleSignIn, isTrue);
+  });
+
+  test('안드로이드만 웹 종류의 ID로 토큰을 받고, iOS는 출시된 앱과 같다', () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    expect(GoogleClientIds.server, startsWith('351000470573-gn7n7j'));
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    expect(GoogleClientIds.server, startsWith('351000470573-ivirja'));
   });
 
   test('푸시를 등록하거나 권한을 묻지 않는다', () async {

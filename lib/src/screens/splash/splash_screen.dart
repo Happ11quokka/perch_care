@@ -10,6 +10,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../../models/pet.dart';
 import '../../providers/pet_providers.dart';
 import '../../providers/repository_providers.dart';
+import '../../services/google/google_client_ids.dart';
 import '../../services/google/google_services.dart';
 import '../../services/api/api_client.dart';
 import '../../services/api/token_service.dart';
@@ -194,10 +195,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   Future<void> _initGoogleSignIn() async {
     try {
       await GoogleSignIn.instance.initialize(
-        clientId:
-            '351000470573-9cu20o306ho5jepgee2b474jnd0ah08b.apps.googleusercontent.com',
-        serverClientId:
-            '351000470573-ivirja6bvfpqk0rsg1shd048erdk1tv4.apps.googleusercontent.com',
+        clientId: GoogleClientIds.ios,
+        serverClientId: GoogleClientIds.server,
       );
       debugPrint('[Splash] GoogleSignIn initialized');
     } catch (e) {
