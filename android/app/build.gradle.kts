@@ -66,3 +66,8 @@ android {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // MainActivity가 Google Play 서비스가 있는지 본다. Firebase가 이미 넣는 라이브러리다.
+    implementation("com.google.android.gms:play-services-basement:18.7.1")
+}

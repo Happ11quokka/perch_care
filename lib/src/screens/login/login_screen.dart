@@ -128,6 +128,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  void _openEmailLogin() => context.pushNamed(RouteNames.emailLogin);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -191,19 +193,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(height: 10),
                       ],
-                      SocialLoginButton.google(
-                        label: l10n.login_google,
-                        loading: _busy == LoginMethod.google,
-                        onPressed:
-                            idle ? () => _signIn(LoginMethod.google) : null,
-                      ),
-                      const SizedBox(height: 10),
-                      PerchButton.text(
-                        label: l10n.login_continueEmail,
-                        onPressed: idle
-                            ? () => context.pushNamed(RouteNames.emailLogin)
-                            : null,
-                      ),
+                      if (canStartGoogleSignIn) ...[
+                        SocialLoginButton.google(
+                          label: l10n.login_google,
+                          loading: _busy == LoginMethod.google,
+                          onPressed:
+                              idle ? () => _signIn(LoginMethod.google) : null,
+                        ),
+                        const SizedBox(height: 10),
+                        PerchButton.text(
+                          label: l10n.login_continueEmail,
+                          onPressed: idle ? _openEmailLogin : null,
+                        ),
+                      ] else
+                        // 소셜 버튼이 없으면 이메일이 으뜸 버튼이다.
+                        PerchButton(
+                          label: l10n.login_continueEmail,
+                          onPressed: idle ? _openEmailLogin : null,
+                        ),
+                      if (!canStartAppleSignIn) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          canStartGoogleSignIn
+                              ? l10n.login_appleElsewhere
+                              : l10n.login_appleElsewhereEmail,
+                          textAlign: TextAlign.center,
+                          style: PerchText.caption
+                              .copyWith(color: AppColors.textSecondary),
+                        ),
+                      ],
                     ],
                   ),
                 ),

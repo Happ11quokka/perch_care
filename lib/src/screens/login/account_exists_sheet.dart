@@ -60,10 +60,12 @@ class _AccountExistsSheet extends StatelessWidget {
     final buttons = [
       for (final method in account.methods)
         switch (method) {
-          LoginMethod.google => SocialLoginButton.google(
-              label: l10n.account_continueGoogle,
-              onPressed: () => choose(AccountExistsChoice.google),
-            ),
+          LoginMethod.google => canStartGoogleSignIn
+              ? SocialLoginButton.google(
+                  label: l10n.account_continueGoogle,
+                  onPressed: () => choose(AccountExistsChoice.google),
+                )
+              : null,
           // Android에서는 Apple 로그인을 시작할 수 없다.
           LoginMethod.apple => canStartAppleSignIn
               ? SocialLoginButton.apple(

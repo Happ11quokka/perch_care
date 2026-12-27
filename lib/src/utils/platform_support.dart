@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../services/google/google_services.dart';
+
 /// 플랫폼별로 사용할 수 있는 기능 판별.
 ///
 /// `Platform.isIOS`(dart:io) 대신 `defaultTargetPlatform`을 쓴다. 웹에서도
@@ -19,3 +21,7 @@ import 'package:flutter/foundation.dart';
 bool get canStartAppleSignIn =>
     defaultTargetPlatform == TargetPlatform.iOS ||
     defaultTargetPlatform == TargetPlatform.macOS;
+
+/// Google 로그인으로 **인증을 시작**할 수 있는지. Google 서비스가 없는 안드로이드에서는
+/// 계정 창이 열리지 않는다. 연동 해제는 [canStartAppleSignIn]처럼 이 값과 무관하다.
+bool get canStartGoogleSignIn => GoogleServices.isAvailable;

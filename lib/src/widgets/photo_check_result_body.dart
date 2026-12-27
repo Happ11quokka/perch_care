@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../models/answer_report.dart';
 import '../models/app_feature.dart';
 import '../models/health_check_record.dart';
 import '../models/photo_check.dart';
@@ -9,6 +10,7 @@ import '../theme/colors.dart';
 import '../theme/spacing.dart';
 import '../theme/typography.dart';
 import '../view_models/feature_switch/feature_switch_view_model.dart';
+import 'answer_report.dart';
 import 'perch/perch.dart';
 
 /// 사진 확인 결과의 글. 지난 기록에도 쓴다.
@@ -58,6 +60,10 @@ class PhotoCheckResultBody extends ConsumerWidget {
         Text(
           l10n.photo_disclaimer,
           style: PerchText.caption.copyWith(color: AppColors.textSecondary),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: ReportAnswerButton(ReportedAnswer.photoCheck(record.id)),
         ),
       ],
     );

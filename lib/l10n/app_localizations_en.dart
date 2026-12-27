@@ -177,6 +177,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get login_apple => 'Sign in with Apple';
 
   @override
+  String get login_appleElsewhere =>
+      'Signed up with Apple on an iPhone? First link Google in the iPhone app under Settings > Linked accounts.';
+
+  @override
+  String get login_appleElsewhereEmail =>
+      'Signed up with Apple on an iPhone? Continue with email, then tap ‘I forgot my password’ to create a password.';
+
+  @override
   String get login_button => 'Log in';
 
   @override
@@ -2265,6 +2273,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get photo_disclaimer =>
       'AI wrote this from one photo only. It is not a diagnosis.';
+
+  @override
+  String get answerReport_button => 'Report';
+
+  @override
+  String get answerReport_buttonLabel => 'Report this AI-written text';
+
+  @override
+  String get answerReport_title => 'What\'s the problem?';
+
+  @override
+  String get answerReport_harmful => 'Dangerous or harmful';
+
+  @override
+  String get answerReport_offensive => 'Offensive or inappropriate';
+
+  @override
+  String get answerReport_wrong => 'Not accurate';
+
+  @override
+  String get answerReport_other => 'Something else';
+
+  @override
+  String get answerReport_detail => 'Tell us more (optional)';
+
+  @override
+  String get answerReport_detailRequired => 'Tell us what the problem is';
+
+  @override
+  String get answerReport_noteAnswer =>
+      'We\'ll read this answer and the question before it. Please don\'t include personal details such as names or phone numbers.';
+
+  @override
+  String get answerReport_notePhoto =>
+      'We\'ll read this result. Please don\'t include personal details such as names or phone numbers.';
+
+  @override
+  String get answerReport_send => 'Report';
+
+  @override
+  String get answerReport_sent => 'Thank you. We\'ll look into it';
+
+  @override
+  String get answerReport_limit =>
+      'You\'ve reached today\'s limit. Please try again tomorrow';
+
+  @override
+  String get answerReport_failed =>
+      'Couldn\'t send it. Please try again in a moment';
 
   @override
   String streak_days(int count) {

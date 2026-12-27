@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../repositories/ai_quota_repository.dart';
+import '../repositories/answer_report_repository.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/breed_repository.dart';
 import '../repositories/calendar_repository.dart';
@@ -37,6 +38,10 @@ import 'service_providers.dart';
 
 final petRepositoryProvider = Provider<PetRepository>(
   (ref) => PetRepositoryImpl(),
+);
+
+final answerReportRepositoryProvider = Provider<AnswerReportRepository>(
+  (ref) => AnswerReportRepositoryImpl(),
 );
 
 final breedRepositoryProvider = Provider<BreedRepository>(

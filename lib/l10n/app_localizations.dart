@@ -418,6 +418,18 @@ abstract class AppLocalizations {
   /// **'Apple로 로그인'**
   String get login_apple;
 
+  /// No description provided for @login_appleElsewhere.
+  ///
+  /// In ko, this message translates to:
+  /// **'iPhone에서 Apple로 가입했다면, iPhone 앱의 설정 > 연결된 계정에서 Google을 먼저 연결해 주세요.'**
+  String get login_appleElsewhere;
+
+  /// No description provided for @login_appleElsewhereEmail.
+  ///
+  /// In ko, this message translates to:
+  /// **'iPhone에서 Apple로 가입했다면, 이메일로 계속한 뒤 ‘비밀번호를 잊었어요’에서 비밀번호를 만들어 주세요.'**
+  String get login_appleElsewhereEmail;
+
   /// No description provided for @login_button.
   ///
   /// In ko, this message translates to:
@@ -3783,6 +3795,96 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'AI가 사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.'**
   String get photo_disclaimer;
+
+  /// No description provided for @answerReport_button.
+  ///
+  /// In ko, this message translates to:
+  /// **'신고'**
+  String get answerReport_button;
+
+  /// No description provided for @answerReport_buttonLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'AI가 만든 이 글 신고하기'**
+  String get answerReport_buttonLabel;
+
+  /// No description provided for @answerReport_title.
+  ///
+  /// In ko, this message translates to:
+  /// **'무엇이 문제인가요?'**
+  String get answerReport_title;
+
+  /// No description provided for @answerReport_harmful.
+  ///
+  /// In ko, this message translates to:
+  /// **'위험하거나 해로워요'**
+  String get answerReport_harmful;
+
+  /// No description provided for @answerReport_offensive.
+  ///
+  /// In ko, this message translates to:
+  /// **'불쾌하거나 부적절해요'**
+  String get answerReport_offensive;
+
+  /// No description provided for @answerReport_wrong.
+  ///
+  /// In ko, this message translates to:
+  /// **'사실과 달라요'**
+  String get answerReport_wrong;
+
+  /// No description provided for @answerReport_other.
+  ///
+  /// In ko, this message translates to:
+  /// **'기타'**
+  String get answerReport_other;
+
+  /// No description provided for @answerReport_detail.
+  ///
+  /// In ko, this message translates to:
+  /// **'더 알려 주실 내용을 적어 주세요 (선택)'**
+  String get answerReport_detail;
+
+  /// No description provided for @answerReport_detailRequired.
+  ///
+  /// In ko, this message translates to:
+  /// **'무엇이 문제인지 적어 주세요'**
+  String get answerReport_detailRequired;
+
+  /// No description provided for @answerReport_noteAnswer.
+  ///
+  /// In ko, this message translates to:
+  /// **'보내면 이 답과 앞의 질문을 운영자가 읽고 확인해요. 이름이나 연락처 같은 개인정보는 적지 말아 주세요.'**
+  String get answerReport_noteAnswer;
+
+  /// No description provided for @answerReport_notePhoto.
+  ///
+  /// In ko, this message translates to:
+  /// **'보내면 이 결과를 운영자가 읽고 확인해요. 이름이나 연락처 같은 개인정보는 적지 말아 주세요.'**
+  String get answerReport_notePhoto;
+
+  /// No description provided for @answerReport_send.
+  ///
+  /// In ko, this message translates to:
+  /// **'신고하기'**
+  String get answerReport_send;
+
+  /// No description provided for @answerReport_sent.
+  ///
+  /// In ko, this message translates to:
+  /// **'신고를 받았어요. 확인할게요'**
+  String get answerReport_sent;
+
+  /// No description provided for @answerReport_limit.
+  ///
+  /// In ko, this message translates to:
+  /// **'오늘은 더 신고할 수 없어요. 내일 다시 알려 주세요'**
+  String get answerReport_limit;
+
+  /// No description provided for @answerReport_failed.
+  ///
+  /// In ko, this message translates to:
+  /// **'보내지 못했어요. 잠시 뒤 다시 시도해 주세요'**
+  String get answerReport_failed;
 
   /// No description provided for @streak_days.
   ///
