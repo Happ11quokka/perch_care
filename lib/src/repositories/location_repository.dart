@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:geolocator_android/geolocator_android.dart';
 import 'package:geolocator_platform_interface/geolocator_platform_interface.dart';
 
 import '../models/hospital.dart';
+import '../services/location/android_location.dart';
 
 enum LocationProblem {
   /// 권한을 주지 않았다. 다시 물을 수 있다.
@@ -83,7 +83,7 @@ class LocationRepositoryImpl implements LocationRepository {
         case LocationPermission.denied || LocationPermission.unableToDetermine:
           throw const LocationException(LocationProblem.denied);
         case LocationPermission.whileInUse || LocationPermission.always:
-          return _result(await _position());
+          return await _position();
       }
     } on LocationException {
       rethrow;
@@ -99,27 +99,27 @@ class LocationRepositoryImpl implements LocationRepository {
 
   /// 안드로이드는 휴대폰의 위치 기능만 쓴다. Google 서비스로 찾으면 "위치 정확도"를 켜라는
   /// Google 창이 뜨고, 거절하고 돌아올 때마다 다시 찾느라 창이 끝없이 떴다.
-  /// 그 정확도를 꺼 둔 휴대폰은 GPS로만 찾을 수 있는데, 정확도를 높게 요청해야 GPS를 켠다.
-  static LocationSettings get _settings =>
-      defaultTargetPlatform == TargetPlatform.android
-          ? AndroidSettings(
-              accuracy: LocationAccuracy.high,
-              timeLimit: _timeLimit,
-              forceLocationManager: true,
-            )
-          : const LocationSettings(
-              accuracy: LocationAccuracy.medium,
-              timeLimit: _timeLimit,
-            );
+  bool get _isAndroid => defaultTargetPlatform == TargetPlatform.android;
 
-  Future<Position> _position() async {
+  Future<DevicePosition> _position() async {
     try {
-      return await _geolocator
-          .getCurrentPosition(
-            locationSettings: _settings,
-          )
-          // 플러그인이 끝내 답하지 않아도 화면이 기다리지 않게 한다.
-          .timeout(_timeLimit + const Duration(seconds: 2));
+      if (_isAndroid) {
+        final point = await AndroidLocation.current(_timeLimit)
+            .timeout(_timeLimit + const Duration(seconds: 2));
+        if (point == null) throw TimeoutException('location');
+        return DevicePosition(point, approximate: true);
+      }
+      return _result(
+        await _geolocator
+            .getCurrentPosition(
+              locationSettings: const LocationSettings(
+                accuracy: LocationAccuracy.medium,
+                timeLimit: _timeLimit,
+              ),
+            )
+            // 플러그인이 끝내 답하지 않아도 화면이 기다리지 않게 한다.
+            .timeout(_timeLimit + const Duration(seconds: 2)),
+      );
     } on TimeoutException {
       // 실내에서 느릴 때가 많다. 방금 전 위치가 있으면 그것으로 충분하다.
       final last = await _geolocator.getLastKnownPosition(
@@ -129,13 +129,14 @@ class LocationRepositoryImpl implements LocationRepository {
           DateTime.now().difference(last.timestamp) > _lastKnownMaxAge) {
         rethrow;
       }
-      return last;
+      return _result(last);
     }
   }
 
+  /// 안드로이드에서는 대략적인 위치 권한만 받는다.
   DevicePosition _result(Position p) => DevicePosition(
         GeoPoint(p.latitude, p.longitude),
-        approximate: p.accuracy > 1000,
+        approximate: _isAndroid || p.accuracy > 1000,
       );
 
   @override
