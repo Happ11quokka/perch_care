@@ -3,12 +3,17 @@
 요청 본문의 email / provider_id 는 누구나 적어 보낼 수 있으므로 계정 매칭에 쓰면 안 된다.
 DB 없이 라우터 계층만 검증한다 (TestClient를 `with` 밖에서 써서 lifespan을 띄우지 않음).
 """
+import time
 import uuid
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
 import pytest
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
+from google.auth import crypt
+from google.auth import jwt as google_jwt
 
 from app.config import get_settings
 from app.database import get_db
@@ -69,6 +74,26 @@ def _login(provider, **body):
 
 def _link(**body):
     return TestClient(app).post(f"{PREFIX}/users/me/social-accounts", json=body)
+
+
+def test_google_tokens_for_the_ios_and_android_apps_only(monkeypatch):
+    """직접 서명한 토큰을 Google 라이브러리가 그대로 검사한다. 서명을 확인할 공개 키만 바꾼다."""
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    signer = crypt.RSASigner.from_string(key.private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.TraditionalOpenSSL, serialization.NoEncryption()), "k")
+    public = key.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
+    monkeypatch.setattr(security.google_id_token, "_fetch_certs", lambda *a: {"k": public})
+    monkeypatch.setattr(security.settings, "google_client_id", "ios-audience")
+    now = int(time.time())
+
+    def accepted(audience, issuer="https://accounts.google.com"):
+        token = google_jwt.encode(signer, {"iss": issuer, "sub": "g1", "aud": audience, "iat": now, "exp": now + 60})
+        return security.verify_google_id_token(token.decode()) is not None
+
+    assert accepted("ios-audience") and accepted(security.settings.google_android_audience)
+    assert not accepted("other-app") and not accepted("") and not accepted("ios-audience", issuer="https://evil.example")
+    monkeypatch.setattr(security.settings, "google_client_id", "")
+    assert not accepted("") and not accepted("other-app")
 
 
 def test_google_login_ignores_email_in_body(calls, monkeypatch):

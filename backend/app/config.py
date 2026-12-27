@@ -13,7 +13,9 @@ class Settings(BaseSettings):
     refresh_token_expire_days: int = 7
 
     # OAuth
-    google_client_id: str = ""
+    google_client_id: str = ""  # iOS 앱이 받는 토큰의 받는 곳
+    # 안드로이드 앱이 받는 토큰의 받는 곳. 공개되는 값이고 앱의 GoogleClientIds.server와 같아야 한다.
+    google_android_audience: str = "351000470573-gn7n7jmqnaqvfvvqqtb0arj4h5n5r9bp.apps.googleusercontent.com"
     apple_client_id: str = ""
     kakao_client_id: str = ""
     kakao_client_secret: str = ""

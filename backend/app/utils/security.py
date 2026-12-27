@@ -158,13 +158,18 @@ def verify_apple_id_token(token: str) -> dict | None:
         return None
 
 
+def google_audiences() -> list[str]:
+    """우리 앱이 받은 Google 토큰의 받는 곳. 빈 값은 빼서, 설정이 없을 때 아무 토큰이나 받지 않게 한다."""
+    return [a for a in (settings.google_client_id, settings.google_android_audience) if a]
+
+
 def verify_google_id_token(token: str) -> dict | None:
     """Verify Google ID token and return user info (sub, email, etc.)."""
     try:
         idinfo = google_id_token.verify_oauth2_token(
             token,
             google_requests.Request(),
-            audience=settings.google_client_id,
+            audience=google_audiences(),
         )
         return idinfo
     except Exception:
