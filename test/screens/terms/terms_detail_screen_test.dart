@@ -18,15 +18,15 @@ const _headings = {
   ('ko', TermsType.termsOfService): ('제1조 (목적)', '부칙', 11),
   ('ko', TermsType.privacyPolicy): (
     '퍼치케어 개인정보처리방침',
-    '10. 개인정보처리방침 변경',
-    11,
+    '17. 방침이 바뀔 때',
+    18,
   ),
   ('ko', TermsType.marketing): ('마케팅 정보 수신 동의', '5. 동의 거부권 및 불이익', 6),
   ('en', TermsType.termsOfService): ('Article 1 (Purpose)', 'Addendum', 11),
   ('en', TermsType.privacyPolicy): (
     'Perch Care Privacy Policy',
-    '10. Changes to Privacy Policy',
-    11,
+    '17. When this policy changes',
+    18,
   ),
   ('en', TermsType.marketing): (
     'Consent to Receive Marketing Communications',
@@ -34,7 +34,7 @@ const _headings = {
     6,
   ),
   ('zh', TermsType.termsOfService): ('第一条（目的）', '附则', 11),
-  ('zh', TermsType.privacyPolicy): ('Perch Care 隐私政策', '10. 隐私政策变更', 11),
+  ('zh', TermsType.privacyPolicy): ('Perch Care 隐私政策', '17. 政策变更', 18),
   ('zh', TermsType.marketing): ('营销信息接收同意', '5. 拒绝权利', 6),
 };
 

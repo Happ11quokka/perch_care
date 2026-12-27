@@ -11,7 +11,7 @@ class TermsContent {
 
   /// 지금 보여 주는 세 글의 시행일. 동의와 함께 서버에 남긴다. 글을 고치면 함께 바꾼다.
   /// 이 값 하나만 올리면 앞선 글에 동의한 사용자에게 앱을 켤 때 한 번 더 묻는다.
-  static const String version = '2026-12-27';
+  static const String version = '2026-12-28';
 
   static String getContent(TermsType type, {String locale = 'ko'}) {
     switch (type) {
@@ -108,109 +108,100 @@ class TermsContent {
   static const String _privacyPolicyKo = '''
 퍼치케어 개인정보처리방침
 
-퍼치(이하 "회사")는 이용자의 개인정보를 중요시하며, 「개인정보 보호법」을 준수하고 있습니다.
+퍼치(이하 "회사")는 앱 "퍼치케어"와 웹사이트(perch.ai.kr)를 운영하며, 「개인정보 보호법」에 따라 개인정보를 처리합니다. 이 방침은 앱과 웹사이트에 함께 적용됩니다.
 
-1. 개인정보의 수집 및 이용 목적
-회사는 다음의 목적을 위하여 개인정보를 처리합니다. 처리하고 있는 개인정보는 다음의 목적 이외의 용도로는 이용되지 않으며, 이용 목적이 변경되는 경우에는 별도의 동의를 받는 등 필요한 조치를 이행할 예정입니다.
+1. 계정 정보
+가입과 로그인에 필요한 정보입니다.
+ - 이메일, 비밀번호, 닉네임: 비밀번호는 알아볼 수 없게 바꾼 값만 저장합니다.
+ - 소셜 로그인 정보: Google이나 Apple(예전 버전은 Kakao)이 알려 주는 고유 번호, 이메일, 이름
+ - 동의 기록: 약관에 동의한 날짜와 동의한 글의 버전, 만 14세 이상이라는 확인
 
-가. 회원 가입 및 관리
- - 회원 가입의사 확인, 회원제 서비스 제공에 따른 본인 식별·인증, 회원자격 유지·관리, 서비스 부정이용 방지 목적으로 개인정보를 처리합니다.
+2. 새와 기록
+이용자가 직접 적는 정보입니다.
+ - 새의 이름, 종, 품종, 생일이나 나이, 데려온 날, 성별
+ - 체중, 먹은 사료, 기운, 메모, 등록한 사료. 예전 버전에서 적은 물과 일정
+ - 프로필 사진은 휴대폰에만 저장하고 서버로 보내지 않습니다.
 
-나. 서비스 제공
- - 반려동물 건강 관리, AI 건강 체크, 체중 추적, 사료·음수 기록 등 서비스 제공 목적으로 개인정보를 처리합니다.
+3. 사진 확인과 성분표 읽기
+ - 새 사진: 사진 확인에 올린 사진은 30일 동안 보관한 뒤 자동으로 지웁니다. 저장하기 전에 사진에 든 촬영 위치를 지웁니다.
+ - 확인 결과: 결과를 적은 글은 지우거나 탈퇴할 때까지 보관합니다.
+ - 사료 성분표 사진: 읽은 뒤 저장하지 않습니다.
 
-다. 푸시 알림 발송
- - 건강 기록 리마인더, 서비스 공지 등 알림 발송 목적으로 기기 식별자를 처리합니다.
+4. 앵박사 상담
+앵박사의 답과 사진 확인 결과는 AI가 만듭니다. 질문과 메모는 적은 그대로 AI 회사에 전송되니 이름, 연락처, 주소는 적지 마세요.
+ - 질문과 답, 답할 때 쓴 새의 기록과 사진 확인 결과를 저장합니다.
+ - 새나 사진 확인 결과를 지워도 지난 상담에 적힌 내용은 남습니다. 상담은 따로 지울 수 있습니다.
 
-라. 서비스 개선
- - AI 백과사전 및 AI 비전 서비스 품질 향상을 위한 이용 메타데이터(질문 길이, 응답 시간 등) 분석 목적으로 처리합니다.
+5. 위치
+가까운 병원을 찾을 때만 쓰고, 허용하지 않아도 병원 목록을 볼 수 있습니다.
+ - 병원까지의 거리는 휴대폰 안에서 계산합니다. 위치를 회사 서버로 보내거나 저장하지 않습니다.
+ - 앱에서 지도를 열면 화면에 보이는 지역이 네이버 지도에 전송됩니다. 지도 가운데가 내 위치이면 네이버가 대략 어느 동네인지 알 수 있습니다.
 
-마. AI 대화 기록 저장
- - AI 백과사전 챗봇 대화 내용을 세션별로 저장하여 서비스를 제공합니다.
+6. 친구
+친구 기능을 쓸 때만 처리합니다.
+ - 친구 코드, 친구 요청과 관계, 차단, 콕 찌르기와 응원을 저장합니다.
+ - 친구에게는 닉네임, 연속 기록, 오늘 기록했는지, 새의 대략적인 상태가 보입니다. 뒤의 두 가지는 설정에서 숨길 수 있습니다.
+ - 체중, 사진, 메모, 상담 내용은 친구에게 보이지 않습니다.
 
-바. 고충처리
- - 민원인의 신원 확인, 민원사항 확인, 사실조사를 위한 연락·통지, 처리결과 통보 목적으로 개인정보를 처리합니다.
+7. 신고와 문의
+ - AI 글 신고: 앵박사의 답이나 사진 확인 결과를 신고하면 고른 까닭과 적은 내용을 저장합니다. 운영자는 신고한 글과 그 앞의 질문을 읽습니다. 신고한 상담이나 결과를 지우면 신고도 지워집니다.
+ - 병원 정보 신고: 고른 항목과 적은 내용을 저장하고 병원에 확인하는 데 씁니다.
+ - 웹사이트 문의: 이름, 이메일, 문의 내용을 답하는 데 씁니다.
 
-2. 수집하는 개인정보 항목
-가. 필수 항목
- - 이메일 주소, 비밀번호, 닉네임(이름)
+8. 공유 링크
+병원에 보여 줄 요약 링크를 만들면 받은 사람은 누구나 7일 동안 로그인 없이 볼 수 있고, 중간에 취소할 수 없습니다. 새의 이름, 종, 나이, 성별과 최근 30일의 체중, 기운, 메모, 사진 확인 결과가 보입니다. 사진과 이용자의 정보는 보이지 않습니다.
 
-나. 선택 항목
- - 프로필 사진, 반려동물 정보(이름, 종, 생년월일, 체중, 사진)
+9. 자동으로 생기는 정보
+ - 알림: 기기의 알림 주소(FCM 토큰), 기기 종류, 언어, 시간대. 토큰은 로그아웃하거나 탈퇴하면 지웁니다.
+ - 접속 기록: 접속 IP, 접속한 시각, 요청한 주소
+ - AI 처리 기록: 질문과 답의 길이, 걸린 시간, 쓴 모델, 사진 크기. 이용 횟수를 세고 오류를 고치는 데 씁니다.
+ - 이용 통계: 어떤 화면과 기능을 쓰는지, 기기 정보, 앱이 만든 임의의 번호. 3.0.0부터는 약관에 동의한 뒤에만 모으고 설정에서 끌 수 있습니다. 광고 식별자는 모으지 않습니다.
 
-다. 소셜 로그인 시 수집 항목
- - Google: 이메일, 이름
- - Apple: 이메일, 이름
+10. 쓰는 목적
+ - 회원 관리, 기록 저장, 건강 변화 안내, 상담과 사진 확인
+ - 기록 알림과 서비스 공지
+ - 신고와 문의 처리, 부정 이용 방지
+ - 서비스 개선과 오류 수정
 
-라. 서비스 이용 과정에서 자동 생성·수집되는 항목
- - 접속 IP, 접속 일시, 서비스 이용 기록, 기기 정보(OS, 기기 모델)
- - 푸시 알림용 기기 식별자(FCM 토큰)
- - AI 백과사전 이용 메타데이터(질문 길이, 응답 시간, 사용 모델 등)
- - AI 비전 분석 메타데이터(분석 모드, 이미지 크기, 분석 시간, 신뢰도 점수)
+11. 보관과 삭제
+따로 적지 않은 정보는 이용자가 지우거나 탈퇴할 때까지 보관합니다. 탈퇴하면 계정, 새, 기록, 사진, 상담, 친구, 신고를 서버와 그 휴대폰에서 바로 지우며 되돌릴 수 없습니다. 다만 아래는 잠시 남을 수 있습니다.
+ - OpenAI가 받은 내용: 부정 이용을 살피기 위해 최대 30일
+ - 이용 통계: 이용자를 알아볼 수 없는 상태로 최대 14개월
+ - 서버의 백업과 접속 기록: 정해진 기간이 지나면 자동으로 지워짐
+ - 법에서 보관하도록 정한 정보: 그 법이 정한 기간
 
-마. 건강체크 이미지
- - AI 건강 분석을 위해 업로드한 반려동물 사진
- - 업로드 후 30일 보관 후 자동 삭제
+12. 다른 사람에게 주는 경우
+회사는 개인정보를 팔지 않습니다. 이용자가 동의했거나 법에 따라 요구받은 경우가 아니면 아래의 외부 서비스 말고는 다른 곳에 주지 않습니다.
 
-바. AI 대화 기록
- - 챗봇 대화 내용 (세션별 저장)
- - 회원 탈퇴 시 즉시 삭제
-
-사. 기기 로컬 저장 정보
- - 대화 내역 캐시, 건강체크 기록 캐시, 이미지 캐시 (앱 삭제 시 자동 삭제)
-
-3. 개인정보의 보유 및 이용 기간
-① 회사는 법령에 따른 개인정보 보유·이용기간 또는 정보주체로부터 개인정보를 수집 시에 동의받은 개인정보 보유·이용기간 내에서 개인정보를 처리·보유합니다.
-② 각각의 개인정보 처리 및 보유 기간은 다음과 같습니다.
- - 회원 가입 및 관리: 회원 탈퇴 시까지
- - 서비스 제공: 서비스 공급 완료 및 요금 정산 완료 시까지
- - 건강체크 이미지: 업로드 후 30일
- - AI 대화 기록: 회원 탈퇴 시까지
- - 관계 법령에 의한 보존: 해당 법령이 정한 기간
-
-4. 개인정보의 파기
-① 회사는 개인정보 보유기간의 경과, 처리목적 달성 등 개인정보가 불필요하게 되었을 때에는 지체 없이 해당 개인정보를 파기합니다.
-② 파기의 절차 및 방법은 다음과 같습니다.
- - 전자적 파일: 복구 불가능한 방법으로 영구 삭제
- - 종이 문서: 분쇄기로 분쇄하거나 소각
-
-5. 개인정보의 제3자 제공
-회사는 원칙적으로 이용자의 개인정보를 제3자에게 제공하지 않습니다. 다만, 다음의 경우에는 예외로 합니다.
- - 이용자가 사전에 동의한 경우
- - 법령의 규정에 의거하거나, 수사 목적으로 법령에 정해진 절차와 방법에 따라 수사기관의 요구가 있는 경우
-
-6. 외부 서비스 이용
-회사는 서비스 제공을 위해 다음 외부 서비스를 이용합니다.
+13. 외부 서비스
+서비스를 운영하려고 아래 회사에 처리를 맡깁니다. 정보가 미국 등 해외에서 처리될 수 있습니다.
  - OpenAI (미국): 앵박사 답변, 사진 확인, 사료 성분표 읽기. 이 기능을 쓸 때마다 질문과 최근 대화, 고른 새의 이름·종·나이·성별과 최근 30일 기록(체중, 먹은 양, 기운, 메모), 사진 확인 결과, 올린 사진이 암호화되어 전송됩니다. 이메일과 회원 번호는 보내지 않습니다. 이 기능을 쓰지 않으면 전송하지 않으며, 기록 기능은 그대로 쓸 수 있습니다.
+ - LangChain (미국): AI가 답하는 데 걸린 시간, 모델, 처리량. 질문, 답, 사진은 보내지 않습니다.
  - Railway (미국): 서버, 데이터베이스, 사진 파일 보관
- - 네이버 지도: 병원 화면에서 지도를 열 때 화면에 보이는 지역과 IP 주소가 전송됨
- - Firebase Cloud Messaging (Google): 푸시 알림 발송 (기기 식별자가 전송됨)
- - Google Sign-In, Apple Sign In: 소셜 로그인 기능
- - Firebase Analytics (Google): 서비스 사용 통계 분석 (익명화된 이벤트 데이터)
+ - Google: 푸시 알림(알림 주소와 알림 글), 이용 통계, 인증 메일, Google 로그인, 웹사이트 문의 보관
+ - Apple: Apple 로그인, iPhone 푸시 알림
+ - 네이버 지도: 지도를 열 때 화면에 보이는 지역과 접속 IP
+ - Kakao: 예전 버전의 로그인 확인
+ - Vercel (미국): 웹사이트 운영
 
-7. 개인정보의 안전성 확보 조치
-회사는 개인정보의 안전성 확보를 위해 다음과 같은 조치를 취하고 있습니다.
- - 비밀번호의 암호화: 이용자의 비밀번호는 암호화되어 저장 및 관리됩니다.
- - 해킹 등에 대비한 대책: 침입차단시스템을 이용하여 외부로부터의 무단 접근을 통제하고 있습니다.
- - 접근 통제: 개인정보에 대한 접근 권한을 최소한의 인원으로 제한하고 있습니다.
- - 기기 식별자 관리: FCM 토큰은 로그아웃 또는 회원 탈퇴 시 즉시 삭제됩니다.
+14. 안전을 위한 조치
+ - 앱과 서버 사이의 통신을 암호화합니다.
+ - 비밀번호는 되돌릴 수 없는 방식으로 바꾸어 저장합니다.
+ - 운영에 필요한 사람만 정보에 접근합니다.
 
-8. 이용자의 권리·의무 및 행사방법
-① 이용자는 회사에 대해 언제든지 다음 각 호의 개인정보 보호 관련 권리를 행사할 수 있습니다.
- - 개인정보 열람 요구
- - 오류 등이 있을 경우 정정 요구
- - 삭제 요구
- - 처리정지 요구
-② 제1항에 따른 권리 행사는 서면, 전자우편 등을 통하여 하실 수 있으며, 회사는 이에 대해 지체 없이 조치하겠습니다.
+15. 이용자의 권리와 탈퇴
+언제든지 자신의 정보를 보고, 고치고, 지우고, 처리를 멈추도록 요구할 수 있습니다.
+ - 앱: 프로필 > 설정에서 정보를 고치거나 기록을 내려받고, 회원 탈퇴를 할 수 있습니다.
+ - 앱을 쓸 수 없을 때: https://perch.ai.kr/ko/delete-account 의 안내에 따라 이메일로 요청할 수 있습니다.
 
-9. 개인정보 보호책임자
-회사는 개인정보 처리에 관한 업무를 총괄해서 책임지고, 개인정보 처리와 관련한 이용자의 불만처리 및 피해구제 등을 위하여 아래와 같이 개인정보 보호책임자를 지정하고 있습니다.
+16. 개인정보 보호 문의
+ - 담당: 퍼치 개인정보보호팀
+ - 이메일: contact@perch.ai.kr
 
- - 개인정보 보호책임자: 퍼치 개인정보보호팀
- - 연락처: support@perchcare.com
+17. 방침이 바뀔 때
+바뀐 내용과 시행일을 앱과 웹사이트에서 알리고, 필요하면 다시 동의를 받습니다.
 
-10. 개인정보처리방침 변경
-이 개인정보처리방침은 2026년 3월 7일부터 적용됩니다. 변경 사항이 있을 경우, 시행 7일 전부터 앱 내 공지를 통하여 고지할 것입니다.
+시행일: 2026년 12월 28일
 ''';
 
   // ─── English ───
@@ -285,109 +276,100 @@ These Terms shall be effective from March 7, 2026.
   static const String _privacyPolicyEn = '''
 Perch Care Privacy Policy
 
-Perch (hereinafter "the Company") values the personal information of its users and complies with the Personal Information Protection Act.
+Perch ("we") runs the Perch Care app and the website perch.ai.kr, and handles personal information in line with the Korean Personal Information Protection Act. This policy covers both the app and the website.
 
-1. Purpose of Collection and Use of Personal Information
-The Company processes personal information for the following purposes. Personal information being processed shall not be used for purposes other than the following, and if the purpose of use changes, necessary measures such as obtaining separate consent will be implemented.
+1. Account information
+We need this for sign-up and login.
+ - Email, password and nickname: We store only a scrambled form of your password that cannot be turned back.
+ - Social login information: The identifier, email and name that Google or Apple (Kakao in older versions) gives us
+ - Consent records: When you agreed to our terms, which version you agreed to, and your confirmation that you are 14 or older
 
-a. Member Registration and Management
- - Personal information is processed for the purpose of confirming membership intent, identity verification for member service provision, membership maintenance and management, and prevention of unauthorized use.
+2. Birds and records
+You enter this yourself.
+ - Your bird's name, species, breed, birth date or age, the day it came home, and sex
+ - Weight, food, energy, notes and the foods you register. Water and schedules entered in older versions
+ - Profile pictures stay on your phone and are not sent to our server.
 
-b. Service Provision
- - Personal information is processed for the purpose of providing services such as pet health management, AI health checks, weight tracking, and food/water intake recording.
+3. Photo checks and food labels
+ - Bird photos: Photos you upload for a photo check are kept for 30 days and then deleted automatically. We remove the location stored in the photo before saving it.
+ - Check results: The written result is kept until you delete it or delete your account.
+ - Food label photos: Not stored after they are read.
 
-c. Push Notification Delivery
- - Device identifiers are processed for the purpose of sending health record reminders, service announcements, and other notifications.
+4. Chats with Dr. Parrot
+Dr. Parrot's answers and photo check results are written by AI. Questions and notes are sent to an AI company exactly as you wrote them, so please leave out names, phone numbers and addresses.
+ - We store your questions, the answers, and the bird records and photo check results used for them.
+ - If you delete a bird or a photo check result, what past chats say about it remains. You can delete chats separately.
 
-d. Service Improvement
- - Usage metadata (question length, response time, etc.) is processed for the purpose of improving AI encyclopedia and AI vision service quality.
+5. Location
+Used only to find nearby clinics. You can see the clinic list without allowing it.
+ - Distances are worked out on your phone. We do not send your location to our server or store it.
+ - When you open the map in the app, the area shown is sent to NAVER Map. If the map is centered on you, NAVER can tell roughly which neighborhood you are in.
 
-e. AI Chat History Storage
- - AI encyclopedia chatbot conversation content is stored per session for service provision.
+6. Friends
+Handled only if you use the friends feature.
+ - We store your friend code, friend requests and connections, blocks, pokes and cheers.
+ - Friends see your nickname, your streak, whether you recorded today and your birds' general status. You can hide the last two in Settings.
+ - Friends never see weights, photos, notes or chats.
 
-f. Complaint Handling
- - Personal information is processed for the purpose of verifying the identity of complainants, confirming complaints, contacting for fact-finding, and notifying results.
+7. Reports and inquiries
+ - Reports about AI text: If you report an answer or a photo check result, we store the reason you chose and what you wrote. We read the reported text and the question before it. Deleting the chat or result you reported deletes the report too.
+ - Reports about clinic details: We store what you chose and wrote, and use it to check with the clinic.
+ - Website inquiries: We use your name, email and message to reply.
 
-2. Personal Information Collected
-a. Required Items
- - Email address, password, nickname (name)
+8. Shared links
+If you create a summary link for a vet, anyone who has the link can open it for 7 days without logging in, and it cannot be cancelled early. It shows your bird's name, species, age and sex, and the last 30 days of weight, energy, notes and photo check results. It does not show photos or information about you.
 
-b. Optional Items
- - Profile photo, pet information (name, species, date of birth, weight, photo)
+9. Information created automatically
+ - Notifications: Your device's notification address (FCM token), device type, language and time zone. The token is deleted when you log out or delete your account.
+ - Access records: IP address, time of access and the address requested
+ - AI processing records: Length of questions and answers, time taken, model used and photo size. We use these to count usage and fix errors.
+ - Usage statistics: Which screens and features are used, device information, and a random number made by the app. From version 3.0.0 we collect these only after you agree to our terms, and you can turn them off in Settings. We do not collect advertising identifiers.
 
-c. Items Collected During Social Login
- - Google: Email, name
- - Apple: Email, name
+10. Why we use it
+ - Managing accounts, saving records, pointing out changes, chats and photo checks
+ - Record reminders and service notices
+ - Handling reports and inquiries, and preventing misuse
+ - Improving the service and fixing errors
 
-d. Items Automatically Generated/Collected During Service Use
- - Access IP, access time, service usage records, device information (OS, device model)
- - Device identifier for push notifications (FCM token)
- - AI encyclopedia usage metadata (question length, response time, model used, etc.)
- - AI vision analysis metadata (analysis mode, image size, analysis time, confidence score)
+11. Keeping and deleting
+Unless stated otherwise, we keep information until you delete it or delete your account. When you delete your account, your account, birds, records, photos, chats, friends and reports are deleted right away from our server and that phone, and cannot be restored. The following may remain for a while:
+ - What OpenAI received: up to 30 days, to watch for misuse
+ - Usage statistics: up to 14 months, in a form that does not identify you
+ - Server backups and access records: deleted automatically after a set period
+ - Information we must keep by law: for the period the law sets
 
-e. Health Check Images
- - Pet photos uploaded for AI health analysis
- - Automatically deleted 30 days after upload
+12. Sharing with others
+We do not sell personal information. Apart from the services below, we do not give it to anyone unless you agree or the law requires it.
 
-f. AI Chat History
- - Chatbot conversation content (stored per session)
- - Immediately deleted upon account withdrawal
-
-g. Device Local Storage Information
- - Chat history cache, health check record cache, image cache (automatically deleted when app is uninstalled)
-
-3. Retention and Use Period of Personal Information
-1) The Company processes and retains personal information within the retention and use period prescribed by law or agreed upon at the time of collection.
-2) The retention periods are as follows:
- - Member registration and management: Until membership withdrawal
- - Service provision: Until service provision and payment settlement are completed
- - Health check images: 30 days after upload
- - AI chat history: Until membership withdrawal
- - Retention under applicable laws: For the period prescribed by the relevant law
-
-4. Destruction of Personal Information
-1) The Company shall destroy personal information without delay when it becomes unnecessary due to expiration of the retention period or achievement of the processing purpose.
-2) Destruction procedures and methods:
- - Electronic files: Permanently deleted using irrecoverable methods
- - Paper documents: Shredded or incinerated
-
-5. Provision of Personal Information to Third Parties
-The Company does not, in principle, provide users' personal information to third parties. However, exceptions are made in the following cases:
- - When the user has given prior consent
- - When required by law or by investigative agencies following legally prescribed procedures
-
-6. Use of External Services
-The Company uses the following external services for service provision:
+13. External services
+We rely on these companies to run the service. Information may be processed abroad, including in the United States.
  - OpenAI (United States): Dr. Parrot answers, photo checks, and reading food labels. Each time you use one of these features, your question and recent messages, the selected bird's name, species, age, and sex, its records from the last 30 days (weight, food, energy, notes), photo check results, and any photo you upload are sent in encrypted form. Your email address and member ID are not sent. Nothing is sent if you do not use these features, and record keeping works without them.
- - Railway (United States): Hosting of the server, database, and photo files
- - NAVER Map: When you open the map on the clinic screen, the area shown and your IP address are sent
- - Firebase Cloud Messaging (Google): Push notification delivery (device identifiers are transmitted)
- - Google Sign-In, Apple Sign In: Social login features
- - Firebase Analytics (Google): Service usage statistics analysis (anonymized event data)
+ - LangChain (United States): Time taken, model and amount of processing for AI answers. Questions, answers and photos are not sent.
+ - Railway (United States): Hosting of the server, database and photo files
+ - Google: Push notifications (notification address and text), usage statistics, verification emails, Google login, and storage of website inquiries
+ - Apple: Apple login and iPhone push notifications
+ - NAVER Map: The area shown and your IP address when you open the map
+ - Kakao: Login checks for older versions
+ - Vercel (United States): Website hosting
 
-7. Measures for Security of Personal Information
-The Company takes the following measures to ensure the security of personal information:
- - Password encryption: User passwords are encrypted for storage and management
- - Countermeasures against hacking: Intrusion prevention systems are used to control unauthorized external access
- - Access control: Access to personal information is limited to the minimum number of personnel
- - Device identifier management: FCM tokens are immediately deleted upon logout or membership withdrawal
+14. Keeping it safe
+ - Traffic between the app and our server is encrypted.
+ - Passwords are stored in a form that cannot be reversed.
+ - Only people who need it to run the service can access the information.
 
-8. Rights and Obligations of Users
-1) Users may exercise the following personal information protection rights at any time:
- - Request to view personal information
- - Request for correction of errors
- - Request for deletion
- - Request to stop processing
-2) Rights under Paragraph 1 may be exercised through written documents or email, and the Company shall take action without delay.
+15. Your rights and deleting your account
+You can ask to see, correct or delete your information, or to stop its processing, at any time.
+ - In the app: go to Profile > Settings to change your information, export your records or delete your account.
+ - Without the app: follow the steps at https://perch.ai.kr/en/delete-account to ask by email.
 
-9. Personal Information Protection Officer
-The Company designates a Personal Information Protection Officer as follows to oversee personal information processing and handle user complaints and damage relief:
+16. Privacy contact
+ - Team: Perch Privacy Team
+ - Email: contact@perch.ai.kr
 
- - Personal Information Protection Officer: Perch Privacy Team
- - Contact: support@perchcare.com
+17. When this policy changes
+We announce the changes and their effective date in the app and on the website, and ask for your consent again when needed.
 
-10. Changes to Privacy Policy
-This Privacy Policy shall be effective from March 7, 2026. Any changes will be announced through in-app notifications at least 7 days before implementation.
+Effective date: December 28, 2026
 ''';
 
   // ─── 中文 ───
@@ -462,109 +444,100 @@ This Privacy Policy shall be effective from March 7, 2026. Any changes will be a
   static const String _privacyPolicyZh = '''
 Perch Care 隐私政策
 
-Perch（以下简称"公司"）重视用户的个人信息，并遵守《个人信息保护法》。
+Perch（以下简称“我们”）运营应用 Perch Care 和网站 perch.ai.kr，并依据韩国《个人信息保护法》处理个人信息。本政策同时适用于应用和网站。
 
-1. 个人信息的收集及使用目的
-公司为以下目的处理个人信息。所处理的个人信息不会用于以下目的以外的用途，如使用目的发生变更，将另行征得同意等采取必要措施。
+1. 账号信息
+用于注册和登录。
+ - 邮箱、密码、昵称: 密码只以无法还原的形式保存。
+ - 第三方登录信息: Google 或 Apple（旧版本为 Kakao）提供的标识符、邮箱和名字
+ - 同意记录: 您同意条款的日期、所同意的版本，以及已满 14 周岁的确认
 
-一、会员注册及管理
- - 为确认注册意向、提供会员服务所需的身份识别与认证、维护会员资格、防止服务滥用等目的处理个人信息。
+2. 鸟和记录
+由您自己填写。
+ - 鸟的名字、种类、品种、生日或年龄、到家日期、性别
+ - 体重、食量、精神状态、备注、登记的饲料，以及在旧版本中填写的饮水和日程
+ - 头像只保存在手机上，不会发送到服务器。
 
-二、服务提供
- - 为提供宠物健康管理、AI健康检查、体重追踪、饲料及饮水记录等服务处理个人信息。
+3. 照片查看和成分表读取
+ - 鸟的照片: 为照片查看上传的照片保存 30 天后自动删除。保存前会去除照片中的拍摄位置。
+ - 查看结果: 文字结果保存到您删除它或注销账号为止。
+ - 饲料成分表照片: 读取后不保存。
 
-三、推送通知发送
- - 为发送健康记录提醒、服务公告等通知处理设备标识符。
+4. 鹦鹉博士咨询
+鹦鹉博士的回答和照片查看结果由 AI 生成。问题和备注会原样发送给 AI 公司，请勿填写姓名、联系方式或地址。
+ - 我们会保存问题、回答，以及回答时使用的鸟的记录和照片查看结果。
+ - 即使删除鸟或照片查看结果，以往咨询中写到的内容仍会保留。咨询可以单独删除。
 
-四、服务改善
- - 为提升AI百科及AI视觉服务质量，分析使用元数据（提问长度、响应时间等）。
+5. 位置
+仅用于查找附近的医院。不允许使用位置也可以查看医院列表。
+ - 到医院的距离在手机上计算。我们不会把您的位置发送到服务器，也不会保存。
+ - 在应用中打开地图时，屏幕显示的区域会发送给 NAVER 地图。如果地图以您的位置为中心，NAVER 可以大致知道您所在的街区。
 
-五、AI对话记录存储
- - AI百科聊天机器人对话内容按会话存储，用于服务提供。
+6. 好友
+仅在您使用好友功能时处理。
+ - 我们会保存好友码、好友申请和关系、拉黑、戳一戳和加油。
+ - 好友可以看到您的昵称、连续记录、今天是否已记录，以及鸟的大致状态。后两项可以在设置中隐藏。
+ - 好友看不到体重、照片、备注和咨询内容。
 
-六、投诉处理
- - 为确认投诉人身份、确认投诉事项、联系调查、通知处理结果等目的处理个人信息。
+7. 举报和咨询
+ - 举报 AI 内容: 举报鹦鹉博士的回答或照片查看结果时，我们会保存您选择的原因和填写的内容，并查看被举报的内容及其前面的问题。删除相关咨询或结果后，举报也会一并删除。
+ - 反馈医院信息: 我们会保存您选择和填写的内容，用于向医院核实。
+ - 网站咨询: 我们使用您的姓名、邮箱和咨询内容来回复您。
 
-2. 收集的个人信息项目
-一、必选项目
- - 电子邮箱、密码、昵称（姓名）
+8. 分享链接
+生成给医院看的摘要链接后，任何拿到链接的人都可以在 7 天内免登录查看，且无法提前取消。链接会显示鸟的名字、种类、年龄、性别，以及最近 30 天的体重、精神状态、备注和照片查看结果，不会显示照片和您的个人信息。
 
-二、可选项目
- - 头像照片、宠物信息（名称、品种、出生日期、体重、照片）
+9. 自动产生的信息
+ - 通知: 设备的通知地址（FCM 令牌）、设备类型、语言和时区。退出登录或注销账号时会删除令牌。
+ - 访问记录: 访问 IP、访问时间和请求的地址
+ - AI 处理记录: 问题和回答的长度、所用时间、所用模型和照片大小，用于统计使用次数和修复错误。
+ - 使用统计: 使用了哪些页面和功能、设备信息，以及应用生成的随机编号。从 3.0.0 版本起，仅在您同意条款后收集，并可在设置中关闭。我们不收集广告标识符。
 
-三、社交登录时收集的项目
- - Google：电子邮箱、姓名
- - Apple：电子邮箱、姓名
+10. 使用目的
+ - 管理账号、保存记录、提示健康变化、咨询和照片查看
+ - 记录提醒和服务公告
+ - 处理举报和咨询，防止滥用
+ - 改进服务和修复错误
 
-四、服务使用过程中自动生成/收集的项目
- - 访问IP、访问时间、服务使用记录、设备信息（操作系统、设备型号）
- - 推送通知用设备标识符（FCM令牌）
- - AI百科使用元数据（提问长度、响应时间、使用模型等）
- - AI视觉分析元数据（分析模式、图片大小、分析时间、置信度分数）
+11. 保存与删除
+除另有说明外，信息会保存到您删除它或注销账号为止。注销后，账号、鸟、记录、照片、咨询、好友和举报会立即从服务器和该手机上删除，且无法恢复。但以下内容可能会保留一段时间：
+ - OpenAI 收到的内容：为监测滥用，最长 30 天
+ - 使用统计：以无法识别您身份的形式，最长 14 个月
+ - 服务器备份和访问记录：到期后自动删除
+ - 法律要求保存的信息：法律规定的期限
 
-五、健康检查图片
- - 为AI健康分析上传的宠物照片
- - 上传30天后自动删除
+12. 向他人提供
+我们不会出售个人信息。除下列外部服务外，未经您同意或法律要求，我们不会向他人提供。
 
-六、AI对话记录
- - 聊天机器人对话内容（按会话存储）
- - 注销会员时立即删除
+13. 外部服务
+为运营服务，我们委托以下公司处理信息。信息可能在美国等境外地区处理。
+ - OpenAI（美国）: 鹦鹉博士回答、照片查看、读取饲料成分表。每次使用这些功能时，您的问题和最近的对话、所选鸟的名字、品种、年龄、性别及最近30天的记录（体重、食量、精神状态、备注）、照片查看结果以及您上传的照片会加密传输。不会发送电子邮箱和会员编号。不使用这些功能就不会传输，记录功能仍可照常使用。
+ - LangChain（美国）: AI 回答所用的时间、模型和处理量。不会发送问题、回答和照片。
+ - Railway（美国）: 保管服务器、数据库和照片文件
+ - Google: 推送通知（通知地址和通知内容）、使用统计、验证邮件、Google 登录、保存网站咨询
+ - Apple: Apple 登录、iPhone 推送通知
+ - NAVER 地图: 打开地图时屏幕显示的区域和访问 IP
+ - Kakao: 旧版本的登录验证
+ - Vercel（美国）: 网站运营
 
-七、设备本地存储信息
- - 对话记录缓存、健康检查记录缓存、图片缓存（卸载应用时自动删除）
+14. 安全措施
+ - 应用与服务器之间的通信经过加密。
+ - 密码以无法还原的方式保存。
+ - 只有运营所需的人员才能访问信息。
 
-3. 个人信息的保留及使用期限
-① 公司在法律规定的保留期限内或收集时征得同意的保留期限内处理和保留个人信息。
-② 各项个人信息的处理和保留期限如下：
- - 会员注册及管理：至会员注销时
- - 服务提供：至服务提供及费用结算完成时
- - 健康检查图片：上传后30天
- - AI对话记录：至会员注销时
- - 依据相关法律保留：相关法律规定的期限
+15. 您的权利与注销
+您可以随时要求查看、更正、删除自己的信息，或停止处理。
+ - 在应用中：前往“我的 > 设置”修改信息、导出记录或注销账号。
+ - 无法使用应用时：请按照 https://perch.ai.kr/zh/delete-account 的说明通过邮件申请。
 
-4. 个人信息的销毁
-① 个人信息保留期限届满或处理目的达成后，公司将立即销毁相关个人信息。
-② 销毁的程序和方法如下：
- - 电子文件：以不可恢复的方式永久删除
- - 纸质文件：用碎纸机粉碎或焚烧
+16. 隐私咨询
+ - 负责: Perch 隐私保护团队
+ - 邮箱: contact@perch.ai.kr
 
-5. 向第三方提供个人信息
-公司原则上不向第三方提供用户的个人信息。但以下情况除外：
- - 用户事先同意的
- - 依据法律规定或侦查机关按照法定程序和方法提出要求的
+17. 政策变更
+我们会在应用和网站上公布变更内容和生效日期，并在需要时重新征求您的同意。
 
-6. 外部服务使用
-公司为提供服务使用以下外部服务：
- - OpenAI（美国）：鹦鹉博士回答、照片查看、读取饲料成分表。每次使用这些功能时，您的问题和最近的对话、所选鸟的名字、品种、年龄、性别及最近30天的记录（体重、食量、精神状态、备注）、照片查看结果以及您上传的照片会加密传输。不会发送电子邮箱和会员编号。不使用这些功能就不会传输，记录功能仍可照常使用。
- - Railway（美国）：保管服务器、数据库和照片文件
- - NAVER 地图：在医院页面打开地图时，会传输屏幕显示的区域和IP地址
- - Firebase Cloud Messaging (Google)：发送推送通知（设备标识符将被传输）
- - Google Sign-In, Apple Sign In：社交登录功能
- - Firebase Analytics (Google)：服务使用统计分析（匿名化事件数据）
-
-7. 个人信息安全保障措施
-公司采取以下措施确保个人信息安全：
- - 密码加密：用户密码经加密后存储和管理
- - 防黑客对策：使用入侵防御系统控制外部未授权访问
- - 访问控制：将个人信息的访问权限限制在最少人员范围内
- - 设备标识符管理：FCM令牌在注销或退出会员时立即删除
-
-8. 用户的权利、义务及行使方法
-① 用户可随时向公司行使以下个人信息保护相关权利：
- - 要求查阅个人信息
- - 要求更正错误
- - 要求删除
- - 要求停止处理
-② 第一项权利可通过书面或电子邮件方式行使，公司将立即采取措施。
-
-9. 个人信息保护负责人
-公司指定以下个人信息保护负责人，全面负责个人信息处理相关工作，处理用户投诉及损害救济：
-
- - 个人信息保护负责人：Perch 隐私保护团队
- - 联系方式：support@perchcare.com
-
-10. 隐私政策变更
-本隐私政策自2026年3月7日起适用。如有变更，将在实施前7天通过应用内公告通知。
+生效日期: 2026年12月28日
 ''';
 
   // ─── 마케팅 정보 수신 동의 ───
