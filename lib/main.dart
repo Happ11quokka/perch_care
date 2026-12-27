@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -80,8 +81,12 @@ class MyApp extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.light,
       routerConfig: AppRouter.router,
-      builder: (context, child) => ReducedMotion(
-        child: SessionWatcher(router: AppRouter.router, child: child!),
+      // 어두운 촬영 화면을 지난 뒤에도 시계와 배터리가 보이게, 바탕을 정해 둔다.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: AppTheme.darkStatusBar,
+        child: ReducedMotion(
+          child: SessionWatcher(router: AppRouter.router, child: child!),
+        ),
       ),
       // Localization
       localizationsDelegates: const [

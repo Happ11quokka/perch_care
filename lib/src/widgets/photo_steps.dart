@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../models/photo_check.dart';
+import '../theme/app_theme.dart';
 import '../theme/colors.dart';
 import '../theme/durations.dart';
 import '../theme/large_text.dart';
@@ -62,7 +63,7 @@ class PhotoCaptureView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final light = PerchText.bodyS.copyWith(color: AppColors.white);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: AppTheme.lightStatusBar,
       child: Scaffold(
         backgroundColor: AppColors.textPrimary,
         body: SafeArea(
