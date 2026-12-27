@@ -13,7 +13,7 @@ import os
 
 from sqlalchemy import text
 from app.config import get_settings
-from app.routers import auth, users, pets, weights, weight_measurements, daily_records, food_records, meals, registered_foods, water_records, health_checks, schedules, notifications, bhi, ai, breed_standards, chat, reports, demo, premium_compat, feature_switches, hospitals, health_state, photo_checks, shelters, first_use, food_labels, friends, exports, consultations, photos
+from app.routers import auth, users, pets, weights, weight_measurements, daily_records, food_records, meals, registered_foods, water_records, health_checks, schedules, notifications, bhi, ai, breed_standards, chat, reports, demo, premium_compat, feature_switches, hospitals, health_state, photo_checks, shelters, first_use, food_labels, friends, exports, consultations, photos, answer_reports
 
 settings = get_settings()
 
@@ -120,6 +120,8 @@ app.include_router(ai.router, prefix=settings.api_v1_prefix)
 app.include_router(breed_standards.router, prefix=settings.api_v1_prefix)
 app.include_router(chat.router, prefix=settings.api_v1_prefix)
 app.include_router(consultations.router, prefix=settings.api_v1_prefix)
+app.include_router(answer_reports.router, prefix=settings.api_v1_prefix)
+app.include_router(answer_reports.admin_router, prefix=settings.api_v1_prefix)
 app.include_router(reports.router, prefix=settings.api_v1_prefix)
 app.include_router(exports.router, prefix=settings.api_v1_prefix)
 app.include_router(demo.router, prefix=settings.api_v1_prefix)

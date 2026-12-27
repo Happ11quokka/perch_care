@@ -34,7 +34,7 @@ class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   /// 약관에 적힌 연락처와 같다 (`terms_content.dart`).
-  static const _supportEmail = 'support@perchcare.com';
+  static const _supportEmail = 'contact@perch.ai.kr';
 
   Future<void> _contact(BuildContext context) async {
     final l10n = AppLocalizations.of(context);

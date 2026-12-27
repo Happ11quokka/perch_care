@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import '../api/api_client.dart';
 import '../firebase/firebase_init.dart';
+import '../google/google_services.dart';
 
 /// 휴대폰의 알림 권한. 안드로이드는 물은 적이 없어도 [denied]로 알려 준다.
 enum PushPermission { granted, denied, notAsked }
@@ -30,6 +31,10 @@ class PushNotificationService {
   StreamSubscription<String>? _tokenRefreshSub;
   StreamSubscription<RemoteMessage>? _foregroundMessageSub;
 
+  /// 푸시를 받을 수 있는 환경인지. Google 서비스가 없는 안드로이드는 FCM 토큰을 받지 못한다.
+  bool get _isSupported =>
+      FirebaseInit.isAvailable && GoogleServices.isAvailable;
+
   bool _isInitialized = false;
 
   /// 진행 중인 토큰 삭제. [unregister]가 기다리기를 그만둔 뒤에도 끝나지 않았을 수 있다.
@@ -53,8 +58,8 @@ class PushNotificationService {
       if (token != null) await _registerToken(token);
       return;
     }
-    if (!FirebaseInit.isAvailable) {
-      if (kDebugMode) debugPrint('[Push] Firebase 미초기화 — 푸시 비활성화');
+    if (!_isSupported) {
+      if (kDebugMode) debugPrint('[Push] 푸시를 쓸 수 없는 환경 — 푸시 비활성화');
       return;
     }
 
@@ -107,8 +112,8 @@ class PushNotificationService {
 
   /// 이 휴대폰의 알림 권한. 묻지 않고 확인만 한다.
   Future<PushPermission> permission() async {
-    // Firebase가 없는 환경에서는 안내해도 켤 수 없으므로 켜진 것으로 본다.
-    if (!FirebaseInit.isAvailable) return PushPermission.granted;
+    // 푸시를 쓸 수 없는 환경에서는 안내해도 켤 수 없으므로 켜진 것으로 본다.
+    if (!_isSupported) return PushPermission.granted;
     final settings = await _messaging.getNotificationSettings();
     return switch (settings.authorizationStatus) {
       AuthorizationStatus.denied => PushPermission.denied,
@@ -119,7 +124,7 @@ class PushNotificationService {
 
   /// 휴대폰의 권한 창을 띄우고, 허용하면 이 기기를 등록한다. 이미 거절했으면 창 없이 끝난다.
   Future<PushPermission> requestPermission() async {
-    if (FirebaseInit.isAvailable) {
+    if (_isSupported) {
       await _messaging.requestPermission(alert: true, badge: true, sound: true);
       unawaited(initialize());
     }
@@ -134,7 +139,7 @@ class PushNotificationService {
     await _tokenRefreshSub?.cancel();
     await _foregroundMessageSub?.cancel();
     _isInitialized = false;
-    if (!FirebaseInit.isAvailable) return;
+    if (!_isSupported) return;
     try {
       final token = tellServer
           ? await _messaging.getToken().timeout(_unregisterTimeout)

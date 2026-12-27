@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../models/answer_report.dart';
 import '../../models/consultation.dart';
 import '../../theme/colors.dart';
 import '../../theme/radius.dart';
 import '../../theme/spacing.dart';
 import '../../theme/typography.dart';
+import '../../widgets/answer_report.dart';
 import '../../widgets/expanding_size.dart';
 import '../../widgets/perch/perch.dart';
 
@@ -46,27 +48,37 @@ class _AnswerBubbleState extends State<AnswerBubble> {
             ),
             const SizedBox(height: AppSpacing.xs),
             ...content,
-            if (canExpand)
-              Semantics(
-                button: true,
-                expanded: _expanded,
-                child: InkWell(
-                  onTap: () => setState(() => _expanded = !_expanded),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        _expanded ? l10n.common_collapse : l10n.angbaksa_more,
-                        style: PerchText.bodyS
-                            .copyWith(color: AppColors.textSecondary),
-                      ),
-                    ),
-                  ),
+            Row(
+              children: [
+                Expanded(
+                  child: canExpand
+                      ? Semantics(
+                          button: true,
+                          expanded: _expanded,
+                          child: InkWell(
+                            onTap: () =>
+                                setState(() => _expanded = !_expanded),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 44),
+                              child: Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text(
+                                  _expanded
+                                      ? l10n.common_collapse
+                                      : l10n.angbaksa_more,
+                                  style: PerchText.bodyS.copyWith(
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
                 ),
-              )
-            else
-              const SizedBox(height: AppSpacing.sm),
+                ReportAnswerButton(ReportedAnswer.answer(widget.message.id)),
+              ],
+            ),
           ],
         ),
       ),

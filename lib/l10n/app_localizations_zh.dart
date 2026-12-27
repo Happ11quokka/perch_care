@@ -173,6 +173,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get login_apple => '使用Apple登录';
 
   @override
+  String get login_appleElsewhere =>
+      '如果您在 iPhone 上用 Apple 注册，请先在 iPhone 应用的“设置 > 关联账号”中关联 Google。';
+
+  @override
+  String get login_appleElsewhereEmail =>
+      '如果您在 iPhone 上用 Apple 注册，请用邮箱继续，然后点“忘记密码”来设置密码。';
+
+  @override
   String get login_button => '登录';
 
   @override
@@ -2131,6 +2139,52 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get photo_disclaimer => '这是 AI 仅根据一张照片写的内容，不是诊断。';
+
+  @override
+  String get answerReport_button => '举报';
+
+  @override
+  String get answerReport_buttonLabel => '举报这段 AI 生成的内容';
+
+  @override
+  String get answerReport_title => '哪里有问题？';
+
+  @override
+  String get answerReport_harmful => '危险或有害';
+
+  @override
+  String get answerReport_offensive => '令人不适或不当';
+
+  @override
+  String get answerReport_wrong => '与事实不符';
+
+  @override
+  String get answerReport_other => '其他';
+
+  @override
+  String get answerReport_detail => '请补充说明（选填）';
+
+  @override
+  String get answerReport_detailRequired => '请说明哪里有问题';
+
+  @override
+  String get answerReport_noteAnswer =>
+      '提交后，我们会查看这条回答和它前面的问题。请勿填写姓名、联系方式等个人信息。';
+
+  @override
+  String get answerReport_notePhoto => '提交后，我们会查看这份结果。请勿填写姓名、联系方式等个人信息。';
+
+  @override
+  String get answerReport_send => '举报';
+
+  @override
+  String get answerReport_sent => '已收到举报，我们会核实';
+
+  @override
+  String get answerReport_limit => '今天的举报次数已用完，请明天再试';
+
+  @override
+  String get answerReport_failed => '发送失败，请稍后重试';
 
   @override
   String streak_days(int count) {

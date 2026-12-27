@@ -10,6 +10,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../../models/pet.dart';
 import '../../providers/pet_providers.dart';
 import '../../providers/repository_providers.dart';
+import '../../services/google/google_services.dart';
 import '../../services/api/api_client.dart';
 import '../../services/api/token_service.dart';
 import '../../services/export/export_file_store.dart';
@@ -97,6 +98,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     await Future.wait([
       _initTokenService(),
       _initGoogleSignIn(),
+      GoogleServices.check(),
       _initLocalImageStorage(),
     ]);
 

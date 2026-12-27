@@ -174,6 +174,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get login_apple => 'Apple로 로그인';
 
   @override
+  String get login_appleElsewhere =>
+      'iPhone에서 Apple로 가입했다면, iPhone 앱의 설정 > 연결된 계정에서 Google을 먼저 연결해 주세요.';
+
+  @override
+  String get login_appleElsewhereEmail =>
+      'iPhone에서 Apple로 가입했다면, 이메일로 계속한 뒤 ‘비밀번호를 잊었어요’에서 비밀번호를 만들어 주세요.';
+
+  @override
   String get login_button => '로그인';
 
   @override
@@ -2156,6 +2164,53 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get photo_disclaimer => 'AI가 사진 한 장만 보고 적은 내용이에요. 진단이 아니에요.';
+
+  @override
+  String get answerReport_button => '신고';
+
+  @override
+  String get answerReport_buttonLabel => 'AI가 만든 이 글 신고하기';
+
+  @override
+  String get answerReport_title => '무엇이 문제인가요?';
+
+  @override
+  String get answerReport_harmful => '위험하거나 해로워요';
+
+  @override
+  String get answerReport_offensive => '불쾌하거나 부적절해요';
+
+  @override
+  String get answerReport_wrong => '사실과 달라요';
+
+  @override
+  String get answerReport_other => '기타';
+
+  @override
+  String get answerReport_detail => '더 알려 주실 내용을 적어 주세요 (선택)';
+
+  @override
+  String get answerReport_detailRequired => '무엇이 문제인지 적어 주세요';
+
+  @override
+  String get answerReport_noteAnswer =>
+      '보내면 이 답과 앞의 질문을 운영자가 읽고 확인해요. 이름이나 연락처 같은 개인정보는 적지 말아 주세요.';
+
+  @override
+  String get answerReport_notePhoto =>
+      '보내면 이 결과를 운영자가 읽고 확인해요. 이름이나 연락처 같은 개인정보는 적지 말아 주세요.';
+
+  @override
+  String get answerReport_send => '신고하기';
+
+  @override
+  String get answerReport_sent => '신고를 받았어요. 확인할게요';
+
+  @override
+  String get answerReport_limit => '오늘은 더 신고할 수 없어요. 내일 다시 알려 주세요';
+
+  @override
+  String get answerReport_failed => '보내지 못했어요. 잠시 뒤 다시 시도해 주세요';
 
   @override
   String streak_days(int count) {

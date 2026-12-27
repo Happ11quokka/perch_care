@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 답 신고 · Perch Care 운영</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; color: #333; }
+  h1 { font-size: 22px; } h2 { font-size: 16px; margin: 0 0 8px; }
+  article { border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin: 16px 0; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; background: #f6f6f6; padding: 12px; }
+  button { font: inherit; padding: 6px 10px; }
+  .hint { color: #666; font-size: 14px; }
+  #message { min-height: 1.5em; }
+</style>
+</head>
+<body>
+<h1>AI 답 신고 <span id="count"></span></h1>
+<p class="hint">사용자가 앱에서 신고한 앵박사의 답과 사진 확인 결과입니다. 누가 보냈는지는 보이지 않습니다. 대화나 새를 지우면 신고도 사라집니다.</p>
+<p id="message" role="status"></p>
+<main id="reports"></main>
+<script src="admin.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const KINDS = { harmful: '위험하거나 해로워요', offensive: '불쾌하거나 부적절해요', wrong: '사실과 달라요', other: '기타' };
+const SOURCES = { answer: '앵박사의 답', photo: '사진 확인 결과' };
+
+function part(tag, text, className) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (className) el.className = className;
+  return el;
+}
+
+async function load() {
+  try {
+    const reports = await admin.api('/admin/answer-reports');
+    $('count').textContent = `${reports.length}건`;
+    $('reports').replaceChildren(...reports.map((r) => {
+      const card = document.createElement('article');
+      card.append(part('h2', KINDS[r.kind]),
+        part('p', `${SOURCES[r.source]} · ${new Date(r.reported_at).toLocaleString('ko-KR')}`, 'hint'));
+      if (r.detail) card.append(part('p', `적은 내용: ${r.detail}`));
+      if (r.question) card.append(part('p', '질문', 'hint'), part('pre', r.question));
+      card.append(part('p', '신고한 글', 'hint'), part('pre', r.text));
+      const done = part('button', '처리함');
+      done.type = 'button';
+      done.onclick = async () => {
+        try {
+          await admin.api(`/admin/answer-reports/${r.id}/resolve`, { method: 'POST' });
+          $('message').textContent = '신고를 처리했습니다.';
+        } catch (e) {
+          $('message').textContent = e.message;
+          return;
+        }
+        await load();
+      };
+      card.append(done);
+      return card;
+    }));
+  } catch (e) {
+    $('message').textContent = e.message;
+  }
+}
+
+admin.start(load);
+</script>
+</body>
+</html>

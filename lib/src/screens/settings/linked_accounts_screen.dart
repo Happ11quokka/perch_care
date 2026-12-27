@@ -149,6 +149,7 @@ class _LinkedAccountsScreenState extends ConsumerState<LinkedAccountsScreen> {
     if (linked.isEmpty) {
       // 안드로이드에서는 애플 로그인을 시작할 수 없다. 연결된 것을 끊을 수는 있다.
       if (provider == SocialProvider.apple && !canStartAppleSignIn) return [];
+      if (provider == SocialProvider.google && !canStartGoogleSignIn) return [];
       return [
         SettingsRow(
           label: provider.label,
